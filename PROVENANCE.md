@@ -145,6 +145,23 @@ upstream runtime-safety directives and is copied unchanged.
 No unresolved Cobra function-body demotion or temporary goto marker is accepted.
 External libc function declarations remain external because musl provides them.
 
+`tools/extend.zig` adds opt-in behavior that the pinned Cobra lacks, without
+changing any repair: each extension is off by default and is enabled only by a
+command written in a rule script, so a script without that command runs exactly
+as under the pinned Cobra. Application is count-checked and refused if already
+present. The `ticks on|off` command (2026-11-24) makes a lone tick that does
+not open a one-character literal an `oper` token of its own, so Rust lifetimes
+and labels and Ada attributes lex as a tick followed by a name, while Ada's
+tick character literal (three ticks) stays one token. The flag lives in
+`cobra_lex`, the command is read in `cobra_lib` before Cobra's other commands
+but not inside inline programs or `def` bodies, and `cobra_prep` re-reads every
+input file exactly as a first read does (comment streams, Python and HTML
+handling) when the setting changes. `regenerate.zig` and `replay.zig` apply
+`extend` as the last stage of `finish_unit`. Differential expectations for the
+extension are in `tests/differential.zig` under the `zibra-extension` filter
+(`zig build test-extensions`); the interactive command-session comparison
+allows exactly the one documented `ticks` help entry in the candidate.
+
 Darwin-specific repairs are implemented in `tools/darwin.zig`. The prepass preserves
 fortified calls by mapping compiler checked-call builtins to the actual system
 `__*_chk` exports. Object-size expressions retain array/subobject bounds, offset

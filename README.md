@@ -28,6 +28,7 @@ zig build --release=safe -j1
 zig build apps --release=safe -j1
 zig build distribution --release=safe -j1
 zig build test -Dzig14=/path/to/zig-0.14.1 --release=safe -j1
+zig build test-extensions --release=safe -j1
 zig build test-boundaries --release=safe -j1
 zig build test-modes --release=safe -j1
 zig build test-tools -Dzig14=/path/to/zig-0.14.1 -j1
@@ -59,6 +60,14 @@ The [Tiger Style ruleset](TIGER_STYLE.md) applies to implementation work, includ
 the translated engine. Run its C/C++ review patterns with
 `zig-out/bin/zibra -n -f rules/main/tiger_style.cobra file.c`.
 These checks assist review; full Tiger Style conformance remains unfinished.
+
+The translated engine also carries opt-in Zibra extensions that the pinned Cobra
+lacks, applied by `tools/extend.zig` and off unless a rule script enables them.
+`ticks on` makes a lone tick an operator token, so Rust lifetimes and labels and
+Ada attributes lex correctly; `ticks off` restores Cobra's reading. A script
+without the command runs exactly as under the pinned Cobra. The extension
+expectations are checked by `zig build test-extensions`. See
+[PROVENANCE.md](PROVENANCE.md) for the exact scope and the regeneration flow.
 
 `test` builds the original C reference
 executables and compares their exit status, standard output and standard error
@@ -130,7 +139,9 @@ translate-c does not translate C goto statements directly. Authored Zig tools:
    integer conversions, signed-byte input/hash promotions, an allocator sentinel comparison, shared tentative globals
    and recognition of the renamed main executable. A narrow `find_stats` adjustment
    preserves an upstream null-dereference crash instead of introducing a Zig panic.
-6. Reject function-body demotions or leftover goto markers.
+6. Apply the opt-in Zibra extensions (`tools/extend.zig`), off unless a rule
+   script enables them, as the last stage of each unit.
+7. Reject function-body demotions or leftover goto markers.
 
 This is source translation, not a wrapper around a hidden Cobra executable.
 The control-flow pass remains experimental; successful translation does not prove
