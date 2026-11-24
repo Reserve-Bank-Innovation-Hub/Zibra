@@ -1,3 +1,4 @@
+// Zibra graph display removed (Apache-2.0); graph computation kept.
 // Generated translation, modified by Zibra on 2026-11-02.
 // Sources: upstream/src/cobra_cfg.c and pinned Zig/MinGW headers.
 // Official translate-c plus checked control-flow/ABI repairs; see PROVENANCE.md and LICENSES/.
@@ -4292,9 +4293,6 @@ pub export fn cfg(arg_s: [*c]u8, arg_unused: [*c]u8) void {
         _ = fprintf(fd_cg, "}\n");
         _ = fclose(fd_cg);
         if (((nr_nodes > @as(c_int, 0)) and (nr_edges > @as(c_int, 0))) and !(preserve != 0)) {
-            if (system(@ptrCast(@alignCast(&ShowDot))) < @as(c_int, 0)) {
-                perror(@ptrCast(@alignCast(&ShowDot)));
-            }
         }
         _ = sleep(2);
         _ = unlink(@ptrCast(@alignCast(&CobraDot)));

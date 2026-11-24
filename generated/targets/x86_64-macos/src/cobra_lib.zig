@@ -1,3 +1,4 @@
+// Zibra graph display removed (Apache-2.0); graph computation kept.
 const __root = @This();
 pub const __builtin = @import("c_builtins.zig");
 pub const __helpers = @import("helpers.zig");
@@ -4532,24 +4533,8 @@ pub fn check_qualifiers(arg_s: [*c]u8) callconv(.c) [*c]u8 {
     return s;
 }
 pub fn popup_window(arg_fnm: [*c]const u8, lnr: c_int) callconv(.c) void {
-    var fnm = arg_fnm;
-    _ = &fnm;
-    _ = &lnr;
-    var buf: [1024]u8 = undefined;
-    _ = &buf;
-    const static_local_warned = struct {
-        var warned: c_int = 0;
-    };
-    _ = &static_local_warned;
-    if ((((strlen("window.tcl") +% strlen(fnm)) +% @as(usize, 8)) +% @as(usize, 6)) < @sizeOf(@TypeOf(buf))) {
-        _ = __snprintf_chk(@ptrCast(@alignCast(&buf)), @sizeOf(@TypeOf(buf)), 0, __zibra_object_size(&buf, if (@as(c_int, 2) > @as(c_int, 1)) @as(c_int, 1) else @as(c_int, 0)), "window.tcl %s %d &", fnm, lnr);
-        if ((system(@ptrCast(@alignCast(&buf))) != @as(c_int, 0)) and !(static_local_warned.warned != 0)) {
-            _ = printf("command '%s' failed\n", @as([*c]u8, @ptrCast(@alignCast(&buf))));
-            static_local_warned.warned += 1;
-        }
-    } else {
-        _ = fprintf(__stderrp, "error: filename '%s' too long\n", fnm);
-    }
+    _ = arg_fnm;
+    _ = lnr;
 }
 pub fn set_ncore(arg_n: c_int) callconv(.c) void {
     var n = arg_n;

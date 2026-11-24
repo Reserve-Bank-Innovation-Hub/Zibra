@@ -10,6 +10,7 @@ tooling/prepare
 tooling/lower
 tooling/fix
 tooling/regenerate
+tooling/replay
 tooling/compare-tree
 tooling/inventory
 tooling/coverage

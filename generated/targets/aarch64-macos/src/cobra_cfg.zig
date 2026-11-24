@@ -1,3 +1,4 @@
+// Zibra graph display removed (Apache-2.0); graph computation kept.
 const __root = @This();
 pub const __builtin = @import("c_builtins.zig");
 pub const __helpers = @import("helpers.zig");
@@ -2570,9 +2571,6 @@ pub export fn cfg(arg_s: [*c]u8, arg_unused: [*c]u8) void {
         _ = fprintf(fd_cg, "}\n");
         _ = fclose(fd_cg);
         if (((nr_nodes > @as(c_int, 0)) and (nr_edges > @as(c_int, 0))) and !(preserve != 0)) {
-            if (system(@ptrCast(@alignCast(&ShowDot))) < @as(c_int, 0)) {
-                perror(@ptrCast(@alignCast(&ShowDot)));
-            }
         }
         _ = sleep(2);
         _ = unlink(@ptrCast(@alignCast(&CobraDot)));

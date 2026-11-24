@@ -1,3 +1,4 @@
+// Zibra graph display removed (Apache-2.0); graph computation kept.
 // Generated translation, modified by Zibra on 2026-11-02.
 // Sources: upstream/src/cobra_fcg.c and pinned Zig/MinGW headers.
 // Official translate-c plus checked control-flow/ABI repairs; see PROVENANCE.md and LICENSES/.
@@ -4550,14 +4551,10 @@ pub fn print_marked(val: c_int) callconv(.c) void {
     }
     if ((nodes > @as(c_int, 0)) and (edges > @as(c_int, 0))) {
         if (nodes <= @as(c_int, 32)) {
-            if (system(@ptrCast(@alignCast(&ShowDot))) < @as(c_int, 0)) {
-                perror(@ptrCast(@alignCast(&ShowDot)));
-            }
             _ = sleep(1);
             _ = unlink(@ptrCast(@alignCast(&CobraDot)));
         } else {
             _ = printf("wrote: %s (%d nodes, %d edges)\n", @as([*c]u8, @ptrCast(@alignCast(&CobraDot))), nodes, edges);
-            _ = printf("view with: !%s\n", @as([*c]u8, @ptrCast(@alignCast(&ShowDot))));
         }
     }
 }
@@ -5073,9 +5070,6 @@ pub export fn context(arg_s: [*c]u8, arg_unused: [*c]u8) void {
     if (fd != null) {
         _ = fprintf(fd, "}\n");
         _ = fclose(fd);
-        if (system(@ptrCast(@alignCast(&ShowDot))) < @as(c_int, 0)) {
-            perror(@ptrCast(@alignCast(&ShowDot)));
-        }
         _ = sleep(1);
         _ = unlink(@ptrCast(@alignCast(&CobraDot)));
     }

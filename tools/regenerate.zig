@@ -12,6 +12,7 @@ const assert = std.debug.assert;
 const prepare = @import("prepare.zig").prepare;
 const lower = @import("lower.zig").lower;
 const fix_pinned_signedness = @import("fix.zig").fix_pinned_signedness;
+const graph = @import("graph.zig");
 const darwin = @import("darwin.zig");
 const windows_tools = @import("windows.zig");
 const extend = @import("extend.zig").extend;
@@ -384,12 +385,14 @@ pub fn finish_unit(allocator: std.mem.Allocator, unit: Translation) !Finished {
         try std.fmt.allocPrint(allocator, windows_banner ++ "{s}", .{ unit.path, stripped })
     else
         stripped;
+    // Zibra keeps the graph computation but removes the external `dot` and
+    // `window.tcl` display shell-outs, before the opt-in extensions stage.
+    const no_display = try graph.remove_display(allocator, bannered, unit.path);
     // Opt-in Zibra extensions are the last stage, after every Cobra repair.
-    const output = try extend(allocator, bannered, unit.path);
+    const output = try extend(allocator, no_display, unit.path);
     if (std.mem.indexOf(u8, output, "__zibra_goto(") != null or
         std.mem.indexOf(u8, output, "__zibra_label(") != null) return error.UnloweredMarker;
-    assert(std.mem.endsWith(u8, bannered, stripped));
-    assert(output.len >= bannered.len);
+    assert(output.len >= no_display.len);
     return .{ .output = output, .aliases = aliases };
 }
 

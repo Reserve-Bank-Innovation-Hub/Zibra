@@ -137,7 +137,7 @@ pub fn build(b: *std.Build) void {
     const zig14 = b.option([]const u8, "zig14", "Zig 0.14.1 executable for translation-tool unit tests") orelse "zig-0.14.1";
     const tools_step = b.step("test-tools", "Unit tests for the Zig translation tools (requires Zig 0.14.1)");
     var previous: ?*std.Build.Step = null;
-    for ([_][]const u8{ "prepare", "lower", "fix", "extend" }) |name| {
+    for ([_][]const u8{ "prepare", "lower", "fix", "extend", "graph" }) |name| {
         const unit = b.addSystemCommand(&.{ zig14, "test" });
         unit.addFileArg(b.path(b.fmt("tools/{s}.zig", .{name})));
         unit.addArgs(&.{ "--global-cache-dir", "tooling/cache14" });
