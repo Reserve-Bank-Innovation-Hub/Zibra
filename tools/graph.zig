@@ -21,6 +21,28 @@ const assert = std.debug.assert;
 /// Present in a unit exactly when the display removal has been applied.
 const marker = "// Zibra graph display removed (Apache-2.0); graph computation kept.";
 
+/// Nested `system(ShowDot) { perror(ShowDot) }` emitted by translate-c.
+const shell_nested =
+    "            if (system(@ptrCast(@alignCast(&ShowDot))) < @as(c_int, 0)) {\n" ++
+    "                perror(@ptrCast(@alignCast(&ShowDot)));\n" ++
+    "            }\n";
+
+/// Simpler `system(ShowDot) { perror(ShowDot) }` outside a nested condition.
+const shell_simple =
+    "        if (system(@ptrCast(@alignCast(&ShowDot))) < @as(c_int, 0)) {\n" ++
+    "            perror(@ptrCast(@alignCast(&ShowDot)));\n" ++
+    "        }\n";
+
+/// The `view with: !%s` hint printed next to a DOT file.
+const view_line =
+    "            _ = printf(\"view with: !%s\\n\", @as([*c]u8, @ptrCast(@alignCast(&ShowDot))));\n";
+
+/// Head of the translated `popup_window` function.
+const popup_head = "pub fn popup_window(arg_fnm: [*c]const u8, lnr: c_int) callconv(.c) void {";
+
+/// Head of the function immediately after `popup_window`.
+const set_ncore_head = "pub fn set_ncore(arg_n: c_int) callconv(.c) void {";
+
 pub fn main() !void {
     var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
     defer arena.deinit();
@@ -46,26 +68,16 @@ pub fn remove_display(allocator: std.mem.Allocator, input: []const u8, path: []c
 }
 
 fn remove_cfg_display(allocator: std.mem.Allocator, input: []const u8) ![]const u8 {
-    const shell = "            if (system(@ptrCast(@alignCast(&ShowDot))) < @as(c_int, 0)) {\n" ++
-        "                perror(@ptrCast(@alignCast(&ShowDot)));\n" ++
-        "            }\n";
-    try count_exact(input, shell, 1);
-    const replaced = try std.mem.replaceOwned(u8, allocator, input, shell, "");
+    try count_exact(input, shell_nested, 1);
+    const replaced = try std.mem.replaceOwned(u8, allocator, input, shell_nested, "");
     return std.mem.concat(allocator, u8, &.{ marker, "\n", replaced });
 }
 
 fn remove_fcg_display(allocator: std.mem.Allocator, input: []const u8) ![]const u8 {
-    const shell = "            if (system(@ptrCast(@alignCast(&ShowDot))) < @as(c_int, 0)) {\n" ++
-        "                perror(@ptrCast(@alignCast(&ShowDot)));\n" ++
-        "            }\n";
-    const shell_simple = "        if (system(@ptrCast(@alignCast(&ShowDot))) < @as(c_int, 0)) {\n" ++
-        "            perror(@ptrCast(@alignCast(&ShowDot)));\n" ++
-        "        }\n";
-    const view_line = "            _ = printf(\"view with: !%s\\n\", @as([*c]u8, @ptrCast(@alignCast(&ShowDot))));\n";
-    try count_exact(input, shell, 1);
+    try count_exact(input, shell_nested, 1);
     try count_exact(input, shell_simple, 1);
     try count_exact(input, view_line, 1);
-    const one = try std.mem.replaceOwned(u8, allocator, input, shell, "");
+    const one = try std.mem.replaceOwned(u8, allocator, input, shell_nested, "");
     const two = try std.mem.replaceOwned(u8, allocator, one, shell_simple, "");
     const three = try std.mem.replaceOwned(u8, allocator, two, view_line, "");
     return std.mem.concat(allocator, u8, &.{ marker, "\n", three });
@@ -73,15 +85,13 @@ fn remove_fcg_display(allocator: std.mem.Allocator, input: []const u8) ![]const 
 
 fn remove_lib_popup(allocator: std.mem.Allocator, input: []const u8) ![]const u8 {
     // Neutralize popup_window so the `view` command no longer opens window.tcl.
-    const start_marker = "pub fn popup_window(arg_fnm: [*c]const u8, lnr: c_int) callconv(.c) void {";
-    const end_marker = "pub fn set_ncore(arg_n: c_int) callconv(.c) void {";
-    try count_exact(input, start_marker, 1);
-    try count_exact(input, end_marker, 1);
-    const start = std.mem.indexOf(u8, input, start_marker) orelse return error.PreconditionChanged;
-    const end = std.mem.indexOf(u8, input, end_marker) orelse return error.PreconditionChanged;
+    try count_exact(input, popup_head, 1);
+    try count_exact(input, set_ncore_head, 1);
+    const start = std.mem.indexOf(u8, input, popup_head) orelse return error.PreconditionChanged;
+    const end = std.mem.indexOf(u8, input, set_ncore_head) orelse return error.PreconditionChanged;
     if (start >= end) return error.PreconditionChanged;
     const replacement =
-        start_marker ++ "\n" ++
+        popup_head ++ "\n" ++
         "    _ = arg_fnm;\n" ++
         "    _ = lnr;\n" ++
         "}\n";

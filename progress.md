@@ -7,23 +7,36 @@ conformance claim.
 
 ---
 
-## 2026-11-25 — T0: Gates (benchmark + style scan) and baseline
+## 2026-11-25 — T0: Gates confirmed; T1 starts on tools/graph.zig
 
-**What changed**
-- Added `tasks.md` (this task list) and `progress.md`.
-- Will add a reusable benchmark script and a Tiger Style metric scan of the
-  authored files under `tools/`.
+**T0 deliverables (committed)**
+- `tasks.md`, `progress.md`, `tools/bench.sh`, `tools/tiger_style_scan.zig`.
+- Style baseline (authored `tools/`, `tests/`, `main/cwe/taint`): 1214 named
+  functions; 29 over 70 lines; 536 over 100 columns; 1102 with fewer than 2
+  direct `assert(...)`; 119 with uppercase names; 2723 physical lines over
+  100 columns. The bulk of the width/low-assert counts are in the pinned
+  translate-c `runtime/windows/generated/` regex code (accepted exception).
 
-**Baseline (before any rewrite)**
-- Engine `--release=fast` review of a 22,491-line corpus
-  (`/tmp/opencode/corpus/big.c`, `zibra -n -c 'm int; p'`):
-  - run 1: ~103 ms
-  - median of 5: ~96 ms
-- Full differential suite (`zig build test --release=safe`) currently green.
-- `test-replay x86_64-linux-musl`: 56/56 units identical.
+**Performance baseline (before rewrite)**
+- Engine `--release=fast` review of a 22,491-line corpus: median ~106 ms
+  (`tools/bench.sh`; runs 110 109 106 104 107 104 102).
 
-**Verification** — baseline only; no rewrite performed yet.
+**T1 in progress** — rewrite the authored translation tools to Tiger Style
+(line width, function length, snake_case, assertions) while keeping replay
+56/56 and translation.tsv hashes. Starting with `tools/graph.zig`.
 
-**Acceptance** — n/a (setup stage).
+### T1a: `tools/graph.zig` — verified increment (committed)
+
+Rewrote the display-removal functions to reference file-scope constants
+(`shell_nested`, `shell_simple`, `view_line`, `popup_head`,
+`set_ncore_head`) instead of inlining long strings. The replacement byte
+strings are unchanged, so regeneration output is identical.
+
+- Unit tests: 3/3 pass (`zig test tools/graph.zig`).
+- `test-replay x86_64-linux-musl --prepare`: **56/56 units identical.**
+- `zig build test-tools`: green (includes graph tests).
+- Style scan of `tools/graph.zig`: over-100-col functions 3 -> 1;
+  physical lines over 100 cols 12 -> 9; no function over 70 lines.
+- Behavior gate unchanged: differential/full suite to be rerun at stage end.
 
 ---
