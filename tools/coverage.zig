@@ -367,6 +367,11 @@ fn compatibility_helper(name: []const u8, source: []const u8) bool {
     for (helper_names) |known| {
         if (std.mem.eql(u8, name, known)) return true;
     }
+    // Opt-in Zibra extension bodies (tools/extend.zig) have no C definition and
+    // live in a fixed unit each.
+    for (extension_helpers) |entry| {
+        if (std.mem.eql(u8, name, entry.name)) return std.mem.eql(u8, source, entry.source);
+    }
     return false;
 }
 
@@ -382,9 +387,31 @@ const helper_names = [_][]const u8{
     "__zibra_fabsl",
 };
 
+/// Opt-in Zibra extension function bodies (tools/extend.zig), each restricted
+/// to the unit where the extension appends it.
+const ExtensionHelper = struct { name: []const u8, source: []const u8 };
+const extension_helpers = [_]ExtensionHelper{
+    .{ .name = "zibra_lone_tick", .source = "src/cobra_lex.c" },
+    .{ .name = "zibra_tick_kind", .source = "src/cobra_lex.c" },
+    .{ .name = "zibra_tick_next", .source = "src/cobra_lex.c" },
+    .{ .name = "zibra_quote_type", .source = "src/cobra_lex.c" },
+    .{ .name = "zibra_ticks_command", .source = "src/cobra_lib.c" },
+    .{ .name = "zibra_relex", .source = "src/cobra_lib.c" },
+    .{ .name = "zibra_relex_input", .source = "src/cobra_prep.c" },
+};
+
 test "numeric helpers are distinct from original bodies and restricted to their owner" {
     try std.testing.expect(compatibility_helper("__zibra_shift_count", "src/cobra_prog.c"));
     try std.testing.expect(compatibility_helper("__zibra_signed_remainder", "src/cobra_prog.c"));
     try std.testing.expect(!compatibility_helper("__zibra_shift_count", "src/cobra_array.c"));
     try std.testing.expect(!compatibility_helper("eval_prog", "src/cobra_prog.c"));
+}
+
+test "extension helpers are restricted to their extension unit" {
+    for (extension_helpers) |entry| {
+        try std.testing.expect(compatibility_helper(entry.name, entry.source));
+        try std.testing.expect(!compatibility_helper(entry.name, "src/eval_prog.c"));
+    }
+    try std.testing.expect(!compatibility_helper("zibra_lone_tick", "src/cobra_lib.c"));
+    try std.testing.expect(!compatibility_helper("zibra_relex_input", "src/cobra_lex.c"));
 }
