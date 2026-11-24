@@ -1,0 +1,1934 @@
+.gitignore
+LICENSE
+LICENSES/Apple-APSL-2.0
+LICENSES/Bison-GPL-3
+LICENSES/Bison-NOTICE
+LICENSES/Darwin-header-NOTICES
+LICENSES/aro-MIT
+LICENSES/aro-UNICODE
+LICENSES/musl-COPYRIGHT
+LICENSES/musl-TRE-NOTICE
+LICENSES/musl-pow-NOTICE
+LICENSES/translate-c-MIT
+LICENSES/zig-MIT
+PLATFORMS.md
+PROVENANCE.md
+README.md
+build.zig
+build_platforms.zig
+c_builtins.zig
+cwe.zig
+evidence/aro-revision.txt
+evidence/platforms/validation.md
+evidence/translate-c-revision.txt
+evidence/validation.md
+generated/rules/version5/parallel_sort/c_builtins.zig
+generated/rules/version5/parallel_sort/helpers.zig
+generated/rules/version5/parallel_sort/qsort.zig
+generated/rules/version5/parallel_sort/qsort.zig.stderr
+generated/rules/version5/parallel_sort/rand.zig
+generated/rules/version5/parallel_sort/rand.zig.stderr
+generated/src/c_builtins.zig
+generated/src/cobra_array.zig
+generated/src/cobra_array.zig.stderr
+generated/src/cobra_cfg.zig
+generated/src/cobra_cfg.zig.stderr
+generated/src/cobra_eval.zig
+generated/src/cobra_eval.zig.stderr
+generated/src/cobra_fcg.zig
+generated/src/cobra_fcg.zig.stderr
+generated/src/cobra_heap.zig
+generated/src/cobra_heap.zig.stderr
+generated/src/cobra_json.zig
+generated/src/cobra_json.zig.stderr
+generated/src/cobra_lex.zig
+generated/src/cobra_lex.zig.stderr
+generated/src/cobra_lib.zig
+generated/src/cobra_lib.zig.stderr
+generated/src/cobra_links.zig
+generated/src/cobra_links.zig.stderr
+generated/src/cobra_list.zig
+generated/src/cobra_list.zig.stderr
+generated/src/cobra_match.zig
+generated/src/cobra_match.zig.stderr
+generated/src/cobra_prep.zig
+generated/src/cobra_prep.zig.stderr
+generated/src/cobra_prim.zig
+generated/src/cobra_prim.zig.stderr
+generated/src/cobra_prog.zig
+generated/src/cobra_prog.zig.stderr
+generated/src/cobra_stub.zig
+generated/src/cobra_stub.zig.stderr
+generated/src/cobra_sym.zig
+generated/src/cobra_sym.zig.stderr
+generated/src/cobra_te.zig
+generated/src/cobra_te.zig.stderr
+generated/src/helpers.zig
+generated/src_app/abstract.zig
+generated/src_app/abstract.zig.stderr
+generated/src_app/binop.zig
+generated/src_app/binop.zig.stderr
+generated/src_app/c_builtins.zig
+generated/src_app/c_util.zig
+generated/src_app/c_util.zig.stderr
+generated/src_app/cfg.zig
+generated/src_app/cfg.zig.stderr
+generated/src_app/cwe.zig
+generated/src_app/cwe.zig.stderr
+generated/src_app/cwe_119.zig
+generated/src_app/cwe_119.zig.stderr
+generated/src_app/cwe_120.zig
+generated/src_app/cwe_120.zig.stderr
+generated/src_app/cwe_131.zig
+generated/src_app/cwe_131.zig.stderr
+generated/src_app/cwe_134.zig
+generated/src_app/cwe_134.zig.stderr
+generated/src_app/cwe_170.zig
+generated/src_app/cwe_170.zig.stderr
+generated/src_app/cwe_197.zig
+generated/src_app/cwe_197.zig.stderr
+generated/src_app/cwe_416.zig
+generated/src_app/cwe_416.zig.stderr
+generated/src_app/cwe_457.zig
+generated/src_app/cwe_457.zig.stderr
+generated/src_app/cwe_468.zig
+generated/src_app/cwe_468.zig.stderr
+generated/src_app/cwe_805.zig
+generated/src_app/cwe_805.zig.stderr
+generated/src_app/deref.zig
+generated/src_app/deref.zig.stderr
+generated/src_app/duplicates.zig
+generated/src_app/duplicates.zig.stderr
+generated/src_app/fct_param_counts.zig
+generated/src_app/fct_param_counts.zig.stderr
+generated/src_app/find_stats.zig
+generated/src_app/find_stats.zig.stderr
+generated/src_app/find_taint.zig
+generated/src_app/find_taint.zig.stderr
+generated/src_app/find_taint_cfg.zig
+generated/src_app/find_taint_cfg.zig.stderr
+generated/src_app/find_taint_tbl.zig
+generated/src_app/find_taint_tbl.zig.stderr
+generated/src_app/flatten.zig
+generated/src_app/flatten.zig.stderr
+generated/src_app/float.zig
+generated/src_app/float.zig.stderr
+generated/src_app/helpers.zig
+generated/src_app/ident_check.zig
+generated/src_app/ident_check.zig.stderr
+generated/src_app/ident_length.zig
+generated/src_app/ident_length.zig.stderr
+generated/src_app/ifelseif.zig
+generated/src_app/ifelseif.zig.stderr
+generated/src_app/igrep.zig
+generated/src_app/igrep.zig.stderr
+generated/src_app/json_convert.zig
+generated/src_app/json_convert.zig.stderr
+generated/src_app/lf.zig
+generated/src_app/lf.zig.stderr
+generated/src_app/misra2004.zig
+generated/src_app/misra2004.zig.stderr
+generated/src_app/nomacros.zig
+generated/src_app/nomacros.zig.stderr
+generated/src_app/nr_cases.zig
+generated/src_app/nr_cases.zig.stderr
+generated/src_app/rule23_rule31.zig
+generated/src_app/rule23_rule31.zig.stderr
+generated/src_app/scope_check.zig
+generated/src_app/scope_check.zig.stderr
+generated/src_app/stmnt_per_line.zig
+generated/src_app/stmnt_per_line.zig.stderr
+generated/src_app/switch_default.zig
+generated/src_app/switch_default.zig.stderr
+generated/targets/aarch64-macos/rules/version5/parallel_sort/c_builtins.zig
+generated/targets/aarch64-macos/rules/version5/parallel_sort/helpers.zig
+generated/targets/aarch64-macos/rules/version5/parallel_sort/qsort.zig
+generated/targets/aarch64-macos/rules/version5/parallel_sort/rand.zig
+generated/targets/aarch64-macos/src/c_builtins.zig
+generated/targets/aarch64-macos/src/cobra_array.zig
+generated/targets/aarch64-macos/src/cobra_cfg.zig
+generated/targets/aarch64-macos/src/cobra_eval.zig
+generated/targets/aarch64-macos/src/cobra_fcg.zig
+generated/targets/aarch64-macos/src/cobra_heap.zig
+generated/targets/aarch64-macos/src/cobra_json.zig
+generated/targets/aarch64-macos/src/cobra_lex.zig
+generated/targets/aarch64-macos/src/cobra_lib.zig
+generated/targets/aarch64-macos/src/cobra_links.zig
+generated/targets/aarch64-macos/src/cobra_list.zig
+generated/targets/aarch64-macos/src/cobra_match.zig
+generated/targets/aarch64-macos/src/cobra_prep.zig
+generated/targets/aarch64-macos/src/cobra_prim.zig
+generated/targets/aarch64-macos/src/cobra_prog.zig
+generated/targets/aarch64-macos/src/cobra_stub.zig
+generated/targets/aarch64-macos/src/cobra_sym.zig
+generated/targets/aarch64-macos/src/cobra_te.zig
+generated/targets/aarch64-macos/src/helpers.zig
+generated/targets/aarch64-macos/src_app/abstract.zig
+generated/targets/aarch64-macos/src_app/binop.zig
+generated/targets/aarch64-macos/src_app/c_builtins.zig
+generated/targets/aarch64-macos/src_app/c_util.zig
+generated/targets/aarch64-macos/src_app/cfg.zig
+generated/targets/aarch64-macos/src_app/cwe.zig
+generated/targets/aarch64-macos/src_app/cwe_119.zig
+generated/targets/aarch64-macos/src_app/cwe_120.zig
+generated/targets/aarch64-macos/src_app/cwe_131.zig
+generated/targets/aarch64-macos/src_app/cwe_134.zig
+generated/targets/aarch64-macos/src_app/cwe_170.zig
+generated/targets/aarch64-macos/src_app/cwe_197.zig
+generated/targets/aarch64-macos/src_app/cwe_416.zig
+generated/targets/aarch64-macos/src_app/cwe_457.zig
+generated/targets/aarch64-macos/src_app/cwe_468.zig
+generated/targets/aarch64-macos/src_app/cwe_805.zig
+generated/targets/aarch64-macos/src_app/deref.zig
+generated/targets/aarch64-macos/src_app/duplicates.zig
+generated/targets/aarch64-macos/src_app/fct_param_counts.zig
+generated/targets/aarch64-macos/src_app/find_stats.zig
+generated/targets/aarch64-macos/src_app/find_taint.zig
+generated/targets/aarch64-macos/src_app/find_taint_cfg.zig
+generated/targets/aarch64-macos/src_app/find_taint_tbl.zig
+generated/targets/aarch64-macos/src_app/flatten.zig
+generated/targets/aarch64-macos/src_app/float.zig
+generated/targets/aarch64-macos/src_app/helpers.zig
+generated/targets/aarch64-macos/src_app/ident_check.zig
+generated/targets/aarch64-macos/src_app/ident_length.zig
+generated/targets/aarch64-macos/src_app/ifelseif.zig
+generated/targets/aarch64-macos/src_app/igrep.zig
+generated/targets/aarch64-macos/src_app/json_convert.zig
+generated/targets/aarch64-macos/src_app/lf.zig
+generated/targets/aarch64-macos/src_app/misra2004.zig
+generated/targets/aarch64-macos/src_app/nomacros.zig
+generated/targets/aarch64-macos/src_app/nr_cases.zig
+generated/targets/aarch64-macos/src_app/rule23_rule31.zig
+generated/targets/aarch64-macos/src_app/scope_check.zig
+generated/targets/aarch64-macos/src_app/stmnt_per_line.zig
+generated/targets/aarch64-macos/src_app/switch_default.zig
+generated/targets/x86_64-macos/rules/version5/parallel_sort/c_builtins.zig
+generated/targets/x86_64-macos/rules/version5/parallel_sort/helpers.zig
+generated/targets/x86_64-macos/rules/version5/parallel_sort/qsort.zig
+generated/targets/x86_64-macos/rules/version5/parallel_sort/rand.zig
+generated/targets/x86_64-macos/src/c_builtins.zig
+generated/targets/x86_64-macos/src/cobra_array.zig
+generated/targets/x86_64-macos/src/cobra_cfg.zig
+generated/targets/x86_64-macos/src/cobra_eval.zig
+generated/targets/x86_64-macos/src/cobra_fcg.zig
+generated/targets/x86_64-macos/src/cobra_heap.zig
+generated/targets/x86_64-macos/src/cobra_json.zig
+generated/targets/x86_64-macos/src/cobra_lex.zig
+generated/targets/x86_64-macos/src/cobra_lib.zig
+generated/targets/x86_64-macos/src/cobra_links.zig
+generated/targets/x86_64-macos/src/cobra_list.zig
+generated/targets/x86_64-macos/src/cobra_match.zig
+generated/targets/x86_64-macos/src/cobra_prep.zig
+generated/targets/x86_64-macos/src/cobra_prim.zig
+generated/targets/x86_64-macos/src/cobra_prog.zig
+generated/targets/x86_64-macos/src/cobra_stub.zig
+generated/targets/x86_64-macos/src/cobra_sym.zig
+generated/targets/x86_64-macos/src/cobra_te.zig
+generated/targets/x86_64-macos/src/helpers.zig
+generated/targets/x86_64-macos/src_app/abstract.zig
+generated/targets/x86_64-macos/src_app/binop.zig
+generated/targets/x86_64-macos/src_app/c_builtins.zig
+generated/targets/x86_64-macos/src_app/c_util.zig
+generated/targets/x86_64-macos/src_app/cfg.zig
+generated/targets/x86_64-macos/src_app/cwe.zig
+generated/targets/x86_64-macos/src_app/cwe_119.zig
+generated/targets/x86_64-macos/src_app/cwe_120.zig
+generated/targets/x86_64-macos/src_app/cwe_131.zig
+generated/targets/x86_64-macos/src_app/cwe_134.zig
+generated/targets/x86_64-macos/src_app/cwe_170.zig
+generated/targets/x86_64-macos/src_app/cwe_197.zig
+generated/targets/x86_64-macos/src_app/cwe_416.zig
+generated/targets/x86_64-macos/src_app/cwe_457.zig
+generated/targets/x86_64-macos/src_app/cwe_468.zig
+generated/targets/x86_64-macos/src_app/cwe_805.zig
+generated/targets/x86_64-macos/src_app/deref.zig
+generated/targets/x86_64-macos/src_app/duplicates.zig
+generated/targets/x86_64-macos/src_app/fct_param_counts.zig
+generated/targets/x86_64-macos/src_app/find_stats.zig
+generated/targets/x86_64-macos/src_app/find_taint.zig
+generated/targets/x86_64-macos/src_app/find_taint_cfg.zig
+generated/targets/x86_64-macos/src_app/find_taint_tbl.zig
+generated/targets/x86_64-macos/src_app/flatten.zig
+generated/targets/x86_64-macos/src_app/float.zig
+generated/targets/x86_64-macos/src_app/helpers.zig
+generated/targets/x86_64-macos/src_app/ident_check.zig
+generated/targets/x86_64-macos/src_app/ident_length.zig
+generated/targets/x86_64-macos/src_app/ifelseif.zig
+generated/targets/x86_64-macos/src_app/igrep.zig
+generated/targets/x86_64-macos/src_app/json_convert.zig
+generated/targets/x86_64-macos/src_app/lf.zig
+generated/targets/x86_64-macos/src_app/misra2004.zig
+generated/targets/x86_64-macos/src_app/nomacros.zig
+generated/targets/x86_64-macos/src_app/nr_cases.zig
+generated/targets/x86_64-macos/src_app/rule23_rule31.zig
+generated/targets/x86_64-macos/src_app/scope_check.zig
+generated/targets/x86_64-macos/src_app/stmnt_per_line.zig
+generated/targets/x86_64-macos/src_app/switch_default.zig
+helpers.zig
+main.zig
+runtime/windows/README.md
+runtime/windows/include/cobra_compat.h
+runtime/windows/include/locale_impl.h
+runtime/windows/include/regex.h
+runtime/windows/reference/regex/regcomp.c
+runtime/windows/reference/regex/regerror.c
+runtime/windows/reference/regex/regex.h
+runtime/windows/reference/regex/regexec.c
+runtime/windows/reference/regex/tre-mem.c
+runtime/windows/reference/regex/tre.h
+taint.zig
+tests/compare_tree.zig
+tests/differential.zig
+tests/fixed_clock.zig
+tests/launch.zig
+tests/rand_candidate.zig
+tests/rand_reference.zig
+tests/reference_trace.zig
+tests/schedules.zig
+tests/thread_trace.zig
+tooling/packages/aro/.gitattributes
+tooling/packages/aro/.github/workflows/ci.yml
+tooling/packages/aro/.gitignore
+tooling/packages/aro/LICENSE
+tooling/packages/aro/LICENSE-UNICODE
+tooling/packages/aro/README.md
+tooling/packages/aro/build.zig
+tooling/packages/aro/build.zig.zon
+tooling/packages/aro/build/generate_def.zig
+tooling/packages/aro/include/float.h
+tooling/packages/aro/include/iso646.h
+tooling/packages/aro/include/limits.h
+tooling/packages/aro/include/ptrcheck.h
+tooling/packages/aro/include/stdalign.h
+tooling/packages/aro/include/stdarg.h
+tooling/packages/aro/include/stdatomic.h
+tooling/packages/aro/include/stdbool.h
+tooling/packages/aro/include/stdckdint.h
+tooling/packages/aro/include/stddef.h
+tooling/packages/aro/include/stdint.h
+tooling/packages/aro/include/stdnoreturn.h
+tooling/packages/aro/include/varargs.h
+tooling/packages/aro/src/aro.zig
+tooling/packages/aro/src/aro/Attribute.zig
+tooling/packages/aro/src/aro/Attribute/Diagnostic.zig
+tooling/packages/aro/src/aro/Attribute/Map.zig
+tooling/packages/aro/src/aro/Attribute/Wip.zig
+tooling/packages/aro/src/aro/Builtins.zig
+tooling/packages/aro/src/aro/Builtins/TypeDescription.zig
+tooling/packages/aro/src/aro/Builtins/aarch64.def
+tooling/packages/aro/src/aro/Builtins/amdgcn.def
+tooling/packages/aro/src/aro/Builtins/arm.def
+tooling/packages/aro/src/aro/Builtins/bpf.def
+tooling/packages/aro/src/aro/Builtins/common.def
+tooling/packages/aro/src/aro/Builtins/eval.zig
+tooling/packages/aro/src/aro/Builtins/hexagon.def
+tooling/packages/aro/src/aro/Builtins/loongarch.def
+tooling/packages/aro/src/aro/Builtins/mips.def
+tooling/packages/aro/src/aro/Builtins/neon.def
+tooling/packages/aro/src/aro/Builtins/nvptx.def
+tooling/packages/aro/src/aro/Builtins/powerpc.def
+tooling/packages/aro/src/aro/Builtins/properties.zig
+tooling/packages/aro/src/aro/Builtins/riscv.def
+tooling/packages/aro/src/aro/Builtins/s390x.def
+tooling/packages/aro/src/aro/Builtins/ve.def
+tooling/packages/aro/src/aro/Builtins/wasm.def
+tooling/packages/aro/src/aro/Builtins/x86.def
+tooling/packages/aro/src/aro/Builtins/x86_64.def
+tooling/packages/aro/src/aro/Builtins/xcore.def
+tooling/packages/aro/src/aro/CodeGen.zig
+tooling/packages/aro/src/aro/Compilation.zig
+tooling/packages/aro/src/aro/DepFile.zig
+tooling/packages/aro/src/aro/Diagnostics.zig
+tooling/packages/aro/src/aro/Driver.zig
+tooling/packages/aro/src/aro/Driver/Distro.zig
+tooling/packages/aro/src/aro/Driver/GCCDetector.zig
+tooling/packages/aro/src/aro/Driver/GCCVersion.zig
+tooling/packages/aro/src/aro/Driver/Multilib.zig
+tooling/packages/aro/src/aro/Hideset.zig
+tooling/packages/aro/src/aro/InitList.zig
+tooling/packages/aro/src/aro/LangOpts.zig
+tooling/packages/aro/src/aro/Parser.zig
+tooling/packages/aro/src/aro/Parser/Diagnostic.zig
+tooling/packages/aro/src/aro/Pragma.zig
+tooling/packages/aro/src/aro/Preprocessor.zig
+tooling/packages/aro/src/aro/Preprocessor/Diagnostic.zig
+tooling/packages/aro/src/aro/Preprocessor/Parser.zig
+tooling/packages/aro/src/aro/Source.zig
+tooling/packages/aro/src/aro/StringInterner.zig
+tooling/packages/aro/src/aro/SymbolStack.zig
+tooling/packages/aro/src/aro/Target.zig
+tooling/packages/aro/src/aro/Tokenizer.zig
+tooling/packages/aro/src/aro/Tokenizer/number_literal.zig
+tooling/packages/aro/src/aro/Tokenizer/text_literal.zig
+tooling/packages/aro/src/aro/Toolchain.zig
+tooling/packages/aro/src/aro/Tree.zig
+tooling/packages/aro/src/aro/TypeStore.zig
+tooling/packages/aro/src/aro/Value.zig
+tooling/packages/aro/src/aro/annex_g.zig
+tooling/packages/aro/src/aro/char_info.zig
+tooling/packages/aro/src/aro/char_info/identifier_tables.zig
+tooling/packages/aro/src/aro/features.zig
+tooling/packages/aro/src/aro/pragmas/gcc.zig
+tooling/packages/aro/src/aro/pragmas/message.zig
+tooling/packages/aro/src/aro/pragmas/once.zig
+tooling/packages/aro/src/aro/pragmas/pack.zig
+tooling/packages/aro/src/aro/record_layout.zig
+tooling/packages/aro/src/aro/toolchains/Darwin.zig
+tooling/packages/aro/src/aro/toolchains/Linux.zig
+tooling/packages/aro/src/aro/tracy.zig
+tooling/packages/aro/src/assembly_backend.zig
+tooling/packages/aro/src/assembly_backend/x86_64.zig
+tooling/packages/aro/src/backend.zig
+tooling/packages/aro/src/backend/Assembly.zig
+tooling/packages/aro/src/backend/CodeGenOptions.zig
+tooling/packages/aro/src/backend/Interner.zig
+tooling/packages/aro/src/backend/Ir.zig
+tooling/packages/aro/src/backend/Ir/x86/Renderer.zig
+tooling/packages/aro/src/backend/Object.zig
+tooling/packages/aro/src/backend/Object/Elf.zig
+tooling/packages/aro/src/main.zig
+tooling/packages/aro/test/README.MD
+tooling/packages/aro/test/cases/#elifndef error.c
+tooling/packages/aro/test/cases/#elifndef.c
+tooling/packages/aro/test/cases/#embed.c
+tooling/packages/aro/test/cases/#if constant expression.c
+tooling/packages/aro/test/cases/#if expression error.c
+tooling/packages/aro/test/cases/#if expression macro ws.c
+tooling/packages/aro/test/cases/#ifdef.c
+tooling/packages/aro/test/cases/#pragma pack clang.c
+tooling/packages/aro/test/cases/#pragma pack gcc.c
+tooling/packages/aro/test/cases/#pragma pack msvc.c
+tooling/packages/aro/test/cases/#pragma pack pop restores alignment.c
+tooling/packages/aro/test/cases/#pragma pack.c
+tooling/packages/aro/test/cases/#pragma push then pop.c
+tooling/packages/aro/test/cases/X macro.c
+tooling/packages/aro/test/cases/_BitInt change size.c
+tooling/packages/aro/test/cases/_BitInt min max.c
+tooling/packages/aro/test/cases/_BitInt.c
+tooling/packages/aro/test/cases/_Float16.c
+tooling/packages/aro/test/cases/__VA_OPT__.c
+tooling/packages/aro/test/cases/__auto_type self init.c
+tooling/packages/aro/test/cases/__auto_type.c
+tooling/packages/aro/test/cases/__builtin_types_compatible_p.c
+tooling/packages/aro/test/cases/__float80 clang.c
+tooling/packages/aro/test/cases/__float80.c
+tooling/packages/aro/test/cases/__func__.c
+tooling/packages/aro/test/cases/__has_attribute with define.c
+tooling/packages/aro/test/cases/__has_attribute.c
+tooling/packages/aro/test/cases/__has_builtin.c
+tooling/packages/aro/test/cases/__has_extension.c
+tooling/packages/aro/test/cases/__has_feature.c
+tooling/packages/aro/test/cases/__has_include.c
+tooling/packages/aro/test/cases/__has_warning.c
+tooling/packages/aro/test/cases/__is_identifier.c
+tooling/packages/aro/test/cases/__is_target_arch.c
+tooling/packages/aro/test/cases/__is_target_clang_compat.c
+tooling/packages/aro/test/cases/__is_target_darwin.c
+tooling/packages/aro/test/cases/__is_target_os.c
+tooling/packages/aro/test/cases/__is_target_os_darwin_ios_clang_compat.c
+tooling/packages/aro/test/cases/__is_target_os_darwin_macos_clang_compat.c
+tooling/packages/aro/test/cases/__is_target_os_darwin_tvos_clang_compat.c
+tooling/packages/aro/test/cases/__is_target_os_darwin_watchos_clang_compat.c
+tooling/packages/aro/test/cases/__is_target_variant.c
+tooling/packages/aro/test/cases/__is_target_vendor.c
+tooling/packages/aro/test/cases/__is_target_vendor_apple.c
+tooling/packages/aro/test/cases/__line__.c
+tooling/packages/aro/test/cases/__mfp8 invalid.c
+tooling/packages/aro/test/cases/__mfp8 valid.c
+tooling/packages/aro/test/cases/address of label.c
+tooling/packages/aro/test/cases/adjust diagnostic levels.c
+tooling/packages/aro/test/cases/alignment on typedef msvc.c
+tooling/packages/aro/test/cases/alignment on typedef.c
+tooling/packages/aro/test/cases/alignment.c
+tooling/packages/aro/test/cases/alloc_align attribute.c
+tooling/packages/aro/test/cases/allow fp16 parameter.c
+tooling/packages/aro/test/cases/alternate spellings for signed.c
+tooling/packages/aro/test/cases/anonymous attributed field.c
+tooling/packages/aro/test/cases/anonymous_struct_ms.c
+tooling/packages/aro/test/cases/anonymous_struct_no-ms.c
+tooling/packages/aro/test/cases/apply pasted macro name.c
+tooling/packages/aro/test/cases/arithmetic conversion floats.c
+tooling/packages/aro/test/cases/arithmetic overflow.c
+tooling/packages/aro/test/cases/arm neon vectors.c
+tooling/packages/aro/test/cases/arm-acle-6.4 arm-eabi.c
+tooling/packages/aro/test/cases/arm-acle-6.4 armv7-a.c
+tooling/packages/aro/test/cases/arm-acle-6.4 armv7-m.c
+tooling/packages/aro/test/cases/arm-acle-6.4 armv8-a.c
+tooling/packages/aro/test/cases/arm-acle-7.5 llvm-21.c
+tooling/packages/aro/test/cases/arm-pic-predefines ropi rwpi.c
+tooling/packages/aro/test/cases/array argument is null.c
+tooling/packages/aro/test/cases/array argument too small.c
+tooling/packages/aro/test/cases/array designator too large.c
+tooling/packages/aro/test/cases/array of invalid.c
+tooling/packages/aro/test/cases/array of zero size type.c
+tooling/packages/aro/test/cases/array subscript with string.c
+tooling/packages/aro/test/cases/asm.c
+tooling/packages/aro/test/cases/assembly invalid token.c
+tooling/packages/aro/test/cases/assignment.c
+tooling/packages/aro/test/cases/ast/_Float16.c
+tooling/packages/aro/test/cases/ast/__float80.c
+tooling/packages/aro/test/cases/ast/arm neon vectors.c
+tooling/packages/aro/test/cases/ast/atomic.c
+tooling/packages/aro/test/cases/ast/attributed record fields.c
+tooling/packages/aro/test/cases/ast/attributed typeof.c
+tooling/packages/aro/test/cases/ast/block types.c
+tooling/packages/aro/test/cases/ast/builtin func types.c
+tooling/packages/aro/test/cases/ast/c23 auto.c
+tooling/packages/aro/test/cases/ast/c23 true false ast.c
+tooling/packages/aro/test/cases/ast/cast kinds.c
+tooling/packages/aro/test/cases/ast/complex init.c
+tooling/packages/aro/test/cases/ast/decayed attributed array.c
+tooling/packages/aro/test/cases/ast/enum sizes linux.c
+tooling/packages/aro/test/cases/ast/float eval method.c
+tooling/packages/aro/test/cases/ast/float types.c
+tooling/packages/aro/test/cases/ast/for decl stmt.c
+tooling/packages/aro/test/cases/ast/forever stmt.c
+tooling/packages/aro/test/cases/ast/gcc thread.c
+tooling/packages/aro/test/cases/ast/generic ast.c
+tooling/packages/aro/test/cases/ast/linkage.c
+tooling/packages/aro/test/cases/ast/msvc attribute keywords.c
+tooling/packages/aro/test/cases/ast/native half type.c
+tooling/packages/aro/test/cases/ast/nullability.c
+tooling/packages/aro/test/cases/ast/pointer index post increment.c
+tooling/packages/aro/test/cases/ast/promotion edge cases.c
+tooling/packages/aro/test/cases/ast/stdckdint_ast.c
+tooling/packages/aro/test/cases/ast/switch unsigned int.c
+tooling/packages/aro/test/cases/ast/tentative decls defined.c
+tooling/packages/aro/test/cases/ast/typeof quals.c
+tooling/packages/aro/test/cases/ast/typeof_unqual.c
+tooling/packages/aro/test/cases/ast/types.c
+tooling/packages/aro/test/cases/ast/vectors.c
+tooling/packages/aro/test/cases/atomic builtins.c
+tooling/packages/aro/test/cases/atomic.c
+tooling/packages/aro/test/cases/attribute errors.c
+tooling/packages/aro/test/cases/attributed anonymous record.c
+tooling/packages/aro/test/cases/attributed record fields.c
+tooling/packages/aro/test/cases/attributed typeof.c
+tooling/packages/aro/test/cases/attributes.c
+tooling/packages/aro/test/cases/avr 24-bit int.c
+tooling/packages/aro/test/cases/avr sizeof long.c
+tooling/packages/aro/test/cases/basic math.c
+tooling/packages/aro/test/cases/binary expressions.c
+tooling/packages/aro/test/cases/binary literal.c
+tooling/packages/aro/test/cases/bitfields.c
+tooling/packages/aro/test/cases/block types.c
+tooling/packages/aro/test/cases/bool bitfield packing.c
+tooling/packages/aro/test/cases/bounds_safety.c
+tooling/packages/aro/test/cases/builtin choose expr.c
+tooling/packages/aro/test/cases/builtin func types.c
+tooling/packages/aro/test/cases/builtin functions.c
+tooling/packages/aro/test/cases/builtin headers.c
+tooling/packages/aro/test/cases/builtin macro errors.c
+tooling/packages/aro/test/cases/builtin_constant_p.c
+tooling/packages/aro/test/cases/builtins-arm-exclusive.c
+tooling/packages/aro/test/cases/c17 char8_t enabled.c
+tooling/packages/aro/test/cases/c17 char8_t.c
+tooling/packages/aro/test/cases/c23 attributes.c
+tooling/packages/aro/test/cases/c23 auto.c
+tooling/packages/aro/test/cases/c23 char8_t disabled.c
+tooling/packages/aro/test/cases/c23 char8_t.c
+tooling/packages/aro/test/cases/c23 defines.c
+tooling/packages/aro/test/cases/c23 digit separators.c
+tooling/packages/aro/test/cases/c23 identifiers.c
+tooling/packages/aro/test/cases/c23 keywords.c
+tooling/packages/aro/test/cases/c23 missing type specifier.c
+tooling/packages/aro/test/cases/c23 static_assert.c
+tooling/packages/aro/test/cases/c23 stdarg.c
+tooling/packages/aro/test/cases/c23 stdint.c
+tooling/packages/aro/test/cases/c23 true false ast.c
+tooling/packages/aro/test/cases/c89 standard.c
+tooling/packages/aro/test/cases/c99 standard.c
+tooling/packages/aro/test/cases/call undeclared function with invalid type.c
+tooling/packages/aro/test/cases/call.c
+tooling/packages/aro/test/cases/calling convention.c
+tooling/packages/aro/test/cases/cast kinds.c
+tooling/packages/aro/test/cases/cast to same type.c
+tooling/packages/aro/test/cases/cast to union.c
+tooling/packages/aro/test/cases/casts.c
+tooling/packages/aro/test/cases/char literal sign extension.c
+tooling/packages/aro/test/cases/clang __BASE_FILE__.c
+tooling/packages/aro/test/cases/clang __FILE_NAME__.c
+tooling/packages/aro/test/cases/clang __INCLUDE_LEVEL__.c
+tooling/packages/aro/test/cases/clang integer suffixes arm64-apple-darwin.c
+tooling/packages/aro/test/cases/clang integer suffixes i386-linux-gnu.c
+tooling/packages/aro/test/cases/clang integer suffixes x86_64-linux-gnu.c
+tooling/packages/aro/test/cases/colon after #embed.c
+tooling/packages/aro/test/cases/comma operator.c
+tooling/packages/aro/test/cases/comment after define.c
+tooling/packages/aro/test/cases/complex float16.c
+tooling/packages/aro/test/cases/complex init.c
+tooling/packages/aro/test/cases/complex numbers clang.c
+tooling/packages/aro/test/cases/complex numbers gcc.c
+tooling/packages/aro/test/cases/complex values.c
+tooling/packages/aro/test/cases/compound literals.c
+tooling/packages/aro/test/cases/compound stmt fallthrough.c
+tooling/packages/aro/test/cases/concat improperly encoded strings.c
+tooling/packages/aro/test/cases/condexpr const folding.c
+tooling/packages/aro/test/cases/const decl folding.c
+tooling/packages/aro/test/cases/constexpr.c
+tooling/packages/aro/test/cases/containers.c
+tooling/packages/aro/test/cases/convertvector.c
+tooling/packages/aro/test/cases/darwin __float128.c
+tooling/packages/aro/test/cases/date expansion.c
+tooling/packages/aro/test/cases/debug dump macro names.c
+tooling/packages/aro/test/cases/debug dump macros and results.c
+tooling/packages/aro/test/cases/debug dump macros.c
+tooling/packages/aro/test/cases/decayed attributed array.c
+tooling/packages/aro/test/cases/declspec.c
+tooling/packages/aro/test/cases/deferred macro expansion.c
+tooling/packages/aro/test/cases/deprecated vars.c
+tooling/packages/aro/test/cases/deref void.c
+tooling/packages/aro/test/cases/designated init skip anonymous.c
+tooling/packages/aro/test/cases/designated_init.c
+tooling/packages/aro/test/cases/digraph pretty print.c
+tooling/packages/aro/test/cases/digraphs disabled.c
+tooling/packages/aro/test/cases/digraphs enabled.c
+tooling/packages/aro/test/cases/digraphs not supported.c
+tooling/packages/aro/test/cases/digraphs.c
+tooling/packages/aro/test/cases/divide by zero.c
+tooling/packages/aro/test/cases/dollars in identifiers.c
+tooling/packages/aro/test/cases/double long.c
+tooling/packages/aro/test/cases/duplicate typedef.c
+tooling/packages/aro/test/cases/embed/embed byte
+tooling/packages/aro/test/cases/embed/embed data
+tooling/packages/aro/test/cases/embed/empty
+tooling/packages/aro/test/cases/empty computed include.c
+tooling/packages/aro/test/cases/empty macro block expansion.c
+tooling/packages/aro/test/cases/empty records.c
+tooling/packages/aro/test/cases/empty va args comma delete c99.c
+tooling/packages/aro/test/cases/empty variadic paste.c
+tooling/packages/aro/test/cases/enum attributes clang.c
+tooling/packages/aro/test/cases/enum attributes gcc.c
+tooling/packages/aro/test/cases/enum fixed.c
+tooling/packages/aro/test/cases/enum overflow linux.c
+tooling/packages/aro/test/cases/enum overflow msvc.c
+tooling/packages/aro/test/cases/enum pointer.c
+tooling/packages/aro/test/cases/enum sizes linux.c
+tooling/packages/aro/test/cases/enum sizes windows.c
+tooling/packages/aro/test/cases/enumerator constants.c
+tooling/packages/aro/test/cases/expand #pragma args.c
+tooling/packages/aro/test/cases/expanded/#elifndef.c
+tooling/packages/aro/test/cases/expanded/#if constant expression.c
+tooling/packages/aro/test/cases/expanded/#ifdef.c
+tooling/packages/aro/test/cases/expanded/X macro.c
+tooling/packages/aro/test/cases/expanded/__has_attribute with define.c
+tooling/packages/aro/test/cases/expanded/__line__.c
+tooling/packages/aro/test/cases/expanded/apply pasted macro name.c
+tooling/packages/aro/test/cases/expanded/clang __BASE_FILE__.c
+tooling/packages/aro/test/cases/expanded/clang __FILE_NAME__.c
+tooling/packages/aro/test/cases/expanded/clang __INCLUDE_LEVEL__.c
+tooling/packages/aro/test/cases/expanded/debug dump macro names.c
+tooling/packages/aro/test/cases/expanded/debug dump macros and results.c
+tooling/packages/aro/test/cases/expanded/debug dump macros.c
+tooling/packages/aro/test/cases/expanded/deferred macro expansion.c
+tooling/packages/aro/test/cases/expanded/digraph pretty print.c
+tooling/packages/aro/test/cases/expanded/empty macro block expansion.c
+tooling/packages/aro/test/cases/expanded/empty va args comma delete c99.c
+tooling/packages/aro/test/cases/expanded/empty variadic paste.c
+tooling/packages/aro/test/cases/expanded/float header aarch64-linux-gnu.c
+tooling/packages/aro/test/cases/expanded/float header netbsd 6.99.26.c
+tooling/packages/aro/test/cases/expanded/float header x86-64-linux.c
+tooling/packages/aro/test/cases/expanded/function macro expansion.c
+tooling/packages/aro/test/cases/expanded/gnu variadic macros.c
+tooling/packages/aro/test/cases/expanded/lazy macro.c
+tooling/packages/aro/test/cases/expanded/line counter.c
+tooling/packages/aro/test/cases/expanded/macro expands to self after pasting.c
+tooling/packages/aro/test/cases/expanded/macro expansion disabled.c
+tooling/packages/aro/test/cases/expanded/macro expansion exhaustion.c
+tooling/packages/aro/test/cases/expanded/macro re-expansion.c
+tooling/packages/aro/test/cases/expanded/macro self definition.c
+tooling/packages/aro/test/cases/expanded/macro token pasting order.c
+tooling/packages/aro/test/cases/expanded/macro unbalanced parens call.c
+tooling/packages/aro/test/cases/expanded/macro whitespace.c
+tooling/packages/aro/test/cases/expanded/multiline comment.c
+tooling/packages/aro/test/cases/expanded/nested #ifs.c
+tooling/packages/aro/test/cases/expanded/nested macro call.c
+tooling/packages/aro/test/cases/expanded/object macro expansion.c
+tooling/packages/aro/test/cases/expanded/object macro token pasting.c
+tooling/packages/aro/test/cases/expanded/paste operator whitespace.c
+tooling/packages/aro/test/cases/expanded/placeholder tokens pasting.c
+tooling/packages/aro/test/cases/expanded/preserve comments paste whitespace.c
+tooling/packages/aro/test/cases/expanded/preserve comments.c
+tooling/packages/aro/test/cases/expanded/recursive call non-expanded parens.c
+tooling/packages/aro/test/cases/expanded/recursive func macro.c
+tooling/packages/aro/test/cases/expanded/recursive object macro.c
+tooling/packages/aro/test/cases/expanded/repeated paste macro argument.c
+tooling/packages/aro/test/cases/expanded/rparen hideset in argument expansion.c
+tooling/packages/aro/test/cases/expanded/source epoch.c
+tooling/packages/aro/test/cases/expanded/standard-concatenation-strings-example.c
+tooling/packages/aro/test/cases/expanded/standard-placeholder-example.c
+tooling/packages/aro/test/cases/expanded/standard-redefinition-reexamination-example.c
+tooling/packages/aro/test/cases/expanded/stringify invalid escape.c
+tooling/packages/aro/test/cases/expanded/token paste delete comma gnu.c
+tooling/packages/aro/test/cases/expanded/unspecified expansion.c
+tooling/packages/aro/test/cases/expanded/var args macro functions.c
+tooling/packages/aro/test/cases/expanded/whitespace macro arguments.c
+tooling/packages/aro/test/cases/expr pretty printing.c
+tooling/packages/aro/test/cases/extended identifiers c11.c
+tooling/packages/aro/test/cases/extended identifiers c99.c
+tooling/packages/aro/test/cases/extension.c
+tooling/packages/aro/test/cases/extern variables.c
+tooling/packages/aro/test/cases/feature as extension pedantic.c
+tooling/packages/aro/test/cases/feature as extension.c
+tooling/packages/aro/test/cases/filename_macros.c
+tooling/packages/aro/test/cases/fixed size integer constants x86_64-linux-gnu.c
+tooling/packages/aro/test/cases/float array size.c
+tooling/packages/aro/test/cases/float builtins.c
+tooling/packages/aro/test/cases/float eval method.c
+tooling/packages/aro/test/cases/float header aarch64-linux-gnu.c
+tooling/packages/aro/test/cases/float header netbsd 6.99.26.c
+tooling/packages/aro/test/cases/float header x86-64-linux.c
+tooling/packages/aro/test/cases/float to int.c
+tooling/packages/aro/test/cases/float types.c
+tooling/packages/aro/test/cases/float values.c
+tooling/packages/aro/test/cases/for decl stmt.c
+tooling/packages/aro/test/cases/forever stmt.c
+tooling/packages/aro/test/cases/fp16 parameter aarch64.c
+tooling/packages/aro/test/cases/fp16 parameter.c
+tooling/packages/aro/test/cases/frameworks/SimpleFramework.framework/Headers/Foo.h
+tooling/packages/aro/test/cases/frameworks/UmbrellaFramework.framework/Frameworks/SubFrameworkA.framework/Headers/SubFrameworkA.h
+tooling/packages/aro/test/cases/frameworks/UmbrellaFramework.framework/Frameworks/SubFrameworkB.framework/Headers/SubFrameworkB.h
+tooling/packages/aro/test/cases/frameworks/UmbrellaFramework.framework/Frameworks/SubFrameworkC.framework/Headers/SubFrameworkC.h
+tooling/packages/aro/test/cases/frameworks/UmbrellaFramework.framework/Headers/UmbrellaFramework.h
+tooling/packages/aro/test/cases/function macro expansion.c
+tooling/packages/aro/test/cases/functions.c
+tooling/packages/aro/test/cases/gcc thread.c
+tooling/packages/aro/test/cases/generated location.c
+tooling/packages/aro/test/cases/generic ast.c
+tooling/packages/aro/test/cases/generic.c
+tooling/packages/aro/test/cases/global register.c
+tooling/packages/aro/test/cases/gnu alignof.c
+tooling/packages/aro/test/cases/gnu designated init extension.c
+tooling/packages/aro/test/cases/gnu inline assembly statements.c
+tooling/packages/aro/test/cases/gnu pointer arith.c
+tooling/packages/aro/test/cases/gnu variadic macros.c
+tooling/packages/aro/test/cases/gnu89 standard.c
+tooling/packages/aro/test/cases/gnuc version default clang.c
+tooling/packages/aro/test/cases/gnuc version default gcc.c
+tooling/packages/aro/test/cases/gnuc version default msvc.c
+tooling/packages/aro/test/cases/gnuc version default.c
+tooling/packages/aro/test/cases/gnuc version empty.c
+tooling/packages/aro/test/cases/gnuc version override.c
+tooling/packages/aro/test/cases/guard defined outside header.c
+tooling/packages/aro/test/cases/guard undef.c
+tooling/packages/aro/test/cases/hash_hash at func macro start.c
+tooling/packages/aro/test/cases/hello world.c
+tooling/packages/aro/test/cases/hide warnings.c
+tooling/packages/aro/test/cases/idirafter shadows include.c
+tooling/packages/aro/test/cases/ignored attributes.c
+tooling/packages/aro/test/cases/imacros flag.c
+tooling/packages/aro/test/cases/imaginary constants.c
+tooling/packages/aro/test/cases/implicit main return zero.c
+tooling/packages/aro/test/cases/implicitly unsigned literal.c
+tooling/packages/aro/test/cases/include flag.c
+tooling/packages/aro/test/cases/include framework.c
+tooling/packages/aro/test/cases/include pragma.c
+tooling/packages/aro/test/cases/include umbrella framework.c
+tooling/packages/aro/test/cases/include/__line__.h
+tooling/packages/aro/test/cases/include/base_file_redirect.h
+tooling/packages/aro/test/cases/include/correct_guard.h
+tooling/packages/aro/test/cases/include/extra_tokens.h
+tooling/packages/aro/test/cases/include/filename_macros/a.h
+tooling/packages/aro/test/cases/include/filename_macros/b.h
+tooling/packages/aro/test/cases/include/global_var.h
+tooling/packages/aro/test/cases/include/global_var_once.h
+tooling/packages/aro/test/cases/include/global_var_once_pragma_operator.h
+tooling/packages/aro/test/cases/include/incorrect_guard.h
+tooling/packages/aro/test/cases/include/iquote/iquote_test.h
+tooling/packages/aro/test/cases/include/mixed/other_mixed.h
+tooling/packages/aro/test/cases/include/ms-ext/include other.h
+tooling/packages/aro/test/cases/include/my_include.h
+tooling/packages/aro/test/cases/include/nested_include_1.h
+tooling/packages/aro/test/cases/include/nested_include_2.h
+tooling/packages/aro/test/cases/include/next/SimpleFramework.framework/Headers/Foo.h
+tooling/packages/aro/test/cases/include/next/my_include.h
+tooling/packages/aro/test/cases/include/next/other.h
+tooling/packages/aro/test/cases/include/next/same_name.h
+tooling/packages/aro/test/cases/include/other.h
+tooling/packages/aro/test/cases/include/other_mixed.h
+tooling/packages/aro/test/cases/include/pragma_once_not_at_start/a.h
+tooling/packages/aro/test/cases/include/pragma_once_not_at_start/b.h
+tooling/packages/aro/test/cases/include/pragma_once_not_at_start/c.h
+tooling/packages/aro/test/cases/include/pragma_once_shared.h
+tooling/packages/aro/test/cases/include/pragma_once_types.h
+tooling/packages/aro/test/cases/include/right/target.h
+tooling/packages/aro/test/cases/include/same_name.h
+tooling/packages/aro/test/cases/include/system/next/same_name_system.h
+tooling/packages/aro/test/cases/include/system/same_name_system.h
+tooling/packages/aro/test/cases/include/test_helpers.h
+tooling/packages/aro/test/cases/include/two  spaces/three   spaces.h
+tooling/packages/aro/test/cases/include/wrong/target.h
+tooling/packages/aro/test/cases/include_next.c
+tooling/packages/aro/test/cases/include_next_mixed.c
+tooling/packages/aro/test/cases/incomplete types.c
+tooling/packages/aro/test/cases/incorrect guard.c
+tooling/packages/aro/test/cases/incorrect macro arg count.c
+tooling/packages/aro/test/cases/incorrect typeof usage.c
+tooling/packages/aro/test/cases/indirect macro invocation wrong arg count.c
+tooling/packages/aro/test/cases/initializers.c
+tooling/packages/aro/test/cases/int128.c
+tooling/packages/aro/test/cases/integer conversions 32bit.c
+tooling/packages/aro/test/cases/integer conversions.c
+tooling/packages/aro/test/cases/integer literal macros.c
+tooling/packages/aro/test/cases/integer literal promotion warning clang.c
+tooling/packages/aro/test/cases/integer literal promotion warning gcc 32.c
+tooling/packages/aro/test/cases/integer literal promotion warning gcc 64.c
+tooling/packages/aro/test/cases/intmax_t.c
+tooling/packages/aro/test/cases/intptr_t.c
+tooling/packages/aro/test/cases/invalid _BitInt pointer.c
+tooling/packages/aro/test/cases/invalid attributes.c
+tooling/packages/aro/test/cases/invalid continuation byte at eof.c
+tooling/packages/aro/test/cases/invalid epoch.c
+tooling/packages/aro/test/cases/invalid expr inside parens.c
+tooling/packages/aro/test/cases/invalid k&r functions.c
+tooling/packages/aro/test/cases/invalid specifier in typename.c
+tooling/packages/aro/test/cases/invalid types.c
+tooling/packages/aro/test/cases/iquote.c
+tooling/packages/aro/test/cases/keyword hidden by macro.c
+tooling/packages/aro/test/cases/kr_def_deprecated.c
+tooling/packages/aro/test/cases/labeled return.c
+tooling/packages/aro/test/cases/latin1.c
+tooling/packages/aro/test/cases/layout overflow.c
+tooling/packages/aro/test/cases/lazy macro.c
+tooling/packages/aro/test/cases/least and fast int.c
+tooling/packages/aro/test/cases/limits header.c
+tooling/packages/aro/test/cases/line counter.c
+tooling/packages/aro/test/cases/linkage.c
+tooling/packages/aro/test/cases/linux __float128.c
+tooling/packages/aro/test/cases/macro argument evaluation.c
+tooling/packages/aro/test/cases/macro backtrace limit.c
+tooling/packages/aro/test/cases/macro backtrace.c
+tooling/packages/aro/test/cases/macro definition errors.c
+tooling/packages/aro/test/cases/macro expands to self after pasting.c
+tooling/packages/aro/test/cases/macro expansion disabled.c
+tooling/packages/aro/test/cases/macro expansion exhaustion.c
+tooling/packages/aro/test/cases/macro expansion to defined parsed.c
+tooling/packages/aro/test/cases/macro expansion to defined.c
+tooling/packages/aro/test/cases/macro keyword normalization.c
+tooling/packages/aro/test/cases/macro re-expansion.c
+tooling/packages/aro/test/cases/macro redefinition.c
+tooling/packages/aro/test/cases/macro self definition.c
+tooling/packages/aro/test/cases/macro token pasting order.c
+tooling/packages/aro/test/cases/macro unbalanced parens call.c
+tooling/packages/aro/test/cases/macro whitespace.c
+tooling/packages/aro/test/cases/main wrong return type.c
+tooling/packages/aro/test/cases/member expr.c
+tooling/packages/aro/test/cases/misplaced attribute.c
+tooling/packages/aro/test/cases/missing newline before eof.c
+tooling/packages/aro/test/cases/missing type specifier.c
+tooling/packages/aro/test/cases/ms-extensions.c
+tooling/packages/aro/test/cases/msp430 builtin types.c
+tooling/packages/aro/test/cases/msvc anonymous default pack clang.c
+tooling/packages/aro/test/cases/msvc anonymous default pack.c
+tooling/packages/aro/test/cases/msvc attribute keywords.c
+tooling/packages/aro/test/cases/msvc boolean bitfield.c
+tooling/packages/aro/test/cases/msvc flexible array in union.c
+tooling/packages/aro/test/cases/msvc integer suffixes.c
+tooling/packages/aro/test/cases/msvc macros.c
+tooling/packages/aro/test/cases/msvc pointer keywords.c
+tooling/packages/aro/test/cases/msvc required alignment through array.c
+tooling/packages/aro/test/cases/msvc typedef alignment inheritance clang.c
+tooling/packages/aro/test/cases/msvc typedef alignment inheritance.c
+tooling/packages/aro/test/cases/msvc zero size array.c
+tooling/packages/aro/test/cases/multiline comment.c
+tooling/packages/aro/test/cases/nameless param.c
+tooling/packages/aro/test/cases/native half type.c
+tooling/packages/aro/test/cases/negative and too big shift count.c
+tooling/packages/aro/test/cases/nested #ifs.c
+tooling/packages/aro/test/cases/nested attributes.c
+tooling/packages/aro/test/cases/nested invalid struct layout.c
+tooling/packages/aro/test/cases/nested macro call.c
+tooling/packages/aro/test/cases/nested unterminated macro clang.c
+tooling/packages/aro/test/cases/nested unterminated macro gcc.c
+tooling/packages/aro/test/cases/newline splicing.c
+tooling/packages/aro/test/cases/nl in macro param.c
+tooling/packages/aro/test/cases/no declarations.c
+tooling/packages/aro/test/cases/no declspec.c
+tooling/packages/aro/test/cases/no dollars in identifiers.c
+tooling/packages/aro/test/cases/no inline asm.c
+tooling/packages/aro/test/cases/no optimizations.c
+tooling/packages/aro/test/cases/non string attribute.c
+tooling/packages/aro/test/cases/nonnull attribute errors.c
+tooling/packages/aro/test/cases/nonnull attribute.c
+tooling/packages/aro/test/cases/null directives with #if.c
+tooling/packages/aro/test/cases/nullability.c
+tooling/packages/aro/test/cases/nullptr.c
+tooling/packages/aro/test/cases/numbers.c
+tooling/packages/aro/test/cases/object macro expands to function macro.c
+tooling/packages/aro/test/cases/object macro expansion.c
+tooling/packages/aro/test/cases/object macro token pasting.c
+tooling/packages/aro/test/cases/offsetof.c
+tooling/packages/aro/test/cases/old style flexible array.c
+tooling/packages/aro/test/cases/optimize define.c
+tooling/packages/aro/test/cases/optimize size flags.c
+tooling/packages/aro/test/cases/packed member address.c
+tooling/packages/aro/test/cases/parser using typeof types.c
+tooling/packages/aro/test/cases/paste operator whitespace.c
+tooling/packages/aro/test/cases/pic1.c
+tooling/packages/aro/test/cases/pic2.c
+tooling/packages/aro/test/cases/pie1.c
+tooling/packages/aro/test/cases/pie2.c
+tooling/packages/aro/test/cases/placeholder tokens pasting.c
+tooling/packages/aro/test/cases/placemarker at expr start.c
+tooling/packages/aro/test/cases/placemarker at include start.c
+tooling/packages/aro/test/cases/pointer index post increment.c
+tooling/packages/aro/test/cases/pointer subtraction.c
+tooling/packages/aro/test/cases/ppc elf v1.c
+tooling/packages/aro/test/cases/ppc elf v2.c
+tooling/packages/aro/test/cases/pragma changes warning to error in parser.c
+tooling/packages/aro/test/cases/pragma during parsing.c
+tooling/packages/aro/test/cases/pragma once not at start of file.c
+tooling/packages/aro/test/cases/pragma once self include.c
+tooling/packages/aro/test/cases/pragma once.c
+tooling/packages/aro/test/cases/pragma operator.c
+tooling/packages/aro/test/cases/pragma poison.c
+tooling/packages/aro/test/cases/pragma warning and error.c
+tooling/packages/aro/test/cases/pragma without terminating newline.c
+tooling/packages/aro/test/cases/predefined macros.c
+tooling/packages/aro/test/cases/preprocessor binary operators.c
+tooling/packages/aro/test/cases/preserve comments in macros.c
+tooling/packages/aro/test/cases/preserve comments paste whitespace.c
+tooling/packages/aro/test/cases/preserve comments.c
+tooling/packages/aro/test/cases/promotion edge cases.c
+tooling/packages/aro/test/cases/recursive call non-expanded parens.c
+tooling/packages/aro/test/cases/recursive func macro.c
+tooling/packages/aro/test/cases/recursive object macro.c
+tooling/packages/aro/test/cases/redefine invalid typedef.c
+tooling/packages/aro/test/cases/redefine typedef.c
+tooling/packages/aro/test/cases/redefinitions.c
+tooling/packages/aro/test/cases/relocations.c
+tooling/packages/aro/test/cases/repeated paste macro argument.c
+tooling/packages/aro/test/cases/repeated preprocessor tokens.c
+tooling/packages/aro/test/cases/return.c
+tooling/packages/aro/test/cases/riscv hard-float predefined macros.c
+tooling/packages/aro/test/cases/riscv no-float predefined macros.c
+tooling/packages/aro/test/cases/riscv single-float predefined macros.c
+tooling/packages/aro/test/cases/riscv soft-float predefined macros.c
+tooling/packages/aro/test/cases/rparen hideset in argument expansion.c
+tooling/packages/aro/test/cases/self_include.c
+tooling/packages/aro/test/cases/shufflevector.c
+tooling/packages/aro/test/cases/signed char.c
+tooling/packages/aro/test/cases/signed remainder.c
+tooling/packages/aro/test/cases/sizeof alignof.c
+tooling/packages/aro/test/cases/sizeof variably modified types.c
+tooling/packages/aro/test/cases/source epoch.c
+tooling/packages/aro/test/cases/spliced newline in char literal.c
+tooling/packages/aro/test/cases/spliced newline in string literal.c
+tooling/packages/aro/test/cases/standard attributes.c
+tooling/packages/aro/test/cases/standard-concatenation-strings-example.c
+tooling/packages/aro/test/cases/standard-placeholder-example.c
+tooling/packages/aro/test/cases/standard-redefinition-reexamination-example.c
+tooling/packages/aro/test/cases/statement expressions.c
+tooling/packages/aro/test/cases/statements.c
+tooling/packages/aro/test/cases/static assert messages.c
+tooling/packages/aro/test/cases/stdarg.c
+tooling/packages/aro/test/cases/stdckdint.c
+tooling/packages/aro/test/cases/stdckdint_ast.c
+tooling/packages/aro/test/cases/stringify backslashes.c
+tooling/packages/aro/test/cases/stringify invalid escape.c
+tooling/packages/aro/test/cases/stringify invalid.c
+tooling/packages/aro/test/cases/strings.c
+tooling/packages/aro/test/cases/subscript.c
+tooling/packages/aro/test/cases/switch unsigned int.c
+tooling/packages/aro/test/cases/target_macros driverkit.c
+tooling/packages/aro/test/cases/target_macros ios.c
+tooling/packages/aro/test/cases/target_macros iphone.c
+tooling/packages/aro/test/cases/target_macros linux.c
+tooling/packages/aro/test/cases/target_macros maccatalyst.c
+tooling/packages/aro/test/cases/target_macros macos.c
+tooling/packages/aro/test/cases/target_macros simulator.c
+tooling/packages/aro/test/cases/target_macros tvos.c
+tooling/packages/aro/test/cases/target_macros uefi.c
+tooling/packages/aro/test/cases/target_macros unix.c
+tooling/packages/aro/test/cases/target_macros visionos.c
+tooling/packages/aro/test/cases/target_macros watchos.c
+tooling/packages/aro/test/cases/target_macros windows.c
+tooling/packages/aro/test/cases/tentative array.c
+tooling/packages/aro/test/cases/tentative decls defined.c
+tooling/packages/aro/test/cases/tentative definitions.c
+tooling/packages/aro/test/cases/token paste delete comma gnu.c
+tooling/packages/aro/test/cases/transparent_union.c
+tooling/packages/aro/test/cases/two pragmas one define.c
+tooling/packages/aro/test/cases/type_resolution.c
+tooling/packages/aro/test/cases/typedef array qualifiers.c
+tooling/packages/aro/test/cases/typedef extra specifiers disallowed.c
+tooling/packages/aro/test/cases/typeof incomplete array.c
+tooling/packages/aro/test/cases/typeof invalid pointer.c
+tooling/packages/aro/test/cases/typeof pointer wrong size.c
+tooling/packages/aro/test/cases/typeof quals.c
+tooling/packages/aro/test/cases/typeof.c
+tooling/packages/aro/test/cases/typeof_unqual.c
+tooling/packages/aro/test/cases/types.c
+tooling/packages/aro/test/cases/u8 character constant.c
+tooling/packages/aro/test/cases/ucn identifiers.c
+tooling/packages/aro/test/cases/uefi intmax_t.c
+tooling/packages/aro/test/cases/unaligned u16 string literal.c
+tooling/packages/aro/test/cases/unary expressions.c
+tooling/packages/aro/test/cases/unavailable results.c
+tooling/packages/aro/test/cases/undef.c
+tooling/packages/aro/test/cases/undefined macro.c
+tooling/packages/aro/test/cases/unexpected pragmas.c
+tooling/packages/aro/test/cases/unexpected_type_name.c
+tooling/packages/aro/test/cases/unknown pragmas.c
+tooling/packages/aro/test/cases/unmatched macro paren.c
+tooling/packages/aro/test/cases/unreachable code.c
+tooling/packages/aro/test/cases/unreachable.c
+tooling/packages/aro/test/cases/unsigned char.c
+tooling/packages/aro/test/cases/unspecified expansion.c
+tooling/packages/aro/test/cases/unterminated char literal.c
+tooling/packages/aro/test/cases/unterminated comment in preprocessor expression.c
+tooling/packages/aro/test/cases/unterminated comment.c
+tooling/packages/aro/test/cases/unterminated macro function at eof clang.c
+tooling/packages/aro/test/cases/unterminated macro function at eof gcc.c
+tooling/packages/aro/test/cases/unterminated string literal.c
+tooling/packages/aro/test/cases/unused locals.c
+tooling/packages/aro/test/cases/unused.c
+tooling/packages/aro/test/cases/va_arg_pack.c
+tooling/packages/aro/test/cases/var args macro functions.c
+tooling/packages/aro/test/cases/vectorcall.c
+tooling/packages/aro/test/cases/vectors.c
+tooling/packages/aro/test/cases/visibility.c
+tooling/packages/aro/test/cases/vla.c
+tooling/packages/aro/test/cases/void star.c
+tooling/packages/aro/test/cases/warn unused result.c
+tooling/packages/aro/test/cases/whitespace macro arguments.c
+tooling/packages/aro/test/cases/wide character constants.c
+tooling/packages/aro/test/cases/wide strings.c
+tooling/packages/aro/test/cases/zero argument macro.c
+tooling/packages/aro/test/cases/zero length array.c
+tooling/packages/aro/test/cases/zero length multidimensional array.c
+tooling/packages/aro/test/docker/fuzz/Dockerfile
+tooling/packages/aro/test/fuzz/fuzz_lib.zig
+tooling/packages/aro/test/fuzz/main.c
+tooling/packages/aro/test/record_readme.md
+tooling/packages/aro/test/record_runner.zig
+tooling/packages/aro/test/records/0001_test.c
+tooling/packages/aro/test/records/0002_test.c
+tooling/packages/aro/test/records/0003_test.c
+tooling/packages/aro/test/records/0004_test.c
+tooling/packages/aro/test/records/0005_test.c
+tooling/packages/aro/test/records/0006_test.c
+tooling/packages/aro/test/records/0007_test.c
+tooling/packages/aro/test/records/0008_test.c
+tooling/packages/aro/test/records/0009_test.c
+tooling/packages/aro/test/records/0010_test.c
+tooling/packages/aro/test/records/0011_test.c
+tooling/packages/aro/test/records/0012_test.c
+tooling/packages/aro/test/records/0013_test.c
+tooling/packages/aro/test/records/0014_test.c
+tooling/packages/aro/test/records/0015_test.c
+tooling/packages/aro/test/records/0016_test.c
+tooling/packages/aro/test/records/0017_test.c
+tooling/packages/aro/test/records/0018_test.c
+tooling/packages/aro/test/records/0019_test.c
+tooling/packages/aro/test/records/0020_test.c
+tooling/packages/aro/test/records/0021_test.c
+tooling/packages/aro/test/records/0022_test.c
+tooling/packages/aro/test/records/0023_test.c
+tooling/packages/aro/test/records/0024_test.c
+tooling/packages/aro/test/records/0025_test.c
+tooling/packages/aro/test/records/0026_test.c
+tooling/packages/aro/test/records/0027_test.c
+tooling/packages/aro/test/records/0028_test.c
+tooling/packages/aro/test/records/0029_test.c
+tooling/packages/aro/test/records/0030_test.c
+tooling/packages/aro/test/records/0031_test.c
+tooling/packages/aro/test/records/0032_test.c
+tooling/packages/aro/test/records/0033_test.c
+tooling/packages/aro/test/records/0034_test.c
+tooling/packages/aro/test/records/0035_test.c
+tooling/packages/aro/test/records/0036_test.c
+tooling/packages/aro/test/records/0037_test.c
+tooling/packages/aro/test/records/0038_test.c
+tooling/packages/aro/test/records/0039_test.c
+tooling/packages/aro/test/records/0040_test.c
+tooling/packages/aro/test/records/0041_test.c
+tooling/packages/aro/test/records/0042_test.c
+tooling/packages/aro/test/records/0043_test.c
+tooling/packages/aro/test/records/0044_test.c
+tooling/packages/aro/test/records/0045_test.c
+tooling/packages/aro/test/records/0046_test.c
+tooling/packages/aro/test/records/0047_test.c
+tooling/packages/aro/test/records/0048_test.c
+tooling/packages/aro/test/records/0049_test.c
+tooling/packages/aro/test/records/0050_test.c
+tooling/packages/aro/test/records/0051_test.c
+tooling/packages/aro/test/records/0052_test.c
+tooling/packages/aro/test/records/0053_test.c
+tooling/packages/aro/test/records/0054_test.c
+tooling/packages/aro/test/records/0055_test.c
+tooling/packages/aro/test/records/0056_test.c
+tooling/packages/aro/test/records/0057_test.c
+tooling/packages/aro/test/records/0058_test.c
+tooling/packages/aro/test/records/0059_test.c
+tooling/packages/aro/test/records/0060_test.c
+tooling/packages/aro/test/records/0061_test.c
+tooling/packages/aro/test/records/0062_test.c
+tooling/packages/aro/test/records/0063_test.c
+tooling/packages/aro/test/records/0064_test.c
+tooling/packages/aro/test/records/0065_test.c
+tooling/packages/aro/test/records/0066_test.c
+tooling/packages/aro/test/records/0067_test.c
+tooling/packages/aro/test/records/0068_test.c
+tooling/packages/aro/test/records/0069_test.c
+tooling/packages/aro/test/records/0070_test.c
+tooling/packages/aro/test/records/0071_test.c
+tooling/packages/aro/test/records/0072_test.c
+tooling/packages/aro/test/records/0073_test.c
+tooling/packages/aro/test/records/0074_test.c
+tooling/packages/aro/test/records/0075_test.c
+tooling/packages/aro/test/records/0076_test.c
+tooling/packages/aro/test/records/0077_test.c
+tooling/packages/aro/test/records/0078_test.c
+tooling/packages/aro/test/records/0079_test.c
+tooling/packages/aro/test/records/0080_test.c
+tooling/packages/aro/test/records/0081_test.c
+tooling/packages/aro/test/records/0082_test.c
+tooling/packages/aro/test/records/0083_test.c
+tooling/packages/aro/test/records/0084_test.c
+tooling/packages/aro/test/records/0085_test.c
+tooling/packages/aro/test/records/0086_test.c
+tooling/packages/aro/test/records/0087_test.c
+tooling/packages/aro/test/records/0088_test.c
+tooling/packages/aro/test/runner.zig
+tooling/packages/translate-c/.forgejo/workflows/ci.yml
+tooling/packages/translate-c/.gitattributes
+tooling/packages/translate-c/.gitignore
+tooling/packages/translate-c/LICENSE
+tooling/packages/translate-c/README.md
+tooling/packages/translate-c/build.zig
+tooling/packages/translate-c/build.zig.zon
+tooling/packages/translate-c/build/Translator.zig
+tooling/packages/translate-c/examples/README.md
+tooling/packages/translate-c/examples/build.zig
+tooling/packages/translate-c/examples/build.zig.zon
+tooling/packages/translate-c/examples/compile_c/build.zig
+tooling/packages/translate-c/examples/compile_c/build.zig.zon
+tooling/packages/translate-c/examples/compile_c/main.c
+tooling/packages/translate-c/examples/import_header/build.zig
+tooling/packages/translate-c/examples/import_header/build.zig.zon
+tooling/packages/translate-c/examples/import_header/header.h
+tooling/packages/translate-c/examples/import_header/main.zig
+tooling/packages/translate-c/examples/use_static_lib/build.zig
+tooling/packages/translate-c/examples/use_static_lib/build.zig.zon
+tooling/packages/translate-c/examples/use_static_lib/libfoo/add.c
+tooling/packages/translate-c/examples/use_static_lib/libfoo/add.h
+tooling/packages/translate-c/examples/use_static_lib/libfoo/print.c
+tooling/packages/translate-c/examples/use_static_lib/libfoo/print.h
+tooling/packages/translate-c/examples/use_static_lib/main.zig
+tooling/packages/translate-c/lib/c_builtins.zig
+tooling/packages/translate-c/lib/helpers.zig
+tooling/packages/translate-c/src/MacroTranslator.zig
+tooling/packages/translate-c/src/PatternList.zig
+tooling/packages/translate-c/src/Scope.zig
+tooling/packages/translate-c/src/Translator.zig
+tooling/packages/translate-c/src/ast.zig
+tooling/packages/translate-c/src/builtins.zig
+tooling/packages/translate-c/src/helpers.zig
+tooling/packages/translate-c/src/main.zig
+tooling/packages/translate-c/test/cases.zig
+tooling/packages/translate-c/test/cases/run/Address_of_function_is_no-op.c
+tooling/packages/translate-c/test/cases/run/Allow_non-const_char_ptr_string_literals.c
+tooling/packages/translate-c/test/cases/run/Array_initializers_(string_literals,_incomplete_arrays).c
+tooling/packages/translate-c/test/cases/run/Boolean_expression_coerced_to_int.c
+tooling/packages/translate-c/test/cases/run/C_built-ins.c
+tooling/packages/translate-c/test/cases/run/Cast-to-union.c
+tooling/packages/translate-c/test/cases/run/Cast_boolean_expression_result_to_int.c
+tooling/packages/translate-c/test/cases/run/Cast_to_enum_from_larger_integral_type.c
+tooling/packages/translate-c/test/cases/run/Closure_over_local_in_typeof.c
+tooling/packages/translate-c/test/cases/run/Comma_operator_should_create_new_scope.c
+tooling/packages/translate-c/test/cases/run/Compound_literals.c
+tooling/packages/translate-c/test/cases/run/Ensure_side-effects_only_evaluated_once_for_signed_array_indices.c
+tooling/packages/translate-c/test/cases/run/Ensure_while_loop_under_an_if_doesn't_steal_the_else.c
+tooling/packages/translate-c/test/cases/run/Enum_constant_matches_enum_name,_multiple_enumerations_with_same_value.c
+tooling/packages/translate-c/test/cases/run/Enum_constants_are_assigned_correct_type.c
+tooling/packages/translate-c/test/cases/run/Flexible_array_struct_hack_string_level_0.c
+tooling/packages/translate-c/test/cases/run/Flexible_array_struct_hack_string_level_1.c
+tooling/packages/translate-c/test/cases/run/Flexible_array_struct_hack_string_level_2.c
+tooling/packages/translate-c/test/cases/run/Flexible_array_struct_hack_string_level_3.c
+tooling/packages/translate-c/test/cases/run/Flexible_array_with_typedefed_flexible_item.c
+tooling/packages/translate-c/test/cases/run/Flexible_arrays.c
+tooling/packages/translate-c/test/cases/run/Function_to_integral.c
+tooling/packages/translate-c/test/cases/run/Generic_selections.c
+tooling/packages/translate-c/test/cases/run/K&R-style_static_function_prototype_+_separate_definition.c
+tooling/packages/translate-c/test/cases/run/K&R-style_static_function_prototype_for_unused_function.c
+tooling/packages/translate-c/test/cases/run/NAN_and_INFINITY.c
+tooling/packages/translate-c/test/cases/run/NDEBUG_disables_assert.c
+tooling/packages/translate-c/test/cases/run/Nested_comma_operator_in_macro.c
+tooling/packages/translate-c/test/cases/run/Obscure_ways_of_calling_functions.c
+tooling/packages/translate-c/test/cases/run/Remainder_operator_with_negative_integers.c
+tooling/packages/translate-c/test/cases/run/Render_array_LHS_as_grouped_node_if_necessary.c
+tooling/packages/translate-c/test/cases/run/Return_boolean_expression_as_int.c
+tooling/packages/translate-c/test/cases/run/Scoped_enums.c
+tooling/packages/translate-c/test/cases/run/Typedef'ed_void_used_as_return_type.c
+tooling/packages/translate-c/test/cases/run/Underscore_identifiers.c
+tooling/packages/translate-c/test/cases/run/Use_correct_break_label_for_statement_expression_in_nested_scope.c
+tooling/packages/translate-c/test/cases/run/Variadic_function_call.c
+tooling/packages/translate-c/test/cases/run/Wide,_UTF-16,_and_UTF-32_character_literals.c
+tooling/packages/translate-c/test/cases/run/Wide,_UTF-16,_and_UTF-32_string_literals.c
+tooling/packages/translate-c/test/cases/run/Zero-initialization_of_global_union.c
+tooling/packages/translate-c/test/cases/run/__builtin_choose_expr_(unchosen_expression_is_not_evaluated).c
+tooling/packages/translate-c/test/cases/run/__builtin_convertvector.c
+tooling/packages/translate-c/test/cases/run/__builtin_convertvector_float_to_int.c
+tooling/packages/translate-c/test/cases/run/__builtin_shufflevector.c
+tooling/packages/translate-c/test/cases/run/__cleanup___attribute.c
+tooling/packages/translate-c/test/cases/run/anon_struct_init.c
+tooling/packages/translate-c/test/cases/run/anonymous_struct_&_unions.c
+tooling/packages/translate-c/test/cases/run/array_cast_int_to_uint.c
+tooling/packages/translate-c/test/cases/run/array_initializer.c
+tooling/packages/translate-c/test/cases/run/array_to_pointer_decay.c
+tooling/packages/translate-c/test/cases/run/array_value_type_casts_properly.c
+tooling/packages/translate-c/test/cases/run/array_value_type_casts_properly_use_addeq.c
+tooling/packages/translate-c/test/cases/run/assign_bool_result_to_int_or_char.c
+tooling/packages/translate-c/test/cases/run/assign_enum_to_int.c
+tooling/packages/translate-c/test/cases/run/assign_enum_to_uint,_no_explicit_cast.c
+tooling/packages/translate-c/test/cases/run/assignment_as_expression.c
+tooling/packages/translate-c/test/cases/run/basic_vector_expressions.c
+tooling/packages/translate-c/test/cases/run/block-scope_static_variable_shadows_function_parameter.c
+tooling/packages/translate-c/test/cases/run/boolean_values_and_expressions.c
+tooling/packages/translate-c/test/cases/run/break_from_do_while_loop_inside_switch.c
+tooling/packages/translate-c/test/cases/run/break_from_switch_condition_statement_expression.c
+tooling/packages/translate-c/test/cases/run/break_from_switch_statement.c
+tooling/packages/translate-c/test/cases/run/case_boolean_and_asterisk.c
+tooling/packages/translate-c/test/cases/run/case_boolean_and_lt.c
+tooling/packages/translate-c/test/cases/run/case_boolean_and_plus_converts_bool_to_int.c
+tooling/packages/translate-c/test/cases/run/case_boolean_expression_converted_to_int.c
+tooling/packages/translate-c/test/cases/run/case_boolean_expression_on_left_converted_to_int.c
+tooling/packages/translate-c/test/cases/run/cast_RHS_of_compound_assignment_if_necessary,_unused_result.c
+tooling/packages/translate-c/test/cases/run/cast_RHS_of_compound_assignment_if_necessary,_used_result.c
+tooling/packages/translate-c/test/cases/run/cast_builtin_call_result_to_opaque_struct_pointer.c
+tooling/packages/translate-c/test/cases/run/cast_enum_to_smaller_signed_int.c
+tooling/packages/translate-c/test/cases/run/cast_enum_to_smaller_uint.c
+tooling/packages/translate-c/test/cases/run/cast_long_long_array_index_to_unsigned.c
+tooling/packages/translate-c/test/cases/run/cast_negative_enum_to_smaller_signed_int.c
+tooling/packages/translate-c/test/cases/run/cast_negative_enum_to_smaller_unsigned_int.c
+tooling/packages/translate-c/test/cases/run/cast_signed_array_index_to_unsigned.c
+tooling/packages/translate-c/test/cases/run/casting_away_const_and_volatile.c
+tooling/packages/translate-c/test/cases/run/compound_assignments_with_implicit_casts.c
+tooling/packages/translate-c/test/cases/run/compound_assignments_with_pointer_arithmetic.c
+tooling/packages/translate-c/test/cases/run/convert_single-statement_bodies_into_blocks_for_if,else,for,while.c
+tooling/packages/translate-c/test/cases/run/dereference address of.c
+tooling/packages/translate-c/test/cases/run/division_of_floating_literals.c
+tooling/packages/translate-c/test/cases/run/dollar_sign_in_identifiers.c
+tooling/packages/translate-c/test/cases/run/elementwise_funnel_shift.c
+tooling/packages/translate-c/test/cases/run/elementwise_leading_zero_count.c
+tooling/packages/translate-c/test/cases/run/elementwise_trailing_zero_count.c
+tooling/packages/translate-c/test/cases/run/ensure_array_casts_outside_addeq.c
+tooling/packages/translate-c/test/cases/run/enum_used_as_boolean_expression.c
+tooling/packages/translate-c/test/cases/run/enum_with_value_that_fits_in_c_uint_but_not_c_int.c
+tooling/packages/translate-c/test/cases/run/explicit_cast_bool_from_float.c
+tooling/packages/translate-c/test/cases/run/extern_typedef_variables_in_functions.c
+tooling/packages/translate-c/test/cases/run/failed_macros_are_only_declared_once.c
+tooling/packages/translate-c/test/cases/run/float_from_bool_expr_cast.c
+tooling/packages/translate-c/test/cases/run/forward_declaration_of_variable.c
+tooling/packages/translate-c/test/cases/run/forward_declarations.c
+tooling/packages/translate-c/test/cases/run/function_macro_that_uses_builtin.c
+tooling/packages/translate-c/test/cases/run/handle_assert.h.c
+tooling/packages/translate-c/test/cases/run/hello_world.c
+tooling/packages/translate-c/test/cases/run/implicit_enum_cast_in_boolean_expression.c
+tooling/packages/translate-c/test/cases/run/multi-character_character_constant.c
+tooling/packages/translate-c/test/cases/run/nested_same-name_static_locals.c
+tooling/packages/translate-c/test/cases/run/offsetof.c
+tooling/packages/translate-c/test/cases/run/out-ofscope_function_declaration.c
+tooling/packages/translate-c/test/cases/run/parenthesized_string_literal.c
+tooling/packages/translate-c/test/cases/run/pointer_arithmetic_with_signed_operand.c
+tooling/packages/translate-c/test/cases/run/pointer_difference-_C_standard_edge_case.c
+tooling/packages/translate-c/test/cases/run/pointer_difference-_array_of_function_pointers.c
+tooling/packages/translate-c/test/cases/run/pointer_difference-_scalar_array_with_size_truncation_or_negative_result.c
+tooling/packages/translate-c/test/cases/run/pointer_difference-_struct_array_with_padding.c
+tooling/packages/translate-c/test/cases/run/pointer_difference-_unary_operators.c
+tooling/packages/translate-c/test/cases/run/scoped_for_loops_with_shadowing.c
+tooling/packages/translate-c/test/cases/run/scoped_typedef.c
+tooling/packages/translate-c/test/cases/run/signed_array_subscript.c
+tooling/packages/translate-c/test/cases/run/sizeof.c
+tooling/packages/translate-c/test/cases/run/static_K&R-style_no_prototype_function_declaration_(empty_parameter_list).c
+tooling/packages/translate-c/test/cases/run/static_variable_in_block_scope.c
+tooling/packages/translate-c/test/cases/run/struct_initializer_-_packed.c
+tooling/packages/translate-c/test/cases/run/struct_without_global_declaration_does_not_conflict_with_global_variable_name.c
+tooling/packages/translate-c/test/cases/run/struct_without_global_declaration_does_not_conflict_with_local_variable_name.c
+tooling/packages/translate-c/test/cases/run/switch_case.c
+tooling/packages/translate-c/test/cases/run/switch_case_within_a_while_including_continue_and_break.c
+tooling/packages/translate-c/test/cases/run/ternary_operator.c
+tooling/packages/translate-c/test/cases/run/typedef_and_function_pointer.c
+tooling/packages/translate-c/test/cases/run/typedef_with_multiple_names.c
+tooling/packages/translate-c/test/cases/run/typeof_operator.c
+tooling/packages/translate-c/test/cases/run/use_global_scope_for_record_enum_typedef_type_translation_if_needed.c
+tooling/packages/translate-c/test/cases/run/use_of_unimplemented_builtin_in_unused_function_does_not_prevent_compilation.c
+tooling/packages/translate-c/test/cases/run/variable_shadowing_type_type.c
+tooling/packages/translate-c/test/cases/run/vector_casting.c
+tooling/packages/translate-c/test/cases/translate/#define_a_char_literal.c
+tooling/packages/translate-c/test/cases/translate/#define_an_unsigned_integer_literal.c
+tooling/packages/translate-c/test/cases/translate/#define_hex_literal_with_capital_X.c
+tooling/packages/translate-c/test/cases/translate/#define_referencing_another_#define.c
+tooling/packages/translate-c/test/cases/translate/#define_string.c
+tooling/packages/translate-c/test/cases/translate/==,_!=.c
+tooling/packages/translate-c/test/cases/translate/Assign_expression_from_bool_to_int.c
+tooling/packages/translate-c/test/cases/translate/Calling_convention_aarch64.c
+tooling/packages/translate-c/test/cases/translate/Calling_convention_arm.c
+tooling/packages/translate-c/test/cases/translate/Calling_convention_x86.c
+tooling/packages/translate-c/test/cases/translate/Calling_convention_x86_64.c
+tooling/packages/translate-c/test/cases/translate/Demote_function_that_dereference_types_that_contain_opaque_type.c
+tooling/packages/translate-c/test/cases/translate/Demote_function_that_dereferences_opaque_type.c
+tooling/packages/translate-c/test/cases/translate/Demote_function_that_initializes_opaque_struct.c
+tooling/packages/translate-c/test/cases/translate/Don't_make_const_parameters_mutable.c
+tooling/packages/translate-c/test/cases/translate/Forward-declared_enum.c
+tooling/packages/translate-c/test/cases/translate/Function_prototype_declared_within_function.c
+tooling/packages/translate-c/test/cases/translate/Macro_matching.c
+tooling/packages/translate-c/test/cases/translate/Macro_redefines_builtin.c
+tooling/packages/translate-c/test/cases/translate/Macro_without_a_value.c
+tooling/packages/translate-c/test/cases/translate/Make_sure_casts_are_grouped.c
+tooling/packages/translate-c/test/cases/translate/Only_consider_public_decls_in_`isBuiltinDefined`.c
+tooling/packages/translate-c/test/cases/translate/Parameterless_function_pointers.c
+tooling/packages/translate-c/test/cases/translate/Parameterless_function_prototypes.c
+tooling/packages/translate-c/test/cases/translate/Pointer_subtraction_with_typedef_linux.c
+tooling/packages/translate-c/test/cases/translate/Pointer_subtraction_with_typedef_windows.c
+tooling/packages/translate-c/test/cases/translate/Simple_array_access_of_pointer_with_non-negative_integer_constant.c
+tooling/packages/translate-c/test/cases/translate/Undefined_macro_identifier.c
+tooling/packages/translate-c/test/cases/translate/Use_@_syntax_for_bare_underscore_identifier_in_macro_or_public_symbol.c
+tooling/packages/translate-c/test/cases/translate/_Static_assert.c
+tooling/packages/translate-c/test/cases/translate/__cdecl_doesn't_mess_up_function_pointers.c
+tooling/packages/translate-c/test/cases/translate/__extension___cast.c
+tooling/packages/translate-c/test/cases/translate/add,_sub,_mul,_div,_rem.c
+tooling/packages/translate-c/test/cases/translate/address_of_operator.c
+tooling/packages/translate-c/test/cases/translate/align() attribute.c
+tooling/packages/translate-c/test/cases/translate/alignof.c
+tooling/packages/translate-c/test/cases/translate/always_inline_attribute.c
+tooling/packages/translate-c/test/cases/translate/always_inline_with_vectorcall_attribute.c
+tooling/packages/translate-c/test/cases/translate/anonymous_enum.c
+tooling/packages/translate-c/test/cases/translate/anonymous_struct_&_unions.c
+tooling/packages/translate-c/test/cases/translate/arg_name_aliasing_decl_which_comes_after.c
+tooling/packages/translate-c/test/cases/translate/arg_name_aliasing_macro_which_comes_after.c
+tooling/packages/translate-c/test/cases/translate/array_access.c
+tooling/packages/translate-c/test/cases/translate/array_access_with_enum.c
+tooling/packages/translate-c/test/cases/translate/array_initializer_expr.c
+tooling/packages/translate-c/test/cases/translate/array_initializer_with_typedef.c
+tooling/packages/translate-c/test/cases/translate/assert_with_strlit.c
+tooling/packages/translate-c/test/cases/translate/assign.c
+tooling/packages/translate-c/test/cases/translate/atomic types.c
+tooling/packages/translate-c/test/cases/translate/basic_macro_function.c
+tooling/packages/translate-c/test/cases/translate/big_negative_enum_init_values_when_C_ABI_supports_long_long_enums.c
+tooling/packages/translate-c/test/cases/translate/bin_not.c
+tooling/packages/translate-c/test/cases/translate/binary_conditional_operator_nested.c
+tooling/packages/translate-c/test/cases/translate/binary_conditional_operator_result_unused.c
+tooling/packages/translate-c/test/cases/translate/binary_conditional_operator_where_condition_is_the_mangle_prefix.c
+tooling/packages/translate-c/test/cases/translate/binary_conditional_operator_where_false_expr_is_the_mangle_prefix.c
+tooling/packages/translate-c/test/cases/translate/bitnot_on_bool.c
+tooling/packages/translate-c/test/cases/translate/bitshift.c
+tooling/packages/translate-c/test/cases/translate/bitshift_with_bitcast.c
+tooling/packages/translate-c/test/cases/translate/bitwise_binary_operators,_simpler_parens.c
+tooling/packages/translate-c/test/cases/translate/bitwise_not_on_u-suffixed_0_(zero)_in_macro_definition.c
+tooling/packages/translate-c/test/cases/translate/bool_array_index.c
+tooling/packages/translate-c/test/cases/translate/bool_expr_in_init.c
+tooling/packages/translate-c/test/cases/translate/bool_not.c
+tooling/packages/translate-c/test/cases/translate/bool_to_pointer.c
+tooling/packages/translate-c/test/cases/translate/break_statement.c
+tooling/packages/translate-c/test/cases/translate/c_booleans_are_just_ints.c
+tooling/packages/translate-c/test/cases/translate/c_keywords_as_macro_function_parameters.c
+tooling/packages/translate-c/test/cases/translate/c_style_cast.c
+tooling/packages/translate-c/test/cases/translate/call_builtin_popcount.c
+tooling/packages/translate-c/test/cases/translate/call_within_macro_bool.c
+tooling/packages/translate-c/test/cases/translate/cast_array_to_pointer.c
+tooling/packages/translate-c/test/cases/translate/cast_signed_array_index_to_unsigned.c
+tooling/packages/translate-c/test/cases/translate/casting_away_const_and_volatile.c
+tooling/packages/translate-c/test/cases/translate/casting_pointer_to_pointer.c
+tooling/packages/translate-c/test/cases/translate/casting_pointers_to_ints_and_ints_to_pointers.c
+tooling/packages/translate-c/test/cases/translate/casting_to_and_from_bool.c
+tooling/packages/translate-c/test/cases/translate/chaining_assign.c
+tooling/packages/translate-c/test/cases/translate/circular_struct_definitions.c
+tooling/packages/translate-c/test/cases/translate/comma_expr_bool_res.c
+tooling/packages/translate-c/test/cases/translate/comma_operator.c
+tooling/packages/translate-c/test/cases/translate/comment_after_integer_literal.c
+tooling/packages/translate-c/test/cases/translate/comments.c
+tooling/packages/translate-c/test/cases/translate/comparison_operators_(no_if).c
+tooling/packages/translate-c/test/cases/translate/complex_switch.c
+tooling/packages/translate-c/test/cases/translate/compound_assignment_nested_block.c
+tooling/packages/translate-c/test/cases/translate/compound_assignment_operators.c
+tooling/packages/translate-c/test/cases/translate/compound_assignment_operators_unsigned.c
+tooling/packages/translate-c/test/cases/translate/conditional_operator.c
+tooling/packages/translate-c/test/cases/translate/conditional_operator_cast_to_void.c
+tooling/packages/translate-c/test/cases/translate/conditional_operator_cast_to_void_nested.c
+tooling/packages/translate-c/test/cases/translate/const_ptr_initializer.c
+tooling/packages/translate-c/test/cases/translate/constant_size_array.c
+tooling/packages/translate-c/test/cases/translate/container_of_macro.c
+tooling/packages/translate-c/test/cases/translate/continue_in_switch.c
+tooling/packages/translate-c/test/cases/translate/continue_statement.c
+tooling/packages/translate-c/test/cases/translate/correct_semicolon_after_infixop.c
+tooling/packages/translate-c/test/cases/translate/demote_un-implemented_builtins.c
+tooling/packages/translate-c/test/cases/translate/deref_function_pointer.c
+tooling/packages/translate-c/test/cases/translate/detect_member_func.c
+tooling/packages/translate-c/test/cases/translate/discard_unused_local_variables_and_function_parameters.c
+tooling/packages/translate-c/test/cases/translate/do_loop.c
+tooling/packages/translate-c/test/cases/translate/do_while_as_expr.c
+tooling/packages/translate-c/test/cases/translate/do_while_with_breaks.c
+tooling/packages/translate-c/test/cases/translate/don't_export_inline_functions.c
+tooling/packages/translate-c/test/cases/translate/double_define_struct.c
+tooling/packages/translate-c/test/cases/translate/duplicate_typedef.c
+tooling/packages/translate-c/test/cases/translate/early_return.c
+tooling/packages/translate-c/test/cases/translate/elementwise_funnel_shift.c
+tooling/packages/translate-c/test/cases/translate/elementwise_leading_zero_count.c
+tooling/packages/translate-c/test/cases/translate/elementwise_trailing_zero_count.c
+tooling/packages/translate-c/test/cases/translate/empty declaration.c
+tooling/packages/translate-c/test/cases/translate/empty union initializer list.c
+tooling/packages/translate-c/test/cases/translate/empty_for_loop.c
+tooling/packages/translate-c/test/cases/translate/enums msvc.c
+tooling/packages/translate-c/test/cases/translate/enums.c
+tooling/packages/translate-c/test/cases/translate/enums_MSVC.c
+tooling/packages/translate-c/test/cases/translate/enums_linux.c
+tooling/packages/translate-c/test/cases/translate/escape_sequences.c
+tooling/packages/translate-c/test/cases/translate/extern_array_of_unknown_length.c
+tooling/packages/translate-c/test/cases/translate/extern_global_as_opaque_type.c
+tooling/packages/translate-c/test/cases/translate/extern_local_used_in_nested_block.c
+tooling/packages/translate-c/test/cases/translate/f64_suffix_after_float_literal.c
+tooling/packages/translate-c/test/cases/translate/field_access_expression.c
+tooling/packages/translate-c/test/cases/translate/field_access_is_grouped_if_necessary.c
+tooling/packages/translate-c/test/cases/translate/float_suffixes.c
+tooling/packages/translate-c/test/cases/translate/float_types.c
+tooling/packages/translate-c/test/cases/translate/floats.c
+tooling/packages/translate-c/test/cases/translate/fn_decl_order.c
+tooling/packages/translate-c/test/cases/translate/for_loop.c
+tooling/packages/translate-c/test/cases/translate/for_loop_comma_incr.c
+tooling/packages/translate-c/test/cases/translate/for_loop_with_simple_init_expression.c
+tooling/packages/translate-c/test/cases/translate/for_loops.c
+tooling/packages/translate-c/test/cases/translate/for_on_non-bool.c
+tooling/packages/translate-c/test/cases/translate/forward_declared_struct.c
+tooling/packages/translate-c/test/cases/translate/function prototype with parenthesis.c
+tooling/packages/translate-c/test/cases/translate/function_call.c
+tooling/packages/translate-c/test/cases/translate/function_prototype_translated_as_optional.c
+tooling/packages/translate-c/test/cases/translate/function_with_no_prototype.c
+tooling/packages/translate-c/test/cases/translate/generate_inline_func_for_#define_global_extern_fn.c
+tooling/packages/translate-c/test/cases/translate/global_assembly.c
+tooling/packages/translate-c/test/cases/translate/global_struct_whose_default_name_conflicts_with_global_is_mangled.c
+tooling/packages/translate-c/test/cases/translate/handling_of__Bool_type.c
+tooling/packages/translate-c/test/cases/translate/if_as_while_stmt_has_semicolon.c
+tooling/packages/translate-c/test/cases/translate/if_on_non-bool.c
+tooling/packages/translate-c/test/cases/translate/if_statements.c
+tooling/packages/translate-c/test/cases/translate/ignore_result,_explicit_function_arguments.c
+tooling/packages/translate-c/test/cases/translate/implicit_cast_to_void_ptr.c
+tooling/packages/translate-c/test/cases/translate/implicit_casts.c
+tooling/packages/translate-c/test/cases/translate/initializer_list_macro.c
+tooling/packages/translate-c/test/cases/translate/integer_literal_promotion.c
+tooling/packages/translate-c/test/cases/translate/l_integer_suffix_after_0_(zero)_in_macro_definition.c
+tooling/packages/translate-c/test/cases/translate/l_integer_suffix_after_hex_literal.c
+tooling/packages/translate-c/test/cases/translate/large_packed_struct.c
+tooling/packages/translate-c/test/cases/translate/leading_zeroes.c
+tooling/packages/translate-c/test/cases/translate/linksection()_attribute.c
+tooling/packages/translate-c/test/cases/translate/ll_integer_suffix_after_0_(zero)_in_macro_definition.c
+tooling/packages/translate-c/test/cases/translate/ll_integer_suffix_after_hex_literal.c
+tooling/packages/translate-c/test/cases/translate/llu_integer_suffix_after_0_(zero)_in_macro_definition.c
+tooling/packages/translate-c/test/cases/translate/llu_integer_suffix_after_hex_literal.c
+tooling/packages/translate-c/test/cases/translate/logical_and,_logical_or,_on_non-bool_values,_extra_parens.c
+tooling/packages/translate-c/test/cases/translate/logical_and,_logical_or.c
+tooling/packages/translate-c/test/cases/translate/long_long_array_index_cast_to_usize.c
+tooling/packages/translate-c/test/cases/translate/lu_integer_suffix_after_0_(zero)_in_macro_definition.c
+tooling/packages/translate-c/test/cases/translate/lu_integer_suffix_after_hex_literal.c
+tooling/packages/translate-c/test/cases/translate/macro_add.c
+tooling/packages/translate-c/test/cases/translate/macro_call.c
+tooling/packages/translate-c/test/cases/translate/macro_call_with_no_args.c
+tooling/packages/translate-c/test/cases/translate/macro_calling_convention.c
+tooling/packages/translate-c/test/cases/translate/macro_cast.c
+tooling/packages/translate-c/test/cases/translate/macro_comma_operator.c
+tooling/packages/translate-c/test/cases/translate/macro_comparisons.c
+tooling/packages/translate-c/test/cases/translate/macro_conditional_operator.c
+tooling/packages/translate-c/test/cases/translate/macro_defines_hexadecimal_float.c
+tooling/packages/translate-c/test/cases/translate/macro_defines_string_literal_with_hex.c
+tooling/packages/translate-c/test/cases/translate/macro_defines_string_literal_with_octal.c
+tooling/packages/translate-c/test/cases/translate/macro_expressions_respect_C_operator_precedence.c
+tooling/packages/translate-c/test/cases/translate/macro_function_string_concat.c
+tooling/packages/translate-c/test/cases/translate/macro_integer_literal_casts.c
+tooling/packages/translate-c/test/cases/translate/macro_keyword_define.c
+tooling/packages/translate-c/test/cases/translate/macro_line_continuation.c
+tooling/packages/translate-c/test/cases/translate/macro_param_shadows_record_alias.c
+tooling/packages/translate-c/test/cases/translate/macro_pointer_cast.c
+tooling/packages/translate-c/test/cases/translate/macro_pointer_type_argument.c
+tooling/packages/translate-c/test/cases/translate/macro_referencing_var.c
+tooling/packages/translate-c/test/cases/translate/macro_using_argument_as_struct_name_is_not_translated.c
+tooling/packages/translate-c/test/cases/translate/macro_with__Generic.c
+tooling/packages/translate-c/test/cases/translate/macro_with_cast_to_unsigned_short,_long,_and_long_long.c
+tooling/packages/translate-c/test/cases/translate/macro_with_left_shift.c
+tooling/packages/translate-c/test/cases/translate/macro_with_nontrivial_cast.c
+tooling/packages/translate-c/test/cases/translate/macro_with_parens_around_negative_number.c
+tooling/packages/translate-c/test/cases/translate/macro_with_right_shift.c
+tooling/packages/translate-c/test/cases/translate/macros_with_field_targets.c
+tooling/packages/translate-c/test/cases/translate/member_access_in_struct_with_union_as_const_arg.c
+tooling/packages/translate-c/test/cases/translate/member_with_const_qualifier.c
+tooling/packages/translate-c/test/cases/translate/missing_return_stmt.c
+tooling/packages/translate-c/test/cases/translate/msvc_integer_suffixes.c
+tooling/packages/translate-c/test/cases/translate/multibyte_character_literals.c
+tooling/packages/translate-c/test/cases/translate/nameless_struct_fields_MSVC.c
+tooling/packages/translate-c/test/cases/translate/nameless_struct_fields_linux.c
+tooling/packages/translate-c/test/cases/translate/nested_assignment.c
+tooling/packages/translate-c/test/cases/translate/nested_loops_without_blocks.c
+tooling/packages/translate-c/test/cases/translate/noreturn attribute.c
+tooling/packages/translate-c/test/cases/translate/normal_deref.c
+tooling/packages/translate-c/test/cases/translate/null_pointer_implicit_cast.c
+tooling/packages/translate-c/test/cases/translate/null_sentinel_arrays_when_initialized_from_string_literal.c
+tooling/packages/translate-c/test/cases/translate/null_statements.c
+tooling/packages/translate-c/test/cases/translate/offsetof_flex_array_level_0.c
+tooling/packages/translate-c/test/cases/translate/offsetof_flex_array_level_1.c
+tooling/packages/translate-c/test/cases/translate/offsetof_flex_array_level_2.c
+tooling/packages/translate-c/test/cases/translate/offsetof_flex_array_level_3.c
+tooling/packages/translate-c/test/cases/translate/old_style_functions_native.c
+tooling/packages/translate-c/test/cases/translate/old_style_functions_wasm.c
+tooling/packages/translate-c/test/cases/translate/packed_struct_pragma.c
+tooling/packages/translate-c/test/cases/translate/packed_union_nested_unpacked.c
+tooling/packages/translate-c/test/cases/translate/packed_union_simple.c
+tooling/packages/translate-c/test/cases/translate/pointer_casting.c
+tooling/packages/translate-c/test/cases/translate/pointer_conversion_with_different_alignment.c
+tooling/packages/translate-c/test/cases/translate/pointer_to_opaque_demoted_struct.c
+tooling/packages/translate-c/test/cases/translate/pointer_to_struct_demoted_opaque_due_to_bit_fields.c
+tooling/packages/translate-c/test/cases/translate/post_increment.c
+tooling/packages/translate-c/test/cases/translate/post_increment_and_decrement.c
+tooling/packages/translate-c/test/cases/translate/pre_increment_and_decrement.c
+tooling/packages/translate-c/test/cases/translate/predefined_expressions.c
+tooling/packages/translate-c/test/cases/translate/preserve_macro_literals.c
+tooling/packages/translate-c/test/cases/translate/ptr_macro.c
+tooling/packages/translate-c/test/cases/translate/qualified_struct_and_enum.c
+tooling/packages/translate-c/test/cases/translate/qualified_struct_and_enum_msvc.c
+tooling/packages/translate-c/test/cases/translate/restrict_to_noalias.c
+tooling/packages/translate-c/test/cases/translate/return_void.c
+tooling/packages/translate-c/test/cases/translate/scoped_record.c
+tooling/packages/translate-c/test/cases/translate/scoped_typedef.c
+tooling/packages/translate-c/test/cases/translate/self_referential_init.c
+tooling/packages/translate-c/test/cases/translate/self_referential_struct_with_function_pointer.c
+tooling/packages/translate-c/test/cases/translate/self_referential_typeof.c
+tooling/packages/translate-c/test/cases/translate/shadowing_primitive_types.c
+tooling/packages/translate-c/test/cases/translate/shift_right_assign.c
+tooling/packages/translate-c/test/cases/translate/shift_right_assign_with_a_fixed_size_type.c
+tooling/packages/translate-c/test/cases/translate/simple function prototypes.c
+tooling/packages/translate-c/test/cases/translate/simple_data_types.c
+tooling/packages/translate-c/test/cases/translate/simple_function.c
+tooling/packages/translate-c/test/cases/translate/simple_function_definition.c
+tooling/packages/translate-c/test/cases/translate/simple_if_statement.c
+tooling/packages/translate-c/test/cases/translate/simple_ptrCast_for_casts_between_opaque_types.c
+tooling/packages/translate-c/test/cases/translate/simple_struct.c
+tooling/packages/translate-c/test/cases/translate/simple_union.c
+tooling/packages/translate-c/test/cases/translate/simple_var_decls.c
+tooling/packages/translate-c/test/cases/translate/sizeof.c
+tooling/packages/translate-c/test/cases/translate/skip_cast_unused_result.c
+tooling/packages/translate-c/test/cases/translate/skip_cast_unused_result_inline.c
+tooling/packages/translate-c/test/cases/translate/statement_expression.c
+tooling/packages/translate-c/test/cases/translate/static empty struct.c
+tooling/packages/translate-c/test/cases/translate/static_incomplete_array_inside_function.c
+tooling/packages/translate-c/test/cases/translate/static_local_variable_zero-initialized_if_no_initializer.c
+tooling/packages/translate-c/test/cases/translate/static_variable_in_block_scope.c
+tooling/packages/translate-c/test/cases/translate/string_array_initializer.c
+tooling/packages/translate-c/test/cases/translate/string_concatenation_in_macros-_three_strings.c
+tooling/packages/translate-c/test/cases/translate/string_concatenation_in_macros-_two_defines.c
+tooling/packages/translate-c/test/cases/translate/string_concatenation_in_macros-_two_strings.c
+tooling/packages/translate-c/test/cases/translate/string_concatenation_in_macros.c
+tooling/packages/translate-c/test/cases/translate/string_literal.c
+tooling/packages/translate-c/test/cases/translate/string_prefix.c
+tooling/packages/translate-c/test/cases/translate/strlit_as_bool.c
+tooling/packages/translate-c/test/cases/translate/struct prototype used in func.c
+tooling/packages/translate-c/test/cases/translate/struct_in_macro_not_defined.c
+tooling/packages/translate-c/test/cases/translate/struct_in_struct_init_to_zero.c
+tooling/packages/translate-c/test/cases/translate/struct_initializer_-_packed.c
+tooling/packages/translate-c/test/cases/translate/struct_initializer_-_simple.c
+tooling/packages/translate-c/test/cases/translate/struct_with_aligned_fields.c
+tooling/packages/translate-c/test/cases/translate/struct_with_atomic_field.c
+tooling/packages/translate-c/test/cases/translate/struct_with_flexible_array_default.c
+tooling/packages/translate-c/test/cases/translate/struct_with_flexible_array_level_0.c
+tooling/packages/translate-c/test/cases/translate/struct_with_flexible_array_level_1.c
+tooling/packages/translate-c/test/cases/translate/struct_with_flexible_array_level_2.c
+tooling/packages/translate-c/test/cases/translate/struct_with_flexible_array_level_3.c
+tooling/packages/translate-c/test/cases/translate/struct_with_invalid_field_alignment.c
+tooling/packages/translate-c/test/cases/translate/suppress_sizeof_demoted_opaque.c
+tooling/packages/translate-c/test/cases/translate/switch_on_int.c
+tooling/packages/translate-c/test/cases/translate/type_referenced_struct.c
+tooling/packages/translate-c/test/cases/translate/typedef_demoted.c
+tooling/packages/translate-c/test/cases/translate/typedef_of_function_in_struct_field.c
+tooling/packages/translate-c/test/cases/translate/typedef_void.c
+tooling/packages/translate-c/test/cases/translate/typedeffed_bool_expression.c
+tooling/packages/translate-c/test/cases/translate/u_integer_suffix_after_0_(zero)_in_macro_definition.c
+tooling/packages/translate-c/test/cases/translate/u_integer_suffix_after_hex_literal.c
+tooling/packages/translate-c/test/cases/translate/ul_integer_suffix_after_0_(zero)_in_macro_definition.c
+tooling/packages/translate-c/test/cases/translate/ul_integer_suffix_after_hex_literal.c
+tooling/packages/translate-c/test/cases/translate/ull_integer_suffix_after_0_(zero)_in_macro_definition.c
+tooling/packages/translate-c/test/cases/translate/ull_integer_suffix_after_hex_literal.c
+tooling/packages/translate-c/test/cases/translate/undefined_array_global.c
+tooling/packages/translate-c/test/cases/translate/union_initializer.c
+tooling/packages/translate-c/test/cases/translate/union_struct_forward_decl.c
+tooling/packages/translate-c/test/cases/translate/unnamed_child_types_of_typedef_receive_typedef's_name.c
+tooling/packages/translate-c/test/cases/translate/unnamed_fields_have_predictable_names.c
+tooling/packages/translate-c/test/cases/translate/unnamed_typedef_referencing_itself.c
+tooling/packages/translate-c/test/cases/translate/unsigned_array_index_skips_cast.c
+tooling/packages/translate-c/test/cases/translate/unsupport_declare_statement_at_the_last_of_a_compound_statement_which_belongs_to_a_statement_expr.c
+tooling/packages/translate-c/test/cases/translate/use_cast_param_as_macro_fn_return_type.c
+tooling/packages/translate-c/test/cases/translate/variable_aliasing.c
+tooling/packages/translate-c/test/cases/translate/variable_declarations.c
+tooling/packages/translate-c/test/cases/translate/variables.c
+tooling/packages/translate-c/test/cases/translate/variables_check_for_opaque_demotion.c
+tooling/packages/translate-c/test/cases/translate/variadic_function_demoted_to_extern.c
+tooling/packages/translate-c/test/cases/translate/void_cast.c
+tooling/packages/translate-c/test/cases/translate/void_pointer_subtraction.c
+tooling/packages/translate-c/test/cases/translate/while_loops.c
+tooling/packages/translate-c/test/cases/translate/while_on_non-bool.c
+tooling/packages/translate-c/test/cases/translate/widening_and_truncating_integer_casting_to_different_signedness.c
+tooling/packages/translate-c/test/cases/translate/worst-case_assign.c
+tooling/packages/translate-c/test/cases/translate/worst-case_assign_from_mangle_prefix.c
+tooling/packages/translate-c/test/cases/translate/worst-case_assign_to_mangle_prefix.c
+tooling/packages/translate-c/test/cases/translate/worst-case_compound_assign_from_mangle_prefix.c
+tooling/packages/translate-c/test/cases/translate/worst-case_compound_assign_to_mangle_prefix.c
+tooling/packages/translate-c/test/cases/translate/worst-case_postcrement_mangle_prefix.c
+tooling/packages/translate-c/test/cases/translate/worst-case_precrement_mangle_prefix.c
+tooling/packages/translate-c/test/cases/translate/zero_width_field_alignment_.c
+tooling/packages/translate-c/test/cases/translate/zero_width_field_alignment_msvc.c
+tooling/packages/translate-c/test/cases/translate/zig_keywords_in_c_code.c
+tooling/packages/translate-c/test/macros.h
+tooling/packages/translate-c/test/macros.zig
+tooling/packages/translate-c/test/macros_not_utf8.h
+tools/clean_vendor_metadata.zig
+tools/control_flow_tests.zig
+tools/coverage.zig
+tools/darwin.zig
+tools/darwin_tests.zig
+tools/fix.zig
+tools/instrument.zig
+tools/inventory.zig
+tools/lower.zig
+tools/macho_audit.zig
+tools/platform_notices.zig
+tools/prepare.zig
+tools/regenerate.zig
+tools/repeat.zig
+tools/windows.zig
+tools/windows_variadic.zig
+upstream/configs/taint_cfg.txt
+upstream/rules/C++/autosar.cobra
+upstream/rules/C++/autosar.def
+upstream/rules/C++/autosar_p.cobra
+upstream/rules/cert_c/Cert_P12_L1.def
+upstream/rules/cert_c/Cert_P18_L1.def
+upstream/rules/cert_c/Cert_P27_L1.def
+upstream/rules/composition/example.cobra
+upstream/rules/composition/pc.def
+upstream/rules/cwe/cwe78.cobra
+upstream/rules/cwe/cwe787.cobra
+upstream/rules/cwe/cwe79.cobra
+upstream/rules/cwe/cwe_119.cobra
+upstream/rules/cwe/cwe_119_1.cobra
+upstream/rules/cwe/cwe_119_1.def
+upstream/rules/cwe/cwe_119_2.cobra
+upstream/rules/cwe/cwe_119_2.def
+upstream/rules/cwe/cwe_119_3.cobra
+upstream/rules/cwe/cwe_119_3.def
+upstream/rules/cwe/cwe_120.cobra
+upstream/rules/cwe/cwe_120_1.cobra
+upstream/rules/cwe/cwe_120_1.def
+upstream/rules/cwe/cwe_120_2.cobra
+upstream/rules/cwe/cwe_120_2.def
+upstream/rules/cwe/cwe_120_3.cobra
+upstream/rules/cwe/cwe_120_3.def
+upstream/rules/cwe/cwe_131.cobra
+upstream/rules/cwe/cwe_131.def
+upstream/rules/cwe/cwe_134.cobra
+upstream/rules/cwe/cwe_134.def
+upstream/rules/cwe/cwe_170.cobra
+upstream/rules/cwe/cwe_170.def
+upstream/rules/cwe/cwe_197.cobra
+upstream/rules/cwe/cwe_197.def
+upstream/rules/cwe/cwe_416.cobra
+upstream/rules/cwe/cwe_416.def
+upstream/rules/cwe/cwe_457.cobra
+upstream/rules/cwe/cwe_457.def
+upstream/rules/cwe/cwe_468.cobra
+upstream/rules/cwe/cwe_468.def
+upstream/rules/cwe/cwe_697.cobra
+upstream/rules/cwe/cwe_697.def
+upstream/rules/cwe/cwe_805.cobra
+upstream/rules/cwe/cwe_805.def
+upstream/rules/cwe/cwe_all.cobra
+upstream/rules/html/html_check.cobra
+upstream/rules/html/html_stats.cobra
+upstream/rules/html/html_table.cobra
+upstream/rules/html/html_tags.cobra
+upstream/rules/html/html_tags.txt
+upstream/rules/html/html_url.cobra
+upstream/rules/java/Cert_P12_L1.def
+upstream/rules/java/Cert_P18_L1.def
+upstream/rules/java/Cert_P27_L1.def
+upstream/rules/java/cert_p12.cobra
+upstream/rules/java/cert_p18.cobra
+upstream/rules/java/cert_p27.cobra
+upstream/rules/java/check.cobra
+upstream/rules/java/check.def
+upstream/rules/java/jpl.cobra
+upstream/rules/java/jpl.def
+upstream/rules/jpl/rule23.cobra
+upstream/rules/jpl/rule31.cobra
+upstream/rules/main/basic.cobra
+upstream/rules/main/basic.def
+upstream/rules/main/binop.cobra
+upstream/rules/main/binop.def
+upstream/rules/main/cert_c.cobra
+upstream/rules/main/cert_java.cobra
+upstream/rules/main/check.def
+upstream/rules/main/cwe.cobra
+upstream/rules/main/duplicates.cobra
+upstream/rules/main/extern.cobra
+upstream/rules/main/extern.def
+upstream/rules/main/iridex.cobra
+upstream/rules/main/iridex.def
+upstream/rules/main/jpl.cobra
+upstream/rules/main/jpl.def
+upstream/rules/main/local_unsafe.cobra
+upstream/rules/main/metrics.cobra
+upstream/rules/main/misra1997.cobra
+upstream/rules/main/misra2004.cobra
+upstream/rules/main/misra2012.cobra
+upstream/rules/main/p10.cobra
+upstream/rules/main/p10.def
+upstream/rules/main/p10_old.cobra
+upstream/rules/main/p10_old.def
+upstream/rules/main/param_use.cobra
+upstream/rules/main/reverse_null.cobra
+upstream/rules/main/reverse_null.def
+upstream/rules/main/skip.def
+upstream/rules/main/stats.cobra
+upstream/rules/main/suspicious.cobra
+upstream/rules/main/suspicious.def
+upstream/rules/main/tokenize.cobra
+upstream/rules/misra/misra1997.def
+upstream/rules/misra/misra1997_notyet
+upstream/rules/misra/misra1997_outside_scope
+upstream/rules/misra/misra2004.def
+upstream/rules/misra/misra2004_notyet
+upstream/rules/misra/misra2012.def
+upstream/rules/misra/misra2012_notyet
+upstream/rules/pedantic/rats.cobra
+upstream/rules/pedantic/type.cobra
+upstream/rules/play/abstract.cobra
+upstream/rules/play/abstract_expr.cobra
+upstream/rules/play/address_of.cobra
+upstream/rules/play/array_params.cobra
+upstream/rules/play/break_links.cobra
+upstream/rules/play/code_before_include.cobra
+upstream/rules/play/cyclo.cobra
+upstream/rules/play/cyclo0.cobra
+upstream/rules/play/declarations.cobra
+upstream/rules/play/dfs_uninit.cobra
+upstream/rules/play/else_links.cobra
+upstream/rules/play/examples.cobra
+upstream/rules/play/fact.cobra
+upstream/rules/play/fct_contains.cobra
+upstream/rules/play/fcts_cplusplus.cobra
+upstream/rules/play/find_typedefs.cobra
+upstream/rules/play/find_types.cobra
+upstream/rules/play/flatten.cobra
+upstream/rules/play/flatten2.cobra
+upstream/rules/play/float.cobra
+upstream/rules/play/for_patterns.cobra
+upstream/rules/play/goto_links.cobra
+upstream/rules/play/id_len.cobra
+upstream/rules/play/id_longest.cobra
+upstream/rules/play/ifelseif.cobra
+upstream/rules/play/igrep.cobra
+upstream/rules/play/ipc.cobra
+upstream/rules/play/list_test.cobra
+upstream/rules/play/loop_control.cobra
+upstream/rules/play/loop_entry.cobra
+upstream/rules/play/loop_exit.cobra
+upstream/rules/play/match.cobra
+upstream/rules/play/metrics_patterns.cobra
+upstream/rules/play/min_pre.cobra
+upstream/rules/play/misra_subset.cobra
+upstream/rules/play/nesting.cobra
+upstream/rules/play/nonstatic.cobra
+upstream/rules/play/open_close.cobra
+upstream/rules/play/parsing.cobra
+upstream/rules/play/pp.cobra
+upstream/rules/play/redundant_gotos.cobra
+upstream/rules/play/setlinks.cobra
+upstream/rules/play/snprintf.cobra
+upstream/rules/play/switch_default.cobra
+upstream/rules/play/switch_links.cobra
+upstream/rules/play/taint.cobra
+upstream/rules/play/taint_mark_sscanf.cobra
+upstream/rules/play/taint_track.cobra
+upstream/rules/play/taint_used.cobra
+upstream/rules/play/trigram.cobra
+upstream/rules/play/type_consistency.cobra
+upstream/rules/python/python_expr.cobra
+upstream/rules/python/python_for.cobra
+upstream/rules/python/python_ifelse.cobra
+upstream/rules/python/python_linebreaks.cobra
+upstream/rules/python/python_linelength.cobra
+upstream/rules/python/python_match.cobra
+upstream/rules/python/python_names.cobra
+upstream/rules/python/python_none.cobra
+upstream/rules/python/python_params.cobra
+upstream/rules/python/python_test.cobra
+upstream/rules/refmod/Ref_Mod_Linux
+upstream/rules/refmod/Ref_Mod_Unix
+upstream/rules/refmod/Ref_Mod_control_sorted
+upstream/rules/refmod/anomalies.sh
+upstream/rules/refmod/assess
+upstream/rules/refmod/brace_patterns.cobra
+upstream/rules/refmod/build
+upstream/rules/refmod/check
+upstream/rules/refmod/combine
+upstream/rules/refmod/details.sh
+upstream/rules/refmod/fct_pairs.cobra
+upstream/rules/refmod/fd_patterns.cobra
+upstream/rules/refmod/filter.awk
+upstream/rules/refmod/for_line
+upstream/rules/refmod/func_patterns.cobra
+upstream/rules/refmod/howto.txt
+upstream/rules/refmod/line
+upstream/rules/refmod/lock_patterns.cobra
+upstream/rules/refmod/loop_patterns.cobra
+upstream/rules/refmod/outliers.sh
+upstream/rules/refmod/param_patterns.cobra
+upstream/rules/refmod/pp_loop.sh
+upstream/rules/refmod/refmod
+upstream/rules/refmod/suspicious.cobra
+upstream/rules/stats/comments.cobra
+upstream/rules/stats/cpp_types.cobra
+upstream/rules/stats/cpp_types2.cobra
+upstream/rules/stats/data_types.cobra
+upstream/rules/stats/data_types2.cobra
+upstream/rules/stats/fct_len_list.cobra
+upstream/rules/stats/fct_len_list0.cobra
+upstream/rules/stats/fct_len_list2.cobra
+upstream/rules/stats/fct_lengths.cobra
+upstream/rules/stats/fct_param_count-detail.cobra
+upstream/rules/stats/fct_param_count.cobra
+upstream/rules/stats/fct_param_count0.cobra
+upstream/rules/stats/fct_param_count2.cobra
+upstream/rules/stats/fct_per_file.cobra
+upstream/rules/stats/fct_per_file0.cobra
+upstream/rules/stats/fct_per_file2.cobra
+upstream/rules/stats/getstats.cobra
+upstream/rules/stats/halstead.cobra
+upstream/rules/stats/ident_length0.cobra
+upstream/rules/stats/ident_length2.cobra
+upstream/rules/stats/keywords.cobra
+upstream/rules/stats/ncsl.cobra
+upstream/rules/stats/ncsl0.cobra
+upstream/rules/stats/nesting_depth.cobra
+upstream/rules/stats/nesting_depth_avg.cobra
+upstream/rules/stats/nr_cases.cobra
+upstream/rules/stats/nr_cases_all.cobra
+upstream/rules/stats/operators.cobra
+upstream/rules/stats/operators2.cobra
+upstream/rules/stats/single.cobra
+upstream/rules/stats/stmnt_per_line.cobra
+upstream/rules/stats/stmnt_per_line_all.cobra
+upstream/rules/stats/stmnt_types.cobra
+upstream/rules/stats/stmnt_types2.cobra
+upstream/rules/stats/warning_counts.cobra
+upstream/rules/threads/find_locks.cobra
+upstream/rules/threads/find_modules.cobra
+upstream/rules/threads/find_threads.cobra
+upstream/rules/threads/find_threads2.cobra
+upstream/rules/threads/forkless_wait.cobra
+upstream/rules/threads/nested_locks.cobra
+upstream/rules/version5/a_unify.cobra
+upstream/rules/version5/awk.cobra
+upstream/rules/version5/awk_data.txt
+upstream/rules/version5/bnf.cobra
+upstream/rules/version5/copy.cobra
+upstream/rules/version5/copy2.cobra
+upstream/rules/version5/count.cobra
+upstream/rules/version5/count2.cobra
+upstream/rules/version5/demo_5_1.cobra
+upstream/rules/version5/exec.cobra
+upstream/rules/version5/factorial.cobra
+upstream/rules/version5/factorial.sh
+upstream/rules/version5/filecheck.cobra
+upstream/rules/version5/float.cobra
+upstream/rules/version5/idents.cobra
+upstream/rules/version5/idents2.cobra
+upstream/rules/version5/instrument.cobra
+upstream/rules/version5/interest.cobra
+upstream/rules/version5/interest2.cobra
+upstream/rules/version5/longest_identifier.cobra
+upstream/rules/version5/par_wc.cobra
+upstream/rules/version5/parallel_sort/RR1
+upstream/rules/version5/parallel_sort/RR2
+upstream/rules/version5/parallel_sort/foreach_test.cobra
+upstream/rules/version5/parallel_sort/gen_qsort.cobra
+upstream/rules/version5/parallel_sort/inplace_qsort.cobra
+upstream/rules/version5/parallel_sort/par_qsort.cobra
+upstream/rules/version5/parallel_sort/par_sort.cobra
+upstream/rules/version5/parallel_sort/pivot_merge.cobra
+upstream/rules/version5/parallel_sort/qsort.c
+upstream/rules/version5/parallel_sort/rand.c
+upstream/rules/version5/powers.cobra
+upstream/rules/version5/print_format.cobra
+upstream/rules/version5/shared_token.cobra
+upstream/rules/version5/shortest_fct.cobra
+upstream/rules/version5/sieve1.cobra
+upstream/rules/version5/sieve2.cobra
+upstream/rules/version5/stdin.cobra
+upstream/rules/version5/trad_wc.cobra
+upstream/rules/version5/trygsub.cobra
+upstream/rules/version5/tryprefix.cobra
+upstream/src/License
+upstream/src/cobra.h
+upstream/src/cobra_array.c
+upstream/src/cobra_array.h
+upstream/src/cobra_cfg.c
+upstream/src/cobra_eval.c
+upstream/src/cobra_eval.y
+upstream/src/cobra_fcg.c
+upstream/src/cobra_fe.h
+upstream/src/cobra_heap.c
+upstream/src/cobra_json.c
+upstream/src/cobra_lex.c
+upstream/src/cobra_lib.c
+upstream/src/cobra_links.c
+upstream/src/cobra_list.c
+upstream/src/cobra_list.h
+upstream/src/cobra_match.c
+upstream/src/cobra_pre.h
+upstream/src/cobra_prep.c
+upstream/src/cobra_prim.c
+upstream/src/cobra_prim.h
+upstream/src/cobra_prog.c
+upstream/src/cobra_prog.h
+upstream/src/cobra_prog.y
+upstream/src/cobra_stub.c
+upstream/src/cobra_sym.c
+upstream/src/cobra_te.c
+upstream/src/cobra_te.h
+upstream/src_app/abstract.c
+upstream/src_app/binop.c
+upstream/src_app/c_api.h
+upstream/src_app/c_util.c
+upstream/src_app/cfg.c
+upstream/src_app/cwe.c
+upstream/src_app/cwe.h
+upstream/src_app/cwe_119.c
+upstream/src_app/cwe_120.c
+upstream/src_app/cwe_131.c
+upstream/src_app/cwe_134.c
+upstream/src_app/cwe_170.c
+upstream/src_app/cwe_197.c
+upstream/src_app/cwe_416.c
+upstream/src_app/cwe_457.c
+upstream/src_app/cwe_468.c
+upstream/src_app/cwe_805.c
+upstream/src_app/deref.c
+upstream/src_app/duplicates.c
+upstream/src_app/fct_param_counts.c
+upstream/src_app/find_stats.c
+upstream/src_app/find_taint.c
+upstream/src_app/find_taint.h
+upstream/src_app/find_taint_cfg.c
+upstream/src_app/find_taint_tbl.c
+upstream/src_app/flatten.c
+upstream/src_app/float.c
+upstream/src_app/ident_check.c
+upstream/src_app/ident_length.c
+upstream/src_app/ifelseif.c
+upstream/src_app/igrep.c
+upstream/src_app/json_convert.c
+upstream/src_app/lf.c
+upstream/src_app/misra2004.c
+upstream/src_app/nomacros.c
+upstream/src_app/nr_cases.c
+upstream/src_app/rule23_rule31.c
+upstream/src_app/scope_check.c
+upstream/src_app/stmnt_per_line.c
+upstream/src_app/switch_default.c

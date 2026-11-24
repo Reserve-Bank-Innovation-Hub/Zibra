@@ -1,0 +1,4 @@
+1/3 prepare.test.markers preserve comments strings and forward or backward edges...OK
+2/3 prepare.test.computed goto fails explicitly...OK
+3/3 prepare.test.ternary value sharing a goto label is not rewritten as a label...OK
+All 3 tests passed.

@@ -1,0 +1,128 @@
+install
++- install zibra
+   +- compile exe zibra safe x86_64-macos 1 errors
+generated/targets/x86_64-macos/src/c_builtins.zig:1:1: error: file exists in modules 'cobra_prep' and 'cobra_prim'
+generated/targets/x86_64-macos/src/c_builtins.zig:1:1: note: files must belong to only one module
+generated/targets/x86_64-macos/src/cobra_prep.zig:2:31: note: file is imported here by the root of module 'cobra_prep'
+pub const __builtin = @import("c_builtins.zig");
+                              ^~~~~~~~~~~~~~~~
+generated/targets/x86_64-macos/src/cobra_prim.zig:2:31: note: file is imported here by the root of module 'cobra_prim'
+pub const __builtin = @import("c_builtins.zig");
+                              ^~~~~~~~~~~~~~~~
+error: 1 compilation errors
+failed command: /home/a/code/phase2-center/dependencies/zig/zig build-exe -Osafe -target x86_64-macos -mcpu baseline --dep cobra_prim --dep cobra_prep --dep cobra_heap --dep cobra_lib --dep cobra_fcg --dep cobra_lex --dep cobra_sym --dep cobra_cfg --dep cobra_links --dep cobra_array --dep cobra_list --dep cobra_eval --dep cobra_prog --dep cobra_json --dep cobra_te --dep cobra_match -Mroot=tooling/cache-build/o/9198a1a208803f8ee9197f8d4a8f7c05/main.zig -Osafe -target x86_64-macos -mcpu baseline -Mcobra_prim=generated/targets/x86_64-macos/src/cobra_prim.zig -Osafe -target x86_64-macos -mcpu baseline -Mcobra_prep=generated/targets/x86_64-macos/src/cobra_prep.zig -Osafe -target x86_64-macos -mcpu baseline -Mcobra_heap=generated/targets/x86_64-macos/src/cobra_heap.zig -Osafe -target x86_64-macos -mcpu baseline -Mcobra_lib=generated/targets/x86_64-macos/src/cobra_lib.zig -Osafe -target x86_64-macos -mcpu baseline -Mcobra_fcg=generated/targets/x86_64-macos/src/cobra_fcg.zig -Osafe -target x86_64-macos -mcpu baseline -Mcobra_lex=generated/targets/x86_64-macos/src/cobra_lex.zig -Osafe -target x86_64-macos -mcpu baseline -Mcobra_sym=generated/targets/x86_64-macos/src/cobra_sym.zig -Osafe -target x86_64-macos -mcpu baseline -Mcobra_cfg=generated/targets/x86_64-macos/src/cobra_cfg.zig -Osafe -target x86_64-macos -mcpu baseline -Mcobra_links=generated/targets/x86_64-macos/src/cobra_links.zig -Osafe -target x86_64-macos -mcpu baseline -Mcobra_array=generated/targets/x86_64-macos/src/cobra_array.zig -Osafe -target x86_64-macos -mcpu baseline -Mcobra_list=generated/targets/x86_64-macos/src/cobra_list.zig -Osafe -target x86_64-macos -mcpu baseline -Mcobra_eval=generated/targets/x86_64-macos/src/cobra_eval.zig -Osafe -target x86_64-macos -mcpu baseline -Mcobra_prog=generated/targets/x86_64-macos/src/cobra_prog.zig -Osafe -target x86_64-macos -mcpu baseline -Mcobra_json=generated/targets/x86_64-macos/src/cobra_json.zig -Osafe -target x86_64-macos -mcpu baseline -Mcobra_te=generated/targets/x86_64-macos/src/cobra_te.zig -Osafe -target x86_64-macos -mcpu baseline -Mcobra_match=generated/targets/x86_64-macos/src/cobra_match.zig -lc --cache-dir tooling/cache-build --global-cache-dir tooling/global-cache --build-root . --name zibra -dynamic --zig-lib-dir /home/a/code/phase2-center/dependencies/zig/lib/ --listen=-
+
+apps
++- install zibra-cfg
+   +- compile exe zibra-cfg safe x86_64-macos
+      +- compile lib zibra-frontend safe x86_64-macos
+         +- compile obj cobra_prim safe x86_64-macos 1 errors
+generated/targets/x86_64-macos/src/cobra_prim.zig:12:47: error: expected pointer type, found '@TypeOf(null)'
+    return @"llvm.objectsize.i64.p0"(@ptrCast(pointer), (mode & 2) != 0, true, false);
+                                              ^~~~~~~
+generated/targets/x86_64-macos/src/cobra_prim.zig:2218:74: note: called inline here
+                cmd_size = __snprintf_chk(null, 0, 0, __zibra_object_size(null, if (@as(c_int, 2) > @as(c_int, 1)) @as(c_int, 1) else @as(c_int, 0)), "grep -q -n -e  \"%s\" %s", s, f.*.s) + @as(c_int, 1);
+                                                      ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+referenced by:
+    dogrep: generated/targets/x86_64-macos/src/cobra_prim.zig:2202:5
+    root: /home/a/code/phase2-center/dependencies/zig/lib/std/start.zig:13:22
+    3 reference(s) hidden; use '-freference-trace=5' to see all references
+error: 1 compilation errors
+failed command: /home/a/code/phase2-center/dependencies/zig/zig build-obj -Osafe -target x86_64-macos -mcpu baseline -Mroot=generated/targets/x86_64-macos/src/cobra_prim.zig -lc --cache-dir tooling/cache-build --global-cache-dir tooling/global-cache --build-root . --name cobra_prim --zig-lib-dir /home/a/code/phase2-center/dependencies/zig/lib/ --listen=-
+
+Build Summary: 84/134 steps succeeded (2 failed)
+apps transitive failure
++- install zibra-abstract transitive failure
+|  +- compile exe zibra-abstract safe x86_64-macos transitive failure
+|     +- compile lib zibra-frontend safe x86_64-macos transitive failure
+|     |  +- compile obj cobra_prim safe x86_64-macos 1 errors
+|     |  +- compile obj cobra_prim safe x86_64-macos (reused)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-binop transitive failure
+|  +- compile exe zibra-binop safe x86_64-macos transitive failure
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-cfg transitive failure
+|  +- compile exe zibra-cfg safe x86_64-macos transitive failure
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-deref transitive failure
+|  +- compile exe zibra-deref safe x86_64-macos transitive failure
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-fct_param_counts transitive failure
+|  +- compile exe zibra-fct_param_counts safe x86_64-macos transitive failure
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-find_stats transitive failure
+|  +- compile exe zibra-find_stats safe x86_64-macos transitive failure
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-flatten transitive failure
+|  +- compile exe zibra-flatten safe x86_64-macos transitive failure
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-float transitive failure
+|  +- compile exe zibra-float safe x86_64-macos transitive failure
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-ident_check transitive failure
+|  +- compile exe zibra-ident_check safe x86_64-macos transitive failure
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-ident_length transitive failure
+|  +- compile exe zibra-ident_length safe x86_64-macos transitive failure
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-ifelseif transitive failure
+|  +- compile exe zibra-ifelseif safe x86_64-macos transitive failure
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-igrep transitive failure
+|  +- compile exe zibra-igrep safe x86_64-macos transitive failure
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-lf transitive failure
+|  +- compile exe zibra-lf safe x86_64-macos transitive failure
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-misra2004 transitive failure
+|  +- compile exe zibra-misra2004 safe x86_64-macos transitive failure
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-nomacros transitive failure
+|  +- compile exe zibra-nomacros safe x86_64-macos transitive failure
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-nr_cases transitive failure
+|  +- compile exe zibra-nr_cases safe x86_64-macos transitive failure
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-rule23_rule31 transitive failure
+|  +- compile exe zibra-rule23_rule31 safe x86_64-macos transitive failure
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-scope_check transitive failure
+|  +- compile exe zibra-scope_check safe x86_64-macos transitive failure
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-switch_default transitive failure
+|  +- compile exe zibra-switch_default safe x86_64-macos transitive failure
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-cwe transitive failure
+|  +- compile exe zibra-cwe safe x86_64-macos transitive failure
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-find_taint transitive failure
+|  +- compile exe zibra-find_taint safe x86_64-macos transitive failure
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-duplicates transitive failure
+   +- compile exe zibra-duplicates safe x86_64-macos transitive failure
+      +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+      +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+install transitive failure
++- install zibra transitive failure
+   +- compile exe zibra safe x86_64-macos 1 errors
+

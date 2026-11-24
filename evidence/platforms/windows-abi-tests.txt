@@ -1,0 +1,10 @@
+1/8 windows_abi_tests.test.Win64 translated variadic wrappers and COFF aliases execute with original C ABI...OK
+2/8 windows_variadic.test.Windows va_list forwarding preserves list operand and checks lifetime counts...OK
+3/8 prepare.test.markers preserve comments strings and forward or backward edges...OK
+4/8 prepare.test.computed goto fails explicitly...OK
+5/8 prepare.test.ternary value sharing a goto label is not rewritten as a label...OK
+6/8 darwin.test.fortified operation preparation retains runtime checks and ignores strings...OK
+7/8 darwin.test.Darwin assembly labels preserve exact suffixes and require matching externs...unmatched Darwin asm declaration renamed -> renamed$DARWIN_EXTSN
+OK
+8/8 darwin.test.Darwin semaphore failure comparison uses exact address bits and checked occurrence counts...OK
+All 8 tests passed.

@@ -1,0 +1,13 @@
+line	1	evidence/boundary path café.c
+key	7	typedef
+type	3	int
+ident	6	Number
+;
+line	2	evidence/boundary path café.c
+qualifier	5	const
+ident	6	Number
+ident	11	first_value
+oper	1	=
+const_int	1	1
+;
+line	3	evidence/boundary path café.c

@@ -1,0 +1,28 @@
+--- evidence/linux-boundary-before/cobra_prep.zig	2026-11-02 23:20:22.695291850 +0530
++++ generated/src/cobra_prep.zig	2026-11-02 23:36:17.567703072 +0530
+@@ -2592,13 +2592,13 @@
+     var h: c_int = 0;
+     _ = &h;
+     while (true) {
+-        h = (h << @intCast(@as(c_int, 1))) ^ @as(c_int, (blk: {
++        h = (h << @intCast(@as(c_int, 1))) ^ @as(c_int, @as(i8, @bitCast((blk: {
+             const ref = &p;
+             const tmp = ref.*;
+             ref.* += 1;
+             break :blk tmp;
+-        }).*);
+-        if (!(@as(c_int, p.*) != @as(c_int, '\x00'))) break;
++        }).*)));
++        if (!(@as(c_int, @as(i8, @bitCast(p.*))) != @as(c_int, '\x00'))) break;
+     }
+     return h;
+ }
+@@ -2617,7 +2617,7 @@
+     _ = &n;
+     var p: [*c]u8 = c.*.txt;
+     _ = &p;
+-    var level: u8 = @bitCast(@as(i8, @truncate(c.*.curly)));
++    var level: i8 = @bitCast(@as(i8, @truncate(c.*.curly)));
+     _ = &level;
+     var nah: c_int = undefined;
+     _ = &nah;

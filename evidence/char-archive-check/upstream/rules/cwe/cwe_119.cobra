@@ -1,0 +1,7 @@
+# CWE-119: Improper Restriction of Operations within the Bounds of a Memory Buffer
+
+requires 3.9
+
+. cwe/cwe_119_1.cobra
+. cwe/cwe_119_2.cobra
+. cwe/cwe_119_3.cobra

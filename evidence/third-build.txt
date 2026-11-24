@@ -1,0 +1,18 @@
+install
++- install zibra
+   +- compile exe zibra safe x86_64-linux-musl 1 errors
+zibra/generated/src/cobra_heap.zig:663:81: error: pointer type '[*c]usize' requires aligned address
+            if (!((static_local_have_mem.have_mem == @as([*c]usize, @ptrFromInt(@as(usize, @bitCast(@as(isize, -1)))))) and (Chunk > @as(ulong, 0)))) break;
+                                                                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+referenced by:
+    emalloc: zibra/generated/src/cobra_heap.zig:693:17
+    emalloc: zibra/generated/src/cobra_heap.zig:678:5
+    5 reference(s) hidden; use '-freference-trace=7' to see all references
+error: 1 compilation errors
+failed command: /home/a/code/phase2-center/dependencies/zig/zig build-exe -Osafe -target x86_64-linux-musl -mcpu baseline -Mroot=zibra/main.zig -lc --cache-dir zibra/tooling/cache-build --global-cache-dir zibra/tooling/global-cache --build-root zibra --name zibra -static --zig-lib-dir /home/a/code/phase2-center/dependencies/zig/lib/ --listen=-
+
+Build Summary: 0/3 steps succeeded (1 failed)
+install transitive failure
++- install zibra transitive failure
+   +- compile exe zibra safe x86_64-linux-musl 1 errors
+

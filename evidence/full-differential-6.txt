@@ -1,0 +1,10 @@
+build.zig:63:73: error: no field or member function named 'getPath' in 'Build.LazyPath'
+        unit.addArgs(&.{ "--global-cache-dir", b.path("tooling/cache14").getPath(b) });
+                                               ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+/home/a/code/phase2-center/dependencies/zig/lib/std/Build.zig:2195:22: note: union declared here
+pub const LazyPath = union(enum) {
+                     ^~~~~
+referenced by:
+    runPackageScript [inlined]: /home/a/code/phase2-center/dependencies/zig/lib/std/Build.zig:2147:50
+    main: /home/a/code/phase2-center/dependencies/zig/lib/compiler/configurer.zig:138:29
+    4 reference(s) hidden; use '-freference-trace=6' to see all references

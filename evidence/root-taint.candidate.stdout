@@ -1,0 +1,10 @@
+   2: evidence/root-taint.c:5: warning: contents of 'argv' in fopen() possibly tainted: ExternalSource, DerivedFromExternal
+=== Potentially dangerous assignments:
+   3: evidence/root-taint.c:3: 'buffer' in gets(buffer)	T:Taintable	E:ExternalSource
+   4: evidence/root-taint.c:4: in call to 'strcpy' marked arguments:
+	buffer	T:Taintable	E:DerivedFromExternal
+	  (external)
+		>evidence/root-taint.c:3: buffer (ExternalSource	Taintable)
+	argv	E:ExternalSource, DerivedFromExternal
+	  (external)
+		>evidence/root-taint.c:1: argv (ExternalSource)

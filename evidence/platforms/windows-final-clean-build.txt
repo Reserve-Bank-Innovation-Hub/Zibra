@@ -1,0 +1,482 @@
+Build Summary: 164/164 steps succeeded
+windows-runtime-tests success
++- apps success
+|  +- install zibra-abstract success
+|  |  +- compile exe zibra-abstract safe x86_64-windows-gnu success 8s MaxRSS:400M
+|  |     +- WriteFile generated success
+|  |     +- WriteFile cached
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu success 133ms MaxRSS:113M
+|  |     |  +- WriteFile generated (reused)
+|  |     |  +- WriteFile cached
+|  |     |  +- compile obj cobra_lex safe x86_64-windows-gnu success 11s MaxRSS:339M
+|  |     |  +- WriteFile cached
+|  |     |  +- compile obj cobra_prep safe x86_64-windows-gnu success 9s MaxRSS:402M
+|  |     |  +- WriteFile cached
+|  |     |  +- compile obj cobra_prim safe x86_64-windows-gnu success 9s MaxRSS:380M
+|  |     |  +- WriteFile cached
+|  |     |  +- compile obj cobra_heap safe x86_64-windows-gnu success 8s MaxRSS:388M
+|  |     |  +- WriteFile cached
+|  |     |  +- compile obj cobra_links safe x86_64-windows-gnu success 8s MaxRSS:400M
+|  |     |  +- WriteFile cached
+|  |     |  +- compile obj cobra_json safe x86_64-windows-gnu success 10s MaxRSS:329M
+|  |     |  +- WriteFile cached
+|  |     |  +- compile obj cobra_stub safe x86_64-windows-gnu success 9s MaxRSS:391M
+|  |     |  +- WriteFile cached
+|  |     |  +- compile obj cobra_match safe x86_64-windows-gnu success 11s MaxRSS:345M
+|  |     |  +- WriteFile cached
+|  |     |  +- compile obj c_util safe x86_64-windows-gnu success 11s MaxRSS:282M
+|  |     |  +- compile obj cobra_lex safe x86_64-windows-gnu (reused)
+|  |     |  +- compile obj cobra_prep safe x86_64-windows-gnu (reused)
+|  |     |  +- compile obj cobra_prim safe x86_64-windows-gnu (reused)
+|  |     |  +- compile obj cobra_heap safe x86_64-windows-gnu (reused)
+|  |     |  +- compile obj cobra_links safe x86_64-windows-gnu (reused)
+|  |     |  +- compile obj cobra_json safe x86_64-windows-gnu (reused)
+|  |     |  +- compile obj cobra_stub safe x86_64-windows-gnu (reused)
+|  |     |  +- compile obj cobra_match safe x86_64-windows-gnu (reused)
+|  |     |  +- compile obj c_util safe x86_64-windows-gnu (reused)
+|  |     +- WriteFile cached
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu success 12s MaxRSS:353M
+|  |     |  +- WriteFile cached
+|  |     |  +- compile obj windows-regex-regcomp safe x86_64-windows-gnu success 12s MaxRSS:399M
+|  |     |  +- WriteFile cached
+|  |     |  +- compile obj windows-regex-regexec safe x86_64-windows-gnu success 13s MaxRSS:395M
+|  |     |  +- WriteFile cached
+|  |     |  +- compile obj windows-regex-regerror safe x86_64-windows-gnu success 11s MaxRSS:380M
+|  |     |  +- WriteFile cached
+|  |     |  +- compile obj windows-regex-tre-mem safe x86_64-windows-gnu success 11s MaxRSS:381M
+|  |     |  +- compile obj windows-regex-regcomp safe x86_64-windows-gnu (reused)
+|  |     |  +- compile obj windows-regex-regexec safe x86_64-windows-gnu (reused)
+|  |     |  +- compile obj windows-regex-regerror safe x86_64-windows-gnu (reused)
+|  |     |  +- compile obj windows-regex-tre-mem safe x86_64-windows-gnu (reused)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  +- install zibra-binop success
+|  |  +- compile exe zibra-binop safe x86_64-windows-gnu success 9s MaxRSS:388M
+|  |     +- WriteFile generated (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  +- install zibra-cfg success
+|  |  +- compile exe zibra-cfg safe x86_64-windows-gnu success 8s MaxRSS:385M
+|  |     +- WriteFile generated (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  +- install zibra-deref success
+|  |  +- compile exe zibra-deref safe x86_64-windows-gnu success 9s MaxRSS:383M
+|  |     +- WriteFile generated (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  +- install zibra-fct_param_counts success
+|  |  +- compile exe zibra-fct_param_counts safe x86_64-windows-gnu success 8s MaxRSS:389M
+|  |     +- WriteFile generated (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  +- install zibra-find_stats success
+|  |  +- compile exe zibra-find_stats safe x86_64-windows-gnu success 8s MaxRSS:390M
+|  |     +- WriteFile generated (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  +- install zibra-flatten success
+|  |  +- compile exe zibra-flatten safe x86_64-windows-gnu success 9s MaxRSS:381M
+|  |     +- WriteFile generated (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  +- install zibra-float success
+|  |  +- compile exe zibra-float safe x86_64-windows-gnu success 8s MaxRSS:392M
+|  |     +- WriteFile generated (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  +- install zibra-ident_check success
+|  |  +- compile exe zibra-ident_check safe x86_64-windows-gnu success 7s MaxRSS:397M
+|  |     +- WriteFile generated (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  +- install zibra-ident_length success
+|  |  +- compile exe zibra-ident_length safe x86_64-windows-gnu success 8s MaxRSS:390M
+|  |     +- WriteFile generated (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  +- install zibra-ifelseif success
+|  |  +- compile exe zibra-ifelseif safe x86_64-windows-gnu success 8s MaxRSS:387M
+|  |     +- WriteFile generated (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  +- install zibra-igrep success
+|  |  +- compile exe zibra-igrep safe x86_64-windows-gnu success 9s MaxRSS:381M
+|  |     +- WriteFile generated (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  +- install zibra-lf success
+|  |  +- compile exe zibra-lf safe x86_64-windows-gnu success 10s MaxRSS:384M
+|  |     +- WriteFile generated (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  +- install zibra-misra2004 success
+|  |  +- compile exe zibra-misra2004 safe x86_64-windows-gnu success 8s MaxRSS:395M
+|  |     +- WriteFile generated (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  +- install zibra-nomacros success
+|  |  +- compile exe zibra-nomacros safe x86_64-windows-gnu success 8s MaxRSS:388M
+|  |     +- WriteFile generated (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  +- install zibra-nr_cases success
+|  |  +- compile exe zibra-nr_cases safe x86_64-windows-gnu success 7s MaxRSS:393M
+|  |     +- WriteFile generated (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  +- install zibra-rule23_rule31 success
+|  |  +- compile exe zibra-rule23_rule31 safe x86_64-windows-gnu success 7s MaxRSS:387M
+|  |     +- WriteFile generated (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  +- install zibra-scope_check success
+|  |  +- compile exe zibra-scope_check safe x86_64-windows-gnu success 7s MaxRSS:388M
+|  |     +- WriteFile generated (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  +- install zibra-switch_default success
+|  |  +- compile exe zibra-switch_default safe x86_64-windows-gnu success 8s MaxRSS:394M
+|  |     +- WriteFile generated (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  +- install zibra-cwe success
+|  |  +- compile exe zibra-cwe safe x86_64-windows-gnu success 10s MaxRSS:428M
+|  |     +- WriteFile generated (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  +- install zibra-find_taint success
+|  |  +- compile exe zibra-find_taint safe x86_64-windows-gnu success 8s MaxRSS:404M
+|  |     +- WriteFile generated (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  +- install zibra-duplicates success
+|  |  +- compile exe zibra-duplicates safe x86_64-windows-gnu success 8s MaxRSS:400M
+|  |     +- WriteFile generated (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  |     +- compile lib zibra-frontend safe x86_64-windows-gnu (+28 more reused dependencies)
+|  |     +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|  +- install zibra-json_convert success
+|  |  +- compile exe zibra-json_convert safe x86_64-windows-gnu success 9s MaxRSS:380M
+|  +- install zibra-stmnt_per_line success
+|  |  +- compile exe zibra-stmnt_per_line safe x86_64-windows-gnu success 8s MaxRSS:395M
+|  +- install zibra-qsort success
+|  |  +- compile exe zibra-qsort safe x86_64-windows-gnu success 9s MaxRSS:387M
+|  +- install zibra-rand success
+|     +- compile exe zibra-rand safe x86_64-windows-gnu success 9s MaxRSS:380M
++- references success
+|  +- install cobra success
+|  |  +- compile exe cobra fast x86_64-windows-gnu success 1s MaxRSS:150M
+|  |     +- WriteFile cached
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu success 777ms MaxRSS:132M
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  +- install abstract success
+|  |  +- compile exe abstract fast x86_64-windows-gnu success 98ms MaxRSS:77M
+|  |     +- WriteFile cached
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu success 414ms MaxRSS:100M
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  +- install binop success
+|  |  +- compile exe binop fast x86_64-windows-gnu success 123ms MaxRSS:81M
+|  |     +- WriteFile (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  +- install cfg success
+|  |  +- compile exe cfg fast x86_64-windows-gnu success 129ms MaxRSS:83M
+|  |     +- WriteFile (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  +- install deref success
+|  |  +- compile exe deref fast x86_64-windows-gnu success 106ms MaxRSS:77M
+|  |     +- WriteFile (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  +- install fct_param_counts success
+|  |  +- compile exe fct_param_counts fast x86_64-windows-gnu success 104ms MaxRSS:77M
+|  |     +- WriteFile (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  +- install find_stats success
+|  |  +- compile exe find_stats fast x86_64-windows-gnu success 102ms MaxRSS:78M
+|  |     +- WriteFile (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  +- install flatten success
+|  |  +- compile exe flatten fast x86_64-windows-gnu success 96ms MaxRSS:76M
+|  |     +- WriteFile (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  +- install float success
+|  |  +- compile exe float fast x86_64-windows-gnu success 106ms MaxRSS:78M
+|  |     +- WriteFile (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  +- install ident_check success
+|  |  +- compile exe ident_check fast x86_64-windows-gnu success 92ms MaxRSS:76M
+|  |     +- WriteFile (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  +- install ident_length success
+|  |  +- compile exe ident_length fast x86_64-windows-gnu success 91ms MaxRSS:75M
+|  |     +- WriteFile (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  +- install ifelseif success
+|  |  +- compile exe ifelseif fast x86_64-windows-gnu success 95ms MaxRSS:77M
+|  |     +- WriteFile (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  +- install igrep success
+|  |  +- compile exe igrep fast x86_64-windows-gnu success 87ms MaxRSS:78M
+|  |     +- WriteFile (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  +- install lf success
+|  |  +- compile exe lf fast x86_64-windows-gnu success 102ms MaxRSS:78M
+|  |     +- WriteFile (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  +- install misra2004 success
+|  |  +- compile exe misra2004 fast x86_64-windows-gnu success 117ms MaxRSS:79M
+|  |     +- WriteFile (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  +- install nomacros success
+|  |  +- compile exe nomacros fast x86_64-windows-gnu success 87ms MaxRSS:77M
+|  |     +- WriteFile (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  +- install nr_cases success
+|  |  +- compile exe nr_cases fast x86_64-windows-gnu success 97ms MaxRSS:77M
+|  |     +- WriteFile (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  +- install rule23_rule31 success
+|  |  +- compile exe rule23_rule31 fast x86_64-windows-gnu success 112ms MaxRSS:78M
+|  |     +- WriteFile (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  +- install scope_check success
+|  |  +- compile exe scope_check fast x86_64-windows-gnu success 180ms MaxRSS:84M
+|  |     +- WriteFile (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  +- install switch_default success
+|  |  +- compile exe switch_default fast x86_64-windows-gnu success 102ms MaxRSS:76M
+|  |     +- WriteFile (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  +- install cwe success
+|  |  +- compile exe cwe fast x86_64-windows-gnu success 236ms MaxRSS:85M
+|  |     +- WriteFile (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  +- install find_taint success
+|  |  +- compile exe find_taint fast x86_64-windows-gnu success 324ms MaxRSS:96M
+|  |     +- WriteFile (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  +- install duplicates success
+|  |  +- compile exe duplicates fast x86_64-windows-gnu success 167ms MaxRSS:86M
+|  |     +- WriteFile (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- WriteFile (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  |     +- compile lib cobra-frontend-reference fast x86_64-windows-gnu (reused)
+|  |     +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|  +- install json_convert success
+|  |  +- compile exe json_convert fast x86_64-windows-gnu success 177ms MaxRSS:84M
+|  +- install stmnt_per_line success
+|  |  +- compile exe stmnt_per_line fast x86_64-windows-gnu success 80ms MaxRSS:76M
+|  +- install qsort success
+|  |  +- compile exe qsort fast x86_64-windows-gnu success 94ms MaxRSS:78M
+|  +- install rand success
+|     +- compile exe rand fast x86_64-windows-gnu success 82ms MaxRSS:75M
++- install success
+|  +- install zibra success
+|     +- compile exe zibra safe x86_64-windows-gnu success 24s MaxRSS:453M
+|        +- WriteFile generated (reused)
+|        +- WriteFile (reused)
+|        +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|        +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
++- install generated to zibra-windows-runtime-tests.exe success
+|  +- WriteFile zibra-windows-runtime-tests.exe success
+|     +- compile test zibra-windows-runtime-tests safe x86_64-windows-gnu success 12s MaxRSS:392M
+|     |  +- WriteFile (reused)
+|     |  +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|     |  +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|     +- compile test zibra-windows-reference-tests safe x86_64-windows-gnu success 10s MaxRSS:430M
+|     |  +- WriteFile (reused)
+|     |  +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|     |  +- compile lib zibra-windows-reference-runtime fast x86_64-windows-gnu (reused)
+|     +- compile exe zibra-semaphore-child safe x86_64-windows-gnu success 10s MaxRSS:336M
+|        +- WriteFile (reused)
+|        +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|        +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
++- install generated to zibra-semaphore-child.exe success
+|  +- WriteFile zibra-windows-runtime-tests.exe (+3 more reused dependencies)
++- install generated to zibra-windows-reference-tests.exe success
+|  +- WriteFile zibra-windows-runtime-tests.exe (+3 more reused dependencies)
++- install generated to zibra-windows-launch.exe success
+|  +- compile exe zibra-windows-launch safe x86_64-windows-gnu success 9s MaxRSS:402M
++- install generated to zibra-windows-differential.exe success
+|  +- compile test zibra-windows-differential safe x86_64-windows-gnu success 15s MaxRSS:408M
++- install generated to original-rand-fixed.exe success
+|  +- compile exe original-rand-fixed fast x86_64-windows-gnu success 376ms MaxRSS:74M
+|     +- WriteFile success
+|     +- compile obj windows-test-clock safe x86_64-windows-gnu success 128ms MaxRSS:105M
+|     +- compile obj windows-test-clock safe x86_64-windows-gnu (reused)
++- install generated to candidate-rand-fixed.exe success
+   +- compile exe candidate-rand-fixed safe x86_64-windows-gnu success 10s MaxRSS:384M
+      +- WriteFile (reused)
+      +- compile obj windows-test-clock safe x86_64-windows-gnu (reused)
+      +- compile obj windows-test-clock safe x86_64-windows-gnu (reused)
+references (+27 more reused dependencies)
+apps (+26 more reused dependencies)
+install (+1 more reused dependencies)
+

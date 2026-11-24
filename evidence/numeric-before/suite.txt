@@ -1,0 +1,38 @@
+test-numeric
++- run test 0 pass, 2 fail (2 total)
+error: 'differential.test.numeric-extension conversions formatting and shift limits' failed:
+       DIFFERENCE numeric-int-max: original=exited with code 0, translated=terminated with signal ABRT
+       DIFFERENCE numeric-below-int-min: original=exited with code 0, translated=terminated with signal ABRT
+       DIFFERENCE numeric-unsigned-max: original=exited with code 0, translated=terminated with signal ABRT
+       DIFFERENCE numeric-int64-max: original=exited with code 0, translated=terminated with signal ABRT
+       DIFFERENCE numeric-float-max: original=exited with code 0, translated=terminated with signal ABRT
+       DIFFERENCE numeric-float-overflow: original=exited with code 0, translated=terminated with signal ABRT
+       DIFFERENCE numeric-infinity: original=exited with code 0, translated=terminated with signal ABRT
+       DIFFERENCE numeric-negative-infinity: original=exited with code 0, translated=terminated with signal ABRT
+       DIFFERENCE numeric-toint-int-max: original=exited with code 0, translated=terminated with signal ABRT
+       DIFFERENCE numeric-integer-format-overflow: original=exited with code 0, translated=terminated with signal ABRT
+       DIFFERENCE numeric-string-conversion-limit: original=exited with code 0, translated=terminated with signal ABRT
+       DIFFERENCE numeric-power-overflow: original=exited with code 0, translated=terminated with signal ABRT
+       DIFFERENCE numeric-modulus-overflow: original=terminated with signal FPE, translated=terminated with signal ABRT
+       DIFFERENCE numeric-int-max-bits: original=exited with code 0, translated=terminated with signal ABRT
+       DIFFERENCE numeric-complement-limit: original=exited with code 0, translated=terminated with signal ABRT
+       DIFFERENCE numeric-shift--1: original=exited with code 0, translated=terminated with signal ABRT
+       DIFFERENCE numeric-shift-32: original=exited with code 0, translated=terminated with signal ABRT
+       DIFFERENCE numeric-shift-33: original=exited with code 0, translated=terminated with signal ABRT
+       DIFFERENCE numeric-shift-63: original=exited with code 0, translated=terminated with signal ABRT
+       DIFFERENCE numeric-shift-127: original=exited with code 0, translated=terminated with signal ABRT
+       expected 0, found 20
+error: 'differential.test.numeric-extension interpreter state and string regex operations' failed:
+       DIFFERENCE numeric-array-large-key: original=exited with code 0, translated=terminated with signal ABRT
+       expected 0, found 1
+failed command: cd . && C_BASE=upstream/rules ./tooling/cache-build/o/692bf53c0a44516c2f54c64ad09330ee/test --cache-dir=./tooling/cache-build --seed=0xe82219ab --listen=-
+
+Build Summary: 5/7 steps succeeded (1 failed); 0/2 tests passed (2 failed)
+test-numeric transitive failure
++- run test 0 pass, 2 fail (2 total)
+   +- compile test safe native success 12s MaxRSS:489M
+      +- options cached
+         +- compile exe zibra-test-launch safe native cached 8ms MaxRSS:36M
+         +- compile exe zibra safe x86_64-linux-musl cached 9ms MaxRSS:36M
+         +- compile exe cobra-reference fast x86_64-linux-musl cached 9ms MaxRSS:39M
+

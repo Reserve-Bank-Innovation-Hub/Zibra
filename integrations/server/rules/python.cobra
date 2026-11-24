@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Python (garbage collected; run with the engine's -Python token map): no
+# static-allocation rule. Indentation-delimited blocks have no closing token, so
+# function-scope rules (assertions, recursion, length) are not available.
+pe loop_bound: while [True 1] :
+ps json loop_bound

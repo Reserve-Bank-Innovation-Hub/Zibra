@@ -1,0 +1,2 @@
+upstream/src/cobra_sym.c:20: int i
+upstream/src/cobra_sym.c:22: int local_cnt

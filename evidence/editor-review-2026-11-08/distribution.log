@@ -1,0 +1,252 @@
+Build Summary: 127/127 steps succeeded; 7/7 tests passed
+test-editors success
++- run test 7 pass (7 total) 86ms MaxRSS:85M
+   +- compile test safe native success 12s MaxRSS:583M
+distribution success
++- install zibra cached
+|  +- compile exe zibra safe x86_64-linux-musl cached 3ms MaxRSS:40M
++- install zibra cached
+|  +- compile exe zibra safe x86_64-linux-musl (reused)
++- install upstream/rules/ cached
++- install upstream/configs/ cached
++- install upstream/doc/ cached
++- install LICENSES/ cached
++- install LICENSE to share/zibra/LICENSE cached
++- install LICENSE-APACHE to share/zibra/LICENSE-APACHE cached
++- install LICENSING.md to share/zibra/LICENSING.md cached
++- install TIGER_STYLE.md to share/zibra/TIGER_STYLE.md cached
++- install rules/main/tiger_style.cobra to share/zibra/upstream/rules/main/tiger_style.cobra cached
++- install assets/zibra.svg to share/zibra/zibra.svg cached
++- install assets/zibra.png to share/zibra/zibra.png cached
++- install upstream/doc/ cached
++- install upstream/bin_tools/tgrep to share/zibra/upstream/bin_tools/tgrep cached
++- install scripts/tgrep to tgrep cached
++- install upstream/bin_tools/flatten.sh to flatten.sh cached
++- install upstream/bin_tools/x_make to x_make cached
++- editors success
+|  +- install zibra cached
+|  |  +- compile exe zibra safe x86_64-linux-musl (reused)
+|  +- install zibra-lsp success
+|  |  +- compile exe zibra-lsp safe x86_64-linux-musl success 13s MaxRSS:584M
+|  +- install integrations/ success
++- install zibra-abstract cached
+|  +- compile exe zibra-abstract safe x86_64-linux-musl cached 3ms MaxRSS:41M
+|     +- WriteFile empty.zig cached
+|     +- WriteFile cached
+|     +- compile lib zibra-frontend safe x86_64-linux-musl cached 3ms MaxRSS:40M
+|     |  +- WriteFile empty.zig (reused)
+|     |  +- WriteFile cached
+|     |  +- compile obj cobra_lex safe x86_64-linux-musl cached 4ms MaxRSS:41M
+|     |  +- WriteFile cached
+|     |  +- compile obj cobra_prep safe x86_64-linux-musl cached 4ms MaxRSS:37M
+|     |  +- WriteFile cached
+|     |  +- compile obj cobra_prim safe x86_64-linux-musl cached 5ms MaxRSS:34M
+|     |  +- WriteFile cached
+|     |  +- compile obj cobra_heap safe x86_64-linux-musl cached 4ms MaxRSS:41M
+|     |  +- WriteFile cached
+|     |  +- compile obj cobra_links safe x86_64-linux-musl cached 3ms MaxRSS:37M
+|     |  +- WriteFile cached
+|     |  +- compile obj cobra_json safe x86_64-linux-musl cached 3ms MaxRSS:41M
+|     |  +- WriteFile cached
+|     |  +- compile obj cobra_stub safe x86_64-linux-musl cached 3ms MaxRSS:40M
+|     |  +- WriteFile cached
+|     |  +- compile obj cobra_match safe x86_64-linux-musl cached 3ms MaxRSS:41M
+|     |  +- WriteFile cached
+|     |  +- compile obj c_util safe x86_64-linux-musl cached 2ms MaxRSS:40M
+|     |  +- compile obj cobra_lex safe x86_64-linux-musl (reused)
+|     |  +- compile obj cobra_prep safe x86_64-linux-musl (reused)
+|     |  +- compile obj cobra_prim safe x86_64-linux-musl (reused)
+|     |  +- compile obj cobra_heap safe x86_64-linux-musl (reused)
+|     |  +- compile obj cobra_links safe x86_64-linux-musl (reused)
+|     |  +- compile obj cobra_json safe x86_64-linux-musl (reused)
+|     |  +- compile obj cobra_stub safe x86_64-linux-musl (reused)
+|     |  +- compile obj cobra_match safe x86_64-linux-musl (reused)
+|     |  +- compile obj c_util safe x86_64-linux-musl (reused)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
++- install zibra-abstract cached
+|  +- compile exe zibra-abstract safe x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-binop cached
+|  +- compile exe zibra-binop safe x86_64-linux-musl cached 4ms MaxRSS:41M
+|     +- WriteFile empty.zig (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
++- install zibra-binop cached
+|  +- compile exe zibra-binop safe x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-cfg cached
+|  +- compile exe zibra-cfg safe x86_64-linux-musl cached 4ms MaxRSS:41M
+|     +- WriteFile empty.zig (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
++- install zibra-cfg cached
+|  +- compile exe zibra-cfg safe x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-deref cached
+|  +- compile exe zibra-deref safe x86_64-linux-musl cached 3ms MaxRSS:41M
+|     +- WriteFile empty.zig (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
++- install zibra-deref cached
+|  +- compile exe zibra-deref safe x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-fct_param_counts cached
+|  +- compile exe zibra-fct_param_counts safe x86_64-linux-musl cached 3ms MaxRSS:39M
+|     +- WriteFile empty.zig (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
++- install zibra-fct_param_counts cached
+|  +- compile exe zibra-fct_param_counts safe x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-find_stats cached
+|  +- compile exe zibra-find_stats safe x86_64-linux-musl cached 4ms MaxRSS:41M
+|     +- WriteFile empty.zig (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
++- install zibra-find_stats cached
+|  +- compile exe zibra-find_stats safe x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-flatten cached
+|  +- compile exe zibra-flatten safe x86_64-linux-musl cached 4ms MaxRSS:41M
+|     +- WriteFile empty.zig (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
++- install zibra-flatten cached
+|  +- compile exe zibra-flatten safe x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-float cached
+|  +- compile exe zibra-float safe x86_64-linux-musl cached 3ms MaxRSS:41M
+|     +- WriteFile empty.zig (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
++- install zibra-float cached
+|  +- compile exe zibra-float safe x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-ident_check cached
+|  +- compile exe zibra-ident_check safe x86_64-linux-musl cached 3ms MaxRSS:41M
+|     +- WriteFile empty.zig (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
++- install zibra-ident_check cached
+|  +- compile exe zibra-ident_check safe x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-ident_length cached
+|  +- compile exe zibra-ident_length safe x86_64-linux-musl cached 4ms MaxRSS:42M
+|     +- WriteFile empty.zig (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
++- install zibra-ident_length cached
+|  +- compile exe zibra-ident_length safe x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-ifelseif cached
+|  +- compile exe zibra-ifelseif safe x86_64-linux-musl cached 3ms MaxRSS:41M
+|     +- WriteFile empty.zig (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
++- install zibra-ifelseif cached
+|  +- compile exe zibra-ifelseif safe x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-igrep cached
+|  +- compile exe zibra-igrep safe x86_64-linux-musl cached 3ms MaxRSS:41M
+|     +- WriteFile empty.zig (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
++- install zibra-igrep cached
+|  +- compile exe zibra-igrep safe x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-lf cached
+|  +- compile exe zibra-lf safe x86_64-linux-musl cached 3ms MaxRSS:41M
+|     +- WriteFile empty.zig (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
++- install zibra-lf cached
+|  +- compile exe zibra-lf safe x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-misra2004 cached
+|  +- compile exe zibra-misra2004 safe x86_64-linux-musl cached 5ms MaxRSS:41M
+|     +- WriteFile empty.zig (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
++- install zibra-misra2004 cached
+|  +- compile exe zibra-misra2004 safe x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-nomacros cached
+|  +- compile exe zibra-nomacros safe x86_64-linux-musl cached 3ms MaxRSS:41M
+|     +- WriteFile empty.zig (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
++- install zibra-nomacros cached
+|  +- compile exe zibra-nomacros safe x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-nr_cases cached
+|  +- compile exe zibra-nr_cases safe x86_64-linux-musl cached 5ms MaxRSS:41M
+|     +- WriteFile empty.zig (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
++- install zibra-nr_cases cached
+|  +- compile exe zibra-nr_cases safe x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-rule23_rule31 cached
+|  +- compile exe zibra-rule23_rule31 safe x86_64-linux-musl cached 3ms MaxRSS:42M
+|     +- WriteFile empty.zig (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
++- install zibra-rule23_rule31 cached
+|  +- compile exe zibra-rule23_rule31 safe x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-scope_check cached
+|  +- compile exe zibra-scope_check safe x86_64-linux-musl cached 4ms MaxRSS:42M
+|     +- WriteFile empty.zig (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
++- install zibra-scope_check cached
+|  +- compile exe zibra-scope_check safe x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-switch_default cached
+|  +- compile exe zibra-switch_default safe x86_64-linux-musl cached 4ms MaxRSS:42M
+|     +- WriteFile empty.zig (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
++- install zibra-switch_default cached
+|  +- compile exe zibra-switch_default safe x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-cwe cached
+|  +- compile exe zibra-cwe safe x86_64-linux-musl cached 4ms MaxRSS:41M
+|     +- WriteFile empty.zig (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
++- install zibra-cwe cached
+|  +- compile exe zibra-cwe safe x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-find_taint cached
+|  +- compile exe zibra-find_taint safe x86_64-linux-musl cached 4ms MaxRSS:42M
+|     +- WriteFile empty.zig (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
++- install zibra-find_taint cached
+|  +- compile exe zibra-find_taint safe x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-duplicates cached
+|  +- compile exe zibra-duplicates safe x86_64-linux-musl cached 4ms MaxRSS:42M
+|     +- WriteFile empty.zig (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
++- install zibra-duplicates cached
+|  +- compile exe zibra-duplicates safe x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-json_convert cached
+|  +- compile exe zibra-json_convert safe x86_64-linux-musl cached 5ms MaxRSS:35M
++- install zibra-json_convert cached
+|  +- compile exe zibra-json_convert safe x86_64-linux-musl (reused)
++- install zibra-stmnt_per_line cached
+|  +- compile exe zibra-stmnt_per_line safe x86_64-linux-musl cached 3ms MaxRSS:41M
++- install zibra-stmnt_per_line cached
+|  +- compile exe zibra-stmnt_per_line safe x86_64-linux-musl (reused)
++- install zibra-qsort cached
+|  +- compile exe zibra-qsort safe x86_64-linux-musl cached 3ms MaxRSS:41M
++- install zibra-qsort cached
+|  +- compile exe zibra-qsort safe x86_64-linux-musl (reused)
++- install zibra-rand cached
+|  +- compile exe zibra-rand safe x86_64-linux-musl cached 3ms MaxRSS:41M
++- install zibra-rand cached
+   +- compile exe zibra-rand safe x86_64-linux-musl (reused)
+

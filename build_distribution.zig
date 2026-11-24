@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: Apache-2.0
+
+const std = @import("std");
+const assert = std.debug.assert;
+
+pub fn add_distribution(b: *std.Build, analyzer: *std.Build.Step.Compile) *std.Build.Step {
+    assert(analyzer.kind == .exe);
+    assert(std.mem.eql(u8, analyzer.name, "zibra"));
+    const step = b.step("distribution", "Install tools, Cobra aliases, rules and manuals");
+    add_application(b, step, analyzer, "cobra");
+    add_resources(b, step);
+    return step;
+}
+
+pub fn add_application(
+    b: *std.Build,
+    step: *std.Build.Step,
+    application: *std.Build.Step.Compile,
+    original_name: []const u8,
+) void {
+    assert(application.kind == .exe);
+    assert(original_name.len > 0);
+    const target = application.root_module.resolved_target.?.result;
+    const suffix = if (target.os.tag == .windows) ".exe" else "";
+    step.dependOn(&b.addInstallArtifact(application, .{}).step);
+    // Preserve argv[0] dispatch and the names invoked by upstream rules and scripts.
+    step.dependOn(&b.addInstallArtifact(application, .{
+        .dest_sub_path = b.fmt("{s}{s}", .{ original_name, suffix }),
+    }).step);
+}
+
+fn add_resources(b: *std.Build, step: *std.Build.Step) void {
+    const directories = [_][]const u8{
+        "upstream/rules", "upstream/configs", "upstream/doc", "LICENSES",
+    };
+    for (directories) |directory| {
+        step.dependOn(&b.addInstallDirectory(.{
+            .source_dir = b.path(directory),
+            .install_dir = .prefix,
+            .install_subdir = b.fmt("share/zibra/{s}", .{directory}),
+        }).step);
+    }
+    for ([_][]const u8{ "LICENSE", "LICENSE-APACHE", "LICENSING.md", "TIGER_STYLE.md" }) |name| {
+        step.dependOn(&b.addInstallFile(b.path(name), b.fmt("share/zibra/{s}", .{name})).step);
+    }
+    step.dependOn(&b.addInstallFile(
+        b.path("rules/main/tiger_style.cobra"),
+        "share/zibra/upstream/rules/main/tiger_style.cobra",
+    ).step);
+    step.dependOn(&b.addInstallFile(b.path("assets/zibra.svg"), "share/zibra/zibra.svg").step);
+    step.dependOn(&b.addInstallFile(b.path("assets/zibra.png"), "share/zibra/zibra.png").step);
+    step.dependOn(&b.addInstallDirectory(.{
+        .source_dir = b.path("upstream/doc"),
+        .install_dir = .prefix,
+        .install_subdir = "share/man/man1",
+        .include_extensions = &.{".1"},
+    }).step);
+    step.dependOn(&b.addInstallFile(
+        b.path("upstream/bin_tools/tgrep"),
+        "share/zibra/upstream/bin_tools/tgrep",
+    ).step);
+    step.dependOn(&b.addInstallBinFile(b.path("scripts/tgrep"), "tgrep").step);
+    for ([_][]const u8{ "flatten.sh", "x_make" }) |name| {
+        const source = b.path(b.fmt("upstream/bin_tools/{s}", .{name}));
+        step.dependOn(&b.addInstallBinFile(source, name).step);
+    }
+}

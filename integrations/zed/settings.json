@@ -1,0 +1,10 @@
+{
+  "languages": {
+    "C": { "language_servers": ["zibra", "..."] },
+    "C++": { "language_servers": ["zibra", "..."] },
+    "Zig": { "language_servers": ["zibra", "..."] }
+  },
+  "lsp": {
+    "zibra": { "initialization_options": { "mode": "human" } }
+  }
+}

@@ -1,0 +1,15 @@
+test-boundaries
++- run test 5 pass, 1 fail (6 total)
+error: 'differential.test.boundary signed diagnostics and typedef scope byte limits' failed:
+       DIFFERENCE boundary-diagnostic-byte-128: original=exited with code 0, translated=exited with code 0
+failed command: cd . && C_BASE=upstream/rules ./tooling/cache-build/o/159a93da5d7248ee4049af4e16afff24/test --cache-dir=./tooling/cache-build --seed=0xc6ffd55e --listen=-
+
+Build Summary: 5/7 steps succeeded (1 failed); 5/6 tests passed (1 failed)
+test-boundaries transitive failure
++- run test 5 pass, 1 fail (6 total)
+   +- compile test safe native success 15s MaxRSS:504M
+      +- options cached
+         +- compile exe zibra-test-launch safe native cached 11ms MaxRSS:37M
+         +- compile exe zibra safe x86_64-linux-musl cached 9ms MaxRSS:37M
+         +- compile exe cobra-reference fast x86_64-linux-musl cached 18ms MaxRSS:39M
+

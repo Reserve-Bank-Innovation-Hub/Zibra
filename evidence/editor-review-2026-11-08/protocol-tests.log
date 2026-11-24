@@ -1,0 +1,15 @@
+✔ real LSP keeps a shrinking batch, advances only when cleared, and exposes all (60.557883ms)
+✔ C and C++ review use the engine and order memory before other categories (50.622701ms)
+✔ analysis failure reports incomplete, keeps old versions, and recovers (47.253713ms)
+✔ diagnostics use UTF-16 and one batch across documents; closing is not fixing (44.933621ms)
+✔ CLI handles encoded paths without changing source and agentic returns every finding (44.878646ms)
+✔ source and finding capacity failures are explicit, not truncated agentic success (214.22763ms)
+✔ missing backend reports an analysis error, not a clean C review (42.486716ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 511.532416

@@ -1,0 +1,13 @@
+Breakpoint 1 at 0x11386a2: file /home/a/code/phase2-center/dependencies/zig/lib/libc/musl/src/thread/pthread_create.c, line 246.
+warning: Could not trace the inferior process.
+warning: ptrace: Operation not permitted
+During startup program exited with code 127.
+The program is not being run.
+No registers.
+The program is not being run.
+The program is not being run.
+No registers.
+The program is not being run.
+The program is not being run.
+No registers.
+The program is not being run.

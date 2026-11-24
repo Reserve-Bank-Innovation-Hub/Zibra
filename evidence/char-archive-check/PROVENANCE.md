@@ -1,0 +1,229 @@
+# Source and dependency provenance
+
+Zibra is an independent experimental derivative. No upstream endorsement or
+complete behavioral equivalence is claimed. The source tree is self-contained;
+building it does not read files from the parent documentation-checker project.
+
+| Component | Pinned source | Use and license notices |
+| --- | --- | --- |
+| Cobra 5.4 | `https://github.com/nimble-code/Cobra`, revision `eebff89637542b0bfdc76739fbad4f6a365c51ae` | Original source and rule library in `upstream/`; translated application in `generated/`. Copyright and redistribution terms are retained in `LICENSE` and `upstream/src/License`. |
+| Generated Yacc parsers | GNU Bison 3.8.2 output from the pinned Cobra grammars | Original `.y`, generated `.c` and header files are retained. Bison's GPL notice and parser-skeleton exception are in `LICENSES/Bison-NOTICE`; full GPL in `LICENSES/Bison-GPL-3`. |
+| Official translate-c 2.0.1 | `https://codeberg.org/ziglang/translate-c`, revision `4f5ad374e50d1a98d3da79fa5d3bda9949103bf7` | Vendored in `tooling/packages/translate-c`; build-time translator. Its `helpers.zig` and `c_builtins.zig` are copied into generated directories. MIT notice in the package and `LICENSES/translate-c-MIT`. |
+| Aro | `https://codeberg.org/ziglang/arocc`, revision `630d99ed60fe61ccabe721f1af60881f8b2adde3` | Vendored C frontend used by translate-c, not linked into Zibra. MIT and Unicode notices retained in the package and `LICENSES/`. |
+| Zig compiler and standard library | Application, preprocessing and C references: `0.17.0-dev.2320+1e770dbef`; authored AST tools: `0.14.1` | Toolchains are not bundled. Zig standard-library and compiler-runtime code is linked where needed. MIT notice retained in `LICENSES/zig-MIT`. |
+| musl libc | Sources shipped with the pinned Zig 0.17 toolchain | Statically linked C/POSIX runtime, including stdio, allocation, pthreads and regex. It remains C code. The toolchain's complete musl copyright notice and TRE notice are in `LICENSES/`. |
+| Darwin headers and libSystem declarations | Sources and `libc/darwin/libSystem.tbd` shipped with the pinned Zig 0.17 toolchain | Target-specific translated declarations and inline functions; macOS runtime supplied by the operating system. `LICENSES/Darwin-header-NOTICES` retains 111 distinct copyright/license comments from 183 actually used headers, and `LICENSES/Apple-APSL-2.0` retains the full Apple license. Header hashes are in `evidence/platforms/darwin-headers.sha256`. |
+| Windows regex provider | Four implementation files and two headers from the same pinned musl/TRE sources | Unchanged references under `runtime/windows/reference/regex/`; production officially translated Zig in `runtime/windows/generated/`. Complete musl/TRE notices retained. |
+| MinGW runtime and headers | Sources shipped with the pinned Zig 0.17 toolchain | Target declarations/inline bodies translated into Zig; static C CRT support and winpthreads remain C. Windows system DLLs supply UCRT/kernel services. `LICENSES/MinGW-w64-COPYING`, `MinGW-header-NOTICES` and `MinGW-winpthreads-NOTICES` retain notices; hashes are under `evidence/platforms/windows-*.sha256`. |
+
+The translator and Aro source copies were taken from clean local checkouts at
+the recorded revisions. The only translator-package patch replaces its remote
+Aro dependency in `build.zig.zon` with `.path = "../aro"`. The actual Aro revision
+used is the one recorded above; it is not inferred from the translator's original
+dependency declaration. Copied Git metadata is excluded. Ordinary `-n` queries
+require no compiler executable or external service; external-command features
+retain the dependencies listed in `README.md`.
+
+All 56 Cobra `.c` translation units present in the pinned source checkout,
+including generated parsers and the two sorting examples, have corresponding
+translated `.zig` files. `evidence/translation.tsv` lists the mapping. Headers
+are preprocessed into the translation units. `.y` grammar files are retained as
+provenance; they are not runtime C implementations. The upstream Tcl/Tk GUI,
+Makefiles, shell wrappers and manuals are outside this C-source translation scope.
+The supplied rule files and pinned `configs/taint_cfg.txt` are retained as data.
+Positive taint tests reject a missing configuration and require actual findings.
+Some rule-library support scripts
+and vendored translator test fixtures are consequently not Zig.
+
+The authored build files, translation repair tools, launcher, differential tests
+and corpus comparison tool are Zig. Normal `install` and `apps` targets compile
+the translated Zig files and link the target runtime; they do not compile any original Cobra C.
+The `test` target deliberately compiles the retained C into independent reference
+executables. Reference flags and source sets are visible in `build.zig`.
+Both preprocessing and references explicitly use C99, `-O2` and `-UNDEBUG`.
+The latter is necessary because Zig's fast optimization mode otherwise adds
+`NDEBUG`, unlike the upstream Makefile; the statement-count overflow test exposed
+that mismatch and now requires the same assertion termination on both sides.
+`YY_NO_INPUT` is used for the common frontend and preprocessing. The original
+`rand.c` has `void main`, so its translation and reference use `-ffreestanding`.
+
+## Translation changes
+
+`tools/prepare.zig` preserves C expressions while replacing goto edges and labels
+with temporary function-call markers. The official translator then translates
+the preprocessed C. `tools/lower.zig` uses the Zig AST to turn those markers and
+their surrounding control flow into explicit state-machine branches. It renames
+hoisted locals to preserve block scope and keeps initialization at the original
+execution point. Unexpected forms fail the translation. Marker calls are removed
+only after every edge has been resolved.
+
+`tools/fix.zig` contains the common post-translation repair logic:
+
+- Make C string-literal pointer decay explicit in expressions and varargs calls.
+- Correct the signed all-bits-set allocator sentinel and a Boolean-to-enum
+  integer conversion.
+- Compare the allocator failure sentinel as an integer address, without creating
+  a deliberately misaligned Zig pointer.
+- Keep one definition of the shared tentative `track_fd` global and external
+  declarations in auxiliaries, matching upstream C common-symbol linking.
+- Recognize the exact executable basename `zibra` as the main analyzer. Auxiliary
+  `zibra-*` names continue to use the background-checker dispatch path.
+- Use a small `__zibra_prim` pointer-conversion helper for the exact unchecked
+  `Prim` dereferences in `find_stats.cobra_main`. Only that helper disables runtime
+  safety; arithmetic, indexing and the rest of the function retain safety checks.
+  The known null dereference remains a crash; this does not fix the upstream defect.
+- Restore signed `char` promotion in the two `nextchar` input-buffer reads.
+  The official translator stores plain `char` as `u8`, so its original output
+  returned 255 after Python-mode whitespace pushed back EOF (-1). The repair
+  selects the two assignment expressions through the Zig AST and sign-extends
+  their values exactly once. Byte stores, the unsigned pushback counter and
+  all other operations retain their translated expressions. Regeneration reads
+  the target C compiler's `__CHAR_UNSIGNED__` macro before applying this repair.
+  An executed fixture extracts the unchanged upstream `nextchar` and `pushback`
+  functions, uses the original `Pre` declaration, and compares all 256 bytes,
+  EOF and failed reads with explicit expected signed-byte results.
+- Restore 29 signed-byte promotions in nine hash-function bodies across the
+  analyzer, duplicate, scope and taint tools. The original C promotes plain
+  `char` to signed `int` before the hash arithmetic; translating it as unsigned
+  changed the public `hash("é")` result. The AST repair selects the exact inner
+  integer conversions and checks a separate count for each named function and
+  source unit. Unsigned 16-bit reads and byte stores remain unchanged. Two
+  executed fixtures retain the actual C function bodies and compare every byte
+  value at lengths 1 through 9, covering all four tail-length residues: 2,304
+  rows for the main hash functions and 2,304 for auxiliary hashes.
+
+- Restore the signed numeric byte printed by the expression parser's `yyerror`.
+  The AST repair checks the function, `printf` format and `yytext` array access;
+  an executed unchanged-function fixture checks all 256 values against explicit
+  signed results. Whole-application cases also exercise all 128 high bytes.
+- Preserve the signed local `char level` in `record_typename`. Its stored integer
+  scope depth and later comparisons must sign-extend after byte truncation.
+  A count-checked type repair retains the translated initializer. An executed
+  fixture uses the original `Pre` layout and actual function bodies for 1,025
+  depths from -512 through 512, repeated typedef insertion and scope removal.
+  An unsigned-local negative control must differ from the original C output.
+
+These 32 promotion repairs and one local-type repair occur in nine source units. Target regeneration
+checks the reference compiler's plain-char ABI for every target, including both
+Darwin architectures and Windows. `tools/char_audit.zig` independently records
+706 plain-char numeric casts and their parent expressions in the pinned Linux C AST. Many are ASCII/NUL
+comparisons, explicit unsigned classification conversions, or character output;
+the inventory is an audit aid, not a proof that every byte-dependent path has
+been executed. The two `map_range`/`load_map` sums mask their results with 255,
+so the signed-byte differences of 256 cancel. `gsub` only restores the saved byte
+to the original `char`; `%c` and `strchr` convert the argument back to byte values.
+The HTML tag comparison can change the search length for high bytes, but no
+ASCII tag can equal such an input. These are source-level observations, not
+additional claimed execution coverage.
+
+Source-specific textual repairs assert exact expected match counts, including
+zero in unrelated files. A changed input must fail for review rather than silently
+skip or overapply a repair. The translator's own `c_builtins.zig` includes its
+upstream runtime-safety directives and is copied unchanged.
+
+No unresolved Cobra function-body demotion or temporary goto marker is accepted.
+External libc function declarations remain external because musl provides them.
+
+Darwin-specific repairs are implemented in `tools/darwin.zig`. The prepass preserves
+fortified calls by mapping compiler checked-call builtins to the actual system
+`__*_chk` exports. Object-size expressions retain array/subobject bounds, offset
+bounds and C's unevaluated side effects; unknown bounds use the LLVM object-size
+intrinsic. Executed C/Zig fixtures compare successful writes and three actual libc
+abort paths. Exact C assembly labels are restored on translated extern declarations;
+every label must match a declaration. Three unused Blocks-only prototypes remain
+compile errors, with a negative compiler regression proving they fail on use.
+
+`SEM_FAILED` is compared as address bits, preserving Darwin's all-bits-set value.
+The `signal` extern prototype uses alignment-one function pointers so ARM can carry
+the C `SIG_IGN` and `SIG_ERR` sentinel values without changing the ABI. Repairs check
+expected declaration/occurrence counts. Both target object tests check exact C/Zig
+imported assembly symbols, and a real host execution compares ignoring, raising
+and restoring a signal. These tests do not substitute for native macOS execution.
+
+Windows preparation uses the same `-DNO_SBRK` and `cobra_compat.h` declarations
+for original C references and translation. This uses Cobra's existing allocator
+fallback, preserves CRT `eof(int)` before renaming the unrelated Cobra global,
+and routes named semaphore calls to the actual Zig adapter. There is no source
+patch to the retained original Cobra files. `tools/windows.zig` restores the
+header `int3` and `int 0x29` instructions and checks each replacement count.
+COFF asm labels use the exact Windows spelling, with checked typed extern aliases.
+The Windows-only main-name repair recognizes the installed `zibra.exe` basename.
+
+`tools/windows_variadic.zig` keeps each original variadic prototype and translates
+its body through a helper receiving the real `va_list`. Exactly one start/end
+pair is required per pinned body. The restored Zig C-ABI wrapper uses LLVM's
+`llvm.va_start.p0`/`llvm.va_end.p0` with C calling convention, matching Clang's IR.
+This repairs the pinned Zig compiler's disabled Win64 `@cVaStart` implementation;
+it does not discard unused inline bodies. Real Win64 machine-code comparisons
+exercise integer and floating arguments, overflow argument slots and five fixed
+arguments. The pinned source bodies forward lists to CRT consumers; a general
+translation of arbitrary C `va_arg` bodies is not claimed.
+
+`tools/windows_regex.zig` makes two narrow count-checked TRE repairs. Its private
+one-bit `minimal` member becomes an unsigned member with explicit low-bit masking,
+retaining the private Win64 structure layout. A temporary always-true return guard
+keeps an error-cleanup label visible to translate-c until goto edges are restored;
+the final inline guard returns one. Actual success and malformed-regex host tests
+compare both original and translated implementations, including cleanup paths.
+
+Authored console, clock and named semaphore adapters are under `runtime/windows/`.
+They are linked identically into C references and translated Windows tools. They
+do not masquerade as an independent reference for their own OS semantics: separate
+positive Windows tests are required. Their cross-builds pass, but native execution
+has not occurred because Wine's server cannot bind under this sandbox. Native
+behavioral verification remains active work.
+
+## Concurrency and differential controls
+
+The launcher checks the permitted CPU mask, applies the same one-CPU mask to both
+programs and verifies it again, then supplies identical arguments, environment,
+working directory and controlled stdin where requested. It does not alter output.
+The selected CPU is recorded in `evidence/launcher-environment.txt`. Separate tests
+also invoke the actual `zibra` name to exercise renamed dispatch.
+
+Upstream `cobra_prim.c` initializes its merged token list from worker 0 and only
+appends other workers while that first list is nonempty. If worker 1 takes all
+files, worker 0 is empty and tokens are lost. Successful assignments can produce
+either file order because lists are merged by worker index. Separate diagnostic
+builds captured zero return codes from `pthread_create` and `pthread_join` during
+the no-token failures. Four forced work assignments, repeated five times each,
+compare C and Zig exactly, including both orders and the original data loss.
+The instrumentation is absent from installed production binaries. Neither the
+production merge nor scheduler was changed to make comparisons pass.
+
+Three fixed-clock values control the actual `rand` CLI tests; original status,
+stdout and stderr remain part of the comparison. No sorted output, timestamp
+normalization, status masking or alternate defined-return driver substitutes for
+the original CLI. `tests/fixed_clock.zig` is linked only into test variants.
+
+The documented whole-application comparison configuration is `--release=safe`.
+The expanded boundary suite also records upstream error paths that terminate by
+signal, without replacing those statuses with successful ones. In particular,
+four invalid string-function calls eventually pass a null string to `%s`;
+the optimized pinned C and translated executables both terminate with SIGSEGV.
+That undefined C behavior is an observed result for this compiler/runtime, not
+a portable requirement of C. Debug compilation changes those observations and
+the incidental return register of the original `void main` random utility; a
+cross-optimization equivalence claim is not made. Original failed captures are
+retained under `evidence/linux-boundary-before/` and the first-run logs.
+
+## Reproduction records
+
+`evidence/source.sha256` preserves the independently reviewed Linux checkpoint's source, generated Zig,
+licenses and bundled translator sources. `evidence/artifacts.sha256` inventories
+the 27 installed Linux executables. `evidence/toolchains.sha256` identifies the
+compiler binaries used locally. `evidence/artifact-inspection.txt` records ELF
+inspection. Validation results and remaining gaps are in `evidence/validation.md`.
+Later platform work has separate manifests and evidence under `evidence/platforms/`;
+the historical Linux source manifest is not rewritten to conceal subsequent changes.
+`evidence/translation.tsv` records per-unit source/output hashes and all root Zig
+function bodies, including generated macro wrappers. `evidence/function-coverage.tsv`
+independently matches C AST function definitions to actual Zig bodies; the totals
+in `evidence/translation-coverage.txt` distinguish C functions, macro wrappers and
+the two authored compatibility helpers. Header inline C definitions count once
+per translation unit. Clang is used only for this audit, not production compilation.
+
+These records support reproduction with the pinned tools and sources. A second
+clean-machine, byte-identical rebuild has not yet been verified. Build caches,
+intermediate preprocessed files, older translator probes and local helper
+executables are development artifacts and are excluded from the source inventory.

@@ -1,0 +1,7 @@
+1/5 darwin.test.fortified operation preparation retains runtime checks and ignores strings...OK
+2/5 darwin.test.Darwin assembly labels preserve exact suffixes and require matching externs...unmatched Darwin asm declaration renamed -> renamed$DARWIN_EXTSN
+OK
+3/5 prepare.test.markers preserve comments strings and forward or backward edges...OK
+4/5 prepare.test.computed goto fails explicitly...OK
+5/5 prepare.test.ternary value sharing a goto label is not rewritten as a label...OK
+All 5 tests passed.

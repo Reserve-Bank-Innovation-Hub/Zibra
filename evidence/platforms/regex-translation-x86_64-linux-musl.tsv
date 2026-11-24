@@ -1,0 +1,4 @@
+runtime/windows/reference/regex/regcomp.c	runtime/windows/host-generated/regcomp.zig	5c3175a2385205fb3f5ff73d7ba484a5bd8aea2f5de94ba22079de7f48bb6cc5
+runtime/windows/reference/regex/regexec.c	runtime/windows/host-generated/regexec.zig	fc2eafdcb876fffcc5c44a8135734646de79d7c762dbf2eaa851c3ea44902269
+runtime/windows/reference/regex/regerror.c	runtime/windows/host-generated/regerror.zig	308cabf5301396cd867811abc84dbd2fa38777a62f618a8ae598966215495549
+runtime/windows/reference/regex/tre-mem.c	runtime/windows/host-generated/tre-mem.zig	ac39992a4377f1b4480065df78f2e3df871e6c26cbb984935fc1bc52164c29aa

@@ -1,0 +1,8 @@
+source_units=56
+C_function_definitions_with_Zig_bodies=950
+all_Zig_function_bodies=1292
+translated_macro_wrappers=338
+authored_compatibility_helpers=4
+untranslated_C_function_definitions=0
+C definition counts include header inline functions once per translation unit.
+C AST parsed from the exact regenerated preprocessed input; no extern declaration is counted as a body.

@@ -1,0 +1,11 @@
+line	1	evidence/boundary-source-unbalanced.txt
+type	3	int
+ident	1	f
+(
+{
+key	6	return
+ident	5	value
+;
+]
+line	2	evidence/boundary-source-unbalanced.txt
+cpp	3	EOF

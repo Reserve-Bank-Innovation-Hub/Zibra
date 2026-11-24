@@ -1,0 +1,2 @@
+1/1 coverage.test.numeric helpers are distinct from original bodies and restricted to their owner...OK
+All 1 tests passed.

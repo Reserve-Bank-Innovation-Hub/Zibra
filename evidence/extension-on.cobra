@@ -1,0 +1,6 @@
+ticks on
+pe hit: @ident ( .* ) {
+ps json hit
+%{
+    if (.fnm != "") { print .lnr ":" .typ "=" .txt " "; }
+%}

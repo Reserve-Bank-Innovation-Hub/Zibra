@@ -1,0 +1,14 @@
+line	1	evidence/boundary-python-quoted.txt
+line	1	evidence/boundary-python-quoted.txt
+cpp	3	EOL
+cpp	2	""
+ident	5	value
+oper	1	=
+str	16	"""multi
+line"""
+str	2	"
+
+str	10	"other = "
+str	2	"
+
+cpp	3	EOF

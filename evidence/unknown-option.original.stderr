@@ -1,0 +1,2 @@
+<tool>: error: streaming input
+    requires -e, -pe or -f

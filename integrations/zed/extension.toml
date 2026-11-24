@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0
+id = "zibra"
+name = "Zibra Code Review"
+version = "0.1.0"
+schema_version = 1
+authors = ["Zibra contributors"]
+description = "Tiger Style review with human batches and agentic diagnostics."
+
+[language_servers.zibra]
+name = "Zibra"
+languages = ["C", "C++", "Objective-C", "Zig", "Ada", "Odin", "Rust", "Go", "D", "Java", "C#", "Kotlin", "Swift", "JavaScript", "TypeScript", "TSX", "Python"]
+opt_in_languages = ["C", "C++", "Objective-C", "Zig", "Ada", "Odin", "Rust", "Go", "D", "Java", "C#", "Kotlin", "Swift", "JavaScript", "TypeScript", "TSX", "Python"]
+
+[language_servers.zibra.language_ids]
+"C" = "c"
+"C++" = "cpp"
+"Objective-C" = "objective-c"
+"Zig" = "zig"
+"Ada" = "ada"
+"Odin" = "odin"
+"Rust" = "rust"
+"Go" = "go"
+"D" = "d"
+"Java" = "java"
+"C#" = "csharp"
+"Kotlin" = "kotlin"
+"Swift" = "swift"
+"JavaScript" = "javascript"
+"TypeScript" = "typescript"
+"TSX" = "typescriptreact"
+"Python" = "python"

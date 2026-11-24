@@ -1,0 +1,10 @@
+expr: cannot parse: 'Ý )'
+expr: syntax error
+(Ý )
+ ^
+<-35>
+  1:    20  { int * i = ( int * ) arg ; 
+  1:          ...         ...           
+
+  2:    22  int local_cnt = 0 ; 
+  2:        ...                 

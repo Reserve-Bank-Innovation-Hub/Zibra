@@ -1,0 +1,1 @@
+namespace demo { template<class T> T answer(T x) { return x; } }

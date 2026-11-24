@@ -1,0 +1,27 @@
+--- evidence/linux-boundary-before/cobra_lex.zig	2026-11-02 23:13:41.693058168 +0530
++++ generated/src/cobra_lex.zig	2026-11-02 23:13:47.858580828 +0530
+@@ -1994,13 +1994,13 @@
+         break :blk 0;
+     }) != 0);
+     if (@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_pcnt) > @as(c_int, 0)) {
+-        n = pre[@bitCast(@as(isize, @intCast(cid)))].lex_pback[
++        n = @as(c_int, @as(i8, @bitCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_pback[
+             blk: {
+                 const ref = &pre[@bitCast(@as(isize, @intCast(cid)))].lex_pcnt;
+                 ref.* -%= 1;
+                 break :blk ref.*;
+             }
+-        ];
++        ])));
+     } else {
+         if (pre[@bitCast(@as(isize, @intCast(cid)))].lex_put >= pre[@bitCast(@as(isize, @intCast(cid)))].lex_got) {
+             pre[@bitCast(@as(isize, @intCast(cid)))].lex_put = 0;
+@@ -2019,7 +2019,7 @@
+             __assert_fail("m < NIN", "upstream/src/cobra_lex.c", 314, @ptrCast(@alignCast(&static_local___func__.__func__)));
+             break :blk 0;
+         }) != 0);
+-        n = pre[@bitCast(@as(isize, @intCast(cid)))].lex_in[@bitCast(@as(isize, @intCast(m)))];
++        n = @as(c_int, @as(i8, @bitCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_in[@bitCast(@as(isize, @intCast(m)))])));
+     }
+     if (n == @as(c_int, '\n')) {
+         pre[@bitCast(@as(isize, @intCast(cid)))].lex_lineno += 1;

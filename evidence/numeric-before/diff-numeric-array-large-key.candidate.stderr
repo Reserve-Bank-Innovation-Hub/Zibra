@@ -1,0 +1,42 @@
+thread 157 panic: integer part of floating point value out of bounds
+generated/src/cobra_prog.zig:14412:25: 0x10ee838 in val2str (zibra)
+            _ = snprintf(rv.*.s, @bitCast(@as(c_long, aw)), "%f", rv.*.val);
+                        ^
+generated/src/cobra_prog.zig:16595:23: 0x10ee945 in derive_string (zibra)
+        convert2string(ref_p, q, &tmp, ix);
+                      ^
+generated/src/cobra_prog.zig:15885:37: 0x10ec4aa in do_assignment (zibra)
+__zibra_v45317_tmp.s = derive_string(__zibra_v45275_ref_p, __zibra_v45281_q.*.lft.*.rgt, ix, null);
+                                    ^
+generated/src/cobra_prog.zig:20880:14: 0x10e13df in eval_prog (zibra)
+do_assignment(__zibra_v54284_ref_p, __zibra_v54290_q, __zibra_v54296_rv, ix, __zibra_v54321_p);
+             ^
+generated/src/cobra_prog.zig:22700:14: 0x10d4723 in exec_prog (zibra)
+    eval_prog(q, my_tree[@bitCast(@as(isize, @intCast(ix)))], &rv, ix);
+             ^
+generated/src/cobra_lib.zig:6735:26: 0x110ab8f in prog_range (zibra)
+            j = exec_prog(&r, i.*);
+                         ^
+generated/src/cobra_lib.zig:2281:16: 0x110b76b in run_threads (zibra)
+        _ = f.?(@ptrCast(@alignCast(&i)));
+               ^
+generated/src/cobra_lib.zig:2319:16: 0x110b6e3 in run_bup_threads (zibra)
+    run_threads(f);
+               ^
+generated/src/cobra_lib.zig:6799:24: 0x1109eb6 in prog (zibra)
+        run_bup_threads(prog_range);
+                       ^
+generated/src/cobra_lib.zig:5440:30: 0x110615f in one_command (zibra)
+__zibra_pc = switch (pre_scan(__zibra_v19374_bc)) {
+                             ^
+generated/src/cobra_lib.zig:7613:13: 0x1105056 in cobra_main (zibra)
+_ = one_line(trimline(@ptrCast(@alignCast(&__zibra_v28657_buf))));
+            ^
+generated/src/cobra_prep.zig:3881:11: 0x1058b3f in main (zibra)
+cobra_main();
+          ^
+/home/a/code/phase2-center/dependencies/zig/lib/libc/musl/src/env/__libc_start_main.c:95:7: 0x1126fe3 in libc_start_main_stage2 (/home/a/code/phase2-center/dependencies/zig/lib/libc/musl/src/env/__libc_start_main.c)
+	exit(main(argc, argv, envp));
+      ^
+???:?:?: 0x1055405 in ??? (/proc/self/exe)
+Unwind error at address `/proc/self/exe:0x1055405` (unwind info unavailable), remaining frames may be incorrect

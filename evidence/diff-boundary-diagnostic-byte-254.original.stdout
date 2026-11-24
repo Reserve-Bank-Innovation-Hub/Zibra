@@ -1,0 +1,10 @@
+expr: cannot parse: 'þ )'
+expr: syntax error
+(þ )
+ ^
+<-2>
+  1:    20  { int * i = ( int * ) arg ; 
+  1:          ...         ...           
+
+  2:    22  int local_cnt = 0 ; 
+  2:        ...                 

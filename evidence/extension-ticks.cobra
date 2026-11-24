@@ -1,0 +1,4 @@
+ticks on
+%{
+    if (.fnm != "") { print .lnr ":" .typ "=" .txt " "; }
+%}

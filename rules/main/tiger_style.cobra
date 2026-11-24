@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0
+# Tiger Style review candidates for C/C++ source, run without preprocessing (-n).
+# Specification: https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md
+# These patterns aid review; they do not prove full conformance. See TIGER_STYLE.md.
+
+requires 5.4
+
+pe Tiger_Recursion: x:@ident ( .* ) { .* :x ( .* ) .* }
+ps caption Tiger_Recursion Direct recursion, replace with bounded explicit state
+
+pe Tiger_Function_Length: @ident ( .* ) { .* } @6 (.range >= 70)
+ps caption Tiger_Function_Length Function body exceeds 70 physical lines
+
+pe Tiger_Allocation: [malloc calloc realloc free] (
+ps caption Tiger_Allocation Review allocation lifecycle, no allocation after initialization
+
+pe Tiger_Unbounded_While: while ( [1 true] )
+ps caption Tiger_Unbounded_While Review loop bound and exhaustion behavior
+
+pe Tiger_Unbounded_For: for ( \; \; )
+ps caption Tiger_Unbounded_For Review loop bound and exhaustion behavior
+
+pe Tiger_No_Assertions: @ident ( .* ) { ^assert* }
+ps caption Tiger_No_Assertions Review preconditions and postconditions, average two assertions
+
+ps list

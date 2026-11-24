@@ -1,0 +1,796 @@
+
+File: zig-out/bin/zibra
+
+Elf file type is EXEC (Executable file)
+Entry point 0x10553c0
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x0543bc 0x0543bc R   0x1000
+  LOAD           0x0543c0 0x00000000010553c0 0x00000000010553c0 0x0e72b9 0x0e72b9 R E 0x1000
+  LOAD           0x13b680 0x000000000113d680 0x000000000113d680 0x000000 0x000980 RW  0x1000
+  LOAD           0x13b680 0x000000000113e680 0x000000000113e680 0x004fb0 0x01a76c RW  0x1000
+  TLS            0x13b680 0x000000000113c680 0x000000000113c680 0x000000 0x04001c R   0x8
+  GNU_RELRO      0x13b680 0x000000000113d680 0x000000000113d680 0x000000 0x000980 R   0x1
+  GNU_EH_FRAME   0x042c28 0x0000000001042c28 0x0000000001042c28 0x002cbc 0x002cbc R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .got .relro_padding 
+   04     .data .bss 
+   05     .tbss 
+   06     .got .relro_padding 
+   07     .eh_frame_hdr 
+   08     
+
+File: zig-out/bin/zibra-abstract
+
+Elf file type is EXEC (Executable file)
+Entry point 0x10fb4b0
+There are 8 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x0fa4ac 0x0fa4ac R   0x1000
+  LOAD           0x0fa4b0 0x00000000010fb4b0 0x00000000010fb4b0 0x2ceb49 0x2ceb49 R E 0x1000
+  LOAD           0x3c9000 0x00000000013cb000 0x00000000013cb000 0x021720 0x02bfdc RW  0x1000
+  TLS            0x3c9000 0x00000000013ca000 0x00000000013ca000 0x000000 0x1c00ac R   0x8
+  GNU_RELRO      0x3c9000 0x00000000013cb000 0x00000000013cb000 0x000000 0x000000 R   0x1
+  GNU_EH_FRAME   0x0cd2b8 0x00000000010cd2b8 0x00000000010cd2b8 0x0070fc 0x0070fc R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .got .relro_padding .data .bss 
+   04     .tbss 
+   05     .got .relro_padding 
+   06     .eh_frame_hdr 
+   07     
+
+File: zig-out/bin/zibra-binop
+
+Elf file type is EXEC (Executable file)
+Entry point 0x10fb540
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x0fa53c 0x0fa53c R   0x1000
+  LOAD           0x0fa540 0x00000000010fb540 0x00000000010fb540 0x2cfc49 0x2cfc49 R E 0x1000
+  LOAD           0x3ca190 0x00000000013cc190 0x00000000013cc190 0x000000 0x000e70 RW  0x1000
+  LOAD           0x3ca190 0x00000000013cd190 0x00000000013cd190 0x021718 0x02c4dc RW  0x1000
+  TLS            0x3ca190 0x00000000013cb190 0x00000000013cb190 0x000000 0x1c00ac R   0x8
+  GNU_RELRO      0x3ca190 0x00000000013cc190 0x00000000013cc190 0x000000 0x000e70 R   0x1
+  GNU_EH_FRAME   0x0cd2d8 0x00000000010cd2d8 0x00000000010cd2d8 0x00710c 0x00710c R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .got .relro_padding 
+   04     .data .bss 
+   05     .tbss 
+   06     .got .relro_padding 
+   07     .eh_frame_hdr 
+   08     
+
+File: zig-out/bin/zibra-cfg
+
+Elf file type is EXEC (Executable file)
+Entry point 0x10fb530
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x0fa524 0x0fa524 R   0x1000
+  LOAD           0x0fa530 0x00000000010fb530 0x00000000010fb530 0x2cf449 0x2cf449 R E 0x1000
+  LOAD           0x3c9980 0x00000000013cb980 0x00000000013cb980 0x000000 0x000680 RW  0x1000
+  LOAD           0x3c9980 0x00000000013cc980 0x00000000013cc980 0x021718 0x02bfdc RW  0x1000
+  TLS            0x3c9980 0x00000000013ca980 0x00000000013ca980 0x000000 0x1c00ac R   0x8
+  GNU_RELRO      0x3c9980 0x00000000013cb980 0x00000000013cb980 0x000000 0x000680 R   0x1
+  GNU_EH_FRAME   0x0cd388 0x00000000010cd388 0x00000000010cd388 0x0070ec 0x0070ec R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .got .relro_padding 
+   04     .data .bss 
+   05     .tbss 
+   06     .got .relro_padding 
+   07     .eh_frame_hdr 
+   08     
+
+File: zig-out/bin/zibra-cwe
+
+Elf file type is EXEC (Executable file)
+Entry point 0x1162100
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x1610fc 0x1610fc R   0x1000
+  LOAD           0x161100 0x0000000001162100 0x0000000001162100 0x3fbb59 0x3fbb59 R E 0x1000
+  LOAD           0x55cc60 0x000000000155ec60 0x000000000155ec60 0x000000 0x0003a0 RW  0x1000
+  LOAD           0x55cc60 0x000000000155fc60 0x000000000155fc60 0x02fc80 0x03a5bc RW  0x1000
+  TLS            0x55cc60 0x000000000155dc60 0x000000000155dc60 0x000000 0x2800f4 R   0x8
+  GNU_RELRO      0x55cc60 0x000000000155ec60 0x000000000155ec60 0x000000 0x0003a0 R   0x1
+  GNU_EH_FRAME   0x122d48 0x0000000001122d48 0x0000000001122d48 0x009afc 0x009afc R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .got .relro_padding 
+   04     .data .bss 
+   05     .tbss 
+   06     .got .relro_padding 
+   07     .eh_frame_hdr 
+   08     
+
+File: zig-out/bin/zibra-deref
+
+Elf file type is EXEC (Executable file)
+Entry point 0x10fb460
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x0fa45c 0x0fa45c R   0x1000
+  LOAD           0x0fa460 0x00000000010fb460 0x00000000010fb460 0x2ce9f9 0x2ce9f9 R E 0x1000
+  LOAD           0x3c8e60 0x00000000013cae60 0x00000000013cae60 0x000000 0x0001a0 RW  0x1000
+  LOAD           0x3c8e60 0x00000000013cbe60 0x00000000013cbe60 0x021720 0x02bf6c RW  0x1000
+  TLS            0x3c8e60 0x00000000013c9e60 0x00000000013c9e60 0x000000 0x1c00ac R   0x8
+  GNU_RELRO      0x3c8e60 0x00000000013cae60 0x00000000013cae60 0x000000 0x0001a0 R   0x1
+  GNU_EH_FRAME   0x0cd2c8 0x00000000010cd2c8 0x00000000010cd2c8 0x0070ec 0x0070ec R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .got .relro_padding 
+   04     .data .bss 
+   05     .tbss 
+   06     .got .relro_padding 
+   07     .eh_frame_hdr 
+   08     
+
+File: zig-out/bin/zibra-duplicates
+
+Elf file type is EXEC (Executable file)
+Entry point 0x10fb970
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x0fa964 0x0fa964 R   0x1000
+  LOAD           0x0fa970 0x00000000010fb970 0x00000000010fb970 0x2d0009 0x2d0009 R E 0x1000
+  LOAD           0x3ca980 0x00000000013cc980 0x00000000013cc980 0x000000 0x000680 RW  0x1000
+  LOAD           0x3ca980 0x00000000013cd980 0x00000000013cd980 0x021728 0x02c04c RW  0x1000
+  TLS            0x3ca980 0x00000000013cb980 0x00000000013cb980 0x000000 0x1c00ac R   0x8
+  GNU_RELRO      0x3ca980 0x00000000013cc980 0x00000000013cc980 0x000000 0x000680 R   0x1
+  GNU_EH_FRAME   0x0cd688 0x00000000010cd688 0x00000000010cd688 0x00711c 0x00711c R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .got .relro_padding 
+   04     .data .bss 
+   05     .tbss 
+   06     .got .relro_padding 
+   07     .eh_frame_hdr 
+   08     
+
+File: zig-out/bin/zibra-fct_param_counts
+
+Elf file type is EXEC (Executable file)
+Entry point 0x10fb420
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x0fa41c 0x0fa41c R   0x1000
+  LOAD           0x0fa420 0x00000000010fb420 0x00000000010fb420 0x2ce989 0x2ce989 R E 0x1000
+  LOAD           0x3c8db0 0x00000000013cadb0 0x00000000013cadb0 0x000000 0x000250 RW  0x1000
+  LOAD           0x3c8db0 0x00000000013cbdb0 0x00000000013cbdb0 0x021718 0x02bf9c RW  0x1000
+  TLS            0x3c8db0 0x00000000013c9db0 0x00000000013c9db0 0x000000 0x1c00ac R   0x8
+  GNU_RELRO      0x3c8db0 0x00000000013cadb0 0x00000000013cadb0 0x000000 0x000250 R   0x1
+  GNU_EH_FRAME   0x0cd2b8 0x00000000010cd2b8 0x00000000010cd2b8 0x0070e4 0x0070e4 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .got .relro_padding 
+   04     .data .bss 
+   05     .tbss 
+   06     .got .relro_padding 
+   07     .eh_frame_hdr 
+   08     
+
+File: zig-out/bin/zibra-find_stats
+
+Elf file type is EXEC (Executable file)
+Entry point 0x10fb4a0
+There are 8 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x0fa49c 0x0fa49c R   0x1000
+  LOAD           0x0fa4a0 0x00000000010fb4a0 0x00000000010fb4a0 0x2ceb59 0x2ceb59 R E 0x1000
+  LOAD           0x3c9000 0x00000000013cb000 0x00000000013cb000 0x021718 0x02c3cc RW  0x1000
+  TLS            0x3c9000 0x00000000013ca000 0x00000000013ca000 0x000000 0x1c00ac R   0x8
+  GNU_RELRO      0x3c9000 0x00000000013cb000 0x00000000013cb000 0x000000 0x000000 R   0x1
+  GNU_EH_FRAME   0x0cd2d8 0x00000000010cd2d8 0x00000000010cd2d8 0x0070f4 0x0070f4 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .got .relro_padding .data .bss 
+   04     .tbss 
+   05     .got .relro_padding 
+   06     .eh_frame_hdr 
+   07     
+
+File: zig-out/bin/zibra-find_taint
+
+Elf file type is EXEC (Executable file)
+Entry point 0x113fa30
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x13ea2c 0x13ea2c R   0x1000
+  LOAD           0x13ea30 0x000000000113fa30 0x000000000113fa30 0x395229 0x395229 R E 0x1000
+  LOAD           0x4d3c60 0x00000000014d5c60 0x00000000014d5c60 0x000000 0x0003a0 RW  0x1000
+  LOAD           0x4d3c60 0x00000000014d6c60 0x00000000014d6c60 0x02aef8 0x0357cc RW  0x1000
+  TLS            0x4d3c60 0x00000000014d4c60 0x00000000014d4c60 0x000000 0x2400dc R   0x8
+  GNU_RELRO      0x4d3c60 0x00000000014d5c60 0x00000000014d5c60 0x000000 0x0003a0 R   0x1
+  GNU_EH_FRAME   0x106158 0x0000000001106158 0x0000000001106158 0x008d0c 0x008d0c R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .got .relro_padding 
+   04     .data .bss 
+   05     .tbss 
+   06     .got .relro_padding 
+   07     .eh_frame_hdr 
+   08     
+
+File: zig-out/bin/zibra-flatten
+
+Elf file type is EXEC (Executable file)
+Entry point 0x10fb470
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x0fa46c 0x0fa46c R   0x1000
+  LOAD           0x0fa470 0x00000000010fb470 0x00000000010fb470 0x2ce9e9 0x2ce9e9 R E 0x1000
+  LOAD           0x3c8e60 0x00000000013cae60 0x00000000013cae60 0x000000 0x0001a0 RW  0x1000
+  LOAD           0x3c8e60 0x00000000013cbe60 0x00000000013cbe60 0x021718 0x02bf6c RW  0x1000
+  TLS            0x3c8e60 0x00000000013c9e60 0x00000000013c9e60 0x000000 0x1c00ac R   0x8
+  GNU_RELRO      0x3c8e60 0x00000000013cae60 0x00000000013cae60 0x000000 0x0001a0 R   0x1
+  GNU_EH_FRAME   0x0cd2a8 0x00000000010cd2a8 0x00000000010cd2a8 0x0070f4 0x0070f4 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .got .relro_padding 
+   04     .data .bss 
+   05     .tbss 
+   06     .got .relro_padding 
+   07     .eh_frame_hdr 
+   08     
+
+File: zig-out/bin/zibra-float
+
+Elf file type is EXEC (Executable file)
+Entry point 0x10fb430
+There are 8 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x0fa42c 0x0fa42c R   0x1000
+  LOAD           0x0fa430 0x00000000010fb430 0x00000000010fb430 0x2cebc9 0x2cebc9 R E 0x1000
+  LOAD           0x3c9000 0x00000000013cb000 0x00000000013cb000 0x021718 0x02bfdc RW  0x1000
+  TLS            0x3c9000 0x00000000013ca000 0x00000000013ca000 0x000000 0x1c00ac R   0x8
+  GNU_RELRO      0x3c9000 0x00000000013cb000 0x00000000013cb000 0x000000 0x000000 R   0x1
+  GNU_EH_FRAME   0x0cd2c8 0x00000000010cd2c8 0x00000000010cd2c8 0x0070e4 0x0070e4 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .got .relro_padding .data .bss 
+   04     .tbss 
+   05     .got .relro_padding 
+   06     .eh_frame_hdr 
+   07     
+
+File: zig-out/bin/zibra-ident_check
+
+Elf file type is EXEC (Executable file)
+Entry point 0x10fb430
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x0fa424 0x0fa424 R   0x1000
+  LOAD           0x0fa430 0x00000000010fb430 0x00000000010fb430 0x2ce8f9 0x2ce8f9 R E 0x1000
+  LOAD           0x3c8d30 0x00000000013cad30 0x00000000013cad30 0x000000 0x0002d0 RW  0x1000
+  LOAD           0x3c8d30 0x00000000013cbd30 0x00000000013cbd30 0x021718 0x02bfac RW  0x1000
+  TLS            0x3c8d30 0x00000000013c9d30 0x00000000013c9d30 0x000000 0x1c00ac R   0x8
+  GNU_RELRO      0x3c8d30 0x00000000013cad30 0x00000000013cad30 0x000000 0x0002d0 R   0x1
+  GNU_EH_FRAME   0x0cd2c8 0x00000000010cd2c8 0x00000000010cd2c8 0x0070e4 0x0070e4 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .got .relro_padding 
+   04     .data .bss 
+   05     .tbss 
+   06     .got .relro_padding 
+   07     .eh_frame_hdr 
+   08     
+
+File: zig-out/bin/zibra-ident_length
+
+Elf file type is EXEC (Executable file)
+Entry point 0x10fb420
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x0fa414 0x0fa414 R   0x1000
+  LOAD           0x0fa420 0x00000000010fb420 0x00000000010fb420 0x2ce8c9 0x2ce8c9 R E 0x1000
+  LOAD           0x3c8cf0 0x00000000013cacf0 0x00000000013cacf0 0x000000 0x000310 RW  0x1000
+  LOAD           0x3c8cf0 0x00000000013cbcf0 0x00000000013cbcf0 0x021718 0x02bfdc RW  0x1000
+  TLS            0x3c8cf0 0x00000000013c9cf0 0x00000000013c9cf0 0x000000 0x1c00ac R   0x8
+  GNU_RELRO      0x3c8cf0 0x00000000013cacf0 0x00000000013cacf0 0x000000 0x000310 R   0x1
+  GNU_EH_FRAME   0x0cd2b8 0x00000000010cd2b8 0x00000000010cd2b8 0x0070e4 0x0070e4 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .got .relro_padding 
+   04     .data .bss 
+   05     .tbss 
+   06     .got .relro_padding 
+   07     .eh_frame_hdr 
+   08     
+
+File: zig-out/bin/zibra-ifelseif
+
+Elf file type is EXEC (Executable file)
+Entry point 0x10fb440
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x0fa434 0x0fa434 R   0x1000
+  LOAD           0x0fa440 0x00000000010fb440 0x00000000010fb440 0x2ce9a9 0x2ce9a9 R E 0x1000
+  LOAD           0x3c8df0 0x00000000013cadf0 0x00000000013cadf0 0x000000 0x000210 RW  0x1000
+  LOAD           0x3c8df0 0x00000000013cbdf0 0x00000000013cbdf0 0x021718 0x02bfdc RW  0x1000
+  TLS            0x3c8df0 0x00000000013c9df0 0x00000000013c9df0 0x000000 0x1c00ac R   0x8
+  GNU_RELRO      0x3c8df0 0x00000000013cadf0 0x00000000013cadf0 0x000000 0x000210 R   0x1
+  GNU_EH_FRAME   0x0cd2d8 0x00000000010cd2d8 0x00000000010cd2d8 0x0070e4 0x0070e4 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .got .relro_padding 
+   04     .data .bss 
+   05     .tbss 
+   06     .got .relro_padding 
+   07     .eh_frame_hdr 
+   08     
+
+File: zig-out/bin/zibra-igrep
+
+Elf file type is EXEC (Executable file)
+Entry point 0x10fb520
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x0fa514 0x0fa514 R   0x1000
+  LOAD           0x0fa520 0x00000000010fb520 0x00000000010fb520 0x2cebe9 0x2cebe9 R E 0x1000
+  LOAD           0x3c9110 0x00000000013cb110 0x00000000013cb110 0x000000 0x000ef0 RW  0x1000
+  LOAD           0x3c9110 0x00000000013cc110 0x00000000013cc110 0x021718 0x02bfcc RW  0x1000
+  TLS            0x3c9110 0x00000000013ca110 0x00000000013ca110 0x000000 0x1c00ac R   0x8
+  GNU_RELRO      0x3c9110 0x00000000013cb110 0x00000000013cb110 0x000000 0x000ef0 R   0x1
+  GNU_EH_FRAME   0x0cd2d8 0x00000000010cd2d8 0x00000000010cd2d8 0x007104 0x007104 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .got .relro_padding 
+   04     .data .bss 
+   05     .tbss 
+   06     .got .relro_padding 
+   07     .eh_frame_hdr 
+   08     
+
+File: zig-out/bin/zibra-json_convert
+
+Elf file type is EXEC (Executable file)
+Entry point 0x102c480
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x02b480 0x02b480 R   0x1000
+  LOAD           0x02b480 0x000000000102c480 0x000000000102c480 0x07d349 0x07d349 R E 0x1000
+  LOAD           0x0a87d0 0x00000000010aa7d0 0x00000000010aa7d0 0x000000 0x000830 RW  0x1000
+  LOAD           0x0a87d0 0x00000000010ab7d0 0x00000000010ab7d0 0x004df8 0x00d664 RW  0x1000
+  TLS            0x0a87d0 0x00000000010a97d0 0x00000000010a97d0 0x000000 0x04001c R   0x8
+  GNU_RELRO      0x0a87d0 0x00000000010aa7d0 0x00000000010aa7d0 0x000000 0x000830 R   0x1
+  GNU_EH_FRAME   0x020150 0x0000000001020150 0x0000000001020150 0x001d54 0x001d54 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .got .relro_padding 
+   04     .data .bss 
+   05     .tbss 
+   06     .got .relro_padding 
+   07     .eh_frame_hdr 
+   08     
+
+File: zig-out/bin/zibra-lf
+
+Elf file type is EXEC (Executable file)
+Entry point 0x10fb4b0
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x0fa4a4 0x0fa4a4 R   0x1000
+  LOAD           0x0fa4b0 0x00000000010fb4b0 0x00000000010fb4b0 0x2ceb99 0x2ceb99 R E 0x1000
+  LOAD           0x3c9050 0x00000000013cb050 0x00000000013cb050 0x000000 0x000fb0 RW  0x1000
+  LOAD           0x3c9050 0x00000000013cc050 0x00000000013cc050 0x021718 0x02bf8c RW  0x1000
+  TLS            0x3c9050 0x00000000013ca050 0x00000000013ca050 0x000000 0x1c00ac R   0x8
+  GNU_RELRO      0x3c9050 0x00000000013cb050 0x00000000013cb050 0x000000 0x000fb0 R   0x1
+  GNU_EH_FRAME   0x0cd2d8 0x00000000010cd2d8 0x00000000010cd2d8 0x0070f4 0x0070f4 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .got .relro_padding 
+   04     .data .bss 
+   05     .tbss 
+   06     .got .relro_padding 
+   07     .eh_frame_hdr 
+   08     
+
+File: zig-out/bin/zibra-misra2004
+
+Elf file type is EXEC (Executable file)
+Entry point 0x10fb550
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x0fa54c 0x0fa54c R   0x1000
+  LOAD           0x0fa550 0x00000000010fb550 0x00000000010fb550 0x2cef19 0x2cef19 R E 0x1000
+  LOAD           0x3c9470 0x00000000013cb470 0x00000000013cb470 0x000000 0x000b90 RW  0x1000
+  LOAD           0x3c9470 0x00000000013cc470 0x00000000013cc470 0x021718 0x02bfec RW  0x1000
+  TLS            0x3c9470 0x00000000013ca470 0x00000000013ca470 0x000000 0x1c00ac R   0x8
+  GNU_RELRO      0x3c9470 0x00000000013cb470 0x00000000013cb470 0x000000 0x000b90 R   0x1
+  GNU_EH_FRAME   0x0cd3e8 0x00000000010cd3e8 0x00000000010cd3e8 0x0070e4 0x0070e4 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .got .relro_padding 
+   04     .data .bss 
+   05     .tbss 
+   06     .got .relro_padding 
+   07     .eh_frame_hdr 
+   08     
+
+File: zig-out/bin/zibra-nomacros
+
+Elf file type is EXEC (Executable file)
+Entry point 0x10fb4a0
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x0fa494 0x0fa494 R   0x1000
+  LOAD           0x0fa4a0 0x00000000010fb4a0 0x00000000010fb4a0 0x2cea19 0x2cea19 R E 0x1000
+  LOAD           0x3c8ec0 0x00000000013caec0 0x00000000013caec0 0x000000 0x000140 RW  0x1000
+  LOAD           0x3c8ec0 0x00000000013cbec0 0x00000000013cbec0 0x021718 0x02bf8c RW  0x1000
+  TLS            0x3c8ec0 0x00000000013c9ec0 0x00000000013c9ec0 0x000000 0x1c00ac R   0x8
+  GNU_RELRO      0x3c8ec0 0x00000000013caec0 0x00000000013caec0 0x000000 0x000140 R   0x1
+  GNU_EH_FRAME   0x0cd338 0x00000000010cd338 0x00000000010cd338 0x0070e4 0x0070e4 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .got .relro_padding 
+   04     .data .bss 
+   05     .tbss 
+   06     .got .relro_padding 
+   07     .eh_frame_hdr 
+   08     
+
+File: zig-out/bin/zibra-nr_cases
+
+Elf file type is EXEC (Executable file)
+Entry point 0x10fb420
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x0fa41c 0x0fa41c R   0x1000
+  LOAD           0x0fa420 0x00000000010fb420 0x00000000010fb420 0x2ce999 0x2ce999 R E 0x1000
+  LOAD           0x3c8dc0 0x00000000013cadc0 0x00000000013cadc0 0x000000 0x000240 RW  0x1000
+  LOAD           0x3c8dc0 0x00000000013cbdc0 0x00000000013cbdc0 0x021718 0x02bf8c RW  0x1000
+  TLS            0x3c8dc0 0x00000000013c9dc0 0x00000000013c9dc0 0x000000 0x1c00ac R   0x8
+  GNU_RELRO      0x3c8dc0 0x00000000013cadc0 0x00000000013cadc0 0x000000 0x000240 R   0x1
+  GNU_EH_FRAME   0x0cd2b8 0x00000000010cd2b8 0x00000000010cd2b8 0x0070e4 0x0070e4 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .got .relro_padding 
+   04     .data .bss 
+   05     .tbss 
+   06     .got .relro_padding 
+   07     .eh_frame_hdr 
+   08     
+
+File: zig-out/bin/zibra-qsort
+
+Elf file type is EXEC (Executable file)
+Entry point 0x102ad30
+There are 7 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x000188 0x000188 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x029d24 0x029d24 R   0x1000
+  LOAD           0x029d30 0x000000000102ad30 0x000000000102ad30 0x077979 0x077979 R E 0x1000
+  LOAD           0x0a16b0 0x00000000010a36b0 0x00000000010a36b0 0x004d08 0x00d57c RW  0x1000
+  TLS            0x0a16b0 0x00000000010a26b0 0x00000000010a26b0 0x000000 0x04001c R   0x8
+  GNU_EH_FRAME   0x01eef8 0x000000000101eef8 0x000000000101eef8 0x001c84 0x001c84 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .data .bss 
+   04     .tbss 
+   05     .eh_frame_hdr 
+   06     
+
+File: zig-out/bin/zibra-rand
+
+Elf file type is EXEC (Executable file)
+Entry point 0x102abe0
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x029bdc 0x029bdc R   0x1000
+  LOAD           0x029be0 0x000000000102abe0 0x000000000102abe0 0x077cd9 0x077cd9 R E 0x1000
+  LOAD           0x0a18c0 0x00000000010a38c0 0x00000000010a38c0 0x000000 0x000740 RW  0x1000
+  LOAD           0x0a18c0 0x00000000010a48c0 0x00000000010a48c0 0x004df8 0x00d66c RW  0x1000
+  TLS            0x0a18c0 0x00000000010a28c0 0x00000000010a28c0 0x000000 0x04001c R   0x8
+  GNU_RELRO      0x0a18c0 0x00000000010a38c0 0x00000000010a38c0 0x000000 0x000740 R   0x1
+  GNU_EH_FRAME   0x01ef48 0x000000000101ef48 0x000000000101ef48 0x001c44 0x001c44 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .got .relro_padding 
+   04     .data .bss 
+   05     .tbss 
+   06     .got .relro_padding 
+   07     .eh_frame_hdr 
+   08     
+
+File: zig-out/bin/zibra-rule23_rule31
+
+Elf file type is EXEC (Executable file)
+Entry point 0x10fb5e0
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x0fa5dc 0x0fa5dc R   0x1000
+  LOAD           0x0fa5e0 0x00000000010fb5e0 0x00000000010fb5e0 0x2ced89 0x2ced89 R E 0x1000
+  LOAD           0x3c9370 0x00000000013cb370 0x00000000013cb370 0x000000 0x000c90 RW  0x1000
+  LOAD           0x3c9370 0x00000000013cc370 0x00000000013cc370 0x021728 0x02bfec RW  0x1000
+  TLS            0x3c9370 0x00000000013ca370 0x00000000013ca370 0x000000 0x1c00ac R   0x8
+  GNU_RELRO      0x3c9370 0x00000000013cb370 0x00000000013cb370 0x000000 0x000c90 R   0x1
+  GNU_EH_FRAME   0x0cd3d8 0x00000000010cd3d8 0x00000000010cd3d8 0x0070fc 0x0070fc R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .got .relro_padding 
+   04     .data .bss 
+   05     .tbss 
+   06     .got .relro_padding 
+   07     .eh_frame_hdr 
+   08     
+
+File: zig-out/bin/zibra-scope_check
+
+Elf file type is EXEC (Executable file)
+Entry point 0x113e2c0
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x13d2bc 0x13d2bc R   0x1000
+  LOAD           0x13d2c0 0x000000000113e2c0 0x000000000113e2c0 0x38fe69 0x38fe69 R E 0x1000
+  LOAD           0x4cd130 0x00000000014cf130 0x00000000014cf130 0x000000 0x000ed0 RW  0x1000
+  LOAD           0x4cd130 0x00000000014d0130 0x00000000014d0130 0x02af08 0x03d7bc RW  0x1000
+  TLS            0x4cd130 0x00000000014ce130 0x00000000014ce130 0x000000 0x2400dc R   0x8
+  GNU_RELRO      0x4cd130 0x00000000014cf130 0x00000000014cf130 0x000000 0x000ed0 R   0x1
+  GNU_EH_FRAME   0x105028 0x0000000001105028 0x0000000001105028 0x008c2c 0x008c2c R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .got .relro_padding 
+   04     .data .bss 
+   05     .tbss 
+   06     .got .relro_padding 
+   07     .eh_frame_hdr 
+   08     
+
+File: zig-out/bin/zibra-stmnt_per_line
+
+Elf file type is EXEC (Executable file)
+Entry point 0x102adc0
+There are 7 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x000188 0x000188 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x029db8 0x029db8 R   0x1000
+  LOAD           0x029dc0 0x000000000102adc0 0x000000000102adc0 0x078559 0x078559 R E 0x1000
+  LOAD           0x0a2320 0x00000000010a4320 0x00000000010a4320 0x004df8 0x00f68c RW  0x1000
+  TLS            0x0a2320 0x00000000010a3320 0x00000000010a3320 0x000000 0x04001c R   0x8
+  GNU_EH_FRAME   0x01ef38 0x000000000101ef38 0x000000000101ef38 0x001c9c 0x001c9c R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .data .bss 
+   04     .tbss 
+   05     .eh_frame_hdr 
+   06     
+
+File: zig-out/bin/zibra-switch_default
+
+Elf file type is EXEC (Executable file)
+Entry point 0x10fb440
+There are 9 program headers, starting at offset 64
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000001000040 0x0000000001000040 0x0001f8 0x0001f8 R   0x8
+  LOAD           0x000000 0x0000000001000000 0x0000000001000000 0x0fa43c 0x0fa43c R   0x1000
+  LOAD           0x0fa440 0x00000000010fb440 0x00000000010fb440 0x2ce9a9 0x2ce9a9 R E 0x1000
+  LOAD           0x3c8df0 0x00000000013cadf0 0x00000000013cadf0 0x000000 0x000210 RW  0x1000
+  LOAD           0x3c8df0 0x00000000013cbdf0 0x00000000013cbdf0 0x021718 0x02bfdc RW  0x1000
+  TLS            0x3c8df0 0x00000000013c9df0 0x00000000013c9df0 0x000000 0x1c00ac R   0x8
+  GNU_RELRO      0x3c8df0 0x00000000013cadf0 0x00000000013cadf0 0x000000 0x000210 R   0x1
+  GNU_EH_FRAME   0x0cd2d8 0x00000000010cd2d8 0x00000000010cd2d8 0x0070e4 0x0070e4 R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x1000000 RW  0
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .rodata .eh_frame_hdr .eh_frame 
+   02     .text 
+   03     .got .relro_padding 
+   04     .data .bss 
+   05     .tbss 
+   06     .got .relro_padding 
+   07     .eh_frame_hdr 
+   08     

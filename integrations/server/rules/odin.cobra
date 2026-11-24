@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: Apache-2.0
+# Odin (manual memory). Heads: name :: proc "calling-convention" ( parameters ) -> type { body }.
+# The `proc` keyword is bound as k (the C token map reads `::` as one token,
+# matched here by `.`); procedure literals without a name are
+# reviewed for assertions and length but not for recursion.
+pe allocation: [make new delete free new_clone make_slice make_dynamic_array make_map] (
+ps json allocation
+pe loop_bound: for {
+ps json loop_bound
+pe loop_bound: for true {
+ps json loop_bound
+pe explicit_integer: [int uint uintptr]
+ps json explicit_integer
+pe assertions: k:@ident ^[( \; { }]* ( .* ) ^[\; { } = proc if for when switch]* { ^[assert ensure]* } <1> @1 (:k.txt == "proc")
+ps json assertions
+pe assertions: k:@ident ^[( \; { }]* ( .* ) ^[\; { } = proc if for when switch]* { ^[assert ensure]* [assert ensure] ^[assert ensure]* } <1> @1 (:k.txt == "proc")
+ps json assertions
+pe recursion: x:@ident . proc ^[( \; { }]* ( .* ) ^[\; { } = proc if for when switch]* { .* :x ( .* ) .* }
+ps json recursion
+pe function_length: k:@ident ^[( \; { }]* ( .* ) ^[\; { } = proc if for when switch]* { .* } <1> @1 (:k.txt == "proc" && .lnr - :k.lnr >= 70)
+ps json function_length

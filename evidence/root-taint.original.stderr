@@ -1,0 +1,5 @@
+   1: evidence/root-taint.c:3: warning: unbounded call to gets()
+  1 calls to gets() noted, 1 writing to taintable objects
+  1 uses of potentially tainted arguments in calls to fopen()
+  1 other taint warnings
+  4 total warnings

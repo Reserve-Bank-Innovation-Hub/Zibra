@@ -1,0 +1,176 @@
+install
++- install zibra
+   +- compile exe zibra safe x86_64-linux-musl 22 errors
+zibra/generated/src/cobra_array.zig:2419:40: error: @bitCast size mismatch: destination type 'c_uint' has 32 bits but source type 'u1' has 1 bits
+    if ((a.*.typ != 0) and (@as(Renum, @bitCast(@intFromBool(a.*.typ != @as(Renum, VAL)))) != 0)) {
+                                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+referenced by:
+    incr_aname_el: zibra/generated/src/cobra_array.zig:2401:5
+    comptime: zibra/main.zig:12:17
+    4 reference(s) hidden; use '-freference-trace=6' to see all references
+zibra/generated/src/cobra_cfg.zig:1799:94: error: incompatible types: '[*c]u8' and '*[1:0]u8'
+        _ = printf("%s:%d: expected {, saw %s\n", cobra_bfnm(), cobra_lnr() - @as(c_int, 1), if (cur != null) cur.*.txt else @constCast("?"));
+                                                                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+zibra/generated/src/cobra_cfg.zig:1799:116: note: type '[*c]u8' here
+        _ = printf("%s:%d: expected {, saw %s\n", cobra_bfnm(), cobra_lnr() - @as(c_int, 1), if (cur != null) cur.*.txt else @constCast("?"));
+                                                                                                              ~~~~~^~~~
+zibra/generated/src/cobra_cfg.zig:1799:126: note: type '*[1:0]u8' here
+        _ = printf("%s:%d: expected {, saw %s\n", cobra_bfnm(), cobra_lnr() - @as(c_int, 1), if (cur != null) cur.*.txt else @constCast("?"));
+                                                                                                                             ^~~~~~~~~~~~~~~
+zibra/generated/src/cobra_eval.zig:4410:139: error: incompatible types: '[*c]u8' and '*[0:0]u8'
+                        _ = fprintf(stderr, "%s:%d (%s) invalid use of ':', expect int, saw string (%s %s)\n", q.*.fnm, q.*.lnr, q.*.txt, if (n.*.lft != null) n.*.lft.*.s else @constCast(""), if (n.*.rgt != null) n.*.rgt.*.s else @constCast(""));
+                                                                                                                                          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+zibra/generated/src/cobra_eval.zig:4410:169: note: type '[*c]u8' here
+                        _ = fprintf(stderr, "%s:%d (%s) invalid use of ':', expect int, saw string (%s %s)\n", q.*.fnm, q.*.lnr, q.*.txt, if (n.*.lft != null) n.*.lft.*.s else @constCast(""), if (n.*.rgt != null) n.*.rgt.*.s else @constCast(""));
+                                                                                                                                                               ~~~~~~~~~^~
+zibra/generated/src/cobra_eval.zig:4410:177: note: type '*[0:0]u8' here
+                        _ = fprintf(stderr, "%s:%d (%s) invalid use of ':', expect int, saw string (%s %s)\n", q.*.fnm, q.*.lnr, q.*.txt, if (n.*.lft != null) n.*.lft.*.s else @constCast(""), if (n.*.rgt != null) n.*.rgt.*.s else @constCast(""));
+                                                                                                                                                                                ^~~~~~~~~~~~~~
+zibra/generated/src/cobra_fcg.zig:2087:102: error: incompatible types: '[*c]u8' and '*[0:0]u8'
+                                        _ = fprintf(fd, "  %s_ -> %s_;\t// :: %s\n", f.*.nm, h.*.nm, if (f.*.ns != null) f.*.ns else @constCast(""));
+                                                                                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+zibra/generated/src/cobra_fcg.zig:2087:125: note: type '[*c]u8' here
+                                        _ = fprintf(fd, "  %s_ -> %s_;\t// :: %s\n", f.*.nm, h.*.nm, if (f.*.ns != null) f.*.ns else @constCast(""));
+                                                                                                                         ~~~^~~
+zibra/generated/src/cobra_fcg.zig:2087:134: note: type '*[0:0]u8' here
+                                        _ = fprintf(fd, "  %s_ -> %s_;\t// :: %s\n", f.*.nm, h.*.nm, if (f.*.ns != null) f.*.ns else @constCast(""));
+                                                                                                                                     ^~~~~~~~~~~~~~
+zibra/generated/src/cobra_fcg.zig:2455:78: error: incompatible types: '[*c]u8' and '*[0:0]u8'
+            _ = fprintf(stderr, "there are %d matches for '%s%s%s':\n", cnt, if (ns != null) ns else @constCast(""), if (ns != null) @constCast("::") else @constCast(""), s);
+                                                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+zibra/generated/src/cobra_fcg.zig:2455:94: note: type '[*c]u8' here
+            _ = fprintf(stderr, "there are %d matches for '%s%s%s':\n", cnt, if (ns != null) ns else @constCast(""), if (ns != null) @constCast("::") else @constCast(""), s);
+                                                                                             ^~
+zibra/generated/src/cobra_fcg.zig:2455:102: note: type '*[0:0]u8' here
+            _ = fprintf(stderr, "there are %d matches for '%s%s%s':\n", cnt, if (ns != null) ns else @constCast(""), if (ns != null) @constCast("::") else @constCast(""), s);
+                                                                                                     ^~~~~~~~~~~~~~
+zibra/generated/src/cobra_fcg.zig:2588:41: error: incompatible types: '[*c]u8' and '*[1:0]u8'
+            _ = printf("\t%s:%d: %s()", if (g.*.p != null) g.*.p.*.fnm else @constCast("?"), if (g.*.p != null) g.*.p.*.lnr else @as(c_int, 0), g.*.nm);
+                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+zibra/generated/src/cobra_fcg.zig:2588:67: note: type '[*c]u8' here
+            _ = printf("\t%s:%d: %s()", if (g.*.p != null) g.*.p.*.fnm else @constCast("?"), if (g.*.p != null) g.*.p.*.lnr else @as(c_int, 0), g.*.nm);
+                                                           ~~~~~~~^~~~
+zibra/generated/src/cobra_fcg.zig:2588:77: note: type '*[1:0]u8' here
+            _ = printf("\t%s:%d: %s()", if (g.*.p != null) g.*.p.*.fnm else @constCast("?"), if (g.*.p != null) g.*.p.*.lnr else @as(c_int, 0), g.*.nm);
+                                                                            ^~~~~~~~~~~~~~~
+zibra/generated/src/cobra_heap.zig:663:101: error: type 'usize' cannot represent integer value '-1'
+            if (!((static_local_have_mem.have_mem == @as([*c]usize, @ptrFromInt(@as(usize, @intCast(-@as(c_int, 1)))))) and (Chunk > @as(ulong, 0)))) break;
+                                                                                                    ^~~~~~~~~~~~~~
+zibra/generated/src/cobra_json.zig:1888:94: error: cannot pass '[:0]u8' to variadic function
+_ = fprintf(stderr, "warning: but '%s' was written with%s preprocessing\n", __zibra_v6867_f, if (__zibra_v6955_a != 0) @constCast("out") else @constCast(""));
+                                                                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+zibra/generated/src/cobra_json.zig:1888:94: note: slices have no guaranteed in-memory representation
+zibra/generated/src/cobra_json.zig:2485:81: error: incompatible types: '[*c]u8' and '*[0:0]u8'
+                            _ = printf("\t%d:%d %s:%d: %s (line %d)\n", seq, w, if (b.*.ref != null) b.*.ref.*.fnm else @constCast(""), if (b.*.ref != null) b.*.ref.*.lnr else @as(c_int, 0), if (b.*.ref != null) b.*.ref.*.txt else @constCast(""), if (b.*.bdef != null) b.*.bdef.*.lnr else @as(c_int, 0));
+                                                                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+zibra/generated/src/cobra_json.zig:2485:111: note: type '[*c]u8' here
+                            _ = printf("\t%d:%d %s:%d: %s (line %d)\n", seq, w, if (b.*.ref != null) b.*.ref.*.fnm else @constCast(""), if (b.*.ref != null) b.*.ref.*.lnr else @as(c_int, 0), if (b.*.ref != null) b.*.ref.*.txt else @constCast(""), if (b.*.bdef != null) b.*.bdef.*.lnr else @as(c_int, 0));
+                                                                                                     ~~~~~~~~~^~~~
+zibra/generated/src/cobra_json.zig:2485:121: note: type '*[0:0]u8' here
+                            _ = printf("\t%d:%d %s:%d: %s (line %d)\n", seq, w, if (b.*.ref != null) b.*.ref.*.fnm else @constCast(""), if (b.*.ref != null) b.*.ref.*.lnr else @as(c_int, 0), if (b.*.ref != null) b.*.ref.*.txt else @constCast(""), if (b.*.bdef != null) b.*.bdef.*.lnr else @as(c_int, 0));
+                                                                                                                        ^~~~~~~~~~~~~~
+zibra/generated/src/cobra_json.zig:2564:110: error: incompatible types: '[*c]u8' and '*[0:0]u8'
+                    _ = sprintf(@ptrCast(@alignCast(&json_msg)), "lines %s:%d..%s:%d", sop.*.fnm, sop.*.lnr, if (q != null) q.*.fnm else @constCast(""), if (q != null) q.*.lnr else @as(c_int, 0));
+                                                                                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+zibra/generated/src/cobra_json.zig:2564:128: note: type '[*c]u8' here
+                    _ = sprintf(@ptrCast(@alignCast(&json_msg)), "lines %s:%d..%s:%d", sop.*.fnm, sop.*.lnr, if (q != null) q.*.fnm else @constCast(""), if (q != null) q.*.lnr else @as(c_int, 0));
+                                                                                                                            ~~~^~~~
+zibra/generated/src/cobra_json.zig:2564:138: note: type '*[0:0]u8' here
+                    _ = sprintf(@ptrCast(@alignCast(&json_msg)), "lines %s:%d..%s:%d", sop.*.fnm, sop.*.lnr, if (q != null) q.*.fnm else @constCast(""), if (q != null) q.*.lnr else @as(c_int, 0));
+                                                                                                                                         ^~~~~~~~~~~~~~
+zibra/generated/src/cobra_lib.zig:6124:62: error: incompatible types: '[*c]u8' and '*[0:0]u8'
+            _ = printf("one_command: '%s' -- '%s'\n", b_cmd, if (r != null) r else @constCast(""));
+                                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+zibra/generated/src/cobra_lib.zig:6124:77: note: type '[*c]u8' here
+            _ = printf("one_command: '%s' -- '%s'\n", b_cmd, if (r != null) r else @constCast(""));
+                                                                            ^
+zibra/generated/src/cobra_lib.zig:6124:84: note: type '*[0:0]u8' here
+            _ = printf("one_command: '%s' -- '%s'\n", b_cmd, if (r != null) r else @constCast(""));
+                                                                                   ^~~~~~~~~~~~~~
+zibra/generated/src/cobra_lib.zig:6260:61: error: cannot pass '[:0]u8' to variadic function
+                            _ = fprintf(fd, "%12s%s:\t", c, if (strcmp(c, "global") != 0) @constCast("()") else @constCast(""));
+                                                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+zibra/generated/src/cobra_lib.zig:6260:61: note: slices have no guaranteed in-memory representation
+zibra/generated/src/cobra_lib.zig:7750:39: error: cannot pass '[:0]u8' to variadic function
+_ = printf("%c%s %s", @as(c_int, 13), if (prog_fd != null) @constCast("") else @constCast(":"), @as([*c]u8, @ptrCast(@alignCast(&__zibra_v30296_buf))));
+                                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+zibra/generated/src/cobra_lib.zig:7750:39: note: slices have no guaranteed in-memory representation
+zibra/generated/src/cobra_prep.zig:3264:80: error: cannot pass '[:0]u8' to variadic function
+    _ = fprintf(stderr, "\t-cpp                -- enable C preprocessing%s\n", if (no_cpp != 0) @constCast("") else @constCast(" (default)"));
+                                                                               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+zibra/generated/src/cobra_prep.zig:3264:80: note: slices have no guaranteed in-memory representation
+zibra/generated/src/cobra_prog.zig:13159:143: error: incompatible types: '[*c]u8' and '*[0:0]u8'
+        _ = fprintf(fd, "N%p [label=\"%s %d %s ", @as(?*anyopaque, @ptrCast(@alignCast(t))), tag, if (t != null) t.*.typ else -@as(c_int, 1), if ((t != null) and (t.*.s != null)) t.*.s else @constCast(""));
+                                                                                                                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+zibra/generated/src/cobra_prog.zig:13159:183: note: type '[*c]u8' here
+        _ = fprintf(fd, "N%p [label=\"%s %d %s ", @as(?*anyopaque, @ptrCast(@alignCast(t))), tag, if (t != null) t.*.typ else -@as(c_int, 1), if ((t != null) and (t.*.s != null)) t.*.s else @constCast(""));
+                                                                                                                                                                                   ~~~^~
+zibra/generated/src/cobra_prog.zig:13159:191: note: type '*[0:0]u8' here
+        _ = fprintf(fd, "N%p [label=\"%s %d %s ", @as(?*anyopaque, @ptrCast(@alignCast(t))), tag, if (t != null) t.*.typ else -@as(c_int, 1), if ((t != null) and (t.*.s != null)) t.*.s else @constCast(""));
+                                                                                                                                                                                              ^~~~~~~~~~~~~~
+zibra/generated/src/cobra_prog.zig:18248:63: error: incompatible types: '[*c]u8' and '*[0:0]u8'
+_ = printf("' val %f --> str: %s\n", __zibra_v56002_rv.*.val, if (__zibra_v56002_rv.*.rtyp == @as(Renum, STR)) __zibra_v56002_rv.*.s else @constCast(""));
+                                                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+zibra/generated/src/cobra_prog.zig:18248:131: note: type '[*c]u8' here
+_ = printf("' val %f --> str: %s\n", __zibra_v56002_rv.*.val, if (__zibra_v56002_rv.*.rtyp == @as(Renum, STR)) __zibra_v56002_rv.*.s else @constCast(""));
+                                                                                                               ~~~~~~~~~~~~~~~~~~~^~
+zibra/generated/src/cobra_prog.zig:18248:139: note: type '*[0:0]u8' here
+_ = printf("' val %f --> str: %s\n", __zibra_v56002_rv.*.val, if (__zibra_v56002_rv.*.rtyp == @as(Renum, STR)) __zibra_v56002_rv.*.s else @constCast(""));
+                                                                                                                                          ^~~~~~~~~~~~~~
+zibra/generated/src/cobra_te.zig:2395:70: error: incompatible types: '[*c]u8' and '*[3:0]u8'
+        _ = printf("---mk_el %d -- tok '%s' typ %d (%s)\n", t.*.seq, if (t.*.n != null) t.*.n.*.tok else @constCast("---"), if (t.*.n != null) t.*.n.*.type else @as(c_int, 0), caller);
+                                                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+zibra/generated/src/cobra_te.zig:2395:96: note: type '[*c]u8' here
+        _ = printf("---mk_el %d -- tok '%s' typ %d (%s)\n", t.*.seq, if (t.*.n != null) t.*.n.*.tok else @constCast("---"), if (t.*.n != null) t.*.n.*.type else @as(c_int, 0), caller);
+                                                                                        ~~~~~~~^~~~
+zibra/generated/src/cobra_te.zig:2395:106: note: type '*[3:0]u8' here
+        _ = printf("---mk_el %d -- tok '%s' typ %d (%s)\n", t.*.seq, if (t.*.n != null) t.*.n.*.tok else @constCast("---"), if (t.*.n != null) t.*.n.*.type else @as(c_int, 0), caller);
+                                                                                                         ^~~~~~~~~~~~~~~~~
+zibra/generated/src/cobra_te.zig:2405:67: error: incompatible types: '[*c]u8' and '*[3:0]u8'
+        _ = printf("\tpush (%s)\t<seq %d succ %d, r %d, l %d>\n", if (t.*.n != null) t.*.n.*.tok else @constCast("---"), t.*.seq, if ((t.*.n != null) and (t.*.n.*.succ != null)) t.*.n.*.succ.*.seq else @as(c_int, 0), if (t.*.rgt != null) t.*.rgt.*.seq else @as(c_int, 0), if (t.*.lft != null) t.*.lft.*.seq else @as(c_int, 0));
+                                                                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+zibra/generated/src/cobra_te.zig:2405:93: note: type '[*c]u8' here
+        _ = printf("\tpush (%s)\t<seq %d succ %d, r %d, l %d>\n", if (t.*.n != null) t.*.n.*.tok else @constCast("---"), t.*.seq, if ((t.*.n != null) and (t.*.n.*.succ != null)) t.*.n.*.succ.*.seq else @as(c_int, 0), if (t.*.rgt != null) t.*.rgt.*.seq else @as(c_int, 0), if (t.*.lft != null) t.*.lft.*.seq else @as(c_int, 0));
+                                                                                     ~~~~~~~^~~~
+zibra/generated/src/cobra_te.zig:2405:103: note: type '*[3:0]u8' here
+        _ = printf("\tpush (%s)\t<seq %d succ %d, r %d, l %d>\n", if (t.*.n != null) t.*.n.*.tok else @constCast("---"), t.*.seq, if ((t.*.n != null) and (t.*.n.*.succ != null)) t.*.n.*.succ.*.seq else @as(c_int, 0), if (t.*.rgt != null) t.*.rgt.*.seq else @as(c_int, 0), if (t.*.lft != null) t.*.lft.*.seq else @as(c_int, 0));
+                                                                                                      ^~~~~~~~~~~~~~~~~
+zibra/generated/src/cobra_te.zig:2497:91: error: incompatible types: '[*c]u8' and '*[0:0]u8'
+        _ = printf("---connect %d '%s' (succ %d) -> %d (succ %d) <caller %d>\n", a.*.seq, if (a.*.n != null) a.*.n.*.tok else @constCast(""), if ((a.*.n != null) and (a.*.n.*.succ != null)) a.*.n.*.succ.*.seq else @as(c_int, 0), if (t != null) t.*.seq else @as(c_int, 0), if ((t.*.n != null) and (t.*.n.*.succ != null)) t.*.n.*.succ.*.seq else @as(c_int, 0), caller);
+                                                                                          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+zibra/generated/src/cobra_te.zig:2497:117: note: type '[*c]u8' here
+        _ = printf("---connect %d '%s' (succ %d) -> %d (succ %d) <caller %d>\n", a.*.seq, if (a.*.n != null) a.*.n.*.tok else @constCast(""), if ((a.*.n != null) and (a.*.n.*.succ != null)) a.*.n.*.succ.*.seq else @as(c_int, 0), if (t != null) t.*.seq else @as(c_int, 0), if ((t.*.n != null) and (t.*.n.*.succ != null)) t.*.n.*.succ.*.seq else @as(c_int, 0), caller);
+                                                                                                             ~~~~~~~^~~~
+zibra/generated/src/cobra_te.zig:2497:127: note: type '*[0:0]u8' here
+        _ = printf("---connect %d '%s' (succ %d) -> %d (succ %d) <caller %d>\n", a.*.seq, if (a.*.n != null) a.*.n.*.tok else @constCast(""), if ((a.*.n != null) and (a.*.n.*.succ != null)) a.*.n.*.succ.*.seq else @as(c_int, 0), if (t != null) t.*.seq else @as(c_int, 0), if ((t.*.n != null) and (t.*.n.*.succ != null)) t.*.n.*.succ.*.seq else @as(c_int, 0), caller);
+                                                                                                                              ^~~~~~~~~~~~~~
+zibra/generated/src/cobra_te.zig:4108:59: error: cannot pass '[:0]u8' to variadic function
+    _ = fprintf(fd, "%d pattern%s stored in set %s\n", n, if (n == @as(c_int, 1)) @constCast("") else @constCast("s"), s);
+                                                          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+zibra/generated/src/cobra_te.zig:4108:59: note: slices have no guaranteed in-memory representation
+zibra/generated/src/cobra_te.zig:4239:46: error: incompatible types: '[*c]u8' and '*[2:0]u8'
+        _ = fprintf(stderr, "genmatch>%s\n", if (curset != null) curset.*.nm else @constCast("??"));
+                                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+zibra/generated/src/cobra_te.zig:4239:74: note: type '[*c]u8' here
+        _ = fprintf(stderr, "genmatch>%s\n", if (curset != null) curset.*.nm else @constCast("??"));
+                                                                 ~~~~~~~~^~~
+zibra/generated/src/cobra_te.zig:4239:83: note: type '*[2:0]u8' here
+        _ = fprintf(stderr, "genmatch>%s\n", if (curset != null) curset.*.nm else @constCast("??"));
+                                                                                  ^~~~~~~~~~~~~~~~
+zibra/generated/src/cobra_te.zig:7322:51: error: incompatible types: '[*c]u8' and '*[2:0]u8'
+                _ = fprintf(stderr, "\tn   %s\n", if (q.*.n != null) q.*.n.*.tok else @constCast("--"));
+                                                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+zibra/generated/src/cobra_te.zig:7322:77: note: type '[*c]u8' here
+                _ = fprintf(stderr, "\tn   %s\n", if (q.*.n != null) q.*.n.*.tok else @constCast("--"));
+                                                                     ~~~~~~~^~~~
+zibra/generated/src/cobra_te.zig:7322:87: note: type '*[2:0]u8' here
+                _ = fprintf(stderr, "\tn   %s\n", if (q.*.n != null) q.*.n.*.tok else @constCast("--"));
+                                                                                      ^~~~~~~~~~~~~~~~
+error: 22 compilation errors
+failed command: /home/a/code/phase2-center/dependencies/zig/zig build-exe -Osafe -target x86_64-linux-musl -mcpu baseline -Mroot=zibra/main.zig -lc --cache-dir zibra/tooling/cache-build --global-cache-dir zibra/tooling/global-cache --build-root zibra --name zibra -static --zig-lib-dir /home/a/code/phase2-center/dependencies/zig/lib/ --listen=-
+
+Build Summary: 0/3 steps succeeded (1 failed)
+install transitive failure
++- install zibra transitive failure
+   +- compile exe zibra safe x86_64-linux-musl 22 errors
+

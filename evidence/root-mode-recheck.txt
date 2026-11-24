@@ -1,0 +1,9 @@
+Build Summary: 7/7 steps succeeded; 1/1 tests passed
+test-modes success
++- run test 1 pass (1 total) 477ms MaxRSS:62M
+   +- compile test safe native success 12s MaxRSS:334M
+      +- options success
+         +- compile exe zibra-test-launch safe native success 16s MaxRSS:383M
+         +- compile exe zibra safe x86_64-linux-musl success 18s MaxRSS:518M
+         +- compile exe cobra-reference fast x86_64-linux-musl success 9s MaxRSS:258M
+

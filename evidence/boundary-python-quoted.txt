@@ -1,0 +1,3 @@
+value = """multi
+line"""
+other = ""

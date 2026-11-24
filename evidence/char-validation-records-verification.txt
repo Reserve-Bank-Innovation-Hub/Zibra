@@ -1,0 +1,16 @@
+evidence/linux-char-full.txt: OK
+evidence/linux-char-boundaries.txt: OK
+evidence/linux-char-body-audit.txt: OK
+evidence/platforms/char-build-current-x86_64-macos.txt: OK
+evidence/platforms/char-build-current-aarch64-macos.txt: OK
+evidence/platforms/char-build-current-x86_64-windows-gnu.txt: OK
+evidence/platforms/char-import-audit-x86_64-macos.txt: OK
+evidence/platforms/char-import-audit-aarch64-macos.txt: OK
+evidence/platforms/char-import-audit-x86_64-windows-gnu.txt: OK
+evidence/platforms/char-body-audit-x86_64-macos.txt: OK
+evidence/platforms/char-body-audit-aarch64-macos.txt: OK
+evidence/platforms/char-body-audit-x86_64-windows-gnu.txt: OK
+evidence/char-source.sha256: OK
+evidence/char-executables.sha256: OK
+evidence/char-artifacts.sha256: OK
+evidence/char-toolchains.sha256: OK

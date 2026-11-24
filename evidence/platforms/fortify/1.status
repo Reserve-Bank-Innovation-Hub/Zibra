@@ -1,0 +1,3 @@
+reference=process.Child.Term{ .Signal = 6 }
+candidate=process.Child.Term{ .Signal = 6 }
+match=true

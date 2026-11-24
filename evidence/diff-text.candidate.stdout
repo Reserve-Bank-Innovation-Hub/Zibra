@@ -1,0 +1,6 @@
+
+  1:    14  / / storage : static , extern , register , auto 
+  1:                      ......                            
+
+  2:    18  static void * 
+  2:        ......        

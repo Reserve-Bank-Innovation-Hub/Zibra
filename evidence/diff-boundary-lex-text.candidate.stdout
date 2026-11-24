@@ -1,0 +1,16 @@
+line	1	evidence/boundary-source-text.txt
+line	1	alpha
+line	1	,
+line	1	beta
+line	1	.
+line	1	.
+line	1	.
+line	1	42
+line	1	"
+line	1	quoted
+line	1	"
+line	1	caf
+line	1	Ã
+line	1	©
+line	2	last
+cpp	3	EOF

@@ -1,0 +1,36 @@
+thread 555 panic: integer overflow
+generated/src/cobra_array.zig:2014:17: 0x10f5ce0 in incr_aname_el (zibra)
+        e.*.val += 1;
+                ^
+generated/src/cobra_prog.zig:14810:28: 0x10e49ae in do_incr_decr (zibra)
+        if (!(incr_aname_el(q.*.lft.*.lft, &tmp, q.*.typ, rv, ix) != 0)) {
+                           ^
+generated/src/cobra_prog.zig:22700:14: 0x10d46f3 in exec_prog (zibra)
+    eval_prog(q, my_tree[@bitCast(@as(isize, @intCast(ix)))], &rv, ix);
+             ^
+generated/src/cobra_lib.zig:6735:26: 0x110a2af in prog_range (zibra)
+            j = exec_prog(&r, i.*);
+                         ^
+generated/src/cobra_lib.zig:2281:16: 0x110ae8b in run_threads (zibra)
+        _ = f.?(@ptrCast(@alignCast(&i)));
+               ^
+generated/src/cobra_lib.zig:2319:16: 0x110ae03 in run_bup_threads (zibra)
+    run_threads(f);
+               ^
+generated/src/cobra_lib.zig:6799:24: 0x11095d6 in prog (zibra)
+        run_bup_threads(prog_range);
+                       ^
+generated/src/cobra_lib.zig:5440:30: 0x110587f in one_command (zibra)
+__zibra_pc = switch (pre_scan(__zibra_v19374_bc)) {
+                             ^
+generated/src/cobra_lib.zig:7613:13: 0x1104776 in cobra_main (zibra)
+_ = one_line(trimline(@ptrCast(@alignCast(&__zibra_v28657_buf))));
+            ^
+generated/src/cobra_prep.zig:3881:11: 0x1058b0f in main (zibra)
+cobra_main();
+          ^
+/home/a/code/phase2-center/dependencies/zig/lib/libc/musl/src/env/__libc_start_main.c:95:7: 0x1126705 in libc_start_main_stage2 (/home/a/code/phase2-center/dependencies/zig/lib/libc/musl/src/env/__libc_start_main.c)
+	exit(main(argc, argv, envp));
+      ^
+???:?:?: 0x10553d5 in ??? (/proc/self/exe)
+Unwind error at address `/proc/self/exe:0x10553d5` (unwind info unavailable), remaining frames may be incorrect

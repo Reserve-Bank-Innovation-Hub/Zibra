@@ -1,0 +1,27 @@
+Build Summary: 16/16 steps succeeded
+windows-runtime-tests success
++- install generated to zibra-windows-runtime-tests.exe success
+|  +- WriteFile zibra-windows-runtime-tests.exe success
+|     +- compile test zibra-windows-runtime-tests safe x86_64-windows-gnu success 8s MaxRSS:424M
+|     |  +- WriteFile cached
+|     |  +- compile lib zibra-windows-runtime safe x86_64-windows-gnu cached 8ms MaxRSS:41M
+|     |  |  +- WriteFile cached
+|     |  |  +- compile obj windows-regex-regcomp safe x86_64-windows-gnu cached 6ms MaxRSS:36M
+|     |  |  +- WriteFile cached
+|     |  |  +- compile obj windows-regex-regexec safe x86_64-windows-gnu cached 6ms MaxRSS:41M
+|     |  |  +- WriteFile cached
+|     |  |  +- compile obj windows-regex-regerror safe x86_64-windows-gnu cached 7ms MaxRSS:41M
+|     |  |  +- WriteFile cached
+|     |  |  +- compile obj windows-regex-tre-mem safe x86_64-windows-gnu cached 5ms MaxRSS:36M
+|     |  |  +- compile obj windows-regex-regcomp safe x86_64-windows-gnu (reused)
+|     |  |  +- compile obj windows-regex-regexec safe x86_64-windows-gnu (reused)
+|     |  |  +- compile obj windows-regex-regerror safe x86_64-windows-gnu (reused)
+|     |  |  +- compile obj windows-regex-tre-mem safe x86_64-windows-gnu (reused)
+|     |  +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|     +- compile exe zibra-semaphore-child safe x86_64-windows-gnu success 7s MaxRSS:378M
+|        +- WriteFile (reused)
+|        +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
+|        +- compile lib zibra-windows-runtime safe x86_64-windows-gnu (+12 more reused dependencies)
++- install generated to zibra-semaphore-child.exe success
+   +- WriteFile zibra-windows-runtime-tests.exe (+2 more reused dependencies)
+

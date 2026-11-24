@@ -1,0 +1,108 @@
+
+File: zig-out/bin/zibra
+
+There is no dynamic section in this file.
+
+File: zig-out/bin/zibra-abstract
+
+There is no dynamic section in this file.
+
+File: zig-out/bin/zibra-binop
+
+There is no dynamic section in this file.
+
+File: zig-out/bin/zibra-cfg
+
+There is no dynamic section in this file.
+
+File: zig-out/bin/zibra-cwe
+
+There is no dynamic section in this file.
+
+File: zig-out/bin/zibra-deref
+
+There is no dynamic section in this file.
+
+File: zig-out/bin/zibra-duplicates
+
+There is no dynamic section in this file.
+
+File: zig-out/bin/zibra-fct_param_counts
+
+There is no dynamic section in this file.
+
+File: zig-out/bin/zibra-find_stats
+
+There is no dynamic section in this file.
+
+File: zig-out/bin/zibra-find_taint
+
+There is no dynamic section in this file.
+
+File: zig-out/bin/zibra-flatten
+
+There is no dynamic section in this file.
+
+File: zig-out/bin/zibra-float
+
+There is no dynamic section in this file.
+
+File: zig-out/bin/zibra-ident_check
+
+There is no dynamic section in this file.
+
+File: zig-out/bin/zibra-ident_length
+
+There is no dynamic section in this file.
+
+File: zig-out/bin/zibra-ifelseif
+
+There is no dynamic section in this file.
+
+File: zig-out/bin/zibra-igrep
+
+There is no dynamic section in this file.
+
+File: zig-out/bin/zibra-json_convert
+
+There is no dynamic section in this file.
+
+File: zig-out/bin/zibra-lf
+
+There is no dynamic section in this file.
+
+File: zig-out/bin/zibra-misra2004
+
+There is no dynamic section in this file.
+
+File: zig-out/bin/zibra-nomacros
+
+There is no dynamic section in this file.
+
+File: zig-out/bin/zibra-nr_cases
+
+There is no dynamic section in this file.
+
+File: zig-out/bin/zibra-qsort
+
+There is no dynamic section in this file.
+
+File: zig-out/bin/zibra-rand
+
+There is no dynamic section in this file.
+
+File: zig-out/bin/zibra-rule23_rule31
+
+There is no dynamic section in this file.
+
+File: zig-out/bin/zibra-scope_check
+
+There is no dynamic section in this file.
+
+File: zig-out/bin/zibra-stmnt_per_line
+
+There is no dynamic section in this file.
+
+File: zig-out/bin/zibra-switch_default
+
+There is no dynamic section in this file.

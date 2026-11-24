@@ -1,0 +1,707 @@
+unit	function	cast	destination	source-expression	parent-expression
+rules/version5/parallel_sort/qsort.c	swap	IntegralCast	int	c	printf("%c %d\t%d\n", c, *a, *b)
+src/cobra_array.c	set_array_element	IntegralCast	int	rv->s[0]	isdigit((int) rv->s[0])
+src/cobra_array.c	set_array_element	IntegralCast	int	rv->s[0]	((int) rv->s[0])
+src/cobra_array.c	do_split	IntegralCast	int	*to	*to != '\0'
+src/cobra_array.c	do_split	IntegralCast	int	*to	*to == *sep
+src/cobra_array.c	do_split	IntegralCast	int	*sep	*to == *sep
+src/cobra_cfg.c	graph	IntegralCast	int	*z	*z != '\0'
+src/cobra_cfg.c	graph	IntegralCast	int	*z	*z == '"'
+src/cobra_eval.c	isregexp	IntegralCast	int	*s	*s != '\0'
+src/cobra_eval.c	isregexp	IntegralCast	uchar	*s	(uchar) *s
+src/cobra_eval.c	eval_lex	IntegralCast	uchar	b_cmd[iscan]	(uchar) b_cmd[iscan]
+src/cobra_eval.c	eval_lex	IntegralCast	int	b_cmd[iscan]	yylval->typ = b_cmd[iscan]
+src/cobra_eval.c	eval_lex	IntegralCast	int	b_cmd[iscan]	SwitchStmt
+src/cobra_eval.c	eval_lex	IntegralCast	int	b_cmd[iscan++]	return b_cmd[iscan++]
+src/cobra_eval.c	eval_lex	IntegralCast	int	b_cmd[iscan]	b_cmd[iscan] == '|'
+src/cobra_eval.c	eval_lex	IntegralCast	int	b_cmd[iscan+1]	b_cmd[iscan+1] == '\\'
+src/cobra_eval.c	eval_lex	IntegralCast	int	b_cmd[iscan+2]	b_cmd[iscan+2] == '|'
+src/cobra_eval.c	eval_lex	IntegralCast	int	b_cmd[iscan]	b_cmd[iscan] != '"'
+src/cobra_eval.c	eval_lex	IntegralCast	int	b_cmd[iscan]	b_cmd[iscan] != '\0'
+src/cobra_eval.c	eval_lex	IntegralCast	int	b_cmd[iscan]	b_cmd[iscan] != '\n'
+src/cobra_eval.c	eval_lex	IntegralCast	int	b_cmd[iscan]	b_cmd[iscan] == '\\'
+src/cobra_eval.c	eval_lex	IntegralCast	int	b_cmd[iscan]	b_cmd[iscan] == '\0'
+src/cobra_eval.c	eval_lex	IntegralCast	int	b_cmd[iscan]	b_cmd[iscan] == '\n'
+src/cobra_eval.c	eval_lex	IntegralCast	int	b_cmd[iscan+1]	b_cmd[iscan+1] == '|'
+src/cobra_eval.c	eval_lex	IntegralCast	int	b_cmd[iscan+1]	b_cmd[iscan+1] == '&'
+src/cobra_eval.c	eval_lex	IntegralCast	int	b_cmd[iscan+1]	b_cmd[iscan+1] == '='
+src/cobra_eval.c	eval_lex	IntegralCast	int	b_cmd[iscan+1]	b_cmd[iscan+1] == '='
+src/cobra_eval.c	eval_lex	IntegralCast	int	b_cmd[iscan+1]	b_cmd[iscan+1] == '='
+src/cobra_eval.c	eval_lex	IntegralCast	int	b_cmd[iscan+1]	b_cmd[iscan+1] == '='
+src/cobra_eval.c	eval_lex	IntegralCast	uchar	b_cmd[iscan]	(uchar) b_cmd[iscan]
+src/cobra_eval.c	eval_lex	IntegralCast	uchar	b_cmd[iscan]	((uchar) b_cmd[iscan])
+src/cobra_eval.c	eval_lex	IntegralCast	uchar	b_cmd[iscan]	(uchar) b_cmd[iscan]
+src/cobra_eval.c	eval_lex	IntegralCast	uchar	b_cmd[iscan]	((uchar) b_cmd[iscan])
+src/cobra_eval.c	eval_lex	IntegralCast	int	b_cmd[iscan++]	b_cmd[iscan++] - '0'
+src/cobra_eval.c	eval_lex	IntegralCast	uchar	b_cmd[iscan]	(uchar) b_cmd[iscan]
+src/cobra_eval.c	eval_lex	IntegralCast	uchar	b_cmd[iscan]	((uchar) b_cmd[iscan])
+src/cobra_eval.c	eval_lex	IntegralCast	int	b_cmd[iscan]	b_cmd[iscan] == '_'
+src/cobra_eval.c	eval_lex	IntegralCast	uchar	b_cmd[iscan]	(uchar) b_cmd[iscan]
+src/cobra_eval.c	eval_lex	IntegralCast	uchar	b_cmd[iscan]	((uchar) b_cmd[iscan])
+src/cobra_eval.c	eval_lex	IntegralCast	uchar	b_cmd[iscan]	(uchar) b_cmd[iscan]
+src/cobra_eval.c	eval_lex	IntegralCast	uchar	b_cmd[iscan]	(uchar) b_cmd[iscan]
+src/cobra_eval.c	eval_lex	IntegralCast	uchar	b_cmd[iscan]	((uchar) b_cmd[iscan])
+src/cobra_eval.c	eval_lex	IntegralCast	int	b_cmd[iscan]	b_cmd[iscan] == '_'
+src/cobra_eval.c	eval_lex	IntegralCast	int	b_cmd[iscan]	b_cmd[iscan] == '.'
+src/cobra_eval.c	yyerror	IntegralCast	int	yytext[iscan]	printf("^\n<%d>", yytext[iscan])
+src/cobra_eval.c	field_type	IntegralCast	int	s[0]	SwitchStmt
+src/cobra_fcg.c	fct_defs_range	IntegralCast	int	z->txt[0]	z->txt[0] == '('
+src/cobra_fcg.c	fcg	IntegralCast	int	*from_f	*from_f && *from_f != '*'
+src/cobra_fcg.c	fcg	IntegralCast	int	*from_f	*from_f != '*'
+src/cobra_fcg.c	fcg	IntegralCast	int	*to_f	*to_f && *to_f != '*'
+src/cobra_fcg.c	fcg	IntegralCast	int	*to_f	*to_f != '*'
+src/cobra_json.c	cleaned_up	IntegralCast	int	*p	*p != '\0'
+src/cobra_json.c	cleaned_up	IntegralCast	int	*p	switch (*p) {   case '\\':    fprintf(fd, " ");    break;   case '\"':   case '\'':    fprintf(fd, "\\");   default:    fprintf(fd, "%c", *p);    break;   }
+src/cobra_json.c	cleaned_up	IntegralCast	int	*p	fprintf(fd, "%c", *p)
+src/cobra_json.c	check_bvar	IntegralCast	int	bvars[0]	bvars[0] != '\0'
+src/cobra_json.c	json_import	IntegralCast	int	*q	*q != '\0'
+src/cobra_json.c	json_import	IntegralCast	int	*q	*q != '"'
+src/cobra_json.c	json_import	IntegralCast	int	*q	*q == '"'
+src/cobra_json.c	json_import	IntegralCast	int	*r	*r != '\0'
+src/cobra_json.c	json_import	IntegralCast	int	*r	*r != '"'
+src/cobra_json.c	json_import	IntegralCast	int	*r	*r != '\n'
+src/cobra_json.c	json_import	IntegralCast	int	*r	__isspace((int) *r)
+src/cobra_json.c	json_import	IntegralCast	int	*q	*q != '\0'
+src/cobra_json.c	json_import	IntegralCast	int	*q	*q != '"'
+src/cobra_json.c	json_import	IntegralCast	int	*q	*q == '"'
+src/cobra_json.c	json_import	IntegralCast	int	*r	*r != '\0'
+src/cobra_json.c	json_import	IntegralCast	int	*r	*r != '"'
+src/cobra_json.c	json_import	IntegralCast	int	*q	*q != '\0'
+src/cobra_json.c	json_import	IntegralCast	int	*q	*q != '"'
+src/cobra_json.c	json_import	IntegralCast	int	*q	*q == '"'
+src/cobra_json.c	json_import	IntegralCast	int	*r	*r != '\0'
+src/cobra_json.c	json_import	IntegralCast	int	*r	*r != '"'
+src/cobra_json.c	json_import	IntegralCast	int	*q	*q != '\0'
+src/cobra_json.c	json_import	IntegralCast	int	*q	*q != '"'
+src/cobra_json.c	json_import	IntegralCast	int	*q	*q == '"'
+src/cobra_json.c	json_import	IntegralCast	int	*r	*r != '\0'
+src/cobra_json.c	json_import	IntegralCast	int	*r	*r != '"'
+src/cobra_json.c	json_import	IntegralCast	int	*q	*q != '\0'
+src/cobra_json.c	json_import	IntegralCast	int	*q	isdigit((int) *q)
+src/cobra_json.c	json_import	IntegralCast	int	*q	((int) *q)
+src/cobra_json.c	json_import	IntegralCast	int	*q	isdigit((int) *q)
+src/cobra_json.c	json_import	IntegralCast	int	*q	((int) *q)
+src/cobra_json.c	show_line	IntegralCast	int	buf[0]	buf[0] == '\n'
+src/cobra_json.c	show_line	IntegralCast	int	buf[0]	buf[0] == '\r'
+src/cobra_json.c	show_line	IntegralCast	int	*p	*p == ' '
+src/cobra_json.c	show_line	IntegralCast	int	*p	*p == '\t'
+src/cobra_lex.c	nextchar	IntegralCast	int	pre[cid].lex_pback[ --(pre[cid].lex_pcnt) ]	n = pre[cid].lex_pback[ --(pre[cid].lex_pcnt) ]
+src/cobra_lex.c	nextchar	IntegralCast	int	pre[cid].lex_in[m]	n = pre[cid].lex_in[m]
+src/cobra_lex.c	check_recall	IntegralCast	int	pre[cid].lex_cpp[2]	pre[cid].lex_cpp[2]  && (all_headers  || strncmp(pre[cid].lex_fname, "/usr/", strlen("/usr/")) != 0)
+src/cobra_lex.c	setlineno	IntegralCast	int	*s	*s == '\n'
+src/cobra_lex.c	setlineno	IntegralCast	int	*s	*s == '\0'
+src/cobra_lex.c	setlineno	IntegralCast	int	b[n-1]	b[n-1] == '"'
+src/cobra_lib.c	regstart	IntegralCast	int	*s	*s == ' '
+src/cobra_lib.c	regstart	IntegralCast	int	s[n]	s[n] == ' '
+src/cobra_lib.c	regmark	IntegralCast	int	*s	*s == '$'
+src/cobra_lib.c	regmark	IntegralCast	int	*(s+1)	*(s+1) == '$'
+src/cobra_lib.c	apply	IntegralCast	int	*s	SwitchStmt
+src/cobra_lib.c	apply	IntegralCast	int	*(s+1)	*(s+1) == '$'
+src/cobra_lib.c	r_apply	IntegralCast	int	*s	*s == '('
+src/cobra_lib.c	r_apply	IntegralCast	int	*s	*s == '/'
+src/cobra_lib.c	r_apply	IntegralCast	int	*s	*s != '/'
+src/cobra_lib.c	r_apply	IntegralCast	int	*s	*s == '/'
+src/cobra_lib.c	reproduce	IntegralCast	int	totag[0]	strchr(tag, totag[0])
+src/cobra_lib.c	reproduce	IntegralCast	int	totag[0]	strchr(tag, totag[0])
+src/cobra_lib.c	nextarg	IntegralCast	int	*in	*in == '\0'
+src/cobra_lib.c	nextarg	IntegralCast	uchar	*in	(uchar) *in
+src/cobra_lib.c	nextarg	IntegralCast	int	*in	*in != '\0'
+src/cobra_lib.c	nextarg	IntegralCast	int	*in	*in == '\\'
+src/cobra_lib.c	nextarg	IntegralCast	int	*(in+1)	*(in+1) != '\0'
+src/cobra_lib.c	nextarg	IntegralCast	uchar	*in	(uchar) *in
+src/cobra_lib.c	nextarg	IntegralCast	uchar	in[n]	(uchar) in[n]
+src/cobra_lib.c	nextarg	IntegralCast	int	in[n]	in[n] == '\0'
+src/cobra_lib.c	skipwhite	IntegralCast	uchar	*c	(uchar) *c
+src/cobra_lib.c	trimline	IntegralCast	uchar	*(c-1)	(uchar) *(c-1)
+src/cobra_lib.c	trimline	IntegralCast	uchar	*(c-1)	(uchar) *(c-1)
+src/cobra_lib.c	trimline	IntegralCast	uchar	*c	(uchar) *c
+src/cobra_lib.c	save_range	IntegralCast	int	*t	*t == '|'
+src/cobra_lib.c	save_range	IntegralCast	int	*t	*t == '&'
+src/cobra_lib.c	save_range	IntegralCast	int	*t	*t == '^'
+src/cobra_lib.c	save	IntegralCast	int	*s	switch (*s) {   case '&':   case '|':   case '^':    tmp = t;    t = s;    s = tmp;    break;   default:    break;  }
+src/cobra_lib.c	save	IntegralCast	uchar	*s	(uchar) *s
+src/cobra_lib.c	save	IntegralCast	uchar	*s	((uchar) *s)
+src/cobra_lib.c	restore_range	IntegralCast	int	*t	*t == '|'
+src/cobra_lib.c	restore_range	IntegralCast	int	*t	*t == '&'
+src/cobra_lib.c	restore_range	IntegralCast	int	*t	*t == '^'
+src/cobra_lib.c	restore	IntegralCast	int	*s	switch (*s) {   case '&':   case '|':   case '^':    tmp = t;    t = s;    s = tmp;    break;   default:    break;  }
+src/cobra_lib.c	restore	IntegralCast	uchar	*s	(uchar) *s
+src/cobra_lib.c	restore	IntegralCast	uchar	*s	((uchar) *s)
+src/cobra_lib.c	browse	IntegralCast	uchar	*t	(uchar) *t
+src/cobra_lib.c	browse	IntegralCast	uchar	*t	((uchar) *t)
+src/cobra_lib.c	browse	IntegralCast	uchar	*s	(uchar) *s
+src/cobra_lib.c	browse	IntegralCast	uchar	*s	((uchar) *s)
+src/cobra_lib.c	parse_args	IntegralCast	uchar	*s	(uchar) *s
+src/cobra_lib.c	parse_args	IntegralCast	int	*s	*s == '_'
+src/cobra_lib.c	parse_args	IntegralCast	int	*s	*s != '\0'
+src/cobra_lib.c	parse_args	IntegralCast	int	*s	*s != ','
+src/cobra_lib.c	parse_args	IntegralCast	int	*s	fprintf((stderr), "error: expecting ',' saw: '%c'\n", *s)
+src/cobra_lib.c	one_script	IntegralCast	int	*(c-1)	*(c-1) != '\\'
+src/cobra_lib.c	check_list	IntegralCast	uchar	c[strlen(n->nm)]	(uchar) c[strlen(n->nm)]
+src/cobra_lib.c	check_list	IntegralCast	int	c[strlen(n->nm)]	c[strlen(n->nm)] != '_'
+src/cobra_lib.c	check_list	IntegralCast	uchar	*(c-1)	(uchar) *(c-1)
+src/cobra_lib.c	check_list	IntegralCast	int	*(c-1)	*(c-1) == '_'
+src/cobra_lib.c	prep_print	IntegralCast	int	*s	*s && !__isspace((uchar) *s)
+src/cobra_lib.c	prep_print	IntegralCast	uchar	*s	(uchar) *s
+src/cobra_lib.c	prep_print	IntegralCast	int	*s	*s == '"'
+src/cobra_lib.c	prep_print	IntegralCast	int	*t	*t == '\\'
+src/cobra_lib.c	prep_print	IntegralCast	int	*t++	*t++ == '"'
+src/cobra_lib.c	prep_print	IntegralCast	int	*(t-1)	*(t-1) != '"'
+src/cobra_lib.c	prep_print	IntegralCast	int	*t	*t && !__isspace((uchar) *t)
+src/cobra_lib.c	prep_print	IntegralCast	uchar	*t	(uchar) *t
+src/cobra_lib.c	prep_print	IntegralCast	uchar	*t	(uchar) *t
+src/cobra_lib.c	map_range	IntegralCast	int	*ptr	*ptr != '\0'
+src/cobra_lib.c	map_range	IntegralCast	int	*ptr++	h += (int) *ptr++
+src/cobra_lib.c	load_map	IntegralCast	int	*ptr	*ptr != '\0'
+src/cobra_lib.c	load_map	IntegralCast	int	*ptr++	h += (int) *ptr++
+src/cobra_lib.c	starts_with_qualifier	IntegralCast	uchar	s[n]	(uchar) s[n]
+src/cobra_lib.c	check_for_setname	IntegralCast	uchar	*t	(uchar) *t
+src/cobra_lib.c	check_for_setname	IntegralCast	uchar	*t	((uchar) *t)
+src/cobra_lib.c	check_for_setname	IntegralCast	uchar	*t	(uchar) *t
+src/cobra_lib.c	check_for_setname	IntegralCast	int	*t	*t == '_'
+src/cobra_lib.c	check_for_setname	IntegralCast	int	*t	*t == ':'
+src/cobra_lib.c	check_for_setname	IntegralCast	int	*(t+1)	*(t+1) == ' '
+src/cobra_lib.c	check_for_setname	IntegralCast	int	*(t+1)	*(t+1) == '\t'
+src/cobra_lib.c	check_qualifiers	IntegralCast	int	*s	*s == '\0'
+src/cobra_lib.c	check_qualifiers	IntegralCast	int	*s	*s == '\\'
+src/cobra_lib.c	check_qualifiers	IntegralCast	uchar	s[n]	(uchar) s[n]
+src/cobra_lib.c	patterns_caption	IntegralCast	int	*t	*t != '\0'
+src/cobra_lib.c	patterns_caption	IntegralCast	int	*t	__isspace((int) *t)
+src/cobra_lib.c	patterns_caption	IntegralCast	int	*t	__isspace((int) *t)
+src/cobra_lib.c	pre_scan	IntegralCast	int	*bc	SwitchStmt
+src/cobra_lib.c	pre_scan	IntegralCast	int	*(bc+1)	*(bc+1) != '{'
+src/cobra_lib.c	pre_scan	IntegralCast	uchar	*bc	(uchar) *bc
+src/cobra_lib.c	pre_scan	IntegralCast	int	*bc	switch (*bc) {   case '*':   case '&': b = "&"; bc++; break;   case '+':   case '|': b = "|"; bc++; break;   case '-':   case '^': b = "^"; bc++; break;   case '=': bc++;   default: b = "="; break;   }
+src/cobra_lib.c	pre_scan	IntegralCast	uchar	*bc	(uchar) *bc
+src/cobra_lib.c	pre_scan	IntegralCast	uchar	*bc	((uchar) *bc)
+src/cobra_lib.c	pre_scan	IntegralCast	uchar	*(bc+1)	(uchar) *(bc+1)
+src/cobra_lib.c	pre_scan	IntegralCast	int	*b	*b != '\0'
+src/cobra_lib.c	pre_scan	IntegralCast	int	*b	*b != '\0'
+src/cobra_lib.c	pre_scan	IntegralCast	int	*a	*a != '\0'
+src/cobra_lib.c	pre_scan	IntegralCast	uchar	*b	(uchar) *b
+src/cobra_lib.c	pre_scan	IntegralCast	uchar	*b	(uchar) *b
+src/cobra_lib.c	pre_scan	IntegralCast	int	*b	*b == '='
+src/cobra_lib.c	pre_scan	IntegralCast	uchar	*bc	(uchar) *bc
+src/cobra_lib.c	pre_scan	IntegralCast	int	*bc	switch (*bc) {   case '*':   case '&': b = "&"; bc++; break;   case '+':   case '|': b = "|"; bc++; break;   case '-':   case '^': b = "^"; bc++; break;   case '=': bc++;   default: b = "="; break;   }
+src/cobra_lib.c	pre_scan	IntegralCast	uchar	*bc	(uchar) *bc
+src/cobra_lib.c	pre_scan	IntegralCast	uchar	*bc	((uchar) *bc)
+src/cobra_lib.c	pre_scan	IntegralCast	uchar	*(bc+1)	(uchar) *(bc+1)
+src/cobra_lib.c	pre_scan	IntegralCast	uchar	*(bc+1)	(uchar) *(bc+1)
+src/cobra_lib.c	pre_scan	IntegralCast	uchar	*(bc+1)	(uchar) *(bc+1)
+src/cobra_lib.c	pre_scan	IntegralCast	uchar	*(bc+1)	(uchar) *(bc+1)
+src/cobra_lib.c	pre_scan	IntegralCast	uchar	bc[3]	((uchar) bc[3])
+src/cobra_lib.c	pre_scan	IntegralCast	uchar	bc[3]	((uchar) bc[3])
+src/cobra_lib.c	pre_scan	IntegralCast	uchar	bc[3]	((uchar) bc[3])
+src/cobra_lib.c	pre_scan	IntegralCast	uchar	bc[3]	((uchar) bc[3])
+src/cobra_lib.c	pre_scan	IntegralCast	uchar	bc[3]	((uchar) bc[3])
+src/cobra_lib.c	pre_scan	IntegralCast	uchar	bc[3]	((uchar) bc[3])
+src/cobra_lib.c	pre_scan	IntegralCast	uchar	bc[4]	((uchar) bc[4])
+src/cobra_lib.c	pre_scan	IntegralCast	uchar	bc[4]	((uchar) bc[4])
+src/cobra_lib.c	pre_scan	IntegralCast	uchar	*s	(uchar) *s
+src/cobra_lib.c	pre_scan	IntegralCast	uchar	*s	((uchar) *s)
+src/cobra_lib.c	pre_scan	IntegralCast	int	*prefix	*prefix == '('
+src/cobra_lib.c	pre_scan	IntegralCast	int	*bc	*bc && !__isspace((uchar) *bc)
+src/cobra_lib.c	pre_scan	IntegralCast	uchar	*bc	(uchar) *bc
+src/cobra_lib.c	pre_scan	IntegralCast	int	bc[4]	bc[4] == '+'
+src/cobra_lib.c	one_command	IntegralCast	int	bc[3]	bc[3] == ' '
+src/cobra_lib.c	one_command	IntegralCast	int	bc[3]	bc[3] == '\t'
+src/cobra_lib.c	one_command	IntegralCast	int	*a	*a == '('
+src/cobra_lib.c	one_command	IntegralCast	int	*b	*b == '('
+src/cobra_lib.c	one_command	IntegralCast	int	*a	*a == '('
+src/cobra_lib.c	one_command	IntegralCast	int	a[yy-1]	a[yy-1] == ')'
+src/cobra_lib.c	one_command	IntegralCast	int	*a	*a == '('
+src/cobra_lib.c	one_command	IntegralCast	int	b[xx-1]	b[xx-1] == ')'
+src/cobra_lib.c	one_command	IntegralCast	int	*bc	*bc != 'a'
+src/cobra_lib.c	one_command	IntegralCast	int	*bc	*bc != 'd'
+src/cobra_lib.c	one_command	IntegralCast	int	*bc	*bc != 'h'
+src/cobra_lib.c	one_command	IntegralCast	int	*bc	*bc != 'i'
+src/cobra_lib.c	one_command	IntegralCast	int	*bc	*bc != 'l'
+src/cobra_lib.c	one_command	IntegralCast	int	*bc	*bc != 'p'
+src/cobra_lib.c	one_command	IntegralCast	int	*bc	*bc != 'r'
+src/cobra_lib.c	one_command	IntegralCast	int	*bc	*bc != '?'
+src/cobra_lib.c	one_command	IntegralCast	int	*bc	*bc != '>'
+src/cobra_lib.c	one_line	IntegralCast	int	*b_cmd	*b_cmd != '!'
+src/cobra_lib.c	one_line	IntegralCast	int	*(r-1)	*(r-1) != '\\'
+src/cobra_lib.c	one_line	IntegralCast	int	*r	*r == '!'
+src/cobra_lib.c	one_line	IntegralCast	int	*(r-1)	*(r-1) == '\\'
+src/cobra_lib.c	list	IntegralCast	int	(*s)	(*s)?atoi(s):0
+src/cobra_lib.c	list	IntegralCast	int	*t	*t == '+'
+src/cobra_lib.c	list	IntegralCast	int	(*t)	(*t)?t:"0"
+src/cobra_lib.c	undo	IntegralCast	int	*s	*s || *t
+src/cobra_lib.c	undo	IntegralCast	int	*t	*s || *t
+src/cobra_lib.c	preamble	IntegralCast	int	*s	*s == '/'
+src/cobra_lib.c	extend_range	IntegralCast	int	*t	*t && !r_apply(q, r->nxt, t, 1)
+src/cobra_lib.c	t_chain	IntegralCast	int	*t	*t != '\0'
+src/cobra_lib.c	mark_range	IntegralCast	int	*t	*t && !t_chain(r, q->nxt, t, 1)
+src/cobra_lib.c	mark_range	IntegralCast	int	*t	*t && !t_chain(r, q->nxt, t, 1)
+src/cobra_lib.c	mark_range	IntegralCast	int	*t	*t && !t_chain(r, r->nxt, t, 1)
+src/cobra_lib.c	mark_range	IntegralCast	int	*t	*t && !t_chain(r, r->nxt, t, 1)
+src/cobra_lib.c	jump	IntegralCast	int	*s	*s || *t
+src/cobra_lib.c	jump	IntegralCast	int	*t	*s || *t
+src/cobra_lib.c	readf	IntegralCast	int	*t	!*s || *t
+src/cobra_lib.c	with_eval	IntegralCast	uchar	*s	(uchar) *s
+src/cobra_lib.c	with_eval	IntegralCast	int	*s	*s == '('
+src/cobra_lib.c	with_eval	IntegralCast	int	s[ln]	s[ln] != ')'
+src/cobra_lib.c	help	IntegralCast	int	table[i].cmd[0]	printf(" %c  %8s  %s\n",     table[i].cmd[0],     table[i].cmd,     table[i].explanation)
+src/cobra_lib.c	cobra_main	IntegralCast	int	buf[n]	buf[n] != ' '
+src/cobra_links.c	goto_links_range	IntegralCast	int	q->txt[1]	q->txt[1] == '\0'
+src/cobra_links.c	goto_links_range	IntegralCast	int	q->txt[0]	switch (q->txt[0]) {    case ';':    case ':':    case '}':    case '{':    case ')':     ln = store_var(&Label, qq, 0, cid);     if (ln)     { ln->fnr = fnr;     }     break;    default:     break;    }
+src/cobra_links.c	likely_decl	IntegralCast	int	x->txt[0]	x->txt[0] == ','
+src/cobra_links.c	likely_decl	IntegralCast	int	x->txt[0]	x->txt[0] == '='
+src/cobra_links.c	likely_decl	IntegralCast	int	x->txt[0]	x->txt[0] != ';'
+src/cobra_links.c	likely_decl	IntegralCast	int	x->txt[0]	x->txt[0] == '.'
+src/cobra_links.c	likely_decl	IntegralCast	int	x->txt[0]	x->txt[0] == '{'
+src/cobra_links.c	is_it_static	IntegralCast	int	p->txt[0]	p->txt[0] != ';'
+src/cobra_links.c	all_uppercase	IntegralCast	int	s[n-1]	s[n-1] == 'h'
+src/cobra_links.c	all_uppercase	IntegralCast	int	s[n-2]	s[n-2] == '.'
+src/cobra_links.c	all_uppercase	IntegralCast	int	*s	*s != '\0'
+src/cobra_links.c	all_uppercase	IntegralCast	int	*s++	islower((int) *s++)
+src/cobra_links.c	all_uppercase	IntegralCast	int	*s++	((int) *s++)
+src/cobra_links.c	possible_typedef	IntegralCast	int	p->prv->txt[0]	p->prv->txt[0] == '*'
+src/cobra_links.c	possible_typedef	IntegralCast	int	p->prv->txt[0]	p->prv->txt[0] == ','
+src/cobra_links.c	possible_typedef	IntegralCast	int	p->nxt->txt[0]	p->nxt->txt[0] == ','
+src/cobra_links.c	possible_typedef	IntegralCast	int	p->nxt->txt[0]	p->nxt->txt[0] == '('
+src/cobra_links.c	possible_typedef	IntegralCast	int	p->nxt->txt[0]	p->nxt->txt[0] == ')'
+src/cobra_links.c	possible_typedef	IntegralCast	int	p->nxt->txt[1]	p->nxt->txt[1] == '='
+src/cobra_links.c	possible_typedef	IntegralCast	int	q->txt[0]	q->txt[0] == '*'
+src/cobra_links.c	possible_typedef	IntegralCast	int	q->txt[0]	q->txt[0] == ','
+src/cobra_links.c	possible_typedef	IntegralCast	int	q->txt[0]	q->txt[0] == ';'
+src/cobra_links.c	find_decl	IntegralCast	int	x->txt[0]	x->txt[0] == '('
+src/cobra_links.c	find_decl	IntegralCast	int	x->txt[0]	x->txt[0] == ':'
+src/cobra_links.c	find_decl	IntegralCast	int	x->txt[0]	x->txt[0] == '.'
+src/cobra_links.c	not_prototype	IntegralCast	int	p->nxt->txt[0]	p->nxt->txt[0] == ';'
+src/cobra_links.c	hasher	IntegralCast	int	s[sizeof(uint16_t)]	s[sizeof(uint16_t)] << 18
+src/cobra_links.c	hasher	IntegralCast	uint32_t	*s	h += *s
+src/cobra_links.c	var_links	IntegralCast	int	cur->txt[0]	SwitchStmt
+src/cobra_links.c	var_links	IntegralCast	int	cur->nxt->txt[0]	cur->nxt->txt[0] == ','
+src/cobra_links.c	var_links	IntegralCast	int	cur->nxt->txt[0]	cur->nxt->txt[0] == '='
+src/cobra_links.c	var_links	IntegralCast	int	x->txt[0]	x->txt[0] != ','
+src/cobra_links.c	var_links	IntegralCast	int	cur->txt[0]	cur->txt[0] != ';'
+src/cobra_links.c	var_links	IntegralCast	int	cur->txt[0]	cur->txt[0] != ','
+src/cobra_links.c	var_links	IntegralCast	int	cur->txt[0]	cur->txt[0] != ';'
+src/cobra_links.c	var_links	IntegralCast	int	cur->txt[0]	switch (cur->txt[0]) {        case '{':         level = cur->curly + 1;         break;        case '}':         level = cur->curly;         break;        }
+src/cobra_links.c	var_links	IntegralCast	int	cur->txt[0]	cur->txt[0] == ';'
+src/cobra_links.c	var_links	IntegralCast	int	cur->nxt->txt[0]	cur->nxt->txt[0] != '('
+src/cobra_match.c	add_match	IntegralCast	int	bvars[0]	bvars[0] != '\0'
+src/cobra_prep.c	istagname	IntegralCast	int	*Tname[i]	*Tname[i] <= *s
+src/cobra_prep.c	istagname	IntegralCast	int	*s	*Tname[i] <= *s
+src/cobra_prep.c	istag_field	IntegralCast	int	p->nxt->txt[0]	isalpha((int) p->nxt->txt[0])
+src/cobra_prep.c	istag_field	IntegralCast	int	p->nxt->txt[0]	((int) p->nxt->txt[0])
+src/cobra_prep.c	istag_field	IntegralCast	int	p->nxt->nxt->txt[0]	isalpha((int) p->nxt->nxt->txt[0])
+src/cobra_prep.c	istag_field	IntegralCast	int	p->nxt->nxt->txt[0]	((int) p->nxt->nxt->txt[0])
+src/cobra_prep.c	set_jmp	IntegralCast	int	p->txt[0]	p->txt[0] == '<'
+src/cobra_prep.c	spaces_only	IntegralCast	int	*s	*s != '\0'
+src/cobra_prep.c	spaces_only	IntegralCast	int	*s	*s != ' '
+src/cobra_prep.c	spaces_only	IntegralCast	int	*s	*s != '\"'
+src/cobra_prep.c	matches_suppress	IntegralCast	int	*ptr	*ptr == ' '
+src/cobra_prep.c	Nthreads	IntegralCast	uchar	*s	(uchar) *s
+src/cobra_prep.c	Nthreads	IntegralCast	uchar	*s	((uchar) *s)
+src/cobra_prep.c	s_hash	IntegralCast	int	(*p++)	(h<<1) ^ (*p++)
+src/cobra_prep.c	s_hash	IntegralCast	int	*p	*p != '\0'
+src/cobra_prep.c	record_typename	IntegralCast	int	level	pre[cid].lex_tps[nah]->level == level
+src/cobra_prep.c	record_typename	IntegralCast	int	level	t->level = level
+src/cobra_prep.c	is_typename	IntegralCast	int	c->txt[0]	c->txt[0] == 'u'
+src/cobra_prep.c	strip_directives	IntegralCast	int	*ptr	*ptr == ' '
+src/cobra_prep.c	strip_directives	IntegralCast	int	*ptr	*ptr == '\t'
+src/cobra_prep.c	strip_directives	IntegralCast	int	f[n]	f[n] == ' '
+src/cobra_prep.c	strip_directives	IntegralCast	int	f[n]	f[n] == '\t'
+src/cobra_prep.c	strip_directives	IntegralCast	int	*(ptr-1)	*(ptr-1) == '\\'
+src/cobra_prep.c	strip_directives	IntegralCast	int	*ptr	*ptr == '\\'
+src/cobra_prep.c	strip_directives	IntegralCast	int	*ptr	*ptr == ' '
+src/cobra_prep.c	prep_args	IntegralCast	int	buf[0]	buf[0] != '#'
+src/cobra_prep.c	prep_args	IntegralCast	int	buf[0]	buf[0] == '#'
+src/cobra_prep.c	check_negations	IntegralCast	int	*p	*p != '\0'
+src/cobra_prep.c	check_negations	IntegralCast	int	*p	*p == '^'
+src/cobra_prep.c	check_negations	IntegralCast	int	*p	switch (*p) {    case '(':    case ')':    case '|':    case '.':    case '*':    case '+':    case '?':     *n++ = '\\';     *n++ = *p;     break;    default:     p--;     break;   }
+src/cobra_prep.c	unquoted	IntegralCast	int	*p	*p == '\''
+src/cobra_prep.c	unquoted	IntegralCast	int	*p	*p == '\"'
+src/cobra_prep.c	unquoted	IntegralCast	int	p[len-1]	p[len-1] == *p
+src/cobra_prep.c	unquoted	IntegralCast	int	*p	p[len-1] == *p
+src/cobra_prep.c	pattern	IntegralCast	uchar	*p	(uchar) *p
+src/cobra_prep.c	pattern	IntegralCast	int	*p	*p == '\''
+src/cobra_prep.c	pattern	IntegralCast	int	*p	*p == '\"'
+src/cobra_prep.c	pattern	IntegralCast	int	p[len-1]	p[len-1] == *p
+src/cobra_prep.c	pattern	IntegralCast	int	*p	p[len-1] == *p
+src/cobra_prep.c	pattern	IntegralCast	int	*p	SwitchStmt
+src/cobra_prep.c	pattern	IntegralCast	int	*(p+1)	switch (*(p+1)) {    case '(':    case ')':    case '|':    case '+':    case '?':     p++;     break;    default:     *n++ = *p++;    }
+src/cobra_prep.c	pattern	IntegralCast	int	*(p-1)	*(p-1) != ' '
+src/cobra_prep.c	pattern	IntegralCast	int	*p	*p != ' '
+src/cobra_prep.c	pattern	IntegralCast	int	*(p-1)	*(p-1) != ' '
+src/cobra_prep.c	pattern	IntegralCast	int	*p	*p != ' '
+src/cobra_prep.c	pattern	IntegralCast	int	*(p-1)	*(p-1) == ' '
+src/cobra_prep.c	pattern	IntegralCast	int	*(p-1)	*(p-1) == ' '
+src/cobra_prep.c	pattern	IntegralCast	int	*(p+1)	*(p+1) == ' '
+src/cobra_prep.c	pattern	IntegralCast	int	*q	*q != '\0'
+src/cobra_prep.c	pattern	IntegralCast	int	*q	*q == '['
+src/cobra_prep.c	pattern	IntegralCast	int	*(q-1)	*(q-1) != '\\'
+src/cobra_prep.c	pattern	IntegralCast	int	*q	*q == ']'
+src/cobra_prep.c	pattern	IntegralCast	int	*(q-1)	*(q-1) != '\\'
+src/cobra_prep.c	pattern	IntegralCast	int	*q	*q == '('
+src/cobra_prep.c	pattern	IntegralCast	int	*q	*q == ')'
+src/cobra_prep.c	pattern	IntegralCast	int	*(q-1)	*(q-1) != '\\'
+src/cobra_prep.c	pattern	IntegralCast	int	*q	*q == '('
+src/cobra_prep.c	set_base	IntegralCast	uchar	*h	((uchar)*h)
+src/cobra_prep.c	set_base	IntegralCast	uchar	*h	((uchar)*h)
+src/cobra_prep.c	set_base	IntegralCast	uchar	*h	((uchar)*h)
+src/cobra_prep.c	set_base	IntegralCast	uchar	*h	((uchar)*h)
+src/cobra_prep.c	main	IntegralCast	int	argv[1][0]	argv[1][0] == '-'
+src/cobra_prep.c	main	IntegralCast	int	argv[1][1]	SwitchStmt
+src/cobra_prep.c	main	IntegralCast	int	argv[1][4]	argv[1][4] == '='
+src/cobra_prep.c	main	IntegralCast	int	argv[2][0]	argv[2][0] != '-'
+src/cobra_prep.c	main	IntegralCast	uchar	argv[1][0]	(uchar) argv[1][0]
+src/cobra_prep.c	main	IntegralCast	uchar	argv[1][0]	((uchar) argv[1][0])
+src/cobra_prep.c	main	IntegralCast	uchar	argv[1][0]	(uchar) argv[1][0]
+src/cobra_prep.c	main	IntegralCast	uchar	argv[1][0]	((uchar) argv[1][0])
+src/cobra_prep.c	prune_if_zero	IntegralCast	int	s->txt[0]	s->txt[0] != '#'
+src/cobra_prim.c	fhash	IntegralCast	int	*v	*v != '\0'
+src/cobra_prim.c	fhash	IntegralCast	unsigned long	*v++	((h << 4) ^ (h >> 28))+ *v++
+src/cobra_prim.c	single	IntegralCast	int	buf[0]	SwitchStmt
+src/cobra_prim.c	process_line	IntegralCast	int	*buf	*buf == '\n'
+src/cobra_prim.c	process_line	IntegralCast	int	*buf	*buf == '\0'
+src/cobra_prog.c	hash2_cum	IntegralCast	int	*s	*s != '\0'
+src/cobra_prog.c	hash2_cum	IntegralCast	uint64_t	*s++	((h << 7) ^ (h >> (57))) + *s++
+src/cobra_prog.c	hash2_cum	IntegralCast	uint64_t	t	((h << 7) ^ (h >> (57))) ^ t
+src/cobra_prog.c	hash3	IntegralCast	int	*s	*s != '\0'
+src/cobra_prog.c	hash3	IntegralCast	uint64_t	*s++	((h << 7) ^ (h >> (57))) + *s++
+src/cobra_prog.c	hash3	IntegralCast	uint64_t	t	((h << 7) ^ (h >> (57))) ^ t
+src/cobra_prog.c	hash3	IntegralCast	int	*s	*s != '\0'
+src/cobra_prog.c	hash3	IntegralCast	ulong	*s++	((h << 8) ^ (h >> (24))) + *s++
+src/cobra_prog.c	hash3	IntegralCast	ulong	t	((h << 7) ^ (h >> (25))) ^ t
+src/cobra_prog.c	hash2	IntegralCast	int	*s	*s != '\0'
+src/cobra_prog.c	hash2	IntegralCast	uint64_t	*s++	((h << 7) ^ (h >> (57))) + *s++
+src/cobra_prog.c	hash2	IntegralCast	uint64_t	t	((h << 7) ^ (h >> (57))) ^ t
+src/cobra_prog.c	hash2	IntegralCast	int	*s	*s != '\0'
+src/cobra_prog.c	hash2	IntegralCast	ulong	*s++	((h << 8) ^ (h >> (24))) + *s++
+src/cobra_prog.c	hash2	IntegralCast	ulong	t	((h << 7) ^ (h >> (25))) ^ t
+src/cobra_prog.c	fixstr	IntegralCast	int	*s	*s != '\0'
+src/cobra_prog.c	fixstr	IntegralCast	int	*s	*s == '\\'
+src/cobra_prog.c	fixstr	IntegralCast	int	*(s+1)	*(s+1) == 't'
+src/cobra_prog.c	fixstr	IntegralCast	int	*(s+1)	*(s+1) == '\\'
+src/cobra_prog.c	fixstr	IntegralCast	int	*(s+1)	*(s+1) == 'n'
+src/cobra_prog.c	fixstr	IntegralCast	int	*(s+2)	*(s+2) == '\0'
+src/cobra_prog.c	tok2txt	IntegralCast	int	*s	*s != '\0'
+src/cobra_prog.c	tok2txt	IntegralCast	int	*s	*s == '\n'
+src/cobra_prog.c	dump_graph	IntegralCast	int	t->s[0]	t->s[0] != '\n'
+src/cobra_prog.c	dump_graph	IntegralCast	int	t->s[0]	fprintf(fd, "N%p [label=\"%s %d %c..<nl> ", (void *) t, tag, t?t->typ:-1, t->s[0])
+src/cobra_prog.c	eval_eq	IntegralCast	uchar	rv->s[0]	(uchar) rv->s[0]
+src/cobra_prog.c	eval_eq	IntegralCast	uchar	rv->s[0]	((uchar) rv->s[0])
+src/cobra_prog.c	eval_eq	IntegralCast	uchar	a->s[0]	(uchar) a->s[0]
+src/cobra_prog.c	eval_eq	IntegralCast	uchar	a->s[0]	((uchar) a->s[0])
+src/cobra_prog.c	eval_eq	IntegralCast	int	a->s[0]	a->s[0] == '\\'
+src/cobra_prog.c	eval_eq	IntegralCast	int	a->s[1]	a->s[1] == '\0'
+src/cobra_prog.c	eval_eq	IntegralCast	int	rv->s[0]	rv->s[0] == '\\'
+src/cobra_prog.c	eval_eq	IntegralCast	int	rv->s[1]	rv->s[1] == '\\'
+src/cobra_prog.c	eval_eq	IntegralCast	int	rv->s[2]	rv->s[2] == '\0'
+src/cobra_prog.c	gsub	IntegralCast	int	*r	int d = *r
+src/cobra_prog.c	disambiguate	IntegralCast	int	*s	*s == '\0'
+src/cobra_prog.c	disambiguate	IntegralCast	int	*s	*s != '\0'
+src/cobra_prog.c	disambiguate	IntegralCast	int	*s	tolower((int) *s)
+src/cobra_prog.c	disambiguate	IntegralCast	int	*s	SwitchStmt
+src/cobra_prog.c	disambiguate	IntegralCast	int	*(s+1)	*(s+1) == 'n'
+src/cobra_prog.c	print_args	IntegralCast	int	rv->s[1]	rv->s[1] == '\0'
+src/cobra_prog.c	print_args	IntegralCast	int	*s	*s != '\0'
+src/cobra_prog.c	print_args	IntegralCast	int	*(s-1)	*(s-1) != '\\'
+src/cobra_prog.c	print_args	IntegralCast	int	*s	*s == '"'
+src/cobra_prog.c	print_args	IntegralCast	int	*s	*s == '\''
+src/cobra_prog.c	print_args	IntegralCast	int	*s	*s != '\\'
+src/cobra_prog.c	print_args	IntegralCast	int	*(s+1)	*(s+1) == '\\'
+src/cobra_prog.c	print_args	IntegralCast	int	*s	fprintf(tfd, "%c", *s)
+src/cobra_prog.c	print_args	IntegralCast	int	*s	*s == '\\'
+src/cobra_prog.c	format_string	IntegralCast	int	*s	*s != '\0'
+src/cobra_prog.c	format_string	IntegralCast	int	*s	*s == '%'
+src/cobra_prog.c	format_string	IntegralCast	int	*s	isdigit((int) *s)
+src/cobra_prog.c	format_string	IntegralCast	int	*s	((int) *s)
+src/cobra_prog.c	format_string	IntegralCast	int	*s	*s == '.'
+src/cobra_prog.c	format_string	IntegralCast	int	*s	*s == 'd'
+src/cobra_prog.c	format_string	IntegralCast	int	*s	*s == 's'
+src/cobra_prog.c	format_string	IntegralCast	int	*s	*s == 'f'
+src/cobra_prog.c	print_format	IntegralCast	int	*s	*s != '\0'
+src/cobra_prog.c	print_format	IntegralCast	int	*s	*s == '%'
+src/cobra_prog.c	print_format	IntegralCast	int	*(s+1)	isdigit((int) *(s+1))
+src/cobra_prog.c	print_format	IntegralCast	int	*(s+1)	((int) *(s+1))
+src/cobra_prog.c	print_format	IntegralCast	int	*(s+1)	isdigit((int) *(s+1))
+src/cobra_prog.c	print_format	IntegralCast	int	*(s+1)	((int) *(s+1))
+src/cobra_prog.c	print_format	IntegralCast	int	*(s+1)	*(s+1) == '.'
+src/cobra_prog.c	print_format	IntegralCast	int	*(s+1)	isdigit((int) *(s+1))
+src/cobra_prog.c	print_format	IntegralCast	int	*(s+1)	((int) *(s+1))
+src/cobra_prog.c	print_format	IntegralCast	int	*(s+1)	isdigit((int) *(s+1))
+src/cobra_prog.c	print_format	IntegralCast	int	*(s+1)	((int) *(s+1))
+src/cobra_prog.c	print_format	IntegralCast	int	*(s+1)	SwitchStmt
+src/cobra_prog.c	print_format	IntegralCast	int	*s	*s != '\0'
+src/cobra_prog.c	print_format	IntegralCast	int	*s	fprintf(tfd, "%c", *s)
+src/cobra_prog.c	str2val	IntegralCast	uchar	rv->s[0]	(uchar) rv->s[0]
+src/cobra_prog.c	str2val	IntegralCast	uchar	rv->s[0]	((uchar) rv->s[0])
+src/cobra_prog.c	do_incr_decr	IntegralCast	uchar	n->s[0]	(uchar) n->s[0]
+src/cobra_prog.c	do_incr_decr	IntegralCast	uchar	n->s[0]	((uchar) n->s[0])
+src/cobra_prog.c	do_assignment	IntegralCast	uchar	rv->s[0]	(uchar) rv->s[0]
+src/cobra_prog.c	do_assignment	IntegralCast	uchar	rv->s[0]	((uchar) rv->s[0])
+src/cobra_prog.c	re_matches	IntegralCast	int	*s	*s == '\\'
+src/cobra_prog.c	re_matches	IntegralCast	int	*s	*s == '/'
+src/cobra_prog.c	re_matches	IntegralCast	int	*s	*s == '@'
+src/cobra_prog.c	sum_var	IntegralCast	uchar	n->s[0]	(uchar) n->s[0]
+src/cobra_prog.c	sum_var	IntegralCast	uchar	n->s[0]	((uchar) n->s[0])
+src/cobra_prog.c	get_cumulative	IntegralCast	int	(rv->s[0])	isdigit((int) (rv->s[0]))
+src/cobra_prog.c	get_cumulative	IntegralCast	int	(rv->s[0])	((int) (rv->s[0]))
+src/cobra_prog.c	eval_prog	IntegralCast	int	vn2->s[nlen-1]	vn2->s[nlen-1] == '\n'
+src/cobra_prog.c	eval_prog	IntegralCast	int	vn2->s[nlen-1]	vn2->s[nlen-1] == '\r'
+src/cobra_te.c	merge_constraint	IntegralCast	int	*(to->n->tok)	*(to->n->tok) == '<'
+src/cobra_te.c	merge_constraint	IntegralCast	int	*(to->n->tok + 1)	isdigit((int) *(to->n->tok + 1))
+src/cobra_te.c	merge_constraint	IntegralCast	int	*(to->n->tok + 1)	((int) *(to->n->tok + 1))
+src/cobra_te.c	is_metasymbol	IntegralCast	int	b	switch (b) {  case '(':  case ')':  case '*':  case '+':  case '?':  case '|':  case '.':   return 1;  case '\\':  default:   break;  }
+src/cobra_te.c	new_operand	IntegralCast	int	*s	*s == '.'
+src/cobra_te.c	new_operand	IntegralCast	int	*b	*b == '['
+src/cobra_te.c	new_operand	IntegralCast	int	*b	*b == '^'
+src/cobra_te.c	new_operand	IntegralCast	int	*(b+1)	*(b+1)=='['
+src/cobra_te.c	new_operand	IntegralCast	int	*b	*b != ']'
+src/cobra_te.c	new_operand	IntegralCast	int	*b	*b != '\0'
+src/cobra_te.c	new_operand	IntegralCast	int	*b	*b == '\\'
+src/cobra_te.c	new_operand	IntegralCast	int	*b	*b == '\0'
+src/cobra_te.c	new_operand	IntegralCast	int	*b	*b != '\0'
+src/cobra_te.c	new_operand	IntegralCast	int	*b	*b != ' '
+src/cobra_te.c	new_operand	IntegralCast	int	*b	*b != '\t'
+src/cobra_te.c	new_operand	IntegralCast	int	*b	*b == '\\'
+src/cobra_te.c	soe	IntegralCast	int	*s	*s == ' '
+src/cobra_te.c	soe	IntegralCast	int	*s	*s == '\t'
+src/cobra_te.c	soe	IntegralCast	int	*s	*s == '\0'
+src/cobra_te.c	soe	IntegralCast	int	*s	*s == '*'
+src/cobra_te.c	soe	IntegralCast	int	*s	*s == '+'
+src/cobra_te.c	soe	IntegralCast	int	*s	*s == '?'
+src/cobra_te.c	soe	IntegralCast	int	*s	*s == '|'
+src/cobra_te.c	soe	IntegralCast	int	*s	*s == ')'
+src/cobra_te.c	reverse_polish	IntegralCast	int	*s	*s != '\0'
+src/cobra_te.c	reverse_polish	IntegralCast	int	*s	SwitchStmt
+src/cobra_te.c	reverse_polish	IntegralCast	int	*s	new_operator(*s)
+src/cobra_te.c	reverse_polish	IntegralCast	int	*(s+1)	*(s+1) == '*'
+src/cobra_te.c	reverse_polish	IntegralCast	int	*s	new_operator(*s)
+src/cobra_te.c	strip_backslash	IntegralCast	int	*p	*p != '/'
+src/cobra_te.c	prep_transitions	IntegralCast	int	*s	*s == '^'
+src/cobra_te.c	prep_transitions	IntegralCast	int	*s	*s == '.'
+src/cobra_te.c	prep_transitions	IntegralCast	int	*s	*s == '\\'
+src/cobra_te.c	prep_transitions	IntegralCast	int	*(s+1)	*(s+1) != '"'
+src/cobra_te.c	new_range	IntegralCast	int	*q	*q != '\0'
+src/cobra_te.c	new_range	IntegralCast	int	*q	*q == ':'
+src/cobra_te.c	new_range	IntegralCast	uchar	*(q-1)	(uchar) *(q-1)
+src/cobra_te.c	new_range	IntegralCast	uchar	*(q-1)	((uchar) *(q-1))
+src/cobra_te.c	new_range	IntegralCast	uchar	*(q+1)	(uchar) *(q+1)
+src/cobra_te.c	new_range	IntegralCast	uchar	*(q+1)	((uchar) *(q+1))
+src/cobra_te.c	new_range	IntegralCast	int	*(q+1)	*(q+1) == '@'
+src/cobra_te.c	range	IntegralCast	int	*s	*s == '['
+src/cobra_te.c	range	IntegralCast	int	*b	*b == ' '
+src/cobra_te.c	range	IntegralCast	int	*b	*b == '\t'
+src/cobra_te.c	range	IntegralCast	int	*b	*b != ' '
+src/cobra_te.c	range	IntegralCast	int	*b	*b != '\t'
+src/cobra_te.c	range	IntegralCast	int	*b	*b != ']'
+src/cobra_te.c	range	IntegralCast	int	*b	*b != '\0'
+src/cobra_te.c	mk_trans	IntegralCast	int	*pat	*pat != '['
+src/cobra_te.c	mk_trans	IntegralCast	int	*(b-1)	*(b-1) == '\\'
+src/cobra_te.c	mk_trans	IntegralCast	int	*(b+1)	*(b+1) != '\0'
+src/cobra_te.c	mk_trans	IntegralCast	int	*pat	*pat == '/'
+src/cobra_te.c	mk_trans	IntegralCast	int	*pat	*pat == '['
+src/cobra_te.c	check_level	IntegralCast	int	thrl[ix].q_now->txt[0]	SwitchStmt
+src/cobra_te.c	tp_desc	IntegralCast	int	*t	*t != '\0'
+src/cobra_te.c	pattern_matched	IntegralCast	int	bvars[0]	bvars[0] != '\0'
+src/cobra_te.c	strip_escapes	IntegralCast	int	*c	*c != '\0'
+src/cobra_te.c	strip_escapes	IntegralCast	int	*c	*c == '\\'
+src/cobra_te.c	strip_escapes	IntegralCast	int	*(c+1)	*(c+1) == '|'
+src/cobra_te.c	strip_escapes	IntegralCast	int	*(c+2)	*(c+2) == '\\'
+src/cobra_te.c	strip_escapes	IntegralCast	int	*(c+3)	*(c+3) == '|'
+src/cobra_te.c	is_brace	IntegralCast	int	t	switch (t) {  case '{':  case '}':  case '(':  case ')':  case '[':  case ']':   return 1;  default:   break;  }
+src/cobra_te.c	get_positions	IntegralCast	int	*t	*t != '\0'
+src/cobra_te.c	get_positions	IntegralCast	int	*t	*t == '<'
+src/cobra_te.c	get_positions	IntegralCast	int	*t	*t == '@'
+src/cobra_te.c	get_positions	IntegralCast	int	*(t+1)	isdigit((int) *(t+1))
+src/cobra_te.c	get_positions	IntegralCast	int	*(t+1)	((int) *(t+1))
+src/cobra_te.c	get_positions	IntegralCast	int	*t	*t == '@'
+src/cobra_te.c	get_positions	IntegralCast	int	*t	*t == '<'
+src/cobra_te.c	get_constraints	IntegralCast	int	*s	*s != '\0'
+src/cobra_te.c	get_constraints	IntegralCast	int	*s	*s == '@'
+src/cobra_te.c	get_constraints	IntegralCast	int	*(s+1)	isdigit((int) *(s+1))
+src/cobra_te.c	get_constraints	IntegralCast	int	*(s+1)	((int) *(s+1))
+src/cobra_te.c	get_constraints	IntegralCast	int	*s	*s == '\0'
+src/cobra_te.c	get_constraints	IntegralCast	int	*s	*s != '\0'
+src/cobra_te.c	get_constraints	IntegralCast	int	*s	*s != '@'
+src/cobra_te.c	get_constraints	IntegralCast	int	*(s+1)	isdigit((int) *(s+1))
+src/cobra_te.c	get_constraints	IntegralCast	int	*(s+1)	((int) *(s+1))
+src/cobra_te.c	get_constraints	IntegralCast	int	*s	isdigit((int) *s)
+src/cobra_te.c	get_constraints	IntegralCast	int	*s	((int) *s)
+src/cobra_te.c	get_constraints	IntegralCast	int	*s	((int) *s)
+src/cobra_te.c	get_constraints	IntegralCast	int	*s	((int) *s)
+src/cobra_te.c	get_constraints	IntegralCast	int	*s	*s == '\\'
+src/cobra_te.c	get_constraints	IntegralCast	int	*s	*s != '('
+src/cobra_te.c	get_constraints	IntegralCast	int	*s	fprintf((stderr), "error: missing '(...)' after @%d, saw '%c'\n", nr, *s)
+src/cobra_te.c	get_constraints	IntegralCast	int	*s	*s != '\0'
+src/cobra_te.c	get_constraints	IntegralCast	int	*s	*s != ')'
+src/cobra_te.c	get_constraints	IntegralCast	int	*s	*s == '('
+src/cobra_te.c	get_constraints	IntegralCast	int	*s	*s == ')'
+src/cobra_te.c	get_constraints	IntegralCast	int	*(d-1)	*(d-1) == '\\'
+src/cobra_te.c	strip_quotes	IntegralCast	int	*s	*s == '"'
+src/cobra_te.c	strip_quotes	IntegralCast	int	*s	*s == '\''
+src/cobra_te.c	strip_quotes	IntegralCast	int	*s	*s != '\0'
+src/cobra_te.c	strip_quotes	IntegralCast	int	*s	*s == '"'
+src/cobra_te.c	strip_quotes	IntegralCast	int	*s	*s == '\''
+src/cobra_te.c	strip_quotes	IntegralCast	int	*(s+1)	*(s+1) == '\0'
+src/cobra_te.c	set_slice	IntegralCast	int	*Constraint	*Constraint == ' '
+src/cobra_te.c	set_slice	IntegralCast	int	*Constraint	*Constraint == '\t'
+src/cobra_te.c	set_slice	IntegralCast	int	*Constraint	*Constraint == '('
+src/cobra_te.c	pe_search	IntegralCast	int	*(thrl[ix].q_now->txt+1)	*(thrl[ix].q_now->txt+1) == '\0'
+src/cobra_te.c	pe_search	IntegralCast	int	thrl[ix].q_now->txt[0]	thrl[ix].q_now->txt[0] == '{'
+src/cobra_te.c	pe_search	IntegralCast	int	thrl[ix].q_now->txt[0]	thrl[ix].q_now->txt[0] == '('
+src/cobra_te.c	pe_search	IntegralCast	int	thrl[ix].q_now->txt[0]	thrl[ix].q_now->txt[0] == '['
+src/cobra_te.c	pe_search	IntegralCast	int	thrl[ix].q_now->txt[0]	thrl[ix].q_now->txt[0] == '{'
+src/cobra_te.c	pe_search	IntegralCast	int	thrl[ix].q_now->txt[0]	thrl[ix].q_now->txt[0] == '('
+src/cobra_te.c	pe_search	IntegralCast	int	thrl[ix].q_now->txt[0]	thrl[ix].q_now->txt[0] == '['
+src/cobra_te.c	pe_search	IntegralCast	int	*(r->pat)	*(r->pat) == '@'
+src/cobra_te.c	pe_search	IntegralCast	int	*p	*p == '/'
+src/cobra_te.c	pe_search	IntegralCast	int	*p	*p == '\\'
+src/cobra_te.c	pe_search	IntegralCast	int	*(r->pat)	*(r->pat) == '@'
+src/cobra_te.c	pe_search	IntegralCast	int	*p	*p == ':'
+src/cobra_te.c	pe_search	IntegralCast	int	*(p+1)	*(p+1) != '\0'
+src/cobra_te.c	pe_search	IntegralCast	int	*(r->pat)	*(r->pat) == '@'
+src/cobra_te.c	pe_search	IntegralCast	int	*p	*p == '/'
+src/cobra_te.c	pe_search	IntegralCast	int	*p	*p == '\\'
+src/cobra_te.c	pe_search	IntegralCast	int	*p	*p == ':'
+src/cobra_te.c	pe_search	IntegralCast	int	*(p+1)	*(p+1) != '\0'
+src/cobra_te.c	pe_search	IntegralCast	int	*(t->pat)	*(t->pat) == '@'
+src/cobra_te.c	pe_search	IntegralCast	int	p[1]	p[1] == '@'
+src/cobra_te.c	pe_search	IntegralCast	int	p[2]	isdigit((int) p[2])
+src/cobra_te.c	pe_search	IntegralCast	int	p[2]	((int) p[2])
+src/cobra_te.c	pe_search	IntegralCast	int	p[0]	SwitchStmt
+src/cobra_te.c	pe_search	IntegralCast	int	*p	*p == '/'
+src/cobra_te.c	pe_search	IntegralCast	int	*p	*p == '\\'
+src/cobra_te.c	pe_search	IntegralCast	int	*(t->pat)	*(t->pat) == '@'
+src/cobra_te.c	pe_search	IntegralCast	int	*(m+1)	*(m+1) == '\0'
+src/cobra_te.c	pe_search	IntegralCast	int	*m	*m == '{'
+src/cobra_te.c	pe_search	IntegralCast	int	*m	*m == '('
+src/cobra_te.c	pe_search	IntegralCast	int	*m	*m == '['
+src/cobra_te.c	patterns_rename	IntegralCast	int	*p	*p != ' '
+src/cobra_te.c	patterns_rename	IntegralCast	int	*p	*p != '\0'
+src/cobra_te.c	patterns_rename	IntegralCast	int	*p	*p == ' '
+src/cobra_te.c	patterns_display	IntegralCast	int	te[j]	te[j] == ' '
+src/cobra_te.c	patterns_display	IntegralCast	int	te[j]	te[j] == '\t'
+src/cobra_te.c	patterns_display	IntegralCast	uchar	te[j]	(uchar) te[j]
+src/cobra_te.c	patterns_display	IntegralCast	uchar	te[j]	((uchar) te[j])
+src/cobra_te.c	patterns_display	IntegralCast	int	te[j]	te[j] == '*'
+src/cobra_te.c	patterns_display	IntegralCast	int	te[j]	te[j] == '_'
+src/cobra_te.c	patterns_display	IntegralCast	int	te[j]	te[j] == '*'
+src/cobra_te.c	patterns_display	IntegralCast	int	te[j]	isdigit((int) te[j])
+src/cobra_te.c	patterns_display	IntegralCast	int	te[j]	((int) te[j])
+src/cobra_te.c	patterns_display	IntegralCast	int	te[j]	te[j] == '\0'
+src/cobra_te.c	set_operation	IntegralCast	uchar	*s	(uchar) *s
+src/cobra_te.c	set_operation	IntegralCast	uchar	*s	(uchar) *s
+src/cobra_te.c	set_operation	IntegralCast	uchar	*s	((uchar) *s)
+src/cobra_te.c	set_operation	IntegralCast	uchar	name1[0]	(uchar) name1[0]
+src/cobra_te.c	set_operation	IntegralCast	uchar	name1[0]	((uchar) name1[0])
+src/cobra_te.c	set_operation	IntegralCast	uchar	name2[0]	(uchar) name2[0]
+src/cobra_te.c	set_operation	IntegralCast	uchar	name2[0]	((uchar) name2[0])
+src/cobra_te.c	set_operation	IntegralCast	int	op	SwitchStmt
+src/cobra_te.c	set_operation	IntegralCast	int	op	printf("unrecognized set operation '%c'\n", op)
+src/cobra_te.c	map_to_lowercase	IntegralCast	int	*s	*s != '\0'
+src/cobra_te.c	map_to_lowercase	IntegralCast	int	*s	tolower((int) *s)
+src/cobra_te.c	cobra_te	IntegralCast	int	*p	*p != '\0'
+src/cobra_te.c	cobra_te	IntegralCast	int	*p	*p == '^'
+src/cobra_te.c	cobra_te	IntegralCast	int	*(p+1)	*(p+1) == '.'
+src/cobra_te.c	cobra_te	IntegralCast	int	*(p+1)	*(p+1) == '('
+src/cobra_te.c	cobra_te	IntegralCast	uchar	*q	(uchar) *q
+src/cobra_te.c	cobra_te	IntegralCast	uchar	*q	((uchar) *q)
+src/cobra_te.c	cobra_te	IntegralCast	int	*q	*q == ':'
+src/cobra_te.c	cobra_te	IntegralCast	int	*p	*p == ':'
+src/cobra_te.c	cobra_te	IntegralCast	uchar	*(p-1)	(uchar) *(p-1)
+src/cobra_te.c	cobra_te	IntegralCast	uchar	*(p-1)	((uchar) *(p-1))
+src/cobra_te.c	cobra_te	IntegralCast	int	*(p+1)	*(p+1) == '^'
+src/cobra_te.c	cobra_te	IntegralCast	int	*(p+1)	*(p+1) == '['
+src/cobra_te.c	cobra_te	IntegralCast	int	*p	*p != ':'
+src/cobra_te.c	cobra_te	IntegralCast	int	*(p+1)	*(p+1) != '@'
+src/cobra_te.c	cobra_te	IntegralCast	int	*(p+1)	*(p+1) != ' '
+src/cobra_te.c	cobra_te	IntegralCast	int	*(p-1)	*(p-1) != ' '
+src/cobra_te.c	cobra_te	IntegralCast	int	*(p-1)	*(p-1) != '^'
+src/cobra_te.c	cobra_te	IntegralCast	int	*(p-1)	*(p-1) != '['
+src/cobra_te.c	cobra_te	IntegralCast	int	*(p-1)	fprintf((stderr), "warning: is a space missing before : in '%c:%c'?\n",     *(p-1), *(p+1))
+src/cobra_te.c	cobra_te	IntegralCast	int	*(p+1)	fprintf((stderr), "warning: is a space missing before : in '%c:%c'?\n",     *(p-1), *(p+1))
+src/cobra_te.c	cobra_te	IntegralCast	int	*(p+2)	*(p+2) == ','
+src/cobra_te.c	cobra_te	IntegralCast	int	*(p-1)	*(p-1) == ' '
+src/cobra_te.c	cobra_te	IntegralCast	int	*(p+1)	isalpha((int)*(p+1))
+src/cobra_te.c	cobra_te	IntegralCast	int	*(p+1)	((int)*(p+1))
+src/cobra_te.c	cobra_te	IntegralCast	int	*(p-1)	fprintf((stderr), "warning: is a space missing before , in '%c:%c,'?\n",     *(p-1), *(p+1))
+src/cobra_te.c	cobra_te	IntegralCast	int	*(p+1)	fprintf((stderr), "warning: is a space missing before , in '%c:%c,'?\n",     *(p-1), *(p+1))
+src_app/cwe.c	handle_args	IntegralCast	int	s[4]	s[4] == '+'
+src_app/cwe.c	handle_args	IntegralCast	int	s[0]	s[0] == '_'
+src_app/cwe_120.c	cwe120_3_range	IntegralCast	int	(val->txt[0])	isdigit((int) (val->txt[0]))
+src_app/cwe_120.c	cwe120_3_range	IntegralCast	int	(val->txt[0])	((int) (val->txt[0]))
+src_app/cwe_120.c	cwe120_3_range	IntegralCast	int	(val2->txt[0])	isdigit((int) (val2->txt[0]))
+src_app/cwe_120.c	cwe120_3_range	IntegralCast	int	(val2->txt[0])	((int) (val2->txt[0]))
+src_app/deref.c	s_match	IntegralCast	int	*p	*p != '\0'
+src_app/deref.c	s_match	IntegralCast	int	*p	strchr(t, *p)
+src_app/duplicates.c	hash2_cum	IntegralCast	int	*s	*s != '\0'
+src_app/duplicates.c	hash2_cum	IntegralCast	uint64_t	*s++	((h << 7) ^ (h >> (57))) + *s++
+src_app/duplicates.c	hash2_cum	IntegralCast	uint64_t	t	((h << 7) ^ (h >> (57))) ^ t
+src_app/duplicates.c	handle_args	IntegralCast	int	*s	*s != ' '
+src_app/duplicates.c	handle_args	IntegralCast	int	*s	*s != '\0'
+src_app/duplicates.c	handle_args	IntegralCast	int	*s	*s == ' '
+src_app/find_taint.c	pre_scope_range	IntegralCast	int	q->txt[1]	q->txt[1] == '\0'
+src_app/find_taint.c	pre_scope_range	IntegralCast	int	q->txt[0]	q->txt[0] != '='
+src_app/find_taint.c	pre_scope_range	IntegralCast	int	q->txt[0]	q->txt[0] != '>'
+src_app/find_taint.c	pre_scope_range	IntegralCast	int	q->txt[0]	q->txt[0] != '<'
+src_app/find_taint.c	pre_scope_range	IntegralCast	int	q->txt[0]	q->txt[0] != '!'
+src_app/find_taint.c	percent_n_check	IntegralCast	int	*qtr	*qtr != '\0'
+src_app/find_taint.c	percent_n_check	IntegralCast	int	*qtr	*qtr != '%'
+src_app/find_taint.c	percent_n_check	IntegralCast	int	*qtr	*qtr == '\0'
+src_app/find_taint.c	percent_n_check	IntegralCast	int	*(qtr+1)	*(qtr+1) == '\0'
+src_app/find_taint.c	percent_n_check	IntegralCast	int	*qtr	SwitchStmt
+src_app/find_taint.c	propagate_str_args	IntegralCast	int	*s	switch (*s) {   case '%':    s++;    break;   case 's':    if (rev)    { cnt += propagate_mark(q, t);    } else    { cnt += propagate_mark(t, q);    }   default:    q = next_arg(q, r);    break;  }
+src_app/find_taint.c	find_taints	IntegralCast	int	r->txt[0]	r->txt[0] == ','
+src_app/find_taint.c	find_taints	IntegralCast	int	r->txt[0]	r->txt[0] == '['
+src_app/find_taint.c	find_taints	IntegralCast	int	r->txt[0]	r->txt[0] == ','
+src_app/find_taint.c	find_taints	IntegralCast	int	r->txt[0]	r->txt[0] == '['
+src_app/find_taint.c	handle_args	IntegralCast	int	*arg	isdigit((int) *arg)
+src_app/find_taint.c	handle_args	IntegralCast	int	*arg	((int) *arg)
+src_app/find_taint.c	handle_args	IntegralCast	int	*s	*s != ' '
+src_app/find_taint.c	handle_args	IntegralCast	int	*s	*s != '\0'
+src_app/find_taint.c	handle_args	IntegralCast	int	s[4]	s[4] == '+'
+src_app/find_taint_cfg.c	mark_str_args	IntegralCast	int	*(++s)	switch (*(++s)) {   case '%':    s++;    break;   case 's':    q->mark |= m;    cnt++;    if (verbose > 1)    { fprintf((stderr), "%s:%d: marked scanf arg '%s' (+%d)\n",      q->fnm, q->lnr, q->txt, m);    }   default:    q = next_arg(q, r);    break;  }
+src_app/find_taint_cfg.c	in_context	IntegralCast	int	p->txt[0]	p->txt[0] != ')'
+src_app/find_taint_cfg.c	handle_importers	IntegralCast	int	q->txt[0]	q->txt[0] != '('
+src_app/find_taint_cfg.c	start_args	IntegralCast	int	p->txt[0]	p->txt[0] != '('
+src_app/find_taint_cfg.c	next_arg	IntegralCast	int	p->txt[0]	p->txt[0] != ','
+src_app/find_taint_cfg.c	taint_configs	IntegralCast	int	buf[0]	buf[0] == '#'
+src_app/find_taint_tbl.c	t_hash	IntegralCast	int	*s	*s != '\0'
+src_app/find_taint_tbl.c	t_hash	IntegralCast	unsigned int	*s++	((h << 8) ^ (h >> (24))) + *s++
+src_app/find_taint_tbl.c	t_hash	IntegralCast	unsigned int	t	((h << 7) ^ (h >> (25))) ^ t
+src_app/json_convert.c	json_import	IntegralCast	int	*q	*q != '\0'
+src_app/json_convert.c	json_import	IntegralCast	int	*q	*q != '"'
+src_app/json_convert.c	json_import	IntegralCast	int	*q	*q == '"'
+src_app/json_convert.c	json_import	IntegralCast	int	*r	*r != '\0'
+src_app/json_convert.c	json_import	IntegralCast	int	*r	*r != '"'
+src_app/json_convert.c	json_import	IntegralCast	int	*q	*q != '\0'
+src_app/json_convert.c	json_import	IntegralCast	int	*q	isdigit((int) *q)
+src_app/json_convert.c	json_import	IntegralCast	int	*q	((int) *q)
+src_app/json_convert.c	json_import	IntegralCast	int	*q	isdigit((int) *q)
+src_app/json_convert.c	json_import	IntegralCast	int	*q	((int) *q)
+src_app/json_convert.c	json_import	IntegralCast	int	*q	*q != '\0'
+src_app/json_convert.c	json_import	IntegralCast	int	*q	*q != '"'
+src_app/json_convert.c	json_import	IntegralCast	int	*q	*q == '"'
+src_app/json_convert.c	json_import	IntegralCast	int	*r	*r != '\0'
+src_app/json_convert.c	json_import	IntegralCast	int	*r	*r != '"'
+src_app/json_convert.c	json_import	IntegralCast	int	*q	*q != '\0'
+src_app/json_convert.c	json_import	IntegralCast	int	*q	*q != '"'
+src_app/json_convert.c	json_import	IntegralCast	int	*q	*q == '"'
+src_app/json_convert.c	json_import	IntegralCast	int	*r	*r != '\0'
+src_app/json_convert.c	json_import	IntegralCast	int	*r	*r != '"'
+src_app/json_convert.c	main	IntegralCast	int	argv[1][0]	argv[1][0] == '-'
+src_app/json_convert.c	main	IntegralCast	int	argv[1][1]	SwitchStmt
+src_app/misra2004.c	s_match	IntegralCast	int	*p	*p != '\0'
+src_app/misra2004.c	s_match	IntegralCast	int	*p	strchr(t, *p)
+src_app/misra2004.c	cobra_main	IntegralCast	int	s[0]	s[0] == '\\'
+src_app/misra2004.c	cobra_main	IntegralCast	uchar	s[1]	(uchar)s[1]
+src_app/misra2004.c	cobra_main	IntegralCast	uchar	s[1]	((uchar)s[1])
+src_app/misra2004.c	cobra_main	IntegralCast	uchar	s[2]	(uchar)s[2]
+src_app/misra2004.c	cobra_main	IntegralCast	uchar	s[2]	((uchar)s[2])
+src_app/misra2004.c	cobra_main	IntegralCast	uchar	s[3]	(uchar)s[3]
+src_app/misra2004.c	cobra_main	IntegralCast	uchar	s[3]	((uchar)s[3])
+src_app/misra2004.c	cobra_main	IntegralCast	int	s[0]	s[0] == '0'
+src_app/misra2004.c	cobra_main	IntegralCast	uchar	s[1]	(uchar)s[1]
+src_app/misra2004.c	cobra_main	IntegralCast	uchar	s[1]	((uchar)s[1])
+src_app/nomacros.c	cobra_main	IntegralCast	uchar	*ptr	(uchar)*ptr
+src_app/nomacros.c	cobra_main	IntegralCast	int	*ptr	*ptr == '#'
+src_app/scope_check.c	hash_s	IntegralCast	int	*v	*v != '\0'
+src_app/scope_check.c	hash_s	IntegralCast	unsigned int	*v++	((h << 4) ^ (h >> 28))+ *v++
+src_app/stmnt_per_line.c	main	IntegralCast	int	*p++	*p++ == ';'

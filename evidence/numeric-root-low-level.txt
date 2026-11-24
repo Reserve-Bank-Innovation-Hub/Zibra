@@ -1,0 +1,4 @@
+1/3 control_flow_tests.test.numeric-extension float conversions preserve pinned C scalar code generation...OK
+2/3 control_flow_tests.test.numeric-extension native shifts and signed remainder preserve all count residues...OK
+3/3 control_flow_tests.test.numeric-extension original array increments preserve signed integer boundaries...OK
+All 3 tests passed.

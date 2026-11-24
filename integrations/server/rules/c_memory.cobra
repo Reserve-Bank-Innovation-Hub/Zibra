@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Manual-memory C family: heap allocation and unsafe string operations.
+pe allocation: [malloc calloc realloc free] (
+ps json allocation
+pe unsafe_call: [gets strcpy strcat sprintf] (
+ps json unsafe_call

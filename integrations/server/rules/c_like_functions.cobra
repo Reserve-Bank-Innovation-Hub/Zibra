@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0
+# Java, C#, D, JavaScript and TypeScript bodies: name ( parameters ) ... { body },
+# where `...` (throws clauses, return-type annotations) holds no `;`, `=`, `)`,
+# `{` or `}`. Block statements that look like calls are excluded by name; the
+# statement keywords are listed too because the -Java token map reads them as names.
+pe assertions: x:@ident ( .* ) ^[\; { } = )]* { ^/[Aa]ssert* } <1> @1 (:x.txt != "catch" && :x.txt != "foreach" && :x.txt != "foreach_reverse" && :x.txt != "using" && :x.txt != "lock" && :x.txt != "fixed" && :x.txt != "checked" && :x.txt != "unchecked" && :x.txt != "synchronized" && :x.txt != "function" && :x.txt != "scope" && :x.txt != "version" && :x.txt != "debug" && :x.txt != "with" && :x.txt != "async" && :x.txt != "if" && :x.txt != "while" && :x.txt != "for" && :x.txt != "switch" && :x.txt != "return")
+ps json assertions
+pe assertions: x:@ident ( .* ) ^[\; { } = )]* { ^/[Aa]ssert* /[Aa]ssert ^/[Aa]ssert* } <1> @1 (:x.txt != "catch" && :x.txt != "foreach" && :x.txt != "foreach_reverse" && :x.txt != "using" && :x.txt != "lock" && :x.txt != "fixed" && :x.txt != "checked" && :x.txt != "unchecked" && :x.txt != "synchronized" && :x.txt != "function" && :x.txt != "scope" && :x.txt != "version" && :x.txt != "debug" && :x.txt != "with" && :x.txt != "async" && :x.txt != "if" && :x.txt != "while" && :x.txt != "for" && :x.txt != "switch" && :x.txt != "return")
+ps json assertions
+pe recursion: x:@ident ( .* ) ^[\; { } = )]* { .* :x ( .* ) .* } <1> @1 (:x.txt != "catch" && :x.txt != "foreach" && :x.txt != "foreach_reverse" && :x.txt != "using" && :x.txt != "lock" && :x.txt != "fixed" && :x.txt != "checked" && :x.txt != "unchecked" && :x.txt != "synchronized" && :x.txt != "function" && :x.txt != "scope" && :x.txt != "version" && :x.txt != "debug" && :x.txt != "with" && :x.txt != "async" && :x.txt != "if" && :x.txt != "while" && :x.txt != "for" && :x.txt != "switch" && :x.txt != "return")
+ps json recursion
+pe function_length: x:@ident ( .* ) ^[\; { } = )]* { .* } <1> @1 (.lnr - :x.lnr >= 70 && :x.txt != "catch" && :x.txt != "foreach" && :x.txt != "foreach_reverse" && :x.txt != "using" && :x.txt != "lock" && :x.txt != "fixed" && :x.txt != "checked" && :x.txt != "unchecked" && :x.txt != "synchronized" && :x.txt != "function" && :x.txt != "scope" && :x.txt != "version" && :x.txt != "debug" && :x.txt != "with" && :x.txt != "async" && :x.txt != "if" && :x.txt != "while" && :x.txt != "for" && :x.txt != "switch" && :x.txt != "return")
+ps json function_length

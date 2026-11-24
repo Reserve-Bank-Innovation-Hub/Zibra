@@ -1,0 +1,6 @@
+
+  1:     1  alpha = 1 ; 
+  1:        .....       
+
+  2:     4  int main ( void ) { return alpha + ALPHA ; } 
+  2:                                   .....             

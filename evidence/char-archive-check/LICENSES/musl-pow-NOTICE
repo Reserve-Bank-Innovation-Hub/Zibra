@@ -1,0 +1,9 @@
+/*
+ * Double-precision x^y function.
+ *
+ * Copyright (c) 2018, Arm Limited.
+ * SPDX-License-Identifier: MIT
+ */
+
+From the pinned Zig toolchain's lib/libc/musl/src/math/pow.c.
+The complete musl copyright and MIT license terms are in musl-COPYRIGHT.

@@ -1,0 +1,1 @@
+61 PE32+ x86_64 console executables (27 translated, 27 C references, 7 native test tools); imports verified against architecture-selected pinned MinGW definitions for 15 Windows system DLLs. Native execution not performed.

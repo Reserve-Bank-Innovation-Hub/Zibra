@@ -1,0 +1,19 @@
+# consistency of extern declarations with the main declaration
+
+. extern.def
+
+check_extern
+
+ps list Extern
+
+!rm -f _Extern_.txt
+track start _Extern_.txt
+	terse on
+	dp Extern
+	terse off
+track stop
+
+# report
+!if [ -s _Extern_.txt ] ; then echo "detailed results are in file _Extern_.txt"; fi
+# cleanup
+!if [ -s _Extern_.txt ] ; then true; else rm -f _Extern_.txt; fi

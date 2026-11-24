@@ -1,0 +1,11 @@
+;
+int global_count;
+void release(void *p) { free(p); }
+int compute(int value) {
+    int result = 0;
+    for (int i = 0; i < value; ++i) { result += i; }
+    if (result > 4) { result--; } else if (result == 2) { result++; }
+    switch (value) { case 0: return 0; case 1: return 1; }
+    return result;
+}
+int main(void) { return compute(8); }

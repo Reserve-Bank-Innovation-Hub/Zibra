@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: Apache-2.0
+pe explicit_integer: [int long short]
+ps json explicit_integer

@@ -1,0 +1,17 @@
+# print preprocessed source, with numbered lines
+
+%{
+	if (q.lnr != .lnr)
+	{	q = .;
+		print .lnr "\t";
+		while (.lnr == q.lnr && .mark == 0)
+		{	if (.txt != "EOL" && .txt != "EOF")
+			{	print .txt " ";
+			}
+			.mark = 1;
+			. = .nxt;
+		}
+		print "\n";
+		. = .prv;
+	}
+%}

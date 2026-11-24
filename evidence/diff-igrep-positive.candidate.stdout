@@ -1,0 +1,4 @@
+aux-positive.c:3: int result = 0 ; 
+aux-positive.c:4: for ( int i = 0 ; i < value ; ++ i ) { result += i ; } 
+aux-positive.c:5: if ( result > 4 ) { result -- ; } else { result ++ ; } 
+aux-positive.c:6: return result ; 

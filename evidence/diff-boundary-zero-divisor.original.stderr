@@ -1,0 +1,3 @@
+line 1: rbinop2: expected rv->rtyp == VAL && rv->val != 0, in  0
+> 1 { print (7 / 0) "\n"; Stop; 
+  2 }

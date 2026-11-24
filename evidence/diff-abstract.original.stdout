@@ -1,0 +1,21 @@
+; 
+int ident ; 
+void ident ( void * ident ) { ident ( ident ) ; 
+} 
+int ident ( int ident ) { int ident = 0 ; 
+for ( int ident = 0 ; 
+ident < ident ; 
+++ ident ) { ident += ident ; 
+} 
+if ( ident > 4 ) { ident -- ; 
+} 
+else if ( ident == 2 ) { ident ++ ; 
+} 
+switch ( ident ) { case 0 : return 0 ; 
+case 1 : return 1 ; 
+} 
+return ident ; 
+} 
+int ident ( void ) { return ident ( 8 ) ; 
+} 
+EOF 

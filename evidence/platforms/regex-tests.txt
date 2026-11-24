@@ -1,0 +1,2 @@
+1/1 regex_tests.test.original and translated TRE agree on positive matches captures backreferences and rejected patterns...OK
+All 1 tests passed.

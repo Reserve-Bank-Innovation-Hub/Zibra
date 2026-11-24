@@ -1,0 +1,3 @@
+error: 2 too many arguments for format
+> 1 { print "%08d|%.3f|%-5s|%x\n" 17 atoi("1.23456") "ab" 255; Stop; 
+  2 }

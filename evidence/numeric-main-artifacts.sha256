@@ -1,0 +1,4 @@
+feb15bb4f5ed18c3aff21b3d46dc1ec9410a7bed0d778c31f3d6cb7b60e2fa30  zig-out/bin/zibra
+2566d40e8040baa5aff485999ae51715aad337c223a42d5091a8cc9db7a5ac5b  zig-out/x86_64-macos/bin/zibra
+f5c93fbcb02d855fa8808d576f0669c8571cde4f04458208b7d748aa89c01d40  zig-out/aarch64-macos/bin/zibra
+94fd621abee97103f068fd30ef17739ebb10cd2dbe228ba3096d17de86200835  zig-out/x86_64-windows-gnu/bin/zibra.exe

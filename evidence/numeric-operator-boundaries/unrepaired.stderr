@@ -1,0 +1,9 @@
+thread 117999 panic: integer does not fit in destination type
+/home/a/research/zibra/evidence/numeric-operator-boundaries/unrepaired.zig:99:42: 0x10940e8 in eval_prog (unrepaired)
+    if (op == @as(c_int, 0)) return a << @intCast(b);
+                                         ^
+/usr/lib/zig/libc/musl/src/env/__libc_start_main.c:95:7: 0x1098787 in libc_start_main_stage2 (/usr/lib/zig/libc/musl/src/env/__libc_start_main.c)
+	exit(main(argc, argv, envp));
+      ^
+???:?:?: 0x1029cf5 in ??? (/proc/self/exe)
+Unwind error at address `/proc/self/exe:0x1029cf5` (unwind info unavailable), remaining frames may be incorrect

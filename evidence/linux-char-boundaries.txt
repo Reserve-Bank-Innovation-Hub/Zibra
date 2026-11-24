@@ -1,0 +1,9 @@
+Build Summary: 7/7 steps succeeded; 7/7 tests passed
+test-boundaries success
++- run test 7 pass (7 total) 6s MaxRSS:36M
+   +- compile test safe native success 15s MaxRSS:475M
+      +- options success
+         +- compile exe zibra-test-launch safe native cached 8ms MaxRSS:36M
+         +- compile exe zibra safe x86_64-linux-musl cached 15ms MaxRSS:41M
+         +- compile exe cobra-reference fast x86_64-linux-musl cached 23ms MaxRSS:34M
+

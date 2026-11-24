@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0
+# Go (garbage collected): no static-allocation rule.
+# Heads: func name [type parameters] ( parameters ) results { body },
+# and methods func ( receiver ) name ( parameters ) results { body }.
+pe loop_bound: for {
+ps json loop_bound
+pe loop_bound: for true {
+ps json loop_bound
+pe explicit_integer: [int uint uintptr]
+ps json explicit_integer
+pe assertions: k:@ident . ^[( \; { }]* ( .* ) ^[\; { } = func if for switch select]* { ^/[Aa]ssert* } <1> @1 (:k.txt == "func")
+ps json assertions
+pe assertions: k:@ident . ^[( \; { }]* ( .* ) ^[\; { } = func if for switch select]* { ^/[Aa]ssert* /[Aa]ssert ^/[Aa]ssert* } <1> @1 (:k.txt == "func")
+ps json assertions
+pe recursion: func x:@ident ^[( \; { }]* ( .* ) ^[\; { } = func if for switch select]* { .* :x ( .* ) .* }
+ps json recursion
+pe function_length: k:@ident . ^[( \; { }]* ( .* ) ^[\; { } = func if for switch select]* { .* } <1> @1 (:k.txt == "func" && .lnr - :k.lnr >= 70)
+ps json function_length
+pe assertions: k:@ident ( .* ) . ^[( \; { }]* ( .* ) ^[\; { } = func if for switch select]* { ^/[Aa]ssert* } <1> @1 (:k.txt == "func")
+ps json assertions
+pe assertions: k:@ident ( .* ) . ^[( \; { }]* ( .* ) ^[\; { } = func if for switch select]* { ^/[Aa]ssert* /[Aa]ssert ^/[Aa]ssert* } <1> @1 (:k.txt == "func")
+ps json assertions
+pe recursion: func ( .* ) x:@ident ^[( \; { }]* ( .* ) ^[\; { } = func if for switch select]* { .* :x ( .* ) .* }
+ps json recursion
+pe function_length: k:@ident ( .* ) . ^[( \; { }]* ( .* ) ^[\; { } = func if for switch select]* { .* } <1> @1 (:k.txt == "func" && .lnr - :k.lnr >= 70)
+ps json function_length

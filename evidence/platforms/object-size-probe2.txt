@@ -1,0 +1,5 @@
+Intrinsic has incorrect argument type!
+ptr @llvm.objectsize.i64.p0
+Intrinsic has incorrect argument type!
+ptr @llvm.objectsize.i64.p0
+LLVM ERROR: Broken module found, compilation aborted!

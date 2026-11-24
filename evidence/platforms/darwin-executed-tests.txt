@@ -1,0 +1,15 @@
+1/11 darwin_tests.test.Darwin asm labels link to exact C symbols and Blocks-only declarations fail on use...OK
+2/11 darwin_tests.test.fortified calls preserve compiler bounds successful writes and aborts...OK
+3/11 darwin.test.fortified operation preparation retains runtime checks and ignores strings...OK
+4/11 darwin.test.Darwin assembly labels preserve exact suffixes and require matching externs...unmatched Darwin asm declaration renamed -> renamed$DARWIN_EXTSN
+OK
+5/11 darwin.test.Darwin semaphore failure comparison uses exact address bits and checked occurrence counts...OK
+6/11 prepare.test.markers preserve comments strings and forward or backward edges...OK
+7/11 prepare.test.computed goto fails explicitly...OK
+8/11 prepare.test.ternary value sharing a goto label is not rewritten as a label...OK
+9/11 lower.test.structured loops, forward and backward goto, scoped locals lower without marker calls...OK
+10/11 fix.test.C literal decay is explicit and quoted code is not rewritten...OK
+11/11 fix.test.pinned repairs reject missing and unexpectedly repeated source forms...src/cobra_heap.c: repair pattern @as(usize, @intCast(-@as(c_int, 1))): expected 1, found 0
+src/cobra_prep.c: repair pattern strstr(progname, "cobra"): expected 1, found 2
+OK
+All 11 tests passed.

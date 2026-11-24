@@ -1,0 +1,3 @@
+original=exited with code 0
+translated=terminated with signal ABRT
+match=false

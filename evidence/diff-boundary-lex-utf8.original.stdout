@@ -1,0 +1,18 @@
+line	1	evidence/boundary-source-utf8.txt
+Ô
+ª
+ø
+type	3	int
+ident	5	value
+;
+cmnt	8	// caf√©
+line	1	evidence/boundary-source-utf8.txt
+line	2	evidence/boundary-source-utf8.txt
+type	4	char
+oper	1	*
+ident	1	s
+oper	1	=
+str	7	"caf√©"
+;
+line	3	evidence/boundary-source-utf8.txt
+cpp	3	EOF

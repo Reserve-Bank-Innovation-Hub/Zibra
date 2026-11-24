@@ -1,0 +1,31 @@
+# check use of braces around binary operators
+
+requires 3.9
+
+quiet on
+
+. binop.def
+
+!rm -f _TMP1_
+track start _TMP1_
+	binop Binop
+track stop
+
+ps list Binop
+
+!rm -f _TMP2_
+track start _TMP2_
+	terse on
+	dp Binop
+	terse off
+track stop
+
+!cat _TMP2_ _TMP1_ > _Binop_.txt
+!rm -f _TMP1_ _TMP2_
+
+# report
+!if [ -s _Binop_.txt ] ; then echo "detailed results are in file _Binop_.txt"; fi
+# cleanup
+!if [ -s _Binop_.txt ] ; then true; else rm -f _Binop_.txt; fi
+
+quiet off

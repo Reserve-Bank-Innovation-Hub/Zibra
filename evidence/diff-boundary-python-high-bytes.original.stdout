@@ -1,0 +1,8 @@
+line	1	evidence/boundary-python-high-bytes.txt
+line	1	evidence/boundary-python-high-bytes.txt
+cpp	3	EOL
+cpp	2	""
+ident	6	before
+€
+þ
+cpp	3	EOF

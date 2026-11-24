@@ -1,0 +1,11 @@
+--- evidence/linux-boundary-before/cobra_eval.zig	2026-11-02 23:39:56.955712853 +0530
++++ generated/src/cobra_eval.zig	2026-11-02 23:36:17.559925227 +0530
+@@ -3158,7 +3158,7 @@
+             _ = printf(" ");
+         }
+     }
+-    _ = printf("^\n<%d>", yytext[@bitCast(@as(isize, @intCast(iscan)))]);
++    _ = printf("^\n<%d>", @as(c_int, @as(i8, @bitCast(yytext[@bitCast(@as(isize, @intCast(iscan)))]))));
+     iscan = 0;
+     parse_error += 1;
+ }

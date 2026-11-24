@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: Apache-2.0
+# C-family functions: name ( parameters ) { body }.
+pe assertions: @ident ( .* ) { ^assert* }
+ps json assertions
+pe assertions: @ident ( .* ) { ^assert* assert ^assert* }
+ps json assertions
+pe recursion: x:@ident ( .* ) { .* :x ( .* ) .* }
+ps json recursion
+pe function_length: @ident ( .* ) { .* } @6 (.range >= 70)
+ps json function_length

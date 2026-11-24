@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1280"
+     role="img" aria-labelledby="title description">
+  <title id="title">Zibra</title>
+  <desc id="description">The original right-facing geometric zebra with a Z-shaped striped neck,
+    above the word zibra. Zig-inspired orange, charcoal and warm cream.</desc>
+  <g id="emblem">
+    <path id="silhouette" fill="#202124"
+          d="M232 859 307 761 421 611 598 456 307 504 410 365 435 287
+             475 272 475 338 495 263 538 249 535 317 554 243 603 228
+             603 294 620 224 659 222Q676 163 741 100Q776 169 780 205
+             L865 139Q886 217 847 301L894 353 908 388 1029 519 1028 587
+             985 634H906L889 605Q832 565 779 550L747 620Q727 653 745 687
+             Q756 718 788 752Q846 813 862 859Z"/>
+    <path id="orange-z" fill="#F7A41D"
+          d="M307 504 377 414 718 323 598 456Z
+             M232 859 422 610 598 456 477 592 757 539 641 680
+             744 656 745 687 602 859Z"/>
+    <path id="cream-stripes" fill="#FFF7E8"
+          d="M377 414 402 385 686 292 718 323Z
+             M422 610 477 592 698 383Q637 516 508 586L757 539 727 576
+             389 655Z
+             M307 761 744 656Q736 669 745 687L258 821Z"/>
+    <path id="ears" fill="#FFF7E8"
+          d="M741 147Q761 218 754 238Q748 268 724 303L705 314
+             Q696 273 694 241Q692 217 741 147Z
+             M856 180Q863 246 829 284L808 266Z"/>
+    <path id="face" fill="#FFF7E8"
+          d="M761 277 760 313 845 354Q857 363 875 395L982 502
+             919 480 887 578Q826 514 717 500Q691 494 689 461
+             Q690 409 705 351L744 335Q718 408 722 442
+             Q744 456 811 479Q865 495 891 529Q881 482 850 463
+             L774 421Q754 409 744 335L705 314Z
+             M778 248 808 266 829 284 894 353 778 267Z"/>
+    <path id="eye" fill="#202124"
+          d="M776 357 845 373 868 417 848 405Q807 411 809 378Z"/>
+    <path id="nostril" fill="#FFF7E8" d="M964 532 982 544 994 575 963 550Z"/>
+  </g>
+  <g id="wordmark" fill="#202124" aria-label="zibra">
+    <path id="letter-z" d="M188 951H390V995L279 1091H390V1147H186V1102
+                          L291 1007H188Z"/>
+    <path id="letter-i" d="M406 895H477V950H406ZM406 983 477 958V1147H406Z"/>
+    <path id="letter-b" fill-rule="evenodd"
+          d="M499 895H570V951H651L695 995V1105L654 1147H499Z
+             M570 1008V1092H618L632 1078V1022L619 1008Z"/>
+    <path id="letter-r" d="M712 951H870L841 1009H782V1147H712Z"/>
+    <path id="letter-a" fill-rule="evenodd"
+          d="M902 951H1029L1069 991V1147H883L856 1120V1064L898 1025H1000
+             V1007H871ZM925 1074V1097H1000V1074Z"/>
+  </g>
+</svg>

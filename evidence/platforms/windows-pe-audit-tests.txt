@@ -1,0 +1,2 @@
+1/1 pe_audit.test.PE audit rejects truncated inputs wrong architectures and third-party DLLs...OK
+All 1 tests passed.

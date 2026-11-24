@@ -1,0 +1,10 @@
+expr: cannot parse: 'ú )'
+expr: syntax error
+(ú )
+ ^
+<-6>
+  1:    20  { int * i = ( int * ) arg ; 
+  1:          ...         ...           
+
+  2:    22  int local_cnt = 0 ; 
+  2:        ...                 

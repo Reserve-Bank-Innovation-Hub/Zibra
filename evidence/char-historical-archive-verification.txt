@@ -1,0 +1,2 @@
+139656f4c2f86881df2623cebb38163144c56e7e6f2c3a6d8f0b5d1257fe72f3  evidence/platforms/darwin-checkpoint-source.tar.gz
+5f493bb80f34741a14463de1b1ffada35f9311a738c0e14c6829913802925b9e  evidence/platforms/windows-checkpoint-source-v2.tar.gz

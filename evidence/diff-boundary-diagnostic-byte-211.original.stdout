@@ -1,0 +1,10 @@
+expr: cannot parse: 'Ó )'
+expr: syntax error
+(Ó )
+ ^
+<-45>
+  1:    20  { int * i = ( int * ) arg ; 
+  1:          ...         ...           
+
+  2:    22  int local_cnt = 0 ; 
+  2:        ...                 

@@ -1,0 +1,10 @@
+    9323270144 bytes  tooling/cache-build
+     100945920 bytes  tooling/cache-translate
+     222650368 bytes  tooling/cache14
+      50024448 bytes  tooling/cache17
+     406396928 bytes  tooling/global-cache
+      92614656 bytes  .zig-global-cache
+   10195902464 bytes  Zig cache total (10.196 GB)
+   12952928256 bytes  repository total (12.953 GB)
+
+Apparent size: cache 11.118 GB; repository 13.835 GB.

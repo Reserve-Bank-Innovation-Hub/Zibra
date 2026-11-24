@@ -1,0 +1,17 @@
+<testsuites>
+<testsuite name="unsafe call">
+ <properties>
+  <property name="cobra" value="warning">
+ </properties>
+ <testcase name="match">
+ <failure message="lines 22..24">
+ file=other.c line=22
+ </failure>
+ </testcase>
+ <testcase name="match">
+ <failure message="lines 12..15">
+ file=sample.c line=12
+ </failure>
+ </testcase>
+</testsuite>
+<testsuites>

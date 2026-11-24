@@ -1,0 +1,18 @@
+1/3 differential.test.boundary CLI numeric and expression probes...OK
+2/3 differential.test.boundary interpreter strings arrays recursion loops and diagnostics...OK
+3/3 differential.test.boundary source lexing language selection and token classification...DIFFERENCE boundary-lex-python: original=exited with code 0, translated=exited with code 0
+case boundary-lex-python: TestUnexpectedResult
+expected 0, found 1
+FAIL (TestExpectedEqual)
+/home/a/code/phase2-center/dependencies/zig/lib/std/testing.zig:93:17: 0x1254f99 in expectEqualInner__func_976 (std.zig)
+                return error.TestExpectedEqual;
+                ^
+/home/a/code/phase2-center/dependencies/zig/lib/std/testing.zig:57:5: 0x12558ce in expectEqual (differential.zig)
+    return expectEqualInner(T, expected, actual);
+    ^
+<prior-workspace>/zibra/tests/differential.zig:478:5: 0x1255927 in test.boundary source lexing language selection and token classification (differential.zig)
+    try std.testing.expectEqual(@as(usize, 0), failures);
+    ^
+2 passed; 0 skipped; 1 failed.
+error: the following test command failed with exit code 1:
+.zig-cache/o/a3e71bfd7baaa2c0d3e0ff57cb8e4e26/root --seed=0xd98c05a0

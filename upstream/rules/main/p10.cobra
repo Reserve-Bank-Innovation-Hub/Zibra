@@ -1,0 +1,39 @@
+# P10 rules as patterns
+
+requires 3.9
+
+quiet on
+. p10.def
+
+P10_1
+P10_2
+P10_3
+P10_4
+P10_5
+P10_6
+P10_7
+P10_8
+P10_9
+
+ps list
+!rm -f _P10_.txt
+track start _P10_.txt
+	terse on
+	dp P10_1
+	dp P10_2
+	dp P10_3
+	dp P10_4
+	dp P10_5
+	dp P10_6
+	dp P10_7
+	dp P10_8
+	dp P10_9
+	terse off
+track stop
+
+# report
+!if [ -s _P10_.txt ] ; then echo "detailed results are in file _P10_.txt"; fi
+# cleanup
+!if [ -s _P10_.txt ] ; then true; else rm -f _P10_.txt; fi
+
+quiet off

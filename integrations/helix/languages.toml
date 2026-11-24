@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: Apache-2.0
+# Merge into ~/.config/helix/languages.toml. A `language-servers` list replaces
+# Helix's default for that language: keep the servers you use before zibra.
+[language-server.zibra]
+command = "zibra-lsp"
+args = ["--stdio"]
+config = { mode = "human" }
+
+[[language]]
+name = "c"
+language-servers = ["clangd", { name = "zibra", only-features = ["diagnostics"] }]
+
+[[language]]
+name = "cpp"
+language-servers = ["clangd", { name = "zibra", only-features = ["diagnostics"] }]
+
+[[language]]
+name = "zig"
+language-servers = ["zls", { name = "zibra", only-features = ["diagnostics"] }]
+
+[[language]]
+name = "ada"
+language-servers = ["ada-language-server", { name = "zibra", only-features = ["diagnostics"] }]
+
+[[language]]
+name = "odin"
+language-servers = ["ols", { name = "zibra", only-features = ["diagnostics"] }]
+
+[[language]]
+name = "rust"
+language-servers = ["rust-analyzer", { name = "zibra", only-features = ["diagnostics"] }]
+
+[[language]]
+name = "go"
+language-servers = ["gopls", { name = "zibra", only-features = ["diagnostics"] }]
+
+[[language]]
+name = "d"
+language-servers = ["serve-d", { name = "zibra", only-features = ["diagnostics"] }]
+
+[[language]]
+name = "java"
+language-servers = ["jdtls", { name = "zibra", only-features = ["diagnostics"] }]
+
+[[language]]
+name = "c-sharp"
+language-servers = ["omnisharp", { name = "zibra", only-features = ["diagnostics"] }]
+
+[[language]]
+name = "kotlin"
+language-servers = ["kotlin-language-server", { name = "zibra", only-features = ["diagnostics"] }]
+
+[[language]]
+name = "swift"
+language-servers = ["sourcekit-lsp", { name = "zibra", only-features = ["diagnostics"] }]
+
+[[language]]
+name = "javascript"
+language-servers = ["typescript-language-server", { name = "zibra", only-features = ["diagnostics"] }]
+
+[[language]]
+name = "jsx"
+language-servers = ["typescript-language-server", { name = "zibra", only-features = ["diagnostics"] }]
+
+[[language]]
+name = "typescript"
+language-servers = ["typescript-language-server", { name = "zibra", only-features = ["diagnostics"] }]
+
+[[language]]
+name = "tsx"
+language-servers = ["typescript-language-server", { name = "zibra", only-features = ["diagnostics"] }]
+
+[[language]]
+name = "python"
+language-servers = ["pylsp", { name = "zibra", only-features = ["diagnostics"] }]

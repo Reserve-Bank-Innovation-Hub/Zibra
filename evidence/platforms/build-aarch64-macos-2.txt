@@ -1,0 +1,296 @@
+Build Summary: 134/134 steps succeeded
+references success
++- install cobra cached
+|  +- compile exe cobra fast aarch64-macos cached 4ms MaxRSS:40M
++- install abstract cached
+|  +- compile exe abstract fast aarch64-macos cached 5ms MaxRSS:40M
+|     +- WriteFile cached
+|     +- compile lib cobra-frontend-reference fast aarch64-macos cached 4ms MaxRSS:40M
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
++- install binop cached
+|  +- compile exe binop fast aarch64-macos cached 5ms MaxRSS:40M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
++- install cfg cached
+|  +- compile exe cfg fast aarch64-macos cached 5ms MaxRSS:40M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
++- install deref cached
+|  +- compile exe deref fast aarch64-macos cached 5ms MaxRSS:40M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
++- install fct_param_counts cached
+|  +- compile exe fct_param_counts fast aarch64-macos cached 4ms MaxRSS:40M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
++- install find_stats cached
+|  +- compile exe find_stats fast aarch64-macos cached 4ms MaxRSS:40M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
++- install flatten cached
+|  +- compile exe flatten fast aarch64-macos cached 5ms MaxRSS:40M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
++- install float cached
+|  +- compile exe float fast aarch64-macos cached 4ms MaxRSS:40M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
++- install ident_check cached
+|  +- compile exe ident_check fast aarch64-macos cached 6ms MaxRSS:40M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
++- install ident_length cached
+|  +- compile exe ident_length fast aarch64-macos cached 5ms MaxRSS:40M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
++- install ifelseif cached
+|  +- compile exe ifelseif fast aarch64-macos cached 5ms MaxRSS:40M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
++- install igrep cached
+|  +- compile exe igrep fast aarch64-macos cached 4ms MaxRSS:40M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
++- install lf cached
+|  +- compile exe lf fast aarch64-macos cached 4ms MaxRSS:40M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
++- install misra2004 cached
+|  +- compile exe misra2004 fast aarch64-macos cached 5ms MaxRSS:40M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
++- install nomacros cached
+|  +- compile exe nomacros fast aarch64-macos cached 5ms MaxRSS:40M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
++- install nr_cases cached
+|  +- compile exe nr_cases fast aarch64-macos cached 5ms MaxRSS:40M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
++- install rule23_rule31 cached
+|  +- compile exe rule23_rule31 fast aarch64-macos cached 4ms MaxRSS:40M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
++- install scope_check cached
+|  +- compile exe scope_check fast aarch64-macos cached 4ms MaxRSS:40M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
++- install switch_default cached
+|  +- compile exe switch_default fast aarch64-macos cached 4ms MaxRSS:40M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
++- install cwe cached
+|  +- compile exe cwe fast aarch64-macos cached 4ms MaxRSS:40M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
++- install find_taint cached
+|  +- compile exe find_taint fast aarch64-macos cached 4ms MaxRSS:40M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
++- install duplicates cached
+|  +- compile exe duplicates fast aarch64-macos cached 5ms MaxRSS:40M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast aarch64-macos (reused)
++- install json_convert cached
+|  +- compile exe json_convert fast aarch64-macos cached 4ms MaxRSS:40M
++- install stmnt_per_line cached
+|  +- compile exe stmnt_per_line fast aarch64-macos cached 5ms MaxRSS:40M
++- install qsort cached
+|  +- compile exe qsort fast aarch64-macos cached 4ms MaxRSS:40M
++- install rand cached
+   +- compile exe rand fast aarch64-macos cached 4ms MaxRSS:40M
+apps success
++- install zibra-abstract success
+|  +- compile exe zibra-abstract safe aarch64-macos success 9s MaxRSS:425M
+|     +- WriteFile generated success
+|     +- WriteFile cached
+|     +- compile lib zibra-frontend safe aarch64-macos success 89ms MaxRSS:119M
+|     |  +- WriteFile generated (reused)
+|     |  +- WriteFile cached
+|     |  +- compile obj cobra_lex safe aarch64-macos success 9s MaxRSS:452M
+|     |  +- WriteFile cached
+|     |  +- compile obj cobra_prep safe aarch64-macos success 9s MaxRSS:466M
+|     |  +- WriteFile cached
+|     |  +- compile obj cobra_prim safe aarch64-macos success 8s MaxRSS:435M
+|     |  +- WriteFile cached
+|     |  +- compile obj cobra_heap safe aarch64-macos success 9s MaxRSS:436M
+|     |  +- WriteFile cached
+|     |  +- compile obj cobra_links safe aarch64-macos success 8s MaxRSS:455M
+|     |  +- WriteFile cached
+|     |  +- compile obj cobra_json safe aarch64-macos success 9s MaxRSS:447M
+|     |  +- WriteFile cached
+|     |  +- compile obj cobra_stub safe aarch64-macos success 8s MaxRSS:437M
+|     |  +- WriteFile cached
+|     |  +- compile obj cobra_match safe aarch64-macos success 9s MaxRSS:431M
+|     |  +- WriteFile cached
+|     |  +- compile obj c_util safe aarch64-macos success 9s MaxRSS:429M
+|     |  +- compile obj cobra_lex safe aarch64-macos (reused)
+|     |  +- compile obj cobra_prep safe aarch64-macos (reused)
+|     |  +- compile obj cobra_prim safe aarch64-macos (reused)
+|     |  +- compile obj cobra_heap safe aarch64-macos (reused)
+|     |  +- compile obj cobra_links safe aarch64-macos (reused)
+|     |  +- compile obj cobra_json safe aarch64-macos (reused)
+|     |  +- compile obj cobra_stub safe aarch64-macos (reused)
+|     |  +- compile obj cobra_match safe aarch64-macos (reused)
+|     |  +- compile obj c_util safe aarch64-macos (reused)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
++- install zibra-binop success
+|  +- compile exe zibra-binop safe aarch64-macos success 10s MaxRSS:432M
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
++- install zibra-cfg success
+|  +- compile exe zibra-cfg safe aarch64-macos success 8s MaxRSS:430M
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
++- install zibra-deref success
+|  +- compile exe zibra-deref safe aarch64-macos success 9s MaxRSS:441M
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
++- install zibra-fct_param_counts success
+|  +- compile exe zibra-fct_param_counts safe aarch64-macos success 9s MaxRSS:435M
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
++- install zibra-find_stats success
+|  +- compile exe zibra-find_stats safe aarch64-macos success 8s MaxRSS:439M
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
++- install zibra-flatten success
+|  +- compile exe zibra-flatten safe aarch64-macos success 8s MaxRSS:441M
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
++- install zibra-float success
+|  +- compile exe zibra-float safe aarch64-macos success 9s MaxRSS:434M
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
++- install zibra-ident_check success
+|  +- compile exe zibra-ident_check safe aarch64-macos success 8s MaxRSS:441M
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
++- install zibra-ident_length success
+|  +- compile exe zibra-ident_length safe aarch64-macos success 9s MaxRSS:433M
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
++- install zibra-ifelseif success
+|  +- compile exe zibra-ifelseif safe aarch64-macos success 9s MaxRSS:441M
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
++- install zibra-igrep success
+|  +- compile exe zibra-igrep safe aarch64-macos success 9s MaxRSS:433M
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
++- install zibra-lf success
+|  +- compile exe zibra-lf safe aarch64-macos success 9s MaxRSS:435M
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
++- install zibra-misra2004 success
+|  +- compile exe zibra-misra2004 safe aarch64-macos success 5s MaxRSS:325M
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
++- install zibra-nomacros success
+|  +- compile exe zibra-nomacros safe aarch64-macos success 8s MaxRSS:434M
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
++- install zibra-nr_cases success
+|  +- compile exe zibra-nr_cases safe aarch64-macos success 10s MaxRSS:436M
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
++- install zibra-rule23_rule31 success
+|  +- compile exe zibra-rule23_rule31 safe aarch64-macos success 8s MaxRSS:441M
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
++- install zibra-scope_check success
+|  +- compile exe zibra-scope_check safe aarch64-macos success 9s MaxRSS:439M
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
++- install zibra-switch_default success
+|  +- compile exe zibra-switch_default safe aarch64-macos success 8s MaxRSS:427M
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
++- install zibra-cwe success
+|  +- compile exe zibra-cwe safe aarch64-macos success 10s MaxRSS:479M
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
++- install zibra-find_taint success
+|  +- compile exe zibra-find_taint safe aarch64-macos success 10s MaxRSS:440M
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
++- install zibra-duplicates success
+|  +- compile exe zibra-duplicates safe aarch64-macos success 10s MaxRSS:447M
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe aarch64-macos (+28 more reused dependencies)
++- install zibra-json_convert success
+|  +- compile exe zibra-json_convert safe aarch64-macos success 9s MaxRSS:440M
++- install zibra-stmnt_per_line success
+|  +- compile exe zibra-stmnt_per_line safe aarch64-macos success 9s MaxRSS:443M
++- install zibra-qsort success
+|  +- compile exe zibra-qsort safe aarch64-macos success 8s MaxRSS:434M
++- install zibra-rand success
+   +- compile exe zibra-rand safe aarch64-macos success 9s MaxRSS:433M
+install success
++- install zibra success
+   +- compile exe zibra safe aarch64-macos success 20s MaxRSS:810M
+      +- WriteFile generated (reused)
+

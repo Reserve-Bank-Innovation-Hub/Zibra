@@ -1,0 +1,10 @@
+expr: cannot parse: 'Ê )'
+expr: syntax error
+(Ê )
+ ^
+<-54>
+  1:    20  { int * i = ( int * ) arg ; 
+  1:          ...         ...           
+
+  2:    22  int local_cnt = 0 ; 
+  2:        ...                 

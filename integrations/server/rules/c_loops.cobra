@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+pe loop_bound: while ( [1 true] )
+ps json loop_bound
+pe loop_bound: for ( \; \; )
+ps json loop_bound

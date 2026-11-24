@@ -1,0 +1,139 @@
+1 core, 1 files, 21 tokens
+: m return
+2 matches
+: p
+
+  1:     1  alpha ( void ) { return 1 ; } 
+  1:                         ......       
+
+  2:     2  int beta ( void ) { return 2 ; } 
+  2:                            ......       
+: help
+Command Summary
+q is a qualifier (see below), s, t, and f are strings
+p and p2 are strings or expressions matching the text of a token
+short-hand / full-text / arguments / explanation
+ m      mark  [q] p [p2..] mark tokens matching p (optionally followed by p2 etc)
+ n      next  [p]      move marks forward one step, or to a token matching p
+ b      back  [p]      move marks back one step, or to a token matching p
+ s   stretch  [q] p [p2] add range from current marks upto token matching p
+ i   inspect  fnm lnr  show the lexical tokens on this line
+ j      jump           move marks to end of range, if specified
+ c  contains  [q] p [p2]  clear marked ranges not containing token(s)
+ e    extend  p [p2]   select those marked items followed by p [and p2]
+ r     reset           clear marks and ranges
+ w      with  (expr)   same as m & (expr): select marks with expr non-zero
+ a    append  f.c      append f.c to data structure
+ h   history           list history of commands
+ l      list  [n]      print a numbered list of marked tokens
+ d   display  [n [n2]] display all or a specific marked item from list
+ p       pre  [n [n2]] like display, but show preprocessed code
+ u      undo           undo effect of last operation on marks and ranges
+ ?         ?  [s]      print this list, or type help
+ q      quit           end cobra session
+
+        >n            save marks and ranges in set n: 1..3
+       >=n            same as >n
+        <n            restore marks and ranges from set n: 1..3
+       <=n            same as <n
+       <|n            or <+n, add marks and ranges from set n (union)
+       <&n            or <*n, keep only marks and ranges also in set n (intersect)
+       <^n            or <-n, keep only marks and ranges not in set n (subtract)
+       : s            execute the script named s (cf cmdline arg -f)
+       . f            same as 'import f'
+  import f            load and execute commands from file f (cf cmdline arg -f)
+       ! c            execute command(s) c in a background shell
+  %{  ...  %}         execute an inline Cobra program
+  def ... end         define a named script
+
+Additional commands that cannot be abbreviated:
+       cfg    fct         show control-flow graph for function fct (cf fcg)
+  comments                switch to the comments token sequence (cf source)
+   context    fct         show callers and callees of function fct
+       cpp    off|on    disable/re-enable preprocessing
+   default    c         set c as the default command on empty line (eg 'default !date'
+      fcts              mark all fct definitions
+       fcg    [f|*] [g] show fct call graph [from fct f] [to fct g]
+        ff    fct         find and display function fct
+        ft    t         mark the definition of structure type t
+      json    [msg]     print results of a pattern search (pe) in json format
+     ncore    n         set the number of cores to use to n
+     quiet    on|off    more/less verbose in script executions
+      save    n         alternative syntax for: >n
+        re    expr      match a token expression (cf commandline option -e expr)
+       pat    [Name:] pattern   match a pattern (optionally stored in set 'Name')
+        pe    [Name:] pattern   same as pat or pattern (pe=pattern expression)
+        pe    A: B [+-&] C pe set union, difference, or intersection of B and C, stored in A
+   restore    n         alternative syntax for: <n
+      seed    fnm       seed markings by reading JSON formatted Cobra output file fnm
+  setlinks              set .bound field for if/else/switch/case/break stmnts
+    source                switch to the source code token sequence (cf comments)
+    stream    [mode=text] [limit=N] [margin=N] when streaming input from stdin
+     terse    on|off    enable/disable display of details with d/l/p
+     track    start fnm|stop temporarily divert all output to fnm
+    unmark    p [p2]    alternative syntax for: mark no p [p2]
+   verbose    on|off    increas/decrease verbosity
+      view              list known command script names (also 'scripts')
+         =    [string [(expr)]    print nr of matches, with optional string/expr
+
+File Browsing
+  B file.c		browse file.c, starting at line 1
+  B file.c N		browse file.c, starting at line N
+  B N			continue browsing, moving to line N
+  B			continue browsing, advancing 20 lines
+  V file [N]		view the file with a popup tcl/tk window
+  F			list all currently open files
+  F name		print the full name of filenames containing name
+  G expr		grep -e "expr" in the source of all current files
+
+Qualifiers
+  in the above list [q] refers to an option qualifier, see below
+  p, and p2 can be strings or regular expressions
+  regular expressions must start with a forward slash '/'
+  n, n1, and n2 are integer numbers, and s is a string
+  qualifiers [q] can be:
+    no  -- to find non-matches (supported in: contains and mark)
+    ir  -- restrict to matching in ranges (supported in: mark, stretch)
+    &   -- (or 'and') restrict to marks that also match a new pattern (mark)
+    top -- restrict to matching at same nesting level as mark (contains, stretch)
+    up  -- restrict to matching one nesting level up as mark (contains, stretch)
+
+Token Patterns
+  token-names can be identifiers, operators, keywords, or tokens
+
+Token Types
+  names starting with @ are considered typenames, with the following meaning:
+    @cpp (preprocessor directive)
+    @modifier  (long, short, signed, unsigned)
+    @qualifier (const, volatile)
+    @storage   (static, extern, register, auto)
+    @type      (int, char, float, double, void)
+    @ident (identifier), @chr, @str (string), @key (C keyword), @oper (operator)
+    @const (or more specific: @const_int, @const_hex, @const_oct, const_flt, const_bin),
+    @cmnt (see Comment Handling below)
+  struct, union, and enum are categorized as @key (i.e., keywords)
+  commands can be separated by newlines or semi-colons
+
+Comment Handling
+  Comments (counting as white-space) are removed from the main token sequence, but
+  preserved in a separate token sequence. You can switch to that token seqience
+  with the 'comments' command, and switch back to the main sequence with the 'source'
+  command
+  (unless -cpp preprocessing is defined, which removes all comments
+  or when reading streaming input from stdin, which leaves all comments in place
+  all comment tokens keep their filename and linenumber attributes
+  the comment tokens also contain a .bound field that points to the sucessor token in
+  the original source text (which could of course still be another comment)
+  if starting cobra without the -cpp flag and you later enable preprocessing
+  with a 'cpp on' command, the separate token stream is preserved and remains accessible
+
+Expressions
+  expressions are boolean clauses enclosed in round braces
+  e.g.: mark (a <= b && (.lnr < 100 || .fnm == cobra_lib.c))
+  the usual arithmetic and boolean operators can be used.
+  operands can be constants or .len, .curly, .round, .bracket, .fct or .fnm
+
+Special Symbols
+  the symbol $$ refers to the text of the current token,
+  which can be useful with mark ir in scripts
+: quit

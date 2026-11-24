@@ -1,0 +1,166 @@
+# Editor integrations
+
+Zibra reviews C, C++, Objective-C/C++, Zig, Ada, Odin, Rust, Go, D, Java, C#,
+Kotlin, Swift, JavaScript, TypeScript, and Python source through one local
+language server, `zibra-lsp`. Every language is analyzed by the Cobra engine. Editor adapters share analysis, priority ordering, and batch state;
+adding an editor does not require another analyzer. The original Cobra engine
+and command-line tools remain available for their broader rule/query features.
+The old GUI launcher has been removed; the unchanged vendored GUI is retained
+only as provenance for the pinned Cobra distribution.
+
+## Build
+
+Use the repository's pinned Zig compiler:
+
+```sh
+zig build editors test-editors --release=safe -j1
+node integrations/vscode/protocol.test.js
+node integrations/vscode/extension.test.js
+node integrations/server/integration.test.js
+nvim --headless -u NONE -l integrations/neovim/test.lua
+```
+
+Keep `zig-out/bin/zibra-lsp` and `zig-out/bin/zibra` together, and put their directory
+on `PATH`. The server finds its engine beside itself, or accepts `--engine` with an
+absolute path. No network service, npm library, or Python runtime is needed for
+analysis. The VS Code packaging helper needs zip and Python 3; Zed's adapter needs
+its Rust extension SDK to compile. Editor adapters use their hosts' required
+languages and managed runtimes; they are not allocation-free programs.
+
+## Modes
+
+Human mode is the default. One server session exposes at most ten findings,
+ordered by:
+
+1. Memory allocation and unsafe memory operations.
+2. Assertions.
+3. Loop bounds.
+4. Explicit types, sizes, conversions, and options.
+5. Other rules, then file, line, and rule identifier for deterministic ties.
+
+The batch stays fixed while it is being repaired: fixing one of ten leaves nine,
+not ten. Only when the current batch is cleared does the server select the next
+up-to-ten findings. Opening another file queues its findings for later batches;
+closing a tab does not count as fixing its findings. Findings use source anchors
+that survive line insertions and whitespace changes. Changing an anchor's code
+can change its identity. Switching modes or restarting resets the human batch.
+
+Agentic mode publishes all detected findings in the reviewed documents. It does
+not autonomously edit code. Agents can consume standard LSP diagnostics or JSON:
+
+```sh
+zibra-lsp --review src/one.c src/two.zig --mode agentic
+```
+
+CLI reviews select their batch after all supplied files have been analyzed. CLI
+runs are independent; persistent batching is provided by the LSP process. An
+analysis failure produces an error, not a successful empty report.
+
+The review set consists of documents opened in this server session, including
+unsaved buffers. There is no automatic repository crawl. Each workspace/server
+instance has its own budget. The CLI accepts an explicit set of files.
+
+## Editors
+
+| Editor | Integration | Setup |
+| --- | --- | --- |
+| VS Code, Cursor, compatible clones | [Local extension](vscode/README.md) | Build a VSIX with `sh integrations/vscode/package.sh`, then Install from VSIX. Both binaries are included. |
+| Neovim 0.11+ | [Lua plugin](neovim/lua/zibra/init.lua) | Add `integrations/neovim` to runtimepath, then `require('zibra').setup()`. |
+| Zed | [Rust extension](zed/) | Use Install Dev Extension on `integrations/zed`; merge [settings](zed/settings.json). Requires the Rust `wasm32-wasip2` target and `zibra-lsp` on PATH. `Cargo.lock` pins `zed_extension_api` 0.7.0. |
+| Helix | [languages.toml](helix/languages.toml) | Merge into your Helix configuration. Change `config.mode` and restart the language server to switch modes. |
+| Vim with coc.nvim | [coc-settings.json](other/coc-settings.json) | Merge the server entry into `:CocConfig`. |
+| Sublime Text with LSP | [LSP settings](other/LSP.sublime-settings) | Merge the client into LSP package settings. |
+| Emacs with Eglot | [eglot.el](other/eglot.el) | Load the snippet and run `M-x eglot`. Eglot selects one server for the buffer. |
+
+Neovim example (replace the path):
+
+```lua
+vim.opt.runtimepath:append('/path/to/zibra/integrations/neovim')
+require('zibra').setup({ cmd = { '/path/to/zibra/zig-out/bin/zibra-lsp', '--stdio' } })
+```
+
+Commands: `:ZibraHuman`, `:ZibraAgentic`, `:ZibraReview`, `:ZibraStatus`.
+The Neovim and VS Code adapters are tested here. For the languages beyond C, C++
+and Zig, the Helix server names and Zed language names follow those editors'
+conventions but have not been run in Helix or Zed.
+Keep each language's own server (clangd, ZLS, rust-analyzer, gopls, ...) attached for
+completion and semantic language features.
+In Zed, change `lsp.zibra.initialization_options.mode` to `agentic` or `human` and
+restart the server. No binary downloader is built into these adapters.
+
+## Protocol for another editor
+
+Use standard LSP 3.17 over stdio with Content-Length framing. Initialize with
+`initializationOptions: {"mode":"human"}` (or `agentic`). The server advertises
+UTF-16 positions and full document synchronization. Send `didOpen`, full-text
+`didChange`, optional `didSave`, and `didClose`; render `publishDiagnostics`.
+Do not implement another per-file truncation layer in the client.
+
+Change modes with `workspace/didChangeConfiguration` and
+`settings: {"zibra":{"mode":"agentic"}}`, or execute `zibra.setMode` with
+`arguments: ["agentic"]`. Execute `zibra.review` to recheck known buffers.
+The optional `zibra/status` request and notification return
+`{mode,total,visible,complete}`. `complete` indicates whether the current analysis
+succeeded; it does not mean human mode exposes every result. Diagnostics carry
+`code`, `source`, and `data: {category,priority}`. Notifications with failed
+analysis are logged, and previous findings retain their analyzed version.
+
+See [the protocol tests](server/integration.test.js) for an executable client.
+VS Code's [framing/transport module](vscode/protocol.js) has no editor dependency.
+
+## Rules and bounds
+
+Every language is analyzed by the Cobra engine: the server runs embedded, trusted
+per-language rule scripts ([server/rules](server/rules), composed in
+[rules.zig](server/rules.zig)) in a private temporary directory; workspace
+`.cobra_run` files and shell rules are not executed. There is no language-specific
+scanner. Line width, a property of the text, is the one check made outside the engine.
+Ada, C++/Objective-C++, Java and Python use the engine's own token maps (`-Ada`,
+`-C++`, `-Java`, `-Python`); the other languages use its default C-like map.
+
+| Memory model | Languages | Static-allocation rule |
+| --- | --- | --- |
+| Manual | C, C++, Objective-C/C++, Zig, Ada, Odin | Reported |
+| Ownership | Rust | Exempt |
+| Garbage collected or reference counted | Go, D, Java, C#, Kotlin, Swift, JavaScript, TypeScript, Python | Exempt |
+
+Checks cover allocation calls (manual memory only), unsafe C string calls, direct
+assertions, unbounded loops, architecture-sized integer types, empty Zig call
+options, direct recursion, function length, line width, and Zig function naming,
+in the form each language writes them. Python's indentation blocks have no closing
+token, so only its loop rule applies. [The fixtures](server/fixtures) give each
+language's expected findings and are checked against the real server.
+
+Known engine token-map limits: a Rust lifetime (`'a`) or an Ada attribute tick
+(`X'Length`) is read as the start of a character literal up to the next tick on that
+line, which can hide a function head on that line; on 200 sampled files each, about
+9% of Rust function bodies were missed, and Ada function findings changed by about
+10% in both directions. Text in Zig `\\` multiline strings is
+read as code, and Zig functions with quoted names (`@"type"`) are not checked. Against
+the previous Zig syntax-parser checks on the Zig standard library and this
+repository (594 files, 30,929 findings), the engine rules reproduce all but 10 and
+add 13; 18 of those 23 come from the two Zig limits above. Engine diagnostics on
+stderr, such as its warning for comments longer than 2,048 characters, fail the
+analysis rather than being ignored.
+
+The explicitness priority is also the category for future conversion checks.
+General conversion safety, indirect recursion, meaningful assertions, ownership,
+and termination proofs still require human review. Results are candidates, not a
+conformance certificate.
+
+Each server reserves its own processing memory at startup. Limits: 64 reviewed
+documents, 1 MiB UTF-8 source and 65,536 lines per document, 16,384 findings,
+8 MiB protocol bodies,
+64 JSON nesting levels, and a ten-second backend invocation timeout. Exceeding a
+limit reports an error instead of silently truncating agentic results. The server
+retains closed documents so their unresolved batch items cannot disappear by
+closing a tab; restart to begin a new session. Each rule reports at most one
+candidate per source line. Unicode positions use UTF-16 code units.
+
+Executed checks and editor-host limitations are recorded in
+[the validation report](../evidence/editor-review-2026-11-08/README.md).
+
+Original integration code is Apache-2.0. Bundled engine binaries retain Cobra
+and linked-component terms; packaged extensions include the repository's license
+and provenance notices. The translated engine's full Tiger Style rewrite and
+native macOS/Windows behavioral validation remain separate unfinished work.

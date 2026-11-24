@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0
+# Kotlin (garbage collected): no static-allocation rule. Kotlin integer types
+# have fixed widths. Expression bodies (fun f() = x) have no block to review.
+# Heads: fun name, fun Receiver.name and fun <T> name, then ( parameters ) : type {.
+pe loop_bound: while ( [true 1] )
+ps json loop_bound
+pe assertions: k:@ident . ( .* ) ^[\; { } = fun if for while when]* { ^[assert require check]* } <1> @1 (:k.txt == "fun")
+ps json assertions
+pe assertions: k:@ident . ( .* ) ^[\; { } = fun if for while when]* { ^[assert require check]* [assert require check] ^[assert require check]* } <1> @1 (:k.txt == "fun")
+ps json assertions
+pe recursion: fun x:@ident ( .* ) ^[\; { } = fun if for while when]* { .* :x ( .* ) .* }
+ps json recursion
+pe function_length: k:@ident . ( .* ) ^[\; { } = fun if for while when]* { .* } <1> @1 (:k.txt == "fun" && .lnr - :k.lnr >= 70)
+ps json function_length
+pe assertions: k:@ident . \. . ( .* ) ^[\; { } = fun if for while when]* { ^[assert require check]* } <1> @1 (:k.txt == "fun")
+ps json assertions
+pe assertions: k:@ident . \. . ( .* ) ^[\; { } = fun if for while when]* { ^[assert require check]* [assert require check] ^[assert require check]* } <1> @1 (:k.txt == "fun")
+ps json assertions
+pe recursion: fun @ident \. x:@ident ( .* ) ^[\; { } = fun if for while when]* { .* :x ( .* ) .* }
+ps json recursion
+pe function_length: k:@ident . \. . ( .* ) ^[\; { } = fun if for while when]* { .* } <1> @1 (:k.txt == "fun" && .lnr - :k.lnr >= 70)
+ps json function_length
+pe assertions: k:@ident \< .* \> . ( .* ) ^[\; { } = fun if for while when]* { ^[assert require check]* } <1> @1 (:k.txt == "fun")
+ps json assertions
+pe assertions: k:@ident \< .* \> . ( .* ) ^[\; { } = fun if for while when]* { ^[assert require check]* [assert require check] ^[assert require check]* } <1> @1 (:k.txt == "fun")
+ps json assertions
+pe recursion: fun \< .* \> x:@ident ( .* ) ^[\; { } = fun if for while when]* { .* :x ( .* ) .* }
+ps json recursion
+pe function_length: k:@ident \< .* \> . ( .* ) ^[\; { } = fun if for while when]* { .* } <1> @1 (:k.txt == "fun" && .lnr - :k.lnr >= 70)
+ps json function_length

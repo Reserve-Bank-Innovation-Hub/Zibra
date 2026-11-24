@@ -1,0 +1,5 @@
+#define SUM(a,b) ((a)+(b))
+#if 0
+int hidden;
+#endif
+int visible = SUM(1, 2);

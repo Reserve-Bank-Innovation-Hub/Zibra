@@ -1,0 +1,66 @@
+[
+  { "type"	:	"Patterns",
+    "message"	:	"r = r -> nxt ;",
+    "source"	:	"{	do {	r = r->nxt;",
+    "file"	:	"upstream/src/cobra_sym.c",
+    "line"	:	29,
+    "cobra"	:	"1 4 6"
+  }
+,
+  { "type"	:	"Patterns",
+    "message"	:	"r = r -> nxt ;",
+    "source"	:	"r = r->nxt;",
+    "file"	:	"upstream/src/cobra_sym.c",
+    "line"	:	49,
+    "cobra"	:	"1 1 6"
+  }
+,
+  { "type"	:	"Patterns",
+    "message"	:	"r = r -> nxt ;",
+    "source"	:	"{	r = r->nxt;",
+    "file"	:	"upstream/src/cobra_sym.c",
+    "line"	:	51,
+    "cobra"	:	"1 2 6"
+  }
+,
+  { "type"	:	"Patterns",
+    "message"	:	"r = r -> nxt ;",
+    "source"	:	"r = r->nxt;",
+    "file"	:	"upstream/src/cobra_sym.c",
+    "line"	:	65,
+    "cobra"	:	"1 1 6"
+  }
+,
+  { "type"	:	"Patterns",
+    "message"	:	"r = r -> nxt ;",
+    "source"	:	"{	r = r->nxt;",
+    "file"	:	"upstream/src/cobra_sym.c",
+    "line"	:	72,
+    "cobra"	:	"1 2 6"
+  }
+,
+  { "type"	:	"Patterns",
+    "message"	:	"r = r -> nxt ;",
+    "source"	:	"r = r->nxt;",
+    "file"	:	"upstream/src/cobra_sym.c",
+    "line"	:	89,
+    "cobra"	:	"1 1 6"
+  }
+,
+  { "type"	:	"Patterns",
+    "message"	:	"r = r -> nxt ;",
+    "source"	:	"{	r = r->nxt;",
+    "file"	:	"upstream/src/cobra_sym.c",
+    "line"	:	102,
+    "cobra"	:	"1 2 6"
+  }
+,
+  { "type"	:	"Patterns",
+    "message"	:	"r = r -> nxt ;",
+    "source"	:	"{	r = r->nxt;",
+    "file"	:	"upstream/src/cobra_sym.c",
+    "line"	:	105,
+    "cobra"	:	"1 2 6"
+  }
+
+]

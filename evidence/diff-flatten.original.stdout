@@ -1,0 +1,8 @@
+
+  1 ; 
+  2 int global_count ; 
+  3 void release ( ) { } 
+  4 int compute ( ) { 
+ 10 } 
+ 11 int main ( ) { } 
+ 12 EOF 

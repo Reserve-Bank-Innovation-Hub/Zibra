@@ -1,0 +1,20 @@
+
+requires 3.9
+
+. reverse_null.def
+
+check_reverse_null
+
+ps list Reverse_Null
+
+!rm -f _Reverse_Null.txt
+track start _Reverse_Null.txt
+	terse on
+	dp Reverse_Null
+	terse off
+track stop
+
+# report
+!if [ -s _Reverse_Null.txt ] ; then echo "detailed results are in file _Reverse_Null.txt"; fi
+# cleanup
+!if [ -s _Reverse_Null.txt ] ; then true; else rm -f _Reverse_Null.txt; fi

@@ -1,0 +1,46 @@
+
+!echo "Rule 30 (Required) All automatic variables shall have been assigned a value before being used."
+# XXX use the weak uninit check
+
+!echo "Rule 43 (Required) Implicit type conversions which may result in a loss of information shall not be used."
+# tbd
+
+!echo "Rule 46 (Required) The value of an expression shall be the same under any order of evaluation that the standard permits."
+# tbd
+
+!echo "Rule 47 (Advisory) No dependence should be placed on C's operator precedence rules in expressions. When an expression contains several operators, and these operators have different levels of precedence, parentheses should be used to enforce the desired precedences."
+# tbd
+
+!echo "Rule 48 (Advisory) Mixed precision arithmetic should use explicit casting to generate the desired result."
+# tbd
+
+!echo "Rule 51 (Advisory) Evaluation of constant unsigned integer expressions should not lead to wrap-around."
+# tbd
+
+!echo "Rule 66 (Advisory) Only expressions concerned with loop control should appear within a for statement."
+# tbd - the same var should appear in each of the three parts
+
+!echo "Rule 74 (Required) If identifiers are given for any of the parameters, then the identifiers used in the declaration and definition shall be identical."
+# XXX add check
+
+!echo "Rule 81 (Advisory) const qualification should be used on function parameters which are passed by reference, where it is intended that the function will not modify the parameter."
+# can check for params that aren't modifed in fct body, and recommend const qualifiers
+
+!echo "Rule 90 (Required) C macros shall only be used for symbolic constants, function-like macros, type qualifiers and storage class specifiers."
+# tbd
+
+!echo "Rule 97 (Advisory) Identifiers in pre-processor directives should be defined before use."
+# ie they should not default to 0 by being undefined (ifdef A must be preceded by undef A if undefined)
+# XXX check requires reading .h files in correct order (not as in cobra *.h *.c or cobra *.[ch] )
+
+!echo "Rule 104 (Required) Non-constant pointers to functions shall not be used."
+# XXX add check for fct pointers
+
+!echo "Rule 105 (Required) All the functions pointed to by a single pointer to function shall be identical in the number and type of parameters and the return type."
+# tbd
+
+!echo "Rule 108 (Required) In the specification of a structure or union type, all members of the structure or union shall be fully specified."
+# tbd
+
+!echo "Rule 117 (Required) The validity of values passed to (and received from) library functions shall be checked."
+# tbd

@@ -1,0 +1,770 @@
+expr: fixture
+
+^
+<0>expr: fixture
+
+^
+<1>expr: fixture
+
+^
+<2>expr: fixture
+
+^
+<3>expr: fixture
+
+^
+<4>expr: fixture
+
+^
+<5>expr: fixture
+
+^
+<6>expr: fixture
+
+^
+<7>expr: fixture
+
+^
+<8>expr: fixture
+	
+^
+<9>expr: fixture
+
+
+^
+<10>expr: fixture
+
+^
+<11>expr: fixture
+
+^
+<12>expr: fixture
+
+^
+<13>expr: fixture
+
+^
+<14>expr: fixture
+
+^
+<15>expr: fixture
+
+^
+<16>expr: fixture
+
+^
+<17>expr: fixture
+
+^
+<18>expr: fixture
+
+^
+<19>expr: fixture
+
+^
+<20>expr: fixture
+
+^
+<21>expr: fixture
+
+^
+<22>expr: fixture
+
+^
+<23>expr: fixture
+
+^
+<24>expr: fixture
+
+^
+<25>expr: fixture
+
+^
+<26>expr: fixture
+
+^
+<27>expr: fixture
+
+^
+<28>expr: fixture
+
+^
+<29>expr: fixture
+
+^
+<30>expr: fixture
+
+^
+<31>expr: fixture
+ 
+^
+<32>expr: fixture
+!
+^
+<33>expr: fixture
+"
+^
+<34>expr: fixture
+#
+^
+<35>expr: fixture
+$
+^
+<36>expr: fixture
+%
+^
+<37>expr: fixture
+&
+^
+<38>expr: fixture
+'
+^
+<39>expr: fixture
+(
+^
+<40>expr: fixture
+)
+^
+<41>expr: fixture
+*
+^
+<42>expr: fixture
++
+^
+<43>expr: fixture
+,
+^
+<44>expr: fixture
+-
+^
+<45>expr: fixture
+.
+^
+<46>expr: fixture
+/
+^
+<47>expr: fixture
+0
+^
+<48>expr: fixture
+1
+^
+<49>expr: fixture
+2
+^
+<50>expr: fixture
+3
+^
+<51>expr: fixture
+4
+^
+<52>expr: fixture
+5
+^
+<53>expr: fixture
+6
+^
+<54>expr: fixture
+7
+^
+<55>expr: fixture
+8
+^
+<56>expr: fixture
+9
+^
+<57>expr: fixture
+:
+^
+<58>expr: fixture
+;
+^
+<59>expr: fixture
+<
+^
+<60>expr: fixture
+=
+^
+<61>expr: fixture
+>
+^
+<62>expr: fixture
+?
+^
+<63>expr: fixture
+@
+^
+<64>expr: fixture
+A
+^
+<65>expr: fixture
+B
+^
+<66>expr: fixture
+C
+^
+<67>expr: fixture
+D
+^
+<68>expr: fixture
+E
+^
+<69>expr: fixture
+F
+^
+<70>expr: fixture
+G
+^
+<71>expr: fixture
+H
+^
+<72>expr: fixture
+I
+^
+<73>expr: fixture
+J
+^
+<74>expr: fixture
+K
+^
+<75>expr: fixture
+L
+^
+<76>expr: fixture
+M
+^
+<77>expr: fixture
+N
+^
+<78>expr: fixture
+O
+^
+<79>expr: fixture
+P
+^
+<80>expr: fixture
+Q
+^
+<81>expr: fixture
+R
+^
+<82>expr: fixture
+S
+^
+<83>expr: fixture
+T
+^
+<84>expr: fixture
+U
+^
+<85>expr: fixture
+V
+^
+<86>expr: fixture
+W
+^
+<87>expr: fixture
+X
+^
+<88>expr: fixture
+Y
+^
+<89>expr: fixture
+Z
+^
+<90>expr: fixture
+[
+^
+<91>expr: fixture
+\
+^
+<92>expr: fixture
+]
+^
+<93>expr: fixture
+^
+^
+<94>expr: fixture
+_
+^
+<95>expr: fixture
+`
+^
+<96>expr: fixture
+a
+^
+<97>expr: fixture
+b
+^
+<98>expr: fixture
+c
+^
+<99>expr: fixture
+d
+^
+<100>expr: fixture
+e
+^
+<101>expr: fixture
+f
+^
+<102>expr: fixture
+g
+^
+<103>expr: fixture
+h
+^
+<104>expr: fixture
+i
+^
+<105>expr: fixture
+j
+^
+<106>expr: fixture
+k
+^
+<107>expr: fixture
+l
+^
+<108>expr: fixture
+m
+^
+<109>expr: fixture
+n
+^
+<110>expr: fixture
+o
+^
+<111>expr: fixture
+p
+^
+<112>expr: fixture
+q
+^
+<113>expr: fixture
+r
+^
+<114>expr: fixture
+s
+^
+<115>expr: fixture
+t
+^
+<116>expr: fixture
+u
+^
+<117>expr: fixture
+v
+^
+<118>expr: fixture
+w
+^
+<119>expr: fixture
+x
+^
+<120>expr: fixture
+y
+^
+<121>expr: fixture
+z
+^
+<122>expr: fixture
+{
+^
+<123>expr: fixture
+|
+^
+<124>expr: fixture
+}
+^
+<125>expr: fixture
+~
+^
+<126>expr: fixture
+
+^
+<127>expr: fixture
+Ä
+^
+<-128>expr: fixture
+Å
+^
+<-127>expr: fixture
+Ç
+^
+<-126>expr: fixture
+É
+^
+<-125>expr: fixture
+Ñ
+^
+<-124>expr: fixture
+Ö
+^
+<-123>expr: fixture
+Ü
+^
+<-122>expr: fixture
+á
+^
+<-121>expr: fixture
+à
+^
+<-120>expr: fixture
+â
+^
+<-119>expr: fixture
+ä
+^
+<-118>expr: fixture
+ã
+^
+<-117>expr: fixture
+å
+^
+<-116>expr: fixture
+ç
+^
+<-115>expr: fixture
+é
+^
+<-114>expr: fixture
+è
+^
+<-113>expr: fixture
+ê
+^
+<-112>expr: fixture
+ë
+^
+<-111>expr: fixture
+í
+^
+<-110>expr: fixture
+ì
+^
+<-109>expr: fixture
+î
+^
+<-108>expr: fixture
+ï
+^
+<-107>expr: fixture
+ñ
+^
+<-106>expr: fixture
+ó
+^
+<-105>expr: fixture
+ò
+^
+<-104>expr: fixture
+ô
+^
+<-103>expr: fixture
+ö
+^
+<-102>expr: fixture
+õ
+^
+<-101>expr: fixture
+ú
+^
+<-100>expr: fixture
+ù
+^
+<-99>expr: fixture
+û
+^
+<-98>expr: fixture
+ü
+^
+<-97>expr: fixture
+†
+^
+<-96>expr: fixture
+°
+^
+<-95>expr: fixture
+¢
+^
+<-94>expr: fixture
+£
+^
+<-93>expr: fixture
+§
+^
+<-92>expr: fixture
+•
+^
+<-91>expr: fixture
+¶
+^
+<-90>expr: fixture
+ß
+^
+<-89>expr: fixture
+®
+^
+<-88>expr: fixture
+©
+^
+<-87>expr: fixture
+™
+^
+<-86>expr: fixture
+´
+^
+<-85>expr: fixture
+¨
+^
+<-84>expr: fixture
+≠
+^
+<-83>expr: fixture
+Æ
+^
+<-82>expr: fixture
+Ø
+^
+<-81>expr: fixture
+∞
+^
+<-80>expr: fixture
+±
+^
+<-79>expr: fixture
+≤
+^
+<-78>expr: fixture
+≥
+^
+<-77>expr: fixture
+¥
+^
+<-76>expr: fixture
+µ
+^
+<-75>expr: fixture
+∂
+^
+<-74>expr: fixture
+∑
+^
+<-73>expr: fixture
+∏
+^
+<-72>expr: fixture
+π
+^
+<-71>expr: fixture
+∫
+^
+<-70>expr: fixture
+ª
+^
+<-69>expr: fixture
+º
+^
+<-68>expr: fixture
+Ω
+^
+<-67>expr: fixture
+æ
+^
+<-66>expr: fixture
+ø
+^
+<-65>expr: fixture
+¿
+^
+<-64>expr: fixture
+¡
+^
+<-63>expr: fixture
+¬
+^
+<-62>expr: fixture
+√
+^
+<-61>expr: fixture
+ƒ
+^
+<-60>expr: fixture
+≈
+^
+<-59>expr: fixture
+∆
+^
+<-58>expr: fixture
+«
+^
+<-57>expr: fixture
+»
+^
+<-56>expr: fixture
+…
+^
+<-55>expr: fixture
+ 
+^
+<-54>expr: fixture
+À
+^
+<-53>expr: fixture
+Ã
+^
+<-52>expr: fixture
+Õ
+^
+<-51>expr: fixture
+Œ
+^
+<-50>expr: fixture
+œ
+^
+<-49>expr: fixture
+–
+^
+<-48>expr: fixture
+—
+^
+<-47>expr: fixture
+“
+^
+<-46>expr: fixture
+”
+^
+<-45>expr: fixture
+‘
+^
+<-44>expr: fixture
+’
+^
+<-43>expr: fixture
+÷
+^
+<-42>expr: fixture
+◊
+^
+<-41>expr: fixture
+ÿ
+^
+<-40>expr: fixture
+Ÿ
+^
+<-39>expr: fixture
+⁄
+^
+<-38>expr: fixture
+€
+^
+<-37>expr: fixture
+‹
+^
+<-36>expr: fixture
+›
+^
+<-35>expr: fixture
+ﬁ
+^
+<-34>expr: fixture
+ﬂ
+^
+<-33>expr: fixture
+‡
+^
+<-32>expr: fixture
+·
+^
+<-31>expr: fixture
+‚
+^
+<-30>expr: fixture
+„
+^
+<-29>expr: fixture
+‰
+^
+<-28>expr: fixture
+Â
+^
+<-27>expr: fixture
+Ê
+^
+<-26>expr: fixture
+Á
+^
+<-25>expr: fixture
+Ë
+^
+<-24>expr: fixture
+È
+^
+<-23>expr: fixture
+Í
+^
+<-22>expr: fixture
+Î
+^
+<-21>expr: fixture
+Ï
+^
+<-20>expr: fixture
+Ì
+^
+<-19>expr: fixture
+Ó
+^
+<-18>expr: fixture
+Ô
+^
+<-17>expr: fixture
+
+^
+<-16>expr: fixture
+Ò
+^
+<-15>expr: fixture
+Ú
+^
+<-14>expr: fixture
+Û
+^
+<-13>expr: fixture
+Ù
+^
+<-12>expr: fixture
+ı
+^
+<-11>expr: fixture
+ˆ
+^
+<-10>expr: fixture
+˜
+^
+<-9>expr: fixture
+¯
+^
+<-8>expr: fixture
+˘
+^
+<-7>expr: fixture
+˙
+^
+<-6>expr: fixture
+˚
+^
+<-5>expr: fixture
+¸
+^
+<-4>expr: fixture
+˝
+^
+<-3>expr: fixture
+˛
+^
+<-2>expr: fixture
+ˇ
+^
+<-1>

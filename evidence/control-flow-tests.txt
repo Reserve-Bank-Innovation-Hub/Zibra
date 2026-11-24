@@ -1,0 +1,7 @@
+1/6 control_flow_tests.test.executed C and translated Zig agree across goto structured control and local lifetimes...OK
+2/6 prepare.test.markers preserve comments strings and forward or backward edges...OK
+3/6 prepare.test.computed goto fails explicitly...OK
+4/6 prepare.test.ternary value sharing a goto label is not rewritten as a label...OK
+5/6 fix.test.C literal decay is explicit and quoted code is not rewritten...OK
+6/6 lower.test.structured loops, forward and backward goto, scoped locals lower without marker calls...OK
+All 6 tests passed.

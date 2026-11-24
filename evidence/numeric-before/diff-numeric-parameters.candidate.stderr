@@ -1,0 +1,2 @@
+error: parameter name 'value' clashes with a global variable named 'value'
+error: parameter name 'value' clashes with a global variable named 'value'

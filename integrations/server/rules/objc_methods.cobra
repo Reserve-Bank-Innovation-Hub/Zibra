@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Apache-2.0
+# Objective-C method bodies: [- +] ( type ) selector [: ( type ) name ...] { body }.
+# The selector forms are explicit so that casts inside expressions do not match.
+pe assertions: [- +] ( .* ) x:@ident { ^/[Aa]ssert* }
+ps json assertions
+pe assertions: [- +] ( .* ) x:@ident { ^/[Aa]ssert* /[Aa]ssert ^/[Aa]ssert* }
+ps json assertions
+pe assertions: [- +] ( .* ) x:@ident : ( .* ) @ident ^[\; { }]* { ^/[Aa]ssert* }
+ps json assertions
+pe assertions: [- +] ( .* ) x:@ident : ( .* ) @ident ^[\; { }]* { ^/[Aa]ssert* /[Aa]ssert ^/[Aa]ssert* }
+ps json assertions
+pe function_length: [- +] ( .* ) x:@ident { .* } <1> @1 (.lnr - :x.lnr >= 70)
+ps json function_length
+pe function_length: [- +] ( .* ) x:@ident : ( .* ) @ident ^[\; { }]* { .* } <1> @1 (.lnr - :x.lnr >= 70)
+ps json function_length

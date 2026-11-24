@@ -1,0 +1,16 @@
+expr: cannot parse: '€ )'
+expr: syntax error
+(€ )
+ ^
+<128>
+  1:     2  int compute ( int value ) { 
+  1:        ...           ...           
+
+  2:     3  int result = 0 ; 
+  2:        ...              
+
+  3:     4  for ( int i = 0 ; i < value ; ++ i ) { result += i ; } 
+  3:              ...                                              
+
+  4:     8  int main ( void ) { return compute ( 8 ) ; } 
+  4:        ...                                          

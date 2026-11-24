@@ -1,0 +1,9 @@
+usage: json_convert [options] -f filename.json
+  -V -- print version number and exit
+  -v -- prints the nr of valid records read on standard output
+  -a -- use an alternate output format for SARIF
+  -junit -- produce output in JUNIT format (default)
+  -sarif -- produce output in SARIF format
+  -base=pathname -- add a uriBaseId field set to pathname (SARIF format)
+   pathname must contain at least one / and no " characters
+  -f filename -- read JSON input from filename

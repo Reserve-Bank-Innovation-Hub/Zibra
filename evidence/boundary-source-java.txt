@@ -1,0 +1,1 @@
+public class Demo { private final int value = 1; synchronized int get() { return value; } }

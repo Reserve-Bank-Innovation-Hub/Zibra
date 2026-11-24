@@ -1,0 +1,23 @@
+install
++- install zibra
+   +- compile exe zibra safe x86_64-linux-musl 4 errors
+generated/src/cobra_json.zig:1809:24: error: expected ']', found 'an identifier'
+var __zibra_v7719_r: [*__zibra_v6969_c]u8 = undefined;
+                       ^~~~~~~~~~~~~~~
+generated/src/cobra_lex.zig:2785:24: error: expected ']', found 'an identifier'
+var __zibra_v9358_s: [*__zibra_v9317_c]u8 = undefined;
+                       ^~~~~~~~~~~~~~~
+generated/src/cobra_lib.zig:3249:25: error: expected ']', found 'an identifier'
+var __zibra_v14398_c: [*__zibra_v14398_c]u8 = undefined;
+                        ^~~~~~~~~~~~~~~~
+generated/src/cobra_te.zig:5575:25: error: expected ']', found 'an identifier'
+var __zibra_v24966_c: [*__zibra_v24966_c]List = undefined;
+                        ^~~~~~~~~~~~~~~~
+error: 4 compilation errors
+failed command: /home/a/code/phase2-center/dependencies/zig/zig build-exe -Osafe -target x86_64-linux-musl -mcpu baseline -Mroot=main.zig -lc --cache-dir tooling/cache-build --global-cache-dir tooling/global-cache --build-root . --name zibra -static --zig-lib-dir /home/a/code/phase2-center/dependencies/zig/lib/ --listen=-
+
+Build Summary: 0/3 steps succeeded (1 failed)
+install transitive failure
++- install zibra transitive failure
+   +- compile exe zibra safe x86_64-linux-musl 4 errors
+

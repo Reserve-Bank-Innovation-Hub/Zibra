@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0
+# Ada (manual memory; run with the engine's -Ada token map). Subprogram bodies are
+# [procedure function] Name ... is ... end Name ;. Specifications, renamings and
+# generic instantiations have no `end Name ;` and do not match. A body includes
+# its nested subprograms, so their assertions count toward the outer body too.
+# Allocators are `new` except in `is new` (derived types, instantiations).
+pe allocation: ^is new
+ps json allocation
+pe allocation: [Unchecked_Deallocation unchecked_deallocation UNCHECKED_DEALLOCATION]
+ps json allocation
+%{
+	if (.txt == "loop"
+	&&  (.prv.txt == ";" || .prv.txt == "begin" || .prv.txt == "then"
+	||   .prv.txt == "else" || .prv.txt == ":" || .prv.txt == ">"))
+	{	add_pattern(loop_bound, ., .);
+	}
+%}
+ps json loop_bound
+pe loop_bound: while [True true TRUE] loop
+ps json loop_bound
+pe explicit_integer: [Integer Natural Positive Long_Integer Short_Integer]
+ps json explicit_integer
+pe assertions: [procedure function] x:@ident ^\;* is ^[Assert assert ASSERT]* end :x \;
+ps json assertions
+pe assertions: [procedure function] x:@ident ^\;* is ^[Assert assert ASSERT]* [Assert assert ASSERT] ^[Assert assert ASSERT]* end :x \;
+ps json assertions
+pe recursion: [procedure function] x:@ident ^\;* is .* :x ( .* ) .* end :x \;
+ps json recursion
+pe function_length: [procedure function] x:@ident ^\;* is .* end <1> :x \; @1 (.lnr - :x.lnr >= 70)
+ps json function_length

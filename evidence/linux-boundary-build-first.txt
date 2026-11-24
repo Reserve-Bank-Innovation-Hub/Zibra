@@ -1,0 +1,474 @@
+1/3 prepare.test.markers preserve comments strings and forward or backward edges...OK
+2/3 prepare.test.computed goto fails explicitly...OK
+3/3 prepare.test.ternary value sharing a goto label is not rewritten as a label...OK
+All 3 tests passed.
+1/1 lower.test.structured loops, forward and backward goto, scoped locals lower without marker calls...OK
+All 1 tests passed.
+1/3 fix.test.signed lexer promotions touch two reads once and preserve unsigned targets...OK
+2/3 fix.test.C literal decay is explicit and quoted code is not rewritten...OK
+3/3 fix.test.pinned repairs reject missing and unexpectedly repeated source forms...src/cobra_heap.c: repair pattern @as(usize, @intCast(-@as(c_int, 1))): expected 1, found 0
+src/cobra_prep.c: repair pattern strstr(progname, "cobra"): expected 1, found 2
+OK
+All 3 tests passed.
+1/10 control_flow_tests.test.executed C and translated Zig agree across goto structured control and local lifetimes...OK
+2/10 control_flow_tests.test.translated upstream quicksort preserves empty singleton duplicate and extreme arrays...OK
+3/10 control_flow_tests.test.actual upstream lexer promotes all 256 bytes and EOF with signed char semantics...OK
+4/10 prepare.test.markers preserve comments strings and forward or backward edges...OK
+5/10 prepare.test.computed goto fails explicitly...OK
+6/10 prepare.test.ternary value sharing a goto label is not rewritten as a label...OK
+7/10 fix.test.signed lexer promotions touch two reads once and preserve unsigned targets...OK
+8/10 fix.test.C literal decay is explicit and quoted code is not rewritten...OK
+9/10 fix.test.pinned repairs reject missing and unexpectedly repeated source forms...src/cobra_heap.c: repair pattern @as(usize, @intCast(-@as(c_int, 1))): expected 1, found 0
+src/cobra_prep.c: repair pattern strstr(progname, "cobra"): expected 1, found 2
+OK
+10/10 lower.test.structured loops, forward and backward goto, scoped locals lower without marker calls...OK
+All 10 tests passed.
+1/12 darwin_tests.test.Darwin asm labels link to exact C symbols and Blocks-only declarations fail on use...OK
+2/12 darwin_tests.test.fortified calls preserve compiler bounds successful writes and aborts...OK
+3/12 darwin.test.fortified operation preparation retains runtime checks and ignores strings...OK
+4/12 darwin.test.Darwin assembly labels preserve exact suffixes and require matching externs...unmatched Darwin asm declaration renamed -> renamed$DARWIN_EXTSN
+OK
+5/12 darwin.test.Darwin semaphore failure comparison uses exact address bits and checked occurrence counts...OK
+6/12 prepare.test.markers preserve comments strings and forward or backward edges...OK
+7/12 prepare.test.computed goto fails explicitly...OK
+8/12 prepare.test.ternary value sharing a goto label is not rewritten as a label...OK
+9/12 lower.test.structured loops, forward and backward goto, scoped locals lower without marker calls...OK
+10/12 fix.test.signed lexer promotions touch two reads once and preserve unsigned targets...OK
+11/12 fix.test.C literal decay is explicit and quoted code is not rewritten...OK
+12/12 fix.test.pinned repairs reject missing and unexpectedly repeated source forms...src/cobra_heap.c: repair pattern @as(usize, @intCast(-@as(c_int, 1))): expected 1, found 0
+src/cobra_prep.c: repair pattern strstr(progname, "cobra"): expected 1, found 2
+OK
+All 12 tests passed.
+test
++- run test 13 pass, 2 fail (15 total)
+error: 'differential.test.random generator executes under the same fixed clock' failed:
+       DIFFERENCE rand-fixed-0-1-1: original=exited with code 2, translated=exited with code 1
+       case rand-fixed-0-1-1: TestUnexpectedResult
+       DIFFERENCE rand-fixed-0-1-97: original=exited with code 3, translated=exited with code 1
+       case rand-fixed-0-1-97: TestUnexpectedResult
+       DIFFERENCE rand-fixed-0-1-2147483647: original=exited with code 11, translated=exited with code 1
+       case rand-fixed-0-1-2147483647: TestUnexpectedResult
+       DIFFERENCE rand-fixed-0-10-1: original=exited with code 2, translated=exited with code 10
+       case rand-fixed-0-10-1: TestUnexpectedResult
+       DIFFERENCE rand-fixed-0-10-97: original=exited with code 3, translated=exited with code 10
+       case rand-fixed-0-10-97: TestUnexpectedResult
+       DIFFERENCE rand-fixed-0-10-2147483647: original=exited with code 11, translated=exited with code 10
+       case rand-fixed-0-10-2147483647: TestUnexpectedResult
+       DIFFERENCE rand-fixed-0-128-1: original=exited with code 2, translated=exited with code 128
+       case rand-fixed-0-128-1: TestUnexpectedResult
+       DIFFERENCE rand-fixed-0-128-97: original=exited with code 2, translated=exited with code 128
+       case rand-fixed-0-128-97: TestUnexpectedResult
+       DIFFERENCE rand-fixed-0-128-2147483647: original=exited with code 10, translated=exited with code 128
+       case rand-fixed-0-128-2147483647: TestUnexpectedResult
+       DIFFERENCE rand-fixed-1700000000-1-1: original=exited with code 2, translated=exited with code 1
+       case rand-fixed-1700000000-1-1: TestUnexpectedResult
+       DIFFERENCE rand-fixed-1700000000-1-97: original=exited with code 3, translated=exited with code 1
+       case rand-fixed-1700000000-1-97: TestUnexpectedResult
+       DIFFERENCE rand-fixed-1700000000-1-2147483647: original=exited with code 11, translated=exited with code 1
+       case rand-fixed-1700000000-1-2147483647: TestUnexpectedResult
+       DIFFERENCE rand-fixed-1700000000-10-1: original=exited with code 2, translated=exited with code 10
+       case rand-fixed-1700000000-10-1: TestUnexpectedResult
+       DIFFERENCE rand-fixed-1700000000-10-97: original=exited with code 2, translated=exited with code 10
+       case rand-fixed-1700000000-10-97: TestUnexpectedResult
+       DIFFERENCE rand-fixed-1700000000-10-2147483647: original=exited with code 11, translated=exited with code 10
+       case rand-fixed-1700000000-10-2147483647: TestUnexpectedResult
+       DIFFERENCE rand-fixed-1700000000-128-1: original=exited with code 2, translated=exited with code 128
+       case rand-fixed-1700000000-128-1: TestUnexpectedResult
+       DIFFERENCE rand-fixed-1700000000-128-97: original=exited with code 3, translated=exited with code 128
+       case rand-fixed-1700000000-128-97: TestUnexpectedResult
+       DIFFERENCE rand-fixed-1700000000-128-2147483647: original=exited with code 10, translated=exited with code 128
+       case rand-fixed-1700000000-128-2147483647: TestUnexpectedResult
+       DIFFERENCE rand-fixed-2147483647-0-1: original=exited with code 255, translated=exited with code 0
+       case rand-fixed-2147483647-0-1: TestUnexpectedResult
+       DIFFERENCE rand-fixed-2147483647-0-97: original=exited with code 255, translated=exited with code 0
+       case rand-fixed-2147483647-0-97: TestUnexpectedResult
+       DIFFERENCE rand-fixed-2147483647-0-2147483647: original=exited with code 255, translated=exited with code 0
+       case rand-fixed-2147483647-0-2147483647: TestUnexpectedResult
+       DIFFERENCE rand-fixed-2147483647-1-1: original=exited with code 2, translated=exited with code 1
+       case rand-fixed-2147483647-1-1: TestUnexpectedResult
+       DIFFERENCE rand-fixed-2147483647-1-97: original=exited with code 3, translated=exited with code 1
+       case rand-fixed-2147483647-1-97: TestUnexpectedResult
+       DIFFERENCE rand-fixed-2147483647-1-2147483647: original=exited with code 10, translated=exited with code 1
+       case rand-fixed-2147483647-1-2147483647: TestUnexpectedResult
+       DIFFERENCE rand-fixed-2147483647-10-1: original=exited with code 2, translated=exited with code 10
+       case rand-fixed-2147483647-10-1: TestUnexpectedResult
+       DIFFERENCE rand-fixed-2147483647-10-97: original=exited with code 3, translated=exited with code 10
+       case rand-fixed-2147483647-10-97: TestUnexpectedResult
+       DIFFERENCE rand-fixed-2147483647-10-2147483647: original=exited with code 11, translated=exited with code 10
+       case rand-fixed-2147483647-10-2147483647: TestUnexpectedResult
+       DIFFERENCE rand-fixed-2147483647-128-1: original=exited with code 2, translated=exited with code 128
+       case rand-fixed-2147483647-128-1: TestUnexpectedResult
+       DIFFERENCE rand-fixed-2147483647-128-97: original=exited with code 3, translated=exited with code 128
+       case rand-fixed-2147483647-128-97: TestUnexpectedResult
+       DIFFERENCE rand-fixed-2147483647-128-2147483647: original=exited with code 10, translated=exited with code 128
+       case rand-fixed-2147483647-128-2147483647: TestUnexpectedResult
+       DIFFERENCE rand-output-failure: original=exited with code 3, translated=exited with code 0
+       expected 0, found 31
+error: 'differential.test.boundary interpreter strings arrays recursion loops and diagnostics' failed:
+       DIFFERENCE boundary-split-type-error: original=terminated with signal SEGV, translated=exited with code 0
+       case boundary-split-type-error: TestUnexpectedResult
+       DIFFERENCE boundary-split-separator-error: original=terminated with signal SEGV, translated=exited with code 0
+       case boundary-split-separator-error: TestUnexpectedResult
+       DIFFERENCE boundary-gsub-empty-error: original=terminated with signal SEGV, translated=exited with code 0
+       case boundary-gsub-empty-error: TestUnexpectedResult
+       DIFFERENCE boundary-gsub-replacement-error: original=terminated with signal SEGV, translated=exited with code 0
+       case boundary-gsub-replacement-error: TestUnexpectedResult
+       expected 0, found 4
+failed command: cd . && ./tooling/cache-build/o/a53f875b81e7300b84f3e28442f1042f/test --cache-dir=./tooling/cache-build --seed=0xcb400d3d --listen=-
+
+1/2 macho_audit.test.invalid and truncated Mach-O input is rejected...OK
+2/2 macho_audit.test.TBD exports reject wrong architecture and platform records...OK
+All 2 tests passed.
+1/9 windows_abi_tests.test.actual generated Windows main-name helper recognizes installed exe paths...OK
+2/9 windows_abi_tests.test.Win64 translated variadic wrappers and COFF aliases execute with original C ABI...OK
+3/9 windows_variadic.test.Windows va_list forwarding preserves list operand and checks lifetime counts...OK
+4/9 prepare.test.markers preserve comments strings and forward or backward edges...OK
+5/9 prepare.test.computed goto fails explicitly...OK
+6/9 prepare.test.ternary value sharing a goto label is not rewritten as a label...OK
+7/9 darwin.test.fortified operation preparation retains runtime checks and ignores strings...OK
+8/9 darwin.test.Darwin assembly labels preserve exact suffixes and require matching externs...unmatched Darwin asm declaration renamed -> renamed$DARWIN_EXTSN
+OK
+9/9 darwin.test.Darwin semaphore failure comparison uses exact address bits and checked occurrence counts...OK
+All 9 tests passed.
+1/1 regex_tests.test.original and translated TRE agree on positive matches captures backreferences and rejected patterns...OK
+All 1 tests passed.
+1/1 pe_audit.test.PE audit rejects truncated inputs wrong architectures and third-party DLLs...OK
+All 1 tests passed.
+1/1 terminal.test.Cobra console transitions preserve unrelated mode bits and restore the saved mode...OK
+All 1 tests passed.
+1/1 timing.test.Windows 100ns process units and elapsed milliseconds use the declared tick rate...OK
+All 1 tests passed.
+1/1 semaphore.test.semaphore count boundaries, names, and instance identities...OK
+All 1 tests passed.
+1/1 windows_launch.test.Windows command arguments preserve empty values quotes spaces and final backslashes...OK
+All 1 tests passed.
+Build Summary: 134/136 steps succeeded (1 failed); 14/16 tests passed (2 failed)
+test transitive failure
++- run test 13 pass, 2 fail (15 total)
+|  +- compile test safe native success 12s MaxRSS:531M
+|     +- options success
+|        +- compile exe zibra-test-launch safe native cached 7ms MaxRSS:41M
+|        +- compile exe zibra debug x86_64-linux-musl success 704ms MaxRSS:231M
+|        +- compile exe cobra-reference fast x86_64-linux-musl cached 6ms MaxRSS:40M
+|        +- compile exe rand-fixed-reference fast x86_64-linux-musl cached 7ms MaxRSS:41M
+|        +- compile exe rand-fixed-candidate debug x86_64-linux-musl success 499ms MaxRSS:180M
+|        +- compile exe zibra-abstract debug x86_64-linux-musl success 3s MaxRSS:267M
+|        |  +- WriteFile empty.zig cached
+|        |  +- WriteFile cached
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl success 146ms MaxRSS:198M
+|        |  |  +- WriteFile empty.zig (reused)
+|        |  |  +- WriteFile cached
+|        |  |  +- compile obj cobra_lex debug x86_64-linux-musl success 315ms MaxRSS:152M
+|        |  |  +- WriteFile cached
+|        |  |  +- compile obj cobra_prep debug x86_64-linux-musl success 314ms MaxRSS:155M
+|        |  |  +- WriteFile cached
+|        |  |  +- compile obj cobra_prim debug x86_64-linux-musl success 318ms MaxRSS:149M
+|        |  |  +- WriteFile cached
+|        |  |  +- compile obj cobra_heap debug x86_64-linux-musl success 314ms MaxRSS:148M
+|        |  |  +- WriteFile cached
+|        |  |  +- compile obj cobra_links debug x86_64-linux-musl success 359ms MaxRSS:141M
+|        |  |  +- WriteFile cached
+|        |  |  +- compile obj cobra_json debug x86_64-linux-musl success 328ms MaxRSS:145M
+|        |  |  +- WriteFile cached
+|        |  |  +- compile obj cobra_stub debug x86_64-linux-musl success 292ms MaxRSS:146M
+|        |  |  +- WriteFile cached
+|        |  |  +- compile obj cobra_match debug x86_64-linux-musl success 356ms MaxRSS:144M
+|        |  |  +- WriteFile cached
+|        |  |  +- compile obj c_util debug x86_64-linux-musl success 295ms MaxRSS:148M
+|        |  |  +- compile obj cobra_lex debug x86_64-linux-musl (reused)
+|        |  |  +- compile obj cobra_prep debug x86_64-linux-musl (reused)
+|        |  |  +- compile obj cobra_prim debug x86_64-linux-musl (reused)
+|        |  |  +- compile obj cobra_heap debug x86_64-linux-musl (reused)
+|        |  |  +- compile obj cobra_links debug x86_64-linux-musl (reused)
+|        |  |  +- compile obj cobra_json debug x86_64-linux-musl (reused)
+|        |  |  +- compile obj cobra_stub debug x86_64-linux-musl (reused)
+|        |  |  +- compile obj cobra_match debug x86_64-linux-musl (reused)
+|        |  |  +- compile obj c_util debug x86_64-linux-musl (reused)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        +- compile exe abstract fast x86_64-linux-musl cached 5ms MaxRSS:40M
+|        |  +- WriteFile cached
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl cached 6ms MaxRSS:40M
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        +- compile exe zibra-binop debug x86_64-linux-musl success 891ms MaxRSS:269M
+|        |  +- WriteFile empty.zig (reused)
+|        |  +- WriteFile (reused)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        +- compile exe binop fast x86_64-linux-musl cached 6ms MaxRSS:40M
+|        |  +- WriteFile (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        +- compile exe zibra-cfg debug x86_64-linux-musl success 777ms MaxRSS:268M
+|        |  +- WriteFile empty.zig (reused)
+|        |  +- WriteFile (reused)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        +- compile exe cfg fast x86_64-linux-musl cached 4ms MaxRSS:40M
+|        |  +- WriteFile (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        +- compile exe zibra-deref debug x86_64-linux-musl success 802ms MaxRSS:263M
+|        |  +- WriteFile empty.zig (reused)
+|        |  +- WriteFile (reused)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        +- compile exe deref fast x86_64-linux-musl cached 5ms MaxRSS:40M
+|        |  +- WriteFile (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        +- compile exe zibra-fct_param_counts debug x86_64-linux-musl success 850ms MaxRSS:269M
+|        |  +- WriteFile empty.zig (reused)
+|        |  +- WriteFile (reused)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        +- compile exe fct_param_counts fast x86_64-linux-musl cached 6ms MaxRSS:40M
+|        |  +- WriteFile (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        +- compile exe zibra-find_stats debug x86_64-linux-musl success 835ms MaxRSS:267M
+|        |  +- WriteFile empty.zig (reused)
+|        |  +- WriteFile (reused)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        +- compile exe find_stats fast x86_64-linux-musl cached 5ms MaxRSS:40M
+|        |  +- WriteFile (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        +- compile exe zibra-flatten debug x86_64-linux-musl success 788ms MaxRSS:266M
+|        |  +- WriteFile empty.zig (reused)
+|        |  +- WriteFile (reused)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        +- compile exe flatten fast x86_64-linux-musl cached 5ms MaxRSS:40M
+|        |  +- WriteFile (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        +- compile exe zibra-float debug x86_64-linux-musl success 812ms MaxRSS:264M
+|        |  +- WriteFile empty.zig (reused)
+|        |  +- WriteFile (reused)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        +- compile exe float fast x86_64-linux-musl cached 5ms MaxRSS:40M
+|        |  +- WriteFile (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        +- compile exe zibra-ident_check debug x86_64-linux-musl success 839ms MaxRSS:268M
+|        |  +- WriteFile empty.zig (reused)
+|        |  +- WriteFile (reused)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        +- compile exe ident_check fast x86_64-linux-musl cached 4ms MaxRSS:40M
+|        |  +- WriteFile (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        +- compile exe zibra-ident_length debug x86_64-linux-musl success 803ms MaxRSS:266M
+|        |  +- WriteFile empty.zig (reused)
+|        |  +- WriteFile (reused)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        +- compile exe ident_length fast x86_64-linux-musl cached 5ms MaxRSS:40M
+|        |  +- WriteFile (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        +- compile exe zibra-ifelseif debug x86_64-linux-musl success 856ms MaxRSS:271M
+|        |  +- WriteFile empty.zig (reused)
+|        |  +- WriteFile (reused)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        +- compile exe ifelseif fast x86_64-linux-musl cached 5ms MaxRSS:40M
+|        |  +- WriteFile (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        +- compile exe zibra-igrep debug x86_64-linux-musl success 792ms MaxRSS:262M
+|        |  +- WriteFile empty.zig (reused)
+|        |  +- WriteFile (reused)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        +- compile exe igrep fast x86_64-linux-musl cached 6ms MaxRSS:40M
+|        |  +- WriteFile (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        +- compile exe zibra-lf debug x86_64-linux-musl success 810ms MaxRSS:270M
+|        |  +- WriteFile empty.zig (reused)
+|        |  +- WriteFile (reused)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        +- compile exe lf fast x86_64-linux-musl cached 5ms MaxRSS:40M
+|        |  +- WriteFile (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        +- compile exe zibra-misra2004 debug x86_64-linux-musl success 814ms MaxRSS:263M
+|        |  +- WriteFile empty.zig (reused)
+|        |  +- WriteFile (reused)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        +- compile exe misra2004 fast x86_64-linux-musl cached 4ms MaxRSS:40M
+|        |  +- WriteFile (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        +- compile exe zibra-nomacros debug x86_64-linux-musl success 853ms MaxRSS:266M
+|        |  +- WriteFile empty.zig (reused)
+|        |  +- WriteFile (reused)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        +- compile exe nomacros fast x86_64-linux-musl cached 7ms MaxRSS:40M
+|        |  +- WriteFile (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        +- compile exe zibra-nr_cases debug x86_64-linux-musl success 780ms MaxRSS:263M
+|        |  +- WriteFile empty.zig (reused)
+|        |  +- WriteFile (reused)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        +- compile exe nr_cases fast x86_64-linux-musl cached 4ms MaxRSS:40M
+|        |  +- WriteFile (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        +- compile exe zibra-rule23_rule31 debug x86_64-linux-musl success 793ms MaxRSS:263M
+|        |  +- WriteFile empty.zig (reused)
+|        |  +- WriteFile (reused)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        +- compile exe rule23_rule31 fast x86_64-linux-musl cached 4ms MaxRSS:40M
+|        |  +- WriteFile (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        +- compile exe zibra-scope_check debug x86_64-linux-musl success 795ms MaxRSS:266M
+|        |  +- WriteFile empty.zig (reused)
+|        |  +- WriteFile (reused)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        +- compile exe scope_check fast x86_64-linux-musl cached 4ms MaxRSS:40M
+|        |  +- WriteFile (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        +- compile exe zibra-switch_default debug x86_64-linux-musl success 820ms MaxRSS:264M
+|        |  +- WriteFile empty.zig (reused)
+|        |  +- WriteFile (reused)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        +- compile exe switch_default fast x86_64-linux-musl cached 5ms MaxRSS:40M
+|        |  +- WriteFile (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        +- compile exe zibra-cwe debug x86_64-linux-musl success 932ms MaxRSS:277M
+|        |  +- WriteFile empty.zig (reused)
+|        |  +- WriteFile (reused)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        +- compile exe cwe fast x86_64-linux-musl cached 5ms MaxRSS:40M
+|        |  +- WriteFile (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        +- compile exe zibra-find_taint debug x86_64-linux-musl success 861ms MaxRSS:273M
+|        |  +- WriteFile empty.zig (reused)
+|        |  +- WriteFile (reused)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        +- compile exe find_taint fast x86_64-linux-musl cached 6ms MaxRSS:40M
+|        |  +- WriteFile (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        +- compile exe zibra-duplicates debug x86_64-linux-musl success 890ms MaxRSS:265M
+|        |  +- WriteFile empty.zig (reused)
+|        |  +- WriteFile (reused)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        |  +- compile lib zibra-frontend debug x86_64-linux-musl (+28 more reused dependencies)
+|        +- compile exe duplicates fast x86_64-linux-musl cached 3ms MaxRSS:40M
+|        |  +- WriteFile (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+|        +- compile exe zibra-json_convert debug x86_64-linux-musl success 391ms MaxRSS:182M
+|        +- compile exe json_convert fast x86_64-linux-musl cached 5ms MaxRSS:40M
+|        +- compile exe zibra-stmnt_per_line debug x86_64-linux-musl success 418ms MaxRSS:181M
+|        +- compile exe stmnt_per_line fast x86_64-linux-musl cached 5ms MaxRSS:40M
+|        +- compile exe zibra-qsort debug x86_64-linux-musl success 2s MaxRSS:287M
+|        +- compile exe qsort fast x86_64-linux-musl cached 5ms MaxRSS:40M
+|        +- compile exe zibra-rand debug x86_64-linux-musl success 409ms MaxRSS:186M
+|        +- compile exe rand fast x86_64-linux-musl cached 5ms MaxRSS:40M
++- test-tools success
+|  +- run ../.tooling/zig-x86_64-linux-0.14.1/zig success 1s
+|  +- run ../.tooling/zig-x86_64-linux-0.14.1/zig success 1s
+|  |  +- run ../.tooling/zig-x86_64-linux-0.14.1/zig (reused)
+|  +- run ../.tooling/zig-x86_64-linux-0.14.1/zig success 1s
+|  |  +- run ../.tooling/zig-x86_64-linux-0.14.1/zig (+1 more reused dependencies)
+|  +- run ../.tooling/zig-x86_64-linux-0.14.1/zig success 35s
+|  |  +- run /home/a/code/phase2-center/dependencies/zig/zig success 31ms
+|  |     +- run ../.tooling/zig-x86_64-linux-0.14.1/zig (+1 more reused dependencies)
+|  +- test-platform-repairs success
+|     +- run /home/a/code/phase2-center/dependencies/zig/zig success 21ms
+|        +- run /home/a/code/phase2-center/dependencies/zig/zig success 21ms
+|           +- run /home/a/code/phase2-center/dependencies/zig/zig success 24ms
+|              +- run /home/a/code/phase2-center/dependencies/zig/zig success 36ms
+|                 +- run ../.tooling/zig-x86_64-linux-0.14.1/zig success 1s
+|                    +- run ../.tooling/zig-x86_64-linux-0.14.1/zig success 1m
+|                       +- run ../.tooling/zig-x86_64-linux-0.14.1/zig success 24s
+|                          +- run ../.tooling/zig-x86_64-linux-0.14.1/zig success 1s
+|                             +- run ../.tooling/zig-x86_64-linux-0.14.1/zig success 9s
+|                                +- run ../.tooling/zig-x86_64-linux-0.14.1/zig (+1 more reused dependencies)
++- test-schedules success
+   +- run test 1 pass (1 total) 582ms MaxRSS:72M
+      +- compile test safe native success 12s MaxRSS:489M
+         +- options success
+            +- compile exe zibra-test-launch safe native (reused)
+            +- compile exe cobra-thread-trace fast x86_64-linux-musl success 1s MaxRSS:171M
+            |  +- run ../.tooling/zig-x86_64-linux-0.14.1/zig success 1s
+            +- compile exe zibra-thread-trace debug x86_64-linux-musl success 715ms MaxRSS:229M
+               +- run ../.tooling/zig-x86_64-linux-0.14.1/zig (reused)
+apps success
++- install zibra-abstract success
+|  +- compile exe zibra-abstract debug x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-binop success
+|  +- compile exe zibra-binop debug x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-cfg success
+|  +- compile exe zibra-cfg debug x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-deref success
+|  +- compile exe zibra-deref debug x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-fct_param_counts success
+|  +- compile exe zibra-fct_param_counts debug x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-find_stats success
+|  +- compile exe zibra-find_stats debug x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-flatten success
+|  +- compile exe zibra-flatten debug x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-float success
+|  +- compile exe zibra-float debug x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-ident_check success
+|  +- compile exe zibra-ident_check debug x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-ident_length success
+|  +- compile exe zibra-ident_length debug x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-ifelseif success
+|  +- compile exe zibra-ifelseif debug x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-igrep success
+|  +- compile exe zibra-igrep debug x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-lf success
+|  +- compile exe zibra-lf debug x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-misra2004 success
+|  +- compile exe zibra-misra2004 debug x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-nomacros success
+|  +- compile exe zibra-nomacros debug x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-nr_cases success
+|  +- compile exe zibra-nr_cases debug x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-rule23_rule31 success
+|  +- compile exe zibra-rule23_rule31 debug x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-scope_check success
+|  +- compile exe zibra-scope_check debug x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-switch_default success
+|  +- compile exe zibra-switch_default debug x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-cwe success
+|  +- compile exe zibra-cwe debug x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-find_taint success
+|  +- compile exe zibra-find_taint debug x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-duplicates success
+|  +- compile exe zibra-duplicates debug x86_64-linux-musl (+4 more reused dependencies)
++- install zibra-json_convert success
+|  +- compile exe zibra-json_convert debug x86_64-linux-musl (reused)
++- install zibra-stmnt_per_line success
+|  +- compile exe zibra-stmnt_per_line debug x86_64-linux-musl (reused)
++- install zibra-qsort success
+|  +- compile exe zibra-qsort debug x86_64-linux-musl (reused)
++- install zibra-rand success
+   +- compile exe zibra-rand debug x86_64-linux-musl (reused)
+install success
++- install zibra success
+   +- compile exe zibra debug x86_64-linux-musl (reused)
+

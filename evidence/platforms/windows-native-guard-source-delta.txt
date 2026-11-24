@@ -1,0 +1,2 @@
+added	evidence/platforms/windows-native-guard-correction.md
+tests/windows_differential.zig	55f0950a8597c1aa86ef9e6a862c9e82e3b532e7e7dc450f3f857301cd741316	acfbe6da336caafb102269cd8834daafc224a69bb35e11531fd359e8692ecb36

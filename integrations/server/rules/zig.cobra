@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: Apache-2.0
+# Zig. Function heads bind the `fn` keyword (an identifier in the engine's C
+# token map) so that names such as `default` that are C keywords still match.
+# Heads are `fn name ( parameters ) return-type {`. Return types that contain
+# braces (`error { ... }`, `struct { ... }`, `union(enum) { ... }`,
+# `switch ( ... ) { ... }`) have their
+# own head shapes so those braces are not taken for the body. Builtin calls such
+# as `@min(` are not recursion (`^/@`). Known limits: quoted names (`@"x"`) and
+# names that are C keywords (`sizeof`) are not checked for recursion, and text
+# inside `\\` multiline strings is read as code.
+%{
+	if (.typ == "ident" && .nxt.txt == "(" && .prv.txt != "fn")
+	{	if (.txt == "alloc" || .txt == "allocSentinel" || .txt == "alignedAlloc"
+		||  .txt == "allocWithOptions" || .txt == "create" || .txt == "resize"
+		||  .txt == "realloc" || .txt == "remap" || .txt == "dupe" || .txt == "dupeZ"
+		||  .txt == "free" || .txt == "destroy")
+		{	add_pattern(allocation, ., .);
+	}	}
+	if (.txt == "." && (.prv.txt == "(" || .prv.txt == ",")
+	&&  .nxt.txt == "{" && .nxt.nxt.txt == "}"
+	&&  (.nxt.nxt.nxt.txt == ")" || .nxt.nxt.nxt.txt == ","))
+	{	add_pattern(explicit_options, ., .);
+	}
+%}
+ps json allocation
+ps json explicit_options
+pe loop_bound: while ( true
+ps json loop_bound
+pe explicit_integer: [usize isize]
+ps json explicit_integer
+pe assertions: k:@ident . ( .* ) ^[\; { } error struct union enum opaque switch]* { ^assert* } <1> @1 (:k.txt == "fn")
+ps json assertions
+pe assertions: k:@ident . ( .* ) ^[\; { } error struct union enum opaque switch]* { ^assert* assert ^assert* } <1> @1 (:k.txt == "fn")
+ps json assertions
+pe recursion: fn x:@ident ( .* ) ^[\; { } error struct union enum opaque switch]* { .* ^/@ :x ( .* ) .* }
+ps json recursion
+pe function_length: k:@ident . ( .* ) ^[\; { } error struct union enum opaque switch]* { .* } <1> @1 (:k.txt == "fn" && .lnr - :k.lnr >= 70)
+ps json function_length
+pe snake_case: fn /[A-Z] ( .* ) ^[\; { } error struct union enum opaque switch]* {
+ps json snake_case
+pe assertions: k:@ident . ( .* ) ^[\; { }]* [error struct union enum opaque] { .* } ^[\; { }]* { ^assert* } <1> @1 (:k.txt == "fn")
+ps json assertions
+pe assertions: k:@ident . ( .* ) ^[\; { }]* [error struct union enum opaque] { .* } ^[\; { }]* { ^assert* assert ^assert* } <1> @1 (:k.txt == "fn")
+ps json assertions
+pe recursion: fn x:@ident ( .* ) ^[\; { }]* [error struct union enum opaque] { .* } ^[\; { }]* { .* ^/@ :x ( .* ) .* }
+ps json recursion
+pe function_length: k:@ident . ( .* ) ^[\; { }]* [error struct union enum opaque] { .* } ^[\; { }]* { .* } <1> @1 (:k.txt == "fn" && .lnr - :k.lnr >= 70)
+ps json function_length
+pe snake_case: fn /[A-Z] ( .* ) ^[\; { }]* [error struct union enum opaque] { .* } ^[\; { }]* {
+ps json snake_case
+pe assertions: k:@ident . ( .* ) ^[\; { }]* switch ( .* ) { .* } ^[\; { }]* { ^assert* } <1> @1 (:k.txt == "fn")
+ps json assertions
+pe assertions: k:@ident . ( .* ) ^[\; { }]* switch ( .* ) { .* } ^[\; { }]* { ^assert* assert ^assert* } <1> @1 (:k.txt == "fn")
+ps json assertions
+pe recursion: fn x:@ident ( .* ) ^[\; { }]* switch ( .* ) { .* } ^[\; { }]* { .* ^/@ :x ( .* ) .* }
+ps json recursion
+pe function_length: k:@ident . ( .* ) ^[\; { }]* switch ( .* ) { .* } ^[\; { }]* { .* } <1> @1 (:k.txt == "fn" && .lnr - :k.lnr >= 70)
+ps json function_length
+pe snake_case: fn /[A-Z] ( .* ) ^[\; { }]* switch ( .* ) { .* } ^[\; { }]* {
+ps json snake_case
+pe assertions: k:@ident . ( .* ) ^[\; { }]* [struct union enum] ( .* ) { .* } ^[\; { }]* { ^assert* } <1> @1 (:k.txt == "fn")
+ps json assertions
+pe assertions: k:@ident . ( .* ) ^[\; { }]* [struct union enum] ( .* ) { .* } ^[\; { }]* { ^assert* assert ^assert* } <1> @1 (:k.txt == "fn")
+ps json assertions
+pe recursion: fn x:@ident ( .* ) ^[\; { }]* [struct union enum] ( .* ) { .* } ^[\; { }]* { .* ^/@ :x ( .* ) .* }
+ps json recursion
+pe function_length: k:@ident . ( .* ) ^[\; { }]* [struct union enum] ( .* ) { .* } ^[\; { }]* { .* } <1> @1 (:k.txt == "fn" && .lnr - :k.lnr >= 70)
+ps json function_length
+pe snake_case: fn /[A-Z] ( .* ) ^[\; { }]* [struct union enum] ( .* ) { .* } ^[\; { }]* {
+ps json snake_case

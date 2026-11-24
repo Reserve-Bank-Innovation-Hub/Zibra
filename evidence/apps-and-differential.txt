@@ -1,0 +1,69 @@
+apps
++- install zibra-duplicates
+   +- compile exe zibra-duplicates safe x86_64-linux-musl 1 errors
+error: ld.lld: duplicate symbol: track_fd
+    note: defined at cobra_match.zig:1450 (generated/src/cobra_match.zig:1450)
+    note:            tooling/cache-build/o/bcd9009a8d467b8aa4f897e476ea72e1/zibra-frontend.o:(generated.src.cobra_links.track_fd)
+    note: defined at zibra-duplicates
+    note:            tooling/cache-build/o/ad524c5a5fb7b24ff44018f22ac92c38/zibra-duplicates_zcu.o:(duplicates.track_fd)
+error: 1 compilation errors
+failed command: /home/a/code/phase2-center/dependencies/zig/zig build-exe tooling/cache-build/o/bcd9009a8d467b8aa4f897e476ea72e1/zibra-frontend.o -Osafe -target x86_64-linux-musl -mcpu baseline -I tooling/cache-build/o/3aadd1180658a3307f21faea2f33dfa2 --dep backend -Mroot=tooling/cache-build/o/b5f642ce2ce4ff68b06d251f9240ad0d/duplicates.zig -Osafe -target x86_64-linux-musl -mcpu baseline -Mbackend=generated/src_app/duplicates.zig -lc --cache-dir tooling/cache-build --global-cache-dir tooling/global-cache --build-root . --name zibra-duplicates -static --zig-lib-dir /home/a/code/phase2-center/dependencies/zig/lib/ --listen=-
+
+apps
++- install zibra-cwe
+   +- compile exe zibra-cwe safe x86_64-linux-musl 1 errors
+generated/src_app/c_builtins.zig:1:1: error: file exists in modules 'backend' and 'cwe_119'
+generated/src_app/c_builtins.zig:1:1: note: files must belong to only one module
+generated/src_app/cwe.zig:2:31: note: file is imported here by the root of module 'backend'
+pub const __builtin = @import("c_builtins.zig");
+                              ^~~~~~~~~~~~~~~~
+generated/src_app/cwe_119.zig:2:31: note: file is imported here by the root of module 'cwe_119'
+pub const __builtin = @import("c_builtins.zig");
+                              ^~~~~~~~~~~~~~~~
+error: 1 compilation errors
+failed command: /home/a/code/phase2-center/dependencies/zig/zig build-exe tooling/cache-build/o/bcd9009a8d467b8aa4f897e476ea72e1/zibra-frontend.o -Osafe -target x86_64-linux-musl -mcpu baseline -I tooling/cache-build/o/3aadd1180658a3307f21faea2f33dfa2 --dep backend --dep cwe_119 --dep cwe_120 --dep cwe_131 --dep cwe_134 --dep cwe_170 --dep cwe_197 --dep cwe_416 --dep cwe_457 --dep cwe_468 --dep cwe_805 -Mroot=tooling/cache-build/o/b5f642ce2ce4ff68b06d251f9240ad0d/cwe.zig -Osafe -target x86_64-linux-musl -mcpu baseline -Mbackend=generated/src_app/cwe.zig -Osafe -target x86_64-linux-musl -mcpu baseline -Mcwe_119=generated/src_app/cwe_119.zig -Osafe -target x86_64-linux-musl -mcpu baseline -Mcwe_120=generated/src_app/cwe_120.zig -Osafe -target x86_64-linux-musl -mcpu baseline -Mcwe_131=generated/src_app/cwe_131.zig -Osafe -target x86_64-linux-musl -mcpu baseline -Mcwe_134=generated/src_app/cwe_134.zig -Osafe -target x86_64-linux-musl -mcpu baseline -Mcwe_170=generated/src_app/cwe_170.zig -Osafe -target x86_64-linux-musl -mcpu baseline -Mcwe_197=generated/src_app/cwe_197.zig -Osafe -target x86_64-linux-musl -mcpu baseline -Mcwe_416=generated/src_app/cwe_416.zig -Osafe -target x86_64-linux-musl -mcpu baseline -Mcwe_457=generated/src_app/cwe_457.zig -Osafe -target x86_64-linux-musl -mcpu baseline -Mcwe_468=generated/src_app/cwe_468.zig -Osafe -target x86_64-linux-musl -mcpu baseline -Mcwe_805=generated/src_app/cwe_805.zig -lc --cache-dir tooling/cache-build --global-cache-dir tooling/global-cache --build-root . --name zibra-cwe -static --zig-lib-dir /home/a/code/phase2-center/dependencies/zig/lib/ --listen=-
+
+test
++- run test 2 pass, 1 fail (3 total)
+error: 'differential.test.version and CLI failures' failed:
+       DIFFERENCE unknown-option: original=exited with code 1, translated=exited with code 0
+failed command: cd . && C_BASE=upstream/rules ./tooling/cache-build/o/64a0b1be218341f41443b2b9d334348e/test --cache-dir=./tooling/cache-build --seed=0x1cd3375e --listen=-
+
+apps
++- install zibra-scope_check
+   +- compile exe zibra-scope_check safe x86_64-linux-musl 1 errors
+error: ld.lld: duplicate symbol: track_fd
+    note: defined at cobra_match.zig:1450 (generated/src/cobra_match.zig:1450)
+    note:            tooling/cache-build/o/bcd9009a8d467b8aa4f897e476ea72e1/zibra-frontend.o:(generated.src.cobra_links.track_fd)
+    note: defined at zibra-scope_check
+    note:            tooling/cache-build/o/0673ac4bfea79ae832df40a0a2b1378a/zibra-scope_check_zcu.o:(scope_check.track_fd)
+error: 1 compilation errors
+failed command: /home/a/code/phase2-center/dependencies/zig/zig build-exe tooling/cache-build/o/bcd9009a8d467b8aa4f897e476ea72e1/zibra-frontend.o -Osafe -target x86_64-linux-musl -mcpu baseline -I tooling/cache-build/o/3aadd1180658a3307f21faea2f33dfa2 --dep backend -Mroot=tooling/cache-build/o/b5f642ce2ce4ff68b06d251f9240ad0d/scope_check.zig -Osafe -target x86_64-linux-musl -mcpu baseline -Mbackend=generated/src_app/scope_check.zig -lc --cache-dir tooling/cache-build --global-cache-dir tooling/global-cache --build-root . --name zibra-scope_check -static --zig-lib-dir /home/a/code/phase2-center/dependencies/zig/lib/ --listen=-
+
+apps
++- install zibra-find_taint
+   +- compile exe zibra-find_taint safe x86_64-linux-musl 1 errors
+generated/src_app/c_builtins.zig:1:1: error: file exists in modules 'backend' and 'find_taint_tbl'
+generated/src_app/c_builtins.zig:1:1: note: files must belong to only one module
+generated/src_app/find_taint.zig:2:31: note: file is imported here by the root of module 'backend'
+pub const __builtin = @import("c_builtins.zig");
+                              ^~~~~~~~~~~~~~~~
+generated/src_app/find_taint_tbl.zig:2:31: note: file is imported here by the root of module 'find_taint_tbl'
+pub const __builtin = @import("c_builtins.zig");
+                              ^~~~~~~~~~~~~~~~
+error: 1 compilation errors
+failed command: /home/a/code/phase2-center/dependencies/zig/zig build-exe tooling/cache-build/o/bcd9009a8d467b8aa4f897e476ea72e1/zibra-frontend.o -Osafe -target x86_64-linux-musl -mcpu baseline -I tooling/cache-build/o/3aadd1180658a3307f21faea2f33dfa2 --dep backend --dep find_taint_tbl --dep find_taint_cfg -Mroot=tooling/cache-build/o/b5f642ce2ce4ff68b06d251f9240ad0d/find_taint.zig -Osafe -target x86_64-linux-musl -mcpu baseline -Mbackend=generated/src_app/find_taint.zig -Osafe -target x86_64-linux-musl -mcpu baseline -Mfind_taint_tbl=generated/src_app/find_taint_tbl.zig -Osafe -target x86_64-linux-musl -mcpu baseline -Mfind_taint_cfg=generated/src_app/find_taint_cfg.zig -lc --cache-dir tooling/cache-build --global-cache-dir tooling/global-cache --build-root . --name zibra-find_taint -static --zig-lib-dir /home/a/code/phase2-center/dependencies/zig/lib/ --listen=-
+
+Build Summary: 51/62 steps succeeded (5 failed); 2/3 tests passed (1 failed)
+apps transitive failure
++- install zibra-scope_check transitive failure
+|  +- compile exe zibra-scope_check safe x86_64-linux-musl 1 errors
++- install zibra-cwe transitive failure
+|  +- compile exe zibra-cwe safe x86_64-linux-musl 1 errors
++- install zibra-find_taint transitive failure
+|  +- compile exe zibra-find_taint safe x86_64-linux-musl 1 errors
++- install zibra-duplicates transitive failure
+   +- compile exe zibra-duplicates safe x86_64-linux-musl 1 errors
+test transitive failure
++- run test 2 pass, 1 fail (3 total)
+

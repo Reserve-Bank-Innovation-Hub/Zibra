@@ -1,0 +1,18 @@
+zibra/evidence/c_builtins.zig:108:23: error: invalid builtin function: '@Int'
+            const U = @Int(.unsigned, int.bits);
+                      ^~~~~~~~~~~~~~~~~~~~~~~~~
+zibra/evidence/c_builtins.zig:133:23: error: invalid builtin function: '@Int'
+            const U = @Int(.unsigned, int.bits);
+                      ^~~~~~~~~~~~~~~~~~~~~~~~~
+zibra/evidence/c_builtins.zig:157:23: error: invalid builtin function: '@Int'
+            const U = @Int(.unsigned, int.bits);
+                      ^~~~~~~~~~~~~~~~~~~~~~~~~
+zibra/evidence/c_builtins.zig:189:23: error: invalid builtin function: '@Int'
+            const U = @Int(.unsigned, int.bits);
+                      ^~~~~~~~~~~~~~~~~~~~~~~~~
+zibra/evidence/helpers.zig:88:20: error: invalid builtin function: '@Pointer'
+            return @Pointer(.c, .{
+                   ^~~~~~~~
+zibra/evidence/helpers.zig:219:17: error: invalid builtin function: '@Int'
+    const Int = @Int(source.signedness, dest.bits);
+                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -1,0 +1,32 @@
+{
+  "languageserver": {
+    "zibra": {
+      "command": "zibra-lsp",
+      "args": ["--stdio"],
+      "filetypes": [
+        "c",
+        "cpp",
+        "cuda",
+        "objc",
+        "objcpp",
+        "zig",
+        "ada",
+        "odin",
+        "rust",
+        "go",
+        "d",
+        "java",
+        "cs",
+        "kotlin",
+        "swift",
+        "javascript",
+        "javascriptreact",
+        "typescript",
+        "typescriptreact",
+        "python"
+      ],
+      "rootPatterns": [".git", "build.zig", "compile_commands.json"],
+      "initializationOptions": { "mode": "human" }
+    }
+  }
+}

@@ -1,0 +1,122 @@
+// SPDX-License-Identifier: Apache-2.0
+
+//! Build a separate diagnostic source tree, leaving production output untouched.
+const std = @import("std");
+const assert = std.debug.assert;
+
+const root = "intermediate/thread-trace";
+/// Largest generated Zig unit that is rewritten.
+const generated_bytes_max = 32 * 1024 * 1024;
+/// Largest main.zig and C unit accepted; both are small fixed project files.
+const main_bytes_max = 8192;
+const c_source_bytes_max = 256 * 1024;
+/// Calls redirected to the tracing shims in every generated unit.
+const traced_calls = [_][]const u8{ "pthread_create", "pthread_join" };
+const zig_add_file_call = "_ = add_file(s, cid, 1);";
+const zig_traced_add_file_call = "_ = zibra_trace_add_file(s, cid, 1);";
+const c_add_file_call = "(void) add_file(s, cid, 1);";
+const c_traced_add_file_call = "(void) zibra_trace_add_file(s, cid, 1);";
+
+pub fn main() !void {
+    var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
+    defer arena.deinit();
+    const allocator = arena.allocator();
+    try std.fs.cwd().makePath(root ++ "/generated/src");
+    try instrument_generated(allocator);
+    try instrument_main(allocator);
+    const cwd = std.fs.cwd();
+    try cwd.copyFile("tests/thread_trace.zig", cwd, root ++ "/thread_trace.zig", .{});
+    try instrument_c_prep(allocator);
+}
+
+/// Writes a traced copy of every file in generated/src.
+fn instrument_generated(allocator: std.mem.Allocator) !void {
+    var dir = try std.fs.cwd().openDir("generated/src", .{ .iterate = true });
+    defer dir.close();
+    var iter = dir.iterate();
+    while (try iter.next()) |entry| {
+        if (entry.kind != .file) continue;
+        assert(entry.name.len > 0 and std.mem.indexOfScalar(u8, entry.name, '/') == null);
+        const source = try dir.readFileAlloc(allocator, entry.name, generated_bytes_max);
+        const output = try rewrite_generated(allocator, entry.name, source);
+        const dest = try std.fmt.allocPrint(allocator, root ++ "/generated/src/{s}", .{entry.name});
+        assert(std.mem.startsWith(u8, dest, root ++ "/"));
+        try std.fs.cwd().writeFile(.{ .sub_path = dest, .data = output });
+    }
+}
+
+/// Returns `source` with thread calls (and, in cobra_prep.zig, file loading)
+/// redirected to the tracing shims.
+fn rewrite_generated(
+    allocator: std.mem.Allocator,
+    name: []const u8,
+    source: []const u8,
+) ![]const u8 {
+    assert(name.len > 0);
+    var output: []const u8 = source;
+    for (traced_calls) |call| {
+        const from = try std.fmt.allocPrint(allocator, "{s}(", .{call});
+        const to = try std.fmt.allocPrint(allocator, "zibra_trace_{s}(", .{call});
+        output = try std.mem.replaceOwned(u8, allocator, output, from, to);
+    }
+    if (std.mem.eql(u8, name, "cobra_prep.zig")) {
+        const get_file = "get_file(";
+        const traced_get_file = "zibra_trace_" ++ get_file;
+        output = try std.mem.replaceOwned(u8, allocator, output, get_file, traced_get_file);
+        if (std.mem.count(u8, output, zig_add_file_call) != 1) return error.TraceSiteChanged;
+        output = try std.mem.replaceOwned(
+            u8,
+            allocator,
+            output,
+            zig_add_file_call,
+            zig_traced_add_file_call,
+        );
+        assert(std.mem.count(u8, output, zig_traced_add_file_call) >= 1);
+        output = try std.mem.concat(allocator, u8, &.{
+            output,
+            "\npub extern fn zibra_trace_add_file([*c]u8, c_int, c_int) c_int;\n",
+        });
+    }
+    // The alias declarations in libc's opaque pthread type must agree.
+    output = try std.mem.replaceOwned(
+        u8,
+        allocator,
+        output,
+        "__root.pthread_join",
+        "__root.zibra_trace_pthread_join",
+    );
+    // Every replacement inserts a prefix, so the output never shrinks.
+    assert(output.len >= source.len);
+    return output;
+}
+
+/// Copies main.zig into the trace tree with the tracing shims referenced.
+fn instrument_main(allocator: std.mem.Allocator) !void {
+    const main_source = try std.fs.cwd().readFileAlloc(allocator, "main.zig", main_bytes_max);
+    const suffix = "\ncomptime { _ = @import(\"thread_trace.zig\"); }\n";
+    const output = try std.mem.concat(allocator, u8, &.{ main_source, suffix });
+    assert(output.len == main_source.len + suffix.len);
+    assert(std.mem.endsWith(u8, output, suffix));
+    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/main.zig", .data = output });
+}
+
+/// Writes the C reference unit with its single file-load site traced.
+fn instrument_c_prep(allocator: std.mem.Allocator) !void {
+    const c_path = "upstream/src/cobra_prep.c";
+    const c_source = try std.fs.cwd().readFileAlloc(allocator, c_path, c_source_bytes_max);
+    if (std.mem.count(u8, c_source, c_add_file_call) != 1) return error.TraceSiteChanged;
+    const c_body = try std.mem.replaceOwned(
+        u8,
+        allocator,
+        c_source,
+        c_add_file_call,
+        c_traced_add_file_call,
+    );
+    assert(std.mem.count(u8, c_body, c_traced_add_file_call) >= 1);
+    assert(c_body.len == c_source.len + c_traced_add_file_call.len - c_add_file_call.len);
+    const c_output = try std.mem.concat(allocator, u8, &.{
+        "extern int zibra_trace_add_file(char *, int, int);\n#line 1 \"" ++ c_path ++ "\"\n",
+        c_body,
+    });
+    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/cobra_prep.c", .data = c_output });
+}

@@ -1,0 +1,16 @@
+[
+ {
+  "type": "unsafe call",
+  "message": "lines 12..15",
+  "file": "sample.c",
+  "line": 12,
+  "cobra": "1 2 3"
+ },
+ {
+  "type": "unsafe call",
+  "message": "lines 22..24",
+  "file": "other.c",
+  "line": 22,
+  "cobra": "4 5 6"
+ }
+]

@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
+# C#: native-sized integers.
+pe explicit_integer: [nint nuint]
+ps json explicit_integer

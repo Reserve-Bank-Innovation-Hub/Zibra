@@ -1,0 +1,3 @@
+upstream/src/cobra_sym.c:112..112
+   112  	return NULL;
+1 of 1 patterns printed

@@ -1,0 +1,11 @@
+--- intermediate/windows-checkpoint-verify/tests/windows_differential.zig	2026-11-02 05:30:00.000000000 +0530
++++ tests/windows_differential.zig	2026-11-02 19:42:18.486284709 +0530
+@@ -135,7 +135,7 @@
+     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = root ++ "/taint.c", .data = "int main(int argc, char **argv) {\nchar buffer[8];\ngets(buffer);\nstrcpy(buffer, argv[1]);\nfopen(argv[1], \"r\");\nreturn argc;\n}\n" });
+     try check("taint-positive", "find_taint", &.{ "-n", root ++ "/taint.c" }, "4 total warnings");
+     try check("json-usage", "json_convert", &.{"-?"}, null);
+-    try check("statements", "stmnt_per_line", &.{fixture}, "int compute");
++    try check("statements", "stmnt_per_line", &.{fixture}, "1\t4\t" ++ fixture ++ ":1");
+     try check("sort", "qsort", &.{}, null);
+     try check("rand-usage", "rand", &.{}, null);
+     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = root ++ "/convert.json", .data = "[\n{\n \"type\": \"unsafe call\",\n \"message\": \"lines 12..15\",\n \"file\": \"sample.c\",\n \"line\": 12,\n \"cobra\": \"1 2 3\"\n}\n]\n" });

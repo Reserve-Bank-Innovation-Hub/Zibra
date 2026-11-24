@@ -1,0 +1,70 @@
+unit	function	cast	destination	source-expression	parent-expression
+src/cobra_array.c	set_array_element	FloatingToIntegral	int	rv->val	e->val = rv->val
+src/cobra_array.c	eval_aname	FloatingToIntegral	int	tmp.val	ix = tmp.val
+src/cobra_prog.c	get_var	FloatingToIntegral	int	tmp.val	check_var(q->s, tmp.val)
+src/cobra_prog.c	substr	FloatingToIntegral	size_t	(c.val+1) * sizeof(char)	hmalloc((c.val+1) * sizeof(char), ix, 132)
+src/cobra_prog.c	substr	FloatingToIntegral	int	b.val	a.s[(int) b.val]
+src/cobra_prog.c	substr	FloatingToIntegral	size_t	c.val	strncpy(rv->s, &a.s[(int) b.val], c.val)
+src/cobra_prog.c	print_args	FloatingToIntegral	int	rv->val	nr_marks_int((int) rv->val, ix)
+src/cobra_prog.c	print_args	FloatingToIntegral	int	rv->val	fprintf(tfd, "%d", (int) rv->val)
+src/cobra_prog.c	print_args	FloatingToIntegral	int	rv->val	fprintf(tfd, "%d", (int) rv->val)
+src/cobra_prog.c	print_args	FloatingToIntegral	int	rv->val	array_ix(q->rgt->s, (int) rv->val, ix)
+src/cobra_prog.c	print_args	FloatingToIntegral	int	rv->val	fprintf(tfd, "%d", (int) rv->val)
+src/cobra_prog.c	print_args	FloatingToIntegral	int	rv->val	fprintf(tfd, "%d", (int) rv->val)
+src/cobra_prog.c	print_args	FloatingToIntegral	int	rv->val	fprintf(tfd, "%d", (int) rv->val)
+src/cobra_prog.c	print_args	FloatingToIntegral	int	rv->val	((int) rv->val)
+src/cobra_prog.c	print_args	FloatingToIntegral	int	rv->val	fprintf(tfd, "%d", (int) rv->val)
+src/cobra_prog.c	print_format	FloatingToIntegral	int	rv->val	fprintf(tfd, fms, (int) rv->val)
+src/cobra_prog.c	val2str	FloatingToIntegral	int	rv->val	((int) rv->val)
+src/cobra_prog.c	val2str	FloatingToIntegral	int	rv->val	nr_tbl[(int) rv->val]
+src/cobra_prog.c	val2str	FloatingToIntegral	int	rv->val	((int) rv->val)
+src/cobra_prog.c	val2str	FloatingToIntegral	int	rv->val	snprintf(rv->s, aw, "%d", (int) rv->val)
+src/cobra_prog.c	match_anywhere	FloatingToIntegral	int	(rv->val)	((int)(rv->val))
+src/cobra_prog.c	do_incr_decr	FloatingToIntegral	int	rv->val	int oval = rv->val
+src/cobra_prog.c	do_incr_decr	FloatingToIntegral	int	rv->val	p->mark = rv->val
+src/cobra_prog.c	do_assignment	FloatingToIntegral	int	rv->val	pp->lnr = rv->val
+src/cobra_prog.c	do_assignment	FloatingToIntegral	int	rv->val	pp->seq = rv->val
+src/cobra_prog.c	do_assignment	FloatingToIntegral	int	rv->val	pp->mark = rv->val
+src/cobra_prog.c	do_assignment	FloatingToIntegral	short	rv->val	pp->curly = rv->val
+src/cobra_prog.c	do_assignment	FloatingToIntegral	short	rv->val	pp->round = rv->val
+src/cobra_prog.c	do_assignment	FloatingToIntegral	short	rv->val	pp->bracket = rv->val
+src/cobra_prog.c	do_assignment	FloatingToIntegral	short	rv->val	pp->len = rv->val
+src/cobra_prog.c	do_assignment	FloatingToIntegral	int	rv->val	n->pm->mark = rv->val
+src/cobra_prog.c	do_assignment	FloatingToIntegral	int	rv->val	n->pm->seq = rv->val
+src/cobra_prog.c	do_assignment	FloatingToIntegral	short	rv->val	n->pm->len = rv->val
+src/cobra_prog.c	do_assignment	FloatingToIntegral	short	rv->val	n->pm->round = rv->val
+src/cobra_prog.c	do_assignment	FloatingToIntegral	short	rv->val	n->pm->curly = rv->val
+src/cobra_prog.c	do_assignment	FloatingToIntegral	short	rv->val	n->pm->bracket = rv->val
+src/cobra_prog.c	do_assignment	FloatingToIntegral	int	rv->val	n->pm->lnr = rv->val
+src/cobra_prog.c	do_assignment	FloatingToIntegral	int	rv->val	p->mark = rv->val
+src/cobra_prog.c	do_assignment	FloatingToIntegral	int	rv->val	p->lnr = rv->val
+src/cobra_prog.c	do_assignment	FloatingToIntegral	int	rv->val	p->seq = rv->val
+src/cobra_prog.c	do_assignment	FloatingToIntegral	short	rv->val	p->len = rv->val
+src/cobra_prog.c	do_assignment	FloatingToIntegral	short	rv->val	p->round = rv->val
+src/cobra_prog.c	do_assignment	FloatingToIntegral	short	rv->val	p->curly = rv->val
+src/cobra_prog.c	do_assignment	FloatingToIntegral	short	rv->val	p->bracket = rv->val
+src/cobra_prog.c	sum_var	FloatingToIntegral	int	n->v	j = n->v
+src/cobra_prog.c	sum_var	FloatingToIntegral	int	atof(n->s)	j = atof(n->s)
+src/cobra_prog.c	get_cumulative	FloatingToIntegral	int	rv->val	sv = rv->val
+src/cobra_prog.c	eval_prog	FloatingToIntegral	int	rv->val	nr_marks_int((int) rv->val, ix)
+src/cobra_prog.c	eval_prog	FloatingToIntegral	int	round(atof(rv->s))	sprintf(rv->s, "%d", (int) round(atof(rv->s)))
+src/cobra_prog.c	eval_prog	FloatingToIntegral	int	rv->val	array_ix(q->rgt->s, (int) rv->val, ix)
+src/cobra_prog.c	eval_prog	FloatingToIntegral	int	rv->val	tv = rv->val
+src/cobra_prog.c	eval_prog	FloatingToIntegral	int	rv->val	tv = rv->val
+src/cobra_prog.c	eval_prog	FloatingToIntegral	int	tmp.val	((int)tmp.val)
+src/cobra_prog.c	eval_prog	FloatingToIntegral	int	rv->val	((int)rv->val)
+src/cobra_prog.c	eval_prog	FloatingToIntegral	int	tmp.val	((int)tmp.val)
+src/cobra_prog.c	eval_prog	FloatingToIntegral	int	rv->val	((int)rv->val)
+src/cobra_prog.c	eval_prog	FloatingToIntegral	int	tmp.val	((int)tmp.val)
+src/cobra_prog.c	eval_prog	FloatingToIntegral	int	rv->val	((int)rv->val)
+src/cobra_prog.c	eval_prog	FloatingToIntegral	int	tmp.val	((int)tmp.val)
+src/cobra_prog.c	eval_prog	FloatingToIntegral	int	rv->val	((int)rv->val)
+src/cobra_prog.c	eval_prog	FloatingToIntegral	int	tmp.val	((int)tmp.val)
+src/cobra_prog.c	eval_prog	FloatingToIntegral	int	rv->val	((int)rv->val)
+src/cobra_prog.c	eval_prog	FloatingToIntegral	int	tmp.val	((int)tmp.val)
+src/cobra_prog.c	eval_prog	FloatingToIntegral	int	rv->val	((int)rv->val)
+src/cobra_prog.c	eval_prog	FloatingToIntegral	int	rv->val	upto_nr = rv->val
+src/cobra_prog.c	eval_prog	FloatingToIntegral	int	rv->val	from_nr = rv->val
+src/cobra_prog.c	eval_prog	FloatingToIntegral	int	rv->val	yy.val = rv->val
+src/cobra_prog.c	mk_var	FloatingToIntegral	Renum	n->v = 0	n->rtyp = n->v = 0
+src/cobra_prog.c	exec_prog	FloatingToIntegral	int	rv.val	return rv.val

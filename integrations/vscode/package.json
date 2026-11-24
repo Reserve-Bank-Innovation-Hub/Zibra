@@ -1,0 +1,57 @@
+{
+  "name": "zibra",
+  "displayName": "Zibra Code Review",
+  "description": "Tiger Style review with prioritized human batches and complete agentic diagnostics.",
+  "version": "0.1.0",
+  "publisher": "zibra-local",
+  "license": "SEE LICENSE IN LICENSING.md",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Linters"],
+  "main": "./extension.js",
+  "icon": "zibra.png",
+  "extensionKind": ["workspace"],
+  "activationEvents": [
+    "onLanguage:c",
+    "onLanguage:cpp",
+    "onLanguage:cuda-cpp",
+    "onLanguage:objective-c",
+    "onLanguage:objective-cpp",
+    "onLanguage:zig",
+    "onLanguage:ada",
+    "onLanguage:odin",
+    "onLanguage:rust",
+    "onLanguage:go",
+    "onLanguage:d",
+    "onLanguage:java",
+    "onLanguage:csharp",
+    "onLanguage:kotlin",
+    "onLanguage:swift",
+    "onLanguage:javascript",
+    "onLanguage:javascriptreact",
+    "onLanguage:typescript",
+    "onLanguage:typescriptreact",
+    "onLanguage:python"
+  ],
+  "capabilities": { "untrustedWorkspaces": { "supported": false } },
+  "contributes": {
+    "commands": [
+      { "command": "zibra.human", "title": "Zibra: Human Mode (Fixed Batches of 10)" },
+      { "command": "zibra.agentic", "title": "Zibra: Agentic Mode (All Findings)" },
+      { "command": "zibra.review", "title": "Zibra: Review Open Documents" },
+      { "command": "zibra.restart", "title": "Zibra: Restart Review Server" }
+    ],
+    "configuration": {
+      "title": "Zibra",
+      "properties": {
+        "zibra.mode": {
+          "type": "string", "enum": ["human", "agentic"], "default": "human",
+          "description": "Human keeps one batch until fixed; agentic shows every detected finding."
+        },
+        "zibra.serverPath": {
+          "type": "string", "default": "", "scope": "machine",
+          "description": "Absolute path to zibra-lsp. Empty uses the bundled binary or PATH."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+line	1	evidence/boundary-source-ada.txt
+key	9	procedure
+ident	4	Main
+key	2	is
+line	2	evidence/boundary-source-ada.txt
+key	5	begin
+line	3	evidence/boundary-source-ada.txt
+key	4	null
+;
+cmnt	10	-- comment
+line	3	evidence/boundary-source-ada.txt
+line	4	evidence/boundary-source-ada.txt
+key	3	end
+ident	4	Main
+;
+line	5	evidence/boundary-source-ada.txt
+cpp	3	EOF

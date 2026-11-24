@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
+# D: architecture-sized integers (int and long have fixed widths in D).
+pe explicit_integer: [size_t ptrdiff_t]
+ps json explicit_integer

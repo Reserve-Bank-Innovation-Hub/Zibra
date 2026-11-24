@@ -1,0 +1,10 @@
+{
+  "clients": {
+    "zibra": {
+      "enabled": true,
+      "command": ["zibra-lsp", "--stdio"],
+      "selector": "source.c | source.c++ | source.objc | source.objc++ | source.zig | source.ada | source.odin | source.rust | source.go | source.d | source.java | source.cs | source.kotlin | source.swift | source.js | source.jsx | source.ts | source.tsx | source.python",
+      "initializationOptions": { "mode": "human" }
+    }
+  }
+}

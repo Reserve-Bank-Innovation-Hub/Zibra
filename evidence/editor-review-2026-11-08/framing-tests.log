@@ -1,0 +1,10 @@
+✔ framing supports every byte boundary, Unicode, and coalesced messages (1.835294ms)
+✔ framing rejects duplicate, invalid, and oversized lengths (0.404614ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6.954207

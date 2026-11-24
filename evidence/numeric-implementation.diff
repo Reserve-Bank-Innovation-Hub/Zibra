@@ -1,0 +1,110 @@
+--- evidence/char-implementation.sha256	2026-11-02 23:48:22.122982067 +0530
++++ evidence/numeric-implementation.sha256	2026-11-03 00:19:02.313083543 +0530
+@@ -1,4 +1,4 @@
+-5f00f5e619dd15ff31675e17746a9c8bc3659a847881749d12d4c91d42546d43  build.zig
++0bd5031505b1469dd09d1e38e82b85560405d47d8adcc5735e53864f8aaefda2  build.zig
+ f996c826b69cace99f61c82c2a3f849bda33cabc6853494c175733c3fc42f4b8  build_platforms.zig
+ 2c4b4c2a5b5aa0ba66c42033a69983b5d099cf7fcee167450f8c86cf6a710f17  generated/rules/version5/parallel_sort/c_builtins.zig
+ 88ab65b6205957ad512036e388a25b7d1116208a9f7bbd99648c5e909c5b41bb  generated/rules/version5/parallel_sort/helpers.zig
+@@ -7,7 +7,7 @@
+ 9bc08924b6de934998e919b1e781d9672d48dfc552cd49badfdbd48f2d41b9cf  generated/rules/version5/parallel_sort/rand.zig
+ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  generated/rules/version5/parallel_sort/rand.zig.stderr
+ 2c4b4c2a5b5aa0ba66c42033a69983b5d099cf7fcee167450f8c86cf6a710f17  generated/src/c_builtins.zig
+-51befe9cc5373ad2fbac5433ff5ca796c273f901559717d11178433e412d4eb8  generated/src/cobra_array.zig
++688bd8e13be0a614694febc285a32d827fd61743dd6e5f2fde30ff72ea467f2f  generated/src/cobra_array.zig
+ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  generated/src/cobra_array.zig.stderr
+ 308ec2b69e4f685eb59a5dfd809ce1396babf8765990fd2b52063abdc0922b22  generated/src/cobra_cfg.zig
+ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  generated/src/cobra_cfg.zig.stderr
+@@ -33,7 +33,7 @@
+ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  generated/src/cobra_prep.zig.stderr
+ dd114c96f8c67c6a1bf407e8222700f347327f37e39cc3d524ecd2e0903659e2  generated/src/cobra_prim.zig
+ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  generated/src/cobra_prim.zig.stderr
+-51d804eef905d03b27f3e3ff20dafb7cfa923e5c08b9b1f8c0a7e9980d50255b  generated/src/cobra_prog.zig
++cba6aa256b5798edb26f99555fac23a4f140aace6a29d0686b688c2cdaf41adb  generated/src/cobra_prog.zig
+ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  generated/src/cobra_prog.zig.stderr
+ a627262d555b4a4b347fb0094f197258225c11bfaed6874d1dee1d59090d9e6e  generated/src/cobra_stub.zig
+ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  generated/src/cobra_stub.zig.stderr
+@@ -123,7 +123,7 @@
+ 549b011b9c6a8d6e0f687d5d23c26cb858318316d16a204f1b4538402027ef7a  generated/targets/aarch64-macos/rules/version5/parallel_sort/qsort.zig
+ 9dbf00ed9164067606e040719786742bf857a3692769a182b946b668a614718a  generated/targets/aarch64-macos/rules/version5/parallel_sort/rand.zig
+ 2c4b4c2a5b5aa0ba66c42033a69983b5d099cf7fcee167450f8c86cf6a710f17  generated/targets/aarch64-macos/src/c_builtins.zig
+-e88ce92486431b4a2c20e462a3e8c3d07a1c4a210ac4eb75b3432679f8fd7213  generated/targets/aarch64-macos/src/cobra_array.zig
++951770db3d0046480ca12c9e1915f161304e26109a3fbcd0f517484b125e6ec1  generated/targets/aarch64-macos/src/cobra_array.zig
+ a1fd3c2e38c1e545b2a977671c9c565672d65b7fe4ab4e2a9e53b9cec3d5989f  generated/targets/aarch64-macos/src/cobra_cfg.zig
+ 9e7730ec2b94916bd7c82e9bb8226ceb908c1864e8ce316c036f5252046ce556  generated/targets/aarch64-macos/src/cobra_eval.zig
+ 5944fa07fc0372b5218adadf1a133f00d8c99ccbc5b219713288e81a4a2a1aff  generated/targets/aarch64-macos/src/cobra_fcg.zig
+@@ -136,7 +136,7 @@
+ 6352216ac997e98ff500ebcc144dd46351699425287e6a7d696153ad1802875a  generated/targets/aarch64-macos/src/cobra_match.zig
+ 2a9ff4627443dfdadd7b25fff289c72f2110c51dec157ee4aef590a1a335bc24  generated/targets/aarch64-macos/src/cobra_prep.zig
+ 43d80c6d2e6e52fbb794910e05bfcc9e8c467384e30269f2bb7f21238b46c0d6  generated/targets/aarch64-macos/src/cobra_prim.zig
+-5e5f603160b748eb76761b74e8fc39a1057d7df4924d6a4911d24de1521b5492  generated/targets/aarch64-macos/src/cobra_prog.zig
++b6625d847f3150705e9fd8e8f20598e82658ae48ee9d83ed0104fc17044ef3ab  generated/targets/aarch64-macos/src/cobra_prog.zig
+ 450e345581965eeaaaa5f6313936529a605aba28e8b01253f4b581e85e03054a  generated/targets/aarch64-macos/src/cobra_stub.zig
+ b6100045289f1ba2a612aecde1af4d42be94c535ecb0646755f746a777d3ddd5  generated/targets/aarch64-macos/src/cobra_sym.zig
+ 699a7d971dea252c7c29a7470af1f86fa5fd4688374dac4af3838cf5d836b4b2  generated/targets/aarch64-macos/src/cobra_te.zig
+@@ -185,7 +185,7 @@
+ 47029e348964d0ca500a0a173e0bb62d61468cb39ce9777903efd6deed54edde  generated/targets/x86_64-macos/rules/version5/parallel_sort/qsort.zig
+ 075223ae7e383d5e9ff6798b597cc13fea7de880ccd5693cd5702b4de208b775  generated/targets/x86_64-macos/rules/version5/parallel_sort/rand.zig
+ 2c4b4c2a5b5aa0ba66c42033a69983b5d099cf7fcee167450f8c86cf6a710f17  generated/targets/x86_64-macos/src/c_builtins.zig
+-105f8051f0c540a118ccab46e01462fa72b921e1f665a595e6c2b84e09166015  generated/targets/x86_64-macos/src/cobra_array.zig
++c6e5e41c20eac7e703b2f4a62832ccef97b1dfc43fc890d71563de42aba000d6  generated/targets/x86_64-macos/src/cobra_array.zig
+ 96dad4da695d54c71c822422f8d6e7282df9ae1889d748bbd1b8c3124f6c1919  generated/targets/x86_64-macos/src/cobra_cfg.zig
+ 6f04b6598f1cdb91c3695f0953e2fb6ce8410f90aa6b95060d51ae54ed10d4eb  generated/targets/x86_64-macos/src/cobra_eval.zig
+ e332a4347e758241e3d464927418b8f18f2491f70a15ae9b8ec6f4a16be4b500  generated/targets/x86_64-macos/src/cobra_fcg.zig
+@@ -198,7 +198,7 @@
+ 72c8404465faaca058f0cae9d3a391cf184b26199d8ea92bec085f1a045dbeb7  generated/targets/x86_64-macos/src/cobra_match.zig
+ 9e15630197f07f8bd0f433f8a25ac8d5a57b7b06d2ead416fcc126547bd9ba65  generated/targets/x86_64-macos/src/cobra_prep.zig
+ f67e956a757421eef15ba550ba6bf05cd99bb0c7e6eff0babeef85e83513e57d  generated/targets/x86_64-macos/src/cobra_prim.zig
+-bcd35d37873e05fef4fb9e54318e6df968dbf5e90384bd161d069326032f3792  generated/targets/x86_64-macos/src/cobra_prog.zig
++9f57e619d9c0ec552d9cf1001ece12fa807d41a8ce2effe22e5820177df84e39  generated/targets/x86_64-macos/src/cobra_prog.zig
+ 75536390ef2f748c7490e414af49d84eda3f75c86e7da60441dd097153c52c58  generated/targets/x86_64-macos/src/cobra_stub.zig
+ f8a11ffbdf51f627d451115f6dcc39e32d5721825452471ccd1e0a2268775513  generated/targets/x86_64-macos/src/cobra_sym.zig
+ 26a0d9cf83eb83a83ea00182edfc0973da06a5b20432e70d73ea83427de655fa  generated/targets/x86_64-macos/src/cobra_te.zig
+@@ -247,7 +247,7 @@
+ 84b0cf33f0c036de35192d69a906b08b2d8d90482dd03a92ef7cd6a24aa49ee2  generated/targets/x86_64-windows-gnu/rules/version5/parallel_sort/qsort.zig
+ 42089c84723dfa1a0a14f005ec5f8ba1060094e58aed501df65bf0aee0d33780  generated/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.zig
+ 2c4b4c2a5b5aa0ba66c42033a69983b5d099cf7fcee167450f8c86cf6a710f17  generated/targets/x86_64-windows-gnu/src/c_builtins.zig
+-299c1028d92f1cf5490bda92f66fff56f1c9ccf0bd63c699f31b9d89f1c36fd7  generated/targets/x86_64-windows-gnu/src/cobra_array.zig
++e26e15216a05964766084f868bf52ed8cc872cb80a71729ca77e01df0e51fdaf  generated/targets/x86_64-windows-gnu/src/cobra_array.zig
+ 04bc779f7f65688b5d02ebba6782146191b4a20cee651f8370cd31acba5a57cb  generated/targets/x86_64-windows-gnu/src/cobra_cfg.zig
+ c48344d20bbd272c0f63b87dacf590b9ebac70b0f5e0253d6884bd5710db343d  generated/targets/x86_64-windows-gnu/src/cobra_eval.zig
+ 2358b09a3fd0cf4ff19a041118f696528e6e9383bdac1d4390a57ab6eddfa0a9  generated/targets/x86_64-windows-gnu/src/cobra_fcg.zig
+@@ -260,7 +260,7 @@
+ bc282fb8c4439765ddf4cc3f7ed46770560cfb5829b75dbb5573b2d154a59f32  generated/targets/x86_64-windows-gnu/src/cobra_match.zig
+ 7c9d133fefd0aef17623ae06695a079faf89e32349a445bf3570b3e23a091f94  generated/targets/x86_64-windows-gnu/src/cobra_prep.zig
+ 3640ad78f194ccf5aa47657e2411d67641868446fc66e9f59b1e8359e8082d89  generated/targets/x86_64-windows-gnu/src/cobra_prim.zig
+-58b171047ddde9d7204d79126eb976faf14683fc7451614d16a4ff26055a569e  generated/targets/x86_64-windows-gnu/src/cobra_prog.zig
++d87464351c4ed8408adb5c1e7a817f942934b947c8c0c5054e23ce1e5e9530b8  generated/targets/x86_64-windows-gnu/src/cobra_prog.zig
+ 1a49a7b4b5a7729dacd7dc86933e42e5aec3fdde7dd9256f3153b0145e64656c  generated/targets/x86_64-windows-gnu/src/cobra_stub.zig
+ 43fe6a9dc3342ce681e5df5e7df5090dad92b8386341cb5dbd9fb14b477769bf  generated/targets/x86_64-windows-gnu/src/cobra_sym.zig
+ cc3915322744bf7493948ad5b7a161c48c9569a3f627ca06a6f178f3a4709902  generated/targets/x86_64-windows-gnu/src/cobra_te.zig
+@@ -336,7 +336,7 @@
+ dd65c3dc04fbf87e41300e402196bc124faadb918c0e4731f59f01e9cc253281  runtime/windows/terminal.zig
+ cfcb8b7b492394e24a92f957692d41fa7b660c0a3cfc990c50fcfcb78dbb4da8  runtime/windows/timing.zig
+ 04ab35222991c2945661067e94628a4a15c5835634b93e5bfeca508ac00465f0  tests/compare_tree.zig
+-c17cea75e04734a9c67d6c7ddcd1e85840b394b7f2f531c4d8038bbd6af93406  tests/differential.zig
++725dacde98be0b3d307af303f1abd222206a38c12cc46168554c68a863234d91  tests/differential.zig
+ 44d3c8a7372fac200834b165e45c78e2f418a0a2402d71789f6f44d11cea9c54  tests/fixed_clock.zig
+ 5e4cd926eeba5978f4fe9f836b120f33c46cf868431e28f981c5f4cf3cd1bc6a  tests/launch.zig
+ b98b0c8c3aa55c3df706fc3fb33aafca1adaf86d4c455394650b47ff60374b49  tests/rand_candidate.zig
+@@ -1641,15 +1641,17 @@
+ b1aca1b785f5c77482a33fc77d5fadea05761f55be03d8af9ffc4113aadd25eb  tooling/packages/translate-c/test/macros_not_utf8.h
+ 1995adbd0a7669f1dfc8d5d79c7d2e4cb9bab4b2620c13855f934fe2ff7670e8  tools/char_audit.zig
+ ec001fc31eaafd5ebe12509fc4a624bf2bce10057aac200f816c0668adf991ea  tools/clean_vendor_metadata.zig
+-218a4ca37638dc13d5aa846acddd511bddae4faa03dbaf85b7d25025350af3dd  tools/control_flow_tests.zig
+-042d24bf8065d59dc1ae080cd5b7db11b419c120c91d0f39e13380cfceea943d  tools/coverage.zig
++69289def1af31c9a3d9f6d357b434a29f91993c37726b9afc77baa7593a98bf4  tools/control_flow_tests.zig
++993ea37ff7e934dbfc6df6a604e3b176b138aef95a6c83a0b1c35dc971c65c5b  tools/coverage.zig
+ 75c746ab1b10cac8152dacc6609672cd55a120126837976a3632f5b654d7437e  tools/darwin.zig
+ 24df37e6d19a96477716d88c998786e6154131b43d981784a5249f4a02ed6180  tools/darwin_tests.zig
+-bf39df701a0d781a1fca8ae8fb7410fcb8a25506be8caab85881e1c3ebd58a44  tools/fix.zig
++4c68b08dab6ab430f0a4c018c86eea0563c32c0a35efa74046d8fb948de737a9  tools/fix.zig
+ 9528bc9701d02890b87c83eba4b9c92c634127116be9646df270ef5f2fb57cb4  tools/instrument.zig
+ 34944deb95145c84e7c9be617813bff51dfbae04fbd2575f325810c72a795120  tools/inventory.zig
+ 844e8e645ea470a1f974d3216b812e20b15025d62da6f11a0c7c541827b35b87  tools/lower.zig
+ 102eab5bb43a73f4617c53e138f17db303215ce8f7abceb56f01789f616b7bad  tools/macho_audit.zig
++f367b0066406d8b9ce155adaf7d71c11ff18d040c6e7dbf914c6b240f93b46cb  tools/numeric_audit.zig
++7aa3df0a1b296c4585529ed68d66d44e50bf391d63c678e3a52d0a683b56fb39  tools/numeric_fix.zig
+ 6d5298d4da8f5d3be0a57356804d00f0f881be437cb2011ada5a6801560a10fa  tools/pe_audit.zig
+ 4e73a9e82735b250bb748508fc372e5f1f18494fdc84e544de113fcc91e35746  tools/platform_notices.zig
+ b3f02bb5bf2e5199c53b5be084a1bd6edd430633189c8ff22e323715802a6d0e  tools/prepare.zig

@@ -1,0 +1,1 @@
+zig: warning: argument unused during compilation: '-c' [-Wunused-command-line-argument]

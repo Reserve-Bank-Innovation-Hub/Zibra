@@ -1,0 +1,2 @@
+17 pinned winpthreads source/header files, 3 distinct copyright/license comments retained.
+60 C units x 1 targets, 67 distinct toolchain headers, 21 distinct copyright/license comments retained.

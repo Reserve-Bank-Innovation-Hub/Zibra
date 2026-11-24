@@ -1,0 +1,11 @@
+src/cobra_links.c: repair pattern pub export var track_fd: ?*FILE = null;: expected 1, found 0
+error: RepairPreconditionChanged
+<prior-workspace>/zibra/tools/fix.zig:103:9: 0x1107937 in countExact (regenerate)
+        return error.RepairPreconditionChanged;
+        ^
+<prior-workspace>/zibra/tools/fix.zig:88:5: 0x110a30b in fixPinned (regenerate)
+    try countExact(input, "pub export var track_fd: ?*FILE = null;", @intFromBool(common), path);
+    ^
+<prior-workspace>/zibra/tools/regenerate.zig:43:23: 0x110c1ca in main (regenerate)
+        const fixed = try fix(u, try u.dupeZ(u8, lowered), path);
+                      ^

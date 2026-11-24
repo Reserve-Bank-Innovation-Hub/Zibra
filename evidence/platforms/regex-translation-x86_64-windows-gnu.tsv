@@ -1,0 +1,4 @@
+runtime/windows/reference/regex/regcomp.c	runtime/windows/generated/regcomp.zig	029aeb87e0c9ad1f8662389aeeab64d752e9ecd15f4d3c4dd932060f884be3b9	asm_declarations=15	asm_renamed=15	variadic_bodies=41
+runtime/windows/reference/regex/regexec.c	runtime/windows/generated/regexec.zig	f7c14434eba46fb06691cc769b7cbc0d281963e1feb333b02490f334e144ce77	asm_declarations=15	asm_renamed=15	variadic_bodies=41
+runtime/windows/reference/regex/regerror.c	runtime/windows/generated/regerror.zig	01715ae6a91960cd0e10870f123c7aa1bc1eb0782132054619470103219af7a4	asm_declarations=27	asm_renamed=27	variadic_bodies=51
+runtime/windows/reference/regex/tre-mem.c	runtime/windows/generated/tre-mem.zig	e7e0d375768e0ee43843915fa6008597e37de131e59bcfc34e2c4f727ed7b6aa	asm_declarations=15	asm_renamed=15	variadic_bodies=41

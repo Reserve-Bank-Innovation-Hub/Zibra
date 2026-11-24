@@ -1,0 +1,18 @@
+line	1	evidence/boundary-python-spaces-at-eof.txt
+line	1	evidence/boundary-python-spaces-at-eof.txt
+cpp	3	EOL
+cpp	2	""
+key	3	def
+ident	6	answer
+(
+)
+oper	1	:
+line	2	evidence/boundary-python-spaces-at-eof.txt
+cpp	3	EOL
+cpp	6	"    "
+ident	6	return
+const_int	1	1
+line	3	evidence/boundary-python-spaces-at-eof.txt
+cpp	3	EOL
+cpp	6	"    "
+cpp	3	EOF

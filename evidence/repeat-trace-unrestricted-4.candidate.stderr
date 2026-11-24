@@ -1,0 +1,18 @@
+TRACE create id=0 cid=0 rc=0
+TRACE create id=1 cid=1 rc=0
+TRACE start id=1 cid=1
+TRACE file cid=1 path=upstream/src/cobra_stub.c
+TRACE file cid=1 path=upstream/src/cobra_sym.c
+TRACE start id=0 cid=0
+TRACE file cid=0 path=<none>
+TRACE end id=0 cid=0
+TRACE file cid=1 path=<none>
+TRACE join rc=0
+TRACE end id=1 cid=1
+TRACE join rc=0
+TRACE create id=2 cid=1 rc=0
+TRACE start id=2 cid=1
+TRACE end id=2 cid=1
+TRACE join rc=0
+error: no tokens
+error: no tokens

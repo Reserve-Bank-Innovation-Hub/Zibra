@@ -1,0 +1,9 @@
+
+  1:    22  int local_cnt = 0 ; 
+  1:            .........       
+
+  2:    87  local_cnt ++ ; 
+  2:        .........      
+
+  3:   110  tokrange [ * i ] -> param = local_cnt ; 
+  3:                                    .........   

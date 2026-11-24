@@ -1,0 +1,19 @@
+def Copy(A, B)
+	track start B
+	%{
+		fp = open "A" "r";
+		n=1;
+		while (true)
+		{	gets fp line;
+			if (line == "EOF")
+			{	break;
+			}
+			print "%4d %s\n" n line;
+			n++;
+		}
+		close fp;
+		Stop;
+	%}
+	track stop
+end
+Copy(foo, goo)

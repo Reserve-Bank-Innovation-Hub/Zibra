@@ -1,0 +1,7 @@
+# CWE-120: Buffer Copy without Checking Size of Input ('Classic Buffer Overflow')
+
+requires 3.9
+
+. cwe/cwe_120_1
+. cwe/cwe_120_2
+. cwe/cwe_120_3

@@ -1,0 +1,514 @@
+apps
++- install zibra-ident_length
+   +- compile exe zibra-ident_length safe x86_64-macos
+      +- compile lib zibra-frontend safe x86_64-macos
+         +- compile obj cobra_prep safe x86_64-macos 1 errors
+generated/targets/x86_64-macos/src/cobra_prep.zig:23:66: error: function parameter shadows declaration of 'index'
+inline fn __zibra_object_size_index(container: anytype, comptime index: usize, comptime mode: c_int) c_ulong {
+                                                                 ^~~~~
+generated/targets/x86_64-macos/src/cobra_prep.zig:1585:12: note: declared here
+pub extern fn index([*c]const u8, c_int) [*c]u8;
+~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+error: 1 compilation errors
+failed command: /home/a/code/phase2-center/dependencies/zig/zig build-obj -Osafe -target x86_64-macos -mcpu baseline -Mroot=generated/targets/x86_64-macos/src/cobra_prep.zig -lc --cache-dir tooling/cache-build --global-cache-dir tooling/global-cache --build-root . --name cobra_prep --zig-lib-dir /home/a/code/phase2-center/dependencies/zig/lib/ --listen=-
+
+install
++- install zibra
+   +- compile exe zibra safe x86_64-macos 15 errors
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_array.zig:23:66: error: function parameter shadows declaration of 'index'
+inline fn __zibra_object_size_index(container: anytype, comptime index: usize, comptime mode: c_int) c_ulong {
+                                                                 ^~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_array.zig:1228:12: note: declared here
+pub extern fn index([*c]const u8, c_int) [*c]u8;
+~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_cfg.zig:23:66: error: function parameter shadows declaration of 'index'
+inline fn __zibra_object_size_index(container: anytype, comptime index: usize, comptime mode: c_int) c_ulong {
+                                                                 ^~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_cfg.zig:1229:12: note: declared here
+pub extern fn index([*c]const u8, c_int) [*c]u8;
+~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_eval.zig:23:66: error: function parameter shadows declaration of 'index'
+inline fn __zibra_object_size_index(container: anytype, comptime index: usize, comptime mode: c_int) c_ulong {
+                                                                 ^~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_eval.zig:1228:12: note: declared here
+pub extern fn index([*c]const u8, c_int) [*c]u8;
+~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_fcg.zig:23:66: error: function parameter shadows declaration of 'index'
+inline fn __zibra_object_size_index(container: anytype, comptime index: usize, comptime mode: c_int) c_ulong {
+                                                                 ^~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_fcg.zig:1227:12: note: declared here
+pub extern fn index([*c]const u8, c_int) [*c]u8;
+~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_heap.zig:23:66: error: function parameter shadows declaration of 'index'
+inline fn __zibra_object_size_index(container: anytype, comptime index: usize, comptime mode: c_int) c_ulong {
+                                                                 ^~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_heap.zig:1075:12: note: declared here
+pub extern fn index([*c]const u8, c_int) [*c]u8;
+~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_json.zig:23:66: error: function parameter shadows declaration of 'index'
+inline fn __zibra_object_size_index(container: anytype, comptime index: usize, comptime mode: c_int) c_ulong {
+                                                                 ^~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_json.zig:1225:12: note: declared here
+pub extern fn index([*c]const u8, c_int) [*c]u8;
+~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_lex.zig:23:66: error: function parameter shadows declaration of 'index'
+inline fn __zibra_object_size_index(container: anytype, comptime index: usize, comptime mode: c_int) c_ulong {
+                                                                 ^~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_lex.zig:1224:12: note: declared here
+pub extern fn index([*c]const u8, c_int) [*c]u8;
+~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_lib.zig:23:66: error: function parameter shadows declaration of 'index'
+inline fn __zibra_object_size_index(container: anytype, comptime index: usize, comptime mode: c_int) c_ulong {
+                                                                 ^~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_lib.zig:1232:12: note: declared here
+pub extern fn index([*c]const u8, c_int) [*c]u8;
+~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_links.zig:23:66: error: function parameter shadows declaration of 'index'
+inline fn __zibra_object_size_index(container: anytype, comptime index: usize, comptime mode: c_int) c_ulong {
+                                                                 ^~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_links.zig:1227:12: note: declared here
+pub extern fn index([*c]const u8, c_int) [*c]u8;
+~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_list.zig:23:66: error: function parameter shadows declaration of 'index'
+inline fn __zibra_object_size_index(container: anytype, comptime index: usize, comptime mode: c_int) c_ulong {
+                                                                 ^~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_list.zig:1228:12: note: declared here
+pub extern fn index([*c]const u8, c_int) [*c]u8;
+~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_match.zig:23:66: error: function parameter shadows declaration of 'index'
+inline fn __zibra_object_size_index(container: anytype, comptime index: usize, comptime mode: c_int) c_ulong {
+                                                                 ^~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_match.zig:1229:12: note: declared here
+pub extern fn index([*c]const u8, c_int) [*c]u8;
+~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_prep.zig:23:66: error: function parameter shadows declaration of 'index'
+inline fn __zibra_object_size_index(container: anytype, comptime index: usize, comptime mode: c_int) c_ulong {
+                                                                 ^~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_prep.zig:1585:12: note: declared here
+pub extern fn index([*c]const u8, c_int) [*c]u8;
+~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_prim.zig:23:66: error: function parameter shadows declaration of 'index'
+inline fn __zibra_object_size_index(container: anytype, comptime index: usize, comptime mode: c_int) c_ulong {
+                                                                 ^~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_prim.zig:1223:12: note: declared here
+pub extern fn index([*c]const u8, c_int) [*c]u8;
+~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_prog.zig:26:66: error: function parameter shadows declaration of 'index'
+inline fn __zibra_object_size_index(container: anytype, comptime index: usize, comptime mode: c_int) c_ulong {
+                                                                 ^~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_prog.zig:1239:12: note: declared here
+pub extern fn index([*c]const u8, c_int) [*c]u8;
+~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_te.zig:23:66: error: function parameter shadows declaration of 'index'
+inline fn __zibra_object_size_index(container: anytype, comptime index: usize, comptime mode: c_int) c_ulong {
+                                                                 ^~~~~
+tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/generated/src/cobra_te.zig:1238:12: note: declared here
+pub extern fn index([*c]const u8, c_int) [*c]u8;
+~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+error: 15 compilation errors
+failed command: /home/a/code/phase2-center/dependencies/zig/zig build-exe -Osafe -target x86_64-macos -mcpu baseline -Mroot=tooling/cache-build/o/7f419ca8d4f96f18c8abf4de740adbb7/main.zig -lc --cache-dir tooling/cache-build --global-cache-dir tooling/global-cache --build-root . --name zibra -dynamic --zig-lib-dir /home/a/code/phase2-center/dependencies/zig/lib/ --listen=-
+
+apps
++- install zibra-ident_length
+   +- compile exe zibra-ident_length safe x86_64-macos
+      +- compile lib zibra-frontend safe x86_64-macos
+         +- compile obj cobra_links safe x86_64-macos 1 errors
+generated/targets/x86_64-macos/src/cobra_links.zig:23:66: error: function parameter shadows declaration of 'index'
+inline fn __zibra_object_size_index(container: anytype, comptime index: usize, comptime mode: c_int) c_ulong {
+                                                                 ^~~~~
+generated/targets/x86_64-macos/src/cobra_links.zig:1227:12: note: declared here
+pub extern fn index([*c]const u8, c_int) [*c]u8;
+~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+error: 1 compilation errors
+failed command: /home/a/code/phase2-center/dependencies/zig/zig build-obj -Osafe -target x86_64-macos -mcpu baseline -Mroot=generated/targets/x86_64-macos/src/cobra_links.zig -lc --cache-dir tooling/cache-build --global-cache-dir tooling/global-cache --build-root . --name cobra_links --zig-lib-dir /home/a/code/phase2-center/dependencies/zig/lib/ --listen=-
+
+apps
++- install zibra-ident_length
+   +- compile exe zibra-ident_length safe x86_64-macos
+      +- compile lib zibra-frontend safe x86_64-macos
+         +- compile obj cobra_match safe x86_64-macos 1 errors
+generated/targets/x86_64-macos/src/cobra_match.zig:23:66: error: function parameter shadows declaration of 'index'
+inline fn __zibra_object_size_index(container: anytype, comptime index: usize, comptime mode: c_int) c_ulong {
+                                                                 ^~~~~
+generated/targets/x86_64-macos/src/cobra_match.zig:1229:12: note: declared here
+pub extern fn index([*c]const u8, c_int) [*c]u8;
+~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+error: 1 compilation errors
+failed command: /home/a/code/phase2-center/dependencies/zig/zig build-obj -Osafe -target x86_64-macos -mcpu baseline -Mroot=generated/targets/x86_64-macos/src/cobra_match.zig -lc --cache-dir tooling/cache-build --global-cache-dir tooling/global-cache --build-root . --name cobra_match --zig-lib-dir /home/a/code/phase2-center/dependencies/zig/lib/ --listen=-
+
+apps
++- install zibra-ident_length
+   +- compile exe zibra-ident_length safe x86_64-macos
+      +- compile lib zibra-frontend safe x86_64-macos
+         +- compile obj cobra_prim safe x86_64-macos 1 errors
+generated/targets/x86_64-macos/src/cobra_prim.zig:23:66: error: function parameter shadows declaration of 'index'
+inline fn __zibra_object_size_index(container: anytype, comptime index: usize, comptime mode: c_int) c_ulong {
+                                                                 ^~~~~
+generated/targets/x86_64-macos/src/cobra_prim.zig:1223:12: note: declared here
+pub extern fn index([*c]const u8, c_int) [*c]u8;
+~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+error: 1 compilation errors
+failed command: /home/a/code/phase2-center/dependencies/zig/zig build-obj -Osafe -target x86_64-macos -mcpu baseline -Mroot=generated/targets/x86_64-macos/src/cobra_prim.zig -lc --cache-dir tooling/cache-build --global-cache-dir tooling/global-cache --build-root . --name cobra_prim --zig-lib-dir /home/a/code/phase2-center/dependencies/zig/lib/ --listen=-
+
+apps
++- install zibra-ident_length
+   +- compile exe zibra-ident_length safe x86_64-macos
+      +- compile lib zibra-frontend safe x86_64-macos
+         +- compile obj cobra_lex safe x86_64-macos 1 errors
+generated/targets/x86_64-macos/src/cobra_lex.zig:23:66: error: function parameter shadows declaration of 'index'
+inline fn __zibra_object_size_index(container: anytype, comptime index: usize, comptime mode: c_int) c_ulong {
+                                                                 ^~~~~
+generated/targets/x86_64-macos/src/cobra_lex.zig:1224:12: note: declared here
+pub extern fn index([*c]const u8, c_int) [*c]u8;
+~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+error: 1 compilation errors
+failed command: /home/a/code/phase2-center/dependencies/zig/zig build-obj -Osafe -target x86_64-macos -mcpu baseline -Mroot=generated/targets/x86_64-macos/src/cobra_lex.zig -lc --cache-dir tooling/cache-build --global-cache-dir tooling/global-cache --build-root . --name cobra_lex --zig-lib-dir /home/a/code/phase2-center/dependencies/zig/lib/ --listen=-
+
+apps
++- install zibra-ident_length
+   +- compile exe zibra-ident_length safe x86_64-macos
+      +- compile lib zibra-frontend safe x86_64-macos
+         +- compile obj cobra_heap safe x86_64-macos 1 errors
+generated/targets/x86_64-macos/src/cobra_heap.zig:23:66: error: function parameter shadows declaration of 'index'
+inline fn __zibra_object_size_index(container: anytype, comptime index: usize, comptime mode: c_int) c_ulong {
+                                                                 ^~~~~
+generated/targets/x86_64-macos/src/cobra_heap.zig:1075:12: note: declared here
+pub extern fn index([*c]const u8, c_int) [*c]u8;
+~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+error: 1 compilation errors
+failed command: /home/a/code/phase2-center/dependencies/zig/zig build-obj -Osafe -target x86_64-macos -mcpu baseline -Mroot=generated/targets/x86_64-macos/src/cobra_heap.zig -lc --cache-dir tooling/cache-build --global-cache-dir tooling/global-cache --build-root . --name cobra_heap --zig-lib-dir /home/a/code/phase2-center/dependencies/zig/lib/ --listen=-
+
+apps
++- install zibra-ident_length
+   +- compile exe zibra-ident_length safe x86_64-macos
+      +- compile lib zibra-frontend safe x86_64-macos
+         +- compile obj cobra_json safe x86_64-macos 1 errors
+generated/targets/x86_64-macos/src/cobra_json.zig:23:66: error: function parameter shadows declaration of 'index'
+inline fn __zibra_object_size_index(container: anytype, comptime index: usize, comptime mode: c_int) c_ulong {
+                                                                 ^~~~~
+generated/targets/x86_64-macos/src/cobra_json.zig:1225:12: note: declared here
+pub extern fn index([*c]const u8, c_int) [*c]u8;
+~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+error: 1 compilation errors
+failed command: /home/a/code/phase2-center/dependencies/zig/zig build-obj -Osafe -target x86_64-macos -mcpu baseline -Mroot=generated/targets/x86_64-macos/src/cobra_json.zig -lc --cache-dir tooling/cache-build --global-cache-dir tooling/global-cache --build-root . --name cobra_json --zig-lib-dir /home/a/code/phase2-center/dependencies/zig/lib/ --listen=-
+
+apps
++- install zibra-json_convert
+   +- compile exe zibra-json_convert safe x86_64-macos 1 errors
+generated/targets/x86_64-macos/src_app/json_convert.zig:23:66: error: function parameter shadows declaration of 'index'
+inline fn __zibra_object_size_index(container: anytype, comptime index: usize, comptime mode: c_int) c_ulong {
+                                                                 ^~~~~
+generated/targets/x86_64-macos/src_app/json_convert.zig:381:12: note: declared here
+pub extern fn index([*c]const u8, c_int) [*c]u8;
+~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+error: 1 compilation errors
+failed command: /home/a/code/phase2-center/dependencies/zig/zig build-exe -Osafe -target x86_64-macos -mcpu baseline -Mroot=generated/targets/x86_64-macos/src_app/json_convert.zig -lc --cache-dir tooling/cache-build --global-cache-dir tooling/global-cache --build-root . --name zibra-json_convert -dynamic --zig-lib-dir /home/a/code/phase2-center/dependencies/zig/lib/ --listen=-
+
+apps
++- install zibra-stmnt_per_line
+   +- compile exe zibra-stmnt_per_line safe x86_64-macos 1 errors
+generated/targets/x86_64-macos/src_app/stmnt_per_line.zig:23:66: error: function parameter shadows declaration of 'index'
+inline fn __zibra_object_size_index(container: anytype, comptime index: usize, comptime mode: c_int) c_ulong {
+                                                                 ^~~~~
+generated/targets/x86_64-macos/src_app/stmnt_per_line.zig:1072:12: note: declared here
+pub extern fn index([*c]const u8, c_int) [*c]u8;
+~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+error: 1 compilation errors
+failed command: /home/a/code/phase2-center/dependencies/zig/zig build-exe -Osafe -target x86_64-macos -mcpu baseline -Mroot=generated/targets/x86_64-macos/src_app/stmnt_per_line.zig -lc --cache-dir tooling/cache-build --global-cache-dir tooling/global-cache --build-root . --name zibra-stmnt_per_line -dynamic --zig-lib-dir /home/a/code/phase2-center/dependencies/zig/lib/ --listen=-
+
+Build Summary: 74/134 steps succeeded (10 failed)
+references success
++- install cobra cached
+|  +- compile exe cobra fast x86_64-macos cached 14ms MaxRSS:39M
++- install abstract cached
+|  +- compile exe abstract fast x86_64-macos cached 9ms MaxRSS:35M
+|     +- WriteFile cached
+|     +- compile lib cobra-frontend-reference fast x86_64-macos cached 16ms MaxRSS:39M
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
++- install binop cached
+|  +- compile exe binop fast x86_64-macos cached 14ms MaxRSS:39M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
++- install cfg cached
+|  +- compile exe cfg fast x86_64-macos cached 7ms MaxRSS:39M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
++- install deref cached
+|  +- compile exe deref fast x86_64-macos cached 15ms MaxRSS:39M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
++- install fct_param_counts cached
+|  +- compile exe fct_param_counts fast x86_64-macos cached 13ms MaxRSS:39M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
++- install find_stats cached
+|  +- compile exe find_stats fast x86_64-macos cached 13ms MaxRSS:39M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
++- install flatten cached
+|  +- compile exe flatten fast x86_64-macos cached 8ms MaxRSS:39M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
++- install float cached
+|  +- compile exe float fast x86_64-macos cached 16ms MaxRSS:39M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
++- install ident_check cached
+|  +- compile exe ident_check fast x86_64-macos cached 9ms MaxRSS:35M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
++- install ident_length cached
+|  +- compile exe ident_length fast x86_64-macos cached 13ms MaxRSS:39M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
++- install ifelseif cached
+|  +- compile exe ifelseif fast x86_64-macos cached 12ms MaxRSS:39M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
++- install igrep cached
+|  +- compile exe igrep fast x86_64-macos cached 10ms MaxRSS:39M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
++- install lf cached
+|  +- compile exe lf fast x86_64-macos cached 16ms MaxRSS:39M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
++- install misra2004 cached
+|  +- compile exe misra2004 fast x86_64-macos cached 13ms MaxRSS:39M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
++- install nomacros cached
+|  +- compile exe nomacros fast x86_64-macos cached 7ms MaxRSS:39M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
++- install nr_cases cached
+|  +- compile exe nr_cases fast x86_64-macos cached 14ms MaxRSS:39M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
++- install rule23_rule31 cached
+|  +- compile exe rule23_rule31 fast x86_64-macos cached 11ms MaxRSS:39M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
++- install scope_check cached
+|  +- compile exe scope_check fast x86_64-macos cached 7ms MaxRSS:39M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
++- install switch_default cached
+|  +- compile exe switch_default fast x86_64-macos cached 13ms MaxRSS:39M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
++- install cwe cached
+|  +- compile exe cwe fast x86_64-macos cached 16ms MaxRSS:39M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
++- install find_taint cached
+|  +- compile exe find_taint fast x86_64-macos cached 14ms MaxRSS:39M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
++- install duplicates cached
+|  +- compile exe duplicates fast x86_64-macos cached 7ms MaxRSS:39M
+|     +- WriteFile (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
+|     +- compile lib cobra-frontend-reference fast x86_64-macos (reused)
++- install json_convert cached
+|  +- compile exe json_convert fast x86_64-macos cached 12ms MaxRSS:39M
++- install stmnt_per_line cached
+|  +- compile exe stmnt_per_line fast x86_64-macos cached 12ms MaxRSS:39M
++- install qsort cached
+|  +- compile exe qsort fast x86_64-macos cached 8ms MaxRSS:39M
++- install rand cached
+   +- compile exe rand fast x86_64-macos cached 9ms MaxRSS:39M
+apps transitive failure
++- install zibra-abstract transitive failure
+|  +- compile exe zibra-abstract safe x86_64-macos transitive failure
+|     +- WriteFile generated success
+|     +- WriteFile cached
+|     +- compile lib zibra-frontend safe x86_64-macos transitive failure
+|     |  +- WriteFile generated (reused)
+|     |  +- WriteFile cached
+|     |  +- compile obj cobra_lex safe x86_64-macos 1 errors
+|     |  +- WriteFile cached
+|     |  +- compile obj cobra_prep safe x86_64-macos 1 errors
+|     |  +- WriteFile cached
+|     |  +- compile obj cobra_prim safe x86_64-macos 1 errors
+|     |  +- WriteFile cached
+|     |  +- compile obj cobra_heap safe x86_64-macos 1 errors
+|     |  +- WriteFile cached
+|     |  +- compile obj cobra_links safe x86_64-macos 1 errors
+|     |  +- WriteFile cached
+|     |  +- compile obj cobra_json safe x86_64-macos 1 errors
+|     |  +- WriteFile cached
+|     |  +- compile obj cobra_stub safe x86_64-macos cached 11ms MaxRSS:41M
+|     |  +- WriteFile cached
+|     |  +- compile obj cobra_match safe x86_64-macos 1 errors
+|     |  +- WriteFile cached
+|     |  +- compile obj c_util safe x86_64-macos cached 9ms MaxRSS:34M
+|     |  +- compile obj cobra_lex safe x86_64-macos (reused)
+|     |  +- compile obj cobra_prep safe x86_64-macos (reused)
+|     |  +- compile obj cobra_prim safe x86_64-macos (reused)
+|     |  +- compile obj cobra_heap safe x86_64-macos (reused)
+|     |  +- compile obj cobra_links safe x86_64-macos (reused)
+|     |  +- compile obj cobra_json safe x86_64-macos (reused)
+|     |  +- compile obj cobra_stub safe x86_64-macos (reused)
+|     |  +- compile obj cobra_match safe x86_64-macos (reused)
+|     |  +- compile obj c_util safe x86_64-macos (reused)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-binop transitive failure
+|  +- compile exe zibra-binop safe x86_64-macos transitive failure
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-cfg transitive failure
+|  +- compile exe zibra-cfg safe x86_64-macos transitive failure
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-deref transitive failure
+|  +- compile exe zibra-deref safe x86_64-macos transitive failure
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-fct_param_counts transitive failure
+|  +- compile exe zibra-fct_param_counts safe x86_64-macos transitive failure
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-find_stats transitive failure
+|  +- compile exe zibra-find_stats safe x86_64-macos transitive failure
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-flatten transitive failure
+|  +- compile exe zibra-flatten safe x86_64-macos transitive failure
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-float transitive failure
+|  +- compile exe zibra-float safe x86_64-macos transitive failure
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-ident_check transitive failure
+|  +- compile exe zibra-ident_check safe x86_64-macos transitive failure
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-ident_length transitive failure
+|  +- compile exe zibra-ident_length safe x86_64-macos transitive failure
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-ifelseif transitive failure
+|  +- compile exe zibra-ifelseif safe x86_64-macos transitive failure
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-igrep transitive failure
+|  +- compile exe zibra-igrep safe x86_64-macos transitive failure
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-lf transitive failure
+|  +- compile exe zibra-lf safe x86_64-macos transitive failure
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-misra2004 transitive failure
+|  +- compile exe zibra-misra2004 safe x86_64-macos transitive failure
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-nomacros transitive failure
+|  +- compile exe zibra-nomacros safe x86_64-macos transitive failure
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-nr_cases transitive failure
+|  +- compile exe zibra-nr_cases safe x86_64-macos transitive failure
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-rule23_rule31 transitive failure
+|  +- compile exe zibra-rule23_rule31 safe x86_64-macos transitive failure
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-scope_check transitive failure
+|  +- compile exe zibra-scope_check safe x86_64-macos transitive failure
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-switch_default transitive failure
+|  +- compile exe zibra-switch_default safe x86_64-macos transitive failure
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-cwe transitive failure
+|  +- compile exe zibra-cwe safe x86_64-macos transitive failure
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-find_taint transitive failure
+|  +- compile exe zibra-find_taint safe x86_64-macos transitive failure
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-duplicates transitive failure
+|  +- compile exe zibra-duplicates safe x86_64-macos transitive failure
+|     +- WriteFile generated (reused)
+|     +- WriteFile (reused)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
+|     +- compile lib zibra-frontend safe x86_64-macos (+28 more reused dependencies)
++- install zibra-json_convert transitive failure
+|  +- compile exe zibra-json_convert safe x86_64-macos 1 errors
++- install zibra-stmnt_per_line transitive failure
+|  +- compile exe zibra-stmnt_per_line safe x86_64-macos 1 errors
++- install zibra-qsort cached
+|  +- compile exe zibra-qsort safe x86_64-macos cached 10ms MaxRSS:41M
++- install zibra-rand cached
+   +- compile exe zibra-rand safe x86_64-macos cached 22ms MaxRSS:41M
+install transitive failure
++- install zibra transitive failure
+   +- compile exe zibra safe x86_64-macos 15 errors
+      +- WriteFile generated (reused)
+

@@ -1,0 +1,224 @@
+// SPDX-License-Identifier: Apache-2.0
+
+//! Replays the deterministic Zig stages of `regenerate.zig` on retained
+//! intermediates and compares each result byte for byte with `generated/`.
+//!
+//! Regeneration needs the pinned Zig 0.17 preprocessor and translate-c, which
+//! may be unavailable. The stages after translation are pure functions of the
+//! retained `.c` and `.raw.zig` files, so refactors of `prepare`, `lower`,
+//! `fix`, `darwin` and `windows` can be checked without those programs. This
+//! tool calls the same `prepare_unit` and `finish_unit` functions that
+//! `regenerate.zig` runs, so it checks the production sequence itself. The
+//! checked-in generated files are the expected outcome; this tool never writes
+//! to `generated/`. Windows units also need `clang` (or `ZIBRA_CLANG`) for the
+//! AST that selects variadic bodies.
+//!
+//! Build with Zig 0.14.1: `zig build-exe tools/replay.zig`, then run
+//! `replay [target] [--prepare]` from the repository root.
+const std = @import("std");
+const assert = std.debug.assert;
+const regenerate = @import("regenerate.zig");
+
+const unit_count = regenerate.unit_count;
+/// Largest retained intermediate is below 16 MiB; reject anything larger.
+const file_size_max = 64 * 1024 * 1024;
+/// Bound for one captured preprocessor output or clang JSON AST.
+const command_output_max = 512 * 1024 * 1024;
+
+const Target = regenerate.Target;
+
+const Paths = struct {
+    target_name: []const u8,
+    intermediate_root: []const u8,
+    generated_root: []const u8,
+};
+
+pub fn main() !void {
+    var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
+    defer arena.deinit();
+    const allocator = arena.allocator();
+    const args = try std.process.argsAlloc(allocator);
+    var target_name: []const u8 = "x86_64-linux-musl";
+    var check_prepare = false;
+    for (args[1..]) |arg| {
+        if (std.mem.eql(u8, arg, "--prepare")) {
+            check_prepare = true;
+        } else {
+            target_name = arg;
+        }
+    }
+    const target = try regenerate.target_from_name(target_name);
+    const paths = try paths_for(allocator, target, target_name);
+    const sources = try regenerate.source_list(allocator);
+    assert(sources.len == unit_count);
+
+    var mismatches: usize = 0;
+    for (sources) |path| {
+        var unit_arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
+        defer unit_arena.deinit();
+        const unit = unit_arena.allocator();
+        const matched = try replay_unit(unit, target, paths, path, check_prepare);
+        if (!matched) mismatches += 1;
+    }
+    assert(mismatches <= unit_count);
+    std.debug.print("replay {s}: {d}/{d} units identical\n", .{
+        target_name, unit_count - mismatches, unit_count,
+    });
+    if (mismatches != 0) return error.ReplayMismatch;
+}
+
+fn paths_for(allocator: std.mem.Allocator, target: Target, name: []const u8) !Paths {
+    assert(name.len > 0);
+    if (target == .linux) {
+        return .{
+            .target_name = name,
+            .intermediate_root = "intermediate",
+            .generated_root = "generated",
+        };
+    }
+    return .{
+        .target_name = name,
+        .intermediate_root = try std.fmt.allocPrint(allocator, "intermediate/targets/{s}", .{name}),
+        .generated_root = try std.fmt.allocPrint(allocator, "generated/targets/{s}", .{name}),
+    };
+}
+
+fn replay_unit(
+    allocator: std.mem.Allocator,
+    target: Target,
+    paths: Paths,
+    path: []const u8,
+    check_prepare: bool,
+) !bool {
+    assert(std.mem.endsWith(u8, path, ".c"));
+    const stem = path[0 .. path.len - 2];
+    const base = try std.fmt.allocPrint(allocator, "{s}/{s}", .{ paths.intermediate_root, stem });
+    const prepared_path = try std.fmt.allocPrint(allocator, "{s}.c", .{base});
+    const raw_path = try std.fmt.allocPrint(allocator, "{s}.raw.zig", .{base});
+    const expected_path = try std.fmt.allocPrint(
+        allocator,
+        "{s}/{s}.zig",
+        .{ paths.generated_root, stem },
+    );
+    const prepared = try read(allocator, prepared_path);
+    const translated = try read(allocator, raw_path);
+    const expected = try read(allocator, expected_path);
+
+    // Windows keeps the exact preprocessed text, which also selects the
+    // variadic bodies that the post-translation stages restore.
+    var windows: ?regenerate.Prepared = null;
+    if (target == .windows) windows = try prepare_windows(allocator, base, path);
+    var prepare_matched = true;
+    if (check_prepare) {
+        prepare_matched = try replay_prepare(allocator, target, paths, path, prepared, windows);
+        if (!prepare_matched) std.debug.print("MISMATCH prepare {s}.c\n", .{base});
+    }
+    const finished = try regenerate.finish_unit(allocator, .{
+        .target = target,
+        .path = path,
+        .prepared = prepared,
+        .translated = translated,
+        .functions = if (windows) |prepared_windows| prepared_windows.functions else &.{},
+        // Every recorded translation report has `plain_char_signed=true`; the
+        // supported targets all use signed plain char.
+        .signed_char = true,
+    });
+    const actual = finished.output;
+    const final_matched = std.mem.eql(u8, actual, expected);
+    if (!final_matched) {
+        std.debug.print("MISMATCH final {s} ({d} vs {d} bytes)\n", .{
+            expected_path, actual.len, expected.len,
+        });
+    }
+    return final_matched and prepare_matched;
+}
+
+/// Rebuilds the prepared C from the preprocessed text where it is retained.
+fn replay_prepare(
+    allocator: std.mem.Allocator,
+    target: Target,
+    paths: Paths,
+    path: []const u8,
+    prepared: []const u8,
+    windows: ?regenerate.Prepared,
+) !bool {
+    assert((target == .windows) == (windows != null));
+    const actual = switch (target) {
+        .windows => windows.?.output,
+        // Linux `.i` files predate the final regeneration and macOS keeps none,
+        // so preprocess again. A mismatch can come from the compiler headers
+        // as well as from `prepare`; compare against the pinned compiler first.
+        .macos, .linux => output: {
+            const preprocessed = try preprocess(allocator, paths, target, path);
+            const staged = try regenerate.prepare_unit(allocator, target, preprocessed, null);
+            break :output staged.output;
+        },
+    };
+    return std.mem.eql(u8, actual, prepared);
+}
+
+/// Same command as `regenerate.zig`; `ZIBRA_ZIG` selects the compiler.
+fn preprocess(
+    allocator: std.mem.Allocator,
+    paths: Paths,
+    target: Target,
+    path: []const u8,
+) ![]const u8 {
+    // Windows preprocessed text is retained, so it is never rebuilt here.
+    assert(target != .windows);
+    const zig = std.process.getEnvVarOwned(allocator, "ZIBRA_ZIG") catch "zig";
+    const source = try std.fmt.allocPrint(allocator, "upstream/{s}", .{path});
+    const hosting = regenerate.hosting_flag(path);
+    const argv = try regenerate.preprocess_argv(
+        allocator,
+        zig,
+        paths.target_name,
+        target,
+        hosting,
+        source,
+    );
+    return command(allocator, argv);
+}
+
+/// Re-runs the Windows preparation on the retained `.original.c` text.
+fn prepare_windows(
+    allocator: std.mem.Allocator,
+    base: []const u8,
+    path: []const u8,
+) !regenerate.Prepared {
+    const original_path = try std.fmt.allocPrint(allocator, "{s}.original.c", .{base});
+    const original = try read(allocator, original_path);
+    const ast = try clang_ast(allocator, original_path, path);
+    return regenerate.prepare_unit(allocator, .windows, original, ast);
+}
+
+fn clang_ast(
+    allocator: std.mem.Allocator,
+    original_path: []const u8,
+    path: []const u8,
+) !std.json.Value {
+    const clang = std.process.getEnvVarOwned(allocator, "ZIBRA_CLANG") catch "clang";
+    const argv = regenerate.clang_ast_argv(clang, regenerate.hosting_flag(path), original_path);
+    const ast_json = try command(allocator, &argv);
+    const parsed = try std.json.parseFromSlice(std.json.Value, allocator, ast_json, .{});
+    return parsed.value;
+}
+
+fn read(allocator: std.mem.Allocator, path: []const u8) ![]const u8 {
+    assert(path.len > 0);
+    return std.fs.cwd().readFileAlloc(allocator, path, file_size_max);
+}
+
+fn command(allocator: std.mem.Allocator, argv: []const []const u8) ![]const u8 {
+    assert(argv.len > 0);
+    const result = try std.process.Child.run(.{
+        .allocator = allocator,
+        .argv = argv,
+        .max_output_bytes = command_output_max,
+    });
+    if (result.term != .Exited or result.term.Exited != 0) {
+        std.debug.print("{s}: {s}\n", .{ argv[0], result.stderr });
+        return error.TranslationCommandFailed;
+    }
+    return result.stdout;
+}

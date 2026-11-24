@@ -1,0 +1,3 @@
+error: 1 too many arguments for format
+> 1 { print "%d" atoi("2147483648") "\n"; Stop; 
+  2 }

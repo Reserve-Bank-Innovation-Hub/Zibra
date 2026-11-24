@@ -1,0 +1,2 @@
+1/1 terminal.test.Cobra console transitions preserve unrelated mode bits and restore the saved mode...OK
+All 1 tests passed.

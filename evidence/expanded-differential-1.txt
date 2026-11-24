@@ -1,0 +1,262 @@
+test
++- run test
+   +- compile test safe native
+      +- options
+         +- compile exe zibra-test-launch safe native 1 errors
+tests/launch.zig:10:24: error: enum 'os.linux.E__enum_23' has no member named 'init'
+    if (std.os.linux.E.init(result) != .SUCCESS) return error.AffinityReadFailed;
+                       ^~~~
+/home/a/code/phase2-center/dependencies/zig/lib/std/os/linux.zig:4156:13: note: enum declared here
+    else => enum(u16) {
+            ^~~~
+referenced by:
+    callMain [inlined]: /home/a/code/phase2-center/dependencies/zig/lib/std/start.zig:827:30
+    callMainWithArgs [inlined]: /home/a/code/phase2-center/dependencies/zig/lib/std/start.zig:729:20
+    posixCallMainAndExit: /home/a/code/phase2-center/dependencies/zig/lib/std/start.zig:681:38
+    2 reference(s) hidden; use '-freference-trace=5' to see all references
+error: 1 compilation errors
+failed command: /home/a/code/phase2-center/dependencies/zig/zig build-exe -Osafe -Mroot=tests/launch.zig --cache-dir tooling/cache-build --global-cache-dir tooling/global-cache --build-root . --name zibra-test-launch --zig-lib-dir /home/a/code/phase2-center/dependencies/zig/lib/ --listen=-
+
+Build Summary: 77/82 steps succeeded (1 failed)
+test transitive failure
++- run test transitive failure
+   +- compile test safe native transitive failure
+      +- options transitive failure
+         +- compile exe zibra-test-launch safe native 1 errors
+         +- compile exe zibra safe x86_64-linux-musl cached 22ms MaxRSS:38M
+         +- compile exe cobra-reference fast x86_64-linux-musl cached 4ms MaxRSS:39M
+         +- compile exe zibra-abstract safe x86_64-linux-musl cached 5ms MaxRSS:41M
+         |  +- WriteFile empty.zig cached
+         |  +- WriteFile cached
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl cached 5ms MaxRSS:39M
+         |  |  +- WriteFile empty.zig (reused)
+         |  |  +- WriteFile cached
+         |  |  +- compile obj cobra_lex safe x86_64-linux-musl cached 7ms MaxRSS:41M
+         |  |  +- WriteFile cached
+         |  |  +- compile obj cobra_prep safe x86_64-linux-musl cached 10ms MaxRSS:35M
+         |  |  +- WriteFile cached
+         |  |  +- compile obj cobra_prim safe x86_64-linux-musl cached 6ms MaxRSS:38M
+         |  |  +- WriteFile cached
+         |  |  +- compile obj cobra_heap safe x86_64-linux-musl cached 7ms MaxRSS:41M
+         |  |  +- WriteFile cached
+         |  |  +- compile obj cobra_links safe x86_64-linux-musl cached 6ms MaxRSS:38M
+         |  |  +- WriteFile cached
+         |  |  +- compile obj cobra_json safe x86_64-linux-musl cached 7ms MaxRSS:38M
+         |  |  +- WriteFile cached
+         |  |  +- compile obj cobra_stub safe x86_64-linux-musl cached 5ms MaxRSS:38M
+         |  |  +- WriteFile cached
+         |  |  +- compile obj cobra_match safe x86_64-linux-musl cached 13ms MaxRSS:41M
+         |  |  +- WriteFile cached
+         |  |  +- compile obj c_util safe x86_64-linux-musl cached 9ms MaxRSS:35M
+         |  |  +- compile obj cobra_lex safe x86_64-linux-musl (reused)
+         |  |  +- compile obj cobra_prep safe x86_64-linux-musl (reused)
+         |  |  +- compile obj cobra_prim safe x86_64-linux-musl (reused)
+         |  |  +- compile obj cobra_heap safe x86_64-linux-musl (reused)
+         |  |  +- compile obj cobra_links safe x86_64-linux-musl (reused)
+         |  |  +- compile obj cobra_json safe x86_64-linux-musl (reused)
+         |  |  +- compile obj cobra_stub safe x86_64-linux-musl (reused)
+         |  |  +- compile obj cobra_match safe x86_64-linux-musl (reused)
+         |  |  +- compile obj c_util safe x86_64-linux-musl (reused)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         +- compile exe abstract fast x86_64-linux-musl cached 5ms MaxRSS:36M
+         |  +- WriteFile cached
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl cached 7ms MaxRSS:39M
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         +- compile exe zibra-binop safe x86_64-linux-musl cached 7ms MaxRSS:41M
+         |  +- WriteFile empty.zig (reused)
+         |  +- WriteFile (reused)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         +- compile exe binop fast x86_64-linux-musl cached 6ms MaxRSS:34M
+         |  +- WriteFile (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         +- compile exe zibra-cfg safe x86_64-linux-musl cached 6ms MaxRSS:41M
+         |  +- WriteFile empty.zig (reused)
+         |  +- WriteFile (reused)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         +- compile exe cfg fast x86_64-linux-musl cached 4ms MaxRSS:39M
+         |  +- WriteFile (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         +- compile exe zibra-deref safe x86_64-linux-musl cached 9ms MaxRSS:41M
+         |  +- WriteFile empty.zig (reused)
+         |  +- WriteFile (reused)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         +- compile exe deref fast x86_64-linux-musl cached 7ms MaxRSS:36M
+         |  +- WriteFile (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         +- compile exe zibra-fct_param_counts safe x86_64-linux-musl cached 5ms MaxRSS:41M
+         |  +- WriteFile empty.zig (reused)
+         |  +- WriteFile (reused)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         +- compile exe fct_param_counts fast x86_64-linux-musl cached 4ms MaxRSS:39M
+         |  +- WriteFile (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         +- compile exe zibra-find_stats safe x86_64-linux-musl cached 5ms MaxRSS:41M
+         |  +- WriteFile empty.zig (reused)
+         |  +- WriteFile (reused)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         +- compile exe find_stats fast x86_64-linux-musl cached 4ms MaxRSS:39M
+         |  +- WriteFile (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         +- compile exe zibra-flatten safe x86_64-linux-musl cached 6ms MaxRSS:41M
+         |  +- WriteFile empty.zig (reused)
+         |  +- WriteFile (reused)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         +- compile exe flatten fast x86_64-linux-musl cached 4ms MaxRSS:39M
+         |  +- WriteFile (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         +- compile exe zibra-float safe x86_64-linux-musl cached 5ms MaxRSS:41M
+         |  +- WriteFile empty.zig (reused)
+         |  +- WriteFile (reused)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         +- compile exe float fast x86_64-linux-musl cached 5ms MaxRSS:34M
+         |  +- WriteFile (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         +- compile exe zibra-ident_check safe x86_64-linux-musl cached 5ms MaxRSS:41M
+         |  +- WriteFile empty.zig (reused)
+         |  +- WriteFile (reused)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         +- compile exe ident_check fast x86_64-linux-musl cached 5ms MaxRSS:39M
+         |  +- WriteFile (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         +- compile exe zibra-ident_length safe x86_64-linux-musl cached 7ms MaxRSS:41M
+         |  +- WriteFile empty.zig (reused)
+         |  +- WriteFile (reused)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         +- compile exe ident_length fast x86_64-linux-musl cached 5ms MaxRSS:39M
+         |  +- WriteFile (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         +- compile exe zibra-ifelseif safe x86_64-linux-musl cached 5ms MaxRSS:41M
+         |  +- WriteFile empty.zig (reused)
+         |  +- WriteFile (reused)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         +- compile exe ifelseif fast x86_64-linux-musl cached 4ms MaxRSS:39M
+         |  +- WriteFile (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         +- compile exe zibra-igrep safe x86_64-linux-musl cached 5ms MaxRSS:41M
+         |  +- WriteFile empty.zig (reused)
+         |  +- WriteFile (reused)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         +- compile exe igrep fast x86_64-linux-musl cached 5ms MaxRSS:39M
+         |  +- WriteFile (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         +- compile exe zibra-lf safe x86_64-linux-musl cached 6ms MaxRSS:41M
+         |  +- WriteFile empty.zig (reused)
+         |  +- WriteFile (reused)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         +- compile exe lf fast x86_64-linux-musl cached 5ms MaxRSS:39M
+         |  +- WriteFile (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         +- compile exe zibra-misra2004 safe x86_64-linux-musl cached 5ms MaxRSS:41M
+         |  +- WriteFile empty.zig (reused)
+         |  +- WriteFile (reused)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         +- compile exe misra2004 fast x86_64-linux-musl cached 6ms MaxRSS:34M
+         |  +- WriteFile (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         +- compile exe zibra-nomacros safe x86_64-linux-musl cached 6ms MaxRSS:41M
+         |  +- WriteFile empty.zig (reused)
+         |  +- WriteFile (reused)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         +- compile exe nomacros fast x86_64-linux-musl cached 4ms MaxRSS:39M
+         |  +- WriteFile (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         +- compile exe zibra-nr_cases safe x86_64-linux-musl cached 6ms MaxRSS:41M
+         |  +- WriteFile empty.zig (reused)
+         |  +- WriteFile (reused)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         +- compile exe nr_cases fast x86_64-linux-musl cached 5ms MaxRSS:37M
+         |  +- WriteFile (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         +- compile exe zibra-rule23_rule31 safe x86_64-linux-musl cached 8ms MaxRSS:41M
+         |  +- WriteFile empty.zig (reused)
+         |  +- WriteFile (reused)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         +- compile exe rule23_rule31 fast x86_64-linux-musl cached 4ms MaxRSS:39M
+         |  +- WriteFile (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         +- compile exe zibra-scope_check safe x86_64-linux-musl cached 7ms MaxRSS:41M
+         |  +- WriteFile empty.zig (reused)
+         |  +- WriteFile (reused)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         +- compile exe scope_check fast x86_64-linux-musl cached 5ms MaxRSS:39M
+         |  +- WriteFile (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         +- compile exe zibra-switch_default safe x86_64-linux-musl cached 5ms MaxRSS:41M
+         |  +- WriteFile empty.zig (reused)
+         |  +- WriteFile (reused)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         +- compile exe switch_default fast x86_64-linux-musl cached 5ms MaxRSS:39M
+         |  +- WriteFile (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         +- compile exe zibra-cwe safe x86_64-linux-musl cached 13ms MaxRSS:41M
+         |  +- WriteFile empty.zig (reused)
+         |  +- WriteFile (reused)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         +- compile exe cwe fast x86_64-linux-musl cached 7ms MaxRSS:37M
+         |  +- WriteFile (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         +- compile exe zibra-find_taint safe x86_64-linux-musl cached 11ms MaxRSS:41M
+         |  +- WriteFile empty.zig (reused)
+         |  +- WriteFile (reused)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         +- compile exe find_taint fast x86_64-linux-musl cached 5ms MaxRSS:39M
+         |  +- WriteFile (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         +- compile exe zibra-duplicates safe x86_64-linux-musl cached 5ms MaxRSS:41M
+         |  +- WriteFile empty.zig (reused)
+         |  +- WriteFile (reused)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         |  +- compile lib zibra-frontend safe x86_64-linux-musl (+28 more reused dependencies)
+         +- compile exe duplicates fast x86_64-linux-musl cached 5ms MaxRSS:33M
+         |  +- WriteFile (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         |  +- compile lib cobra-frontend-reference fast x86_64-linux-musl (reused)
+         +- compile exe zibra-json_convert safe x86_64-linux-musl cached 11ms MaxRSS:38M
+         +- compile exe json_convert fast x86_64-linux-musl cached 4ms MaxRSS:39M
+         +- compile exe zibra-stmnt_per_line safe x86_64-linux-musl cached 5ms MaxRSS:41M
+         +- compile exe stmnt_per_line fast x86_64-linux-musl cached 10ms MaxRSS:36M
+         +- compile exe zibra-qsort safe x86_64-linux-musl cached 55ms MaxRSS:37M
+         +- compile exe qsort fast x86_64-linux-musl cached 5ms MaxRSS:39M
+         +- compile exe zibra-rand safe x86_64-linux-musl cached 7ms MaxRSS:38M
+         +- compile exe rand fast x86_64-linux-musl cached 6ms MaxRSS:36M
+
