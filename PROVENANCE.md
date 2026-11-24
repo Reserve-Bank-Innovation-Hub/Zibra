@@ -145,6 +145,14 @@ upstream runtime-safety directives and is copied unchanged.
 No unresolved Cobra function-body demotion or temporary goto marker is accepted.
 External libc function declarations remain external because musl provides them.
 
+`tools/graph.zig` removes the external graph display while keeping graph
+computation: the engine still computes nodes, edges, cyclomatic complexity and
+writes the DOT file, but it no longer shells out to Graphviz `dot` or to the
+`window.tcl` review popup. This is a count-checked regeneration pass applied to
+`cobra_cfg`, `cobra_fcg` and `cobra_lib` for every target; the graph *data*
+remains available to render (e.g. in the web UI). Graph computation output and
+the differential expectations are unchanged.
+
 `tools/extend.zig` adds opt-in behavior that the pinned Cobra lacks, without
 changing any repair: each extension is off by default and is enabled only by a
 command written in a rule script, so a script without that command runs exactly

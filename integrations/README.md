@@ -1,8 +1,13 @@
 # Editor integrations
 
 Zibra reviews C, C++, Objective-C/C++, Zig, Ada, Odin, Rust, Go, D, Java, C#,
-Kotlin, Swift, JavaScript, TypeScript, and Python source through one local
-language server, `zibra-lsp`. Every language is analyzed by the Cobra engine. Editor adapters share analysis, priority ordering, and batch state;
+Kotlin, Swift, JavaScript, TypeScript, and Python source. Two optional UIs are
+available: the editor integrations below, and a localhost web UI built by the
+separate `zig build web` step (see [README.md](../README.md)). The web UI ships
+apart from the CLI-only install.
+
+Every language is analyzed by the Cobra engine. Editor adapters share analysis,
+priority ordering, and batch state;
 adding an editor does not require another analyzer. The original Cobra engine
 and command-line tools remain available for their broader rule/query features.
 The old GUI launcher has been removed; the unchanged vendored GUI is retained

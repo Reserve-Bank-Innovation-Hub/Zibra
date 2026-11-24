@@ -32,8 +32,15 @@ zig build test-extensions --release=safe -j1
 zig build test-boundaries --release=safe -j1
 zig build test-modes --release=safe -j1
 zig build test-tools -Dzig14=/path/to/zig-0.14.1 -j1
+zig build web test-web --release=safe -j1
 C_BASE=upstream/rules ./zig-out/bin/zibra -n -c 'm int; p' upstream/src/cobra_sym.c
 ```
+
+The `web` step builds the optional localhost web UI (`zibra-web`, a Zig HTTP
+server plus a bundled static frontend) into its own install prefix, so a CLI-only
+installation never includes it. `test-web` runs the live server against a node
+test. Run `zig-out/bin/zibra-web --help` for host/port options; it finds the
+engine (`zibra`) beside it.
 
 `zig build` installs the main executable. `apps` installs the auxiliary checkers
 and standalone utilities with `zibra-` names. `distribution` also installs original
@@ -110,10 +117,11 @@ macOS artifacts are individual
 command-line executables linked to the operating system's `libSystem`, rather than
 fully static executables.
 
-The Linux binary has no dynamic-library loader dependency. Preprocessing (`-cpp`),
-terminal controls, graph display, recursive file discovery and explicit rule-program
+The Linux binary has no dynamic-library loader dependency. The engine no longer
+displays graphs externally, so it does not invoke Graphviz `dot`. Preprocessing
+(`-cpp`), terminal controls, recursive file discovery and explicit rule-program
 shell commands retain Cobra's external program dependencies, including `gcc`,
-`stty`, `find`, `dot` and a shell. Ordinary `-n` tokenization and queries need no
+`stty`, `find` and a shell. Ordinary `-n` tokenization and queries need no
 C compiler at runtime. Rules remain files under `upstream/rules`; set `C_BASE` to
 that directory when moving the tool.
 
@@ -139,9 +147,12 @@ translate-c does not translate C goto statements directly. Authored Zig tools:
    integer conversions, signed-byte input/hash promotions, an allocator sentinel comparison, shared tentative globals
    and recognition of the renamed main executable. A narrow `find_stats` adjustment
    preserves an upstream null-dereference crash instead of introducing a Zig panic.
-6. Apply the opt-in Zibra extensions (`tools/extend.zig`), off unless a rule
+6. Remove the external graph display (`tools/graph.zig`): the engine keeps graph
+   computation (nodes, edges, cyclomatic complexity, DOT file writes) but no
+   longer shells out to `dot` or `window.tcl`.
+7. Apply the opt-in Zibra extensions (`tools/extend.zig`), off unless a rule
    script enables them, as the last stage of each unit.
-7. Reject function-body demotions or leftover goto markers.
+8. Reject function-body demotions or leftover goto markers.
 
 This is source translation, not a wrapper around a hidden Cobra executable.
 The control-flow pass remains experimental; successful translation does not prove
