@@ -54,4 +54,16 @@ Remaining style gaps are dominated by the pinned translate-c
 `runtime/windows/generated/` regex code (accepted exception) and the large
 `tests/*.zig` differential harnesses. T1 (translation tools) is complete.
 
+### T6 finding: engine `setRuntimeSafety(false)` sites are intentional
+
+Investigated the 67 `@setRuntimeSafety(false)` directives in the generated
+engine. They are the documented numeric/char parity repairs (float-to-int
+casts at boundaries, signed remainder, signed-byte hash/`nextchar`
+promotions) that preserve pinned Cobra output. Removing them would change
+observable results (e.g. `hash("é")`, `atoi` at INT pins) and break the
+differential suite. They are therefore compatibility exceptions, not
+removable safety debt. The performance lever is the interpreter hot path and
+allocation strategy, not these casts. See `evidence/numeric-validation.md`
+and `evidence/char-validation.md`.
+
 ---
