@@ -25,8 +25,8 @@ Executed with Zig `0.17.0-dev.2320+1e770dbef`, Node `v26.13.0`, and Neovim `0.12
 
 No VS Code, Cursor, Zed, Helix, Emacs, or Sublime application was available for
 native UI checks. `cargo check --offline --manifest-path integrations/zed/Cargo.toml`
-failed because `zed_extension_api` is not cached. The Zed adapter is source-complete
-but its compilation and host behavior remain unverified. No editor configuration
+was later re-run on 2026-11-24 with `zed_extension_api` 0.7.0 cached and passes;
+the Zed adapter compiles, but host behavior remains unverified. No editor configuration
 was installed into the user's profile and nothing was published externally.
 
 The GUI launch adapter and its installed copies were removed. Original vendored
