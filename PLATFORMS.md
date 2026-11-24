@@ -67,7 +67,7 @@ repairs as Linux, followed by checked Darwin ABI repairs:
 | C function definitions with real Zig bodies | 2,735 | 2,735 |
 | Untranslated C function definitions | 0 | 0 |
 | Translated macro wrappers | 337 | 393 |
-| Compatibility helper instances | 110 | 110 |
+| Compatibility helper instances | 119 | 119 |
 | Checked C asm-label declarations, counted per unit | 4,020 | 4,020 |
 | Restored asm labels with different linker spelling | 243 | 57 |
 | Unused Blocks-only prototypes that fail if referenced | 3 | 3 |
@@ -148,7 +148,7 @@ the authored OS adapters require their positive native tests as separate control
 | --- | ---: |
 | Original Cobra translation units | 56 |
 | C definitions with real Zig bodies, including per-unit header definitions | 7,500 |
-| Macro wrappers / compatibility helper instances | 336 / 2,970 |
+| Macro wrappers / compatibility helper instances | 336 / 2,979 |
 | Checked and restored COFF assembly labels | 2,260 |
 | Preserved variadic C function bodies | 2,856 |
 | Regex provider units / real C definitions with Zig bodies | 4 / 417 |
