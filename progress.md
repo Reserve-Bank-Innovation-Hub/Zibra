@@ -20,6 +20,10 @@ conformance claim.
 **Performance baseline (before rewrite)**
 - Engine `--release=fast` review of a 22,491-line corpus: median ~106 ms
   (`tools/bench.sh`; runs 110 109 106 104 107 104 102).
+- Representative corpus `/tmp/opencode/corpus2/all.c` (18,182 lines,
+  concatenations of cobra_prog/lib/te/array): single-core median ~59 ms
+  (runs 60 59 59 59 57); `-N2` ~63 ms. This is the reference workload for
+  measuring engine optimization stages.
 
 **T1 in progress** — rewrite the authored translation tools to Tiger Style
 (line width, function length, snake_case, assertions) while keeping replay
