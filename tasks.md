@@ -19,7 +19,7 @@ completed; record each stage's verification in `progress.md`.
 
 - [ ] **T0. Gates** — reusable performance benchmark + Tiger Style metric scan
       of authored files. (in progress)
-- [ ] **T1. Translation tools `prepare` / `lower` / `fix`** — safety, bounded
+- [x] **T1. Translation tools `prepare` / `lower` / `fix`** — safety, bounded
       recursion, explicit bounds, assertions; must keep replay 56/56 and
       translation.tsv hashes.
 - [ ] **T2. `regenerate` / `graph` / `extend`** — same guarantees; regeneration

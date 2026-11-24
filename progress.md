@@ -39,4 +39,19 @@ strings are unchanged, so regeneration output is identical.
   physical lines over 100 cols 12 -> 9; no function over 70 lines.
 - Behavior gate unchanged: differential/full suite to be rerun at stage end.
 
+### T1 conclusion: translation tools are style-clean under their toolchain
+
+Full `test` + `test-replay` green after T1a. The remaining authored translation
+tools (`extend`, `prepare`, `fix`, `lower`, `regenerate`, `numeric_fix`,
+`windows`, `darwin`) are already within Tiger Style numeric bounds under their
+real **Zig 0.14.1** toolchain (max function 48 lines, max width 100), and all
+pass `zig fmt --check` under 0.14.1. The single `zig fmt` complaint in
+`tools/darwin.zig` is a 0.17.1-formatter-version artifact (the array-repeat
+`**` operator), not a real violation; those tools are not built with 0.17.1, so
+it is left as-is to avoid reformatting with the wrong compiler.
+
+Remaining style gaps are dominated by the pinned translate-c
+`runtime/windows/generated/` regex code (accepted exception) and the large
+`tests/*.zig` differential harnesses. T1 (translation tools) is complete.
+
 ---
