@@ -1,0 +1,70 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+:root { color-scheme: light dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  background: #f6f5f0;
+  color: #1c1917;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: #1c1917;
+  color: #fafaf9;
+}
+header h1 { font-size: 1.1rem; margin: 0; font-weight: 600; }
+.status { margin-left: auto; font-size: 0.85rem; color: #d6d3d1; }
+main { max-width: 72rem; margin: 0 auto; padding: 1.5rem; }
+section { margin-bottom: 1.5rem; }
+h2 { font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.05em; color: #57534e; }
+.count { color: #57534e; }
+.controls { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+label { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; }
+select, input, textarea {
+  font: inherit;
+  padding: 0.4rem;
+  border: 1px solid #d6d3d1;
+  border-radius: 6px;
+  background: #fafaf9;
+}
+textarea, input { width: 100%; }
+button {
+  font: inherit;
+  padding: 0.45rem 1rem;
+  border: none;
+  border-radius: 6px;
+  background: #f97316;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 600;
+}
+button:hover { background: #ea580c; }
+#results { border-top: 1px solid #d6d3d1; padding-top: 1rem; }
+#list { padding-left: 1.25rem; }
+#list li { margin-bottom: 0.6rem; }
+.finding-line { font-family: ui-monospace, monospace; color: #57534e; font-size: 0.85rem; }
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-right: 0.4rem;
+}
+.badge.memory { background: #fee2e2; color: #b91c1c; }
+.badge.assertions { background: #fef3c7; color: #b45309; }
+.badge.loop_bounds { background: #cffafe; color: #0e7490; }
+.badge.explicitness { background: #ddd6fe; color: #6d28d9; }
+.badge.other { background: #e7e5e4; color: #44403c; }
+.error { color: #b91c1c; font-weight: 600; }
+code { background: #e7e5e4; padding: 0 0.25rem; border-radius: 4px; }
+@media (prefers-color-scheme: dark) {
+  body { background: #1c1917; color: #e7e5e4; }
+  select, input, textarea { background: #292524; color: #e7e5e4; border-color: #44403c; }
+  h2, .count, .finding-line { color: #a8a29e; }
+  #results { border-color: #44403c; }
+  code { background: #292524; }
+}

@@ -32,6 +32,7 @@ pub fn build(b: *std.Build) void {
     b.installArtifact(exe);
     const distribution = @import("build_distribution.zig").add_distribution(b, exe);
     distribution.dependOn(@import("build_editors.zig").add_editors(b, exe));
+    _ = @import("build_web.zig").add_web(b, exe);
     const reference = b.addExecutable(.{
         .name = "cobra-reference",
         .root_module = b.createModule(.{ .target = target, .optimize = .ReleaseFast, .link_libc = true }),

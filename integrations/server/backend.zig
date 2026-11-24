@@ -5,6 +5,12 @@ const assert = std.debug.assert;
 const model = @import("model.zig");
 const rules = @import("rules.zig");
 
+/// Re-exported so that callers outside `integrations/server` (the web UI) can
+/// construct documents without adding a second, conflicting module for the
+/// same file.
+pub const Model = model;
+pub const Rules = rules;
+
 pub const Backend = struct {
     io: std.Io,
     engine: []const u8,

@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: Apache-2.0
+const std = @import("std");
+
+/// Builds the optional localhost web UI as a separate artifact set. The
+/// default `install` and `distribution` builds remain CLI-only; this step
+/// produces `zibra-web` (and its bundled frontend) for people who want the
+/// web review interface.
+pub fn add_web(b: *std.Build, engine: *std.Build.Step.Compile) *std.Build.Step {
+    const step = b.step("web", "Build the localhost web UI (separate artifact set)");
+    step.dependOn(&b.addInstallArtifact(engine, .{}).step);
+    const backend_module = b.createModule(.{
+        .root_source_file = b.path("integrations/server/backend.zig"),
+        .target = b.graph.host,
+        .optimize = .ReleaseSafe,
+    });
+    const server = b.addExecutable(.{
+        .name = "zibra-web",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("web/server.zig"),
+            .target = engine.root_module.resolved_target.?,
+            .optimize = .ReleaseSafe,
+            .imports = &.{
+                .{ .name = "backend", .module = backend_module },
+            },
+        }),
+    });
+    step.dependOn(&b.addInstallArtifact(server, .{}).step);
+    step.dependOn(&b.addInstallDirectory(.{
+        .source_dir = b.path("web/static"),
+        .install_dir = .prefix,
+        .install_subdir = "share/zibra/web/static",
+        .include_extensions = &.{".html", ".css", ".js"},
+    }).step);
+    return step;
+}

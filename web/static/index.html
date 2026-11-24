@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zibra Review</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Zibra Review</h1>
+  <span id="status" class="status">ready</span>
+</header>
+<main>
+  <section class="controls">
+    <label>Language
+      <select id="language">
+        <option value="c">C</option>
+        <option value="cpp">C++</option>
+        <option value="objective_c">Objective-C</option>
+        <option value="objective_cpp">Objective-C++</option>
+        <option value="zig">Zig</option>
+        <option value="ada">Ada</option>
+        <option value="odin">Odin</option>
+        <option value="rust">Rust</option>
+        <option value="go">Go</option>
+        <option value="d">D</option>
+        <option value="java">Java</option>
+        <option value="csharp">C#</option>
+        <option value="kotlin">Kotlin</option>
+        <option value="swift">Swift</option>
+        <option value="javascript">JavaScript</option>
+        <option value="typescript">TypeScript</option>
+        <option value="python">Python</option>
+      </select>
+    </label>
+    <label>Mode
+      <select id="mode">
+        <option value="human">human</option>
+        <option value="agentic">agentic</option>
+      </select>
+    </label>
+    <button id="review">Review</button>
+  </section>
+  <section>
+    <h2>Source</h2>
+    <textarea id="source" rows="18" spellcheck="false" placeholder="Paste a file to review, or provide a path below."></textarea>
+  </section>
+  <section>
+    <h2>File</h2>
+    <input id="path" type="text" placeholder="/path/to/source.file">
+    <button id="load">Load file</button>
+  </section>
+  <section id="results">
+    <h2>Findings <span id="count" class="count"></span></h2>
+    <ol id="list"></ol>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
