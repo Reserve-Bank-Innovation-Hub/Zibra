@@ -10,11 +10,11 @@ inline fn __zibra_fastfail(code: c_uint) void { asm volatile ("int $0x29" : : [c
 pub const __builtin_va_list = [*c]u8;
 pub const __gnuc_va_list = __builtin_va_list;
 pub const va_list = __gnuc_va_list;
-// intermediate/targets/x86_64-windows-gnu/src_app/stmnt_per_line.c:11:101: warning: cdecl calling convention ignored on inline function
+// intermediate/targets/x86_64-windows-gnu/src_app/stmnt_per_line.c:10:101: warning: cdecl calling convention ignored on inline function
 pub inline fn __debugbreak() void {
     __zibra_debugbreak();
 }
-// intermediate/targets/x86_64-windows-gnu/src_app/stmnt_per_line.c:16:132: warning: cdecl calling convention ignored on inline function
+// intermediate/targets/x86_64-windows-gnu/src_app/stmnt_per_line.c:15:132: warning: cdecl calling convention ignored on inline function
 pub inline fn __fastfail(arg__Code: c_uint) noreturn {
     var _Code = arg__Code;
     _ = &_Code;
@@ -184,7 +184,7 @@ pub extern fn _strncpy_s_l(_Dst: [*c]u8, _DstSizeInChars: usize, _Src: [*c]const
 pub extern fn strtok_s(_Str: [*c]u8, _Delim: [*c]const u8, _Context: [*c][*c]u8) [*c]u8;
 pub extern fn _strtok_s_l(_Str: [*c]u8, _Delim: [*c]const u8, _Context: [*c][*c]u8, _Locale: _locale_t) [*c]u8;
 pub extern fn strcat_s(_Dst: [*c]u8, _SizeInBytes: rsize_t, _Src: [*c]const u8) errno_t;
-// intermediate/targets/x86_64-windows-gnu/src_app/stmnt_per_line.c:186:105: warning: cdecl calling convention ignored on inline function
+// intermediate/targets/x86_64-windows-gnu/src_app/stmnt_per_line.c:185:105: warning: cdecl calling convention ignored on inline function
 pub inline fn strnlen_s(arg__src: [*c]const u8, arg__count: usize) usize {
     var _src = arg__src;
     _ = &_src;
@@ -211,7 +211,7 @@ pub extern fn _wcsncpy_s_l(_Dst: [*c]wchar_t, _DstSizeInChars: usize, _Src: [*c]
 pub extern fn _wcstok_s_l(_Str: [*c]wchar_t, _Delim: [*c]const wchar_t, _Context: [*c][*c]wchar_t, _Locale: _locale_t) [*c]wchar_t;
 pub extern fn _wcsset_s_l(_Str: [*c]wchar_t, _SizeInChars: usize, _Val: wchar_t, _Locale: _locale_t) errno_t;
 pub extern fn _wcsnset_s_l(_Str: [*c]wchar_t, _SizeInChars: usize, _Val: wchar_t, _Count: usize, _Locale: _locale_t) errno_t;
-// intermediate/targets/x86_64-windows-gnu/src_app/stmnt_per_line.c:208:105: warning: cdecl calling convention ignored on inline function
+// intermediate/targets/x86_64-windows-gnu/src_app/stmnt_per_line.c:207:105: warning: cdecl calling convention ignored on inline function
 pub inline fn wcsnlen_s(arg__src: [*c]const wchar_t, arg__count: usize) usize {
     var _src = arg__src;
     _ = &_src;
@@ -2595,7 +2595,7 @@ pub extern fn abort() noreturn;
 pub extern fn _set_abort_behavior(_Flags: c_uint, _Mask: c_uint) c_uint;
 pub extern fn abs(_X: c_int) c_int;
 pub extern fn labs(_X: c_long) c_long;
-// intermediate/targets/x86_64-windows-gnu/src_app/stmnt_per_line.c:1684:108: warning: cdecl calling convention ignored on inline function
+// intermediate/targets/x86_64-windows-gnu/src_app/stmnt_per_line.c:1683:108: warning: cdecl calling convention ignored on inline function
 pub inline fn _abs64(arg_x: c_longlong) c_longlong {
     var x = arg_x;
     _ = &x;

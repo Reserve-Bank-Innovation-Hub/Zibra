@@ -8236,6 +8236,7 @@ pub const termios = struct_termios;
 
 // Zibra extension (Apache-2.0), added by tools/extend.zig; not part of Cobra.
 extern var zibra_lex_ticks: c_int;
+extern fn zibra_relex_input() void;
 
 /// `ticks on|off`: returns 1 when the command is `ticks`, after applying it.
 fn zibra_ticks_command(bc: [*c]u8) c_int {
@@ -8264,20 +8265,13 @@ fn zibra_ticks_command(bc: [*c]u8) c_int {
     return 1;
 }
 
-/// Re-reads the input with the changed lexer setting, as `cpp on|off` does.
+/// Re-reads the input with the changed lexer setting. Like `cpp on|off`, it
+/// reads on one core; cobra_prep repeats the processing of a first read.
 fn zibra_relex() void {
-    if (is_comments_or_source() == CMNT) {
-        _ = fprintf(stderr, "warning: switching back to source stream\n");
-        comments_or_source(0);
-        cur = prim;
-    }
     const cores = Ncore;
-    prim = null;
-    plst = null;
-    count = 0;
     if (Ncore > 1) set_ncore(1);
-    rescan();
+    zibra_relex_input();
     if (cores != Ncore) set_ncore(cores);
+    cur = prim;
     ctokens(1);
-    fct_defs();
 }

@@ -70,6 +70,7 @@ Additional commands that cannot be abbreviated:
     source                switch to the source code token sequence (cf comments)
     stream    [mode=text] [limit=N] [margin=N] when streaming input from stdin
      terse    on|off    enable/disable display of details with d/l/p
+     ticks    on|off    lone ticks as tokens (Zibra extension)
      track    start fnm|stop temporarily divert all output to fnm
     unmark    p [p2]    alternative syntax for: mark no p [p2]
    verbose    on|off    increas/decrease verbosity

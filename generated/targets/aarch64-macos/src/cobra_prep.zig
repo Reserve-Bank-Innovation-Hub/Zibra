@@ -7270,3 +7270,30 @@ fn __zibra_main_name(name: [*c]const u8) [*c]u8 {
     if (std.mem.eql(u8, base, "zibra")) return @constCast(name);
     return strstr(name, "cobra");
 }
+// Zibra extension (Apache-2.0), added by tools/extend.zig; not part of Cobra.
+extern fn rescan() void;
+
+/// Re-reads every input file for a changed lexer setting (`ticks on|off`) and
+/// repeats the processing that follows the first read in `main`, so the
+/// source and comment streams are rebuilt exactly as for a first read.
+pub export fn zibra_relex_input() callconv(.c) void {
+    if (s_prim != null) {
+        _ = fprintf(stderr, "warning: switching back to source stream\n");
+        comments_or_source(0);
+    }
+    @import("std").debug.assert(s_prim == null);
+    cmnt_head = null;
+    cmnt_tail = null;
+    prim = null;
+    plst = null;
+    count = 0;
+    rescan();
+    post_process(1);
+    strip_comments_and_renumber(1);
+    if (html != 0) {
+        handle_html();
+    } else if (python != 0) {
+        handle_python();
+    }
+    if (pruneifzero != 0) prune_if_zero();
+}

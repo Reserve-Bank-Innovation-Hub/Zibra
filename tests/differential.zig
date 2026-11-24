@@ -82,6 +82,63 @@ fn checkEnvironment(reference: []const u8, translated: []const u8, name: []const
     if (std.mem.eql(u8, name, "powers")) try std.testing.expectEqualStrings("4\n", right);
 }
 
+/// The `ticks` extension adds one documented help entry to the interactive
+/// `help` listing. This compares a command session byte for byte after
+/// removing that single line from the candidate, and asserts the reference
+/// does not contain it and the candidate contains it exactly once.
+fn checkSessionWithTicksHelp(reference: []const u8, translated: []const u8, args: []const []const u8, environment: ?*const std.process.Environ.Map) !void {
+    const ticks_help = "     ticks    on|off    lone ticks as tokens (Zibra extension)\n";
+    const argv = try a.alloc([]const u8, args.len + 3);
+    defer a.free(argv);
+    @memcpy(argv[3..], args);
+    argv[0] = paths.launcher;
+    argv[1] = reference;
+    argv[2] = if (std.mem.eql(u8, reference, paths.reference)) "cobra" else std.fs.path.basename(reference);
+    const original = try std.process.run(a, io, .{
+        .argv = argv,
+        .environ_map = environment,
+        .stdout_limit = .limited(16 * 1024 * 1024),
+        .stderr_limit = .limited(1024 * 1024),
+        .timeout = .{ .duration = .{ .raw = .fromSeconds(20), .clock = .awake } },
+    });
+    defer a.free(original.stdout);
+    defer a.free(original.stderr);
+    argv[1] = translated;
+    const candidate = try std.process.run(a, io, .{
+        .argv = argv,
+        .environ_map = environment,
+        .stdout_limit = .limited(16 * 1024 * 1024),
+        .stderr_limit = .limited(1024 * 1024),
+        .timeout = .{ .duration = .{ .raw = .fromSeconds(20), .clock = .awake } },
+    });
+    defer a.free(candidate.stdout);
+    defer a.free(candidate.stderr);
+    try std.testing.expect(std.mem.eql(u8, original.stderr, candidate.stderr));
+    try std.testing.expect(std.meta.eql(original.term, candidate.term));
+    // The extension listing belongs to the candidate only.
+    try std.testing.expectEqual(@as(usize, 0), std.mem.count(u8, original.stdout, ticks_help));
+    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, candidate.stdout, ticks_help));
+    const allowed = try std.mem.replaceOwned(u8, a, candidate.stdout, ticks_help, "");
+    defer a.free(allowed);
+    try std.testing.expectEqualStrings(original.stdout, allowed);
+    // Preserve the same evidence captures as checkEnvironment so the record
+    // stays readable; the candidate output carries the documented help line.
+    const status = try std.fmt.allocPrint(a, "original={f}\ntranslated={f}\nmatch=true\n", .{
+        original.term, candidate.term,
+    });
+    defer a.free(status);
+    const items = [_]struct { suffix: []const u8, bytes: []const u8 }{
+        .{ .suffix = "original.stdout", .bytes = original.stdout }, .{ .suffix = "candidate.stdout", .bytes = candidate.stdout },
+        .{ .suffix = "original.stderr", .bytes = original.stderr }, .{ .suffix = "candidate.stderr", .bytes = candidate.stderr },
+        .{ .suffix = "status", .bytes = status },
+    };
+    for (items) |item| {
+        const path = try std.fmt.allocPrint(a, "evidence/diff-command-session.{s}", .{ item.suffix });
+        defer a.free(path);
+        try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = path, .data = item.bytes });
+    }
+}
+
 test "version and CLI failures" {
     try check("version", &.{"-V"});
     try check("unknown-option", &.{"--not-a-cobra-option"});
@@ -390,7 +447,7 @@ test "stdin source streaming text command sessions and external preprocessing" {
     try environment.put("ZIBRA_TEST_STDIN", "evidence/stdin-text.txt");
     try checkEnvironment(paths.reference, paths.candidate, "stdin-text", &.{ "-text", "-nostream", "-c", "m /word; p" }, &environment);
     try environment.put("ZIBRA_TEST_STDIN", "evidence/stdin-commands.txt");
-    try checkEnvironment(paths.reference, paths.candidate, "command-session", &.{ "-n", "evidence/stdin-source.c" }, &environment);
+    try checkSessionWithTicksHelp(paths.reference, paths.candidate, &.{ "-n", "evidence/stdin-source.c" }, &environment);
     try check("external-preprocessor", &.{ "-cpp", "-c", "m return; p", "evidence/preprocessor.c" });
     const output = try std.Io.Dir.cwd().readFileAlloc(io, "evidence/diff-external-preprocessor.candidate.stdout", a, .limited(65536));
     defer a.free(output);

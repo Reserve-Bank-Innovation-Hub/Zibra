@@ -412,6 +412,6 @@ test "command extension hooks pre_scan outside inline programs and lists the com
 
 test "other units pass through unchanged" {
     const unit = "pub fn other() void {}\n";
-    const output = try extend(std.testing.allocator, unit, "src/cobra_prep.c");
+    const output = try extend(std.testing.allocator, unit, "src/cobra_stub.c");
     try std.testing.expectEqual(unit.ptr, output.ptr);
 }

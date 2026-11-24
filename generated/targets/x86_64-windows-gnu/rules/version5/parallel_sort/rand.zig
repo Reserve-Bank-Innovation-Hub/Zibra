@@ -10,11 +10,11 @@ inline fn __zibra_fastfail(code: c_uint) void { asm volatile ("int $0x29" : : [c
 pub const __builtin_va_list = [*c]u8;
 pub const __gnuc_va_list = __builtin_va_list;
 pub const va_list = __gnuc_va_list;
-// intermediate/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.c:11:101: warning: cdecl calling convention ignored on inline function
+// intermediate/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.c:10:101: warning: cdecl calling convention ignored on inline function
 pub inline fn __debugbreak() void {
     __zibra_debugbreak();
 }
-// intermediate/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.c:16:132: warning: cdecl calling convention ignored on inline function
+// intermediate/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.c:15:132: warning: cdecl calling convention ignored on inline function
 pub inline fn __fastfail(arg__Code: c_uint) noreturn {
     var _Code = arg__Code;
     _ = &_Code;
@@ -184,7 +184,7 @@ pub extern fn _strncpy_s_l(_Dst: [*c]u8, _DstSizeInChars: usize, _Src: [*c]const
 pub extern fn strtok_s(_Str: [*c]u8, _Delim: [*c]const u8, _Context: [*c][*c]u8) [*c]u8;
 pub extern fn _strtok_s_l(_Str: [*c]u8, _Delim: [*c]const u8, _Context: [*c][*c]u8, _Locale: _locale_t) [*c]u8;
 pub extern fn strcat_s(_Dst: [*c]u8, _SizeInBytes: rsize_t, _Src: [*c]const u8) errno_t;
-// intermediate/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.c:186:105: warning: cdecl calling convention ignored on inline function
+// intermediate/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.c:185:105: warning: cdecl calling convention ignored on inline function
 pub inline fn strnlen_s(arg__src: [*c]const u8, arg__count: usize) usize {
     var _src = arg__src;
     _ = &_src;
@@ -211,7 +211,7 @@ pub extern fn _wcsncpy_s_l(_Dst: [*c]wchar_t, _DstSizeInChars: usize, _Src: [*c]
 pub extern fn _wcstok_s_l(_Str: [*c]wchar_t, _Delim: [*c]const wchar_t, _Context: [*c][*c]wchar_t, _Locale: _locale_t) [*c]wchar_t;
 pub extern fn _wcsset_s_l(_Str: [*c]wchar_t, _SizeInChars: usize, _Val: wchar_t, _Locale: _locale_t) errno_t;
 pub extern fn _wcsnset_s_l(_Str: [*c]wchar_t, _SizeInChars: usize, _Val: wchar_t, _Count: usize, _Locale: _locale_t) errno_t;
-// intermediate/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.c:208:105: warning: cdecl calling convention ignored on inline function
+// intermediate/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.c:207:105: warning: cdecl calling convention ignored on inline function
 pub inline fn wcsnlen_s(arg__src: [*c]const wchar_t, arg__count: usize) usize {
     var _src = arg__src;
     _ = &_src;
@@ -2595,7 +2595,7 @@ pub extern fn abort() noreturn;
 pub extern fn _set_abort_behavior(_Flags: c_uint, _Mask: c_uint) c_uint;
 pub extern fn abs(_X: c_int) c_int;
 pub extern fn labs(_X: c_long) c_long;
-// intermediate/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.c:1684:108: warning: cdecl calling convention ignored on inline function
+// intermediate/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.c:1683:108: warning: cdecl calling convention ignored on inline function
 pub inline fn _abs64(arg_x: c_longlong) c_longlong {
     var x = arg_x;
     _ = &x;
@@ -3030,7 +3030,7 @@ pub const clockid_t = c_int;
 pub const mode_t = c_ushort;
 pub extern fn nanosleep32(request: [*c]const struct__timespec32, remain: [*c]struct__timespec32) c_int;
 pub extern fn nanosleep64(request: [*c]const struct__timespec64, remain: [*c]struct__timespec64) c_int;
-// intermediate/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.c:2067:85: warning: cdecl calling convention ignored on inline function
+// intermediate/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.c:2066:85: warning: cdecl calling convention ignored on inline function
 pub inline fn nanosleep(arg_request: [*c]const struct_timespec, arg_remain: [*c]struct_timespec) c_int {
     var request = arg_request;
     _ = &request;
@@ -3040,7 +3040,7 @@ pub inline fn nanosleep(arg_request: [*c]const struct_timespec, arg_remain: [*c]
 }
 pub extern fn clock_nanosleep32(clock_id: clockid_t, flags: c_int, request: [*c]const struct__timespec32, remain: [*c]struct__timespec32) c_int;
 pub extern fn clock_nanosleep64(clock_id: clockid_t, flags: c_int, request: [*c]const struct__timespec64, remain: [*c]struct__timespec64) c_int;
-// intermediate/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.c:2073:85: warning: cdecl calling convention ignored on inline function
+// intermediate/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.c:2072:85: warning: cdecl calling convention ignored on inline function
 pub inline fn clock_nanosleep(arg_clock_id: clockid_t, arg_flags: c_int, arg_request: [*c]const struct_timespec, arg_remain: [*c]struct_timespec) c_int {
     var clock_id = arg_clock_id;
     _ = &clock_id;
@@ -3054,7 +3054,7 @@ pub inline fn clock_nanosleep(arg_clock_id: clockid_t, arg_flags: c_int, arg_req
 }
 pub extern fn clock_getres32(clock_id: clockid_t, res: [*c]struct__timespec32) c_int;
 pub extern fn clock_getres64(clock_id: clockid_t, res: [*c]struct__timespec64) c_int;
-// intermediate/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.c:2079:85: warning: cdecl calling convention ignored on inline function
+// intermediate/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.c:2078:85: warning: cdecl calling convention ignored on inline function
 pub inline fn clock_getres(arg_clock_id: clockid_t, arg_res: [*c]struct_timespec) c_int {
     var clock_id = arg_clock_id;
     _ = &clock_id;
@@ -3064,7 +3064,7 @@ pub inline fn clock_getres(arg_clock_id: clockid_t, arg_res: [*c]struct_timespec
 }
 pub extern fn clock_gettime32(clock_id: clockid_t, tp: [*c]struct__timespec32) c_int;
 pub extern fn clock_gettime64(clock_id: clockid_t, tp: [*c]struct__timespec64) c_int;
-// intermediate/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.c:2085:85: warning: cdecl calling convention ignored on inline function
+// intermediate/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.c:2084:85: warning: cdecl calling convention ignored on inline function
 pub inline fn clock_gettime(arg_clock_id: clockid_t, arg_tp: [*c]struct_timespec) c_int {
     var clock_id = arg_clock_id;
     _ = &clock_id;
@@ -3074,7 +3074,7 @@ pub inline fn clock_gettime(arg_clock_id: clockid_t, arg_tp: [*c]struct_timespec
 }
 pub extern fn clock_settime32(clock_id: clockid_t, tp: [*c]const struct__timespec32) c_int;
 pub extern fn clock_settime64(clock_id: clockid_t, tp: [*c]const struct__timespec64) c_int;
-// intermediate/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.c:2091:85: warning: cdecl calling convention ignored on inline function
+// intermediate/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.c:2090:85: warning: cdecl calling convention ignored on inline function
 pub inline fn clock_settime(arg_clock_id: clockid_t, arg_tp: [*c]const struct_timespec) c_int {
     var clock_id = arg_clock_id;
     _ = &clock_id;
