@@ -31,5 +31,11 @@ pub fn add_web(b: *std.Build, engine: *std.Build.Step.Compile) *std.Build.Step {
         .install_subdir = "share/zibra/web/static",
         .include_extensions = &.{".html", ".css", ".js"},
     }).step);
+    const test_step = b.step("test-web", "Run the web UI integration test against the built server");
+    const run = b.addSystemCommand(&.{ "node", "--test", "web/test.js" });
+    run.setCwd(b.path(""));
+    run.has_side_effects = true;
+    run.step.dependOn(&b.addInstallArtifact(server, .{}).step);
+    test_step.dependOn(&run.step);
     return step;
 }

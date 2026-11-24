@@ -53,13 +53,28 @@ pub fn main(init: std.process.Init) !void {
     var loop: usize = 0;
     while (loop < std.math.maxInt(u32)) : (loop += 1) {
         var connection = try server.accept(init.io);
-        defer connection.close(init.io);
-        handle_connection(init, &connection, &backend) catch {
-            // A broken connection or failed review just ends that request.
+        // Close each accepted connection at the end of its own scope; a defer in
+        // the loop body would otherwise hold them open until the server exits.
+        serve_one(init, &connection, &backend) catch {
             continue;
         };
     }
     return error.ServerLifetimeExceeded;
+}
+
+fn serve_one(
+    init: std.process.Init,
+    connection: *net.Stream,
+    backend: *Backend,
+) !void {
+    defer connection.close(init.io);
+    handle_connection(init, connection, backend) catch |err| {
+        var buffer: [256]u8 = undefined;
+        var writer = std.Io.Writer.fixed(&buffer);
+        writer.print("request failed: {s}\n", .{@errorName(err)}) catch {};
+        std.Io.File.stderr().writeStreamingAll(init.io, writer.buffered()) catch {};
+        return err;
+    };
 }
 
 fn handle_connection(
@@ -72,26 +87,41 @@ fn handle_connection(
     var net_in = connection.reader(init.io, &read_buffer);
     var net_out = connection.writer(init.io, &write_buffer);
     var http_server = http.Server.init(&net_in.interface, &net_out.interface);
-    var request = try http_server.receiveHead();
+    // Serve multiple requests on one connection (HTTP/1.1 keep-alive). The
+    // browser and tools reuse a socket; respond() closes when keep_alive is
+    // false, and the next receiveHead then returns EndOfStream.
+    for (0..64) |_| {
+        var request = http_server.receiveHead() catch |err| switch (err) {
+            error.HttpRequestTruncated, error.HttpConnectionClosing => return,
+            else => return err,
+        };
+        try service(init, &request, backend);
+        // respond() already re-buffered for the next request on keep-alive.
+    }
+}
+
+fn service(init: std.process.Init, request: *http.Server.Request, backend: *Backend) !void {
     switch (request.head.method) {
-        .GET => try handle_get(init, &request, backend),
-        .POST => try handle_post(init, &request, backend),
-        else => _ = try request.respond("method not allowed", .{ .status = .method_not_allowed, .keep_alive = false }),
+        .GET => try handle_get(init, request, backend),
+        .POST => try handle_post(init, request, backend),
+        else => _ = try request.respond("method not allowed", .{ .status = .method_not_allowed, .keep_alive = request.head.keep_alive }),
     }
 }
 
 fn handle_get(init: std.process.Init, request: *http.Server.Request, backend: *Backend) !void {
     const target = request.head.target;
     if (std.mem.eql(u8, target, "/") or std.mem.eql(u8, target, "/index.html")) {
-        try request.respond(index_html, .{ .keep_alive = false, .extra_headers = &.{ .{ .name = "content-type", .value = "text/html; charset=utf-8" } } });
+        try request.respond(index_html, .{ .keep_alive = request.head.keep_alive, .extra_headers = &.{ .{ .name = "content-type", .value = "text/html; charset=utf-8" } } });
     } else if (std.mem.eql(u8, target, "/static/style.css")) {
-        try request.respond(style_css, .{ .keep_alive = false, .extra_headers = &.{ .{ .name = "content-type", .value = "text/css" } } });
+        try request.respond(style_css, .{ .keep_alive = request.head.keep_alive, .extra_headers = &.{ .{ .name = "content-type", .value = "text/css" } } });
     } else if (std.mem.eql(u8, target, "/static/app.js")) {
-        try request.respond(app_js, .{ .keep_alive = false, .extra_headers = &.{ .{ .name = "content-type", .value = "application/javascript" } } });
+        try request.respond(app_js, .{ .keep_alive = request.head.keep_alive, .extra_headers = &.{ .{ .name = "content-type", .value = "application/javascript" } } });
     } else if (std.mem.startsWith(u8, target, "/api/load")) {
         try handle_load(init, request, backend);
+    } else if (std.mem.eql(u8, target, "/api/status")) {
+        _ = try request.respond("{\"ok\":true}\n", .{ .keep_alive = request.head.keep_alive, .extra_headers = &.{ .{ .name = "content-type", .value = "application/json" } } });
     } else {
-        _ = try request.respond("not found\n", .{ .status = .not_found, .keep_alive = false });
+        _ = try request.respond("not found\n", .{ .status = .not_found, .keep_alive = request.head.keep_alive });
     }
 }
 
@@ -103,12 +133,12 @@ fn handle_load(
     const allocator = init.arena.allocator();
     const target = request.head.target;
     const query = std.mem.indexOfScalar(u8, target, '?') orelse {
-        _ = try request.respond("{\"error\":\"missing path\"}\n", .{ .status = .bad_request, .keep_alive = false });
+        _ = try request.respond("{\"error\":\"missing path\"}\n", .{ .status = .bad_request, .keep_alive = request.head.keep_alive });
         return;
     };
     const raw = target[query + 1 ..];
     if (!std.mem.startsWith(u8, raw, "path=")) {
-        _ = try request.respond("{\"error\":\"missing path\"}\n", .{ .status = .bad_request, .keep_alive = false });
+        _ = try request.respond("{\"error\":\"missing path\"}\n", .{ .status = .bad_request, .keep_alive = request.head.keep_alive });
         return;
     }
     const escaped = raw["path=".len..];
@@ -122,7 +152,7 @@ fn handle_load(
         var buffer: [512]u8 = undefined;
         var writer = std.Io.Writer.fixed(&buffer);
         writer.print("{{\"error\":\"could not read {s}: {s}\"}}\n", .{ path, @errorName(err) }) catch {};
-        _ = try request.respond(writer.buffered(), .{ .status = .bad_request, .keep_alive = false });
+        _ = try request.respond(writer.buffered(), .{ .status = .bad_request, .keep_alive = request.head.keep_alive });
         return;
     };
     const language = model.Language.from_path(path);
@@ -131,7 +161,7 @@ fn handle_load(
     try writer.print("{{ \"language\": \"{s}\", \"source\": ", .{@tagName(language)});
     try std.json.Stringify.value(source, .{}, &writer);
     try writer.writeAll(" }\n");
-    _ = try request.respond(writer.buffered(), .{ .keep_alive = false, .extra_headers = &.{ .{ .name = "content-type", .value = "application/json" } } });
+    _ = try request.respond(writer.buffered(), .{ .keep_alive = request.head.keep_alive, .extra_headers = &.{ .{ .name = "content-type", .value = "application/json" } } });
     _ = &backend;
 }
 
@@ -141,7 +171,7 @@ fn handle_post(
     backend: *Backend,
 ) !void {
     if (!std.mem.eql(u8, request.head.target, "/api/review")) {
-        _ = try request.respond("not found\n", .{ .status = .not_found, .keep_alive = false });
+        _ = try request.respond("not found\n", .{ .status = .not_found, .keep_alive = request.head.keep_alive });
         return;
     }
     const allocator = init.arena.allocator();
@@ -152,6 +182,24 @@ fn handle_post(
     const bytes = try body.readAllocAll(allocator, @intCast(content_length));
     if (bytes.len == 0) return error.EmptyReviewBody;
 
+    // Malformed input or an engine failure is an error to the client, not a
+    // dropped connection. Report the exact reason as a JSON error and return.
+    run_review(init, request, backend, bytes, allocator) catch |err| {
+        var buffer: [512]u8 = undefined;
+        var writer = std.Io.Writer.fixed(&buffer);
+        writer.print("{{\"error\":\"{s}\"}}\n", .{@errorName(err)}) catch {};
+        _ = try request.respond(writer.buffered(), .{ .status = .bad_request, .keep_alive = request.head.keep_alive, .extra_headers = &.{ .{ .name = "content-type", .value = "application/json" } } });
+        return;
+    };
+}
+
+fn run_review(
+    init: std.process.Init,
+    request: *http.Server.Request,
+    backend: *Backend,
+    bytes: []const u8,
+    allocator: std.mem.Allocator,
+) !void {
     var parsed = try std.json.parseFromSlice(std.json.Value, allocator, bytes, .{});
     defer parsed.deinit();
     const value = parsed.value;
@@ -198,7 +246,7 @@ fn handle_post(
     }
     try writer.writeAll("]}\n");
     try notice(init, "reviewed {d} finding(s) for {s}\n", .{ emitted, @tagName(language) });
-    _ = try request.respond(writer.buffered(), .{ .keep_alive = false, .extra_headers = &.{ .{ .name = "content-type", .value = "application/json" } } });
+    _ = try request.respond(writer.buffered(), .{ .keep_alive = request.head.keep_alive, .extra_headers = &.{ .{ .name = "content-type", .value = "application/json" } } });
 }
 
 fn notice(init: std.process.Init, comptime format: []const u8, args: anytype) !void {
