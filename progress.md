@@ -184,4 +184,19 @@ Windows cross-build, or Wine execution). `low_assert` remains high because
 test helpers use `std.testing.expect*` or error returns; Tiger Style forbids
 padding with tautological asserts.
 
+### T4: `runtime/windows/semaphore.zig` — verified, clean
+
+Renamed all authored camelCase helpers to snake_case (ABI names are explicit
+in `@export`, so the exported Windows ABI is unchanged), extracted
+`close_if`/`unmap_if`/`delete_if`/`init_shared` helpers and broke over-width
+Win32 call sites. The exact CreateFileW/CreateFileMappingW/MapViewOfFile/
+CreateMutexW/CreateEventW call order, the held mutex across initialization,
+and the ownership-transfer flags are preserved.
+
+- `zig build test-platform-repairs` green (host-executed Windows ABI tests).
+- Style scan: 25 functions; over-len 0, over-cols 0, lines-over-cols 0,
+  uppercase 0.
+- Allocation on `open` / free on `close` remains the documented named-semaphore
+  API exception (see `TIGER_STYLE.md` § Compatibility), not silent debt.
+
 ---
