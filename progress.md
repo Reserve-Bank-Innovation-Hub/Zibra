@@ -112,4 +112,13 @@ uses this launcher, so the full `zig build test` suite is the gate.
 - Style scan: over-len 0, over-cols 0, lines-over-cols 0, uppercase 0.
 - `launcher-environment.txt` record content unchanged.
 
+### T3c: `tests/schedules.zig` — verified, clean
+
+Split the long test body into `execute`, `equal_observations`,
+`write_records`, `check_outcome` with sub-100-column lines and explicit
+outcome oracles kept unchanged (including the deliberately preserved
+worker-0-empty token loss). `zig build test-schedules` green.
+
+- Style scan: over-len 0, over-cols 0, lines-over-cols 0, uppercase 0.
+
 ---
