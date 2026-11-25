@@ -148,4 +148,16 @@ assignments) is green.
 
 - Style scan: over-len 0, over-cols 0, lines-over-cols 0, uppercase 0.
 
+### T3f: `tests/windows_launch.zig` — verified, clean
+
+Split the 49-line Windows launcher into `build_command`, `setup_startup`,
+`select_affinity`, `create_and_run`, `close_optional`, preserving the exact
+Win32 call order (CreateProcessW suspended, SetProcessAffinityMask, verify,
+ResumeThread, WaitForSingleObject, GetExitCodeProcess). Hoisted the broken-out
+extern signature and stdin env var to file scope.
+
+- Host unit test (`quote`): green; `zig build test-platform-repairs` green.
+- Windows cross-build: `zig build-exe ... -target x86_64-windows-gnu` green.
+- Style scan: over-len 0, over-cols 0, lines-over-cols 0, uppercase 0.
+
 ---
