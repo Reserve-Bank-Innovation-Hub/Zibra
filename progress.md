@@ -138,4 +138,14 @@ and result oracle unchanged.
 - `low_assert` remains 20: the helpers use `std.testing.expect*` or error
   returns; Tiger Style forbids padding with tautological asserts.
 
+### T3e: `tests/thread_trace.zig` — verified, clean
+
+Diagnostic-only scheduling hooks: renamed camelCase (`waitFor`, `tracedStart`)
+to snake_case, extracted `mark_finished`/`mark_assigned` bitmask helpers, and
+split long signatures. The hooks are linked only into the diagnostic thread
+trace reference; `zig build test-schedules` (which drives all forced worker
+assignments) is green.
+
+- Style scan: over-len 0, over-cols 0, lines-over-cols 0, uppercase 0.
+
 ---

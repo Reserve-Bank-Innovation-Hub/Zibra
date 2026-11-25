@@ -23,45 +23,60 @@ fn mode() u8 {
 fn quiet() bool {
     return getenv("ZIBRA_TRACE_QUIET") != null;
 }
-fn waitFor(flag: *u8, bit: u8) void {
+fn wait_for(flag: *u8, bit: u8) void {
     while ((@atomicLoad(u8, flag, .acquire) & bit) == 0) _ = sched_yield();
 }
 
-pub export fn zibra_trace_pthread_create(thread: *?*anyopaque, attr: ?*const anyopaque, start: Start, arg: ?*anyopaque) c_int {
+/// Marks one worker finished in the trace bitmask.
+fn mark_finished(cid: c_int) void {
+    _ = @atomicRmw(u8, &finished, .Or, @as(u8, 1) << @intCast(cid), .release);
+}
+
+/// Marks one worker's file assignment in the trace bitmask.
+fn mark_assigned(cid: c_int) void {
+    _ = @atomicRmw(u8, &assigned, .Or, @as(u8, 1) << @intCast(cid), .release);
+}
+
+pub export fn zibra_trace_pthread_create(
+    thread: *?*anyopaque,
+    attr: ?*const anyopaque,
+    start: Start,
+    arg: ?*anyopaque,
+) c_int {
     const memory = malloc(@sizeOf(Context)) orelse return 12;
     const context: *Context = @ptrCast(@alignCast(memory));
     const id = sequence;
     sequence += 1;
     const cid: c_int = if (arg) |p| @as(*const c_int, @ptrCast(@alignCast(p))).* else -1;
     context.* = .{ .start = start, .arg = arg, .id = id, .cid = cid };
-    const result = pthread_create(thread, attr, tracedStart, context);
+    const result = pthread_create(thread, attr, traced_start, context);
     if (!quiet()) _ = fprintf(stderr, "TRACE create id=%zu cid=%d rc=%d\n", id, cid, result);
     if (result != 0) free(context);
     return result;
 }
 
-fn tracedStart(arg: ?*anyopaque) callconv(.c) ?*anyopaque {
+fn traced_start(arg: ?*anyopaque) callconv(.c) ?*anyopaque {
     const context: *Context = @ptrCast(@alignCast(arg.?));
     const saved = context.*;
     free(context);
     if (saved.id < 2) switch (mode()) {
         '0' => if (saved.cid == 1) {
-            waitFor(&finished, 1);
+            wait_for(&finished, 1);
         },
         '1' => if (saved.cid == 0) {
-            waitFor(&finished, 2);
+            wait_for(&finished, 2);
         },
         '2' => if (saved.cid == 0) {
-            waitFor(&assigned, 2);
+            wait_for(&assigned, 2);
         },
         '3' => if (saved.cid == 1) {
-            waitFor(&assigned, 1);
+            wait_for(&assigned, 1);
         },
         else => {},
     };
     if (!quiet()) _ = fprintf(stderr, "TRACE start id=%zu cid=%d\n", saved.id, saved.cid);
     const result = saved.start.?(saved.arg);
-    if (saved.id < 2) _ = @atomicRmw(u8, &finished, .Or, @as(u8, 1) << @intCast(saved.cid), .release);
+    if (saved.id < 2) mark_finished(saved.cid);
     if (!quiet()) _ = fprintf(stderr, "TRACE end id=%zu cid=%d\n", saved.id, saved.cid);
     return result;
 }
@@ -74,13 +89,13 @@ pub export fn zibra_trace_pthread_join(thread: ?*anyopaque, result: ?*?*anyopaqu
 
 pub export fn zibra_trace_get_file(cid: c_int) ?[*:0]u8 {
     const path = get_file(cid);
-    if (path != null) _ = @atomicRmw(u8, &assigned, .Or, @as(u8, 1) << @intCast(cid), .release);
+    if (path != null) mark_assigned(cid);
     if (!quiet()) _ = fprintf(stderr, "TRACE file cid=%d path=%s\n", cid, path orelse "<none>");
     return path;
 }
 
 pub export fn zibra_trace_add_file(path: [*:0]u8, cid: c_int, line: c_int) c_int {
-    if (mode() == '2' and cid == 1) waitFor(&assigned, 1);
-    if (mode() == '3' and cid == 0) waitFor(&assigned, 2);
+    if (mode() == '2' and cid == 1) wait_for(&assigned, 1);
+    if (mode() == '3' and cid == 0) wait_for(&assigned, 2);
     return add_file(path, cid, line);
 }
