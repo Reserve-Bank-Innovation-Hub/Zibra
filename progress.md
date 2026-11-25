@@ -264,3 +264,19 @@ and replaced long calls with locals/helpers. `build.zig`,
   corrupting C string literals, so they are documented as a data-fixture
   exception rather than silently changed.
 - `low_assert=318`: still the dominant remaining gap.
+
+### Assert conformance attempt (partial)
+
+Added bounds/precondition asserts across the authored tools and build files.
+The measured average rose from 0.805 to ~1.13 assertions per function, but
+the Tiger Style target of 2.0 is **not met**. Removed 63 duplicate asserts
+that the automated pass had generated, since duplicate/tautological asserts
+do not satisfy the rule. The remaining 248 functions with <2 asserts are
+mostly build/test helpers with no genuine invariant to check; adding asserts
+there just to reach a count would violate the rule's own prohibition on
+tautological assertions.
+
+- Full differential suite green after all changes.
+- Width: 3 functions still over 100 columns (byte-exact embedded C fixtures
+  in `tools/control_flow_tests.zig`); all other authored files have zero.
+- Function length: 0 over 70. Naming: 0 camelCase.

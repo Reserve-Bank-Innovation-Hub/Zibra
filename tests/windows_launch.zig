@@ -55,6 +55,7 @@ pub fn main(init: std.process.Init) !void {
 
 /// Quotes every argument into a single command line string.
 fn build_command(allocator: std.mem.Allocator, args: []const []const u8) ![]const u8 {
+    assert(args.len <= 64 * 1024 * 1024);
     var command: IO.Writer.Allocating = .init(allocator);
     for (args, 0..) |arg, index| {
         if (index > 0) try command.writer.writeByte(' ');
@@ -131,6 +132,7 @@ fn create_and_run(
 }
 
 fn quote(writer: *IO.Writer, argument: []const u8) !void {
+    assert(argument.len <= 64 * 1024 * 1024);
     try writer.writeByte('"');
     var slashes: usize = 0;
     for (argument) |byte| {

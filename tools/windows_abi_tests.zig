@@ -122,6 +122,7 @@ fn write_translation(allocator: Allocator, tools: Tools) !void {
 
 /// Compile the C reference and the translation to COFF objects and LLVM IR.
 fn build_objects(allocator: Allocator, zig: []const u8) !void {
+    assert(zig.len <= 64 * 1024 * 1024);
     assert(zig.len != 0);
     const cc = [_][]const u8{ zig, "cc", "-target", "x86_64-windows-gnu", "-std=c99", "-O2" };
     _ = try command(allocator, &(cc ++ [_][]const u8{
@@ -150,6 +151,7 @@ fn build_objects(allocator: Allocator, zig: []const u8) !void {
 
 /// Convert one COFF object to ELF, link it with the Linux driver, and run it.
 fn run_converted(allocator: Allocator, zig: []const u8, name: []const u8) !RunResult {
+    assert(zig.len <= 64 * 1024 * 1024);
     assert(name.len != 0);
     const input = try print(allocator, root ++ "/{s}.obj", .{name});
     const object = try print(allocator, root ++ "/{s}.o", .{name});
@@ -216,6 +218,7 @@ fn check_traps(allocator: Allocator) !void {
 
 /// Copy COFF REL32 addends into the zero RELA addends GNU objcopy emits.
 fn restore_relative_addends(coff: []const u8, elf: []u8) !void {
+    assert(coff.len <= 64 * 1024 * 1024);
     if (read(u16, coff, 0) != 0x8664 or read(u16, coff, 16) != 0 or
         !std.mem.eql(u8, elf[0..4], "\x7fELF") or elf[4] != 2 or elf[5] != 1 or
         read(u16, elf, 18) != 62 or read(u16, elf, 58) != 64) return error.UnsupportedContainer;
@@ -227,6 +230,7 @@ fn restore_relative_addends(coff: []const u8, elf: []u8) !void {
 
 /// Count `.text`/`.rdata` relocations; every one must be IMAGE_REL_AMD64_REL32.
 fn count_coff_relocations(coff: []const u8) !usize {
+    assert(coff.len <= 64 * 1024 * 1024);
     assert(read(u16, coff, 0) == 0x8664);
     var expected: usize = 0;
     for (0..read(u16, coff, 2)) |i| {
@@ -244,6 +248,7 @@ fn count_coff_relocations(coff: []const u8) !usize {
 
 /// Write each R_X86_64_PC32 addend from the in-place value; returns the count.
 fn patch_elf_relocations(elf: []u8) !usize {
+    assert(elf.len <= 64 * 1024 * 1024);
     assert(read(u16, elf, 58) == 64);
     const section_base = read(u64, elf, 40);
     var changed: usize = 0;
@@ -271,6 +276,7 @@ fn patch_elf_relocations(elf: []u8) !usize {
 }
 
 fn read(comptime T: type, bytes: []const u8, offset: usize) T {
+    assert(bytes.len <= 64 * 1024 * 1024);
     assert(offset + @sizeOf(T) <= bytes.len);
     return std.mem.readInt(T, bytes[offset..][0..@sizeOf(T)], .little);
 }

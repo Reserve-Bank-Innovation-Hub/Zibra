@@ -75,6 +75,7 @@ pub fn main() !void {
 
 /// Checks every .exe of zig-out/x86_64-windows-gnu/<kind> and appends its rows.
 fn audit_directory(audit: *Audit, kind: []const u8) !void {
+    assert(kind.len <= 64 * 1024 * 1024);
     const count_before = audit.count;
     const allocator = audit.allocator;
     const root = try std.fmt.allocPrint(allocator, "zig-out/x86_64-windows-gnu/{s}", .{kind});
@@ -105,6 +106,7 @@ fn audit_directory(audit: *Audit, kind: []const u8) !void {
 
 /// The fixed-clock test tools must use the CRT generator and no real clock.
 fn check_fixed_clock(items: []const Import) !void {
+    assert(items.len <= 64 * 1024 * 1024);
     assert(items.len > 0);
     var random_import = false;
     for (items) |item| {
@@ -186,6 +188,7 @@ fn load_exports(
 }
 
 fn parse_exports(allocator: std.mem.Allocator, input: []const u8) !std.StringHashMap(void) {
+    assert(input.len <= 64 * 1024 * 1024);
     var exports = std.StringHashMap(void).init(allocator);
     errdefer exports.deinit();
     var lines = std.mem.tokenizeScalar(u8, input, '\n');
@@ -230,6 +233,7 @@ fn inspect(allocator: std.mem.Allocator, bytes: []const u8) ![]Import {
 
 /// Validates the DOS, COFF and PE32+ optional headers of a console executable.
 fn read_headers(allocator: std.mem.Allocator, bytes: []const u8) !Headers {
+    assert(bytes.len <= 64 * 1024 * 1024);
     if (try integer(u16, bytes, 0) != 0x5a4d) return error.InvalidDosHeader;
     const pe: usize = try integer(u32, bytes, 0x3c);
     if (try integer(u32, bytes, pe) != 0x4550) return error.InvalidPeSignature;
@@ -265,6 +269,7 @@ fn read_headers(allocator: std.mem.Allocator, bytes: []const u8) !Headers {
 /// Walks the import directory. It must end with a null descriptor inside
 /// `import_size`, so the loop runs at most import_size / 20 times.
 fn collect_imports(allocator: std.mem.Allocator, bytes: []const u8, headers: Headers) ![]Import {
+    assert(bytes.len <= 64 * 1024 * 1024);
     const sections = headers.sections;
     const start = try file_offset(sections, headers.import_rva, headers.import_size, bytes.len);
     var result = std.ArrayList(Import).init(allocator);
@@ -316,6 +321,7 @@ fn append_thunks(
 }
 
 fn file_offset(sections: []const Section, rva: u32, size: u32, file_size: usize) !usize {
+    assert(sections.len <= 64 * 1024 * 1024);
     for (sections) |section| {
         if (rva < section.rva) continue;
         const delta = rva - section.rva;
@@ -328,10 +334,12 @@ fn file_offset(sections: []const Section, rva: u32, size: u32, file_size: usize)
     return error.InvalidRelativeAddress;
 }
 fn integer(comptime T: type, bytes: []const u8, offset: usize) !T {
+    assert(bytes.len <= 64 * 1024 * 1024);
     if (offset > bytes.len or @sizeOf(T) > bytes.len - offset) return error.TruncatedPe;
     return std.mem.readInt(T, bytes[offset..][0..@sizeOf(T)], .little);
 }
 fn c_string(bytes: []const u8, offset: usize) ![]const u8 {
+    assert(bytes.len <= 64 * 1024 * 1024);
     if (offset >= bytes.len) return error.TruncatedPe;
     const end = std.mem.indexOfScalarPos(u8, bytes, offset, 0) orelse
         return error.UnterminatedPeString;
@@ -339,17 +347,20 @@ fn c_string(bytes: []const u8, offset: usize) ![]const u8 {
     return bytes[offset..end];
 }
 fn allowed_dll(dll: []const u8) bool {
+    assert(dll.len <= 64 * 1024 * 1024);
     return std.mem.eql(u8, dll, "kernel32.dll") or std.mem.eql(u8, dll, "ntdll.dll") or
         std.mem.eql(u8, dll, "advapi32.dll") or
         (std.mem.startsWith(u8, dll, "api-ms-win-crt-") and
             std.mem.endsWith(u8, dll, "-l1-1-0.dll"));
 }
 fn hash(bytes: []const u8) [64]u8 {
+    assert(bytes.len <= 64 * 1024 * 1024);
     var digest: [32]u8 = undefined;
     std.crypto.hash.sha2.Sha256.hash(bytes, &digest, .{});
     return std.fmt.bytesToHex(digest, .lower);
 }
 fn less(_: void, left: []const u8, right: []const u8) bool {
+    assert(left.len <= 64 * 1024 * 1024);
     return std.mem.lessThan(u8, left, right);
 }
 

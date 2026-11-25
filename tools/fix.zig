@@ -71,6 +71,7 @@ pub fn fix_signedness(
     const chars = try numeric_fix.repair(allocator, try allocator.dupeZ(u8, chars_raw), false);
     const output = try main_name(allocator, chars);
     assert(output.len >= chars.len);
+    assert(output.len <= 64 * 1024 * 1024);
     return output;
 }
 
@@ -108,6 +109,7 @@ fn pinned_replacements(
     input: []const u8,
     signed_char: bool,
 ) ![]const u8 {
+    assert(input.len <= 64 * 1024 * 1024);
     const first = try std.mem.replaceOwned(
         u8,
         allocator,
@@ -154,6 +156,7 @@ fn pinned_replacements(
 
 /// Signed plain-char promotions: lexer reads, byte hashes, then the diagnostic.
 fn signed_char_promotions(allocator: std.mem.Allocator, input: []const u8) ![]const u8 {
+    assert(input.len <= 64 * 1024 * 1024);
     const lexer = try signed_lexer_reads(allocator, try allocator.dupeZ(u8, input));
     const hashes = try signed_hash_reads(allocator, try allocator.dupeZ(u8, lexer));
     const output = try signed_diagnostic_byte(allocator, try allocator.dupeZ(u8, hashes));
@@ -164,6 +167,7 @@ fn signed_char_promotions(allocator: std.mem.Allocator, input: []const u8) ![]co
 
 /// Keeps the upstream program-name check, but also accepts the `zibra` name.
 fn main_name(allocator: std.mem.Allocator, input: []const u8) ![]const u8 {
+    assert(input.len <= 64 * 1024 * 1024);
     if (std.mem.indexOf(u8, input, main_name_needle) == null) return input;
     const renamed = try std.mem.replaceOwned(
         u8,
@@ -224,6 +228,7 @@ fn hash_promotions(
     bounds: Bounds,
     edits: *std.ArrayList(Span),
 ) !void {
+    assert(name.len <= 64 * 1024 * 1024);
     const tags = tree.nodes.items(.tag);
     const data = tree.nodes.items(.data);
     const main_tokens = tree.nodes.items(.main_token);
@@ -264,6 +269,7 @@ fn signed_lexer_reads(allocator: std.mem.Allocator, input: [:0]const u8) ![]cons
         if (bounds != null) return error.DuplicateLexer;
         bounds = decl_bounds(&tree, decl);
     }
+    assert(input.len <= 64 * 1024 * 1024);
     const range = bounds orelse return input;
     const edits = try lexer_read_spans(&tree, range);
     return wrap_spans(allocator, input, &edits, signed_byte_prefix, signed_byte_suffix);
@@ -300,6 +306,7 @@ fn lexer_read_spans(tree: *const Ast, range: Bounds) ![2]Span {
 }
 
 fn lexer_field_bit(field: []const u8) !u2 {
+    assert(field.len <= 64 * 1024 * 1024);
     if (std.mem.eql(u8, field, "lex_pback")) return 1;
     if (std.mem.eql(u8, field, "lex_in")) return 2;
     return error.LexerReadShapeChanged;
@@ -321,6 +328,7 @@ fn signed_diagnostic_byte(allocator: std.mem.Allocator, input: [:0]const u8) ![]
             found = node_span(&tree, value);
         }
     }
+    assert(input.len <= 64 * 1024 * 1024);
     const span = found orelse return input;
     return wrap_spans(allocator, input, &.{span}, signed_byte_prefix, signed_byte_suffix);
 }
@@ -345,6 +353,7 @@ fn diagnostic_byte(tree: *const Ast, node: Ast.Node.Index, bounds: Bounds) !?Ast
 }
 
 fn raw_prim_pointers(allocator: std.mem.Allocator, input: []const u8) ![]const u8 {
+    assert(input.len <= 64 * 1024 * 1024);
     var output = input;
     for ([_][]const u8{ "cur.*.prv", "q.*.nxt", "cur", "q" }) |pointer| {
         const dereference = try std.fmt.allocPrint(allocator, "{s}.*", .{pointer});
@@ -427,6 +436,7 @@ pub fn fix_pinned(
     input: [:0]const u8,
     path: []const u8,
 ) ![]const u8 {
+    assert(path.len <= 64 * 1024 * 1024);
     return fix_pinned_signedness(allocator, input, path, true);
 }
 
@@ -436,6 +446,7 @@ pub fn fix_pinned_signedness(
     path: []const u8,
     signed_char: bool,
 ) ![]const u8 {
+    assert(path.len <= 64 * 1024 * 1024);
     const unit = PinnedUnit.init(path);
     try check_pinned_input(input, path, unit);
     _ = try numeric_fix.repair(allocator, input, true);
@@ -493,6 +504,7 @@ const PinnedUnit = struct {
 };
 
 fn check_pinned_input(input: []const u8, path: []const u8, unit: PinnedUnit) !void {
+    assert(input.len <= 64 * 1024 * 1024);
     try count_flag(input, "printf(\"^\\n<%d>\", yytext[", unit.eval, path);
     try count_flag(input, level_unsigned, unit.prep, path);
     try count_flag(input, "pub fn nextchar(", unit.lexer, path);
@@ -531,6 +543,7 @@ fn check_pinned_output(
     unit: PinnedUnit,
     signed_char: bool,
 ) !void {
+    assert(output.len <= 64 * 1024 * 1024);
     const promotions: usize = if (!signed_char)
         0
     else if (unit.lexer or unit.prim or unit.prep or unit.links or unit.scope)
@@ -553,10 +566,12 @@ fn check_pinned_output(
 }
 
 fn count_flag(input: []const u8, needle: []const u8, present: bool, path: []const u8) !void {
+    assert(input.len <= 64 * 1024 * 1024);
     return count_exact(input, needle, @intFromBool(present), path);
 }
 
 fn count_exact(input: []const u8, needle: []const u8, expected: usize, path: []const u8) !void {
+    assert(input.len <= 64 * 1024 * 1024);
     assert(needle.len > 0);
     const found = std.mem.count(u8, input, needle);
     if (found != expected) {

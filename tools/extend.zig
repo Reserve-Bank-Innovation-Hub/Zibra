@@ -286,6 +286,7 @@ fn extend_commands(allocator: std.mem.Allocator, input: []const u8, path: []cons
 }
 
 fn extend_relex(allocator: std.mem.Allocator, input: []const u8, path: []const u8) ![]const u8 {
+    assert(input.len <= 64 * 1024 * 1024);
     try count_exact(input, stream_declarations, 1, path);
     try count_exact(input, handle_python_head, 1, path);
     try count_exact(input, "fn rescan(", 0, path);
@@ -301,6 +302,7 @@ fn rewrite_quote_types(
     input: []const u8,
     path: []const u8,
 ) ![]const u8 {
+    assert(input.len <= 64 * 1024 * 1024);
     var output = std.ArrayList(u8).init(allocator);
     var rewritten: usize = 0;
     var position: usize = 0;
@@ -349,6 +351,7 @@ fn insert_after(
     needle: []const u8,
     insertion: []const u8,
 ) ![]const u8 {
+    assert(input.len <= 64 * 1024 * 1024);
     const found = std.mem.indexOf(u8, input, needle) orelse
         return error.ExtensionPreconditionChanged;
     const at = found + needle.len;
@@ -357,6 +360,7 @@ fn insert_after(
 }
 
 fn count_exact(input: []const u8, needle: []const u8, expected: usize, path: []const u8) !void {
+    assert(input.len <= 64 * 1024 * 1024);
     assert(needle.len > 0);
     const found = std.mem.count(u8, input, needle);
     if (found != expected) {
@@ -368,6 +372,7 @@ fn count_exact(input: []const u8, needle: []const u8, expected: usize, path: []c
 }
 
 fn quote_site(character: []const u8, lexer: []const u8, buffer: []u8) ![]const u8 {
+    assert(character.len <= 64 * 1024 * 1024);
     return std.fmt.bufPrint(buffer, "{s}{s}{s}{s}{s})))].lex_yytext)), {s});\n", .{
         quote_type_prefix, character, quote_type_middle, lexer, "", lexer,
     });

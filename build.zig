@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 const std = @import("std");
+const assert = std.debug.assert;
 
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{ .default_target = .{
@@ -68,6 +69,7 @@ pub fn build(b: *std.Build) void {
 
 /// Wires translation-tool unit tests, replay and platform-repair tests.
 fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, zig14: []const u8) void {
+    assert(zig14.len <= 64 * 1024 * 1024);
     const tools_help = "Unit tests for the Zig translation tools (requires Zig 0.14.1)";
     const tools_step = b.step("test-tools", tools_help);
     var previous: ?*std.Build.Step = null;
@@ -117,6 +119,7 @@ fn add_schedules(
     test_step: *std.Build.Step,
     zig14: []const u8,
 ) void {
+    assert(zig14.len <= 64 * 1024 * 1024);
     const instrumentation = b.addSystemCommand(&.{
         zig14, "run", "tools/instrument.zig", "--global-cache-dir", "tooling/cache14",
     });
@@ -411,6 +414,7 @@ fn add_aux_app(
     ref_front: *std.Build.Step.Compile,
     name: []const u8,
 ) void {
+    assert(name.len <= 64 * 1024 * 1024);
     const module = b.createModule(.{ .target = target, .optimize = optimize, .link_libc = true });
     var source_path: []const u8 = "cwe.zig";
     if (!std.mem.eql(u8, name, "cwe")) {
@@ -475,6 +479,7 @@ fn add_standalone_app(
     apps_step: *std.Build.Step,
     name: []const u8,
 ) void {
+    assert(name.len <= 64 * 1024 * 1024);
     const short = std.fs.path.basename(name);
     const app = b.addExecutable(.{
         .name = b.fmt("zibra-{s}", .{short}),

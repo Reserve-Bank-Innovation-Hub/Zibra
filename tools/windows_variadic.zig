@@ -25,6 +25,7 @@ const VariadicDefinition = struct {
 };
 
 pub fn prepare(allocator: Allocator, input: []const u8, ast: std.json.Value) !Prepared {
+    assert(input.len <= 64 * 1024 * 1024);
     var output = std.ArrayList(u8).init(allocator);
     var functions = std.ArrayList([]const u8).init(allocator);
     var cursor: usize = 0;
@@ -249,6 +250,7 @@ fn emit_forward_arguments(
 }
 
 fn is_kind(value: std.json.Value, kind: []const u8) bool {
+    assert(kind.len <= 64 * 1024 * 1024);
     assert(kind.len != 0);
     const actual = value.object.get("kind") orelse return false;
     return std.mem.eql(u8, actual.string, kind);

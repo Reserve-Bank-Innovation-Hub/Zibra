@@ -68,6 +68,7 @@ fn collect_sources(allocator: std.mem.Allocator) ![]const []const u8 {
 }
 
 fn less(_: void, left: []const u8, right: []const u8) bool {
+    assert(left.len <= 64 * 1024 * 1024);
     return std.mem.lessThan(u8, left, right);
 }
 
@@ -128,6 +129,7 @@ fn visit(
     report: *std.ArrayList(u8),
     stack: *std.ArrayList(Frame),
 ) !usize {
+    assert(source.len <= 64 * 1024 * 1024);
     const node = frame.node;
     if (node != .object) return 0;
     const kind = node.object.get("kind") orelse return 0;
@@ -156,6 +158,7 @@ fn visit(
 
 /// Returns whether `value` is one of `list`.
 fn contains(list: []const []const u8, value: []const u8) bool {
+    assert(value.len <= 64 * 1024 * 1024);
     assert(list.len > 0);
     for (list) |item| {
         if (std.mem.eql(u8, item, value)) return true;

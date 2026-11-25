@@ -60,6 +60,7 @@ pub fn remove_display(
     input: []const u8,
     path: []const u8,
 ) ![]const u8 {
+    assert(input.len <= 64 * 1024 * 1024);
     assert(std.mem.endsWith(u8, path, ".c"));
     return if (std.mem.eql(u8, path, "src/cobra_cfg.c"))
         try remove_cfg_display(allocator, input)
@@ -72,12 +73,14 @@ pub fn remove_display(
 }
 
 fn remove_cfg_display(allocator: std.mem.Allocator, input: []const u8) ![]const u8 {
+    assert(input.len <= 64 * 1024 * 1024);
     try count_exact(input, shell_nested, 1);
     const replaced = try std.mem.replaceOwned(u8, allocator, input, shell_nested, "");
     return std.mem.concat(allocator, u8, &.{ marker, "\n", replaced });
 }
 
 fn remove_fcg_display(allocator: std.mem.Allocator, input: []const u8) ![]const u8 {
+    assert(input.len <= 64 * 1024 * 1024);
     try count_exact(input, shell_nested, 1);
     try count_exact(input, shell_simple, 1);
     try count_exact(input, view_line, 1);
@@ -88,6 +91,7 @@ fn remove_fcg_display(allocator: std.mem.Allocator, input: []const u8) ![]const 
 }
 
 fn remove_lib_popup(allocator: std.mem.Allocator, input: []const u8) ![]const u8 {
+    assert(input.len <= 64 * 1024 * 1024);
     // Neutralize popup_window so the `view` command no longer opens window.tcl.
     try count_exact(input, popup_head, 1);
     try count_exact(input, set_ncore_head, 1);
@@ -108,6 +112,7 @@ fn remove_lib_popup(allocator: std.mem.Allocator, input: []const u8) ![]const u8
 }
 
 fn count_exact(input: []const u8, needle: []const u8, expected: usize) !void {
+    assert(input.len <= 64 * 1024 * 1024);
     assert(needle.len > 0);
     const found = std.mem.count(u8, input, needle);
     if (found != expected) {

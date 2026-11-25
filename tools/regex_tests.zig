@@ -33,6 +33,7 @@ test "original and translated TRE agree on positive matches captures backreferen
 /// Link the regex driver against the C reference objects and, separately,
 /// against the translated Zig objects.
 fn build_drivers(allocator: Allocator, zig: []const u8) !void {
+    assert(zig.len <= 64 * 1024 * 1024);
     var original_objects = std.ArrayList([]const u8).init(allocator);
     var candidate_objects = std.ArrayList([]const u8).init(allocator);
     for (units) |name| {

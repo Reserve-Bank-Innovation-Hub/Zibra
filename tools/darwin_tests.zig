@@ -64,6 +64,7 @@ const Tools = struct {
 };
 
 fn copy_translator_helpers(allocator: Allocator, root: []const u8) !void {
+    assert(root.len <= 64 * 1024 * 1024);
     assert(root.len != 0);
     for ([_][]const u8{ "helpers.zig", "c_builtins.zig" }) |name| {
         const source = try print(allocator, "tooling/packages/translate-c/lib/{s}", .{name});
@@ -79,6 +80,7 @@ fn check_alias_imports(
     comptime root: []const u8,
     target: []const u8,
 ) ![]const u8 {
+    assert(root.len <= 64 * 1024 * 1024);
     const translated = try tools.translate(allocator, target, root ++ "/original.c");
     const translated_z = try allocator.dupeZ(u8, translated);
     const aliases = try darwin.restore_aliases(allocator, alias_source, translated_z);
@@ -104,6 +106,7 @@ fn check_alias_imports(
 }
 
 fn undefined_symbols(allocator: Allocator, object: []const u8) ![]const u8 {
+    assert(object.len <= 64 * 1024 * 1024);
     return command(allocator, &.{ "llvm-nm", "--undefined-only", "--just-symbol-name", object });
 }
 
@@ -114,6 +117,7 @@ fn check_blocked_alias(
     comptime root: []const u8,
     target: []const u8,
 ) !void {
+    assert(root.len <= 64 * 1024 * 1024);
     const block_zig = try tools.translate(allocator, target, root ++ "/blocks.c");
     const block_zig_z = try allocator.dupeZ(u8, block_zig);
     const block_aliases = try darwin.restore_aliases(allocator, blocks_source, block_zig_z);
@@ -156,6 +160,7 @@ test "fortified calls preserve compiler bounds successful writes and aborts" {
 
 /// Build the original C fixture and its prepared, translated, repaired Zig.
 fn build_fortify_programs(allocator: Allocator, tools: Tools, comptime root: []const u8) !void {
+    assert(root.len <= 64 * 1024 * 1024);
     const target = "x86_64-linux-gnu";
     try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/original.c", .data = fixture });
     const c = try command(allocator, &.{
@@ -203,6 +208,7 @@ fn compare_fortify_mode(
     comptime root: []const u8,
     mode: []const u8,
 ) !bool {
+    assert(root.len <= 64 * 1024 * 1024);
     assert(mode.len == 1);
     const original = try std.process.Child.run(.{
         .allocator = allocator,
@@ -243,6 +249,7 @@ fn compare_fortify_mode(
 }
 
 fn expect_fortify_reference(mode: []const u8, original: std.process.Child.RunResult) !void {
+    assert(mode.len <= 64 * 1024 * 1024);
     assert(mode.len == 1);
     const exited = std.process.Child.Term{ .Exited = 0 };
     if (std.mem.eql(u8, mode, "0")) {

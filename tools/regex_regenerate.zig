@@ -65,6 +65,7 @@ pub fn main() !void {
 /// Arguments: zig17 translate-c zig17-lib [target]. The default target is
 /// Windows; the Linux musl target produces the host-executable regression copy.
 fn parse_arguments(args: []const [:0]u8) !Config {
+    assert(args.len <= 64 * 1024 * 1024);
     if (args.len != 4 and args.len != 5) return error.UsageZig17TranslatorZig17LibOptionalTarget;
     const target: []const u8 = if (args.len == 5) args[4] else "x86_64-windows-gnu";
     const is_windows = std.mem.eql(u8, target, "x86_64-windows-gnu");
@@ -97,6 +98,7 @@ fn translate_unit(
     name: []const u8,
     report: anytype,
 ) !void {
+    assert(name.len <= 64 * 1024 * 1024);
     assert(name.len != 0);
     const directory = config.intermediate;
     const source = try print(allocator, "runtime/windows/reference/regex/{s}.c", .{name});
@@ -164,6 +166,7 @@ fn finish_unit(allocator: Allocator, source: []const u8, fixed: []const u8) ![]c
 }
 
 fn preprocess(allocator: Allocator, config: Config, source: []const u8) ![]const u8 {
+    assert(source.len <= 64 * 1024 * 1024);
     assert(std.mem.endsWith(u8, source, ".c"));
     return command(allocator, &.{
         config.zig, "cc",
@@ -177,6 +180,7 @@ fn preprocess(allocator: Allocator, config: Config, source: []const u8) ![]const
 }
 
 fn clang_ast(allocator: Allocator, config: Config, path: []const u8) ![]const u8 {
+    assert(path.len <= 64 * 1024 * 1024);
     assert(path.len != 0);
     const clang = std.process.getEnvVarOwned(allocator, "ZIBRA_CLANG") catch "clang";
     const clang_target = if (config.is_windows) "x86_64-w64-windows-gnu" else config.target;

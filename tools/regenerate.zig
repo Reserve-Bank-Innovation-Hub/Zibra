@@ -142,6 +142,7 @@ fn configure(allocator: std.mem.Allocator, args: []const [:0]u8) !Config {
 }
 
 pub fn target_from_name(name: []const u8) !Target {
+    assert(name.len <= 64 * 1024 * 1024);
     if (std.mem.eql(u8, name, "x86_64-linux-musl")) return .linux;
     if (std.mem.eql(u8, name, "x86_64-windows-gnu")) return .windows;
     if (std.mem.eql(u8, name, "x86_64-macos")) return .macos;
@@ -174,6 +175,7 @@ fn translate_unit(
     path: []const u8,
     report: *std.ArrayList(u8),
 ) !void {
+    assert(path.len <= 64 * 1024 * 1024);
     const paths = try unit_paths(allocator, config, path);
     try std.fs.cwd().makePath(std.fs.path.dirname(paths.prepared).?);
     try std.fs.cwd().makePath(std.fs.path.dirname(paths.staging).?);
@@ -233,6 +235,7 @@ fn unit_paths(allocator: std.mem.Allocator, config: *const Config, path: []const
 
 /// Only the parallel-sort random unit is preprocessed freestanding.
 pub fn hosting_flag(path: []const u8) []const u8 {
+    assert(path.len <= 64 * 1024 * 1024);
     assert(std.mem.endsWith(u8, path, ".c"));
     const freestanding = std.mem.eql(u8, path, "rules/version5/parallel_sort/rand.c");
     return if (freestanding) "-ffreestanding" else "-fhosted";
@@ -285,6 +288,7 @@ pub fn clang_ast_argv(
 
 /// The signed-char lexer repair assumes these exact plain-char buffers.
 fn check_lexer_declarations(path: []const u8, preprocessed: []const u8) !void {
+    assert(path.len <= 64 * 1024 * 1024);
     if (!std.mem.eql(u8, path, "src/cobra_lex.c")) return;
     if (std.mem.count(u8, preprocessed, "char lex_in[8192];") != 1 or
         std.mem.count(u8, preprocessed, "char lex_pback[8];") != 1 or
@@ -302,6 +306,7 @@ fn windows_ast(
     preprocessed: []const u8,
     hosting: []const u8,
 ) !std.json.Value {
+    assert(base.len <= 64 * 1024 * 1024);
     assert(std.mem.startsWith(u8, base, "intermediate/targets/"));
     const original_path = try std.fmt.allocPrint(allocator, "{s}.original.c", .{base});
     try std.fs.cwd().writeFile(.{ .sub_path = original_path, .data = preprocessed });
@@ -347,6 +352,7 @@ fn translate(allocator: std.mem.Allocator, config: *const Config, paths: UnitPat
     });
     const raw_path = try std.fmt.allocPrint(allocator, "{s}.raw.zig", .{paths.base});
     try std.fs.cwd().writeFile(.{ .sub_path = raw_path, .data = translated });
+    assert(translated.len <= 64 * 1024 * 1024);
     return translated;
 }
 
@@ -483,6 +489,7 @@ fn copy_helpers(allocator: std.mem.Allocator, config: *const Config) !void {
 }
 
 fn write_report(allocator: std.mem.Allocator, config: *const Config, report: []const u8) !void {
+    assert(report.len <= 64 * 1024 * 1024);
     assert(report.len > 0 and report[report.len - 1] == '\n');
     const report_path = if (config.target == .linux)
         "evidence/translation.tsv"
@@ -497,6 +504,7 @@ fn write_report(allocator: std.mem.Allocator, config: *const Config, report: []c
 }
 
 fn body_count(allocator: std.mem.Allocator, source: []const u8) !usize {
+    assert(source.len <= 64 * 1024 * 1024);
     var tree = try std.zig.Ast.parse(allocator, try allocator.dupeZ(u8, source), .zig);
     defer tree.deinit(allocator);
     if (tree.errors.len != 0) return error.InvalidGeneratedZig;
@@ -509,10 +517,12 @@ fn body_count(allocator: std.mem.Allocator, source: []const u8) !usize {
 }
 
 fn less(_: void, left: []const u8, right: []const u8) bool {
+    assert(left.len <= 64 * 1024 * 1024);
     return std.mem.lessThan(u8, left, right);
 }
 
 fn command(allocator: std.mem.Allocator, argv: []const []const u8) ![]const u8 {
+    assert(argv.len <= 64 * 1024 * 1024);
     assert(argv.len > 0);
     const result = try std.process.Child.run(.{
         .allocator = allocator,

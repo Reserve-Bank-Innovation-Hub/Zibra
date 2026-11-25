@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 const std = @import("std");
+const assert = std.debug.assert;
 
 /// Builds the optional localhost web UI as a separate artifact set. The
 /// default `install` and `distribution` builds remain CLI-only; this step

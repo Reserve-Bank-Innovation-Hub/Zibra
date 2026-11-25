@@ -59,6 +59,7 @@ pub fn main(init: std.process.Init) !void {
 
 /// Collects all `.zig` files under `directory`, excluding `tests.zig`, sorted.
 fn collect_files(arena: std.mem.Allocator, io: IO, directory: []const u8) ![][]const u8 {
+    assert(directory.len <= 64 * 1024 * 1024);
     assert(directory.len > 0);
     var dir = try IO.Dir.cwd().openDir(io, directory, .{ .iterate = true });
     defer dir.close(io);
@@ -87,6 +88,7 @@ fn compare_one(
     path: []const u8,
     pattern: []const u8,
 ) !Comparison {
+    assert(original.len <= 64 * 1024 * 1024);
     assert(path.len > 0 and pattern.len > 0);
     const left = try run_query(init, original, pattern, path);
     defer init.gpa.free(left.stdout);
@@ -111,6 +113,7 @@ fn run_query(
     pattern: []const u8,
     path: []const u8,
 ) !std.process.RunResult {
+    assert(executable.len <= 64 * 1024 * 1024);
     const argv = [_][]const u8{ executable, "-json", "-pe", pattern, path };
     return std.process.run(init.gpa, init.io, .{
         .argv = &argv,
@@ -120,5 +123,6 @@ fn run_query(
 }
 
 fn less(_: void, left: []const u8, right: []const u8) bool {
+    assert(left.len <= 64 * 1024 * 1024);
     return std.mem.lessThan(u8, left, right);
 }

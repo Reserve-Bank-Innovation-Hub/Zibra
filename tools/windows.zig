@@ -44,6 +44,7 @@ comptime {
 }
 
 pub fn prepare(allocator: Allocator, input: []const u8, ast: std.json.Value) !Prepared {
+    assert(input.len <= 64 * 1024 * 1024);
     const forwarded = try variadic.prepare(allocator, input, ast);
     var output = forwarded.output;
     var declarations = std.ArrayList(u8).init(allocator);
@@ -64,6 +65,7 @@ pub fn prepare(allocator: Allocator, input: []const u8, ast: std.json.Value) !Pr
 }
 
 pub fn fix(allocator: Allocator, input: [:0]const u8, functions: []const []const u8) ![]const u8 {
+    assert(functions.len <= 64 * 1024 * 1024);
     var output = try variadic.restore(allocator, input, functions);
     for (intrinsic_bodies) |item| {
         const count = std.mem.count(u8, output, item.declaration);

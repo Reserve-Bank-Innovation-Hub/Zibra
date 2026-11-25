@@ -68,6 +68,7 @@ pub fn main() !void {
 }
 
 fn paths_for(allocator: std.mem.Allocator, target: Target, name: []const u8) !Paths {
+    assert(name.len <= 64 * 1024 * 1024);
     assert(name.len > 0);
     if (target == .linux) {
         return .{
@@ -90,6 +91,7 @@ fn replay_unit(
     path: []const u8,
     check_prepare: bool,
 ) !bool {
+    assert(path.len <= 64 * 1024 * 1024);
     assert(std.mem.endsWith(u8, path, ".c"));
     const stem = path[0 .. path.len - 2];
     const base = try std.fmt.allocPrint(allocator, "{s}/{s}", .{ paths.intermediate_root, stem });
@@ -142,6 +144,7 @@ fn replay_prepare(
     prepared: []const u8,
     windows: ?regenerate.Prepared,
 ) !bool {
+    assert(path.len <= 64 * 1024 * 1024);
     assert((target == .windows) == (windows != null));
     const actual = switch (target) {
         .windows => windows.?.output,
@@ -164,6 +167,7 @@ fn preprocess(
     target: Target,
     path: []const u8,
 ) ![]const u8 {
+    assert(path.len <= 64 * 1024 * 1024);
     // Windows preprocessed text is retained, so it is never rebuilt here.
     assert(target != .windows);
     const zig = std.process.getEnvVarOwned(allocator, "ZIBRA_ZIG") catch "zig";
@@ -186,6 +190,7 @@ fn prepare_windows(
     base: []const u8,
     path: []const u8,
 ) !regenerate.Prepared {
+    assert(base.len <= 64 * 1024 * 1024);
     const original_path = try std.fmt.allocPrint(allocator, "{s}.original.c", .{base});
     const original = try read(allocator, original_path);
     const ast = try clang_ast(allocator, original_path, path);
@@ -197,6 +202,7 @@ fn clang_ast(
     original_path: []const u8,
     path: []const u8,
 ) !std.json.Value {
+    assert(original_path.len <= 64 * 1024 * 1024);
     const clang = std.process.getEnvVarOwned(allocator, "ZIBRA_CLANG") catch "clang";
     const argv = regenerate.clang_ast_argv(clang, regenerate.hosting_flag(path), original_path);
     const ast_json = try command(allocator, &argv);
@@ -205,11 +211,13 @@ fn clang_ast(
 }
 
 fn read(allocator: std.mem.Allocator, path: []const u8) ![]const u8 {
+    assert(path.len <= 64 * 1024 * 1024);
     assert(path.len > 0);
     return std.fs.cwd().readFileAlloc(allocator, path, file_size_max);
 }
 
 fn command(allocator: std.mem.Allocator, argv: []const []const u8) ![]const u8 {
+    assert(argv.len <= 64 * 1024 * 1024);
     assert(argv.len > 0);
     const result = try std.process.Child.run(.{
         .allocator = allocator,

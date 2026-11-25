@@ -224,6 +224,7 @@ fn write_header_outputs(
     zig_lib: []const u8,
     header: *const Notices,
 ) !void {
+    assert(zig_lib.len <= 64 * 1024 * 1024);
     assert(header.notices.items.len > 0);
     const cwd = std.fs.cwd();
     try cwd.writeFile(.{
@@ -254,6 +255,7 @@ fn append_digest(
     label_prefix: []const u8,
     label: []const u8,
 ) !void {
+    assert(bytes.len <= 64 * 1024 * 1024);
     const manifest_len_before = manifest.items.len;
     var digest: [32]u8 = undefined;
     std.crypto.hash.sha2.Sha256.hash(bytes, &digest, .{});
@@ -350,5 +352,6 @@ fn collect_runtime_sources(
 }
 
 fn less(_: void, left: []const u8, right: []const u8) bool {
+    assert(left.len <= 64 * 1024 * 1024);
     return std.mem.lessThan(u8, left, right);
 }

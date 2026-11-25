@@ -31,6 +31,7 @@ pub fn restore_aliases(
     source: []const u8,
     input: [:0]const u8,
 ) !Aliases {
+    assert(source.len <= 64 * 1024 * 1024);
     return restore_platform_aliases(allocator, source, input, true);
 }
 
@@ -39,6 +40,7 @@ pub fn restore_coff_aliases(
     source: []const u8,
     input: [:0]const u8,
 ) !Aliases {
+    assert(source.len <= 64 * 1024 * 1024);
     return restore_platform_aliases(allocator, source, input, false);
 }
 
@@ -92,12 +94,14 @@ fn token_text(source: []const u8, token: Token) []const u8 {
 }
 
 fn is_asm_keyword(word: []const u8) bool {
+    assert(word.len <= 64 * 1024 * 1024);
     return std.mem.eql(u8, word, "__asm") or std.mem.eql(u8, word, "__asm__");
 }
 
 /// Collect `declarator __asm("label")` pairs at file scope. The declarator is
 /// the first identifier called at file scope in the current declaration.
 fn collect_asm_labels(allocator: Allocator, source: []const u8, macho: bool) !AliasMap {
+    assert(source.len <= 64 * 1024 * 1024);
     var aliases = AliasMap.init(allocator);
     const tokens = try tokenize(allocator, source);
     var scan: DeclarationScan = .{};
@@ -153,6 +157,7 @@ const DeclarationScan = struct {
 
 /// Keywords followed by parentheses that never name the declared function.
 fn is_attribute_keyword(word: []const u8) bool {
+    assert(word.len <= 64 * 1024 * 1024);
     return std.mem.eql(u8, word, "__attribute__") or is_asm_keyword(word) or
         std.mem.eql(u8, word, "__typeof__");
 }
@@ -395,6 +400,7 @@ const fortified_builtins = [_]FortifiedBuiltin{
 const object_size_unknown_declaration = "extern unsigned long __zibra_object_size_unknown(int);\n";
 
 fn fortified_builtin_index(word: []const u8) ?usize {
+    assert(word.len <= 64 * 1024 * 1024);
     for (fortified_builtins, 0..) |builtin, index| {
         if (std.mem.eql(u8, word, builtin.name)) return index;
     }
@@ -455,6 +461,7 @@ pub fn prepare(allocator: Allocator, input: []const u8) ![]const u8 {
 }
 
 pub fn fix(allocator: Allocator, input: []const u8, source_path: []const u8) ![]const u8 {
+    assert(input.len <= 64 * 1024 * 1024);
     var repaired = try fix_signal_prototype(allocator, input);
     repaired = try replace_marker_builtins(allocator, repaired);
     repaired = try fix_semaphore_sentinels(allocator, repaired, source_path);
@@ -516,6 +523,7 @@ const marker_builtins = [_]struct { declaration: []const u8, body: []const u8 }{
 
 /// Replace each translated marker extern by its inline Zig implementation.
 fn replace_marker_builtins(allocator: Allocator, input: []const u8) ![]const u8 {
+    assert(input.len <= 64 * 1024 * 1024);
     var repaired = input;
     for (marker_builtins) |builtin| {
         const count = std.mem.count(u8, repaired, builtin.declaration);
@@ -755,6 +763,7 @@ fn object_size_side_effects(
 
 /// A called identifier other than an unevaluated type operator.
 fn is_effectful_callee(prior: []const u8) bool {
+    assert(prior.len <= 64 * 1024 * 1024);
     assert(prior.len != 0);
     return (std.ascii.isAlphabetic(prior[0]) or prior[0] == '_') and
         !std.mem.eql(u8, prior, "sizeof") and !std.mem.eql(u8, prior, "_Alignof") and

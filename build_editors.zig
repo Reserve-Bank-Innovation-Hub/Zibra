@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 const std = @import("std");
+const assert = std.debug.assert;
 
 pub fn add_editors(b: *std.Build, engine: *std.Build.Step.Compile) *std.Build.Step {
     const step = b.step("editors", "Build the shared review server and editor integration sources");

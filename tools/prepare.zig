@@ -68,6 +68,7 @@ fn goto_labels(
     input: []const u8,
     tokens: []const Token,
 ) !std.StringHashMap(void) {
+    assert(input.len <= 64 * 1024 * 1024);
     var names = std.StringHashMap(void).init(allocator);
     for (tokens, 0..) |token, index| {
         if (!std.mem.eql(u8, token_text(input, token), "goto")) continue;
@@ -104,15 +105,18 @@ fn track_delimiter(char: u8, depth: *usize, questions: *std.ArrayList(usize)) !v
 
 /// True when a `:` at `depth` would close the innermost pending conditional.
 fn in_conditional(questions: []const usize, depth: usize) bool {
+    assert(questions.len <= 64 * 1024 * 1024);
     return questions.len > 0 and questions[questions.len - 1] == depth;
 }
 
 fn token_text(input: []const u8, token: Token) []const u8 {
+    assert(input.len <= 64 * 1024 * 1024);
     assert(token.start < token.end);
     return input[token.start..token.end];
 }
 
 pub fn tokenize(allocator: Allocator, input: []const u8) ![]Token {
+    assert(input.len <= 64 * 1024 * 1024);
     var result = std.ArrayList(Token).init(allocator);
     var index: usize = 0;
     // Every iteration consumes at least one byte, so the loop runs at most
@@ -146,6 +150,7 @@ pub fn tokenize(allocator: Allocator, input: []const u8) ![]Token {
 /// An opener that ends the input is accepted without a closer, matching the
 /// historical scanner.
 fn block_comment_end(input: []const u8, start: usize) !usize {
+    assert(input.len <= 64 * 1024 * 1024);
     assert(input[start] == '/' and input[start + 1] == '*');
     var index = start + 2;
     while (index + 1 < input.len and !(input[index] == '*' and input[index + 1] == '/')) {
@@ -157,6 +162,7 @@ fn block_comment_end(input: []const u8, start: usize) !usize {
 
 /// Returns the index after the quote closing the literal opened at `start`.
 fn quoted_end(input: []const u8, start: usize) !usize {
+    assert(input.len <= 64 * 1024 * 1024);
     const quote = input[start];
     assert(quote == '"' or quote == '\'');
     var index = start + 1;

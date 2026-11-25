@@ -2,6 +2,7 @@
 
 //! Target-specific generated modules and independent original-C references.
 const std = @import("std");
+const assert = std.debug.assert;
 
 const translator_path = "./tooling/packages/translate-c/zig-out/bin/translate-c";
 const compat_header = "runtime/windows/include/cobra_compat.h";
@@ -10,6 +11,7 @@ const rand_source = "generated/targets/x86_64-windows-gnu/rules/version5/paralle
 
 /// Installs a compiled artifact into the reference/ or tests/ subdirectory.
 fn windows_flags(b: *std.Build, base: []const []const u8) []const []const u8 {
+    assert(base.len <= 64 * 1024 * 1024);
     const compat = b.root.joinString(b.allocator, compat_header) catch @panic("OOM");
     const extra = [_][]const u8{ "-DNO_SBRK", "-include", compat };
     return std.mem.concat(b.allocator, []const u8, &.{ base, &extra }) catch @panic("OOM");
@@ -21,6 +23,7 @@ fn install_file(
     file: std.Build.LazyPath,
     name: []const u8,
 ) void {
+    assert(name.len <= 64 * 1024 * 1024);
     step.dependOn(&b.addInstallFileWithDir(file, .{ .custom = "tests" }, name).step);
 }
 
@@ -30,6 +33,7 @@ fn install_to(
     exe: *std.Build.Step.Compile,
     sub: []const u8,
 ) void {
+    assert(sub.len <= 64 * 1024 * 1024);
     step.dependOn(&b.addInstallArtifact(exe, .{
         .dest_dir = .{ .override = .{ .custom = sub } },
     }).step);
@@ -56,6 +60,7 @@ fn source_module(
     optimize: std.builtin.OptimizeMode,
     libc: bool,
 ) *std.Build.Module {
+    assert(path.len <= 64 * 1024 * 1024);
     return b.createModule(.{
         .root_source_file = b.path(path),
         .target = target,
@@ -164,6 +169,8 @@ fn add_cross_app(
     reference_step: *std.Build.Step,
     name: []const u8,
 ) void {
+    assert(name.len <= 64 * 1024 * 1024);
+    assert(runtime != null);
     var parts: []const []const u8 = &cwe_parts;
     if (!std.mem.eql(u8, name, "cwe")) {
         parts = if (std.mem.eql(u8, name, "find_taint")) &taint_parts //
@@ -194,6 +201,7 @@ fn add_cross_standalone(
     apps: *std.Build.Step,
     reference_step: *std.Build.Step,
 ) void {
+    assert(root.len <= 64 * 1024 * 1024);
     for (standalone_names) |part| {
         const name = std.fs.path.basename(part);
         const app_name = b.fmt("zibra-{s}", .{name});
@@ -291,6 +299,8 @@ fn aggregate(
     parts: []const []const u8,
     is_main: bool,
 ) *std.Build.Module {
+    assert(name.len <= 64 * 1024 * 1024);
+    assert(parts.len <= 64 * 1024 * 1024);
     var source: std.Io.Writer.Allocating = .init(b.allocator);
     const main_decl = "pub const main = @import(\"generated/src/cobra_prep.zig\").main;\n";
     const extern_decl = "pub extern fn main(c_int, [*c][*c]u8) c_int;\n";
@@ -312,6 +322,8 @@ fn c_reference(
     name: []const u8,
     parts: []const []const u8,
 ) *std.Build.Step.Compile {
+    assert(name.len <= 64 * 1024 * 1024);
+    assert(parts.len <= 64 * 1024 * 1024);
     const windows_target = target.result.os.tag == .windows;
     const linkage: std.builtin.LinkMode = if (windows_target) .static else .dynamic;
     const exe_module = b.createModule(.{
@@ -330,6 +342,7 @@ fn c_reference(
 }
 
 fn add_c(b: *std.Build, module: *std.Build.Module, part: []const u8) void {
+    assert(part.len <= 64 * 1024 * 1024);
     const windows = module.resolved_target.?.result.os.tag == .windows;
     if (windows) module.addIncludePath(b.path("runtime/windows/include"));
     const rand_flags = [_][]const u8{ "-std=c99", "-UNDEBUG", "-O2", "-ffreestanding" };

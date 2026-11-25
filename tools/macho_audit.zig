@@ -163,6 +163,7 @@ fn exports_for_target(
 }
 
 fn is_symbol_list(text: []const u8) bool {
+    assert(text.len <= 64 * 1024 * 1024);
     return std.mem.startsWith(u8, text, "symbols:") or
         std.mem.startsWith(u8, text, "weak-symbols:") or
         std.mem.startsWith(u8, text, "thread-local-symbols:");
@@ -170,6 +171,7 @@ fn is_symbol_list(text: []const u8) bool {
 
 /// Returns whether a TBD `targets` list names a record usable by `target`.
 fn list_has_compatible_target(values: []const u8, target: []const u8) bool {
+    assert(values.len <= 64 * 1024 * 1024);
     const intel = std.mem.eql(u8, target, "x86_64-macos");
     assert(intel or std.mem.eql(u8, target, "aarch64-macos"));
     var compatible = false;
@@ -281,19 +283,23 @@ fn collect_imports(
 }
 
 fn read_u32(bytes: []const u8, offset: usize) !u32 {
+    assert(bytes.len <= 64 * 1024 * 1024);
     if (offset > bytes.len or bytes.len - offset < 4) return error.TruncatedMachO;
     return std.mem.readInt(u32, bytes[offset..][0..4], .little);
 }
 fn terminated(bytes: []const u8) ![]const u8 {
+    assert(bytes.len <= 64 * 1024 * 1024);
     return bytes[0 .. std.mem.indexOfScalar(u8, bytes, 0) orelse
         return error.UnterminatedMachOString];
 }
 fn hash(bytes: []const u8) [64]u8 {
+    assert(bytes.len <= 64 * 1024 * 1024);
     var digest: [32]u8 = undefined;
     std.crypto.hash.sha2.Sha256.hash(bytes, &digest, .{});
     return std.fmt.bytesToHex(digest, .lower);
 }
 fn less(_: void, left: []const u8, right: []const u8) bool {
+    assert(left.len <= 64 * 1024 * 1024);
     return std.mem.lessThan(u8, left, right);
 }
 

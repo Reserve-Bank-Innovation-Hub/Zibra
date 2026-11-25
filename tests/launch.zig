@@ -60,6 +60,7 @@ fn record_environment(
     cpu: usize,
     argv0: []const u8,
 ) !void {
+    assert(argv0.len <= 64 * 1024 * 1024);
     const record = try std.fmt.allocPrint(allocator, record_format, .{ cpu, argv0 });
     try IO.Dir.cwd().writeFile(io, .{ .sub_path = record_path, .data = record });
 }
@@ -83,6 +84,7 @@ fn redirect_streams(init: std.process.Init) !void {
 
 /// Builds a sentinel-terminated argv from the arguments after the executable.
 fn build_argv(allocator: std.mem.Allocator, args: []const []const u8) ![:null]?[*:0]const u8 {
+    assert(args.len <= 64 * 1024 * 1024);
     assert(args.len > 0);
     const argv = try allocator.allocSentinel(?[*:0]const u8, args.len, null);
     for (args, argv) |arg, *slot| slot.* = (try allocator.dupeSentinel(u8, arg, 0)).ptr;

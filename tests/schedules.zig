@@ -15,6 +15,7 @@ fn execute(
     exe: []const u8,
     env: *const std.process.Environ.Map,
 ) !std.process.RunResult {
+    assert(exe.len <= 64 * 1024 * 1024);
     const argv = [_][]const u8{
         paths.launcher,
         exe,
@@ -51,6 +52,7 @@ fn write_records(
     translated: std.process.RunResult,
     equal: bool,
 ) !void {
+    assert(stem.len <= 64 * 1024 * 1024);
     const status = try std.fmt.allocPrint(
         a,
         "original={f}\ntranslated={f}\nmatch={}\n",
@@ -73,6 +75,7 @@ fn write_records(
 
 /// Checks the exact expected outcome for one forced schedule.
 fn check_outcome(schedule: []const u8, original: std.process.RunResult) !void {
+    assert(schedule.len <= 64 * 1024 * 1024);
     try std.testing.expectEqual(std.process.Child.Term{ .exited = 0 }, original.term);
     if (std.mem.eql(u8, schedule, "1")) {
         // Worker 0 receives no files: the upstream token-list merge loses all
