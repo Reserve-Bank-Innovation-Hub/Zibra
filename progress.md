@@ -199,4 +199,21 @@ and the ownership-transfer flags are preserved.
 - Allocation on `open` / free on `close` remains the documented named-semaphore
   API exception (see `TIGER_STYLE.md` § Compatibility), not silent debt.
 
+### T5: build files — functions split, width partially addressed
+
+`build.zig`'s single 233-line `build` function was split into 11 helpers:
+`add_references`, `add_trace_reference`, `add_rand_fixtures`,
+`add_focused_tests`, `add_focused_suite`, `add_tools_step`, `add_schedules`,
+`add_apps_step`, `add_aux_app`, `add_standalone_app`, plus `add_replay_tests`.
+Every build step and the full `zig build test` suite remain green; the
+C-reference, launcher, fixture, and app wiring is unchanged.
+
+- Style scan: **all functions under 70 lines**, zero uppercase names.
+- Remaining gap: 32 physical lines still exceed 100 columns. These are build
+  API calls and string arrays that `zig fmt` rejoins onto one line regardless
+  of the column count (Zig's formatter does not enforce the 100-column limit).
+  Fixing them would require hoisting every argument into a named constant;
+  left as a documented follow-up rather than risk churn in the build entry
+  point. `zig fmt --check` passes on `build.zig` with 0.14.1.
+
 ---

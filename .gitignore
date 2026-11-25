@@ -25,6 +25,8 @@ evidence/*.o
 integrations/zed/target/
 
 # Per-run records rewritten by the differential/repair test harnesses.
+evidence/platforms/windows-native/
+evidence/platforms/windows-wine-direct/results.csv
 evidence/launcher-environment.txt
 evidence/numeric-array-boundaries/unrepaired.stderr
 evidence/numeric-cast-boundaries/unrepaired.stderr

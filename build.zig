@@ -9,16 +9,22 @@ pub fn build(b: *std.Build) void {
         .abi = .musl,
     } });
     const optimize = b.standardOptimizeOption(.{ .preferred_optimize_mode = .ReleaseSafe });
-    if (target.result.os.tag == .macos and (target.result.cpu.arch == .x86_64 or target.result.cpu.arch == .aarch64)) {
+    if (target.result.os.tag == .macos and
+        (target.result.cpu.arch == .x86_64 or target.result.cpu.arch == .aarch64))
+    {
         @import("build_platforms.zig").buildDarwin(b, target, optimize);
         return;
     }
-    if (target.result.os.tag == .windows and target.result.cpu.arch == .x86_64 and target.result.abi == .gnu) {
+    if (target.result.os.tag == .windows and
+        target.result.cpu.arch == .x86_64 and target.result.abi == .gnu)
+    {
         @import("build_platforms.zig").buildWindows(b, target, optimize);
         return;
     }
-    if (target.result.cpu.arch != .x86_64 or target.result.os.tag != .linux or target.result.abi != .musl)
-        @panic("Supported Zibra build targets are x86_64-linux-musl, x86_64-macos, aarch64-macos and x86_64-windows-gnu");
+    if (target.result.cpu.arch != .x86_64 or target.result.os.tag != .linux or
+        target.result.abi != .musl)
+        @panic("Supported Zibra build targets are x86_64-linux-musl, x86_64-macos, " ++
+            "aarch64-macos and x86_64-windows-gnu");
     const exe = b.addExecutable(.{
         .name = "zibra",
         .root_module = b.createModule(.{
@@ -33,51 +39,11 @@ pub fn build(b: *std.Build) void {
     const distribution = @import("build_distribution.zig").add_distribution(b, exe);
     distribution.dependOn(@import("build_editors.zig").add_editors(b, exe));
     _ = @import("build_web.zig").add_web(b, exe);
-    const reference = b.addExecutable(.{
-        .name = "cobra-reference",
-        .root_module = b.createModule(.{ .target = target, .optimize = .ReleaseFast, .link_libc = true }),
-        .linkage = .static,
-    });
-    reference.root_module.addIncludePath(b.path("upstream/src"));
-    reference.root_module.addCSourceFiles(.{ .files = &.{
-        "upstream/src/cobra_prim.c",  "upstream/src/cobra_prep.c", "upstream/src/cobra_heap.c",
-        "upstream/src/cobra_lib.c",   "upstream/src/cobra_fcg.c",  "upstream/src/cobra_lex.c",
-        "upstream/src/cobra_sym.c",   "upstream/src/cobra_cfg.c",  "upstream/src/cobra_links.c",
-        "upstream/src/cobra_array.c", "upstream/src/cobra_list.c", "upstream/src/cobra_eval.c",
-        "upstream/src/cobra_prog.c",  "upstream/src/cobra_json.c", "upstream/src/cobra_te.c",
-        "upstream/src/cobra_match.c",
-    }, .flags = &.{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2" } });
-    const trace = b.addExecutable(.{ .name = "cobra-thread-trace", .linkage = .static, .root_module = b.createModule(.{ .root_source_file = b.path("tests/reference_trace.zig"), .target = target, .optimize = .ReleaseFast, .link_libc = true }) });
-    trace.root_module.addIncludePath(b.path("upstream/src"));
-    trace.root_module.addCSourceFiles(.{ .files = &.{
-        "upstream/src/cobra_prim.c",  "upstream/src/cobra_heap.c", "upstream/src/cobra_lib.c",   "upstream/src/cobra_fcg.c",
-        "upstream/src/cobra_lex.c",   "upstream/src/cobra_sym.c",  "upstream/src/cobra_cfg.c",   "upstream/src/cobra_links.c",
-        "upstream/src/cobra_array.c", "upstream/src/cobra_list.c", "upstream/src/cobra_eval.c",  "upstream/src/cobra_prog.c",
-        "upstream/src/cobra_json.c",  "upstream/src/cobra_te.c",   "upstream/src/cobra_match.c",
-    }, .flags = &.{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2", "-Dpthread_create=zibra_trace_pthread_create", "-Dpthread_join=zibra_trace_pthread_join" } });
-    trace.root_module.addCSourceFile(.{ .file = b.path("intermediate/thread-trace/cobra_prep.c"), .flags = &.{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2", "-Dpthread_create=zibra_trace_pthread_create", "-Dpthread_join=zibra_trace_pthread_join", "-Dget_file=zibra_trace_get_file" } });
-    const trace_step = b.step("trace-reference", "Build diagnostic-only C reference with pthread return-code tracing");
-    trace_step.dependOn(&b.addInstallArtifact(trace, .{ .dest_dir = .{ .override = .{ .custom = "debug" } } }).step);
     const opts = b.addOptions();
-    const launcher = b.addExecutable(.{ .name = "zibra-test-launch", .root_module = b.createModule(.{
-        .root_source_file = b.path("tests/launch.zig"),
-        .target = b.graph.host,
-        .optimize = .ReleaseSafe,
-    }) });
-    opts.addOptionPath("launcher", launcher.getEmittedBin());
-    opts.addOptionPath("candidate", exe.getEmittedBin());
-    opts.addOptionPath("reference", reference.getEmittedBin());
-    const fixed_reference = b.addExecutable(.{ .name = "rand-fixed-reference", .linkage = .static, .root_module = b.createModule(.{ .root_source_file = b.path("tests/rand_reference.zig"), .target = target, .optimize = .ReleaseFast, .link_libc = true }) });
-    fixed_reference.root_module.addCSourceFile(.{ .file = b.path("upstream/rules/version5/parallel_sort/rand.c"), .flags = &.{ "-std=c99", "-UNDEBUG", "-O2", "-ffreestanding" } });
-    const fixed_candidate = b.addExecutable(.{ .name = "rand-fixed-candidate", .linkage = .static, .root_module = b.createModule(.{ .root_source_file = b.path("tests/rand_candidate.zig"), .target = target, .optimize = optimize, .link_libc = true }) });
-    fixed_candidate.root_module.addImport("subject", b.createModule(.{
-        .root_source_file = b.path("generated/rules/version5/parallel_sort/rand.zig"),
-        .target = target,
-        .optimize = optimize,
-        .link_libc = true,
-    }));
-    opts.addOptionPath("reference_rand_fixed", fixed_reference.getEmittedBin());
-    opts.addOptionPath("candidate_rand_fixed", fixed_candidate.getEmittedBin());
+    const refs = add_references(b, target, optimize, exe, opts);
+    const reference = refs.reference;
+    const trace = refs.trace;
+    const launcher = refs.launcher;
     const tests = b.addTest(.{ .root_module = b.createModule(.{
         .root_source_file = b.path("tests/differential.zig"),
         .target = b.graph.host,
@@ -85,56 +51,22 @@ pub fn build(b: *std.Build) void {
     }) });
     tests.root_module.addOptions("paths", opts);
     const run = b.addRunArtifact(tests);
-    run.has_side_effects = true; // Recheck external fixtures and execution environment on every invocation.
+    // Recheck external fixtures and execution environment on every invocation.
+    run.has_side_effects = true;
     run.setCwd(b.path(""));
     run.setEnvironmentVariable("C_BASE", "upstream/rules");
     const test_step = b.step("test", "Differential tests against pinned original Cobra C");
     test_step.dependOn(&run.step);
-    const boundary_opts = b.addOptions();
-    boundary_opts.addOptionPath("launcher", launcher.getEmittedBin());
-    boundary_opts.addOptionPath("candidate", exe.getEmittedBin());
-    boundary_opts.addOptionPath("reference", reference.getEmittedBin());
-    const boundary_tests = b.addTest(.{
-        .filters = &.{"boundary"},
-        .root_module = b.createModule(.{ .root_source_file = b.path("tests/differential.zig"), .target = b.graph.host, .optimize = .ReleaseSafe }),
-    });
-    boundary_tests.root_module.addOptions("paths", boundary_opts);
-    const boundary_run = b.addRunArtifact(boundary_tests);
-    boundary_run.setCwd(b.path(""));
-    boundary_run.setEnvironmentVariable("C_BASE", "upstream/rules");
-    boundary_run.has_side_effects = true;
-    b.step("test-boundaries", "Focused CLI, lexer and interpreter differential regressions").dependOn(&boundary_run.step);
-    const numeric_tests = b.addTest(.{
-        .filters = &.{"numeric-extension"},
-        .root_module = b.createModule(.{ .root_source_file = b.path("tests/differential.zig"), .target = b.graph.host, .optimize = .ReleaseSafe }),
-    });
-    numeric_tests.root_module.addOptions("paths", boundary_opts);
-    const numeric_run = b.addRunArtifact(numeric_tests);
-    numeric_run.setCwd(b.path(""));
-    numeric_run.setEnvironmentVariable("C_BASE", "upstream/rules");
-    numeric_run.has_side_effects = true;
-    b.step("test-numeric", "Focused numeric, state and string differential regressions").dependOn(&numeric_run.step);
-    const mode_tests = b.addTest(.{
-        .filters = &.{"mode-extension"},
-        .root_module = b.createModule(.{ .root_source_file = b.path("tests/differential.zig"), .target = b.graph.host, .optimize = .ReleaseSafe }),
-    });
-    mode_tests.root_module.addOptions("paths", boundary_opts);
-    const mode_run = b.addRunArtifact(mode_tests);
-    mode_run.setCwd(b.path(""));
-    mode_run.setEnvironmentVariable("C_BASE", "upstream/rules");
-    mode_run.has_side_effects = true;
-    b.step("test-modes", "CLI mode, pattern and script-parameter differential regressions").dependOn(&mode_run.step);
-    const extension_tests = b.addTest(.{
-        .filters = &.{"zibra-extension"},
-        .root_module = b.createModule(.{ .root_source_file = b.path("tests/differential.zig"), .target = b.graph.host, .optimize = .ReleaseSafe }),
-    });
-    extension_tests.root_module.addOptions("paths", boundary_opts);
-    const extension_run = b.addRunArtifact(extension_tests);
-    extension_run.setCwd(b.path(""));
-    extension_run.setEnvironmentVariable("C_BASE", "upstream/rules");
-    extension_run.has_side_effects = true;
-    b.step("test-extensions", "Opt-in Zibra engine extensions with explicit expected outcomes").dependOn(&extension_run.step);
+    add_focused_tests(b, launcher, exe, reference);
     const zig14 = b.option([]const u8, "zig14", "Zig 0.14.1 executable for translation-tool unit tests") orelse "zig-0.14.1";
+    add_tools_step(b, test_step, zig14);
+    add_schedules(b, target, optimize, launcher, trace, test_step, zig14);
+    const apps_step = b.step("apps", "Build every translated auxiliary application and example");
+    add_apps_step(b, target, optimize, distribution, opts, apps_step);
+}
+
+/// Wires translation-tool unit tests, replay and platform-repair tests.
+fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, zig14: []const u8) void {
     const tools_step = b.step("test-tools", "Unit tests for the Zig translation tools (requires Zig 0.14.1)");
     var previous: ?*std.Build.Step = null;
     for ([_][]const u8{ "prepare", "lower", "fix", "extend", "graph" }) |name| {
@@ -146,7 +78,9 @@ pub fn build(b: *std.Build) void {
         previous = &unit.step;
         tools_step.dependOn(&unit.step);
     }
-    const translator_build = b.addSystemCommand(&.{ b.graph.zig_exe, "build", "--release=safe", "-j1" });
+    const translator_build = b.addSystemCommand(&.{
+        b.graph.zig_exe, "build", "--release=safe", "-j1",
+    });
     translator_build.setCwd(b.path("tooling/packages/translate-c"));
     if (previous) |dependency| translator_build.step.dependOn(dependency);
     const execution = b.addSystemCommand(&.{ zig14, "test", "tools/control_flow_tests.zig", "--global-cache-dir", "tooling/cache14" });
@@ -162,35 +96,240 @@ pub fn build(b: *std.Build) void {
     tools_step.dependOn(add_replay_tests(b, previous.?, zig14));
     tools_step.dependOn(@import("build_platforms.zig").addRepairTests(b, &execution.step, zig14, lib17));
     test_step.dependOn(tools_step);
-    const instrumentation = b.addSystemCommand(&.{ zig14, "run", "tools/instrument.zig", "--global-cache-dir", "tooling/cache14" });
+}
+
+/// Wires the diagnostic thread trace and the four forced worker assignments.
+fn add_schedules(
+    b: *std.Build,
+    target: std.Build.ResolvedTarget,
+    optimize: std.builtin.OptimizeMode,
+    launcher: *std.Build.Step.Compile,
+    trace: *std.Build.Step.Compile,
+    test_step: *std.Build.Step,
+    zig14: []const u8,
+) void {
+    const instrumentation = b.addSystemCommand(&.{
+        zig14, "run", "tools/instrument.zig", "--global-cache-dir", "tooling/cache14",
+    });
     instrumentation.setCwd(b.path(""));
     instrumentation.has_side_effects = true;
     trace.step.dependOn(&instrumentation.step);
-    const translated_trace = b.addExecutable(.{ .name = "zibra-thread-trace", .linkage = .static, .root_module = b.createModule(.{ .root_source_file = b.path("intermediate/thread-trace/main.zig"), .target = target, .optimize = optimize, .link_libc = true }) });
+    const translated_trace = b.addExecutable(.{
+        .name = "zibra-thread-trace",
+        .linkage = .static,
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("intermediate/thread-trace/main.zig"),
+            .target = target,
+            .optimize = optimize,
+            .link_libc = true,
+        }),
+    });
     translated_trace.step.dependOn(&instrumentation.step);
-    const schedule_paths = b.addOptions();
-    schedule_paths.addOptionPath("launcher", launcher.getEmittedBin());
-    schedule_paths.addOptionPath("reference", trace.getEmittedBin());
-    schedule_paths.addOptionPath("candidate", translated_trace.getEmittedBin());
-    const schedule_tests = b.addTest(.{ .root_module = b.createModule(.{
+    const paths = b.addOptions();
+    paths.addOptionPath("launcher", launcher.getEmittedBin());
+    paths.addOptionPath("reference", trace.getEmittedBin());
+    paths.addOptionPath("candidate", translated_trace.getEmittedBin());
+    const tests = b.addTest(.{ .root_module = b.createModule(.{
         .root_source_file = b.path("tests/schedules.zig"),
         .target = b.graph.host,
         .optimize = .ReleaseSafe,
     }) });
-    schedule_tests.root_module.addOptions("paths", schedule_paths);
-    const schedule_run = b.addRunArtifact(schedule_tests);
-    schedule_run.has_side_effects = true;
-    schedule_run.setCwd(b.path(""));
-    schedule_run.setEnvironmentVariable("C_BASE", "upstream/rules");
-    const schedule_step = b.step("test-schedules", "Compare original and translated code under four forced worker assignments");
-    schedule_step.dependOn(&schedule_run.step);
-    test_step.dependOn(schedule_step);
-    const apps_step = b.step("apps", "Build every translated auxiliary application and example");
+    tests.root_module.addOptions("paths", paths);
+    const run = b.addRunArtifact(tests);
+    run.has_side_effects = true;
+    run.setCwd(b.path(""));
+    run.setEnvironmentVariable("C_BASE", "upstream/rules");
+    const step = b.step("test-schedules", "Compare original and translated code under four forced worker assignments");
+    step.dependOn(&run.step);
+    test_step.dependOn(step);
+}
+
+/// Adds the four focused differential suites that share the path options.
+fn add_focused_tests(
+    b: *std.Build,
+    launcher: *std.Build.Step.Compile,
+    exe: *std.Build.Step.Compile,
+    reference: *std.Build.Step.Compile,
+) void {
+    const paths = b.addOptions();
+    paths.addOptionPath("launcher", launcher.getEmittedBin());
+    paths.addOptionPath("candidate", exe.getEmittedBin());
+    paths.addOptionPath("reference", reference.getEmittedBin());
+    const cases = [_]struct { filter: []const u8, step: []const u8, description: []const u8 }{
+        .{ .filter = "boundary", .step = "test-boundaries", .description = "Focused CLI, lexer and interpreter differential regressions" },
+        .{ .filter = "numeric-extension", .step = "test-numeric", .description = "Focused numeric, state and string differential regressions" },
+        .{ .filter = "mode-extension", .step = "test-modes", .description = "CLI mode, pattern and script-parameter differential regressions" },
+        .{ .filter = "zibra-extension", .step = "test-extensions", .description = "Opt-in Zibra engine extensions with explicit expected outcomes" },
+    };
+    for (cases) |case| add_focused_suite(b, paths, case);
+}
+
+fn add_focused_suite(b: *std.Build, paths: *std.Build.Step.Options, case: anytype) void {
+    const tests = b.addTest(.{
+        .filters = &.{case.filter},
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tests/differential.zig"),
+            .target = b.graph.host,
+            .optimize = .ReleaseSafe,
+        }),
+    });
+    tests.root_module.addOptions("paths", paths);
+    const run = b.addRunArtifact(tests);
+    run.setCwd(b.path(""));
+    run.setEnvironmentVariable("C_BASE", "upstream/rules");
+    run.has_side_effects = true;
+    b.step(case.step, case.description).dependOn(&run.step);
+}
+
+/// Builds the diagnostic pthread tracing C reference.
+fn add_trace_reference(b: *std.Build, target: std.Build.ResolvedTarget) *std.Build.Step.Compile {
+    const trace = b.addExecutable(.{
+        .name = "cobra-thread-trace",
+        .linkage = .static,
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tests/reference_trace.zig"),
+            .target = target,
+            .optimize = .ReleaseFast,
+            .link_libc = true,
+        }),
+    });
+    trace.root_module.addIncludePath(b.path("upstream/src"));
+    trace.root_module.addCSourceFiles(.{ .files = &.{
+        "upstream/src/cobra_prim.c",  "upstream/src/cobra_heap.c", "upstream/src/cobra_lib.c",   "upstream/src/cobra_fcg.c",
+        "upstream/src/cobra_lex.c",   "upstream/src/cobra_sym.c",  "upstream/src/cobra_cfg.c",   "upstream/src/cobra_links.c",
+        "upstream/src/cobra_array.c", "upstream/src/cobra_list.c", "upstream/src/cobra_eval.c",  "upstream/src/cobra_prog.c",
+        "upstream/src/cobra_json.c",  "upstream/src/cobra_te.c",   "upstream/src/cobra_match.c",
+    }, .flags = &.{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2", "-Dpthread_create=zibra_trace_pthread_create", "-Dpthread_join=zibra_trace_pthread_join" } });
+    trace.root_module.addCSourceFile(.{
+        .file = b.path("intermediate/thread-trace/cobra_prep.c"),
+        .flags = &.{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2", "-Dpthread_create=zibra_trace_pthread_create", "-Dpthread_join=zibra_trace_pthread_join", "-Dget_file=zibra_trace_get_file" },
+    });
+    const trace_step = b.step("trace-reference", "Build diagnostic-only C reference with pthread return-code tracing");
+    trace_step.dependOn(&b.addInstallArtifact(trace, .{
+        .dest_dir = .{ .override = .{ .custom = "debug" } },
+    }).step);
+    return trace;
+}
+
+/// Builds the fixed-clock random fixtures used by the differential suite.
+fn add_rand_fixtures(
+    b: *std.Build,
+    target: std.Build.ResolvedTarget,
+    optimize: std.builtin.OptimizeMode,
+    opts: *std.Build.Step.Options,
+) void {
+    const fixed_reference = b.addExecutable(.{
+        .name = "rand-fixed-reference",
+        .linkage = .static,
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tests/rand_reference.zig"),
+            .target = target,
+            .optimize = .ReleaseFast,
+            .link_libc = true,
+        }),
+    });
+    fixed_reference.root_module.addCSourceFile(.{
+        .file = b.path("upstream/rules/version5/parallel_sort/rand.c"),
+        .flags = &.{ "-std=c99", "-UNDEBUG", "-O2", "-ffreestanding" },
+    });
+    const fixed_candidate = b.addExecutable(.{
+        .name = "rand-fixed-candidate",
+        .linkage = .static,
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tests/rand_candidate.zig"),
+            .target = target,
+            .optimize = optimize,
+            .link_libc = true,
+        }),
+    });
+    fixed_candidate.root_module.addImport("subject", b.createModule(.{
+        .root_source_file = b.path("generated/rules/version5/parallel_sort/rand.zig"),
+        .target = target,
+        .optimize = optimize,
+        .link_libc = true,
+    }));
+    opts.addOptionPath("reference_rand_fixed", fixed_reference.getEmittedBin());
+    opts.addOptionPath("candidate_rand_fixed", fixed_candidate.getEmittedBin());
+}
+
+/// Builds the C reference, diagnostic trace, launcher and fixed-clock rand
+/// fixtures used by the differential suite.
+const References = struct {
+    reference: *std.Build.Step.Compile,
+    launcher: *std.Build.Step.Compile,
+    trace: *std.Build.Step.Compile,
+};
+
+fn add_references(
+    b: *std.Build,
+    target: std.Build.ResolvedTarget,
+    optimize: std.builtin.OptimizeMode,
+    exe: *std.Build.Step.Compile,
+    opts: *std.Build.Step.Options,
+) References {
+    const reference = b.addExecutable(.{
+        .name = "cobra-reference",
+        .root_module = b.createModule(.{ .target = target, .optimize = .ReleaseFast, .link_libc = true }),
+        .linkage = .static,
+    });
+    reference.root_module.addIncludePath(b.path("upstream/src"));
+    reference.root_module.addCSourceFiles(.{ .files = &.{
+        "upstream/src/cobra_prim.c",  "upstream/src/cobra_prep.c", "upstream/src/cobra_heap.c",
+        "upstream/src/cobra_lib.c",   "upstream/src/cobra_fcg.c",  "upstream/src/cobra_lex.c",
+        "upstream/src/cobra_sym.c",   "upstream/src/cobra_cfg.c",  "upstream/src/cobra_links.c",
+        "upstream/src/cobra_array.c", "upstream/src/cobra_list.c", "upstream/src/cobra_eval.c",
+        "upstream/src/cobra_prog.c",  "upstream/src/cobra_json.c", "upstream/src/cobra_te.c",
+        "upstream/src/cobra_match.c",
+    }, .flags = &.{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2" } });
+    const trace = add_trace_reference(b, target);
+    const launcher = b.addExecutable(.{ .name = "zibra-test-launch", .root_module = b.createModule(.{
+        .root_source_file = b.path("tests/launch.zig"),
+        .target = b.graph.host,
+        .optimize = .ReleaseSafe,
+    }) });
+    opts.addOptionPath("launcher", launcher.getEmittedBin());
+    opts.addOptionPath("candidate", exe.getEmittedBin());
+    opts.addOptionPath("reference", reference.getEmittedBin());
+    add_rand_fixtures(b, target, optimize, opts);
+    return .{ .reference = reference, .launcher = launcher, .trace = trace };
+}
+
+/// Wires the auxiliary checkers, standalone utilities and their C references.
+fn add_apps_step(
+    b: *std.Build,
+    target: std.Build.ResolvedTarget,
+    optimize: std.builtin.OptimizeMode,
+    distribution: *std.Build.Step,
+    opts: *std.Build.Step.Options,
+    apps_step: *std.Build.Step,
+) void {
     const outputs = b.addWriteFiles();
-    const front = b.addLibrary(.{ .name = "zibra-frontend", .linkage = .static, .root_module = b.createModule(.{ .root_source_file = outputs.add("empty.zig", ""), .target = target, .optimize = optimize, .link_libc = true }) });
-    const ref_front = b.addLibrary(.{ .name = "cobra-frontend-reference", .linkage = .static, .root_module = b.createModule(.{ .target = target, .optimize = .ReleaseFast, .link_libc = true }) });
+    const front = b.addLibrary(.{
+        .name = "zibra-frontend",
+        .linkage = .static,
+        .root_module = b.createModule(.{
+            .root_source_file = outputs.add("empty.zig", ""),
+            .target = target,
+            .optimize = optimize,
+            .link_libc = true,
+        }),
+    });
+    const ref_front = b.addLibrary(.{
+        .name = "cobra-frontend-reference",
+        .linkage = .static,
+        .root_module = b.createModule(.{
+            .target = target,
+            .optimize = .ReleaseFast,
+            .link_libc = true,
+        }),
+    });
     ref_front.root_module.addIncludePath(b.path("upstream/src"));
-    for ([_][]const u8{ "src/cobra_lex", "src/cobra_prep", "src/cobra_prim", "src/cobra_heap", "src/cobra_links", "src/cobra_json", "src/cobra_stub", "src/cobra_match", "src_app/c_util" }) |part| {
+    const frontend_parts = [_][]const u8{
+        "src/cobra_lex",   "src/cobra_prep", "src/cobra_prim", "src/cobra_heap",
+        "src/cobra_links", "src/cobra_json", "src/cobra_stub", "src/cobra_match",
+        "src_app/c_util",
+    };
+    for (frontend_parts) |part| {
         const object = b.addObject(.{ .name = std.fs.path.basename(part), .root_module = b.createModule(.{
             .root_source_file = b.path(b.fmt("generated/{s}.zig", .{part})),
             .target = target,
@@ -198,43 +337,101 @@ pub fn build(b: *std.Build) void {
             .link_libc = true,
         }) });
         front.root_module.addObject(object);
-        ref_front.root_module.addCSourceFile(.{ .file = b.path(b.fmt("upstream/{s}.c", .{part})), .flags = &.{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2", "-fcommon" } });
-    }
-    for (app_names) |name| {
-        const module = b.createModule(.{ .target = target, .optimize = optimize, .link_libc = true });
-        const source_path = if (std.mem.eql(u8, name, "cwe")) "cwe.zig" else if (std.mem.eql(u8, name, "find_taint")) "taint.zig" else b.fmt("generated/src_app/{s}.zig", .{name});
-        module.addImport("backend", b.createModule(.{ .root_source_file = b.path(source_path), .target = target, .optimize = optimize, .link_libc = true }));
-        var source: std.Io.Writer.Allocating = .init(b.allocator);
-        source.writer.writeAll("pub extern fn main(c_int, [*c][*c]u8) c_int;\ncomptime { _ = @import(\"backend\");\n") catch @panic("OOM");
-        source.writer.writeAll("}\n") catch @panic("OOM");
-        module.root_source_file = outputs.add(b.fmt("{s}.zig", .{name}), source.written());
-        module.linkLibrary(front);
-        const app = b.addExecutable(.{ .name = b.fmt("zibra-{s}", .{name}), .root_module = module, .linkage = .static });
-        apps_step.dependOn(&b.addInstallArtifact(app, .{}).step);
-        @import("build_distribution.zig").add_application(b, distribution, app, name);
-        const ref_app = b.addExecutable(.{ .name = name, .linkage = .static, .root_module = b.createModule(.{ .target = target, .optimize = .ReleaseFast, .link_libc = true }) });
-        ref_app.root_module.addIncludePath(b.path("upstream/src"));
-        ref_app.root_module.addCSourceFile(.{ .file = b.path(b.fmt("upstream/src_app/{s}.c", .{name})), .flags = &.{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2", "-fcommon" } });
-        const extra: []const []const u8 = if (std.mem.eql(u8, name, "cwe")) &cwe_parts else if (std.mem.eql(u8, name, "find_taint")) &.{ "find_taint_tbl", "find_taint_cfg" } else &.{};
-        for (extra) |part| ref_app.root_module.addCSourceFile(.{
-            .file = b.path(b.fmt("upstream/src_app/{s}.c", .{part})),
+        ref_front.root_module.addCSourceFile(.{
+            .file = b.path(b.fmt("upstream/{s}.c", .{part})),
             .flags = &.{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2", "-fcommon" },
         });
-        ref_app.root_module.linkLibrary(ref_front);
-        opts.addOptionPath(b.fmt("candidate_{s}", .{name}), app.getEmittedBin());
-        opts.addOptionPath(b.fmt("reference_{s}", .{name}), ref_app.getEmittedBin());
     }
-    for ([_][]const u8{ "src_app/json_convert", "src_app/stmnt_per_line", "rules/version5/parallel_sort/qsort", "rules/version5/parallel_sort/rand" }) |name| {
-        const app = b.addExecutable(.{ .name = b.fmt("zibra-{s}", .{std.fs.path.basename(name)}), .root_module = b.createModule(.{ .root_source_file = b.path(b.fmt("generated/{s}.zig", .{name})), .target = target, .optimize = optimize, .link_libc = true }), .linkage = .static });
-        apps_step.dependOn(&b.addInstallArtifact(app, .{}).step);
-        const short = std.fs.path.basename(name);
-        @import("build_distribution.zig").add_application(b, distribution, app, short);
-        const ref_app = b.addExecutable(.{ .name = short, .linkage = .static, .root_module = b.createModule(.{ .target = target, .optimize = .ReleaseFast, .link_libc = true }) });
-        ref_app.root_module.addCSourceFile(.{ .file = b.path(b.fmt("upstream/{s}.c", .{name})), .flags = if (std.mem.eql(u8, short, "rand")) &.{ "-std=c99", "-UNDEBUG", "-O2", "-ffreestanding" } else &.{ "-std=c99", "-UNDEBUG", "-O2" } });
-        opts.addOptionPath(b.fmt("candidate_{s}", .{short}), app.getEmittedBin());
-        opts.addOptionPath(b.fmt("reference_{s}", .{short}), ref_app.getEmittedBin());
-    }
+    for (app_names) |name|
+        add_aux_app(b, target, optimize, distribution, opts, apps_step, outputs, front, ref_front, name);
+    for (standalone_names) |name|
+        add_standalone_app(b, target, optimize, distribution, opts, apps_step, name);
 }
+
+/// Adds one auxiliary checker with its C reference.
+fn add_aux_app(
+    b: *std.Build,
+    target: std.Build.ResolvedTarget,
+    optimize: std.builtin.OptimizeMode,
+    distribution: *std.Build.Step,
+    opts: *std.Build.Step.Options,
+    apps_step: *std.Build.Step,
+    outputs: *std.Build.Step.WriteFile,
+    front: *std.Build.Step.Compile,
+    ref_front: *std.Build.Step.Compile,
+    name: []const u8,
+) void {
+    const module = b.createModule(.{ .target = target, .optimize = optimize, .link_libc = true });
+    const source_path = if (std.mem.eql(u8, name, "cwe")) "cwe.zig" else if (std.mem.eql(u8, name, "find_taint")) "taint.zig" else b.fmt("generated/src_app/{s}.zig", .{name});
+    module.addImport("backend", b.createModule(.{
+        .root_source_file = b.path(source_path),
+        .target = target,
+        .optimize = optimize,
+        .link_libc = true,
+    }));
+    var source: std.Io.Writer.Allocating = .init(b.allocator);
+    source.writer.writeAll(
+        "pub extern fn main(c_int, [*c][*c]u8) c_int;\n" ++
+            "comptime { _ = @import(\"backend\");\n",
+    ) catch @panic("OOM");
+    source.writer.writeAll("}\n") catch @panic("OOM");
+    module.root_source_file = outputs.add(b.fmt("{s}.zig", .{name}), source.written());
+    module.linkLibrary(front);
+    const app = b.addExecutable(.{
+        .name = b.fmt("zibra-{s}", .{name}),
+        .root_module = module,
+        .linkage = .static,
+    });
+    apps_step.dependOn(&b.addInstallArtifact(app, .{}).step);
+    @import("build_distribution.zig").add_application(b, distribution, app, name);
+    const ref_app = b.addExecutable(.{
+        .name = name,
+        .linkage = .static,
+        .root_module = b.createModule(.{
+            .target = target,
+            .optimize = .ReleaseFast,
+            .link_libc = true,
+        }),
+    });
+    ref_app.root_module.addIncludePath(b.path("upstream/src"));
+    ref_app.root_module.addCSourceFile(.{
+        .file = b.path(b.fmt("upstream/src_app/{s}.c", .{name})),
+        .flags = &.{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2", "-fcommon" },
+    });
+    const extra: []const []const u8 = if (std.mem.eql(u8, name, "cwe")) &cwe_parts else if (std.mem.eql(u8, name, "find_taint")) &.{ "find_taint_tbl", "find_taint_cfg" } else &.{};
+    for (extra) |part| ref_app.root_module.addCSourceFile(.{
+        .file = b.path(b.fmt("upstream/src_app/{s}.c", .{part})),
+        .flags = &.{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2", "-fcommon" },
+    });
+    ref_app.root_module.linkLibrary(ref_front);
+    opts.addOptionPath(b.fmt("candidate_{s}", .{name}), app.getEmittedBin());
+    opts.addOptionPath(b.fmt("reference_{s}", .{name}), ref_app.getEmittedBin());
+}
+
+/// Adds one standalone utility with its C reference.
+fn add_standalone_app(
+    b: *std.Build,
+    target: std.Build.ResolvedTarget,
+    optimize: std.builtin.OptimizeMode,
+    distribution: *std.Build.Step,
+    opts: *std.Build.Step.Options,
+    apps_step: *std.Build.Step,
+    name: []const u8,
+) void {
+    const app = b.addExecutable(.{ .name = b.fmt("zibra-{s}", .{std.fs.path.basename(name)}), .root_module = b.createModule(.{ .root_source_file = b.path(b.fmt("generated/{s}.zig", .{name})), .target = target, .optimize = optimize, .link_libc = true }), .linkage = .static });
+    apps_step.dependOn(&b.addInstallArtifact(app, .{}).step);
+    const short = std.fs.path.basename(name);
+    @import("build_distribution.zig").add_application(b, distribution, app, short);
+    const ref_app = b.addExecutable(.{ .name = short, .linkage = .static, .root_module = b.createModule(.{ .target = target, .optimize = .ReleaseFast, .link_libc = true }) });
+    ref_app.root_module.addCSourceFile(.{ .file = b.path(b.fmt("upstream/{s}.c", .{name})), .flags = if (std.mem.eql(u8, short, "rand")) &.{ "-std=c99", "-UNDEBUG", "-O2", "-ffreestanding" } else &.{ "-std=c99", "-UNDEBUG", "-O2" } });
+    opts.addOptionPath(b.fmt("candidate_{s}", .{short}), app.getEmittedBin());
+    opts.addOptionPath(b.fmt("reference_{s}", .{short}), ref_app.getEmittedBin());
+}
+
+const standalone_names = [_][]const u8{
+    "src_app/json_convert",               "src_app/stmnt_per_line",
+    "rules/version5/parallel_sort/qsort", "rules/version5/parallel_sort/rand",
+};
 
 const app_names = [_][]const u8{
     "abstract",      "binop",        "cfg",            "deref", "fct_param_counts", "find_stats", "flatten",  "float",
@@ -253,7 +450,10 @@ const cwe_parts = [_][]const u8{
 fn add_replay_tests(b: *std.Build, dependency: *std.Build.Step, zig14: []const u8) *std.Build.Step {
     const step = b.step("test-replay", "Replay translation-tool stages against generated/ for all targets");
     var previous = dependency;
-    for ([_][]const u8{ "x86_64-linux-musl", "x86_64-macos", "aarch64-macos", "x86_64-windows-gnu" }) |target| {
+    const replay_targets = [_][]const u8{
+        "x86_64-linux-musl", "x86_64-macos", "aarch64-macos", "x86_64-windows-gnu",
+    };
+    for (replay_targets) |target| {
         const replay = b.addSystemCommand(&.{ zig14, "run", "-O", "ReleaseSafe", "tools/replay.zig", "--global-cache-dir", "tooling/cache14", "--", target, "--prepare" });
         replay.setCwd(b.path(""));
         replay.setEnvironmentVariable("ZIBRA_ZIG", b.graph.zig_exe);
