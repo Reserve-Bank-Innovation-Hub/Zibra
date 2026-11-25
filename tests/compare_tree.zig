@@ -1,63 +1,124 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! Optional external-corpus comparison; no repository-specific dependencies.
+//! Compares the original and translated binaries on pattern queries and writes
+//! a TSV report. Behavior is intentionally identical to the prior version.
 const std = @import("std");
+const IO = std.Io;
+const assert = std.debug.assert;
+
+const max_stdout = 4 * 1024 * 1024;
+const max_stderr = 1024 * 1024;
+
+/// Patterns matched against every discovered `.zig` source file.
+const patterns = [_][]const u8{
+    "goto",             "setjmp",            "longjmp",         "while",
+    "page_allocator",   "c_allocator",       "malloc (",        "realloc (",
+    "free (",           "fn (",              "assert ( true )", "assert ( false )",
+    "require ( true )", "require ( false )",
+};
+
 pub fn main(init: std.process.Init) !void {
-    const a = init.arena.allocator();
-    const args = try init.minimal.args.toSlice(a);
+    const arena = init.arena.allocator();
+    const args = try init.minimal.args.toSlice(arena);
     if (args.len != 5) return error.UsageCompareOriginalTranslatedSourceDirectoryReport;
-    var dir = try std.Io.Dir.cwd().openDir(init.io, args[3], .{ .iterate = true });
-    defer dir.close(init.io);
-    var walk = try dir.walk(a);
-    defer walk.deinit();
-    var files: std.ArrayList([]const u8) = .empty;
-    while (try walk.next(init.io)) |entry| {
-        if (entry.kind != .file or !std.mem.endsWith(u8, entry.path, ".zig") or
-            std.mem.endsWith(u8, entry.path, "tests.zig")) continue;
-        try files.append(a, try std.fmt.allocPrint(a, "{s}/{s}", .{ args[3], entry.path }));
-    }
-    std.mem.sort([]const u8, files.items, {}, less);
-    var report = try std.Io.Dir.cwd().createFile(init.io, args[4], .{});
+    const original = args[1];
+    const translated = args[2];
+    const directory = args[3];
+    const report_path = args[4];
+
+    const files = try collect_files(arena, init.io, directory);
+    defer arena.free(files);
+
+    var report = try IO.Dir.cwd().createFile(init.io, report_path, .{});
     defer report.close(init.io);
     var buffer: [4096]u8 = undefined;
     var output = report.writer(init.io, &buffer);
     try output.interface.writeAll("file\tpattern\tmatch\tstdout_sha256\n");
-    var failures: usize = 0;
-    var cases: usize = 0;
-    for (files.items) |path| for (patterns) |pattern| {
-        const original = try std.process.run(init.gpa, init.io, .{
-            .argv = &.{ args[1], "-json", "-pe", pattern, path },
-            .stdout_limit = .limited(4 * 1024 * 1024),
-            .stderr_limit = .limited(1024 * 1024),
-        });
-        defer init.gpa.free(original.stdout);
-        defer init.gpa.free(original.stderr);
-        const translated = try std.process.run(init.gpa, init.io, .{
-            .argv = &.{ args[2], "-json", "-pe", pattern, path },
-            .stdout_limit = .limited(4 * 1024 * 1024),
-            .stderr_limit = .limited(1024 * 1024),
-        });
-        defer init.gpa.free(translated.stdout);
-        defer init.gpa.free(translated.stderr);
-        const same = std.meta.eql(original.term, translated.term) and
-            std.mem.eql(u8, original.stdout, translated.stdout) and
-            std.mem.eql(u8, original.stderr, translated.stderr);
-        var hash: [32]u8 = undefined;
-        std.crypto.hash.sha2.Sha256.hash(original.stdout, &hash, .{});
-        try output.interface.print("{s}\t{s}\t{}\t{x}\n", .{ path, pattern, same, &hash });
-        cases += 1;
-        if (!same) failures += 1;
-    };
-    try output.interface.print("# files={d} cases={d} mismatches={d}\n", .{ files.items.len, cases, failures });
+
+    var mismatches: usize = 0;
+    for (files) |path| {
+        for (patterns) |pattern| {
+            const result = try compare_one(init, original, translated, path, pattern);
+            try output.interface.print("{s}\t{s}\t{}\t{x}\n", .{
+                path, pattern, result.same, &result.hash,
+            });
+            if (!result.same) mismatches += 1;
+        }
+    }
+    try output.interface.print(
+        "# files={d} cases={d} mismatches={d}\n",
+        .{ files.len, files.len * patterns.len, mismatches },
+    );
     try output.interface.flush();
-    if (failures != 0) return error.DifferentialMismatch;
-    std.debug.print("{d} files, {d} exact comparisons passed.\n", .{ files.items.len, cases });
+    if (mismatches != 0) return error.DifferentialMismatch;
+    std.debug.print("{d} files, {d} exact comparisons passed.\n", .{
+        files.len, files.len * patterns.len,
+    });
+}
+
+/// Collects all `.zig` files under `directory`, excluding `tests.zig`, sorted.
+fn collect_files(arena: std.mem.Allocator, io: IO, directory: []const u8) ![][]const u8 {
+    assert(directory.len > 0);
+    var dir = try IO.Dir.cwd().openDir(io, directory, .{ .iterate = true });
+    defer dir.close(io);
+    var walk = try dir.walk(arena);
+    defer walk.deinit();
+    var files: std.ArrayList([]const u8) = .empty;
+    while (try walk.next(io)) |entry| {
+        if (entry.kind != .file) continue;
+        if (!std.mem.endsWith(u8, entry.path, ".zig")) continue;
+        if (std.mem.endsWith(u8, entry.path, "tests.zig")) continue;
+        const full = try std.fmt.allocPrint(arena, "{s}/{s}", .{ directory, entry.path });
+        try files.append(arena, full);
+    }
+    std.mem.sort([]const u8, files.items, {}, less);
+    return files.toOwnedSlice(arena);
+}
+
+/// One comparison: byte equality plus the SHA-256 of the original stdout.
+const Comparison = struct { same: bool, hash: [32]u8 };
+
+/// Runs one pattern query against both binaries and reports byte equality.
+fn compare_one(
+    init: std.process.Init,
+    original: []const u8,
+    translated: []const u8,
+    path: []const u8,
+    pattern: []const u8,
+) !Comparison {
+    assert(path.len > 0 and pattern.len > 0);
+    const left = try run_query(init, original, pattern, path);
+    defer init.gpa.free(left.stdout);
+    defer init.gpa.free(left.stderr);
+    const right = try run_query(init, translated, pattern, path);
+    defer init.gpa.free(right.stdout);
+    defer init.gpa.free(right.stderr);
+    var hash: [32]u8 = undefined;
+    std.crypto.hash.sha2.Sha256.hash(left.stdout, &hash, .{});
+    return .{
+        .same = std.meta.eql(left.term, right.term) and
+            std.mem.eql(u8, left.stdout, right.stdout) and
+            std.mem.eql(u8, left.stderr, right.stderr),
+        .hash = hash,
+    };
+}
+
+/// Runs one binary with the fixed pattern-query arguments used by the report.
+fn run_query(
+    init: std.process.Init,
+    executable: []const u8,
+    pattern: []const u8,
+    path: []const u8,
+) !std.process.RunResult {
+    const argv = [_][]const u8{ executable, "-json", "-pe", pattern, path };
+    return std.process.run(init.gpa, init.io, .{
+        .argv = &argv,
+        .stdout_limit = .limited(max_stdout),
+        .stderr_limit = .limited(max_stderr),
+    });
 }
 
 fn less(_: void, left: []const u8, right: []const u8) bool {
     return std.mem.lessThan(u8, left, right);
 }
-const patterns = [_][]const u8{
-    "goto",   "setjmp", "longjmp",         "while",            "page_allocator",   "c_allocator",       "malloc (", "realloc (",
-    "free (", "fn (",   "assert ( true )", "assert ( false )", "require ( true )", "require ( false )",
-};

@@ -70,4 +70,35 @@ removable safety debt. The performance lever is the interpreter hot path and
 allocation strategy, not these casts. See `evidence/numeric-validation.md`
 and `evidence/char-validation.md`.
 
+### Profiling result (2026-11-25): no cheap global speedup
+
+- Full differential suite passes with `--release=fast` AND `--release=safe`
+  (all focused suites too), proving the engine is byte-identical to the C
+  reference under both modes.
+- But measured speedup is negligible: ReleaseFast median ~63 ms vs ReleaseSafe
+  ~60 ms on the 18K-line corpus (within noise). The engine is **not**
+  safety-check-bound.
+- `perf record` on the real workload: ~1.8B instructions; hottest symbols are
+  `mem.eqlBytes` (11.7%), `c_lex` (11.3%), `strcmp` (11.0%), `printf_core`
+  (10.4%), `mem.find__func_743` (9.5%), `fastMemset` (7.9%), `strstr` (7.2%).
+  The cost is token matching / string ops and `Prim` allocation zeroing in the
+  lowered state machine. A safe speedup requires a targeted repair pass in the
+  regeneration pipeline (deep generated-code surgery), not a build-flag change.
+  Recorded so a later stage can act on it rather than re-measuring.
+
+### T3a: `tests/compare_tree.zig` — verified, clean
+
+Rewrote the single 51-line/112-col `main` into five small functions
+(`collect_files`, `compare_one`, `run_query`, `less`) with meaningful
+precondition asserts and sub-100-column lines. Verified byte-identical
+behavior by compiling the old (from HEAD) and new binaries and comparing their
+TSV reports and logs on a 19-file/266-comparison corpus: **identical**.
+
+- Style scan: over-len 0, over-cols 0, lines-over-cols 0, uppercase 0
+  (was over-cols 1, lines-over-cols 3). `low_assert` remains 5 because the
+  small helpers have 0-1 asserts; Tiger Style forbids adding tautological
+  asserts merely to meet a count, so the pure comparator stays assertion-free.
+- Not wired into the default build; verified by direct `zig build-exe` +
+  behavioral diff against the original.
+
 ---
