@@ -7,7 +7,7 @@ const lower = @import("lower.zig").lower;
 const fix = @import("fix.zig").fix;
 
 test "numeric-extension float conversions preserve pinned C scalar code generation" {
-    try runFixture("evidence/numeric-cast-boundaries",
+    try run_fixture("evidence/numeric-cast-boundaries",
         \\#include <stdio.h>
         \\#include <stdlib.h>
         \\#include <stddef.h>
@@ -26,11 +26,11 @@ test "numeric-extension float conversions preserve pinned C scalar code generati
         \\}
         \\
     , 34);
-    try requireNumericNegative("evidence/numeric-cast-boundaries", "integer part of floating point value out of bounds");
+    try require_numeric_negative("evidence/numeric-cast-boundaries", "integer part of floating point value out of bounds");
 }
 
 test "numeric-extension native shifts and signed remainder preserve all count residues" {
-    try runFixture("evidence/numeric-operator-boundaries",
+    try run_fixture("evidence/numeric-operator-boundaries",
         \\#include <stdio.h>
         \\#include <limits.h>
         \\int eval_prog(int a,int b,int op) { if(op==0) return a<<b; if(op==1) return a>>b; return a%b; }
@@ -60,7 +60,7 @@ test "numeric-extension native shifts and signed remainder preserve all count re
     // This oracle is for the explicitly pinned x86_64 reference machine, not
     // a portable C guarantee for undefined overflow or out-of-range shifts.
     try std.testing.expectEqualStrings(expected.items, original);
-    try requireNumericNegative("evidence/numeric-operator-boundaries", "integer does not fit in destination type");
+    try require_numeric_negative("evidence/numeric-operator-boundaries", "integer does not fit in destination type");
 }
 
 test "numeric-extension original array increments preserve signed integer boundaries" {
@@ -72,7 +72,7 @@ test "numeric-extension original array increments preserve signed integer bounda
     const source = try std.mem.concat(a, u8, &.{
         "#include <limits.h>\n#include \"../../upstream/src/cobra.h\"\n#include \"../../upstream/src/cobra_prog.h\"\n",
         declarations,
-        try extractFunction(a, upstream, "static const char *\nlooktyp("),
+        try extract_function(a, upstream, "static const char *\nlooktyp("),
         \\
         \\static Arr_var storage;
         \\static Arr_el element;
@@ -80,7 +80,7 @@ test "numeric-extension original array increments preserve signed integer bounda
         \\static Arr_el *find_array_element(const char *name,const char *key,int ix) { (void)name; (void)key; (void)ix; return &element; }
         \\
         ,
-        try extractFunction(a, upstream, "int\nincr_aname_el("),
+        try extract_function(a, upstream, "int\nincr_aname_el("),
         \\
         \\int main(void) {
         \\ const char *values[]={"0","1","-1","2147483644","2147483645","2147483646","2147483647","-2147483648","-2147483647","-2147483646","-2147483645"};
@@ -97,7 +97,7 @@ test "numeric-extension original array increments preserve signed integer bounda
         \\
         ,
     });
-    try runFixture("evidence/numeric-array-boundaries", source, 88);
+    try run_fixture("evidence/numeric-array-boundaries", source, 88);
     var expected = std.ArrayList(u8).init(a);
     for ([_]i32{ 0, 1, -1, 2147483644, 2147483645, 2147483646, 2147483647, -2147483648, -2147483647, -2147483646, -2147483645 }, 0..) |initial, index| {
         for (0..2) |direction| {
@@ -112,10 +112,10 @@ test "numeric-extension original array increments preserve signed integer bounda
     }
     const original = try std.fs.cwd().readFileAlloc(a, "evidence/numeric-array-boundaries/original.stdout", 256 * 1024);
     try std.testing.expectEqualStrings(expected.items, original);
-    try requireNumericNegative("evidence/numeric-array-boundaries", "integer overflow");
+    try require_numeric_negative("evidence/numeric-array-boundaries", "integer overflow");
 }
 
-fn requireNumericNegative(comptime root: []const u8, diagnostic: []const u8) !void {
+fn require_numeric_negative(comptime root: []const u8, diagnostic: []const u8) !void {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const a = arena.allocator();
@@ -141,11 +141,11 @@ fn requireNumericNegative(comptime root: []const u8, diagnostic: []const u8) !vo
 }
 
 test "executed C and translated Zig agree across goto structured control and local lifetimes" {
-    try runFixture("evidence/control-flow", fixture, 24);
+    try run_fixture("evidence/control-flow", fixture, 24);
 }
 
 test "translated upstream quicksort preserves empty singleton duplicate and extreme arrays" {
-    try runFixture("evidence/qsort-boundaries", qsort_fixture, null);
+    try run_fixture("evidence/qsort-boundaries", qsort_fixture, null);
 }
 
 test "actual upstream lexer promotes all 256 bytes and EOF with signed char semantics" {
@@ -175,7 +175,7 @@ test "actual upstream lexer promotes all 256 bytes and EOF with signed char sema
         \\}
         \\
     });
-    try runFixture("evidence/lexer-char-boundaries", source, 258);
+    try run_fixture("evidence/lexer-char-boundaries", source, 258);
     var expected = std.ArrayList(u8).init(a);
     for (0..256) |byte| {
         const promoted: i32 = if (byte < 128) @intCast(byte) else @as(i32, @intCast(byte)) - 256;
@@ -209,7 +209,7 @@ test "upstream byte hashes preserve all byte values and word-length residues" {
         .{ .path = "upstream/src/cobra_prog.c", .prefix = "static ulong\nhash3(" },
     }) |item| {
         const bytes = try std.fs.cwd().readFileAlloc(a, item.path, 1024 * 1024);
-        try source.appendSlice(try extractFunction(a, bytes, item.prefix));
+        try source.appendSlice(try extract_function(a, bytes, item.prefix));
         try source.append('\n');
     }
     try source.appendSlice(
@@ -225,7 +225,7 @@ test "upstream byte hashes preserve all byte values and word-length residues" {
         \\}
         \\
     );
-    try runFixture("evidence/hash-char-boundaries", source.items, 256 * 9);
+    try run_fixture("evidence/hash-char-boundaries", source.items, 256 * 9);
 }
 
 test "upstream expression diagnostic prints all signed byte values" {
@@ -235,10 +235,10 @@ test "upstream expression diagnostic prints all signed byte values" {
     const upstream = try std.fs.cwd().readFileAlloc(a, "upstream/src/cobra_eval.c", 1024 * 1024);
     const source = try std.mem.concat(a, u8, &.{
         "#include <stdio.h>\n#include <limits.h>\n#include <assert.h>\nstatic char yytext[2];\nstatic int iscan, parse_error;\n",
-        try extractFunction(a, upstream, "static void\nyyerror("),
+        try extract_function(a, upstream, "static void\nyyerror("),
         "\nint main(void) { assert(CHAR_MIN == -128); for (int byte=0; byte<256; byte++) { yytext[0]=(char)byte; yyerror(\"fixture\"); } assert(parse_error==256); return 0; }\n",
     });
-    try runFixture("evidence/diagnostic-char-boundaries", source, null);
+    try run_fixture("evidence/diagnostic-char-boundaries", source, null);
     var expected = std.ArrayList(u8).init(a);
     for (0..256) |byte| {
         try expected.appendSlice("expr: fixture\n");
@@ -266,7 +266,7 @@ test "upstream typedef level retains signed char truncation and scope comparison
         \\
     );
     for ([_][]const u8{ "static inline int\ns_hash(", "static void\nrecord_typename(", "static void\nscope_up(" }) |prefix| {
-        try source.appendSlice(try extractFunction(a, upstream, prefix));
+        try source.appendSlice(try extract_function(a, upstream, prefix));
         try source.append('\n');
     }
     try source.appendSlice(
@@ -285,7 +285,7 @@ test "upstream typedef level retains signed char truncation and scope comparison
         \\}
         \\
     );
-    try runFixture("evidence/typedef-char-boundaries", source.items, 1025);
+    try run_fixture("evidence/typedef-char-boundaries", source.items, 1025);
     var expected = std.ArrayList(u8).init(a);
     var depth: i32 = -512;
     while (depth <= 512) : (depth += 1) {
@@ -325,7 +325,7 @@ test "auxiliary hashes preserve signed bytes in duplicate scope and taint checks
         .{ .path = "upstream/src_app/find_taint_tbl.c", .prefix = "static unsigned int\nt_hash(" },
     }) |item| {
         const bytes = try std.fs.cwd().readFileAlloc(a, item.path, 1024 * 1024);
-        try source.appendSlice(try extractFunction(a, bytes, item.prefix));
+        try source.appendSlice(try extract_function(a, bytes, item.prefix));
         try source.append('\n');
     }
     try source.appendSlice(
@@ -341,10 +341,10 @@ test "auxiliary hashes preserve signed bytes in duplicate scope and taint checks
         \\}
         \\
     );
-    try runFixture("evidence/aux-hash-char-boundaries", source.items, 256 * 9);
+    try run_fixture("evidence/aux-hash-char-boundaries", source.items, 256 * 9);
 }
 
-fn extractFunction(a: std.mem.Allocator, source: []const u8, prefix: []const u8) ![]const u8 {
+fn extract_function(a: std.mem.Allocator, source: []const u8, prefix: []const u8) ![]const u8 {
     const first = std.mem.indexOf(u8, source, prefix) orelse return error.MissingOriginalFunction;
     const tokens = try @import("prepare.zig").tokenize(a, source[first..]);
     var depth: usize = 0;
@@ -360,7 +360,7 @@ fn extractFunction(a: std.mem.Allocator, source: []const u8, prefix: []const u8)
     return error.UnterminatedOriginalFunction;
 }
 
-fn runFixture(comptime root: []const u8, source: []const u8, expected_lines: ?usize) !void {
+fn run_fixture(comptime root: []const u8, source: []const u8, expected_lines: ?usize) !void {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const a = arena.allocator();

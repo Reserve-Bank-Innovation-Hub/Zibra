@@ -14,12 +14,12 @@ extern "c" fn _errno() *c_int;
 
 comptime {
     if (builtin.os.tag == .windows) {
-        @export(&processTimes, .{ .name = "times" });
-        @export(&clockConfiguration, .{ .name = "sysconf" });
+        @export(&process_times, .{ .name = "times" });
+        @export(&clock_configuration, .{ .name = "sysconf" });
     }
 }
 
-fn processTimes(destination: ?*Tms) callconv(.c) i32 {
+fn process_times(destination: ?*Tms) callconv(.c) i32 {
     const output = destination orelse {
         _errno().* = 22;
         return -1;
@@ -32,27 +32,27 @@ fn processTimes(destination: ?*Tms) callconv(.c) i32 {
         _errno().* = 5;
         return -1;
     }
-    output.* = .{ .user = fileTimeTicks(user), .system = fileTimeTicks(kernel), .children_user = 0, .children_system = 0 };
-    return wrapTicks(GetTickCount64());
+    output.* = .{ .user = file_time_ticks(user), .system = file_time_ticks(kernel), .children_user = 0, .children_system = 0 };
+    return wrap_ticks(GetTickCount64());
 }
 
-fn clockConfiguration(name: c_int) callconv(.c) c_long {
+fn clock_configuration(name: c_int) callconv(.c) c_long {
     if (name == 2) return 1000;
     _errno().* = 22;
     return -1;
 }
 
-fn wrapTicks(ticks: u64) i32 {
+fn wrap_ticks(ticks: u64) i32 {
     return @bitCast(@as(u32, @truncate(ticks)));
 }
-fn fileTimeTicks(time: FileTime) i32 {
-    return wrapTicks(((@as(u64, time.high) << 32) | time.low) / 10000);
+fn file_time_ticks(time: FileTime) i32 {
+    return wrap_ticks(((@as(u64, time.high) << 32) | time.low) / 10000);
 }
 
 test "Windows 100ns process units and elapsed milliseconds use the declared tick rate" {
     try std.testing.expectEqual(@as(usize, 16), @sizeOf(Tms));
-    try std.testing.expectEqual(@as(i32, 1234), fileTimeTicks(.{ .low = 12340000, .high = 0 }));
-    try std.testing.expectEqual(@as(i32, 429496), fileTimeTicks(.{ .low = 0, .high = 1 }));
-    try std.testing.expectEqual(@as(i32, -1), wrapTicks(0xffffffff));
-    try std.testing.expectEqual(@as(i32, 7), wrapTicks(0x100000007));
+    try std.testing.expectEqual(@as(i32, 1234), file_time_ticks(.{ .low = 12340000, .high = 0 }));
+    try std.testing.expectEqual(@as(i32, 429496), file_time_ticks(.{ .low = 0, .high = 1 }));
+    try std.testing.expectEqual(@as(i32, -1), wrap_ticks(0xffffffff));
+    try std.testing.expectEqual(@as(i32, 7), wrap_ticks(0x100000007));
 }

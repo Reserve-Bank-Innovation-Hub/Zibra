@@ -3,13 +3,13 @@
 //! Target-specific generated modules and independent original-C references.
 const std = @import("std");
 
-pub fn buildDarwin(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.builtin.OptimizeMode) void {
-    buildCross(b, target, optimize);
+pub fn build_darwin(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.builtin.OptimizeMode) void {
+    build_cross(b, target, optimize);
 }
-pub fn buildWindows(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.builtin.OptimizeMode) void {
-    buildCross(b, target, optimize);
+pub fn build_windows(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.builtin.OptimizeMode) void {
+    build_cross(b, target, optimize);
 }
-fn buildCross(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.builtin.OptimizeMode) void {
+fn build_cross(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.builtin.OptimizeMode) void {
     const windows = target.result.os.tag == .windows;
     const linkage: std.builtin.LinkMode = if (windows) .static else .dynamic;
     const zig14 = b.option([]const u8, "zig14", "Zig 0.14.1 executable for translation-tool tests") orelse "zig-0.14.1";
@@ -17,21 +17,21 @@ fn buildCross(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.bui
         b.pathJoin(&.{ std.fs.path.dirname(b.graph.zig_exe).?, "lib" });
     const translator = b.addSystemCommand(&.{ b.graph.zig_exe, "build", "--release=safe", "-j1" });
     translator.setCwd(b.path("tooling/packages/translate-c"));
-    _ = addRepairTests(b, &translator.step, zig14, lib17);
+    _ = add_repair_tests(b, &translator.step, zig14, lib17);
     const tag = if (windows) "x86_64-windows-gnu" else b.fmt("{s}-macos", .{@tagName(target.result.cpu.arch)});
     const root = b.fmt("generated/targets/{s}", .{tag});
     const outputs = b.addWriteFiles();
     _ = outputs.addCopyDirectory(b.path(root), "generated", .{});
     const main = aggregate(b, outputs, target, optimize, "main", &core_parts, true);
-    const runtime = if (windows) windowsRuntime(b, target, optimize, false) else null;
-    const reference_runtime = if (windows) windowsRuntime(b, target, .ReleaseFast, true) else null;
+    const runtime = if (windows) windows_runtime(b, target, optimize, false) else null;
+    const reference_runtime = if (windows) windows_runtime(b, target, .ReleaseFast, true) else null;
     if (runtime) |library| main.linkLibrary(library);
     const exe = b.addExecutable(.{ .name = "zibra", .root_module = main, .linkage = linkage });
     b.installArtifact(exe);
     const distribution = @import("build_distribution.zig").add_distribution(b, exe);
     distribution.dependOn(@import("build_editors.zig").add_editors(b, exe));
     const reference_step = b.step("references", "Build original C executables for native differential comparison");
-    const reference = cReference(b, target, "cobra", &core_parts);
+    const reference = c_reference(b, target, "cobra", &core_parts);
     if (reference_runtime) |library| reference.root_module.linkLibrary(library);
     reference_step.dependOn(&b.addInstallArtifact(reference, .{ .dest_dir = .{ .override = .{ .custom = "reference" } } }).step);
     const apps = b.step("apps", "Build all translated auxiliary executables for this target");
@@ -55,22 +55,55 @@ fn buildCross(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.bui
             .link_libc = true,
         }) });
         front.root_module.addObject(object);
-        addC(b, ref_front.root_module, part);
+        add_c(b, ref_front.root_module, part);
     }
-    for (app_names) |name| {
-        const parts: []const []const u8 = if (std.mem.eql(u8, name, "cwe")) &cwe_parts else if (std.mem.eql(u8, name, "find_taint")) &taint_parts else b.allocator.dupe([]const u8, &.{b.fmt("src_app/{s}", .{name})}) catch @panic("OOM");
-        const backend = aggregate(b, outputs, target, optimize, name, parts, false);
-        backend.linkLibrary(front);
-        if (runtime) |library| backend.linkLibrary(library);
-        const app = b.addExecutable(.{ .name = b.fmt("zibra-{s}", .{name}), .root_module = backend, .linkage = linkage });
-        apps.dependOn(&b.addInstallArtifact(app, .{}).step);
-        @import("build_distribution.zig").add_application(b, distribution, app, name);
-        const ref_app = cReference(b, target, name, parts);
-        ref_app.root_module.linkLibrary(ref_front);
-        if (reference_runtime) |library| ref_app.root_module.linkLibrary(library);
-        reference_step.dependOn(&b.addInstallArtifact(ref_app, .{ .dest_dir = .{ .override = .{ .custom = "reference" } } }).step);
-    }
-    if (runtime) |library| addWindowsRuntimeTests(b, target, optimize, library, reference_runtime.?, apps, reference_step);
+    for (app_names) |name|
+        add_cross_app(b, target, optimize, linkage, outputs, front, ref_front, runtime, reference_runtime, distribution, apps, reference_step, name);
+    add_cross_standalone(b, target, optimize, linkage, root, distribution, apps, reference_step);
+    if (runtime) |library|
+        add_windows_runtime_tests(b, target, optimize, library, reference_runtime.?, apps, reference_step);
+}
+
+/// Adds one auxiliary checker for the cross target.
+fn add_cross_app(
+    b: *std.Build,
+    target: std.Build.ResolvedTarget,
+    optimize: std.builtin.OptimizeMode,
+    linkage: std.builtin.LinkMode,
+    outputs: *std.Build.Step.WriteFile,
+    front: *std.Build.Step.Compile,
+    ref_front: *std.Build.Step.Compile,
+    runtime: ?*std.Build.Step.Compile,
+    reference_runtime: ?*std.Build.Step.Compile,
+    distribution: *std.Build.Step,
+    apps: *std.Build.Step,
+    reference_step: *std.Build.Step,
+    name: []const u8,
+) void {
+    const parts: []const []const u8 = if (std.mem.eql(u8, name, "cwe")) &cwe_parts else if (std.mem.eql(u8, name, "find_taint")) &taint_parts else b.allocator.dupe([]const u8, &.{b.fmt("src_app/{s}", .{name})}) catch @panic("OOM");
+    const backend = aggregate(b, outputs, target, optimize, name, parts, false);
+    backend.linkLibrary(front);
+    if (runtime) |library| backend.linkLibrary(library);
+    const app = b.addExecutable(.{ .name = b.fmt("zibra-{s}", .{name}), .root_module = backend, .linkage = linkage });
+    apps.dependOn(&b.addInstallArtifact(app, .{}).step);
+    @import("build_distribution.zig").add_application(b, distribution, app, name);
+    const ref_app = c_reference(b, target, name, parts);
+    ref_app.root_module.linkLibrary(ref_front);
+    if (reference_runtime) |library| ref_app.root_module.linkLibrary(library);
+    reference_step.dependOn(&b.addInstallArtifact(ref_app, .{ .dest_dir = .{ .override = .{ .custom = "reference" } } }).step);
+}
+
+/// Adds the standalone utilities for the cross target.
+fn add_cross_standalone(
+    b: *std.Build,
+    target: std.Build.ResolvedTarget,
+    optimize: std.builtin.OptimizeMode,
+    linkage: std.builtin.LinkMode,
+    root: []const u8,
+    distribution: *std.Build.Step,
+    apps: *std.Build.Step,
+    reference_step: *std.Build.Step,
+) void {
     for ([_][]const u8{ "src_app/json_convert", "src_app/stmnt_per_line", "rules/version5/parallel_sort/qsort", "rules/version5/parallel_sort/rand" }) |part| {
         const name = std.fs.path.basename(part);
         const app = b.addExecutable(.{ .name = b.fmt("zibra-{s}", .{name}), .linkage = linkage, .root_module = b.createModule(.{
@@ -81,13 +114,13 @@ fn buildCross(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.bui
         }) });
         apps.dependOn(&b.addInstallArtifact(app, .{}).step);
         @import("build_distribution.zig").add_application(b, distribution, app, name);
-        const ref_app = cReference(b, target, name, &.{part});
+        const ref_app = c_reference(b, target, name, &.{part});
         reference_step.dependOn(&b.addInstallArtifact(ref_app, .{ .dest_dir = .{ .override = .{ .custom = "reference" } } }).step);
     }
 }
 
 /// Runs on the build host. These tests do not imply native Darwin execution.
-pub fn addRepairTests(b: *std.Build, dependency: *std.Build.Step, zig14: []const u8, lib17: []const u8) *std.Build.Step {
+pub fn add_repair_tests(b: *std.Build, dependency: *std.Build.Step, zig14: []const u8, lib17: []const u8) *std.Build.Step {
     const step = b.step("test-platform-repairs", "Executed host repair regressions and both Darwin architectures' object checks");
     const tests = b.addSystemCommand(&.{ zig14, "test", "tools/darwin_tests.zig", "--global-cache-dir", "tooling/cache14" });
     tests.setCwd(b.path(""));
@@ -139,18 +172,18 @@ fn aggregate(b: *std.Build, outputs: *std.Build.Step.WriteFile, target: std.Buil
     return module;
 }
 
-fn cReference(b: *std.Build, target: std.Build.ResolvedTarget, name: []const u8, parts: []const []const u8) *std.Build.Step.Compile {
+fn c_reference(b: *std.Build, target: std.Build.ResolvedTarget, name: []const u8, parts: []const []const u8) *std.Build.Step.Compile {
     const exe = b.addExecutable(.{ .name = name, .linkage = if (target.result.os.tag == .windows) .static else .dynamic, .root_module = b.createModule(.{
         .target = target,
         .optimize = .ReleaseFast,
         .link_libc = true,
     }) });
     exe.root_module.addIncludePath(b.path("upstream/src"));
-    for (parts) |part| addC(b, exe.root_module, part);
+    for (parts) |part| add_c(b, exe.root_module, part);
     return exe;
 }
 
-fn addC(b: *std.Build, module: *std.Build.Module, part: []const u8) void {
+fn add_c(b: *std.Build, module: *std.Build.Module, part: []const u8) void {
     const windows = module.resolved_target.?.result.os.tag == .windows;
     if (windows) module.addIncludePath(b.path("runtime/windows/include"));
     const flags: []const []const u8 = if (std.mem.endsWith(u8, part, "/rand")) &.{ "-std=c99", "-UNDEBUG", "-O2", "-ffreestanding" } else &.{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2", "-fcommon" };
@@ -160,7 +193,7 @@ fn addC(b: *std.Build, module: *std.Build.Module, part: []const u8) void {
     });
 }
 
-fn windowsRuntime(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.builtin.OptimizeMode, reference: bool) *std.Build.Step.Compile {
+fn windows_runtime(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.builtin.OptimizeMode, reference: bool) *std.Build.Step.Compile {
     const library = b.addLibrary(.{ .name = if (reference) "zibra-windows-reference-runtime" else "zibra-windows-runtime", .linkage = .static, .root_module = b.createModule(.{
         .root_source_file = b.path("runtime/windows/runtime.zig"),
         .target = target,
@@ -187,7 +220,33 @@ fn windowsRuntime(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std
     return library;
 }
 
-fn addWindowsRuntimeTests(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.builtin.OptimizeMode, runtime: *std.Build.Step.Compile, reference_runtime: *std.Build.Step.Compile, apps: *std.Build.Step, references: *std.Build.Step) void {
+/// Builds the fixed-clock random fixtures for the Windows test suite.
+fn add_windows_rand_fixtures(
+    b: *std.Build,
+    target: std.Build.ResolvedTarget,
+    optimize: std.builtin.OptimizeMode,
+    build_tests: *std.Build.Step,
+) void {
+    const clock = b.addObject(.{ .name = "windows-test-clock", .root_module = b.createModule(.{
+        .root_source_file = b.path("tests/windows_fixed_clock.zig"),
+        .target = target,
+        .optimize = optimize,
+        .link_libc = true,
+    }) });
+    const original_rand = c_reference(b, target, "original-rand-fixed", &.{"rules/version5/parallel_sort/rand"});
+    original_rand.root_module.addObject(clock);
+    const candidate_rand = b.addExecutable(.{ .name = "candidate-rand-fixed", .linkage = .static, .root_module = b.createModule(.{
+        .root_source_file = b.path("generated/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.zig"),
+        .target = target,
+        .optimize = optimize,
+        .link_libc = true,
+    }) });
+    candidate_rand.root_module.addObject(clock);
+    for ([_]*std.Build.Step.Compile{ original_rand, candidate_rand }) |rand|
+        build_tests.dependOn(&b.addInstallFileWithDir(rand.getEmittedBin(), .{ .custom = "tests" }, b.fmt("{s}.exe", .{rand.name})).step);
+}
+
+fn add_windows_runtime_tests(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.builtin.OptimizeMode, runtime: *std.Build.Step.Compile, reference_runtime: *std.Build.Step.Compile, apps: *std.Build.Step, references: *std.Build.Step) void {
     const native = b.addTest(.{ .name = "zibra-windows-runtime-tests", .root_module = b.createModule(.{
         .root_source_file = b.path("runtime/windows/runtime_tests.zig"),
         .target = target,
@@ -233,23 +292,7 @@ fn addWindowsRuntimeTests(b: *std.Build, target: std.Build.ResolvedTarget, optim
     }) });
     build_tests.dependOn(&b.addInstallFileWithDir(launcher.getEmittedBin(), .{ .custom = "tests" }, "zibra-windows-launch.exe").step);
     build_tests.dependOn(&b.addInstallFileWithDir(differential.getEmittedBin(), .{ .custom = "tests" }, "zibra-windows-differential.exe").step);
-    const clock = b.addObject(.{ .name = "windows-test-clock", .root_module = b.createModule(.{
-        .root_source_file = b.path("tests/windows_fixed_clock.zig"),
-        .target = target,
-        .optimize = optimize,
-        .link_libc = true,
-    }) });
-    const original_rand = cReference(b, target, "original-rand-fixed", &.{"rules/version5/parallel_sort/rand"});
-    original_rand.root_module.addObject(clock);
-    const candidate_rand = b.addExecutable(.{ .name = "candidate-rand-fixed", .linkage = .static, .root_module = b.createModule(.{
-        .root_source_file = b.path("generated/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.zig"),
-        .target = target,
-        .optimize = optimize,
-        .link_libc = true,
-    }) });
-    candidate_rand.root_module.addObject(clock);
-    for ([_]*std.Build.Step.Compile{ original_rand, candidate_rand }) |rand|
-        build_tests.dependOn(&b.addInstallFileWithDir(rand.getEmittedBin(), .{ .custom = "tests" }, b.fmt("{s}.exe", .{rand.name})).step);
+    add_windows_rand_fixtures(b, target, optimize, build_tests);
     const run_reference = b.addRunFile(reference_tests);
     const run_tests = b.addRunFile(tests);
     run_tests.step.dependOn(&run_reference.step);

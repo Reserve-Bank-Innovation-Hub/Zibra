@@ -24,37 +24,37 @@ extern "kernel32" fn GetLastError() callconv(.c) u32;
 
 comptime {
     if (builtin.os.tag == .windows) {
-        @export(&getAttributes, .{ .name = "tcgetattr" });
-        @export(&setAttributes, .{ .name = "tcsetattr" });
+        @export(&get_attributes, .{ .name = "tcgetattr" });
+        @export(&set_attributes, .{ .name = "tcsetattr" });
     }
 }
 
-fn getAttributes(fd: c_int, output: ?*Termios) callconv(.c) c_int {
+fn get_attributes(fd: c_int, output: ?*Termios) callconv(.c) c_int {
     const destination = output orelse return fail(22);
     const raw = _get_osfhandle(fd);
     if (raw == -1) return -1;
     const handle: *anyopaque = @ptrFromInt(@as(usize, @bitCast(raw)));
     var mode: u32 = 0;
-    if (GetConsoleMode(handle, &mode) == 0) return fail(consoleErrno(GetLastError()));
-    destination.* = .{ .c_iflag = 0, .c_lflag = posixMode(mode), .__windows_mode = mode };
+    if (GetConsoleMode(handle, &mode) == 0) return fail(console_errno(GetLastError()));
+    destination.* = .{ .c_iflag = 0, .c_lflag = posix_mode(mode), .__windows_mode = mode };
     return 0;
 }
 
-fn setAttributes(fd: c_int, action: c_int, input: ?*const Termios) callconv(.c) c_int {
+fn set_attributes(fd: c_int, action: c_int, input: ?*const Termios) callconv(.c) c_int {
     const attributes = input orelse return fail(22);
     if (action != 0) return fail(22);
     // Cobra only clears IGNCR; requesting additional input transformations is
     // an explicit unsupported operation, never silently reported as success.
     if (attributes.c_iflag != 0) return fail(129);
-    const mode = windowsMode(attributes.__windows_mode, attributes.c_lflag) catch return fail(129);
+    const mode = windows_mode(attributes.__windows_mode, attributes.c_lflag) catch return fail(129);
     const raw = _get_osfhandle(fd);
     if (raw == -1) return -1;
     const handle: *anyopaque = @ptrFromInt(@as(usize, @bitCast(raw)));
-    if (SetConsoleMode(handle, mode) == 0) return fail(consoleErrno(GetLastError()));
+    if (SetConsoleMode(handle, mode) == 0) return fail(console_errno(GetLastError()));
     return 0;
 }
 
-fn windowsMode(saved: u32, flags: u32) !u32 {
+fn windows_mode(saved: u32, flags: u32) !u32 {
     if (flags & ~(ISIG | ICANON | ECHO) != 0) return error.UnsupportedLocalFlags;
     if (flags & ECHO != 0 and flags & ICANON == 0) return error.UnsupportedNoncanonicalEcho;
     var mode = saved & ~(processed | line_input | echo_input);
@@ -64,7 +64,7 @@ fn windowsMode(saved: u32, flags: u32) !u32 {
     return mode;
 }
 
-fn posixMode(mode: u32) u32 {
+fn posix_mode(mode: u32) u32 {
     var flags: u32 = 0;
     if (mode & processed != 0) flags |= ISIG;
     if (mode & line_input != 0) flags |= ICANON;
@@ -72,7 +72,7 @@ fn posixMode(mode: u32) u32 {
     return flags;
 }
 
-fn consoleErrno(code: u32) c_int {
+fn console_errno(code: u32) c_int {
     return switch (code) {
         5 => 13, // ERROR_ACCESS_DENIED -> EACCES
         6 => 25, // A pipe/file is not a terminal (ENOTTY).
@@ -87,13 +87,13 @@ fn fail(number: c_int) c_int {
 test "Cobra console transitions preserve unrelated mode bits and restore the saved mode" {
     try std.testing.expectEqual(@as(usize, 12), @sizeOf(Termios));
     const saved: u32 = 0xa7;
-    try std.testing.expectEqual(ISIG | ICANON | ECHO, posixMode(saved));
-    try std.testing.expectEqual(@as(u32, 0x2a1), try windowsMode(saved, ISIG));
-    try std.testing.expectEqual(saved, try windowsMode(saved, ISIG | ICANON | ECHO));
-    try std.testing.expectEqual(@as(u32, 0x2a0), try windowsMode(saved, 0));
-    try std.testing.expectError(error.UnsupportedNoncanonicalEcho, windowsMode(saved, ECHO));
-    try std.testing.expectError(error.UnsupportedLocalFlags, windowsMode(saved, 0x8000));
-    try std.testing.expectEqual(@as(c_int, 25), consoleErrno(6));
-    try std.testing.expectEqual(@as(c_int, 13), consoleErrno(5));
+    try std.testing.expectEqual(ISIG | ICANON | ECHO, posix_mode(saved));
+    try std.testing.expectEqual(@as(u32, 0x2a1), try windows_mode(saved, ISIG));
+    try std.testing.expectEqual(saved, try windows_mode(saved, ISIG | ICANON | ECHO));
+    try std.testing.expectEqual(@as(u32, 0x2a0), try windows_mode(saved, 0));
+    try std.testing.expectError(error.UnsupportedNoncanonicalEcho, windows_mode(saved, ECHO));
+    try std.testing.expectError(error.UnsupportedLocalFlags, windows_mode(saved, 0x8000));
+    try std.testing.expectEqual(@as(c_int, 25), console_errno(6));
+    try std.testing.expectEqual(@as(c_int, 13), console_errno(5));
     try std.testing.expectEqual(@as(u32, 128), IGNCR);
 }

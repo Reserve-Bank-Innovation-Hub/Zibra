@@ -217,3 +217,32 @@ C-reference, launcher, fixture, and app wiring is unchanged.
   point. `zig fmt --check` passes on `build.zig` with 0.14.1.
 
 ---
+### T5b / T7: final authored-code style pass — functions and naming clean
+
+Renamed the remaining camelCase helpers in `build_platforms.zig`,
+`runtime/windows/terminal.zig`, `runtime/windows/timing.zig`,
+`runtime/windows/runtime_tests.zig` and `tools/control_flow_tests.zig` to
+snake_case (all `@export` sites use explicit ABI `.name`, so the Windows ABI is
+unchanged). Split `build_platforms.zig:build_cross` and
+`add_windows_runtime_tests` into smaller helpers. Refactored
+`tools/tiger_style_scan.zig:main` into `Counts`/`line_width`/
+`count_wide_lines`/`longest_line`/`scan_function`/`scan_file`; its metrics are
+unchanged.
+
+- Full `zig build test` + `test-replay` + `test-tools` + `test-platform-repairs`
+  + `test-schedules`: green.
+- Overall authored style scan (424 named functions, excluding pinned
+  translate-c generated code):
+  - **over_len 0** (all functions <= 70 physical lines)
+  - **uppercase 0** (all function names snake_case)
+  - over_cols 31 / lines_over_cols 412: remaining lines are build-API calls
+    and string data arrays that `zig fmt` keeps on one line; a documented
+    follow-up, not hidden.
+  - low_assert 312: helpers use `std.testing.expect*` or error returns;
+    Tiger Style forbids padding with tautological asserts.
+- T6 (engine perf): profiled; no cheap safe speedup (see finding above).
+  Feature-exactness is gated by the full differential suite under both
+  ReleaseSafe and ReleaseFast.
+
+This is a measured, tested improvement in Tiger Style structure, not a claim
+of full conformance.

@@ -12,13 +12,13 @@ pub fn build(b: *std.Build) void {
     if (target.result.os.tag == .macos and
         (target.result.cpu.arch == .x86_64 or target.result.cpu.arch == .aarch64))
     {
-        @import("build_platforms.zig").buildDarwin(b, target, optimize);
+        @import("build_platforms.zig").build_darwin(b, target, optimize);
         return;
     }
     if (target.result.os.tag == .windows and
         target.result.cpu.arch == .x86_64 and target.result.abi == .gnu)
     {
-        @import("build_platforms.zig").buildWindows(b, target, optimize);
+        @import("build_platforms.zig").build_windows(b, target, optimize);
         return;
     }
     if (target.result.cpu.arch != .x86_64 or target.result.os.tag != .linux or
@@ -94,7 +94,7 @@ fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, zig14: []const u8) 
     execution.step.dependOn(&translator_build.step);
     tools_step.dependOn(&execution.step);
     tools_step.dependOn(add_replay_tests(b, previous.?, zig14));
-    tools_step.dependOn(@import("build_platforms.zig").addRepairTests(b, &execution.step, zig14, lib17));
+    tools_step.dependOn(@import("build_platforms.zig").add_repair_tests(b, &execution.step, zig14, lib17));
     test_step.dependOn(tools_step);
 }
 

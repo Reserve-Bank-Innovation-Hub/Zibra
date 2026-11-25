@@ -61,7 +61,7 @@ extern "kernel32" fn CreateProcessW(?[*:0]const u16, [*:0]u16, ?*anyopaque, ?*an
 
 test "native named semaphores persist share counts and unlink independently from open handles" {
     var buffer: [128:0]u8 = @splat(0);
-    const name = testName(&buffer, "lifetime");
+    const name = test_name(&buffer, "lifetime");
     _ = __zibra_sem_unlink(name);
     defer _ = __zibra_sem_unlink(name);
     const first = __zibra_sem_open(name, 0x100 | 0x400, 0o666, 2) orelse return error.SemOpenFailed;
@@ -103,7 +103,7 @@ fn work(raw: ?*anyopaque) callconv(.c) u32 {
 }
 test "native named semaphore excludes four concurrent Windows threads" {
     var buffer: [128:0]u8 = @splat(0);
-    const name = testName(&buffer, "threads");
+    const name = test_name(&buffer, "threads");
     _ = __zibra_sem_unlink(name);
     defer _ = __zibra_sem_unlink(name);
     const sem = __zibra_sem_open(name, 0x100 | 0x400, 0o666, 1) orelse return error.SemOpenFailed;
@@ -125,8 +125,8 @@ test "native named semaphore excludes four concurrent Windows threads" {
 test "native named semaphore synchronizes a separate executable process" {
     var start_buffer: [128:0]u8 = @splat(0);
     var done_buffer: [128:0]u8 = @splat(0);
-    const start_name = testName(&start_buffer, "process-start");
-    const done_name = testName(&done_buffer, "process-done");
+    const start_name = test_name(&start_buffer, "process-start");
+    const done_name = test_name(&done_buffer, "process-done");
     _ = __zibra_sem_unlink(start_name);
     _ = __zibra_sem_unlink(done_name);
     defer _ = __zibra_sem_unlink(start_name);
@@ -201,7 +201,7 @@ test "native semaphore errors and maximum count preserve state" {
     try std.testing.expect(__zibra_sem_open("/bad/name", 0x100, 0o666, 1) == null);
     try std.testing.expectEqual(@as(c_int, 22), _errno().*);
     var buffer: [128:0]u8 = @splat(0);
-    const name = testName(&buffer, "overflow");
+    const name = test_name(&buffer, "overflow");
     _ = __zibra_sem_unlink(name);
     defer _ = __zibra_sem_unlink(name);
     try std.testing.expect(__zibra_sem_open(name, 0x100, 0o666, 0xffffffff) == null);
@@ -236,7 +236,7 @@ test "native attached console switches mode and restores every saved bit" {
     try std.testing.expectEqual(original.mode, observed.mode);
 }
 
-fn testName(buffer: *[128:0]u8, suffix: [*:0]const u8) [*:0]const u8 {
+fn test_name(buffer: *[128:0]u8, suffix: [*:0]const u8) [*:0]const u8 {
     const size = snprintf(buffer, buffer.len, "/ZibraTest_%lu_%s", @as(c_ulong, GetCurrentProcessId()), suffix);
     if (size <= 0 or size >= buffer.len) std.process.exit(95);
     return buffer;
