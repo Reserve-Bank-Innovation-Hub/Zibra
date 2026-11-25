@@ -26,6 +26,7 @@ const Counts = struct {
 
 /// Width of one physical line, with tab counted as four columns.
 fn line_width(line: []const u8) usize {
+    assert(line.len <= 64 * 1024 * 1024);
     assert(line.len <= 64 * 1024);
     var cols: usize = 0;
     for (line) |byte| {

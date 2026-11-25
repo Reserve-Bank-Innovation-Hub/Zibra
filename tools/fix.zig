@@ -281,6 +281,7 @@ fn signed_lexer_reads(allocator: std.mem.Allocator, input: [:0]const u8) ![]cons
 
 /// Returns the `lex_pback` and `lex_in` reads assigned to `n`, in source order.
 fn lexer_read_spans(tree: *const Ast, range: Bounds) ![2]Span {
+    assert(tree.nodes.len > 0);
     const tags = tree.nodes.items(.tag);
     const data = tree.nodes.items(.data);
     const starts = tree.tokens.items(.start);
@@ -406,6 +407,7 @@ fn parse(allocator: std.mem.Allocator, input: [:0]const u8) !Ast {
 
 /// The name of a top-level function declaration, or null for anything else.
 fn function_name(tree: *const Ast, decl: Ast.Node.Index) ?[]const u8 {
+    assert(tree.nodes.len > 0);
     assert(decl < tree.nodes.len);
     if (tree.nodes.items(.tag)[decl] != .fn_decl) return null;
     var buffer: [1]Ast.Node.Index = undefined;
