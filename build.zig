@@ -58,7 +58,8 @@ pub fn build(b: *std.Build) void {
     const test_step = b.step("test", "Differential tests against pinned original Cobra C");
     test_step.dependOn(&run.step);
     add_focused_tests(b, launcher, exe, reference);
-    const zig14 = b.option([]const u8, "zig14", "Zig 0.14.1 executable for translation-tool unit tests") orelse "zig-0.14.1";
+    const zig14_help = "Zig 0.14.1 executable for translation-tool unit tests";
+    const zig14 = b.option([]const u8, "zig14", zig14_help) orelse "zig-0.14.1";
     add_tools_step(b, test_step, zig14);
     add_schedules(b, target, optimize, launcher, trace, test_step, zig14);
     const apps_step = b.step("apps", "Build every translated auxiliary application and example");
@@ -67,7 +68,8 @@ pub fn build(b: *std.Build) void {
 
 /// Wires translation-tool unit tests, replay and platform-repair tests.
 fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, zig14: []const u8) void {
-    const tools_step = b.step("test-tools", "Unit tests for the Zig translation tools (requires Zig 0.14.1)");
+    const tools_help = "Unit tests for the Zig translation tools (requires Zig 0.14.1)";
+    const tools_step = b.step("test-tools", tools_help);
     var previous: ?*std.Build.Step = null;
     for ([_][]const u8{ "prepare", "lower", "fix", "extend", "graph" }) |name| {
         const unit = b.addSystemCommand(&.{ zig14, "test" });
@@ -87,10 +89,12 @@ fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, zig14: []const u8) 
     execution.setCwd(b.path(""));
     execution.setEnvironmentVariable("ZIBRA_ZIG14", zig14);
     execution.setEnvironmentVariable("ZIBRA_ZIG17", b.graph.zig_exe);
-    const lib17 = b.option([]const u8, "zig17-lib", "Zig 0.17 library directory for translation fixtures") orelse
+    const lib17_help = "Zig 0.17 library directory for translation fixtures";
+    const lib17 = b.option([]const u8, "zig17-lib", lib17_help) orelse
         b.pathJoin(&.{ std.fs.path.dirname(b.graph.zig_exe).?, "lib" });
     execution.setEnvironmentVariable("ZIBRA_LIB17", lib17);
-    execution.setEnvironmentVariable("ZIBRA_TRANSLATE_C", "./tooling/packages/translate-c/zig-out/bin/translate-c");
+    const translator_path = "./tooling/packages/translate-c/zig-out/bin/translate-c";
+    execution.setEnvironmentVariable("ZIBRA_TRANSLATE_C", translator_path);
     execution.step.dependOn(&translator_build.step);
     tools_step.dependOn(&execution.step);
     tools_step.dependOn(add_replay_tests(b, previous.?, zig14));
@@ -139,7 +143,8 @@ fn add_schedules(
     run.has_side_effects = true;
     run.setCwd(b.path(""));
     run.setEnvironmentVariable("C_BASE", "upstream/rules");
-    const step = b.step("test-schedules", "Compare original and translated code under four forced worker assignments");
+    const schedules_help = "Compare original and translated under four forced schedules";
+    const step = b.step("test-schedules", schedules_help);
     step.dependOn(&run.step);
     test_step.dependOn(step);
 }
@@ -156,10 +161,10 @@ fn add_focused_tests(
     paths.addOptionPath("candidate", exe.getEmittedBin());
     paths.addOptionPath("reference", reference.getEmittedBin());
     const cases = [_]struct { filter: []const u8, step: []const u8, description: []const u8 }{
-        .{ .filter = "boundary", .step = "test-boundaries", .description = "Focused CLI, lexer and interpreter differential regressions" },
-        .{ .filter = "numeric-extension", .step = "test-numeric", .description = "Focused numeric, state and string differential regressions" },
-        .{ .filter = "mode-extension", .step = "test-modes", .description = "CLI mode, pattern and script-parameter differential regressions" },
-        .{ .filter = "zibra-extension", .step = "test-extensions", .description = "Opt-in Zibra engine extensions with explicit expected outcomes" },
+        .{ .filter = "boundary", .step = "test-boundaries", .description = "CLI, lexer and interpreter regressions" },
+        .{ .filter = "numeric-extension", .step = "test-numeric", .description = "Numeric, state and string regressions" },
+        .{ .filter = "mode-extension", .step = "test-modes", .description = "CLI mode and pattern regressions" },
+        .{ .filter = "zibra-extension", .step = "test-extensions", .description = "Opt-in engine extensions with expected outcomes" },
     };
     for (cases) |case| add_focused_suite(b, paths, case);
 }
@@ -204,7 +209,8 @@ fn add_trace_reference(b: *std.Build, target: std.Build.ResolvedTarget) *std.Bui
         .file = b.path("intermediate/thread-trace/cobra_prep.c"),
         .flags = &.{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2", "-Dpthread_create=zibra_trace_pthread_create", "-Dpthread_join=zibra_trace_pthread_join", "-Dget_file=zibra_trace_get_file" },
     });
-    const trace_step = b.step("trace-reference", "Build diagnostic-only C reference with pthread return-code tracing");
+    const trace_help = "Build diagnostic-only C reference with pthread return-code tracing";
+    const trace_step = b.step("trace-reference", trace_help);
     trace_step.dependOn(&b.addInstallArtifact(trace, .{
         .dest_dir = .{ .override = .{ .custom = "debug" } },
     }).step);
@@ -448,7 +454,8 @@ const cwe_parts = [_][]const u8{
 /// prepare stages preprocess again with the running Zig, and the Windows stage
 /// needs `clang` on PATH for its AST input.
 fn add_replay_tests(b: *std.Build, dependency: *std.Build.Step, zig14: []const u8) *std.Build.Step {
-    const step = b.step("test-replay", "Replay translation-tool stages against generated/ for all targets");
+    const replay_help = "Replay translation-tool stages against generated/ for all targets";
+    const step = b.step("test-replay", replay_help);
     var previous = dependency;
     const replay_targets = [_][]const u8{
         "x86_64-linux-musl", "x86_64-macos", "aarch64-macos", "x86_64-windows-gnu",
