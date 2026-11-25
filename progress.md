@@ -101,4 +101,15 @@ TSV reports and logs on a 19-file/266-comparison corpus: **identical**.
 - Not wired into the default build; verified by direct `zig build-exe` +
   behavioral diff against the original.
 
+### T3b: `tests/launch.zig` — verified, clean
+
+Split the 43-line `main` into five helpers (`select_cpu`,
+`record_environment`, `redirect_streams`, `build_argv`, `main`) with meaningful
+precondition asserts and sub-100-column lines. Every differential comparison
+uses this launcher, so the full `zig build test` suite is the gate.
+
+- Full differential suite: green (`zig build test --release=safe`).
+- Style scan: over-len 0, over-cols 0, lines-over-cols 0, uppercase 0.
+- `launcher-environment.txt` record content unchanged.
+
 ---
