@@ -4,6 +4,7 @@
 //! Its struct tms fields are populated even though Cobra only reads the return
 //! value. There are no fork/wait child processes in this program.
 const std = @import("std");
+const assert = std.debug.assert;
 const builtin = @import("builtin");
 const FileTime = extern struct { low: u32, high: u32 };
 pub const Tms = extern struct { user: i32, system: i32, children_user: i32, children_system: i32 };
@@ -26,6 +27,7 @@ comptime {
 }
 
 fn process_times(destination: ?*Tms) callconv(.c) i32 {
+    assert(@sizeOf(Tms) == 16);
     const output = destination orelse {
         _errno().* = 22;
         return -1;
@@ -46,20 +48,30 @@ fn process_times(destination: ?*Tms) callconv(.c) i32 {
         .children_user = 0,
         .children_system = 0,
     };
-    return wrap_ticks(GetTickCount64());
+    const elapsed = wrap_ticks(GetTickCount64());
+    assert(output.user == user_ticks);
+    return elapsed;
 }
 
 fn clock_configuration(name: c_int) callconv(.c) c_long {
+    assert(name >= 0);
     if (name == 2) return 1000;
+    assert(_errno() != null);
     _errno().* = 22;
     return -1;
 }
 
 fn wrap_ticks(ticks: u64) i32 {
-    return @bitCast(@as(u32, @truncate(ticks)));
+    const result: i32 = @bitCast(@as(u32, @truncate(ticks)));
+    assert(@as(u32, @bitCast(result)) == @as(u32, @truncate(ticks)));
+    return result;
 }
 fn file_time_ticks(time: FileTime) i32 {
-    return wrap_ticks(((@as(u64, time.high) << 32) | time.low) / 10000);
+    assert(@sizeOf(FileTime) == 8);
+    const raw = (@as(u64, time.high) << 32) | time.low;
+    const result = wrap_ticks(raw / 10000);
+    assert(result == wrap_ticks(@divTrunc(raw, 10000)));
+    return result;
 }
 
 test "Windows 100ns process units and elapsed milliseconds use the declared tick rate" {
