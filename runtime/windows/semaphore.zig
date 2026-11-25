@@ -6,6 +6,7 @@
 //! mappings remain valid while the original name can immediately be reused.
 //! The namespace follows the user's Windows temporary-directory permissions.
 const std = @import("std");
+const assert = std.debug.assert;
 const builtin = @import("builtin");
 const H = *anyopaque;
 const invalid: H = @ptrFromInt(std.math.maxInt(usize));
@@ -81,16 +82,22 @@ comptime {
 
 /// Closes a handle when ownership has not been transferred.
 fn close_if(keep: bool, handle: H) void {
+    assert(handle != invalid);
+    assert(@intFromPtr(handle) != 0);
     if (!keep) _ = CloseHandle(handle);
 }
 
 /// Unmaps a view when ownership has not been transferred.
 fn unmap_if(keep: bool, view: *Shared) void {
+    assert(@intFromPtr(view) != 0);
+    assert(view.magic == magic or !keep);
     if (!keep) _ = UnmapViewOfFile(view);
 }
 
 /// Deletes a freshly created path when the file handle was not kept.
 fn delete_if(fresh: bool, keep: bool, path: *const Path) void {
+    assert(path.len < path.bytes.len);
+    assert(path.bytes[path.len] == 0);
     if (fresh and !keep) _ = DeleteFileW(&path.bytes);
 }
 
@@ -99,6 +106,8 @@ const InitError = error{ RandomFailed, BadMagic };
 
 /// Initializes a fresh shared segment or validates an existing one.
 fn init_shared(shared: *Shared, fresh: bool, value: c_uint) InitError!void {
+    assert(@intFromPtr(shared) != 0);
+    assert(value <= max_value);
     if (!fresh) {
         if (shared.magic != magic) return error.BadMagic;
         return;
@@ -109,6 +118,8 @@ fn init_shared(shared: *Shared, fresh: bool, value: c_uint) InitError!void {
 }
 
 fn open(name: ?[*:0]const u8, flags: c_int, mode: u16, value: c_uint) callconv(.c) Sem {
+    assert(name != null);
+    assert(value <= max_value);
     // This private ABI follows the pinned MinGW mode_t (unsigned short) and
     // four-argument prototype. Cobra requests 0666. Windows applies its own
     // inherited file ACL; unsupported POSIX permission requests fail explicitly.
@@ -174,6 +185,7 @@ fn open(name: ?[*:0]const u8, flags: c_int, mode: u16, value: c_uint) callconv(.
 }
 
 fn close(sem: Sem) callconv(.c) c_int {
+    assert(sem != null);
     const instance = decode(sem) orelse return -1;
     const ok = UnmapViewOfFile(instance.shared) != 0;
     const map_ok = CloseHandle(instance.mapping) != 0;
@@ -187,6 +199,7 @@ fn close(sem: Sem) callconv(.c) c_int {
 }
 
 fn unlink(name: ?[*:0]const u8) callconv(.c) c_int {
+    assert(name != null);
     const path = namespace_path(name) catch return -1;
     const namespace_guard = namespace_lock(&path) orelse return -1;
     defer _ = CloseHandle(namespace_guard);
@@ -204,12 +217,15 @@ fn unlink(name: ?[*:0]const u8) callconv(.c) c_int {
 }
 
 fn wait(sem: Sem) callconv(.c) c_int {
+    assert(sem != null);
     return take(sem, false);
 }
 fn try_wait(sem: Sem) callconv(.c) c_int {
+    assert(sem != null);
     return take(sem, true);
 }
 fn take(sem: Sem, nonblocking: bool) c_int {
+    assert(sem != null);
     const instance = decode(sem) orelse return -1;
     while (true) {
         if (!lock(instance.mutex)) return -1;
@@ -228,6 +244,7 @@ fn take(sem: Sem, nonblocking: bool) c_int {
 }
 
 fn post(sem: Sem) callconv(.c) c_int {
+    assert(sem != null);
     const instance = decode(sem) orelse return -1;
     if (!lock(instance.mutex)) return -1;
     defer _ = ReleaseMutex(instance.mutex);
@@ -236,6 +253,8 @@ fn post(sem: Sem) callconv(.c) c_int {
     return 0;
 }
 fn get_value(sem: Sem, destination: ?*c_int) callconv(.c) c_int {
+    assert(sem != null);
+    assert(destination != null);
     const output = destination orelse return fail(22);
     const instance = decode(sem) orelse return -1;
     if (!lock(instance.mutex)) return -1;
@@ -245,6 +264,7 @@ fn get_value(sem: Sem, destination: ?*c_int) callconv(.c) c_int {
 }
 
 fn decode(sem: Sem) ?*Instance {
+    assert(sem != null);
     const slot = sem orelse {
         _ = fail(22);
         return null;
@@ -256,6 +276,8 @@ fn decode(sem: Sem) ?*Instance {
     return @ptrCast(@alignCast(raw));
 }
 fn lock(mutex: H) bool {
+    assert(mutex != invalid);
+    assert(@intFromPtr(mutex) != 0);
     const result = WaitForSingleObject(mutex, forever);
     // An abandoned mutex still grants ownership; every waiter reconstructs
     // the event state from the shared count before releasing it.
@@ -264,6 +286,7 @@ fn lock(mutex: H) bool {
     return false;
 }
 fn namespace_path(name: ?[*:0]const u8) !Path {
+    assert(name != null);
     const raw = name orelse {
         _ = fail(22);
         return error.InvalidName;
@@ -305,6 +328,8 @@ fn namespace_path(name: ?[*:0]const u8) !Path {
     return path;
 }
 fn namespace_lock(path: *const Path) ?H {
+    assert(path.len < path.bytes.len);
+    assert(path.bytes[path.len] == 0);
     var lock_path = path.*;
     append_ascii(&lock_path, ".lock") catch {
         _ = fail(36);
@@ -327,12 +352,16 @@ fn namespace_lock(path: *const Path) ?H {
     return file;
 }
 fn object_name(prefix: []const u8, id: []const u8) Path {
+    assert(prefix.len > 0);
+    assert(id.len > 0);
     var name: Path = .{};
     append_ascii(&name, prefix) catch unreachable;
     append_hex(&name, id) catch unreachable;
     return name;
 }
 fn append_ascii(path: *Path, bytes: []const u8) !void {
+    assert(path.len <= path.bytes.len);
+    assert(bytes.len <= path.bytes.len);
     if (path.len + bytes.len >= path.bytes.len) return error.PathTooLong;
     for (bytes) |byte| {
         path.bytes[path.len] = byte;
@@ -341,19 +370,26 @@ fn append_ascii(path: *Path, bytes: []const u8) !void {
     path.bytes[path.len] = 0;
 }
 fn append_hex(path: *Path, bytes: []const u8) !void {
+    assert(path.len <= path.bytes.len);
+    assert(bytes.len <= 255);
     const digits = "0123456789abcdef";
     for (bytes) |byte| try append_ascii(path, &.{ digits[byte >> 4], digits[byte & 15] });
 }
 fn valid_name(name: []const u8) bool {
+    assert(name.len <= 512);
     return name.len >= 2 and name.len <= 255 and name[0] == '/' and
         std.mem.indexOfScalar(u8, name[1..], '/') == null;
 }
 fn consume(count: *i32) bool {
+    assert(count.* >= 0);
+    assert(@intFromPtr(count) != 0);
     if (count.* == 0) return false;
     count.* -= 1;
     return true;
 }
 fn increment(count: *i32) bool {
+    assert(count.* >= 0);
+    assert(@intFromPtr(count) != 0);
     if (count.* == max_value) return false;
     count.* += 1;
     return true;
