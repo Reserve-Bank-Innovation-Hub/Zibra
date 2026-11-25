@@ -2,6 +2,7 @@
 
 //! Execute the complete translation pipeline; run this Zig test with Zig 0.14.1.
 const std = @import("std");
+const assert = std.debug.assert;
 const prepare = @import("prepare.zig").prepare;
 const lower = @import("lower.zig").lower;
 const fix = @import("fix.zig").fix;
@@ -128,14 +129,36 @@ fn require_numeric_negative(comptime root: []const u8, diagnostic: []const u8) !
         try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, fixed, "e.*.val +%= 1;"));
         try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, fixed, "e.*.val -%= 1;"));
         const addition = try std.mem.replaceOwned(u8, a, fixed, "e.*.val +%= 1;", "e.*.val += 1;");
-        const original = try std.mem.replaceOwned(u8, a, addition, "e.*.val -%= 1;", "e.*.val -= 1;");
+        const from = "e.*.val -%= 1;";
+        const to = "e.*.val -= 1;";
+        const original = try std.mem.replaceOwned(u8, a, addition, from, to);
         try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/unrepaired.zig", .data = original });
     }
-    _ = try command(a, &.{ zig17, "build-exe", root ++ "/unrepaired.zig", "-target", "x86_64-linux-musl", "-static", "-lc", "-O", "ReleaseSafe", "-femit-bin=" ++ root ++ "/unrepaired" });
-    const control = try std.process.Child.run(.{ .allocator = a, .argv = &.{root ++ "/unrepaired"}, .max_output_bytes = 2 * 1024 * 1024 });
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/unrepaired.stdout", .data = control.stdout });
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/unrepaired.stderr", .data = control.stderr });
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/unrepaired.status", .data = try std.fmt.allocPrint(a, "{any}\n", .{control.term}) });
+    const build_args = &.{
+        zig17, "build-exe", root ++ "/unrepaired.zig", //
+        "-target", "x86_64-linux-musl", "-static",                              "-lc", //
+        "-O",      "ReleaseSafe",       "-femit-bin=" ++ root ++ "/unrepaired",
+    };
+    _ = try command(a, build_args);
+    const control_argv = &.{root ++ "/unrepaired"};
+    const control = try std.process.Child.run(.{
+        .allocator = a, //
+        .argv = control_argv,
+        .max_output_bytes = 2 * 1024 * 1024,
+    });
+    try std.fs.cwd().writeFile(.{
+        .sub_path = root ++ "/unrepaired.stdout", //
+        .data = control.stdout,
+    });
+    try std.fs.cwd().writeFile(.{
+        .sub_path = root ++ "/unrepaired.stderr", //
+        .data = control.stderr,
+    });
+    const status = try std.fmt.allocPrint(a, "{any}\n", .{control.term});
+    try std.fs.cwd().writeFile(.{
+        .sub_path = root ++ "/unrepaired.status", //
+        .data = status,
+    });
     try std.testing.expectEqualDeep(std.process.Child.Term{ .Signal = 6 }, control.term);
     try std.testing.expect(std.mem.indexOf(u8, control.stderr, diagnostic) != null);
 }
@@ -367,36 +390,116 @@ fn run_fixture(comptime root: []const u8, source: []const u8, expected_lines: ?u
     const zig17 = try std.process.getEnvVarOwned(a, "ZIBRA_ZIG17");
     const lib17 = try std.process.getEnvVarOwned(a, "ZIBRA_LIB17");
     const translator = try std.process.getEnvVarOwned(a, "ZIBRA_TRANSLATE_C");
+    assert(source.len > 0);
+    try prepare_and_translate(a, root, source, zig17, lib17, translator);
+    try compile_fixture(a, root, zig17);
+    try run_and_compare(a, root, expected_lines);
+}
+
+fn prepare_and_translate(
+    a: std.mem.Allocator,
+    comptime root: []const u8,
+    source: []const u8,
+    zig17: []const u8,
+    lib17: []const u8,
+    translator: []const u8,
+) !void {
     try std.fs.cwd().makePath(root);
     try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/original.c", .data = source });
-    const preprocessed = try command(a, &.{ zig17, "cc", "-target", "x86_64-linux-musl", "-std=c99", "-O2", "-UNDEBUG", "-E", "-P", root ++ "/original.c" });
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/prepared.c", .data = try prepare(a, preprocessed) });
-    const translated = try command(a, &.{ translator, "--target=x86_64-linux-musl", "-lc", try std.fmt.allocPrint(a, "--zig-lib={s}", .{lib17}), "--", root ++ "/prepared.c" });
-    try std.testing.expect(std.mem.indexOf(u8, translated, "unable to translate function, demoted to extern") == null);
+    const cc_preprocess = &.{
+        zig17,      "cc",                  "-target",  "x86_64-linux-musl", //
+        "-std=c99", "-O2",                 "-UNDEBUG", "-E",
+        "-P",       root ++ "/original.c",
+    };
+    const preprocessed = try command(a, cc_preprocess);
+    const prepared = try prepare(a, preprocessed);
+    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/prepared.c", .data = prepared });
+    const lib_arg = try std.fmt.allocPrint(a, "--zig-lib={s}", .{lib17});
+    const translate_args = &.{
+        translator, "--target=x86_64-linux-musl", "-lc", //
+        lib_arg,    "--",                         root ++ "/prepared.c",
+    };
+    const translated = try command(a, translate_args);
+    const demoted = "unable to translate function, demoted to extern";
+    try std.testing.expect(std.mem.indexOf(u8, translated, demoted) == null);
     const lowered = try lower(a, try a.dupeZ(u8, translated));
     try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/unrepaired.zig", .data = lowered });
     const output = try fix(a, try a.dupeZ(u8, lowered));
     try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/translated.zig", .data = output });
     for ([_][]const u8{ "helpers.zig", "c_builtins.zig" }) |name| {
-        try std.fs.cwd().copyFile(try std.fmt.allocPrint(a, "tooling/packages/translate-c/lib/{s}", .{name}), std.fs.cwd(), try std.fmt.allocPrint(a, root ++ "/{s}", .{name}), .{});
+        const src = try std.fmt.allocPrint(a, //
+            "tooling/packages/translate-c/lib/{s}", .{name});
+        const dst = try std.fmt.allocPrint(a, root ++ "/{s}", .{name});
+        try std.fs.cwd().copyFile(src, std.fs.cwd(), dst, .{});
     }
-    _ = try command(a, &.{ zig17, "cc", "-target", "x86_64-linux-musl", "-static", "-std=c99", "-UNDEBUG", "-O2", root ++ "/original.c", "-o", root ++ "/original" });
-    _ = try command(a, &.{ zig17, "build-exe", root ++ "/translated.zig", "-target", "x86_64-linux-musl", "-static", "-lc", "-O", "ReleaseSafe", "-femit-bin=" ++ root ++ "/translated" });
-    const reference = try std.process.Child.run(.{ .allocator = a, .argv = &.{root ++ "/original"}, .max_output_bytes = 2 * 1024 * 1024 });
-    const candidate = try std.process.Child.run(.{ .allocator = a, .argv = &.{root ++ "/translated"}, .max_output_bytes = 2 * 1024 * 1024 });
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/original.stdout", .data = reference.stdout });
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/translated.stdout", .data = candidate.stdout });
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/original.stderr", .data = reference.stderr });
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/translated.stderr", .data = candidate.stderr });
+}
+
+fn compile_fixture(a: std.mem.Allocator, comptime root: []const u8, zig17: []const u8) !void {
+    const cc_link = &.{
+        zig17, "cc", "-target", "x86_64-linux-musl", //
+        "-static",             "-std=c99", "-UNDEBUG",          "-O2", //
+        root ++ "/original.c", "-o",       root ++ "/original",
+    };
+    _ = try command(a, cc_link);
+    const exe_args = &.{
+        zig17, "build-exe", root ++ "/translated.zig", //
+        "-target", "x86_64-linux-musl", "-static", //
+        "-lc",                                  "-O", "ReleaseSafe", //
+        "-femit-bin=" ++ root ++ "/translated",
+    };
+    _ = try command(a, exe_args);
+}
+
+fn run_and_compare(
+    a: std.mem.Allocator,
+    comptime root: []const u8,
+    expected_lines: ?usize,
+) !void {
+    const ref_argv = &.{root ++ "/original"};
+    const reference = try std.process.Child.run(.{
+        .allocator = a, //
+        .argv = ref_argv,
+        .max_output_bytes = 2 * 1024 * 1024,
+    });
+    const cand_argv = &.{root ++ "/translated"};
+    const candidate = try std.process.Child.run(.{
+        .allocator = a, //
+        .argv = cand_argv,
+        .max_output_bytes = 2 * 1024 * 1024,
+    });
+    try std.fs.cwd().writeFile(.{
+        .sub_path = root ++ "/original.stdout", //
+        .data = reference.stdout,
+    });
+    try std.fs.cwd().writeFile(.{
+        .sub_path = root ++ "/translated.stdout", //
+        .data = candidate.stdout,
+    });
+    try std.fs.cwd().writeFile(.{
+        .sub_path = root ++ "/original.stderr", //
+        .data = reference.stderr,
+    });
+    try std.fs.cwd().writeFile(.{
+        .sub_path = root ++ "/translated.stderr", //
+        .data = candidate.stderr,
+    });
     try std.testing.expectEqual(std.process.Child.Term{ .Exited = 0 }, reference.term);
     try std.testing.expectEqualDeep(reference.term, candidate.term);
     try std.testing.expectEqualStrings(reference.stdout, candidate.stdout);
     try std.testing.expectEqualStrings(reference.stderr, candidate.stderr);
-    if (expected_lines) |lines| try std.testing.expectEqual(lines, std.mem.count(u8, reference.stdout, "\n"));
+    assert(reference.stdout.len <= 2 * 1024 * 1024);
+    if (expected_lines) |lines| {
+        const count = std.mem.count(u8, reference.stdout, "\n");
+        try std.testing.expectEqual(lines, count);
+    }
 }
 
 fn command(a: std.mem.Allocator, argv: []const []const u8) ![]const u8 {
-    const result = try std.process.Child.run(.{ .allocator = a, .argv = argv, .max_output_bytes = 16 * 1024 * 1024 });
+    const result = try std.process.Child.run(.{
+        .allocator = a, //
+        .argv = argv,
+        .max_output_bytes = 16 * 1024 * 1024,
+    });
     if (result.term != .Exited or result.term.Exited != 0) {
         std.debug.print("{s}: {s}\n", .{ argv[0], result.stderr });
         return error.FixtureCommandFailed;
