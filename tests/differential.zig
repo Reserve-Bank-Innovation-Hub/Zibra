@@ -162,6 +162,7 @@ fn check_environment(
 
 /// A missing bundled configuration must never pass as a shared failure.
 fn no_missing_config(stderr: []const u8) bool {
+    assert(stderr.len <= 64 * 1024 * 1024);
     return std.mem.indexOf(u8, stderr, "taint_configs: no file") == null;
 }
 
@@ -324,6 +325,7 @@ test "known upstream null dereference remains a visible strict differential regr
 
 /// Reads the status evidence file for a case.
 fn read_status(name: []const u8) ![]const u8 {
+    assert(name.len <= 64 * 1024 * 1024);
     const path = try std.fmt.allocPrint(a, "evidence/diff-{s}.status", .{name});
     defer a.free(path);
     return std.Io.Dir.cwd().readFileAlloc(io, path, a, .limited(4096));
@@ -331,6 +333,8 @@ fn read_status(name: []const u8) ![]const u8 {
 
 /// Reads one candidate stdout/stderr capture for a case.
 fn read_capture(name: []const u8, suffix: []const u8) ![]const u8 {
+    assert(name.len <= 64 * 1024 * 1024);
+    assert(suffix.len <= 64 * 1024 * 1024);
     const path = try std.fmt.allocPrint(a, "evidence/diff-{s}.candidate.{s}", .{ name, suffix });
     defer a.free(path);
     return std.Io.Dir.cwd().readFileAlloc(io, path, a, .limited(1024 * 1024));
@@ -362,6 +366,7 @@ fn require_outcome(
     stdout: ?[]const u8,
     stderr_contains: ?[]const u8,
 ) !void {
+    assert(name.len <= 64 * 1024 * 1024);
     const status = try read_status(name);
     defer a.free(status);
     const expected = try std.fmt.allocPrint(
@@ -1123,6 +1128,7 @@ const extension_tokens =
 ;
 
 fn run_extension(binary: []const u8, args: []const []const u8) !std.process.RunResult {
+    assert(binary.len <= 64 * 1024 * 1024);
     const argv = try a.alloc([]const u8, args.len + 3);
     defer a.free(argv);
     argv[0] = paths.launcher;
@@ -1141,6 +1147,8 @@ fn run_extension(binary: []const u8, args: []const []const u8) !std.process.RunR
 }
 
 fn write_evidence_file(name: []const u8, data: []const u8) !void {
+    assert(name.len <= 64 * 1024 * 1024);
+    assert(data.len <= 64 * 1024 * 1024);
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = name, .data = data });
 }
 

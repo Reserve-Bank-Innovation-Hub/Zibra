@@ -3,6 +3,8 @@ const std = @import("std");
 const assert = std.debug.assert;
 
 pub fn add_editors(b: *std.Build, engine: *std.Build.Step.Compile) *std.Build.Step {
+    assert(@intFromPtr(b) != 0);
+    assert(@intFromPtr(engine) != 0);
     const step = b.step("editors", "Build the shared review server and editor integration sources");
     const server = b.addExecutable(.{
         .name = "zibra-lsp",

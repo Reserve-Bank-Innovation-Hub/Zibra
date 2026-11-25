@@ -376,6 +376,7 @@ fn append_hex(path: *Path, bytes: []const u8) !void {
     for (bytes) |byte| try append_ascii(path, &.{ digits[byte >> 4], digits[byte & 15] });
 }
 fn valid_name(name: []const u8) bool {
+    assert(name.len <= 64 * 1024 * 1024);
     assert(name.len <= 512);
     return name.len >= 2 and name.len <= 255 and name[0] == '/' and
         std.mem.indexOfScalar(u8, name[1..], '/') == null;

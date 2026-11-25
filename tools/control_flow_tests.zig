@@ -368,6 +368,8 @@ test "auxiliary hashes preserve signed bytes in duplicate scope and taint checks
 }
 
 fn extract_function(a: std.mem.Allocator, source: []const u8, prefix: []const u8) ![]const u8 {
+    assert(source.len <= 64 * 1024 * 1024);
+    assert(prefix.len <= 64 * 1024 * 1024);
     const first = std.mem.indexOf(u8, source, prefix) orelse return error.MissingOriginalFunction;
     const tokens = try @import("prepare.zig").tokenize(a, source[first..]);
     var depth: usize = 0;
@@ -384,6 +386,7 @@ fn extract_function(a: std.mem.Allocator, source: []const u8, prefix: []const u8
 }
 
 fn run_fixture(comptime root: []const u8, source: []const u8, expected_lines: ?usize) !void {
+    assert(root.len <= 64 * 1024 * 1024);
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const a = arena.allocator();
@@ -404,6 +407,7 @@ fn prepare_and_translate(
     lib17: []const u8,
     translator: []const u8,
 ) !void {
+    assert(root.len <= 64 * 1024 * 1024);
     try std.fs.cwd().makePath(root);
     try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/original.c", .data = source });
     const cc_preprocess = &.{
@@ -435,6 +439,8 @@ fn prepare_and_translate(
 }
 
 fn compile_fixture(a: std.mem.Allocator, comptime root: []const u8, zig17: []const u8) !void {
+    assert(root.len <= 64 * 1024 * 1024);
+    assert(zig17.len <= 64 * 1024 * 1024);
     const cc_link = &.{
         zig17, "cc", "-target", "x86_64-linux-musl", //
         "-static",             "-std=c99", "-UNDEBUG",          "-O2", //

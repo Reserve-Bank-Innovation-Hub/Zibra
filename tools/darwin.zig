@@ -655,6 +655,7 @@ fn node_end(tree: *const Ast, node: Ast.Node.Index) usize {
 }
 
 fn node_start(tree: *const Ast, node: Ast.Node.Index) usize {
+    assert(node < tree.nodes.len);
     return tree.tokens.items(.start)[tree.firstToken(node)];
 }
 
@@ -667,6 +668,7 @@ fn object_size_edit(
     call_node: Ast.Node.Index,
     call: Ast.full.Call,
 ) !?ObjectSizeEdit {
+    assert(call_node < tree.nodes.len);
     assert(call.ast.params.len == 2);
     const argument = call.ast.params[0];
     const node = uncast(tree, argument);

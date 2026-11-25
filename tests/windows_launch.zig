@@ -102,6 +102,8 @@ fn create_and_run(
     startup: *w.STARTUPINFOW,
     selected: usize,
 ) !u32 {
+    assert(application.len <= 64 * 1024 * 1024);
+    assert(command.len <= 64 * 1024 * 1024);
     var process: w.PROCESS.INFORMATION = undefined;
     const created = w.kernel32.CreateProcessW(
         application,

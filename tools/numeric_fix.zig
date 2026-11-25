@@ -200,6 +200,7 @@ fn element_update(tree: *const Ast, node: Ast.Node.Index) !?Edit {
 }
 
 fn shift_count(tree: *const Ast, node: Ast.Node.Index) !?Edit {
+    assert(node < tree.nodes.len);
     const tags = tree.nodes.items(.tag);
     const main_tokens = tree.nodes.items(.main_token);
     if (tags[node] != .shl and tags[node] != .shr) return null;
@@ -214,6 +215,7 @@ fn shift_count(tree: *const Ast, node: Ast.Node.Index) !?Edit {
 }
 
 fn signed_remainder(tree: *const Ast, node: Ast.Node.Index) ?Edit {
+    assert(node < tree.nodes.len);
     if (tree.nodes.items(.tag)[node] != .field_access or
         !std.mem.eql(u8, tree.getNodeSource(node), "__helpers.signedRemainder")) return null;
     const starts = tree.tokens.items(.start);

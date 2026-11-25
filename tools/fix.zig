@@ -54,6 +54,7 @@ pub fn main() !void {
 }
 
 pub fn fix(allocator: std.mem.Allocator, input: [:0]const u8) ![]const u8 {
+    assert(input.len <= 64 * 1024 * 1024);
     return fix_signedness(allocator, input, true);
 }
 
@@ -413,6 +414,7 @@ fn function_name(tree: *const Ast, decl: Ast.Node.Index) ?[]const u8 {
 }
 
 fn decl_bounds(tree: *const Ast, decl: Ast.Node.Index) Bounds {
+    assert(decl < tree.nodes.len);
     const starts = tree.tokens.items(.start);
     const bounds: Bounds = .{
         .first = starts[tree.firstToken(decl)],
@@ -423,6 +425,7 @@ fn decl_bounds(tree: *const Ast, decl: Ast.Node.Index) Bounds {
 }
 
 fn node_span(tree: *const Ast, node: Ast.Node.Index) Span {
+    assert(node < tree.nodes.len);
     const starts = tree.tokens.items(.start);
     const final_token = tree.lastToken(node);
     const span: Span = .{
@@ -486,6 +489,7 @@ const PinnedUnit = struct {
     eval: bool,
 
     fn init(path: []const u8) PinnedUnit {
+        assert(path.len <= 64 * 1024 * 1024);
         const links = std.mem.eql(u8, path, "src/cobra_links.c");
         const unit: PinnedUnit = .{
             .heap = std.mem.eql(u8, path, "src/cobra_heap.c"),
