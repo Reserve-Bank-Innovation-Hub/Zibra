@@ -501,6 +501,8 @@ fn run_and_compare(
 }
 
 fn command(a: std.mem.Allocator, argv: []const []const u8) ![]const u8 {
+    assert(argv.len > 0);
+    assert(argv[0].len > 0);
     const result = try std.process.Child.run(.{
         .allocator = a, //
         .argv = argv,

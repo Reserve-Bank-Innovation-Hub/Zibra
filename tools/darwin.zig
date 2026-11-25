@@ -656,6 +656,7 @@ fn node_end(tree: *const Ast, node: Ast.Node.Index) usize {
 
 fn node_start(tree: *const Ast, node: Ast.Node.Index) usize {
     assert(node < tree.nodes.len);
+    assert(tree.tokens.len > 0);
     return tree.tokens.items(.start)[tree.firstToken(node)];
 }
 

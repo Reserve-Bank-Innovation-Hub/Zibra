@@ -41,6 +41,8 @@ const Counts = struct {
     helper: usize = 0,
 
     fn consistent(counts: Counts) bool {
+        assert(counts.c <= counts.zig);
+        assert(counts.macro <= counts.zig);
         return counts.zig == counts.c + counts.macro + counts.helper;
     }
 };

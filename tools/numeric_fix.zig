@@ -201,6 +201,7 @@ fn element_update(tree: *const Ast, node: Ast.Node.Index) !?Edit {
 
 fn shift_count(tree: *const Ast, node: Ast.Node.Index) !?Edit {
     assert(node < tree.nodes.len);
+    assert(tree.nodes.len > 0);
     const tags = tree.nodes.items(.tag);
     const main_tokens = tree.nodes.items(.main_token);
     if (tags[node] != .shl and tags[node] != .shr) return null;
@@ -251,6 +252,8 @@ fn apply_edits(allocator: std.mem.Allocator, input: []const u8, edits: []Edit) !
 }
 
 fn edit_less(_: void, left: Edit, right: Edit) bool {
+    assert(left.first <= left.last);
+    assert(right.first <= right.last);
     return left.first < right.first;
 }
 

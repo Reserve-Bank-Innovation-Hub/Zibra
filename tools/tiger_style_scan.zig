@@ -11,6 +11,7 @@
 //!
 //! Build with Zig 0.14.1: `zig run tools/tiger_style_scan.zig -- file.zig ...`
 const std = @import("std");
+const assert = std.debug.assert;
 const Ast = std.zig.Ast;
 
 /// Accumulated violations across all scanned files.
@@ -25,6 +26,7 @@ const Counts = struct {
 
 /// Width of one physical line, with tab counted as four columns.
 fn line_width(line: []const u8) usize {
+    assert(line.len <= 64 * 1024);
     var cols: usize = 0;
     for (line) |byte| {
         cols += if (byte == '\t') 4 else @as(usize, @intFromBool(byte & 0xc0 != 0x80));

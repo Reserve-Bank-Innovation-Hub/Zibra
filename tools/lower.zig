@@ -123,6 +123,7 @@ const Work = union(enum) {
 
         /// The same successor, environment and targets for a child node.
         fn with(self: Statement, node: Node) Statement {
+            assert(node <= 32 * 1024 * 1024);
             var child = self;
             child.node = node;
             return child;
@@ -326,6 +327,7 @@ const Pass = struct {
     }
 
     fn if_then(self: *Pass, w: Work.IfThen, yes: usize) Step {
+        assert(yes < self.states.items.len);
         const branch = self.tree.fullIf(w.statement.node).?;
         const continuation: Work = .{ .if_else = .{ .statement = w.statement, .yes = yes } };
         return self.descend(continuation, w.statement.with(branch.ast.else_expr));
