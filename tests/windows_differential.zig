@@ -3,6 +3,7 @@
 //! Native Windows application comparisons. Run from the Zibra source directory;
 //! executables are found relative to this installed test, without baked-in paths.
 const std = @import("std");
+const assert = std.debug.assert;
 const io = std.testing.io;
 const a = std.testing.allocator;
 const root = "evidence/platforms/windows-native";
@@ -13,6 +14,7 @@ extern "c" fn _putenv([*:0]const u8) c_int;
 
 /// Returns the install prefix two directories above this test executable.
 fn prefix() ![]const u8 {
+    assert(@sizeOf(usize) >= 4);
     var path: [32768]u16 = undefined;
     const length = GetModuleFileNameW(null, &path, path.len);
     if (length == 0 or length >= path.len) return error.ExecutablePathUnavailable;
@@ -27,6 +29,8 @@ fn prefix() ![]const u8 {
 const Paths = struct { original: []const u8, candidate: []const u8 };
 
 fn tool_paths(directory: []const u8, tool: []const u8) !Paths {
+    assert(directory.len > 0);
+    assert(tool.len > 0);
     if (std.mem.eql(u8, tool, "rand-fixed")) return .{
         .original = try std.fmt.allocPrint(a, "{s}/tests/original-rand-fixed.exe", .{directory}),
         .candidate = try std.fmt.allocPrint(a, "{s}/tests/candidate-rand-fixed.exe", .{directory}),
@@ -79,6 +83,8 @@ fn write_captures(name: []const u8, side: []const u8, result: std.process.RunRes
 
 /// Frees a run result's captured streams.
 fn free_result(result: *const std.process.RunResult) void {
+    assert(result.stdout.len <= 16 * 1024 * 1024);
+    assert(result.stderr.len <= 16 * 1024 * 1024);
     a.free(result.stdout);
     a.free(result.stderr);
 }

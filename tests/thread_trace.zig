@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! Diagnostic-only wrappers. Never linked into production executables.
+const std = @import("std");
+const assert = std.debug.assert;
 const Start = ?*const fn (?*anyopaque) callconv(.c) ?*anyopaque;
 extern fn pthread_create(*?*anyopaque, ?*const anyopaque, Start, ?*anyopaque) c_int;
 extern fn pthread_join(?*anyopaque, ?*?*anyopaque) c_int;
@@ -24,16 +26,22 @@ fn quiet() bool {
     return getenv("ZIBRA_TRACE_QUIET") != null;
 }
 fn wait_for(flag: *u8, bit: u8) void {
+    assert(bit != 0);
+    assert(@intFromPtr(flag) != 0);
     while ((@atomicLoad(u8, flag, .acquire) & bit) == 0) _ = sched_yield();
 }
 
 /// Marks one worker finished in the trace bitmask.
 fn mark_finished(cid: c_int) void {
+    assert(cid >= 0 and cid < 8);
+    assert(finished <= 0xff);
     _ = @atomicRmw(u8, &finished, .Or, @as(u8, 1) << @intCast(cid), .release);
 }
 
 /// Marks one worker's file assignment in the trace bitmask.
 fn mark_assigned(cid: c_int) void {
+    assert(cid >= 0 and cid < 8);
+    assert(assigned <= 0xff);
     _ = @atomicRmw(u8, &assigned, .Or, @as(u8, 1) << @intCast(cid), .release);
 }
 
@@ -56,6 +64,7 @@ pub export fn zibra_trace_pthread_create(
 }
 
 fn traced_start(arg: ?*anyopaque) callconv(.c) ?*anyopaque {
+    assert(arg != null);
     const context: *Context = @ptrCast(@alignCast(arg.?));
     const saved = context.*;
     free(context);

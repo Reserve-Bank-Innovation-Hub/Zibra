@@ -28,6 +28,7 @@ extern "kernel32" fn CreateFileW(
 
 /// Closes an optional handle, ignoring cleanup errors.
 fn close_optional(handle: ?w.HANDLE) void {
+    assert(@sizeOf(w.HANDLE) >= 4);
     if (handle) |file| _ = CloseHandle(file);
 }
 
@@ -66,6 +67,7 @@ fn build_command(allocator: std.mem.Allocator, args: []const []const u8) ![]cons
 
 /// Fills STARTUPINFOW with inherited std handles and optional stdin redirection.
 fn setup_startup(init: std.process.Init, redirected: *?w.HANDLE) !w.STARTUPINFOW {
+    assert(@intFromPtr(redirected) != 0);
     var startup = std.mem.zeroes(w.STARTUPINFOW);
     startup.cb = @sizeOf(w.STARTUPINFOW);
     startup.dwFlags = w.STARTF_USESTDHANDLES;
@@ -88,6 +90,7 @@ fn setup_startup(init: std.process.Init, redirected: *?w.HANDLE) !w.STARTUPINFOW
 
 /// Selects the lowest permitted processor bit.
 fn select_affinity() !usize {
+    assert(@sizeOf(usize) >= 4);
     var available: usize = 0;
     var system: usize = 0;
     if (GetProcessAffinityMask(w.GetCurrentProcess(), &available, &system) == 0 or
