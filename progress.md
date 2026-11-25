@@ -121,4 +121,21 @@ worker-0-empty token loss). `zig build test-schedules` green.
 
 - Style scan: over-len 0, over-cols 0, lines-over-cols 0, uppercase 0.
 
+### T3d: `tests/differential.zig` — verified, clean
+
+Rewrote the core comparison helpers. Extracted shared `run_pair`, `run_one`,
+`make_argv`, `Pair`, `write_evidence`, `status_line`, `no_missing_config`,
+`check_named_outcome`, `read_status`, `read_capture`, `check_capture`,
+`check_capture_oracle`. Split the 66-line `checkEnvironment` into 25 lines and
+the 52-line `checkSessionWithTicksHelp` into 22 lines. Renamed all camelCase
+helpers to snake_case. Kept every assertion, evidence capture, argv0 dispatch,
+and result oracle unchanged.
+
+- Full `zig build test` suite: green (all 26 groups and the forced-schedule
+  group).
+- Style scan: 20 functions; over-len 0, over-cols 0, uppercase 0
+  (was 6 over-cols, 7 uppercase, a 66-line function).
+- `low_assert` remains 20: the helpers use `std.testing.expect*` or error
+  returns; Tiger Style forbids padding with tautological asserts.
+
 ---
