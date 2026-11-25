@@ -163,7 +163,9 @@ const Pass = struct {
     work_max: usize,
 
     fn init(allocator: Allocator, tree: *const Ast, body: Node) !Pass {
+        assert(body < tree.nodes.len);
         const tokens = tree.lastToken(body) - tree.firstToken(body) + 1;
+        assert(tokens > 0);
         const work_max = 2 * tokens + 2;
         var work = std.ArrayList(Work).init(allocator);
         try work.ensureTotalCapacityPrecise(work_max);
@@ -179,6 +181,7 @@ const Pass = struct {
     }
 
     fn add(self: *Pass, code: []const u8) !usize {
+        assert(code.len <= 64 * 1024 * 1024);
         const id = self.states.items.len;
         try self.states.append(.{ .code = code });
         assert(self.states.items.len == id + 1);
@@ -187,6 +190,7 @@ const Pass = struct {
 
     fn go(self: *Pass, code: []const u8, next: usize) !usize {
         assert(next < self.states.items.len);
+        assert(code.len <= 64 * 1024 * 1024);
         const text = try std.fmt.allocPrint(
             self.allocator,
             "{s}\n__zibra_pc = {d}; continue :__zibra_machine;",
@@ -198,6 +202,7 @@ const Pass = struct {
     fn push(self: *Pass, item: Work) void {
         // Capacity was reserved for the whole function in `init`.
         assert(self.work.items.len < self.work_max);
+        assert(self.work.capacity == self.work_max);
         self.work.appendAssumeCapacity(item);
     }
 
@@ -226,6 +231,7 @@ const Pass = struct {
 
     fn resume_work(self: *Pass, item: Work, entry: usize) !Step {
         assert(entry < self.states.items.len);
+        assert(item != .statement);
         return switch (item) {
             .statement => unreachable,
             .if_then => |w| self.if_then(w, entry),
@@ -239,12 +245,15 @@ const Pass = struct {
 
     /// Pushes `continuation`, then the child statement whose entry it consumes.
     fn descend(self: *Pass, continuation: Work, child: Work.Statement) Step {
+        assert(self.work.items.len + 2 <= self.work_max);
         self.push(continuation);
         self.push(.{ .statement = child });
         return .pushed;
     }
 
     fn start(self: *Pass, s: Work.Statement) !Step {
+        assert(s.node < self.tree.nodes.len);
+        assert(s.next <= self.states.items.len);
         if (s.node == 0) return .{ .entry = s.next };
         const tree = self.tree;
         const tag = tree.nodes.items(.tag)[s.node];
@@ -283,6 +292,7 @@ const Pass = struct {
     }
 
     fn local_assignment(self: *Pass, s: Work.Statement) !usize {
+        assert(s.node < self.tree.nodes.len);
         const tree = self.tree;
         const decl = tree.fullVarDecl(s.node).?;
         const name = s.env.get(tree.tokenSlice(decl.ast.mut_token + 1)) orelse {
@@ -295,6 +305,7 @@ const Pass = struct {
     }
 
     fn jump_target(self: *Pass, s: Work.Statement) !usize {
+        assert(s.node < self.tree.nodes.len);
         const tree = self.tree;
         const tag = tree.nodes.items(.tag)[s.node];
         assert(tag == .@"break" or tag == .@"continue");
@@ -321,6 +332,7 @@ const Pass = struct {
     }
 
     fn if_else(self: *Pass, w: Work.IfElse, no: usize) !Step {
+        assert(no < self.states.items.len);
         const branch = self.tree.fullIf(w.statement.node).?;
         const condition = try self.expression(branch.ast.cond_expr, w.statement.env);
         const text = try self.format(
@@ -331,6 +343,7 @@ const Pass = struct {
     }
 
     fn while_increment(self: *Pass, w: Work.WhileIncrement, increment: usize) !Step {
+        assert(increment < self.states.items.len);
         const tree = self.tree;
         const loop = tree.fullWhile(w.statement.node).?;
         const outer = w.statement.targets;
@@ -363,6 +376,7 @@ const Pass = struct {
     }
 
     fn switch_start(self: *Pass, s: Work.Statement, selection: Ast.full.Switch) !Step {
+        assert(s.node < self.tree.nodes.len);
         if (selection.label_token != null) return error.LabeledSwitchUnsupported;
         const text = try self.allocator.create(std.ArrayList(u8));
         text.* = std.ArrayList(u8).init(self.allocator);
@@ -405,6 +419,7 @@ const Pass = struct {
     }
 
     fn simple_statement(self: *Pass, s: Work.Statement) !usize {
+        assert(s.node < self.tree.nodes.len);
         const tree = self.tree;
         var call_buffer: [1]Node = undefined;
         if (tree.fullCall(&call_buffer, s.node)) |call| {
@@ -459,6 +474,7 @@ const Pass = struct {
     /// Hoists block locals to function-scope declarations, returning the
     /// environment visible to each child statement.
     fn block_locals(self: *Pass, children: []const Node, env: *const Env) ![]const Env {
+        assert(children.len <= self.tree.nodes.len);
         const tree = self.tree;
         const snapshots = try self.allocator.alloc(Env, children.len);
         var current = try env.clone();
@@ -504,6 +520,7 @@ const Pass = struct {
     }
 
     fn format(self: *Pass, comptime template: []const u8, args: anytype) ![]const u8 {
+        assert(template.len <= 64 * 1024);
         return std.fmt.allocPrint(self.allocator, template, args);
     }
 
@@ -549,6 +566,7 @@ const Pass = struct {
 };
 
 fn is_shadowed(scopes: []const Env, word: []const u8) bool {
+    assert(word.len <= 64 * 1024);
     for (scopes) |scope| {
         if (scope.contains(word)) return true;
     }
@@ -576,6 +594,7 @@ fn block_children(allocator: Allocator, tree: *const Ast, n: Node) ![]const Node
 }
 
 fn is_static(tree: *const Ast, n: Node) bool {
+    assert(n < tree.nodes.len);
     if (n == 0) return false;
     return switch (tree.nodes.items(.tag)[n]) {
         .container_decl,

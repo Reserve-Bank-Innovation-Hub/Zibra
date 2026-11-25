@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 const std = @import("std");
+const assert = std.debug.assert;
 const paths = @import("paths");
 const io = std.testing.io;
 const a = std.testing.allocator;
@@ -13,6 +14,8 @@ const Pair = struct {
     candidate: std.process.RunResult,
 
     fn deinit(pair: *Pair) void {
+        assert(pair.original.stdout.len <= 16 * 1024 * 1024);
+        assert(pair.candidate.stdout.len <= 16 * 1024 * 1024);
         a.free(pair.original.stdout);
         a.free(pair.original.stderr);
         a.free(pair.candidate.stdout);
@@ -20,6 +23,8 @@ const Pair = struct {
     }
 
     fn same(pair: *const Pair) bool {
+        assert(pair.original.stderr.len <= 1024 * 1024);
+        assert(pair.candidate.stderr.len <= 1024 * 1024);
         return std.meta.eql(pair.original.term, pair.candidate.term) and
             std.mem.eql(u8, pair.original.stdout, pair.candidate.stdout) and
             std.mem.eql(u8, pair.original.stderr, pair.candidate.stderr);
@@ -28,9 +33,11 @@ const Pair = struct {
 
 /// Builds the argv used by the launcher: executable, argv[0], then the args.
 fn make_argv(args: []const []const u8) ![][]const u8 {
+    assert(args.len <= 1024);
     const argv = try a.alloc([]const u8, args.len + 3);
     @memcpy(argv[3..], args);
     argv[0] = paths.launcher;
+    assert(argv.len == args.len + 3);
     return argv;
 }
 
@@ -41,6 +48,8 @@ fn run_one(
     argv0: []const u8,
     environment: ?*const std.process.Environ.Map,
 ) !std.process.RunResult {
+    assert(argv.len >= 3);
+    assert(executable.len > 0);
     argv[1] = executable;
     argv[2] = argv0;
     return std.process.run(a, io, .{
@@ -60,6 +69,8 @@ fn run_pair(
     args: []const []const u8,
     environment: ?*const std.process.Environ.Map,
 ) !Pair {
+    assert(reference.len > 0);
+    assert(translated.len > 0);
     const argv = try make_argv(args);
     defer a.free(argv);
     const argv0 = if (std.mem.eql(u8, reference, paths.reference))
@@ -77,6 +88,7 @@ fn run_pair(
 
 /// Writes the five evidence captures for a comparison under `evidence/diff-`.
 fn write_evidence(name: []const u8, status: []const u8, pair: *const Pair) !void {
+    assert(name.len > 0);
     const items = [_]struct { suffix: []const u8, bytes: []const u8 }{
         .{ .suffix = "original.stdout", .bytes = pair.original.stdout },
         .{ .suffix = "candidate.stdout", .bytes = pair.candidate.stdout },
@@ -84,6 +96,7 @@ fn write_evidence(name: []const u8, status: []const u8, pair: *const Pair) !void
         .{ .suffix = "candidate.stderr", .bytes = pair.candidate.stderr },
         .{ .suffix = "status", .bytes = status },
     };
+    assert(items.len == 5);
     for (items) |item| {
         const path = try std.fmt.allocPrint(a, "evidence/diff-{s}.{s}", .{ name, item.suffix });
         defer a.free(path);
@@ -97,12 +110,16 @@ fn status_line(
     term_right: std.process.Child.Term,
     same: bool,
 ) ![]const u8 {
-    return std.fmt.allocPrint(a, "original={f}\ntranslated={f}\nmatch={}\n", .{
+    const result = try std.fmt.allocPrint(a, "original={f}\ntranslated={f}\nmatch={}\n", .{
         term_left, term_right, same,
     });
+    assert(result.len > 0);
+    return result;
 }
 
 fn check(name: []const u8, args: []const []const u8) !void {
+    assert(name.len > 0);
+    assert(args.len <= 1024);
     return check_with(paths.reference, paths.candidate, name, args);
 }
 
@@ -112,6 +129,8 @@ fn check_with(
     name: []const u8,
     args: []const []const u8,
 ) !void {
+    assert(reference.len > 0);
+    assert(name.len > 0);
     return check_environment(reference, translated, name, args, null);
 }
 
