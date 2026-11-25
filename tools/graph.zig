@@ -48,6 +48,7 @@ pub fn main() !void {
     defer arena.deinit();
     const allocator = arena.allocator();
     const args = try std.process.argsAlloc(allocator);
+    assert(args.len > 0);
     if (args.len != 3) return error.UsageGraphDisplayUpstreamPathGeneratedFile;
     const input = try std.fs.cwd().readFileAlloc(allocator, args[2], 64 * 1024 * 1024);
     const output = try remove_display(allocator, input, args[1]);

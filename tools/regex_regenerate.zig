@@ -33,6 +33,7 @@ pub fn main() !void {
     defer arena.deinit();
     const allocator = arena.allocator();
     const args = try std.process.argsAlloc(allocator);
+    assert(args.len > 0);
     const config = try parse_arguments(args);
     try windows.prepare_includes(allocator);
     try std.fs.cwd().makePath(config.intermediate);

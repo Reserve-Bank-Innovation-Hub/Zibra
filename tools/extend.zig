@@ -233,6 +233,7 @@ pub fn main() !void {
     defer arena.deinit();
     const allocator = arena.allocator();
     const args = try std.process.argsAlloc(allocator);
+    assert(args.len > 0);
     if (args.len < 3 or args.len % 2 == 0) return error.UsageExtendUpstreamPathGeneratedFile;
     var index: usize = 1;
     while (index < args.len) : (index += 2) {

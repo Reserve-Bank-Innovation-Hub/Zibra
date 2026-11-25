@@ -134,6 +134,7 @@ pub fn main() !void {
     defer arena.deinit();
     const allocator = arena.allocator();
     const args = try std.process.argsAlloc(allocator);
+    assert(args.len > 0);
     const out = std.io.getStdOut().writer();
     var counts = Counts{};
 

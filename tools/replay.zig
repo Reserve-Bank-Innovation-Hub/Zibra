@@ -38,6 +38,7 @@ pub fn main() !void {
     defer arena.deinit();
     const allocator = arena.allocator();
     const args = try std.process.argsAlloc(allocator);
+    assert(args.len > 0);
     var target_name: []const u8 = "x86_64-linux-musl";
     var check_prepare = false;
     for (args[1..]) |arg| {

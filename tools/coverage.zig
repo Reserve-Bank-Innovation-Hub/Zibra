@@ -52,6 +52,7 @@ pub fn main() !void {
     defer arena.deinit();
     const allocator = arena.allocator();
     const args = try std.process.argsAlloc(allocator);
+    assert(args.len > 0);
     const config = try parse_config(allocator, args);
     const sources = try collect_sources(allocator, config);
     var report = std.ArrayList(u8).init(allocator);

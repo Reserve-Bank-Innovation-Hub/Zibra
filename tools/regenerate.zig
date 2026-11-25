@@ -77,6 +77,7 @@ pub fn main() !void {
     defer arena.deinit();
     const allocator = arena.allocator();
     const args = try std.process.argsAlloc(allocator);
+    assert(args.len > 0);
     if (args.len != 4 and args.len != 5) {
         return error.UsageRegenerateZig17TranslatorZig17LibOptionalTarget;
     }

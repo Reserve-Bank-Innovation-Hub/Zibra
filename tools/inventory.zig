@@ -12,6 +12,7 @@ pub fn main() !void {
     defer arena.deinit();
     const allocator = arena.allocator();
     const args = try std.process.argsAlloc(allocator);
+    assert(args.len > 0);
     if (args.len < 3) return error.UsageInventoryManifestRootPaths;
     const manifest_path = args[1];
     const files = try collect_files(allocator, args[2..]);

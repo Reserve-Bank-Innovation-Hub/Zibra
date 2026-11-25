@@ -37,6 +37,7 @@ pub fn main() !void {
     defer arena.deinit();
     const allocator = arena.allocator();
     const args = try std.process.argsAlloc(allocator);
+    assert(args.len > 0);
     if (args.len != 2) return error.UsagePinnedZigLibrary;
     var audit = Audit{
         .allocator = allocator,

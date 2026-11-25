@@ -63,6 +63,7 @@ pub fn main() !void {
     defer arena.deinit();
     const allocator = arena.allocator();
     const args = try std.process.argsAlloc(allocator);
+    assert(args.len > 0);
     if (args.len != 3 and args.len != 4) return error.UsageZigAndLibraryOptionalWindows;
     const windows = args.len == 4 and std.mem.eql(u8, args[3], "windows");
     if (args.len == 4 and !windows) return error.UnknownNoticeTarget;
