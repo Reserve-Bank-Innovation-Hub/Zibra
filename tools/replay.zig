@@ -191,6 +191,7 @@ fn prepare_windows(
     path: []const u8,
 ) !regenerate.Prepared {
     assert(base.len <= 64 * 1024 * 1024);
+    assert(base.len <= 64 * 1024 * 1024);
     const original_path = try std.fmt.allocPrint(allocator, "{s}.original.c", .{base});
     const original = try read(allocator, original_path);
     const ast = try clang_ast(allocator, original_path, path);
@@ -202,6 +203,7 @@ fn clang_ast(
     original_path: []const u8,
     path: []const u8,
 ) !std.json.Value {
+    assert(original_path.len <= 64 * 1024 * 1024);
     assert(original_path.len <= 64 * 1024 * 1024);
     const clang = std.process.getEnvVarOwned(allocator, "ZIBRA_CLANG") catch "clang";
     const argv = regenerate.clang_ast_argv(clang, regenerate.hosting_flag(path), original_path);

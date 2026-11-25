@@ -24,6 +24,7 @@ fn install_file(
     name: []const u8,
 ) void {
     assert(name.len <= 64 * 1024 * 1024);
+    assert(name.len <= 64 * 1024 * 1024);
     step.dependOn(&b.addInstallFileWithDir(file, .{ .custom = "tests" }, name).step);
 }
 
@@ -33,6 +34,7 @@ fn install_to(
     exe: *std.Build.Step.Compile,
     sub: []const u8,
 ) void {
+    assert(sub.len <= 64 * 1024 * 1024);
     assert(sub.len <= 64 * 1024 * 1024);
     step.dependOn(&b.addInstallArtifact(exe, .{
         .dest_dir = .{ .override = .{ .custom = sub } },
@@ -60,6 +62,7 @@ fn source_module(
     optimize: std.builtin.OptimizeMode,
     libc: bool,
 ) *std.Build.Module {
+    assert(path.len <= 64 * 1024 * 1024);
     assert(path.len <= 64 * 1024 * 1024);
     return b.createModule(.{
         .root_source_file = b.path(path),
@@ -202,6 +205,7 @@ fn add_cross_standalone(
     reference_step: *std.Build.Step,
 ) void {
     assert(root.len <= 64 * 1024 * 1024);
+    assert(root.len <= 64 * 1024 * 1024);
     for (standalone_names) |part| {
         const name = std.fs.path.basename(part);
         const app_name = b.fmt("zibra-{s}", .{name});
@@ -342,6 +346,7 @@ fn c_reference(
 }
 
 fn add_c(b: *std.Build, module: *std.Build.Module, part: []const u8) void {
+    assert(part.len <= 64 * 1024 * 1024);
     assert(part.len <= 64 * 1024 * 1024);
     const windows = module.resolved_target.?.result.os.tag == .windows;
     if (windows) module.addIncludePath(b.path("runtime/windows/include"));

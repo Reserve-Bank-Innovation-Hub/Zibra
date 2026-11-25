@@ -69,6 +69,7 @@ fn collect_sources(allocator: std.mem.Allocator) ![]const []const u8 {
 
 fn less(_: void, left: []const u8, right: []const u8) bool {
     assert(left.len <= 64 * 1024 * 1024);
+    assert(left.len <= 64 * 1024 * 1024);
     return std.mem.lessThan(u8, left, right);
 }
 

@@ -16,6 +16,7 @@ fn execute(
     env: *const std.process.Environ.Map,
 ) !std.process.RunResult {
     assert(exe.len <= 64 * 1024 * 1024);
+    assert(exe.len <= 64 * 1024 * 1024);
     const argv = [_][]const u8{
         paths.launcher,
         exe,
@@ -52,6 +53,7 @@ fn write_records(
     translated: std.process.RunResult,
     equal: bool,
 ) !void {
+    assert(stem.len <= 64 * 1024 * 1024);
     assert(stem.len <= 64 * 1024 * 1024);
     const status = try std.fmt.allocPrint(
         a,

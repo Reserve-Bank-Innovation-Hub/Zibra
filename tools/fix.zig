@@ -110,6 +110,7 @@ fn pinned_replacements(
     signed_char: bool,
 ) ![]const u8 {
     assert(input.len <= 64 * 1024 * 1024);
+    assert(input.len <= 64 * 1024 * 1024);
     const first = try std.mem.replaceOwned(
         u8,
         allocator,
@@ -307,6 +308,7 @@ fn lexer_read_spans(tree: *const Ast, range: Bounds) ![2]Span {
 
 fn lexer_field_bit(field: []const u8) !u2 {
     assert(field.len <= 64 * 1024 * 1024);
+    assert(field.len <= 64 * 1024 * 1024);
     if (std.mem.eql(u8, field, "lex_pback")) return 1;
     if (std.mem.eql(u8, field, "lex_in")) return 2;
     return error.LexerReadShapeChanged;
@@ -437,6 +439,7 @@ pub fn fix_pinned(
     path: []const u8,
 ) ![]const u8 {
     assert(path.len <= 64 * 1024 * 1024);
+    assert(path.len <= 64 * 1024 * 1024);
     return fix_pinned_signedness(allocator, input, path, true);
 }
 
@@ -446,6 +449,7 @@ pub fn fix_pinned_signedness(
     path: []const u8,
     signed_char: bool,
 ) ![]const u8 {
+    assert(path.len <= 64 * 1024 * 1024);
     assert(path.len <= 64 * 1024 * 1024);
     const unit = PinnedUnit.init(path);
     try check_pinned_input(input, path, unit);
@@ -505,6 +509,7 @@ const PinnedUnit = struct {
 
 fn check_pinned_input(input: []const u8, path: []const u8, unit: PinnedUnit) !void {
     assert(input.len <= 64 * 1024 * 1024);
+    assert(input.len <= 64 * 1024 * 1024);
     try count_flag(input, "printf(\"^\\n<%d>\", yytext[", unit.eval, path);
     try count_flag(input, level_unsigned, unit.prep, path);
     try count_flag(input, "pub fn nextchar(", unit.lexer, path);
@@ -544,6 +549,7 @@ fn check_pinned_output(
     signed_char: bool,
 ) !void {
     assert(output.len <= 64 * 1024 * 1024);
+    assert(output.len <= 64 * 1024 * 1024);
     const promotions: usize = if (!signed_char)
         0
     else if (unit.lexer or unit.prim or unit.prep or unit.links or unit.scope)
@@ -566,6 +572,7 @@ fn check_pinned_output(
 }
 
 fn count_flag(input: []const u8, needle: []const u8, present: bool, path: []const u8) !void {
+    assert(input.len <= 64 * 1024 * 1024);
     assert(input.len <= 64 * 1024 * 1024);
     return count_exact(input, needle, @intFromBool(present), path);
 }

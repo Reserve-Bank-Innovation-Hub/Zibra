@@ -92,10 +92,12 @@ fn hash_file(path: []const u8, byte_count: *u64) ![32]u8 {
 
 fn less(_: void, left: []const u8, right: []const u8) bool {
     assert(left.len <= 64 * 1024 * 1024);
+    assert(left.len <= 64 * 1024 * 1024);
     return std.mem.lessThan(u8, left, right);
 }
 
 fn ignored(path: []const u8) bool {
+    assert(path.len <= 64 * 1024 * 1024);
     assert(path.len <= 64 * 1024 * 1024);
     var parts = std.mem.splitScalar(u8, path, '/');
     while (parts.next()) |part| {

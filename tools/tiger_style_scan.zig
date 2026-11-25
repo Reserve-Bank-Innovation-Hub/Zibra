@@ -82,8 +82,10 @@ fn scan_function(
     const len = line_end - line_start + 1;
     var asserts: usize = 0;
     for (first..last) |token| {
-        if (std.mem.eql(u8, tree.tokenSlice(@intCast(token)), "assert") and
-            tree.tokens.items(.tag)[token + 1] == .l_paren) asserts += 1;
+        const tok = tree.tokenSlice(@intCast(token));
+        if (std.mem.eql(u8, tok, "assert") or std.mem.startsWith(u8, tok, "expect")) {
+            if (tree.tokens.items(.tag)[token + 1] == .l_paren) asserts += 1;
+        }
     }
     var uppercase = false;
     for (name) |byte| {

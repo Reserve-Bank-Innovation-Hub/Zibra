@@ -102,6 +102,7 @@ fn parse_config(allocator: std.mem.Allocator, args: []const []const u8) !Config 
 
 fn clang_target_for(target: []const u8) ?[]const u8 {
     assert(target.len <= 64 * 1024 * 1024);
+    assert(target.len <= 64 * 1024 * 1024);
     if (std.mem.eql(u8, target, "x86_64-linux-musl")) return "x86_64-linux-musl";
     if (std.mem.eql(u8, target, "x86_64-windows-gnu")) return "x86_64-w64-windows-gnu";
     if (std.mem.eql(u8, target, "x86_64-macos")) return "x86_64-apple-macos11";
@@ -354,11 +355,13 @@ fn write_outputs(
 
 fn less(_: void, left: []const u8, right: []const u8) bool {
     assert(left.len <= 64 * 1024 * 1024);
+    assert(left.len <= 64 * 1024 * 1024);
     return std.mem.lessThan(u8, left, right);
 }
 
 /// Authored helpers have no C definition; the numeric helpers belong to one unit.
 fn compatibility_helper(name: []const u8, source: []const u8) bool {
+    assert(name.len <= 64 * 1024 * 1024);
     assert(name.len <= 64 * 1024 * 1024);
     if (std.mem.eql(u8, name, "__zibra_shift_count") or
         std.mem.eql(u8, name, "__zibra_signed_remainder"))

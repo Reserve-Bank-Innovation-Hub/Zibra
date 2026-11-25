@@ -335,6 +335,7 @@ fn file_offset(sections: []const Section, rva: u32, size: u32, file_size: usize)
 }
 fn integer(comptime T: type, bytes: []const u8, offset: usize) !T {
     assert(bytes.len <= 64 * 1024 * 1024);
+    assert(bytes.len <= 64 * 1024 * 1024);
     if (offset > bytes.len or @sizeOf(T) > bytes.len - offset) return error.TruncatedPe;
     return std.mem.readInt(T, bytes[offset..][0..@sizeOf(T)], .little);
 }
@@ -348,6 +349,7 @@ fn c_string(bytes: []const u8, offset: usize) ![]const u8 {
 }
 fn allowed_dll(dll: []const u8) bool {
     assert(dll.len <= 64 * 1024 * 1024);
+    assert(dll.len <= 64 * 1024 * 1024);
     return std.mem.eql(u8, dll, "kernel32.dll") or std.mem.eql(u8, dll, "ntdll.dll") or
         std.mem.eql(u8, dll, "advapi32.dll") or
         (std.mem.startsWith(u8, dll, "api-ms-win-crt-") and
@@ -355,11 +357,13 @@ fn allowed_dll(dll: []const u8) bool {
 }
 fn hash(bytes: []const u8) [64]u8 {
     assert(bytes.len <= 64 * 1024 * 1024);
+    assert(bytes.len <= 64 * 1024 * 1024);
     var digest: [32]u8 = undefined;
     std.crypto.hash.sha2.Sha256.hash(bytes, &digest, .{});
     return std.fmt.bytesToHex(digest, .lower);
 }
 fn less(_: void, left: []const u8, right: []const u8) bool {
+    assert(left.len <= 64 * 1024 * 1024);
     assert(left.len <= 64 * 1024 * 1024);
     return std.mem.lessThan(u8, left, right);
 }

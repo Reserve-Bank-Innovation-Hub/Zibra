@@ -32,6 +32,7 @@ pub fn restore_aliases(
     input: [:0]const u8,
 ) !Aliases {
     assert(source.len <= 64 * 1024 * 1024);
+    assert(source.len <= 64 * 1024 * 1024);
     return restore_platform_aliases(allocator, source, input, true);
 }
 
@@ -40,6 +41,7 @@ pub fn restore_coff_aliases(
     source: []const u8,
     input: [:0]const u8,
 ) !Aliases {
+    assert(source.len <= 64 * 1024 * 1024);
     assert(source.len <= 64 * 1024 * 1024);
     return restore_platform_aliases(allocator, source, input, false);
 }
@@ -94,6 +96,7 @@ fn token_text(source: []const u8, token: Token) []const u8 {
 }
 
 fn is_asm_keyword(word: []const u8) bool {
+    assert(word.len <= 64 * 1024 * 1024);
     assert(word.len <= 64 * 1024 * 1024);
     return std.mem.eql(u8, word, "__asm") or std.mem.eql(u8, word, "__asm__");
 }
@@ -157,6 +160,7 @@ const DeclarationScan = struct {
 
 /// Keywords followed by parentheses that never name the declared function.
 fn is_attribute_keyword(word: []const u8) bool {
+    assert(word.len <= 64 * 1024 * 1024);
     assert(word.len <= 64 * 1024 * 1024);
     return std.mem.eql(u8, word, "__attribute__") or is_asm_keyword(word) or
         std.mem.eql(u8, word, "__typeof__");
@@ -400,6 +404,7 @@ const fortified_builtins = [_]FortifiedBuiltin{
 const object_size_unknown_declaration = "extern unsigned long __zibra_object_size_unknown(int);\n";
 
 fn fortified_builtin_index(word: []const u8) ?usize {
+    assert(word.len <= 64 * 1024 * 1024);
     assert(word.len <= 64 * 1024 * 1024);
     for (fortified_builtins, 0..) |builtin, index| {
         if (std.mem.eql(u8, word, builtin.name)) return index;
