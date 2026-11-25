@@ -649,6 +649,7 @@ fn preserve_object_types(allocator: Allocator, input: [:0]const u8) ![]const u8 
 }
 
 fn node_end(tree: *const Ast, node: Ast.Node.Index) usize {
+    assert(node < tree.nodes.len);
     const last = tree.lastToken(node);
     return tree.tokens.items(.start)[last] + tree.tokenSlice(last).len;
 }
