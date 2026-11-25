@@ -8,7 +8,13 @@ const builtin = @import("builtin");
 const FileTime = extern struct { low: u32, high: u32 };
 pub const Tms = extern struct { user: i32, system: i32, children_user: i32, children_system: i32 };
 extern "kernel32" fn GetCurrentProcess() callconv(.c) *anyopaque;
-extern "kernel32" fn GetProcessTimes(*anyopaque, *FileTime, *FileTime, *FileTime, *FileTime) callconv(.c) c_int;
+extern "kernel32" fn GetProcessTimes(
+    *anyopaque,
+    *FileTime,
+    *FileTime,
+    *FileTime,
+    *FileTime,
+) callconv(.c) c_int;
 extern "kernel32" fn GetTickCount64() callconv(.c) u64;
 extern "c" fn _errno() *c_int;
 
@@ -32,7 +38,14 @@ fn process_times(destination: ?*Tms) callconv(.c) i32 {
         _errno().* = 5;
         return -1;
     }
-    output.* = .{ .user = file_time_ticks(user), .system = file_time_ticks(kernel), .children_user = 0, .children_system = 0 };
+    const user_ticks = file_time_ticks(user);
+    const system_ticks = file_time_ticks(kernel);
+    output.* = .{
+        .user = user_ticks,
+        .system = system_ticks, //
+        .children_user = 0,
+        .children_system = 0,
+    };
     return wrap_ticks(GetTickCount64());
 }
 

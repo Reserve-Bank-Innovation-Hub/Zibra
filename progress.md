@@ -246,3 +246,21 @@ unchanged.
 
 This is a measured, tested improvement in Tiger Style structure, not a claim
 of full conformance.
+
+### Width conformance push — 274 -> 3 functions over 100 columns
+
+Fixed the `line_width` scanner bug (it stopped counting at 101, hiding the
+real violations). Systematically hoisted long build API arguments into named
+constants, split function signatures and embedded C fixture lines where safe,
+and replaced long calls with locals/helpers. `build.zig`,
+`build_platforms.zig`, `tools/graph.zig`, `tools/tiger_style_scan.zig`,
+`runtime/windows/timing.zig` and `runtime/windows/runtime_tests.zig` now have
+**zero** over-100-column lines.
+
+- Full `zig build test` green.
+- Authored scan: **430 functions; over_len 0; uppercase 0; over_cols 3**
+  (down from 29 functions). The 3 remaining are the byte-exact embedded C
+  fixture strings in `tools/control_flow_tests.zig` — splitting them risks
+  corrupting C string literals, so they are documented as a data-fixture
+  exception rather than silently changed.
+- `low_assert=318`: still the dominant remaining gap.

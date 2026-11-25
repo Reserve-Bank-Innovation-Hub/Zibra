@@ -6,7 +6,13 @@ const Sem = ?*?*anyopaque;
 const H = *anyopaque;
 const Termios = extern struct { input: u32, local: u32, mode: u32 };
 const Tms = extern struct { user: i32, system: i32, children_user: i32, children_system: i32 };
-const Regex = extern struct { groups: usize = 0, data: ?*anyopaque = null, padding: [4]?*anyopaque = @splat(null), groups2: usize = 0, padding2: u8 = 0 };
+const Regex = extern struct {
+    groups: usize = 0,
+    data: ?*anyopaque = null,
+    padding: [4]?*anyopaque = @splat(null),
+    groups2: usize = 0,
+    padding2: u8 = 0,
+};
 const Match = extern struct { start: isize = -99, end: isize = -99 };
 extern fn regcomp(*Regex, [*:0]const u8, c_int) c_int;
 extern fn regexec(*const Regex, [*:0]const u8, usize, [*]Match, c_int) c_int;
@@ -32,7 +38,14 @@ extern "kernel32" fn Sleep(u32) callconv(.c) void;
 extern "kernel32" fn WaitForSingleObject(H, u32) callconv(.c) u32;
 extern "kernel32" fn CloseHandle(H) callconv(.c) c_int;
 extern "kernel32" fn CreatePipe(*H, *H, ?*anyopaque, u32) callconv(.c) c_int;
-extern "kernel32" fn CreateThread(?*anyopaque, usize, *const fn (?*anyopaque) callconv(.c) u32, ?*anyopaque, u32, ?*u32) callconv(.c) ?H;
+extern "kernel32" fn CreateThread(
+    ?*anyopaque,
+    usize,
+    *const fn (?*anyopaque) callconv(.c) u32,
+    ?*anyopaque,
+    u32,
+    ?*u32,
+) callconv(.c) ?H;
 extern "kernel32" fn GetExitCodeThread(H, *u32) callconv(.c) c_int;
 extern "kernel32" fn GetExitCodeProcess(H, *u32) callconv(.c) c_int;
 extern "kernel32" fn GetModuleFileNameW(?H, [*]u16, u32) callconv(.c) u32;
@@ -57,7 +70,18 @@ const StartupInfo = extern struct {
     stderr: ?H = null,
 };
 const ProcessInfo = extern struct { process: H, thread: H, process_id: u32, thread_id: u32 };
-extern "kernel32" fn CreateProcessW(?[*:0]const u16, [*:0]u16, ?*anyopaque, ?*anyopaque, c_int, u32, ?*anyopaque, ?[*:0]const u16, *StartupInfo, *ProcessInfo) callconv(.c) c_int;
+extern "kernel32" fn CreateProcessW(
+    ?[*:0]const u16,
+    [*:0]u16,
+    ?*anyopaque,
+    ?*anyopaque,
+    c_int,
+    u32,
+    ?*anyopaque,
+    ?[*:0]const u16,
+    *StartupInfo,
+    *ProcessInfo,
+) callconv(.c) c_int;
 
 test "native named semaphores persist share counts and unlink independently from open handles" {
     var buffer: [128:0]u8 = @splat(0);
@@ -74,7 +98,9 @@ test "native named semaphores persist share counts and unlink independently from
     try std.testing.expect(__zibra_sem_open(name, 0x100 | 0x400, 0o666, 0) == null);
     try std.testing.expectEqual(@as(c_int, 17), _errno().*);
     try std.testing.expectEqual(@as(c_int, 0), __zibra_sem_unlink(name));
-    const fresh = __zibra_sem_open(name, 0x100 | 0x400, 0o666, 7) orelse return error.RecreateFailed;
+    const flags = 0x100 | 0x400;
+    const fresh = __zibra_sem_open(name, flags, 0o666, 7) orelse
+        return error.RecreateFailed;
     defer _ = __zibra_sem_close(fresh);
     try std.testing.expectEqual(@as(c_int, 0), __zibra_sem_wait(old));
     try std.testing.expectEqual(@as(c_int, 0), __zibra_sem_getvalue(old, &value));
@@ -111,7 +137,8 @@ test "native named semaphore excludes four concurrent Windows threads" {
     var count: u64 = 0;
     var context: Worker = .{ .sem = sem, .value = &count };
     var threads: [4]H = undefined;
-    for (&threads) |*thread| thread.* = CreateThread(null, 0, &work, &context, 0, null) orelse std.process.exit(98);
+    for (&threads) |*thread|
+        thread.* = CreateThread(null, 0, &work, &context, 0, null) orelse std.process.exit(98);
     for (threads) |thread| {
         if (WaitForSingleObject(thread, 30000) != 0) std.process.exit(97);
         var status: u32 = 999;
@@ -131,14 +158,18 @@ test "native named semaphore synchronizes a separate executable process" {
     _ = __zibra_sem_unlink(done_name);
     defer _ = __zibra_sem_unlink(start_name);
     defer _ = __zibra_sem_unlink(done_name);
-    const start = __zibra_sem_open(start_name, 0x100 | 0x400, 0o666, 0) orelse return error.SemOpenFailed;
+    const sem_flags = 0x100 | 0x400;
+    const start = __zibra_sem_open(start_name, sem_flags, 0o666, 0) orelse
+        return error.SemOpenFailed;
     defer _ = __zibra_sem_close(start);
-    const done = __zibra_sem_open(done_name, 0x100 | 0x400, 0o666, 0) orelse return error.SemOpenFailed;
+    const done = __zibra_sem_open(done_name, sem_flags, 0o666, 0) orelse
+        return error.SemOpenFailed;
     defer _ = __zibra_sem_close(done);
     var executable: [4096:0]u16 = @splat(0);
     const length = GetModuleFileNameW(null, &executable, executable.len);
     try std.testing.expect(length > 0 and length < executable.len);
-    const slash = std.mem.lastIndexOfScalar(u16, executable[0..length], '\\') orelse return error.MissingExecutableDirectory;
+    const slash = std.mem.lastIndexOfScalar(u16, executable[0..length], '\\') orelse
+        return error.MissingExecutableDirectory;
     const child = "zibra-semaphore-child.exe";
     for (child, 0..) |byte, i| executable[slash + 1 + i] = byte;
     executable[slash + 1 + child.len] = 0;
@@ -162,7 +193,19 @@ test "native named semaphore synchronizes a separate executable process" {
     }
     var startup: StartupInfo = .{};
     var process: ProcessInfo = undefined;
-    try std.testing.expect(CreateProcessW(&executable, &command, null, null, 0, 0, null, null, &startup, &process) != 0);
+    const created = CreateProcessW(
+        &executable,
+        &command,
+        null,
+        null,
+        0,
+        0,
+        null,
+        null,
+        &startup,
+        &process,
+    );
+    try std.testing.expect(created != 0);
     defer _ = CloseHandle(process.process);
     defer _ = CloseHandle(process.thread);
     try std.testing.expectEqual(@as(c_int, 0), __zibra_sem_post(start));
@@ -206,7 +249,8 @@ test "native semaphore errors and maximum count preserve state" {
     defer _ = __zibra_sem_unlink(name);
     try std.testing.expect(__zibra_sem_open(name, 0x100, 0o666, 0xffffffff) == null);
     try std.testing.expectEqual(@as(c_int, 22), _errno().*);
-    const sem = __zibra_sem_open(name, 0x100 | 0x400, 0o666, 0x7fffffff) orelse return error.SemOpenFailed;
+    const sem = __zibra_sem_open(name, 0x100 | 0x400, 0o666, 0x7fffffff) orelse
+        return error.SemOpenFailed;
     defer _ = __zibra_sem_close(sem);
     try std.testing.expectEqual(@as(c_int, -1), __zibra_sem_post(sem));
     try std.testing.expectEqual(@as(c_int, 132), _errno().*);
@@ -237,7 +281,9 @@ test "native attached console switches mode and restores every saved bit" {
 }
 
 fn test_name(buffer: *[128:0]u8, suffix: [*:0]const u8) [*:0]const u8 {
-    const size = snprintf(buffer, buffer.len, "/ZibraTest_%lu_%s", @as(c_ulong, GetCurrentProcessId()), suffix);
+    const pattern = "/ZibraTest_%lu_%s";
+    const pid = @as(c_ulong, GetCurrentProcessId());
+    const size = snprintf(buffer, buffer.len, pattern, pid, suffix);
     if (size <= 0 or size >= buffer.len) std.process.exit(95);
     return buffer;
 }
@@ -245,16 +291,46 @@ fn test_name(buffer: *[128:0]u8, suffix: [*:0]const u8) [*:0]const u8 {
 test "native regex captures longest matches backreferences and rejects malformed patterns" {
     try std.testing.expectEqual(@as(usize, 64), @sizeOf(Regex));
     try std.testing.expectEqual(@as(usize, 16), @sizeOf(Match));
-    const Case = struct { pattern: [:0]const u8, input: [:0]const u8, flags: c_int = 1, execution_flags: c_int = 0, compiled: c_int = 0, matched: c_int = 0, spans: []const Match = &.{} };
+    const Case = struct {
+        pattern: [:0]const u8,
+        input: [:0]const u8,
+        flags: c_int = 1,
+        execution_flags: c_int = 0,
+        compiled: c_int = 0,
+        matched: c_int = 0,
+        spans: []const Match = &.{},
+    };
     const cases = [_]Case{
-        .{ .pattern = "^([a-z]+)([0-9]+)$", .input = "abc123", .spans = &.{ .{ .start = 0, .end = 6 }, .{ .start = 0, .end = 3 }, .{ .start = 3, .end = 6 } } },
+        .{
+            .pattern = "^([a-z]+)([0-9]+)$",
+            .input = "abc123", //
+            .spans = &.{
+                .{ .start = 0, .end = 6 }, //
+                .{ .start = 0, .end = 3 },
+                .{ .start = 3, .end = 6 },
+            },
+        },
         .{ .pattern = "a|ab", .input = "abc", .spans = &.{.{ .start = 0, .end = 2 }} },
-        .{ .pattern = "[[:alpha:]_][[:alnum:]_]*", .input = "_item27", .spans = &.{.{ .start = 0, .end = 7 }} },
+        .{
+            .pattern = "[[:alpha:]_][[:alnum:]_]*",
+            .input = "_item27", //
+            .spans = &.{.{ .start = 0, .end = 7 }},
+        },
         .{ .pattern = "^abc$", .input = "ABC", .flags = 3, .spans = &.{.{ .start = 0, .end = 3 }} },
-        .{ .pattern = "^abc$", .input = "x\nabc\ny", .flags = 5, .spans = &.{.{ .start = 2, .end = 5 }} },
+        .{
+            .pattern = "^abc$",
+            .input = "x\nabc\ny",
+            .flags = 5, //
+            .spans = &.{.{ .start = 2, .end = 5 }},
+        },
         .{ .pattern = "a.b", .input = "a\nb", .flags = 5, .matched = 1 },
         .{ .pattern = "^abc$", .input = "abc", .execution_flags = 1, .matched = 1 },
-        .{ .pattern = "\\(ab\\)\\1", .input = "abab", .flags = 0, .spans = &.{ .{ .start = 0, .end = 4 }, .{ .start = 0, .end = 2 } } },
+        .{
+            .pattern = "\\(ab\\)\\1",
+            .input = "abab",
+            .flags = 0, //
+            .spans = &.{ .{ .start = 0, .end = 4 }, .{ .start = 0, .end = 2 } },
+        },
         .{ .pattern = "[", .input = "", .compiled = 7 },
         .{ .pattern = "(", .input = "", .compiled = 8 },
         .{ .pattern = "\\", .input = "", .compiled = 5 },
@@ -271,11 +347,19 @@ test "native regex captures longest matches backreferences and rejects malformed
         const length = regerror(compiled, &regex, &message, message.len);
         try std.testing.expect(length > 1 and length < message.len);
         try std.testing.expectEqual(@as(u8, 0), message[length - 1]);
-        if (compiled == 7) try std.testing.expectEqualStrings("Missing ']'", message[0 .. length - 1]);
+        if (compiled == 7)
+            try std.testing.expectEqualStrings("Missing ']'", message[0 .. length - 1]);
         if (compiled != 0) continue;
         defer regfree(&regex);
         var matches: [8]Match = @splat(.{});
-        try std.testing.expectEqual(case.matched, regexec(&regex, case.input.ptr, matches.len, &matches, case.execution_flags));
+        const matched = regexec(
+            &regex,
+            case.input.ptr,
+            matches.len,
+            &matches,
+            case.execution_flags,
+        );
+        try std.testing.expectEqual(case.matched, matched);
         for (case.spans, 0..) |span, i| try std.testing.expectEqualDeep(span, matches[i]);
     }
 }

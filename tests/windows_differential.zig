@@ -182,7 +182,11 @@ fn prepare() !void {
 
 test "native original and translated main preserve raw queries CLI errors JSON and supplied programs" {
     try prepare();
-    const Case = struct { name: []const u8, args: []const []const u8, positive: ?[]const u8 = null };
+    const Case = struct {
+        name: []const u8,
+        args: []const []const u8,
+        positive: ?[]const u8 = null,
+    };
     const cases = [_]Case{
         .{ .name = "version", .args = &.{"-V"}, .positive = "Version" },
         .{ .name = "unknown-option", .args = &.{"--not-a-cobra-option"} },
@@ -239,7 +243,8 @@ test "native original and translated auxiliary tools compare with successful con
     try check("sort", "qsort", &.{}, null);
     try check("rand-usage", "rand", &.{}, null);
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = root ++ "/convert.json", .data = "[\n{\n \"type\": \"unsafe call\",\n \"message\": \"lines 12..15\",\n \"file\": \"sample.c\",\n \"line\": 12,\n \"cobra\": \"1 2 3\"\n}\n]\n" });
-    try check("json-sarif", "json_convert", &.{ "-sarif", "-f", root ++ "/convert.json" }, "schema");
+    const sarif_args = &.{ "-sarif", "-f", root ++ "/convert.json" };
+    try check("json-sarif", "json_convert", sarif_args, "schema");
     try check("json-junit", "json_convert", &.{ "-junit", "-f", root ++ "/convert.json" }, "testsuite");
 }
 
@@ -272,7 +277,8 @@ test "native stdin streaming text and command sessions compare unchanged observa
     try check("stdin-no-stream", "cobra", &.{ "-n", "-nostream", "-c", "m return; p" }, "return");
     try check("stdin-stream", "cobra", &.{ "-n", "-c", "m return; p" }, "return");
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = root ++ "/stdin.txt", .data = "A word and another word.\nA second paragraph.\n" });
-    try std.testing.expectEqual(@as(c_int, 0), _putenv("ZIBRA_TEST_STDIN=" ++ root ++ "/stdin.txt"));
+    const stdin_setting = "ZIBRA_TEST_STDIN=" ++ root ++ "/stdin.txt";
+    try std.testing.expectEqual(@as(c_int, 0), _putenv(stdin_setting));
     try check("stdin-text", "cobra", &.{ "-text", "-nostream", "-c", "m /word; p" }, "word");
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = root ++ "/commands.txt", .data = "m return\np\nhelp\nquit\n" });
     try std.testing.expectEqual(@as(c_int, 0), _putenv("ZIBRA_TEST_STDIN=" ++ root ++ "/commands.txt"));

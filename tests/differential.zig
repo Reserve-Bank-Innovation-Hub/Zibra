@@ -220,14 +220,16 @@ test "actual zibra executable name preserves ordinary queries and streaming disp
         try std.testing.expectEqualDeep(observations[0].term, observations[1].term);
         try std.testing.expectEqualStrings(observations[0].stdout, observations[1].stdout);
         if (dispatch_error) {
-            try std.testing.expectEqual(std.process.Child.Term{ .exited = 1 }, observations[1].term);
+            const expected_term = std.process.Child.Term{ .exited = 1 };
+            try std.testing.expectEqual(expected_term, observations[1].term);
             for (observations, [_][]const u8{ paths.reference, paths.candidate }) |result, exe| {
                 const expected = try std.fmt.allocPrint(a, "{s}: error: cannot use Ncore>1 with streaming input\n", .{exe});
                 defer a.free(expected);
                 try std.testing.expectEqualStrings(expected, result.stderr);
             }
         } else {
-            try std.testing.expectEqual(std.process.Child.Term{ .exited = 0 }, observations[1].term);
+            const expected = std.process.Child.Term{ .exited = 0 };
+            try std.testing.expectEqual(expected, observations[1].term);
             try std.testing.expectEqualStrings(observations[0].stderr, observations[1].stderr);
             try std.testing.expect(std.mem.indexOf(u8, observations[1].stdout, "\"line\"\t:\t112") != null);
         }
@@ -528,7 +530,8 @@ test "stdin source streaming text command sessions and external preprocessing" {
     try check_environment(paths.reference, paths.candidate, "stdin-text", &.{ "-text", "-nostream", "-c", "m /word; p" }, &environment);
     try environment.put("ZIBRA_TEST_STDIN", "evidence/stdin-commands.txt");
     try check_session_with_ticks_help(paths.reference, paths.candidate, &.{ "-n", "evidence/stdin-source.c" }, &environment);
-    try check("external-preprocessor", &.{ "-cpp", "-c", "m return; p", "evidence/preprocessor.c" });
+    const cpp_args = &.{ "-cpp", "-c", "m return; p", "evidence/preprocessor.c" };
+    try check("external-preprocessor", cpp_args);
     const output = try std.Io.Dir.cwd().readFileAlloc(io, "evidence/diff-external-preprocessor.candidate.stdout", a, .limited(65536));
     defer a.free(output);
     try std.testing.expect(std.mem.indexOf(u8, output, "return ( 3 )") != null);
@@ -1004,7 +1007,8 @@ test "mode-extension option combinations preserve parser substitution and grep s
     try std.testing.expectEqual(@as(usize, 0), failures);
     var stream_source: std.Io.Writer.Allocating = .init(a);
     defer stream_source.deinit();
-    for (0..128) |index| try stream_source.writer.print("int alpha_{d} = {d};\n", .{ index, index });
+    for (0..128) |index|
+        try stream_source.writer.print("int alpha_{d} = {d};\n", .{ index, index });
     const stream_path = "evidence/cli-stream-source.c";
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = stream_path, .data = stream_source.written() });
     var environment = try std.testing.environ.createMap(a);
@@ -1175,7 +1179,8 @@ test "zibra-extension ticks on reads Rust lifetimes and Ada attributes as tick t
     const original = try run_extension(paths.reference, &.{ "-n", "-f", "evidence/extension-ticks.cobra", "evidence/extension-lifetimes.rs" });
     defer a.free(original.stdout);
     defer a.free(original.stderr);
-    try std.testing.expect(std.mem.indexOf(u8, original.stdout, "no such command: 'ticks'") != null);
+    const hint = "no such command: 'ticks'";
+    try std.testing.expect(std.mem.indexOf(u8, original.stdout, hint) != null);
     try std.testing.expect(std.mem.indexOf(u8, original.stdout, "1:chr='a>(x: &' ") != null);
 }
 

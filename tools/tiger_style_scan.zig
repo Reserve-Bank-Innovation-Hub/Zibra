@@ -27,7 +27,6 @@ const Counts = struct {
 fn line_width(line: []const u8) usize {
     var cols: usize = 0;
     for (line) |byte| {
-        if (cols > 100) break;
         cols += if (byte == '\t') 4 else @as(usize, @intFromBool(byte & 0xc0 != 0x80));
     }
     return cols;
@@ -107,7 +106,14 @@ fn scan_file(
     path: []const u8,
     counts: *Counts,
 ) !void {
-    const source = try std.fs.cwd().readFileAllocOptions(allocator, path, 64 * 1024 * 1024, null, 1, 0);
+    const source = try std.fs.cwd().readFileAllocOptions(
+        allocator,
+        path,
+        64 * 1024 * 1024,
+        null,
+        1,
+        0,
+    );
     var tree = try Ast.parse(allocator, source, .zig);
     defer tree.deinit(allocator);
     if (tree.errors.len != 0) return error.ParseFailure;
@@ -129,7 +135,12 @@ pub fn main() !void {
     try out.print("path\tfunction\tstart\tend\tlines\tasserts\tmax_cols\n", .{});
     for (args[1..]) |path| try scan_file(out, allocator, path, &counts);
     try out.print(
-        "SUMMARY\tfuncs={d}\tover_len={d}\tover_cols={d}\tlow_assert={d}\tuppercase={d}\tlines_over_cols={d}\n",
-        .{ counts.funcs, counts.over_len, counts.over_cols, counts.low_assert, counts.uppercase, counts.lines_over_cols },
+        "SUMMARY\tfuncs={d}\tover_len={d}\tover_cols={d}\tlow_assert={d}" ++
+            "\tuppercase={d}\tlines_over_cols={d}\n",
+        .{
+            counts.funcs, counts.over_len, //
+            counts.over_cols, counts.low_assert, //
+            counts.uppercase, counts.lines_over_cols,
+        },
     );
 }

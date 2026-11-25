@@ -55,7 +55,11 @@ pub fn main() !void {
 }
 
 /// Removes the external graph-display shell-outs for upstream unit `path`.
-pub fn remove_display(allocator: std.mem.Allocator, input: []const u8, path: []const u8) ![]const u8 {
+pub fn remove_display(
+    allocator: std.mem.Allocator,
+    input: []const u8,
+    path: []const u8,
+) ![]const u8 {
     assert(std.mem.endsWith(u8, path, ".c"));
     return if (std.mem.eql(u8, path, "src/cobra_cfg.c"))
         try remove_cfg_display(allocator, input)
@@ -117,8 +121,10 @@ test "cfg display removal keeps the computation and drops the shell-out" {
     defer arena.deinit();
     const a = arena.allocator();
     const unit = "        _ = block();\n" ++
-        "        _ = printf(\"edges %d, nodes %d, cyclomatic complexity %d\\n\", nr_edges, nr_nodes, (nr_edges - nr_nodes) + @as(c_int, 2));\n" ++
-        "        if (((nr_nodes > @as(c_int, 0)) and (nr_edges > @as(c_int, 0))) and !(preserve != 0)) {\n" ++
+        "        _ = printf(\"edges %d, nodes %d, cyclomatic complexity %d\\n\"," ++
+        " nr_edges, nr_nodes, (nr_edges - nr_nodes) + @as(c_int, 2));\n" ++
+        "        if (((nr_nodes > @as(c_int, 0)) and (nr_edges > @as(c_int, 0)))" ++
+        " and !(preserve != 0)) {\n" ++
         "            if (system(@ptrCast(@alignCast(&ShowDot))) < @as(c_int, 0)) {\n" ++
         "                perror(@ptrCast(@alignCast(&ShowDot)));\n" ++
         "            }\n" ++
@@ -126,8 +132,10 @@ test "cfg display removal keeps the computation and drops the shell-out" {
         "        _ = sleep(2);\n" ++
         "        _ = unlink(@ptrCast(@alignCast(&CobraDot)));\n";
     const output = try remove_display(a, unit, "src/cobra_cfg.c");
-    try std.testing.expect(std.mem.indexOf(u8, output, "edges %d, nodes %d, cyclomatic complexity") != null);
-    try std.testing.expect(std.mem.indexOf(u8, output, "system(@ptrCast(@alignCast(&ShowDot)))") == null);
+    const fixture = "edges %d, nodes %d, cyclomatic complexity";
+    try std.testing.expect(std.mem.indexOf(u8, output, fixture) != null);
+    const shell_site = "system(@ptrCast(@alignCast(&ShowDot)))";
+    try std.testing.expect(std.mem.indexOf(u8, output, shell_site) == null);
     try std.testing.expect(std.mem.indexOf(u8, output, "_ = sleep(2);") != null);
     try std.testing.expect(std.mem.indexOf(u8, output, marker) != null);
 }
@@ -143,8 +151,10 @@ test "fcg display removal keeps the computation and the file write" {
         "            _ = sleep(1);\n" ++
         "            _ = unlink(@ptrCast(@alignCast(&CobraDot)));\n" ++
         "        } else {\n" ++
-        "            _ = printf(\"wrote: %s (%d nodes, %d edges)\\n\", @as([*c]u8, @ptrCast(@alignCast(&CobraDot))), nodes, edges);\n" ++
-        "            _ = printf(\"view with: !%s\\n\", @as([*c]u8, @ptrCast(@alignCast(&ShowDot))));\n" ++
+        "            _ = printf(\"wrote: %s (%d nodes, %d edges)\\n\"," ++
+        " @as([*c]u8, @ptrCast(@alignCast(&CobraDot))), nodes, edges);\n" ++
+        "            _ = printf(\"view with: !%s\\n\"," ++
+        " @as([*c]u8, @ptrCast(@alignCast(&ShowDot))));\n" ++
         "        }\n" ++
         "    if (fd != null) {\n" ++
         "        _ = fprintf(fd, \"}\\n\");\n" ++
@@ -156,9 +166,11 @@ test "fcg display removal keeps the computation and the file write" {
         "        _ = unlink(@ptrCast(@alignCast(&CobraDot)));\n" ++
         "    }\n";
     const output = try remove_display(a, unit, "src/cobra_fcg.c");
-    try std.testing.expect(std.mem.indexOf(u8, output, "system(@ptrCast(@alignCast(&ShowDot)))") == null);
+    const shell_site = "system(@ptrCast(@alignCast(&ShowDot)))";
+    try std.testing.expect(std.mem.indexOf(u8, output, shell_site) == null);
     try std.testing.expect(std.mem.indexOf(u8, output, "view with") == null);
-    try std.testing.expect(std.mem.indexOf(u8, output, "_ = unlink(@ptrCast(@alignCast(&CobraDot)))") != null);
+    const unlink_site = "_ = unlink(@ptrCast(@alignCast(&CobraDot)))";
+    try std.testing.expect(std.mem.indexOf(u8, output, unlink_site) != null);
     try std.testing.expect(std.mem.indexOf(u8, output, "wrote: %s (%d nodes, %d edges)") != null);
 }
 

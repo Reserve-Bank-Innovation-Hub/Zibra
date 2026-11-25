@@ -85,7 +85,11 @@ fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, zig14: []const u8) 
     });
     translator_build.setCwd(b.path("tooling/packages/translate-c"));
     if (previous) |dependency| translator_build.step.dependOn(dependency);
-    const execution = b.addSystemCommand(&.{ zig14, "test", "tools/control_flow_tests.zig", "--global-cache-dir", "tooling/cache14" });
+    const cf_args = &.{
+        zig14,                "test",            "tools/control_flow_tests.zig", //
+        "--global-cache-dir", "tooling/cache14",
+    };
+    const execution = b.addSystemCommand(cf_args);
     execution.setCwd(b.path(""));
     execution.setEnvironmentVariable("ZIBRA_ZIG14", zig14);
     execution.setEnvironmentVariable("ZIBRA_ZIG17", b.graph.zig_exe);
@@ -98,7 +102,8 @@ fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, zig14: []const u8) 
     execution.step.dependOn(&translator_build.step);
     tools_step.dependOn(&execution.step);
     tools_step.dependOn(add_replay_tests(b, previous.?, zig14));
-    tools_step.dependOn(@import("build_platforms.zig").add_repair_tests(b, &execution.step, zig14, lib17));
+    const repairs = @import("build_platforms.zig").add_repair_tests;
+    tools_step.dependOn(repairs(b, &execution.step, zig14, lib17));
     test_step.dependOn(tools_step);
 }
 
@@ -160,11 +165,15 @@ fn add_focused_tests(
     paths.addOptionPath("launcher", launcher.getEmittedBin());
     paths.addOptionPath("candidate", exe.getEmittedBin());
     paths.addOptionPath("reference", reference.getEmittedBin());
+    const boundary_desc = "CLI, lexer and interpreter regressions";
+    const numeric_desc = "Numeric, state and string regressions";
+    const mode_desc = "CLI mode and pattern regressions";
+    const extension_desc = "Opt-in engine extensions with expected outcomes";
     const cases = [_]struct { filter: []const u8, step: []const u8, description: []const u8 }{
-        .{ .filter = "boundary", .step = "test-boundaries", .description = "CLI, lexer and interpreter regressions" },
-        .{ .filter = "numeric-extension", .step = "test-numeric", .description = "Numeric, state and string regressions" },
-        .{ .filter = "mode-extension", .step = "test-modes", .description = "CLI mode and pattern regressions" },
-        .{ .filter = "zibra-extension", .step = "test-extensions", .description = "Opt-in engine extensions with expected outcomes" },
+        .{ .filter = "boundary", .step = "test-boundaries", .description = boundary_desc },
+        .{ .filter = "numeric-extension", .step = "test-numeric", .description = numeric_desc },
+        .{ .filter = "mode-extension", .step = "test-modes", .description = mode_desc },
+        .{ .filter = "zibra-extension", .step = "test-extensions", .description = extension_desc },
     };
     for (cases) |case| add_focused_suite(b, paths, case);
 }
@@ -187,6 +196,17 @@ fn add_focused_suite(b: *std.Build, paths: *std.Build.Step.Options, case: anytyp
 }
 
 /// Builds the diagnostic pthread tracing C reference.
+const trace_flags = [_][]const u8{
+    "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", //
+    "-O2", "-Dpthread_create=zibra_trace_pthread_create", //
+    "-Dpthread_join=zibra_trace_pthread_join", //
+};
+const prep_flags = [_][]const u8{
+    "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", //
+    "-O2", "-Dpthread_create=zibra_trace_pthread_create", //
+    "-Dpthread_join=zibra_trace_pthread_join", "-Dget_file=zibra_trace_get_file", //
+};
+
 fn add_trace_reference(b: *std.Build, target: std.Build.ResolvedTarget) *std.Build.Step.Compile {
     const trace = b.addExecutable(.{
         .name = "cobra-thread-trace",
@@ -200,14 +220,25 @@ fn add_trace_reference(b: *std.Build, target: std.Build.ResolvedTarget) *std.Bui
     });
     trace.root_module.addIncludePath(b.path("upstream/src"));
     trace.root_module.addCSourceFiles(.{ .files = &.{
-        "upstream/src/cobra_prim.c",  "upstream/src/cobra_heap.c", "upstream/src/cobra_lib.c",   "upstream/src/cobra_fcg.c",
-        "upstream/src/cobra_lex.c",   "upstream/src/cobra_sym.c",  "upstream/src/cobra_cfg.c",   "upstream/src/cobra_links.c",
-        "upstream/src/cobra_array.c", "upstream/src/cobra_list.c", "upstream/src/cobra_eval.c",  "upstream/src/cobra_prog.c",
-        "upstream/src/cobra_json.c",  "upstream/src/cobra_te.c",   "upstream/src/cobra_match.c",
-    }, .flags = &.{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2", "-Dpthread_create=zibra_trace_pthread_create", "-Dpthread_join=zibra_trace_pthread_join" } });
+        "upstream/src/cobra_prim.c",
+        "upstream/src/cobra_heap.c",
+        "upstream/src/cobra_lib.c",
+        "upstream/src/cobra_fcg.c",
+        "upstream/src/cobra_lex.c",
+        "upstream/src/cobra_sym.c",
+        "upstream/src/cobra_cfg.c",
+        "upstream/src/cobra_links.c",
+        "upstream/src/cobra_array.c",
+        "upstream/src/cobra_list.c",
+        "upstream/src/cobra_eval.c",
+        "upstream/src/cobra_prog.c",
+        "upstream/src/cobra_json.c",
+        "upstream/src/cobra_te.c",
+        "upstream/src/cobra_match.c",
+    }, .flags = &trace_flags });
     trace.root_module.addCSourceFile(.{
         .file = b.path("intermediate/thread-trace/cobra_prep.c"),
-        .flags = &.{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2", "-Dpthread_create=zibra_trace_pthread_create", "-Dpthread_join=zibra_trace_pthread_join", "-Dget_file=zibra_trace_get_file" },
+        .flags = &prep_flags,
     });
     const trace_help = "Build diagnostic-only C reference with pthread return-code tracing";
     const trace_step = b.step("trace-reference", trace_help);
@@ -273,9 +304,14 @@ fn add_references(
     exe: *std.Build.Step.Compile,
     opts: *std.Build.Step.Options,
 ) References {
+    const fast_module = b.createModule(.{
+        .target = target,
+        .optimize = .ReleaseFast,
+        .link_libc = true,
+    });
     const reference = b.addExecutable(.{
         .name = "cobra-reference",
-        .root_module = b.createModule(.{ .target = target, .optimize = .ReleaseFast, .link_libc = true }),
+        .root_module = fast_module,
         .linkage = .static,
     });
     reference.root_module.addIncludePath(b.path("upstream/src"));
@@ -288,11 +324,15 @@ fn add_references(
         "upstream/src/cobra_match.c",
     }, .flags = &.{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2" } });
     const trace = add_trace_reference(b, target);
-    const launcher = b.addExecutable(.{ .name = "zibra-test-launch", .root_module = b.createModule(.{
+    const launcher_module = b.createModule(.{
         .root_source_file = b.path("tests/launch.zig"),
         .target = b.graph.host,
         .optimize = .ReleaseSafe,
-    }) });
+    });
+    const launcher = b.addExecutable(.{
+        .name = "zibra-test-launch",
+        .root_module = launcher_module,
+    });
     opts.addOptionPath("launcher", launcher.getEmittedBin());
     opts.addOptionPath("candidate", exe.getEmittedBin());
     opts.addOptionPath("reference", reference.getEmittedBin());
@@ -336,20 +376,24 @@ fn add_apps_step(
         "src_app/c_util",
     };
     for (frontend_parts) |part| {
-        const object = b.addObject(.{ .name = std.fs.path.basename(part), .root_module = b.createModule(.{
+        const part_module = b.createModule(.{
             .root_source_file = b.path(b.fmt("generated/{s}.zig", .{part})),
             .target = target,
             .optimize = optimize,
             .link_libc = true,
-        }) });
+        });
+        const part_name = std.fs.path.basename(part);
+        const object = b.addObject(.{ .name = part_name, .root_module = part_module });
         front.root_module.addObject(object);
         ref_front.root_module.addCSourceFile(.{
             .file = b.path(b.fmt("upstream/{s}.c", .{part})),
             .flags = &.{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2", "-fcommon" },
         });
     }
-    for (app_names) |name|
-        add_aux_app(b, target, optimize, distribution, opts, apps_step, outputs, front, ref_front, name);
+    for (app_names) |name| {
+        add_aux_app(b, target, optimize, distribution, opts, apps_step, //
+            outputs, front, ref_front, name);
+    }
     for (standalone_names) |name|
         add_standalone_app(b, target, optimize, distribution, opts, apps_step, name);
 }
@@ -368,7 +412,11 @@ fn add_aux_app(
     name: []const u8,
 ) void {
     const module = b.createModule(.{ .target = target, .optimize = optimize, .link_libc = true });
-    const source_path = if (std.mem.eql(u8, name, "cwe")) "cwe.zig" else if (std.mem.eql(u8, name, "find_taint")) "taint.zig" else b.fmt("generated/src_app/{s}.zig", .{name});
+    var source_path: []const u8 = "cwe.zig";
+    if (!std.mem.eql(u8, name, "cwe")) {
+        source_path = if (std.mem.eql(u8, name, "find_taint")) "taint.zig" //
+            else b.fmt("generated/src_app/{s}.zig", .{name});
+    }
     module.addImport("backend", b.createModule(.{
         .root_source_file = b.path(source_path),
         .target = target,
@@ -404,7 +452,10 @@ fn add_aux_app(
         .file = b.path(b.fmt("upstream/src_app/{s}.c", .{name})),
         .flags = &.{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2", "-fcommon" },
     });
-    const extra: []const []const u8 = if (std.mem.eql(u8, name, "cwe")) &cwe_parts else if (std.mem.eql(u8, name, "find_taint")) &.{ "find_taint_tbl", "find_taint_cfg" } else &.{};
+    const taint_parts = [_][]const u8{ "find_taint_tbl", "find_taint_cfg" };
+    const extra: []const []const u8 = if (std.mem.eql(u8, name, "cwe")) &cwe_parts //
+        else if (std.mem.eql(u8, name, "find_taint")) &taint_parts //
+        else &.{};
     for (extra) |part| ref_app.root_module.addCSourceFile(.{
         .file = b.path(b.fmt("upstream/src_app/{s}.c", .{part})),
         .flags = &.{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2", "-fcommon" },
@@ -424,12 +475,36 @@ fn add_standalone_app(
     apps_step: *std.Build.Step,
     name: []const u8,
 ) void {
-    const app = b.addExecutable(.{ .name = b.fmt("zibra-{s}", .{std.fs.path.basename(name)}), .root_module = b.createModule(.{ .root_source_file = b.path(b.fmt("generated/{s}.zig", .{name})), .target = target, .optimize = optimize, .link_libc = true }), .linkage = .static });
-    apps_step.dependOn(&b.addInstallArtifact(app, .{}).step);
     const short = std.fs.path.basename(name);
+    const app = b.addExecutable(.{
+        .name = b.fmt("zibra-{s}", .{short}),
+        .root_module = b.createModule(.{
+            .root_source_file = b.path(b.fmt("generated/{s}.zig", .{name})),
+            .target = target,
+            .optimize = optimize,
+            .link_libc = true,
+        }),
+        .linkage = .static,
+    });
+    apps_step.dependOn(&b.addInstallArtifact(app, .{}).step);
     @import("build_distribution.zig").add_application(b, distribution, app, short);
-    const ref_app = b.addExecutable(.{ .name = short, .linkage = .static, .root_module = b.createModule(.{ .target = target, .optimize = .ReleaseFast, .link_libc = true }) });
-    ref_app.root_module.addCSourceFile(.{ .file = b.path(b.fmt("upstream/{s}.c", .{name})), .flags = if (std.mem.eql(u8, short, "rand")) &.{ "-std=c99", "-UNDEBUG", "-O2", "-ffreestanding" } else &.{ "-std=c99", "-UNDEBUG", "-O2" } });
+    const ref_app = b.addExecutable(.{
+        .name = short,
+        .linkage = .static,
+        .root_module = b.createModule(.{
+            .target = target,
+            .optimize = .ReleaseFast,
+            .link_libc = true,
+        }),
+    });
+    const rand_flags: []const []const u8 = if (std.mem.eql(u8, short, "rand"))
+        &.{ "-std=c99", "-UNDEBUG", "-O2", "-ffreestanding" }
+    else
+        &.{ "-std=c99", "-UNDEBUG", "-O2" };
+    ref_app.root_module.addCSourceFile(.{
+        .file = b.path(b.fmt("upstream/{s}.c", .{name})),
+        .flags = rand_flags,
+    });
     opts.addOptionPath(b.fmt("candidate_{s}", .{short}), app.getEmittedBin());
     opts.addOptionPath(b.fmt("reference_{s}", .{short}), ref_app.getEmittedBin());
 }
@@ -440,12 +515,40 @@ const standalone_names = [_][]const u8{
 };
 
 const app_names = [_][]const u8{
-    "abstract",      "binop",        "cfg",            "deref", "fct_param_counts", "find_stats", "flatten",  "float",
-    "ident_check",   "ident_length", "ifelseif",       "igrep", "lf",               "misra2004",  "nomacros", "nr_cases",
-    "rule23_rule31", "scope_check",  "switch_default", "cwe",   "find_taint",       "duplicates",
+    "abstract", //
+    "binop", //
+    "cfg", //
+    "deref", //
+    "fct_param_counts", //
+    "find_stats", //
+    "flatten", //
+    "float", //
+    "ident_check", //
+    "ident_length", //
+    "ifelseif", //
+    "igrep", //
+    "lf", //
+    "misra2004", //
+    "nomacros", //
+    "nr_cases", //
+    "rule23_rule31", //
+    "scope_check", //
+    "switch_default", //
+    "cwe", //
+    "find_taint", //
+    "duplicates", //
 };
 const cwe_parts = [_][]const u8{
-    "cwe_119", "cwe_120", "cwe_131", "cwe_134", "cwe_170", "cwe_197", "cwe_416", "cwe_457", "cwe_468", "cwe_805",
+    "cwe_119", //
+    "cwe_120", //
+    "cwe_131", //
+    "cwe_134", //
+    "cwe_170", //
+    "cwe_197", //
+    "cwe_416", //
+    "cwe_457", //
+    "cwe_468", //
+    "cwe_805", //
 };
 
 /// Replays the post-translation tool stages on retained intermediates for all
@@ -461,7 +564,12 @@ fn add_replay_tests(b: *std.Build, dependency: *std.Build.Step, zig14: []const u
         "x86_64-linux-musl", "x86_64-macos", "aarch64-macos", "x86_64-windows-gnu",
     };
     for (replay_targets) |target| {
-        const replay = b.addSystemCommand(&.{ zig14, "run", "-O", "ReleaseSafe", "tools/replay.zig", "--global-cache-dir", "tooling/cache14", "--", target, "--prepare" });
+        const replay_args = &.{
+            zig14, "run", "-O", "ReleaseSafe", //
+            "tools/replay.zig", "--global-cache-dir", //
+            "tooling/cache14", "--", target, "--prepare", //
+        };
+        const replay = b.addSystemCommand(replay_args);
         replay.setCwd(b.path(""));
         replay.setEnvironmentVariable("ZIBRA_ZIG", b.graph.zig_exe);
         replay.has_side_effects = true;
