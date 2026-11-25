@@ -194,7 +194,9 @@ const hash_rules = [_]HashRule{
 };
 
 fn signed_hash_reads(allocator: std.mem.Allocator, input: [:0]const u8) ![]const u8 {
+    assert(input.len <= 64 * 1024 * 1024);
     var tree = try parse(allocator, input);
+    assert(tree.nodes.len > 0);
     defer tree.deinit(allocator);
     var edits = std.ArrayList(Span).init(allocator);
     for (tree.rootDecls()) |decl| {
@@ -338,6 +340,8 @@ fn signed_diagnostic_byte(allocator: std.mem.Allocator, input: [:0]const u8) ![]
 /// The byte argument of `printf("^\n<%d>", yytext[...])` when `node` is that
 /// call within `bounds`.
 fn diagnostic_byte(tree: *const Ast, node: Ast.Node.Index, bounds: Bounds) !?Ast.Node.Index {
+    assert(node < tree.nodes.len);
+    assert(bounds.first <= bounds.last);
     var call_buffer: [1]Ast.Node.Index = undefined;
     const call = tree.fullCall(&call_buffer, node) orelse return null;
     const position = tree.tokens.items(.start)[tree.firstToken(node)];
@@ -391,14 +395,17 @@ fn wrap_spans(
 }
 
 fn parse(allocator: std.mem.Allocator, input: [:0]const u8) !Ast {
+    assert(input.len <= 64 * 1024 * 1024);
     var tree = try Ast.parse(allocator, input, .zig);
     errdefer tree.deinit(allocator);
     if (tree.errors.len != 0) return error.InvalidZig;
+    assert(tree.nodes.len > 0);
     return tree;
 }
 
 /// The name of a top-level function declaration, or null for anything else.
 fn function_name(tree: *const Ast, decl: Ast.Node.Index) ?[]const u8 {
+    assert(decl < tree.nodes.len);
     if (tree.nodes.items(.tag)[decl] != .fn_decl) return null;
     var buffer: [1]Ast.Node.Index = undefined;
     const proto = tree.fullFnProto(&buffer, decl).?;
@@ -427,6 +434,8 @@ fn node_span(tree: *const Ast, node: Ast.Node.Index) Span {
 }
 
 fn span_less(_: void, left: Span, right: Span) bool {
+    assert(left.first <= left.last);
+    assert(right.first <= right.last);
     return left.first < right.first;
 }
 

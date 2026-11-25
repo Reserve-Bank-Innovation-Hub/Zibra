@@ -58,7 +58,9 @@ const remainder_helper =
 ;
 
 pub fn repair(allocator: std.mem.Allocator, input: [:0]const u8, pinned: bool) ![]const u8 {
+    assert(input.len <= 64 * 1024 * 1024);
     var tree = try parse(allocator, input);
+    assert(tree.nodes.len > 0);
     defer tree.deinit(allocator);
     var edits = std.ArrayList(Edit).init(allocator);
     for (tree.rootDecls()) |decl| {
@@ -87,6 +89,7 @@ fn conversion_edits(
     decl: Ast.Node.Index,
     edits: *std.ArrayList(Edit),
 ) !usize {
+    assert(decl < tree.nodes.len);
     const tags = tree.nodes.items(.tag);
     const data = tree.nodes.items(.data);
     const main_tokens = tree.nodes.items(.main_token);
@@ -149,6 +152,7 @@ fn operator_edits(
     edits: *std.ArrayList(Edit),
     counts: *OperatorCounts,
 ) !void {
+    assert(decl < tree.nodes.len);
     const main_tokens = tree.nodes.items(.main_token);
     const starts = tree.tokens.items(.start);
     const first = starts[tree.firstToken(decl)];
@@ -177,6 +181,7 @@ fn operator_edits(
 }
 
 fn element_update(tree: *const Ast, node: Ast.Node.Index) !?Edit {
+    assert(node < tree.nodes.len);
     const tag = tree.nodes.items(.tag)[node];
     if (tag != .assign_add and tag != .assign_sub) return null;
     const data = tree.nodes.items(.data)[node];
@@ -248,14 +253,17 @@ fn edit_less(_: void, left: Edit, right: Edit) bool {
 }
 
 fn parse(allocator: std.mem.Allocator, input: [:0]const u8) !Ast {
+    assert(input.len <= 64 * 1024 * 1024);
     var tree = try Ast.parse(allocator, input, .zig);
     errdefer tree.deinit(allocator);
     if (tree.errors.len != 0) return error.InvalidZig;
+    assert(tree.nodes.len > 0);
     return tree;
 }
 
 /// The name of a top-level function declaration, or null for anything else.
 fn function_name(tree: *const Ast, decl: Ast.Node.Index) ?[]const u8 {
+    assert(decl < tree.nodes.len);
     if (tree.nodes.items(.tag)[decl] != .fn_decl) return null;
     var buffer: [1]Ast.Node.Index = undefined;
     const proto = tree.fullFnProto(&buffer, decl).?;
