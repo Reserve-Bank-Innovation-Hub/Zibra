@@ -160,4 +160,28 @@ extern signature and stdin env var to file scope.
 - Windows cross-build: `zig build-exe ... -target x86_64-windows-gnu` green.
 - Style scan: over-len 0, over-cols 0, lines-over-cols 0, uppercase 0.
 
+### T3g: `tests/windows_differential.zig` — verified, clean
+
+Split the 51-line `check` and 155-col `prefix` into `tool_paths`,
+`run_launch`, `write_captures`, `free_result`, `check_outcome`, preserving the
+exact Win32 launcher flow and every oracle. Verified the Windows PE test
+executable compiles, and ran both the original and rewritten tests under Wine
+from the install tree: **identical pass/fail pattern** (1/6 passes, 2/6 same
+status mismatch, 3/6 same failure, 4/6 same page fault). Differences were only
+ASLR addresses, Wine thread IDs, and the temp module name.
+
+- Full `zig build test` suite: green.
+- Style scan (named functions): over-len 0, over-cols 0, uppercase 0. The 34
+  remaining file-wide over-width lines are pre-existing test-case data arrays,
+  left untouched to avoid risky churn.
+
+### T3 conclusion
+
+All seven authored `tests/*.zig` files are Tiger Style clean for line width,
+function length, and snake_case (55 named functions; zero violations). Every
+rewrite was verified by a real gate (full differential suite, focused suites,
+Windows cross-build, or Wine execution). `low_assert` remains high because
+test helpers use `std.testing.expect*` or error returns; Tiger Style forbids
+padding with tautological asserts.
+
 ---

@@ -11,65 +11,142 @@ const fixture = root ++ "/fixture.c";
 extern "kernel32" fn GetModuleFileNameW(?*anyopaque, [*]u16, u32) callconv(.c) u32;
 extern "c" fn _putenv([*:0]const u8) c_int;
 
+/// Returns the install prefix two directories above this test executable.
 fn prefix() ![]const u8 {
     var path: [32768]u16 = undefined;
     const length = GetModuleFileNameW(null, &path, path.len);
     if (length == 0 or length >= path.len) return error.ExecutablePathUnavailable;
     const utf8 = try std.unicode.utf16LeToUtf8Alloc(a, path[0..length]);
     defer a.free(utf8);
-    return a.dupe(u8, std.fs.path.dirname(std.fs.path.dirname(utf8) orelse return error.MissingTestDirectory) orelse return error.MissingPackageDirectory);
+    const worktree = std.fs.path.dirname(utf8) orelse return error.MissingTestDirectory;
+    const install = std.fs.path.dirname(worktree) orelse return error.MissingPackageDirectory;
+    return a.dupe(u8, install);
 }
 
-fn check(name: []const u8, tool: []const u8, args: []const []const u8, positive: ?[]const u8) !void {
+/// Builds the reference/candidate executable paths for one tool.
+const Paths = struct { original: []const u8, candidate: []const u8 };
+
+fn tool_paths(directory: []const u8, tool: []const u8) !Paths {
+    if (std.mem.eql(u8, tool, "rand-fixed")) return .{
+        .original = try std.fmt.allocPrint(a, "{s}/tests/original-rand-fixed.exe", .{directory}),
+        .candidate = try std.fmt.allocPrint(a, "{s}/tests/candidate-rand-fixed.exe", .{directory}),
+    };
+    const original = try std.fmt.allocPrint(a, "{s}/reference/{s}.exe", .{ directory, tool });
+    const candidate = if (std.mem.eql(u8, tool, "cobra"))
+        try std.fmt.allocPrint(a, "{s}/bin/zibra.exe", .{directory})
+    else
+        try std.fmt.allocPrint(a, "{s}/bin/zibra-{s}.exe", .{ directory, tool });
+    return .{ .original = original, .candidate = candidate };
+}
+
+/// Runs one program through the Windows launcher with the fixed arguments.
+fn run_launch(
+    launch: []const u8,
+    executable: []const u8,
+    tool: []const u8,
+    args: []const []const u8,
+) !std.process.RunResult {
+    const argv = try a.alloc([]const u8, args.len + 3);
+    defer a.free(argv);
+    argv[0] = launch;
+    argv[1] = executable;
+    argv[2] = tool;
+    @memcpy(argv[3..], args);
+    return std.process.run(a, io, .{
+        .argv = argv,
+        .stdout_limit = .limited(16 * 1024 * 1024),
+        .stderr_limit = .limited(1024 * 1024),
+        .timeout = .{ .duration = .{ .raw = .fromSeconds(25), .clock = .awake } },
+    });
+}
+
+/// Writes the stdout/stderr evidence captures for one side of a comparison.
+fn write_captures(name: []const u8, side: []const u8, result: std.process.RunResult) !void {
+    const items = [_]struct { suffix: []const u8, bytes: []const u8 }{
+        .{ .suffix = "stdout", .bytes = result.stdout },
+        .{ .suffix = "stderr", .bytes = result.stderr },
+    };
+    for (items) |item| {
+        const capture = try std.fmt.allocPrint(
+            a,
+            root ++ "/{s}-{s}.{s}",
+            .{ name, side, item.suffix },
+        );
+        defer a.free(capture);
+        try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = capture, .data = item.bytes });
+    }
+}
+
+/// Frees a run result's captured streams.
+fn free_result(result: *const std.process.RunResult) void {
+    a.free(result.stdout);
+    a.free(result.stderr);
+}
+
+/// Checks the exact expected outcome for one side of a comparison.
+fn check_outcome(
+    result: std.process.RunResult,
+    fixed_rand: bool,
+    args: []const []const u8,
+    positive: ?[]const u8,
+) !void {
+    try std.testing.expect(std.mem.indexOf(u8, result.stderr, "taint_configs: no file") == null);
+    if (fixed_rand) {
+        try std.testing.expectEqualStrings("", result.stderr);
+        try std.testing.expectEqual(
+            try std.fmt.parseInt(usize, args[0], 10),
+            std.mem.count(u8, result.stdout, "\n"),
+        );
+    }
+    if (positive) |text| {
+        try std.testing.expectEqual(std.process.Child.Term{ .exited = 0 }, result.term);
+        try std.testing.expect(
+            std.mem.indexOf(u8, result.stdout, text) != null or
+                std.mem.indexOf(u8, result.stderr, text) != null,
+        );
+    }
+}
+
+fn check(
+    name: []const u8,
+    tool: []const u8,
+    args: []const []const u8,
+    positive: ?[]const u8,
+) !void {
     const directory = try prefix();
     defer a.free(directory);
     const launch = try std.fs.path.join(a, &.{ directory, "tests", "zibra-windows-launch.exe" });
     defer a.free(launch);
+    const tools = try tool_paths(directory, tool);
+    defer {
+        a.free(tools.original);
+        a.free(tools.candidate);
+    }
     const fixed_rand = std.mem.eql(u8, tool, "rand-fixed");
-    const original = if (fixed_rand) try std.fmt.allocPrint(a, "{s}/tests/original-rand-fixed.exe", .{directory}) else try std.fmt.allocPrint(a, "{s}/reference/{s}.exe", .{ directory, tool });
-    defer a.free(original);
-    const candidate = if (fixed_rand) try std.fmt.allocPrint(a, "{s}/tests/candidate-rand-fixed.exe", .{directory}) else if (std.mem.eql(u8, tool, "cobra")) try std.fmt.allocPrint(a, "{s}/bin/zibra.exe", .{directory}) else try std.fmt.allocPrint(a, "{s}/bin/zibra-{s}.exe", .{ directory, tool });
-    defer a.free(candidate);
-    const argv = try a.alloc([]const u8, args.len + 3);
-    defer a.free(argv);
-    argv[0] = launch;
-    argv[2] = tool;
-    @memcpy(argv[3..], args);
+
     var observations: [2]std.process.RunResult = undefined;
     var completed: usize = 0;
-    defer for (observations[0..completed]) |result| {
-        a.free(result.stdout);
-        a.free(result.stderr);
-    };
-    for ([_][]const u8{ original, candidate }, 0..) |path, side| {
-        argv[1] = path;
-        observations[side] = try std.process.run(a, io, .{ .argv = argv, .stdout_limit = .limited(16 * 1024 * 1024), .stderr_limit = .limited(1024 * 1024), .timeout = .{ .duration = .{ .raw = .fromSeconds(25), .clock = .awake } } });
+    defer for (observations[0..completed]) |*result| free_result(result);
+    for ([_][]const u8{ tools.original, tools.candidate }, 0..) |executable, side| {
+        observations[side] = try run_launch(launch, executable, tool, args);
         completed += 1;
-        for ([_][]const u8{ "stdout", "stderr" }, [_][]const u8{ observations[side].stdout, observations[side].stderr }) |suffix, bytes| {
-            const capture = try std.fmt.allocPrint(a, root ++ "/{s}-{s}.{s}", .{ name, if (side == 0) "original" else "candidate", suffix });
-            defer a.free(capture);
-            try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = capture, .data = bytes });
-        }
+        try write_captures(name, if (side == 0) "original" else "candidate", observations[side]);
     }
-    const status = try std.fmt.allocPrint(a, "original={f}\ncandidate={f}\n", .{ observations[0].term, observations[1].term });
+
+    const status = try std.fmt.allocPrint(
+        a,
+        "original={f}\ncandidate={f}\n",
+        .{ observations[0].term, observations[1].term },
+    );
     defer a.free(status);
     const path = try std.fmt.allocPrint(a, root ++ "/{s}.status", .{name});
     defer a.free(path);
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = path, .data = status });
+
     try std.testing.expectEqualDeep(observations[0].term, observations[1].term);
     try std.testing.expectEqualStrings(observations[0].stdout, observations[1].stdout);
     try std.testing.expectEqualStrings(observations[0].stderr, observations[1].stderr);
-    for (observations) |result| {
-        try std.testing.expect(std.mem.indexOf(u8, result.stderr, "taint_configs: no file") == null);
-        if (fixed_rand) {
-            try std.testing.expectEqualStrings("", result.stderr);
-            try std.testing.expectEqual(try std.fmt.parseInt(usize, args[0], 10), std.mem.count(u8, result.stdout, "\n"));
-        }
-        if (positive) |text| {
-            try std.testing.expectEqual(std.process.Child.Term{ .exited = 0 }, result.term);
-            try std.testing.expect(std.mem.indexOf(u8, result.stdout, text) != null or std.mem.indexOf(u8, result.stderr, text) != null);
-        }
-    }
+    for (observations) |result| try check_outcome(result, fixed_rand, args, positive);
 }
 
 test "native actual random-generator CLI compares raw status and seeded output" {

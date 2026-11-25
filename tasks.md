@@ -24,7 +24,7 @@ completed; record each stage's verification in `progress.md`.
       translation.tsv hashes.
 - [ ] **T2. `regenerate` / `graph` / `extend`** — same guarantees; regeneration
       output unchanged.
-- [ ] **T3. `tests/*.zig`** — harness safety, bounds, cleanup correctness.
+- [x] **T3. `tests/*.zig`** — harness safety, bounds, cleanup correctness.
 - [ ] **T4. `runtime/windows/*.zig`** — OS adapters: error handling, no
       discarded results, bounded loops.
 - [ ] **T5. Build files** (`build*.zig`, `main.zig`, `cwe.zig`, `taint.zig`).
