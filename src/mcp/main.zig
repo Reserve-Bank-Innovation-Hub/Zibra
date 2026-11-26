@@ -38,10 +38,18 @@ const argv_max = 64;
 pub fn main(init: std.process.Init) !void {
     const argument_allocator = init.arena.allocator();
     const args = try init.minimal.args.toSlice(argument_allocator);
-    if (args.len > argv_max) return error.TooManyArguments;
     assert(args.len >= 1);
+    return run(init, args[1..]);
+}
+
+/// Serve MCP over stdio using an explicit argument list (the arguments after
+/// the program name). `zibra mcp` reaches this through the CLI, which has
+/// already consumed the `mcp` word, so the standalone `zibra-mcp` binary and
+/// the subcommand share one implementation.
+pub fn run(init: std.process.Init, args: []const []const u8) !void {
+    if (args.len > argv_max) return error.TooManyArguments;
     var options: Options = .{};
-    options.parse(args[1..]) catch {
+    options.parse(args) catch {
         // A bad argument is a usage error, not a crash report.
         try std.Io.File.stderr().writeStreamingAll(
             init.io,

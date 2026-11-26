@@ -1,0 +1,85 @@
+---
+description: Run Zibra's Tiger Style rulesets against C, C++, Java, Python, Rust, Go, JavaScript, TypeScript and Ada files, and report each finding as a review candidate rather than proof of conformance.
+globs: **/*.c, **/*.h, **/*.cc, **/*.cpp, **/*.java, **/*.py, **/*.rs, **/*.go, **/*.js, **/*.ts, **/*.adb
+alwaysApply: false
+---
+
+# Tiger Style review with Zibra
+
+`TIGER_STYLE.md` at the repository root is the authority for the ruleset; the
+upstream TigerBeetle specification it links to outranks both. `AGENTS.md`
+requires reading them before changing implementation code. This rule covers only
+how to *run* Zibra's rulesets and how to report what they say.
+
+## Where the rulesets are
+
+The Tiger Style tree is split by language so a ruleset does not enforce a
+caveat that does not apply:
+
+```
+reference/rules/tiger/
+  tiger_style.cobra          language-neutral patterns
+  tiger_style_c.cobra        C/C++ specifics: allocation, preprocessor
+  tiger_style_java.cobra     GC-aware variant
+  tiger_style_python.cobra   no-preprocessor variant
+  tiger_style_rust.cobra     ownership/unsafe variant
+```
+
+Repositories that predate the restructure may keep the single C/C++ script at
+`rules/main/tiger_style.cobra`. Check which layout exists before running, and
+say which path and variant you used. Installed distributions place the rule
+library under the prefix's `share/zibra/`.
+
+For C, C++, Java, Python and Rust, select the matching variant plus the neutral
+`tiger_style.cobra`. For Go, JavaScript, TypeScript and Ada there is no
+variant-specific file in this tree: use the neutral ruleset and the default the
+language reports in `list_languages`. Do not invent a variant name. Prefer
+asking the server to resolve the ruleset through the tool's `rules` argument
+over hard-coding a filename.
+
+## Running it
+
+1. Call `list_languages` and read the language's advisory. A garbage-collected
+   language such as Java needs the GC-aware variant; Python has no
+   preprocessor; Rust needs the ownership/`unsafe` variant; Ada has no C
+   preprocessor.
+2. Call `review` (or `analyze`) with the changed paths and the Tiger Style
+   ruleset selected. Pass only files whose extension Zibra lists for that
+   language.
+3. Report by priority — memory and unsafe operations, assertions, loop bounds,
+   then explicitness — with exact file, line, column and rule identifier.
+4. Name the ruleset file, the variant, the exact file list, and any file that
+   failed analysis. A failed analysis is an unexamined file, not a pass.
+
+Equivalent CLI form, for reproducing a result outside the MCP server:
+
+```sh
+zibra -n -f reference/rules/tiger/tiger_style.cobra file.c
+```
+
+`-n` disables preprocessing for the pattern scripts, matching how the ruleset
+was written. Set `C_BASE` if the rule library requires a base path, as the
+distribution README describes.
+
+## Review candidate, not proof of conformance
+
+Each pattern recognizes a *shape* in the token stream and names the concern it
+suggests. That is all it does.
+
+- A finding marks code a human must look at. It does not establish a Tiger Style
+  violation and cannot see intent.
+- **No finding is not conformance.** Whether an assertion is meaningful,
+  whether work per iteration is bounded in practice, whether an error path is
+  handled, and whether a helper is small for the right reason are not
+  patternable. A clean run says only "these patterns did not match".
+- Never write "fully Tiger Style compliant" or "conforms to Tiger Style" on the
+  strength of a ruleset run, a sample of files, or a formatting check. Write
+  "Zibra's Tiger Style rules found N candidates in these files".
+- Know the analyzer's limits: the engine's token maps misread some Rust
+  lifetimes and Ada attribute ticks; Python has no closing brace, so only its
+  loop rule applies. Mention a limit when the conclusion depends on the affected
+  construct.
+
+Fixing candidates is separate work: make the smallest change that resolves the
+concern without changing observable behavior, then re-run the same ruleset on
+the same files to show the candidate is gone.

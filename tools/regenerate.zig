@@ -23,6 +23,7 @@ const split_output = @import("split_output.zig");
 const thread_limit = @import("thread_limit.zig");
 const entry_assertions = @import("generated_entry_assertions.zig");
 const return_assertions = @import("generated_return_assertions.zig");
+const entry_name = @import("entry_name.zig");
 
 /// The pinned Cobra distribution has exactly this many C translation units.
 pub const unit_count = 56;
@@ -91,6 +92,9 @@ pub fn main(init: std.process.Init) !void {
     const sources = try source_list(init.io, allocator);
     assert(sources.len == unit_count);
     var report = std.ArrayList(u8).empty;
+    // The report has a known upper bound; reserving it up front avoids the
+    // growth path entirely (56 units, ~1 KiB each).
+    try report.ensureTotalCapacity(allocator, unit_count * 2048);
     for (sources) |path| {
         // Each unit's intermediates are released before the next unit starts.
         var unit_arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
@@ -412,7 +416,8 @@ pub fn finish_unit(allocator: std.mem.Allocator, unit: Translation) !Finished {
     const bounded = try thread_limit.bound(allocator, split_usage.output, unit.path);
     const entry = try entry_assertions.apply(allocator, bounded, unit.path);
     const post = try return_assertions.apply(allocator, entry, unit.path);
-    const split_number = try lexer_number.repair(allocator, post, unit.path);
+    const renamed_entry = try entry_name.rename(allocator, post, unit.path);
+    const split_number = try lexer_number.repair(allocator, renamed_entry, unit.path);
     const platform: lexer_name.Platform = switch (unit.target) {
         .linux => .linux,
         .macos => .macos,

@@ -84,184 +84,18 @@ pub fn tigerStyleRuleset(language: *const Language) ?[]const u8 {
 
 // --- parity harness -------------------------------------------------------
 
-/// Reads the pinned C table. The first candidate is derived from this file's
-/// module path (`src/lang/../../upstream/...`), which is what `zig build` and
-/// the gate (`cd <repo> && zig test src/lang/registry.zig`) provide; the
-/// second is the path from the repository root. Neither exists when the test
-/// is started from an unrelated directory, so that case fails loudly with
-/// `error.CobraLexNotFound` instead of silently skipping parity.
-fn readCobraLex(allocator: std.mem.Allocator) ![]u8 {
-    const here = std.fs.path.dirname(@src().file) orelse ".";
-    var path_buffer: [std.fs.max_path_bytes]u8 = undefined;
-    const derived = try std.fmt.bufPrint(
-        &path_buffer,
-        "{s}/../../upstream/src/cobra_lex.c",
-        .{here},
-    );
-    assert(derived.len < path_buffer.len);
-    const candidates = [_][]const u8{ derived, "upstream/src/cobra_lex.c" };
-    for (candidates) |path| {
-        const file = std.Io.Dir.cwd().openFile(std.testing.io, path, .{}) catch |err| switch (err) {
-            error.FileNotFound => continue,
-            else => return err,
-        };
-        defer file.close(std.testing.io);
-        return readWhole(allocator, file);
-    }
-    return error.CobraLexNotFound;
-}
-
-fn readWhole(allocator: std.mem.Allocator, file: std.Io.File) ![]u8 {
-    var contents: std.ArrayList(u8) = .empty;
-    errdefer contents.deinit(allocator);
-    var chunk: [16 * 1024]u8 = undefined;
-    var reader = file.reader(std.testing.io, &.{});
-    while (true) {
-        const length = try reader.interface.readSliceShort(&chunk);
-        assert(length <= chunk.len);
-        if (length == 0) break;
-        try contents.appendSlice(allocator, chunk[0..length]);
-    }
-    return contents.toOwnedSlice(allocator);
-}
-
-/// Which Cobra language tags a `c_name[]` row carried.
-const Tags = packed struct {
-    c: bool = false,
-    cpp: bool = false,
-    ada: bool = false,
-    java: bool = false,
-    python: bool = false,
-
-    fn any(self: Tags, other: Tags) bool {
-        const bits: u5 = @bitCast(self);
-        const mask: u5 = @bitCast(other);
-        return bits & mask != 0;
-    }
-};
-
-const Row = struct {
-    text: []const u8,
-    class: []const u8,
-    tags: Tags,
-};
-
-const max_rows = 256;
-
-fn parseKeywordTable(source: []const u8, rows: *[max_rows]Row) !usize {
-    const marker = "c_name[] = {";
-    const start = std.mem.indexOf(u8, source, marker) orelse
-        return error.KeywordTableMissing;
-    var count: usize = 0;
-    var lines = std.mem.splitScalar(u8, source[start + marker.len ..], '\n');
-    while (lines.next()) |line| {
-        const trimmed = std.mem.trim(u8, line, " \t\r");
-        if (std.mem.startsWith(u8, trimmed, "};")) break;
-        if (trimmed.len == 0 or trimmed[0] != '{') continue;
-        const row = (try parseRow(trimmed)) orelse continue;
-        if (count == rows.len) return error.KeywordTableTooLong;
-        rows[count] = row;
-        count += 1;
-    }
-    return count;
-}
-
-fn parseRow(line: []const u8) !?Row {
-    assert(line.len > 0 and line[0] == '{');
-    var quoted: [2][]const u8 = undefined;
-    var found: usize = 0;
-    var after: usize = 0;
-    var index: usize = 0;
-    while (index < line.len and found < 2) : (index += 1) {
-        if (line[index] != '"') continue;
-        const close = std.mem.indexOfScalarPos(u8, line, index + 1, '"') orelse
-            return error.UnterminatedClassString;
-        quoted[found] = line[index + 1 .. close];
-        found += 1;
-        index = close;
-        after = close + 1;
-    }
-    // The `{ 0, 0, 0 }` terminator has no strings; everything else has two.
-    if (found != 2) return null;
-    const begin = std.mem.indexOfScalarPos(u8, line, after, ',') orelse
-        return error.TagColumnMissing;
-    const end = std.mem.indexOfScalarPos(u8, line, begin, '}') orelse
-        return error.TagColumnMissing;
-    return .{
-        .text = quoted[0],
-        .class = quoted[1],
-        .tags = try parseTags(line[begin + 1 .. end]),
-    };
-}
-
-fn parseTags(column: []const u8) !Tags {
-    assert(column.len > 0);
-    var tags = Tags{};
-    var parts = std.mem.splitScalar(u8, column, '|');
-    while (parts.next()) |part| {
-        const name = std.mem.trim(u8, part, " \t\r");
-        if (std.mem.eql(u8, name, "c_t")) tags.c = true;
-        if (std.mem.eql(u8, name, "cpp_t")) tags.cpp = true;
-        if (std.mem.eql(u8, name, "ada_t")) tags.ada = true;
-        if (std.mem.eql(u8, name, "java_t")) tags.java = true;
-        if (std.mem.eql(u8, name, "python_t")) tags.python = true;
-    }
-    return tags;
-}
-
-fn parseDirectiveTable(source: []const u8, names: *[max_rows][]const u8) !usize {
-    const marker = "directive[] = {";
-    const start = std.mem.indexOf(u8, source, marker) orelse
-        return error.DirectiveTableMissing;
-    var count: usize = 0;
-    var lines = std.mem.splitScalar(u8, source[start + marker.len ..], '\n');
-    while (lines.next()) |line| {
-        const trimmed = std.mem.trim(u8, line, " \t\r");
-        if (std.mem.startsWith(u8, trimmed, "};")) break;
-        if (trimmed.len == 0 or trimmed[0] != '{') continue;
-        const open_quote = std.mem.indexOfScalar(u8, trimmed, '"') orelse continue;
-        const close_quote = std.mem.indexOfScalarPos(u8, trimmed, open_quote + 1, '"') orelse
-            return error.UnterminatedDirective;
-        if (count == names.len) return error.DirectiveTableTooLong;
-        names[count] = trimmed[open_quote + 1 .. close_quote];
-        count += 1;
-    }
-    return count;
-}
-
-/// Compares one descriptor against the rows carrying `mask`, both ways.
-fn checkTagged(rows: []const Row, mask: Tags, language: Language, expected: usize) !usize {
-    var compared: usize = 0;
-    for (rows) |row| {
-        if (!row.tags.any(mask)) continue;
-        const class = classFromText(row.class) orelse
-            return error.UnknownClass;
-        const actual = language.keyword(row.text) orelse
-            return error.DescriptorKeywordMissing;
-        try std.testing.expectEqual(class, actual);
-        compared += 1;
-    }
-    try std.testing.expectEqual(expected, compared);
-    try std.testing.expectEqual(compared, language.keywords.len);
-    for (language.keywords) |entry| {
-        var tagged = false;
-        for (rows) |row| {
-            if (row.tags.any(mask) and std.mem.eql(u8, row.text, entry.text)) tagged = true;
-        }
-        try std.testing.expect(tagged);
-    }
-    return compared;
-}
-
+/// The C-source readers and comparators live in a test-only companion module;
+/// `registry.zig` stays a lookup table that every front end can import.
+const table = @import("cobra_table.zig");
 // --- tests ----------------------------------------------------------------
 
 test "keyword parity with upstream/src/cobra_lex.c" {
     const allocator = std.testing.allocator;
-    const source = try readCobraLex(allocator);
+    const source = try table.readUpstreamSource(allocator, "cobra_lex.c");
     defer allocator.free(source);
 
-    var rows: [max_rows]Row = undefined;
-    const row_count = try parseKeywordTable(source, &rows);
+    var rows: [table.max_rows]table.Row = undefined;
+    const row_count = try table.parseKeywordTable(source, &rows);
     // The plan states 37/65/65/28/23 rows per tag; the pinned table holds
     // 35/64/64/27/22. The measured values below are the C source, and the
     // difference is reported rather than smoothed over.
@@ -269,7 +103,7 @@ test "keyword parity with upstream/src/cobra_lex.c" {
 
     const cases = [_]struct {
         language: Language,
-        mask: Tags,
+        mask: table.Tags,
         expected: usize,
     }{
         .{ .language = c, .mask = .{ .c = true }, .expected = 35 },
@@ -280,7 +114,7 @@ test "keyword parity with upstream/src/cobra_lex.c" {
         .{ .language = python, .mask = .{ .python = true }, .expected = 22 },
     };
     for (cases) |item| {
-        const compared = try checkTagged(
+        const compared = try table.checkTagged(
             rows[0..row_count],
             item.mask,
             item.language,
@@ -297,11 +131,11 @@ test "keyword parity with upstream/src/cobra_lex.c" {
 
 test "directive parity with upstream/src/cobra_lex.c" {
     const allocator = std.testing.allocator;
-    const source = try readCobraLex(allocator);
+    const source = try table.readUpstreamSource(allocator, "cobra_lex.c");
     defer allocator.free(source);
 
-    var names: [max_rows][]const u8 = undefined;
-    const count = try parseDirectiveTable(source, &names);
+    var names: [table.max_rows][]const u8 = undefined;
+    const count = try table.parseDirectiveTable(source, &names);
     try std.testing.expectEqual(@as(usize, 12), count);
     for ([_]Language{ c, cpp }) |language| {
         try std.testing.expectEqual(count, language.directives.len);
@@ -316,6 +150,49 @@ test "directive parity with upstream/src/cobra_lex.c" {
     }
     try std.testing.expectEqual(@as(?usize, null), c.directiveCode("line"));
     try std.testing.expectEqual(@as(?usize, 1), cpp.directiveCode("define"));
+}
+
+test "every class the C sources emit is modelled" {
+    const allocator = std.testing.allocator;
+    var found: [table.max_classes][]const u8 = undefined;
+    var count: usize = 0;
+
+    const lexer_source = try table.readUpstreamSource(allocator, "cobra_lex.c");
+    defer allocator.free(lexer_source);
+    try table.collectClasses(lexer_source, .lexer, &found, &count);
+
+    const prep_source = try table.readUpstreamSource(allocator, "cobra_prep.c");
+    defer allocator.free(prep_source);
+    try table.collectClasses(prep_source, .preprocessor, &found, &count);
+
+    // The `c_name[].typ` column adds the six keyword classes.
+    var rows: [table.max_rows]table.Row = undefined;
+    const row_count = try table.parseKeywordTable(lexer_source, &rows);
+    for (rows[0..row_count]) |row| try table.remember(row.class, &found, &count);
+
+    const classes = token_class.all;
+    var seen: [classes.len]bool = @splat(false);
+    for (found[0..count]) |name| {
+        const class = classFromText(name) orelse return error.EmittedClassUnmodelled;
+        seen[@backingInt(class)] = true;
+    }
+    var emitted: usize = 0;
+    for (classes, 0..) |class, index| {
+        // Every modelled-as-emitted class is produced, and `if`/`else`/`elif`
+        // are never produced: the same statement, checked in both directions.
+        try std.testing.expectEqual(class.emitted(), seen[index]);
+        if (class.emitted()) emitted += 1;
+    }
+    try std.testing.expectEqual(@as(usize, 18), emitted);
+    try std.testing.expectEqual(emitted, count);
+    std.debug.print("emitted classes:", .{});
+    for (classes, 0..) |class, index| {
+        if (seen[index]) std.debug.print(" {s}", .{keyword_text(class)});
+    }
+    std.debug.print(
+        "\nclasses: {d} emitted names, all modelled; {d} accepted-but-unused\n",
+        .{ count, classes.len - emitted },
+    );
 }
 
 test "registry: every language is reachable by name and by each extension" {

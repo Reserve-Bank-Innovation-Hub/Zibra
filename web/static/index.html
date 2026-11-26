@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,52 +11,145 @@
 <header>
   <h1>Zibra Review</h1>
   <span id="status" class="status">ready</span>
+  <nav class="docs">
+    <a id="doc-manual" href="https://spinroot.com/cobra/manual.html" target="_blank" rel="noreferrer">Manual</a>
+    <a id="doc-tutorial" href="https://github.com/nimble-code/Cobra/blob/master/doc/Tutorial_July_2019.pdf" target="_blank" rel="noreferrer">Tutorial</a>
+    <a id="doc-icobra" href="https://spinroot.com/cobra/icobra.html" target="_blank" rel="noreferrer">icobra</a>
+  </nav>
 </header>
+
 <main>
-  <section class="controls">
-    <label>Language
-      <select id="language">
-        <option value="c">C</option>
-        <option value="cpp">C++</option>
-        <option value="objective_c">Objective-C</option>
-        <option value="objective_cpp">Objective-C++</option>
-        <option value="zig">Zig</option>
-        <option value="ada">Ada</option>
-        <option value="odin">Odin</option>
-        <option value="rust">Rust</option>
-        <option value="go">Go</option>
-        <option value="d">D</option>
-        <option value="java">Java</option>
-        <option value="csharp">C#</option>
-        <option value="kotlin">Kotlin</option>
-        <option value="swift">Swift</option>
-        <option value="javascript">JavaScript</option>
-        <option value="typescript">TypeScript</option>
-        <option value="python">Python</option>
-      </select>
-    </label>
-    <label>Mode
-      <select id="mode">
-        <option value="human">human</option>
-        <option value="agentic">agentic</option>
-      </select>
-    </label>
-    <button id="review">Review</button>
-  </section>
-  <section>
-    <h2>Source</h2>
-    <textarea id="source" rows="18" spellcheck="false" placeholder="Paste a file to review, or provide a path below."></textarea>
-  </section>
-  <section>
-    <h2>File</h2>
-    <input id="path" type="text" placeholder="/path/to/source.file">
-    <button id="load">Load file</button>
-  </section>
-  <section id="results">
-    <h2>Findings <span id="count" class="count"></span></h2>
-    <ol id="list"></ol>
-  </section>
+  <aside>
+    <section id="files-panel">
+      <h2>Files <span id="file-count" class="count"></span></h2>
+      <ul id="files" class="list"></ul>
+      <div class="row">
+        <input id="open-path" type="text" placeholder="/path/to/source.c">
+        <button id="open">Open</button>
+      </div>
+      <div class="row">
+        <label class="file-button">Upload file
+          <input id="upload" type="file" hidden>
+        </label>
+      </div>
+      <details>
+        <summary>Paste source</summary>
+        <input id="paste-name" type="text" placeholder="name.c">
+        <textarea id="paste-source" rows="6" spellcheck="false" placeholder="Paste a whole file here"></textarea>
+        <button id="paste">Add pasted file</button>
+      </details>
+    </section>
+
+    <section id="patterns-panel">
+      <h2>Pattern Sets <span id="pattern-count" class="count"></span></h2>
+      <ul id="pattern-list" class="list"></ul>
+      <details open>
+        <summary>Define new pattern set</summary>
+        <input id="pattern-name" type="text" placeholder="set name">
+        <input id="pattern-pattern" type="text" placeholder="search pattern, e.g. parity_add ( .* ) \;">
+        <input id="pattern-title" type="text" placeholder="description">
+        <button id="define-pattern">Define</button>
+      </details>
+      <details>
+        <summary>Read patterns from file</summary>
+        <input id="pattern-file" type="file">
+        <textarea id="pattern-text" rows="4" spellcheck="false" placeholder="pe calls: parity_add ( .* ) \;&#10;ps caption calls Calls"></textarea>
+        <button id="load-patterns">Load</button>
+      </details>
+      <details>
+        <summary>Apply operations on sets (+ - &amp;)</summary>
+        <input id="set-target" type="text" placeholder="target set">
+        <select id="set-op">
+          <option value="union">Union (+)</option>
+          <option value="difference">Difference (-)</option>
+          <option value="intersection">Intersection (&amp;)</option>
+        </select>
+        <input id="set-lhs" type="text" placeholder="lhs set">
+        <input id="set-rhs" type="text" placeholder="rhs set">
+        <button id="apply-op">Apply</button>
+      </details>
+    </section>
+
+    <section id="options-panel">
+      <h2>Options</h2>
+      <label><input id="opt-predefined" type="checkbox" checked> Show predefined checks</label>
+      <label><input id="opt-lines" type="checkbox" checked> Display line numbers</label>
+      <label>Theme
+        <select id="opt-theme">
+          <option value="dark">dark</option>
+          <option value="light">light</option>
+        </select>
+      </label>
+    </section>
+
+    <section id="export-panel">
+      <h2>Save</h2>
+      <a class="button" href="/api/export/results">Save results</a>
+      <a class="button" href="/api/export/patterns">Save new patterns</a>
+      <a class="button" href="/api/export/history">Save history</a>
+      <details>
+        <summary>History</summary>
+        <ol id="history" class="history"></ol>
+      </details>
+    </section>
+  </aside>
+
+  <div class="workspace">
+    <section id="toolbar">
+      <div id="views" role="tablist">
+        <button data-view="tokens" role="tab">Tokens</button>
+        <button data-view="context" role="tab" class="active">Context</button>
+        <button data-view="marked" role="tab">Marked</button>
+        <button data-view="json" role="tab">JSON</button>
+      </div>
+      <div class="row">
+        <input id="query-name" type="text" placeholder="name for the check, or a raw pattern">
+        <button id="run">Find</button>
+        <button id="clear" class="secondary">Clear</button>
+      </div>
+      <div id="checks" class="checks"></div>
+    </section>
+
+    <section id="source-panel">
+      <h2 id="source-title">Source</h2>
+      <div id="source" class="source"></div>
+    </section>
+
+    <section id="results-panel">
+      <h2>Results <span id="count" class="count"></span></h2>
+      <div class="row">
+        <button id="prev" class="secondary">&#8249; prev</button>
+        <span id="position" class="position">0 / 0</span>
+        <button id="next" class="secondary">next &#8250;</button>
+      </div>
+      <pre id="result-text"></pre>
+      <ul id="matches" class="list"></ul>
+    </section>
+  </div>
 </main>
+
+<footer id="docs">
+  <details>
+    <summary>Feature map: Cobra Tk GUI shortcuts and their web routes</summary>
+    <table>
+      <tr><th>Tk GUI (upstream/gui/icobra.tcl, window.tcl)</th><th>Web route / control</th></tr>
+      <tr><td>window.tcl showfile: numbered source, jump to linenr</td><td>GET /api/source?name=&amp;line=N</td></tr>
+      <tr><td>File.. Add new source file (add_file)</td><td>POST /api/files (paste or upload), POST /api/files/open</td></tr>
+      <tr><td>File.. opened-files list (f_log)</td><td>GET /api/files</td></tr>
+      <tr><td>File.. Save results / new patterns / history</td><td>GET /api/export/results|patterns|history</td></tr>
+      <tr><td>View.. Tokens / Context / Marked / JSON (changeformat 0..3)</td><td>GET|POST /api/analyze?view=tokens|context|marked|json</td></tr>
+      <tr><td>Find.. Function Def .. Var Decl (find_it)</td><td>GET /api/checks, /api/analyze?check=&amp;query=</td></tr>
+      <tr><td>Pattern Sets.. Define New Pattern Sets</td><td>POST /api/patterns</td></tr>
+      <tr><td>Pattern Sets.. Read patterns from file</td><td>POST /api/patterns/load</td></tr>
+      <tr><td>Pattern Sets.. Apply Operations (+ - &amp;)</td><td>POST /api/patterns/apply</td></tr>
+      <tr><td>Pattern Sets.. Show Predefined Checks</td><td>POST /api/options (predefined_checks)</td></tr>
+      <tr><td>Options.. Display Line Numbers</td><td>POST /api/options (line_numbers)</td></tr>
+      <tr><td>Options.. Invert B/W (light/dark)</td><td>POST /api/options (theme)</td></tr>
+      <tr><td>Manual / Tutorial / iManual</td><td>GET /api/docs and the header links</td></tr>
+      <tr><td>command window, history (h_log), ps/dp/pe/set/changeformat</td><td>GET /api/history, /api/analyze, /api/patterns/*</td></tr>
+    </table>
+  </details>
+</footer>
 <script src="/static/app.js"></script>
 </body>
 </html>

@@ -40,6 +40,8 @@ pub fn add_web(b: *std.Build, engine: *std.Build.Step.Compile) *std.Build.Step {
     run.setCwd(b.path(""));
     run.has_side_effects = true;
     run.step.dependOn(&b.addInstallArtifact(server, .{}).step);
+    // The parity tests shell out to the installed engine beside zibra-web.
+    run.step.dependOn(&b.addInstallArtifact(engine, .{}).step);
     test_step.dependOn(&run.step);
     return step;
 }

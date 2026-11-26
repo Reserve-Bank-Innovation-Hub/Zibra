@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "zibra": {
+      "command": "zibra",
+      "args": ["mcp"]
+    }
+  }
+}

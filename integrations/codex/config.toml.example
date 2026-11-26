@@ -1,0 +1,34 @@
+# Zibra MCP server for Codex.
+#
+# Put this table in one of the two files Codex reads configuration from:
+#
+#   ~/.codex/config.toml     user scope, every project on this machine
+#   .codex/config.toml       project scope, only when the project is trusted
+#
+# The CLI, the IDE extension and the Codex desktop app share this configuration.
+# `codex mcp add zibra -- zibra mcp` writes the same table to the user file.
+#
+# `command` is the required key. `args` is optional in the Codex schema, but the
+# `mcp` argument is what makes Zibra serve MCP instead of running a one-off
+# analysis, so both lines are required for this integration. Codex starts the
+# process itself: put `zibra` on PATH, or give an absolute path, for example
+# command = "/home/you/.local/bin/zibra".
+#
+# `startup_timeout_sec` is optional (Codex default: 10). Zibra starts in-process
+# and needs no network, so the default is left unset here.
+#
+# The remaining keys in the comments below are the documented optional ones.
+# Uncomment only what you need, and keep the documented spelling.
+
+[mcp_servers.zibra]
+command = "zibra"
+args = ["mcp"]
+
+# startup_timeout_sec = 10              # seconds to wait for the server
+# tool_timeout_sec = 60                 # seconds per tool call
+# enabled = true                        # false keeps the entry but disables it
+# startup_readiness = "connection"      # or "catalog"
+# default_tools_approval_mode = "auto"  # Zibra's tools only read code
+# cwd = "."                             # working directory for the server
+# env_vars = ["PATH"]                   # variables to forward from Codex
+# env = { ZIBRA_BASE = "/path/rules" }  # only if the binary needs it

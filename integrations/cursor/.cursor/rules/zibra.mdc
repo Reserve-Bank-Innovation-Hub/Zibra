@@ -1,0 +1,88 @@
+---
+description: Reach for Zibra's MCP server instead of ad-hoc grep when a question is about code structure, symbols, callers, diagnostics or review. Applies to every session.
+alwaysApply: true
+---
+
+# Use Zibra for code questions
+
+The `zibra` MCP server answers questions about code structure from a token-level
+analysis, not from text matching. When a question depends on what the code
+*means* — which function a call resolves to, what a file defines, what calls a
+function, whether a file even parses, whether a change is safe — use Zibra
+before reaching for `grep`, `rg` or a manual read of the tree.
+
+A plain text search is still the right tool for a string literal, a config key,
+a log message or a file name. Use Zibra whenever token structure matters,
+reformatting would defeat a text match, or you need the analyzer's rules.
+
+## Start with `list_languages`
+
+Call `list_languages` once per session before the first analysis. It returns the
+supported languages, their extensions, the ruleset each language selects by
+default, and the advisory attached to each language. Never assume a language or
+extension is supported: if `list_languages` does not list it, say so and do not
+present Zibra output for it.
+
+The server publishes each tool's input schema in `tools/list`. Read that schema
+(or let a validation error correct you) instead of guessing parameter names. The
+intents below are stable; the exact keys belong to the installed server.
+
+## The seven tools
+
+| Tool | Use it to |
+| --- | --- |
+| `analyze` | Analyze one file (or path), optionally overriding the language or selecting rulesets, and get its findings without review batching. |
+| `query` | Find a structural token pattern across supplied paths — "every call shaped like this", not a regex over text. |
+| `symbols` | List declarations, functions, types and members in a file. |
+| `call_graph` | Show callers and callees, from an optional root, over the supplied files. |
+| `diagnostics` | Get compiler-style per-file diagnostics, to separate "the file does not analyze" from "the rules found nothing". |
+| `review` | Review an explicit file set and return prioritized findings, optionally against a Tiger Style ruleset. |
+| `list_languages` | Report supported languages, extensions, default rulesets and per-language advisories. |
+
+Typical sequence: `list_languages` → `symbols` to learn exact names → `query` or
+`call_graph` to follow them → `diagnostics` when a result is empty → `review`
+over the changed files before reporting work as done.
+
+## How to read results
+
+- A finding carries a file, a line/column range, a rule identifier and a
+  category. Quote those verbatim; do not re-derive line numbers.
+- Group by rule and file, give counts, and show the first location of each
+  group. Do not compress a large result into "various issues".
+- A finding is a **candidate**, not proof of a defect. Read the surrounding code
+  and distinguish an intended use from a violation.
+- An empty result is an answer: say "no match" or "no findings for these files".
+  Do not silently fall back to `grep` and present that as Zibra output.
+- A failed tool call is not an empty result. Report the error text, change one
+  thing, and retry.
+- A missing `call_graph` edge means the analyzer did not find the call; dynamic
+  dispatch, function pointers, macros and generated code can hide it. State the
+  limit when a safety claim relies on the graph.
+
+## Read the language advisory
+
+Advisories travel with the language and are reported next to results; they are
+never silently applied. Read the one returned by `list_languages` before
+quoting a finding as a defect, and mention the caveat when a finding depends on
+it.
+
+| Language | Advisory to keep in mind |
+| --- | --- |
+| C / C++ | Manual memory and no bounds checking: allocation, lifetime and unsafe-buffer rules apply in full. |
+| Java | Garbage collected: allocation-lifetime and free-after-init rules may not apply; treat manual-memory rulesets with care. |
+| Python | Dynamically typed and no preprocessor: C preprocessing and macro rules are not applicable. |
+| Rust | Ownership and borrow checking, plus `unsafe` blocks: raw-pointer and manual-free rules need review before they are reported. |
+| Go | Garbage collected, goroutines: allocation and threading rules differ from manual-memory languages. |
+| Ada | No C preprocessor, strong typing: preprocessing and macro rules are not applicable. |
+| JavaScript / TypeScript | Garbage collected and dynamic: memory and type-strictness rules differ. |
+| JSON | Data only: code rules are not applicable. |
+
+Do not suppress a finding because of an advisory. Report it together with the
+caveat, and do not switch the language to make a result look cleaner.
+
+## State the scope
+
+Name the files you passed to a tool and the tool that produced the answer. Never
+claim a review covered a file you did not pass, and never call a file clean
+because a run was empty — say which rules ran and that Zibra reported no
+findings for those files.

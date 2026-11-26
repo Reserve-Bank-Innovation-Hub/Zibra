@@ -1,0 +1,17 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "zibra",
+  "displayName": "Zibra",
+  "version": "0.1.0",
+  "description": "Code analysis, structural queries, call graphs, diagnostics and Tiger Style review for Zibra-supported languages, driven entirely by the local `zibra mcp` server.",
+  "suggestedPrompts": [
+    "Analyze the code I am working on with Zibra and explain the findings",
+    "Review the files I changed with Zibra and group the findings by priority",
+    "Trace every caller of this function with Zibra's call graph"
+  ],
+  "author": {
+    "name": "Zibra contributors"
+  },
+  "license": "Apache-2.0",
+  "keywords": ["analysis", "static-analysis", "review", "tiger-style", "mcp"]
+}

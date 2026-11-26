@@ -81,6 +81,7 @@ fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, tool_zig: []const u
         "prepare", "lower", "fix", "extend", //
         "graph",        "lexer_number",               "lexer_name",                  "split_output", //
         "thread_limit", "generated_entry_assertions", "generated_return_assertions",
+        "entry_name",
     };
     for (tool_units) |name| {
         const unit = b.addSystemCommand(&.{ tool_zig, "test" });
