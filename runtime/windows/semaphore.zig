@@ -387,7 +387,7 @@ fn valid_name(name: []const u8) bool {
     assert(name.len <= 64 * 1024 * 1024);
     assert(name.len <= 512);
     return name.len >= 2 and name.len <= 255 and name[0] == '/' and
-        std.mem.indexOfScalar(u8, name[1..], '/') == null;
+        std.mem.findScalar(u8, name[1..], '/') == null;
 }
 fn consume(count: *i32) bool {
     assert(count.* >= 0);

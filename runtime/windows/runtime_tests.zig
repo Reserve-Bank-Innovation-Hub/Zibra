@@ -170,7 +170,7 @@ test "native named semaphore synchronizes a separate executable process" {
     var executable: [4096:0]u16 = @splat(0);
     const length = GetModuleFileNameW(null, &executable, executable.len);
     try std.testing.expect(length > 0 and length < executable.len);
-    const slash = std.mem.lastIndexOfScalar(u16, executable[0..length], '\\') orelse
+    const slash = std.mem.findScalarLast(u16, executable[0..length], '\\') orelse
         return error.MissingExecutableDirectory;
     const child = "zibra-semaphore-child.exe";
     for (child, 0..) |byte, i| executable[slash + 1 + i] = byte;

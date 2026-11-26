@@ -164,13 +164,13 @@ fn check_environment(
 fn no_missing_config(stderr: []const u8) bool {
     assert(stderr.len <= 64 * 1024 * 1024);
     assert(stderr.len <= 1024 * 1024);
-    return std.mem.indexOf(u8, stderr, "taint_configs: no file") == null;
+    return std.mem.find(u8, stderr, "taint_configs: no file") == null;
 }
 
 /// Per-case positive result oracles keyed by case name.
 fn check_named_outcome(name: []const u8, candidate_stdout: []const u8) !void {
     if (std.mem.eql(u8, name, "factorial"))
-        try std.testing.expect(std.mem.indexOf(u8, candidate_stdout, "10! = 3628800") != null);
+        try std.testing.expect(std.mem.find(u8, candidate_stdout, "10! = 3628800") != null);
     if (std.mem.eql(u8, name, "powers"))
         try std.testing.expectEqualStrings("4\n", candidate_stdout);
 }
@@ -254,7 +254,7 @@ test "actual zibra executable name preserves ordinary queries and streaming disp
             const expected = std.process.Child.Term{ .exited = 0 };
             try std.testing.expectEqual(expected, observations[1].term);
             try std.testing.expectEqualStrings(observations[0].stderr, observations[1].stderr);
-            try std.testing.expect(std.mem.indexOf(u8, //
+            try std.testing.expect(std.mem.find(u8, //
                 observations[1].stdout, "\"line\"\t:\t112") != null);
         }
     }
@@ -395,9 +395,9 @@ fn require_observation(
     for ([_][]const u8{ "stdout", "stderr" }, groups) |suffix, parts| {
         const bytes = try read_capture(name, suffix);
         defer a.free(bytes);
-        for (parts) |part| try std.testing.expect(std.mem.indexOf(u8, bytes, part) != null);
-        try std.testing.expect(std.mem.indexOf(u8, bytes, "usage:") == null);
-        try std.testing.expect(std.mem.indexOf(u8, bytes, "error:") == null);
+        for (parts) |part| try std.testing.expect(std.mem.find(u8, bytes, part) != null);
+        try std.testing.expect(std.mem.find(u8, bytes, "usage:") == null);
+        try std.testing.expect(std.mem.find(u8, bytes, "error:") == null);
     }
 }
 
@@ -437,7 +437,7 @@ fn check_capture(
         else
             try std.testing.expect(bytes.len > 0);
     } else if (stderr_contains) |part| {
-        try std.testing.expect(std.mem.indexOf(u8, bytes, part) != null);
+        try std.testing.expect(std.mem.find(u8, bytes, part) != null);
     } else try std.testing.expectEqualStrings("", bytes);
 }
 
@@ -610,9 +610,9 @@ test "JSON conversion executes JUnit SARIF alternate grouping and malformed inpu
     const converted = try std.Io.Dir.cwd().readFileAlloc(io, //
         "evidence/diff-convert-sarif.candidate.stdout", a, .limited(16384));
     defer a.free(converted);
-    try std.testing.expect(std.mem.indexOf(u8, converted, "\"startLine\": 12") != null);
-    try std.testing.expect(std.mem.indexOf(u8, converted, "\"endLine\": 15") != null);
-    try std.testing.expect(std.mem.indexOf(u8, converted, "\"uri\": \"other.c\"") != null);
+    try std.testing.expect(std.mem.find(u8, converted, "\"startLine\": 12") != null);
+    try std.testing.expect(std.mem.find(u8, converted, "\"endLine\": 15") != null);
+    try std.testing.expect(std.mem.find(u8, converted, "\"uri\": \"other.c\"") != null);
 }
 
 test "statement counter covers empty files line buffers and count limits" {
@@ -709,7 +709,7 @@ test "stdin source streaming text command sessions and external preprocessing" {
         "evidence/diff-external-preprocessor.candidate.stdout", //
         a, .limited(65536));
     defer a.free(output);
-    try std.testing.expect(std.mem.indexOf(u8, output, "return ( 3 )") != null);
+    try std.testing.expect(std.mem.find(u8, output, "return ( 3 )") != null);
     const retained = try std.Io.Dir.cwd().readFileAlloc(io, //
         "evidence/stdin-source.c", a, .limited(4096));
     defer a.free(retained);
@@ -1777,8 +1777,8 @@ test "zibra-extension ticks on reads Rust lifetimes and Ada attributes as tick t
     defer a.free(original.stdout);
     defer a.free(original.stderr);
     const hint = "no such command: 'ticks'";
-    try std.testing.expect(std.mem.indexOf(u8, original.stdout, hint) != null);
-    try std.testing.expect(std.mem.indexOf(u8, original.stdout, "1:chr='a>(x: &' ") != null);
+    try std.testing.expect(std.mem.find(u8, original.stdout, hint) != null);
+    try std.testing.expect(std.mem.find(u8, original.stdout, "1:chr='a>(x: &' ") != null);
 }
 
 test "zibra-extension ticks reports missing and unrecognized flags" {

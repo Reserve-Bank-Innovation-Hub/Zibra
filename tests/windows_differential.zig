@@ -96,7 +96,7 @@ fn check_outcome(
     args: []const []const u8,
     positive: ?[]const u8,
 ) !void {
-    try std.testing.expect(std.mem.indexOf(u8, result.stderr, "taint_configs: no file") == null);
+    try std.testing.expect(std.mem.find(u8, result.stderr, "taint_configs: no file") == null);
     if (fixed_rand) {
         try std.testing.expectEqualStrings("", result.stderr);
         try std.testing.expectEqual(
@@ -107,8 +107,8 @@ fn check_outcome(
     if (positive) |text| {
         try std.testing.expectEqual(std.process.Child.Term{ .exited = 0 }, result.term);
         try std.testing.expect(
-            std.mem.indexOf(u8, result.stdout, text) != null or
-                std.mem.indexOf(u8, result.stderr, text) != null,
+            std.mem.find(u8, result.stdout, text) != null or
+                std.mem.find(u8, result.stderr, text) != null,
         );
     }
 }
@@ -365,7 +365,7 @@ test "native installed zibra exe name executes main query and streaming validati
     defer a.free(query.stderr);
     try std.testing.expectEqual(std.process.Child.Term{ .exited = 0 }, query.term);
     try std.testing.expectEqualStrings("", query.stderr);
-    try std.testing.expect(std.mem.indexOf(u8, query.stdout, "\"line\"\t:\t112") != null);
+    try std.testing.expect(std.mem.find(u8, query.stdout, "\"line\"\t:\t112") != null);
     const invalid_stream = try std.process.run(a, io, //
         .{
             .argv = &.{
@@ -379,7 +379,7 @@ test "native installed zibra exe name executes main query and streaming validati
     defer a.free(invalid_stream.stderr);
     try std.testing.expectEqual(std.process.Child.Term{ .exited = 1 }, invalid_stream.term);
     try std.testing.expectEqualStrings("", invalid_stream.stdout);
-    try std.testing.expect(std.mem.indexOf(u8, //
+    try std.testing.expect(std.mem.find(u8, //
         invalid_stream.stderr, "error: cannot use Ncore>1 with streaming input") != null);
 }
 

@@ -47,3 +47,6 @@ evidence/**/candidate
 evidence/**/unsigned-control
 evidence/**/*.tmp*
 tooling/zibra-thread-trace
+
+# Stray tool output / local scratch
+session

@@ -87,9 +87,9 @@ fn check_outcome(schedule: []const u8, original: std.process.RunResult) !void {
         );
         return;
     }
-    const first = std.mem.indexOf(u8, original.stdout, "12  return 0") orelse
+    const first = std.mem.find(u8, original.stdout, "12  return 0") orelse
         return error.MissingFirstOrder;
-    const second = std.mem.indexOf(u8, original.stdout, "112  return NULL") orelse
+    const second = std.mem.find(u8, original.stdout, "112  return NULL") orelse
         return error.MissingSecondOrder;
     try std.testing.expect(if (std.mem.eql(u8, schedule, "2")) second < first else first < second);
 }
