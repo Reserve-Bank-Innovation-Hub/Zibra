@@ -1,1 +1,1 @@
-process.Child.Term{ .Signal = 6 }
+.{ .signal = .ABRT }

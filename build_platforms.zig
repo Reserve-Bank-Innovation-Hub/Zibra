@@ -119,14 +119,14 @@ fn build_cross(
     assert(b.graph.zig_exe.len > 0);
     const windows = target.result.os.tag == .windows;
     const linkage: std.builtin.LinkMode = if (windows) .static else .dynamic;
-    const zig14_help = "Zig 0.14.1 executable for translation-tool tests";
-    const zig14 = b.option([]const u8, "zig14", zig14_help) orelse "zig-0.14.1";
+    const tool_zig_help = "Zig executable used for translation-tool tests";
+    const tool_zig = b.option([]const u8, "tool-zig", tool_zig_help) orelse b.graph.zig_exe;
     const lib17_help = "Zig 0.17 library directory for translation fixtures";
     const lib17 = b.option([]const u8, "zig17-lib", lib17_help) orelse
         b.pathJoin(&.{ std.fs.path.dirname(b.graph.zig_exe).?, "lib" });
     const translator = b.addSystemCommand(&.{ b.graph.zig_exe, "build", "--release=safe", "-j1" });
     translator.setCwd(b.path("tooling/packages/translate-c"));
-    _ = add_repair_tests(b, &translator.step, zig14, lib17);
+    _ = add_repair_tests(b, &translator.step, tool_zig, lib17);
     const arch = @tagName(target.result.cpu.arch);
     const tag = if (windows) "x86_64-windows-gnu" else b.fmt("{s}-macos", .{arch});
     const root = b.fmt("generated/targets/{s}", .{tag});
@@ -232,15 +232,15 @@ fn add_cross_standalone(
 pub fn add_repair_tests(
     b: *std.Build,
     dependency: *std.Build.Step,
-    zig14: []const u8,
+    tool_zig: []const u8,
     lib17: []const u8,
 ) *std.Build.Step {
-    assert(zig14.len <= 64 * 1024 * 1024);
+    assert(tool_zig.len <= 64 * 1024 * 1024);
     assert(lib17.len <= 64 * 1024 * 1024);
     const repairs_help = "Executed host repair regressions and Darwin object checks";
     const step = b.step("test-platform-repairs", repairs_help);
     const darwin_args = &.{
-        zig14,                "test",            "tools/darwin_tests.zig", //
+        tool_zig,             "test",            "tools/darwin_tests.zig", //
         "--global-cache-dir", "tooling/cache14",
     };
     const tests = b.addSystemCommand(darwin_args);
@@ -250,14 +250,14 @@ pub fn add_repair_tests(
     tests.setEnvironmentVariable("ZIBRA_TRANSLATE_C", translator_path);
     tests.step.dependOn(dependency);
     const macho_args = &.{
-        zig14,                "test",            "tools/macho_audit.zig", //
+        tool_zig,             "test",            "tools/macho_audit.zig", //
         "--global-cache-dir", "tooling/cache14",
     };
     const audit_tests = b.addSystemCommand(macho_args);
     audit_tests.setCwd(b.path(""));
     audit_tests.step.dependOn(&tests.step);
     const abi_args = &.{
-        zig14,                "test",            "tools/windows_abi_tests.zig", //
+        tool_zig,             "test",            "tools/windows_abi_tests.zig", //
         "--global-cache-dir", "tooling/cache14",
     };
     const windows_tests = b.addSystemCommand(abi_args);
@@ -267,7 +267,7 @@ pub fn add_repair_tests(
     windows_tests.setEnvironmentVariable("ZIBRA_TRANSLATE_C", translator_path);
     windows_tests.step.dependOn(&audit_tests.step);
     const regex_args = &.{
-        zig14,                "test",            "tools/regex_tests.zig", //
+        tool_zig,             "test",            "tools/regex_tests.zig", //
         "--global-cache-dir", "tooling/cache14",
     };
     const regex_tests = b.addSystemCommand(regex_args);
@@ -275,7 +275,7 @@ pub fn add_repair_tests(
     regex_tests.setEnvironmentVariable("ZIBRA_ZIG17", b.graph.zig_exe);
     regex_tests.step.dependOn(&windows_tests.step);
     const pe_args = &.{
-        zig14,                "test",            "tools/pe_audit.zig", //
+        tool_zig,             "test",            "tools/pe_audit.zig", //
         "--global-cache-dir", "tooling/cache14",
     };
     const pe_tests = b.addSystemCommand(pe_args);

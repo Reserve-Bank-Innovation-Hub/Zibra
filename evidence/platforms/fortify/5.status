@@ -1,3 +1,3 @@
-reference=process.Child.Term{ .Exited = 0 }
-candidate=process.Child.Term{ .Exited = 0 }
+reference=exited with code 0
+candidate=exited with code 0
 match=true

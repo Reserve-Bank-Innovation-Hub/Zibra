@@ -63,17 +63,17 @@ pub fn build(b: *std.Build) void {
     // The translation tools now target 0.17.1 like the rest of the tree. The
     // old name is kept as an override so a pinned compiler can still be tested.
     const tool_zig_help = "Zig executable used for translation-tool unit tests";
-    const zig14 = b.option([]const u8, "zig14", tool_zig_help) orelse b.graph.zig_exe;
-    add_tools_step(b, test_step, zig14);
-    add_schedules(b, target, optimize, launcher, trace, test_step, zig14);
+    const tool_zig = b.option([]const u8, "tool-zig", tool_zig_help) orelse b.graph.zig_exe;
+    add_tools_step(b, test_step, tool_zig);
+    add_schedules(b, target, optimize, launcher, trace, test_step, tool_zig);
     const apps_step = b.step("apps", "Build every translated auxiliary application and example");
     add_apps_step(b, target, optimize, distribution, opts, apps_step);
 }
 
 /// Wires translation-tool unit tests, replay and platform-repair tests.
-fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, zig14: []const u8) void {
-    assert(zig14.len <= 64 * 1024 * 1024);
-    const tools_help = "Unit tests for the Zig translation tools (requires Zig 0.14.1)";
+fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, tool_zig: []const u8) void {
+    assert(tool_zig.len <= 64 * 1024 * 1024);
+    const tools_help = "Unit tests for the Zig translation tools";
     const tools_step = b.step("test-tools", tools_help);
     var previous: ?*std.Build.Step = null;
     const tool_units = [_][]const u8{
@@ -82,7 +82,7 @@ fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, zig14: []const u8) 
         "thread_limit", "generated_entry_assertions", "generated_return_assertions",
     };
     for (tool_units) |name| {
-        const unit = b.addSystemCommand(&.{ zig14, "test" });
+        const unit = b.addSystemCommand(&.{ tool_zig, "test" });
         unit.addFileArg(b.path(b.fmt("tools/{s}.zig", .{name})));
         unit.addArgs(&.{ "--global-cache-dir", "tooling/cache14" });
         unit.setCwd(b.path(""));
@@ -91,7 +91,7 @@ fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, zig14: []const u8) 
         tools_step.dependOn(&unit.step);
     }
     // Runtime CPU probe and SIMD kernel dispatch.
-    const cpu_unit = b.addSystemCommand(&.{ zig14, "test" });
+    const cpu_unit = b.addSystemCommand(&.{ tool_zig, "test" });
     cpu_unit.addFileArg(b.path("runtime/cpu.zig"));
     cpu_unit.addArgs(&.{ "--global-cache-dir", "tooling/cache14" });
     cpu_unit.setCwd(b.path(""));
@@ -103,12 +103,12 @@ fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, zig14: []const u8) 
     translator_build.setCwd(b.path("tooling/packages/translate-c"));
     if (previous) |dependency| translator_build.step.dependOn(dependency);
     const cf_args = &.{
-        zig14,                "test",            "tools/control_flow_tests.zig", //
+        tool_zig,             "test",            "tools/control_flow_tests.zig", //
         "--global-cache-dir", "tooling/cache14",
     };
     const execution = b.addSystemCommand(cf_args);
     execution.setCwd(b.path(""));
-    execution.setEnvironmentVariable("ZIBRA_ZIG14", zig14);
+    execution.setEnvironmentVariable("ZIBRA_TOOL_ZIG", tool_zig);
     execution.setEnvironmentVariable("ZIBRA_ZIG17", b.graph.zig_exe);
     const lib17_help = "Zig 0.17 library directory for translation fixtures";
     // A system install puts the library at /usr/lib/zig, not beside the binary;
@@ -119,9 +119,9 @@ fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, zig14: []const u8) 
     execution.setEnvironmentVariable("ZIBRA_TRANSLATE_C", translator_path);
     execution.step.dependOn(&translator_build.step);
     tools_step.dependOn(&execution.step);
-    tools_step.dependOn(add_replay_tests(b, previous.?, zig14));
+    tools_step.dependOn(add_replay_tests(b, previous.?, tool_zig));
     const repairs = @import("build_platforms.zig").add_repair_tests;
-    tools_step.dependOn(repairs(b, &execution.step, zig14, lib17));
+    tools_step.dependOn(repairs(b, &execution.step, tool_zig, lib17));
     test_step.dependOn(tools_step);
 }
 
@@ -133,13 +133,13 @@ fn add_schedules(
     launcher: *std.Build.Step.Compile,
     trace: *std.Build.Step.Compile,
     test_step: *std.Build.Step,
-    zig14: []const u8,
+    tool_zig: []const u8,
 ) void {
-    assert(zig14.len <= 64 * 1024 * 1024);
+    assert(tool_zig.len <= 64 * 1024 * 1024);
     // The cache flag must precede the script path; after it, zig would treat it as
     // a program argument.
     const instrumentation = b.addSystemCommand(&.{
-        zig14, "run", "--global-cache-dir", "tooling/cache14", "tools/instrument.zig",
+        tool_zig, "run", "--global-cache-dir", "tooling/cache14", "tools/instrument.zig",
     });
     instrumentation.setCwd(b.path(""));
     instrumentation.has_side_effects = true;
@@ -590,8 +590,8 @@ const cwe_parts = [_][]const u8{
 /// tool refactors without the pinned translation compiler. The Linux and macOS
 /// prepare stages preprocess again with the running Zig, and the Windows stage
 /// needs `clang` on PATH for its AST input.
-fn add_replay_tests(b: *std.Build, dependency: *std.Build.Step, zig14: []const u8) *std.Build.Step {
-    assert(zig14.len <= 64 * 1024 * 1024);
+fn add_replay_tests(b: *std.Build, dependency: *std.Build.Step, tool_zig: []const u8) *std.Build.Step {
+    assert(tool_zig.len <= 64 * 1024 * 1024);
     assert(b.graph.zig_exe.len > 0);
     const replay_help = "Replay translation-tool stages against generated/ for all targets";
     const step = b.step("test-replay", replay_help);
@@ -601,7 +601,7 @@ fn add_replay_tests(b: *std.Build, dependency: *std.Build.Step, zig14: []const u
     };
     for (replay_targets) |target| {
         const replay_args = &.{
-            zig14, "run", "-O", "ReleaseSafe", //
+            tool_zig, "run", "-O", "ReleaseSafe", //
             "tools/replay.zig", "--global-cache-dir", //
             "tooling/cache14", "--", target, "--prepare", //
         };
