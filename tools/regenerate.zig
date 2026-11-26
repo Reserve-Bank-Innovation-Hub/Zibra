@@ -123,7 +123,7 @@ fn configure(
         args[1], "cc", "-target", target_name, "-dM", "-E", "-x", "c", "/dev/null",
     });
     const unsigned_char = std.mem.find(u8, target_macros, "#define __CHAR_UNSIGNED__");
-    if (target == .windows) try windows_tools.prepare_includes(allocator);
+    if (target == .windows) try windows_tools.prepare_includes(allocator, io);
     const linux = target == .linux;
     const config: Config = .{
         .zig = args[1],

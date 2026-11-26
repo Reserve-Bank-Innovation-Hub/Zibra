@@ -26,8 +26,8 @@ const VariadicDefinition = struct {
 
 pub fn prepare(allocator: Allocator, input: []const u8, ast: std.json.Value) !Prepared {
     assert(input.len <= 64 * 1024 * 1024);
-    var output = std.ArrayList(u8).init(allocator);
-    var functions = std.ArrayList([]const u8).init(allocator);
+    var output: std.ArrayList(u8) = .empty;
+    var functions: std.ArrayList([]const u8) = .empty;
     var cursor: usize = 0;
     for (ast.object.get("inner").?.array.items) |decl| {
         const definition = try variadic_definition(decl) orelse continue;
@@ -37,12 +37,12 @@ pub fn prepare(allocator: Allocator, input: []const u8, ast: std.json.Value) !Pr
         if (range.start < cursor or name_start < range.start or
             name_start + definition.name.len > block.start or block.end != range.end)
             return error.UnsupportedVariadicFunctionRange;
-        try output.appendSlice(input[cursor..range.start]);
+        try output.appendSlice(allocator, input[cursor..range.start]);
         try emit_helper(allocator, &output, input, definition);
         cursor = range.end;
-        try functions.append(definition.name);
+        try functions.append(allocator, definition.name);
     }
-    try output.appendSlice(input[cursor..]);
+    try output.appendSlice(allocator, input[cursor..]);
     assert(cursor <= input.len);
     return .{ .output = output.items, .functions = functions.items };
 }
@@ -82,14 +82,14 @@ fn emit_helper(
     if (std.mem.count(u8, params, "...") != 1) return error.VariadicParameterChanged;
     const helper = try std.fmt.allocPrint(allocator, "__zibra_va_{s}", .{definition.name});
     // Keep the exact declaration and its linkage/attributes visible to C.
-    try output.appendSlice(input[range.start..block.start]);
-    try output.appendSlice(";\n");
-    try output.appendSlice(input[range.start..name_start]);
-    try output.appendSlice(helper);
+    try output.appendSlice(allocator, input[range.start..block.start]);
+    try output.appendSlice(allocator, ";\n");
+    try output.appendSlice(allocator, input[range.start..name_start]);
+    try output.appendSlice(allocator, helper);
     const list = "__builtin_va_list __zibra_incoming_varargs";
-    try output.appendSlice(try std.mem.replaceOwned(u8, allocator, params, "...", list));
-    try output.appendSlice(try prepare_body(allocator, input[block.start..block.end]));
-    try output.append('\n');
+    try output.appendSlice(allocator, try std.mem.replaceOwned(u8, allocator, params, "...", list));
+    try output.appendSlice(allocator, try prepare_body(allocator, input[block.start..block.end]));
+    try output.append(allocator, '\n');
 }
 
 fn token_text(body: []const u8, token: @import("prepare.zig").Token) []const u8 {
@@ -102,7 +102,7 @@ fn token_text(body: []const u8, token: @import("prepare.zig").Token) []const u8 
 /// `va_end(list)` by a no-op; the caller owns the list lifetime.
 fn prepare_body(allocator: Allocator, body: []const u8) ![]const u8 {
     const tokens = try tokenize(allocator, body);
-    var output = std.ArrayList(u8).init(allocator);
+    var output: std.ArrayList(u8) = .empty;
     var cursor: usize = 0;
     var starts: usize = 0;
     var ends: usize = 0;
@@ -122,13 +122,13 @@ fn prepare_body(allocator: Allocator, body: []const u8) ![]const u8 {
             return error.UnsupportedVaOperand;
         if (start and !std.mem.eql(u8, token_text(body, tokens[i + 3]), ","))
             return error.UnsupportedVaStart;
-        try output.appendSlice(body[cursor..token.start]);
+        try output.appendSlice(allocator, body[cursor..token.start]);
         if (start) {
             starts += 1;
-            try output.writer().print("({s} = __zibra_incoming_varargs)", .{variable});
+            try output.print(allocator, "({s} = __zibra_incoming_varargs)", .{variable});
         } else {
             ends += 1;
-            try output.appendSlice("((void)0)");
+            try output.appendSlice(allocator, "((void)0)");
         }
         cursor = tokens[closing].end;
         assert(cursor > token.end);
@@ -136,7 +136,7 @@ fn prepare_body(allocator: Allocator, body: []const u8) ![]const u8 {
     // All pinned MinGW wrappers start/end exactly one list. Changed input fails.
     if (starts != 1 or ends != 1) return error.VariadicLifetimeChanged;
     assert(cursor <= body.len);
-    try output.appendSlice(body[cursor..]);
+    try output.appendSlice(allocator, body[cursor..]);
     return output.items;
 }
 
@@ -148,7 +148,7 @@ pub fn restore(
     input: [:0]const u8,
     functions: []const []const u8,
 ) ![]const u8 {
-    var tree = try Ast.parse(allocator, input, .zig);
+    var tree = try Ast.parse(allocator, input, .{});
     defer tree.deinit(allocator);
     if (tree.errors.len != 0) return error.InvalidVariadicZig;
     // Maps each expected function to whether its prototype was restored.
@@ -159,10 +159,10 @@ pub fn restore(
         entry.value_ptr.* = false;
     }
     assert(names.count() == functions.len);
-    var output = std.ArrayList(u8).init(allocator);
+    var output: std.ArrayList(u8) = .empty;
     var cursor: usize = 0;
     for (tree.rootDecls()) |node| {
-        cursor = try restore_prototype(&tree, &names, &output, cursor, node);
+        cursor = try restore_prototype(&tree, &names, allocator, &output, cursor, node);
     }
     var iterator = names.iterator();
     while (iterator.next()) |entry| if (!entry.value_ptr.*) {
@@ -170,12 +170,12 @@ pub fn restore(
         return error.MissingVariadicPrototype;
     };
     assert(cursor <= input.len);
-    try output.appendSlice(input[cursor..]);
+    try output.appendSlice(allocator, input[cursor..]);
     if (functions.len != 0) {
-        if (std.mem.indexOf(u8, input, "llvm.va_start") != null or
-            std.mem.indexOf(u8, input, "llvm.va_end") != null)
+        if (std.mem.find(u8, input, "llvm.va_start") != null or
+            std.mem.find(u8, input, "llvm.va_end") != null)
             return error.VariadicIntrinsicCollision;
-        try output.appendSlice(va_intrinsics);
+        try output.appendSlice(allocator, va_intrinsics);
     }
     return output.items;
 }
@@ -185,6 +185,7 @@ pub fn restore(
 fn restore_prototype(
     tree: *const Ast,
     names: *std.StringHashMap(bool),
+    allocator: Allocator,
     output: *std.ArrayList(u8),
     cursor: usize,
     node: Ast.Node.Index,
@@ -194,34 +195,36 @@ fn restore_prototype(
     const token = proto.name_token orelse return cursor;
     const name = tree.tokenSlice(token);
     const found = names.getPtr(name) orelse return cursor;
-    if (found.* or tree.nodes.items(.tag)[node] == .fn_decl)
-        return error.UnexpectedVariadicDefinition;
+    if (found.* or tree.nodeTag(node) == .fn_decl) return error.UnexpectedVariadicDefinition;
     const modifier = proto.extern_export_inline_token;
-    if (modifier == null or tree.tokens.items(.tag)[modifier.?] != .keyword_extern or
-        proto.ast.callconv_expr != 0)
+    if (modifier == null or tree.tokenTag(modifier.?) != .keyword_extern or
+        proto.ast.callconv_expr != .none)
         return error.UnexpectedVariadicPrototype;
     found.* = true;
     const starts = tree.tokens.items(.start);
     const input = tree.source;
     const start = starts[proto.firstToken()];
     const end = starts[tree.lastToken(node)] + tree.tokenSlice(tree.lastToken(node)).len;
-    const return_start = starts[tree.firstToken(proto.ast.return_type)];
+    // An absent return type kept index 0 before Ast typed the field as an
+    // optional index, so `.root` preserves that reading.
+    const return_node = proto.ast.return_type.unwrap() orelse .root;
+    const return_start = starts[tree.firstToken(return_node)];
     assert(cursor <= start);
     assert(start < return_start and return_start < end);
-    try output.appendSlice(input[cursor..start]);
-    try output.appendSlice("pub fn ");
-    try output.appendSlice(input[starts[token]..return_start]);
-    try output.appendSlice("callconv(.c) ");
-    try output.appendSlice(tree.getNodeSource(proto.ast.return_type));
+    try output.appendSlice(allocator, input[cursor..start]);
+    try output.appendSlice(allocator, "pub fn ");
+    try output.appendSlice(allocator, input[starts[token]..return_start]);
+    try output.appendSlice(allocator, "callconv(.c) ");
+    try output.appendSlice(allocator, tree.getNodeSource(return_node));
     // Zig17's std.lang.VaList rejects Windows LLVM code generation. Use
     // the pointer-valued Win64 list and the same typed LLVM intrinsics as
     // Clang, without depending on the disabled generic builtin.
-    try output.appendSlice(" {\n    var __zibra_ap: [*c]u8 = undefined;\n" ++
+    try output.appendSlice(allocator, " {\n    var __zibra_ap: [*c]u8 = undefined;\n" ++
         "    @\"llvm.va_start.p0\"(@ptrCast(&__zibra_ap));\n" ++
         "    defer @\"llvm.va_end.p0\"(@ptrCast(&__zibra_ap));\n    return ");
-    try output.writer().print("__zibra_va_{s}(", .{name});
-    try emit_forward_arguments(tree, proto, output);
-    try output.appendSlice("@ptrCast(__zibra_ap));\n}\n");
+    try output.print(allocator, "__zibra_va_{s}(", .{name});
+    try emit_forward_arguments(tree, proto, allocator, output);
+    try output.appendSlice(allocator, "@ptrCast(__zibra_ap));\n}\n");
     var next = end;
     if (next < input.len and input[next] == ';') next += 1;
     assert(next > cursor);
@@ -232,18 +235,19 @@ fn restore_prototype(
 fn emit_forward_arguments(
     tree: *const Ast,
     proto: Ast.full.FnProto,
+    allocator: Allocator,
     output: *std.ArrayList(u8),
 ) !void {
     var iterator = proto.iterate(tree);
     var ellipsis: usize = 0;
     while (iterator.next()) |param| {
         if (param.anytype_ellipsis3) |ellipsis_token| {
-            if (tree.tokens.items(.tag)[ellipsis_token] != .ellipsis3)
+            if (tree.tokenTag(ellipsis_token) != .ellipsis3)
                 return error.UnexpectedVariadicParameter;
             ellipsis += 1;
         } else {
             const parameter_name = param.name_token orelse return error.UnnamedVariadicParameter;
-            try output.writer().print("{s}, ", .{tree.tokenSlice(parameter_name)});
+            try output.print(allocator, "{s}, ", .{tree.tokenSlice(parameter_name)});
         }
     }
     if (ellipsis != 1) return error.MissingVariadicParameter;
@@ -274,8 +278,8 @@ test "Windows va_list forwarding preserves list operand and checks lifetime coun
     const body = "{ va_list ap; __builtin_va_start(ap, last); int r = vf(ap); " ++
         "__builtin_va_end(ap); return r; }";
     const result = try prepare_body(allocator, body);
-    try std.testing.expect(std.mem.indexOf(u8, result, "(ap = __zibra_incoming_varargs)") != null);
-    try std.testing.expect(std.mem.indexOf(u8, result, "vf(ap)") != null);
+    try std.testing.expect(std.mem.find(u8, result, "(ap = __zibra_incoming_varargs)") != null);
+    try std.testing.expect(std.mem.find(u8, result, "vf(ap)") != null);
     const empty = prepare_body(allocator, "{ return 0; }");
     try std.testing.expectError(error.VariadicLifetimeChanged, empty);
     try std.testing.expectError(

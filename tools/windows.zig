@@ -47,16 +47,16 @@ pub fn prepare(allocator: Allocator, input: []const u8, ast: std.json.Value) !Pr
     assert(input.len <= 64 * 1024 * 1024);
     const forwarded = try variadic.prepare(allocator, input, ast);
     var output = forwarded.output;
-    var declarations = std.ArrayList(u8).init(allocator);
+    var declarations: std.ArrayList(u8) = .empty;
     for (intrinsic_calls) |item| {
         const count = std.mem.count(u8, output, item.original);
         if (count > 1) return error.DuplicateWindowsIntrinsic;
         if (count == 1) {
             const original = item.original;
             output = try std.mem.replaceOwned(u8, allocator, output, original, item.replacement);
-            try declarations.appendSlice(item.declaration);
+            try declarations.appendSlice(allocator, item.declaration);
         }
-        assert(std.mem.indexOf(u8, output, item.original) == null);
+        assert(std.mem.find(u8, output, item.original) == null);
     }
     return .{
         .output = try std.mem.concat(allocator, u8, &.{ declarations.items, output }),
@@ -73,7 +73,7 @@ pub fn fix(allocator: Allocator, input: [:0]const u8, functions: []const []const
         if (count == 1) {
             output = try std.mem.replaceOwned(u8, allocator, output, item.declaration, item.body);
         }
-        assert(std.mem.indexOf(u8, output, item.declaration) == null);
+        assert(std.mem.find(u8, output, item.declaration) == null);
     }
     return output;
 }
@@ -146,12 +146,14 @@ const include_files = [_]struct { path: []const u8, data: []const u8 }{
 };
 
 /// Write the Windows include directory relative to the current directory.
-pub fn prepare_includes(allocator: Allocator) !void {
+pub fn prepare_includes(allocator: Allocator, io: std.Io) !void {
     const header_size_max = 64 * 1024;
-    const header = try std.fs.cwd().readFileAlloc(
-        allocator,
+    const cwd = std.Io.Dir.cwd();
+    const header = try cwd.readFileAlloc(
+        io,
         "runtime/windows/reference/regex/regex.h",
-        header_size_max,
+        allocator,
+        .limited(header_size_max),
     );
     assert(header.len <= header_size_max);
     const needle = "#include <features.h>\n\n#define __NEED_regoff_t\n#define __NEED_size_t\n\n" ++
@@ -160,11 +162,11 @@ pub fn prepare_includes(allocator: Allocator) !void {
     const replacement = "#include <stddef.h>\ntypedef ptrdiff_t regoff_t;";
     const output = try std.mem.replaceOwned(u8, allocator, header, needle, replacement);
     assert(output.len == header.len - needle.len + replacement.len);
-    try std.fs.cwd().makePath("runtime/windows/include");
-    try std.fs.cwd().makePath("runtime/windows/include/sys");
-    try std.fs.cwd().writeFile(.{ .sub_path = "runtime/windows/include/regex.h", .data = output });
+    try cwd.createDirPath(io, "runtime/windows/include");
+    try cwd.createDirPath(io, "runtime/windows/include/sys");
+    try cwd.writeFile(io, .{ .sub_path = "runtime/windows/include/regex.h", .data = output });
     for (include_files) |file| {
         assert(std.mem.startsWith(u8, file.data, license_header));
-        try std.fs.cwd().writeFile(.{ .sub_path = file.path, .data = file.data });
+        try cwd.writeFile(io, .{ .sub_path = file.path, .data = file.data });
     }
 }

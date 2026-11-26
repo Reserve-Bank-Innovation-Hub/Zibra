@@ -6,26 +6,35 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
-const RunResult = std.process.Child.RunResult;
+const Io = std.Io;
 const print = std.fmt.allocPrint;
 const windows = @import("windows.zig");
 const restore_coff_aliases = @import("darwin.zig").restore_coff_aliases;
 
 const root = "evidence/platforms/windows-abi";
 
+/// The test runner supplies the process io implementation and environment.
+fn test_io() Io {
+    return std.testing.io;
+}
+
 test "actual generated Windows main-name helper recognizes installed exe paths" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const allocator = arena.allocator();
-    const zig = try std.process.getEnvVarOwned(allocator, "ZIBRA_ZIG17");
-    const source_bytes = try std.fs.cwd().readFileAlloc(
-        allocator,
+    const io = test_io();
+    const cwd = Io.Dir.cwd();
+    const environ = std.testing.environ;
+    const zig = try environ.getAlloc(allocator, "ZIBRA_ZIG17");
+    const source_bytes = try cwd.readFileAlloc(
+        io,
         "generated/targets/x86_64-windows-gnu/src/cobra_prep.zig",
-        4 * 1024 * 1024,
+        allocator,
+        .limited(4 * 1024 * 1024),
     );
-    const start = std.mem.indexOf(u8, source_bytes, "fn __zibra_main_name(") orelse
+    const start = std.mem.find(u8, source_bytes, "fn __zibra_main_name(") orelse
         return error.MissingMainNameHelper;
-    const extension_marker = std.mem.indexOf(u8, source_bytes[start..], //
+    const extension_marker = std.mem.find(u8, source_bytes[start..], //
         "\n// Zibra extension (Apache-2.0)");
     // The relex extension is appended after the main-name helper; the fixture
     // compiles the helper standalone and must not include the extension code.
@@ -33,11 +42,11 @@ test "actual generated Windows main-name helper recognizes installed exe paths" 
         source_bytes[start .. start + at]
     else
         source_bytes[start..];
-    try std.testing.expect(std.mem.indexOf(u8, helper, "basenameWindows") != null);
+    try std.testing.expect(std.mem.find(u8, helper, "basenameWindows") != null);
     const fixture = try std.mem.concat(allocator, u8, &.{ helper, main_name_driver });
-    try std.fs.cwd().makePath(root);
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/dispatch.zig", .data = fixture });
-    _ = try command(allocator, &.{ zig, "run", root ++ "/dispatch.zig", "-lc" });
+    try cwd.createDirPath(io, root);
+    try cwd.writeFile(io, .{ .sub_path = root ++ "/dispatch.zig", .data = fixture });
+    _ = try command(allocator, io, &.{ zig, "run", root ++ "/dispatch.zig", "-lc" });
     const changed = windows.fix_main_name(allocator, "", "src/cobra_prep.c");
     try std.testing.expectError(error.WindowsMainNameShapeChanged, changed);
 }
@@ -69,83 +78,88 @@ test "Win64 translated variadic wrappers and COFF aliases execute with original 
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const allocator = arena.allocator();
+    const io = test_io();
+    const cwd = Io.Dir.cwd();
+    const environ = std.testing.environ;
     const tools: Tools = .{
-        .zig = try std.process.getEnvVarOwned(allocator, "ZIBRA_ZIG17"),
-        .lib = try std.process.getEnvVarOwned(allocator, "ZIBRA_LIB17"),
-        .translator = try std.process.getEnvVarOwned(allocator, "ZIBRA_TRANSLATE_C"),
+        .zig = try environ.getAlloc(allocator, "ZIBRA_ZIG17"),
+        .lib = try environ.getAlloc(allocator, "ZIBRA_LIB17"),
+        .translator = try environ.getAlloc(allocator, "ZIBRA_TRANSLATE_C"),
     };
-    try std.fs.cwd().makePath(root);
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/original.c", .data = source });
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/driver.zig", .data = driver });
-    try write_translation(allocator, tools);
-    try build_objects(allocator, tools.zig);
-    var observations: [2]RunResult = undefined;
+    try cwd.createDirPath(io, root);
+    try cwd.writeFile(io, .{ .sub_path = root ++ "/original.c", .data = source });
+    try cwd.writeFile(io, .{ .sub_path = root ++ "/driver.zig", .data = driver });
+    try write_translation(allocator, io, tools);
+    try build_objects(allocator, io, tools.zig);
+    var observations: [2]std.process.RunResult = undefined;
     for ([_][]const u8{ "original", "translated" }, 0..) |name, i| {
-        observations[i] = try run_converted(allocator, tools.zig, name);
+        observations[i] = try run_converted(allocator, io, tools.zig, name);
     }
-    const exited = std.process.Child.Term{ .Exited = 0 };
+    const exited = std.process.Child.Term{ .exited = 0 };
     try std.testing.expectEqual(exited, observations[0].term);
     try std.testing.expectEqualStrings("0\n7\n28\n1625\n115\n123\n", observations[0].stdout);
     try std.testing.expectEqualStrings("", observations[0].stderr);
     try std.testing.expectEqual(observations[0].term, observations[1].term);
     try std.testing.expectEqualStrings(observations[0].stdout, observations[1].stdout);
     try std.testing.expectEqualStrings(observations[0].stderr, observations[1].stderr);
-    try check_traps(allocator);
+    try check_traps(allocator, io);
 }
 
 /// Prepare, translate, alias, and repair the C fixture into translated.zig.
-fn write_translation(allocator: Allocator, tools: Tools) !void {
-    const ast_json = try command(allocator, &.{
+fn write_translation(allocator: Allocator, io: Io, tools: Tools) !void {
+    const cwd = Io.Dir.cwd();
+    const ast_json = try command(allocator, io, &.{
         "clang",         "-target", "x86_64-w64-windows-gnu", "-std=c99",
         "-fsyntax-only", "-Xclang", "-ast-dump=json",         root ++ "/original.c",
     });
     const ast = try std.json.parseFromSlice(std.json.Value, allocator, ast_json, .{});
     const prepared = try windows.prepare(allocator, source, ast.value);
     try std.testing.expectEqual(@as(usize, 3), prepared.functions.len);
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/prepared.c", .data = prepared.output });
+    try cwd.writeFile(io, .{ .sub_path = root ++ "/prepared.c", .data = prepared.output });
     const lib_arg = try print(allocator, "--zig-lib={s}", .{tools.lib});
-    const raw = try command(allocator, &.{
+    const raw = try command(allocator, io, &.{
         tools.translator, "--target=x86_64-windows-gnu", "-lc",
         lib_arg,          "--",                          root ++ "/prepared.c",
     });
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/raw.zig", .data = raw });
-    try std.testing.expect(std.mem.indexOf(u8, raw, "demoted to extern") == null);
-    const raw_z = try allocator.dupeZ(u8, raw);
+    try cwd.writeFile(io, .{ .sub_path = root ++ "/raw.zig", .data = raw });
+    try std.testing.expect(std.mem.find(u8, raw, "demoted to extern") == null);
+    const raw_z = try allocator.dupeSentinel(u8, raw, 0);
     const renamed = try restore_coff_aliases(allocator, prepared.output, raw_z);
     try std.testing.expectEqual(@as(usize, 1), renamed.declarations);
     try std.testing.expectEqual(@as(usize, 1), renamed.renamed);
-    const renamed_z = try allocator.dupeZ(u8, renamed.output);
+    const renamed_z = try allocator.dupeSentinel(u8, renamed.output, 0);
     const output = try windows.fix(allocator, renamed_z, prepared.functions);
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/translated.zig", .data = output });
+    try cwd.writeFile(io, .{ .sub_path = root ++ "/translated.zig", .data = output });
     for ([_][]const u8{ "helpers.zig", "c_builtins.zig" }) |name| {
         const helper = try print(allocator, "tooling/packages/translate-c/lib/{s}", .{name});
         const destination = try print(allocator, root ++ "/{s}", .{name});
-        try std.fs.cwd().copyFile(helper, std.fs.cwd(), destination, .{});
+        try cwd.copyFile(helper, cwd, destination, io, .{});
     }
 }
 
 /// Compile the C reference and the translation to COFF objects and LLVM IR.
-fn build_objects(allocator: Allocator, zig: []const u8) !void {
+fn build_objects(allocator: Allocator, io: Io, zig: []const u8) !void {
     assert(zig.len <= 64 * 1024 * 1024);
     assert(zig.len != 0);
     const cc = [_][]const u8{ zig, "cc", "-target", "x86_64-windows-gnu", "-std=c99", "-O2" };
-    _ = try command(allocator, &(cc ++ [_][]const u8{
+    _ = try command(allocator, io, &(cc ++ [_][]const u8{
         "-ffreestanding",      "-fno-asynchronous-unwind-tables", "-c",
         root ++ "/original.c", "-o",                              root ++ "/original.obj",
     }));
-    _ = try command(allocator, &(cc ++ [_][]const u8{
+    _ = try command(allocator, io, &(cc ++ [_][]const u8{
         "-ffreestanding", "-S", "-emit-llvm", root ++ "/original.c", "-o", root ++ "/original.ll",
     }));
-    _ = try command(allocator, &.{
+    _ = try command(allocator, io, &.{
         zig,                                           "build-obj",
         root ++ "/translated.zig",                     "-target",
         "x86_64-windows-gnu",                          "-O",
         "ReleaseFast",                                 "-femit-bin=" ++ root ++ "/translated.obj",
         "-femit-llvm-ir=" ++ root ++ "/translated.ll",
     });
+    const cwd = Io.Dir.cwd();
     for ([_][]const u8{ "original", "translated" }) |name| {
         const path = try print(allocator, root ++ "/{s}.ll", .{name});
-        const ir = try std.fs.cwd().readFileAlloc(allocator, path, 4 * 1024 * 1024);
+        const ir = try cwd.readFileAlloc(io, path, allocator, .limited(4 * 1024 * 1024));
         const starts = std.mem.count(u8, ir, "call void @llvm.va_start.p0(");
         const ends = std.mem.count(u8, ir, "call void @llvm.va_end.p0(");
         try std.testing.expectEqual(@as(usize, 3), starts);
@@ -154,12 +168,18 @@ fn build_objects(allocator: Allocator, zig: []const u8) !void {
 }
 
 /// Convert one COFF object to ELF, link it with the Linux driver, and run it.
-fn run_converted(allocator: Allocator, zig: []const u8, name: []const u8) !RunResult {
+fn run_converted(
+    allocator: Allocator,
+    io: Io,
+    zig: []const u8,
+    name: []const u8,
+) !std.process.RunResult {
     assert(zig.len <= 64 * 1024 * 1024);
     assert(name.len != 0);
+    const cwd = Io.Dir.cwd();
     const input = try print(allocator, root ++ "/{s}.obj", .{name});
     const object = try print(allocator, root ++ "/{s}.o", .{name});
-    _ = try command(allocator, &.{
+    _ = try command(allocator, io, &.{
         "objcopy",                 "-O",                        "elf64-x86-64",
         "--strip-debug",           "--remove-section=.debug*",  "--remove-section=.pdata",
         "--remove-section=.xdata", "--remove-section=.drectve", input,
@@ -168,52 +188,50 @@ fn run_converted(allocator: Allocator, zig: []const u8, name: []const u8) !RunRe
     // GNU objcopy retains COFF's in-place addends but emits zero ELF RELA
     // addends. Move those values into RELA, subtracting the four-byte
     // instruction-relative base; executable/data section bytes stay exact.
-    const elf = try std.fs.cwd().readFileAlloc(allocator, object, 8 * 1024 * 1024);
-    const coff = try std.fs.cwd().readFileAlloc(allocator, input, 8 * 1024 * 1024);
+    const elf = try cwd.readFileAlloc(io, object, allocator, .limited(8 * 1024 * 1024));
+    const coff = try cwd.readFileAlloc(io, input, allocator, .limited(8 * 1024 * 1024));
     try restore_relative_addends(coff, elf);
-    try std.fs.cwd().writeFile(.{ .sub_path = object, .data = elf });
+    try cwd.writeFile(io, .{ .sub_path = object, .data = elf });
     // Retain and compare .text bytes before/after container conversion.
     const coff_text = try print(allocator, root ++ "/{s}-coff.text", .{name});
     const elf_text = try print(allocator, root ++ "/{s}-elf.text", .{name});
     const coff_dump = try print(allocator, ".text={s}", .{coff_text});
     const elf_dump = try print(allocator, ".text={s}", .{elf_text});
-    _ = try command(allocator, &.{ "llvm-objcopy", "--dump-section", coff_dump, input });
-    _ = try command(allocator, &.{ "llvm-objcopy", "--dump-section", elf_dump, object });
+    _ = try command(allocator, io, &.{ "llvm-objcopy", "--dump-section", coff_dump, input });
+    _ = try command(allocator, io, &.{ "llvm-objcopy", "--dump-section", elf_dump, object });
     try std.testing.expectEqualSlices(
         u8,
-        try std.fs.cwd().readFileAlloc(allocator, coff_text, 1024 * 1024),
-        try std.fs.cwd().readFileAlloc(allocator, elf_text, 1024 * 1024),
+        try cwd.readFileAlloc(io, coff_text, allocator, .limited(1024 * 1024)),
+        try cwd.readFileAlloc(io, elf_text, allocator, .limited(1024 * 1024)),
     );
     const binary = try print(allocator, root ++ "/{s}", .{name});
     const emit = try print(allocator, "-femit-bin={s}", .{binary});
-    _ = try command(allocator, &.{
+    _ = try command(allocator, io, &.{
         zig,  "build-exe",   root ++ "/driver.zig", object,    "-target", "x86_64-linux-musl",
         "-O", "ReleaseSafe", "-lc",                 "-static", emit,
     });
-    const observation = try std.process.Child.run(.{ .allocator = allocator, .argv = &.{binary} });
+    const observation = try std.process.run(allocator, io, .{ .argv = &.{binary} });
     const stdout_path = try print(allocator, root ++ "/{s}.stdout", .{name});
     const stderr_path = try print(allocator, root ++ "/{s}.stderr", .{name});
-    try std.fs.cwd().writeFile(.{ .sub_path = stdout_path, .data = observation.stdout });
-    try std.fs.cwd().writeFile(.{ .sub_path = stderr_path, .data = observation.stderr });
+    try cwd.writeFile(io, .{ .sub_path = stdout_path, .data = observation.stdout });
+    try cwd.writeFile(io, .{ .sub_path = stderr_path, .data = observation.stderr });
     return observation;
 }
 
-fn check_traps(allocator: Allocator) !void {
-    for ([_]struct { mode: []const u8, signal: u32 }{
-        .{ .mode = "6", .signal = 5 },
-        .{ .mode = "7", .signal = 11 },
+fn check_traps(allocator: Allocator, io: Io) !void {
+    for ([_]struct { mode: []const u8, signal: std.posix.SIG }{
+        .{ .mode = "6", .signal = .TRAP },
+        .{ .mode = "7", .signal = .SEGV },
     }) |trap| {
-        const original = try std.process.Child.run(.{
-            .allocator = allocator,
+        const original = try std.process.run(allocator, io, .{
             .argv = &.{ root ++ "/original", trap.mode },
         });
-        const translated = try std.process.Child.run(.{
-            .allocator = allocator,
+        const translated = try std.process.run(allocator, io, .{
             .argv = &.{ root ++ "/translated", trap.mode },
         });
         // These are Linux signals from actual Win64 trap instructions. They
         // do not establish Windows exception dispatch behavior.
-        try std.testing.expectEqual(std.process.Child.Term{ .Signal = trap.signal }, original.term);
+        try std.testing.expectEqual(std.process.Child.Term{ .signal = trap.signal }, original.term);
         try std.testing.expectEqual(original.term, translated.term);
         try std.testing.expectEqualStrings(original.stdout, translated.stdout);
         try std.testing.expectEqualStrings(original.stderr, translated.stderr);
@@ -288,14 +306,14 @@ fn read(comptime T: type, bytes: []const u8, offset: usize) T {
 /// Upper bound for the captured output of one child command.
 const command_output_max = 16 * 1024 * 1024;
 
-fn command(allocator: Allocator, argv: []const []const u8) ![]const u8 {
+fn command(allocator: Allocator, io: Io, argv: []const []const u8) ![]const u8 {
     assert(argv.len != 0);
-    const result = try std.process.Child.run(.{
-        .allocator = allocator,
+    const result = try std.process.run(allocator, io, .{
         .argv = argv,
-        .max_output_bytes = command_output_max,
+        .stdout_limit = .limited(command_output_max),
+        .stderr_limit = .limited(command_output_max),
     });
-    if (result.term != .Exited or result.term.Exited != 0) {
+    if (result.term != .exited or result.term.exited != 0) {
         std.debug.print("{s}: {s}\n", .{ argv[0], result.stderr });
         return error.CommandFailed;
     }

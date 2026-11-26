@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
-//! Execute the complete translation pipeline; run this Zig test with Zig 0.14.1.
+//! Execute the complete translation pipeline; run this Zig test with Zig 0.17.1.
 const std = @import("std");
 const assert = std.debug.assert;
+const Io = std.Io;
+const io = std.testing.io;
 const prepare = @import("prepare.zig").prepare;
 const lower = @import("lower.zig").lower;
 const fix = @import("fix.zig").fix;
@@ -59,8 +61,8 @@ test "numeric-extension native shifts and signed remainder preserve all count re
         \\}
         \\
     , 1024);
-    var expected = std.ArrayList(u8).init(std.testing.allocator);
-    defer expected.deinit();
+    var expected: std.ArrayList(u8) = .empty;
+    defer expected.deinit(std.testing.allocator);
     for (0..256) |row| {
         const count: i32 = @as(i32, @intCast(row)) - 128;
         const shift: u5 = @truncate(@as(u32, @bitCast(count)));
@@ -69,11 +71,12 @@ test "numeric-extension native shifts and signed remainder preserve all count re
                 count,          value,           value << shift, value >> shift, //
                 @rem(value, 3), @rem(value, -3),
             };
-            try expected.writer().print("{d} {d} {d} {d} {d} {d}\n", row_values);
+            try expected.print(std.testing.allocator, "{d} {d} {d} {d} {d} {d}\n", row_values);
         }
     }
-    const original = try std.fs.cwd().readFileAlloc(std.testing.allocator, //
-        "evidence/numeric-operator-boundaries/original.stdout", 256 * 1024);
+    const original = try Io.Dir.cwd().readFileAlloc(io, //
+        "evidence/numeric-operator-boundaries/original.stdout", //
+        std.testing.allocator, .limited(256 * 1024));
     defer std.testing.allocator.free(original);
     // This oracle is for the explicitly pinned x86_64 reference machine, not
     // a portable C guarantee for undefined overflow or out-of-range shifts.
@@ -86,9 +89,10 @@ test "numeric-extension original array increments preserve signed integer bounda
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const a = arena.allocator();
-    const upstream = try std.fs.cwd().readFileAlloc(a, "upstream/src/cobra_array.c", 1024 * 1024);
-    const type_start = std.mem.indexOf(u8, upstream, "typedef struct Arr_var").?;
-    const type_end = std.mem.indexOf(u8, upstream, "static Arr_var **arr_vars;").?;
+    const upstream = try Io.Dir.cwd().readFileAlloc(io, "upstream/src/cobra_array.c", a, //
+        .limited(1024 * 1024));
+    const type_start = std.mem.find(u8, upstream, "typedef struct Arr_var").?;
+    const type_end = std.mem.find(u8, upstream, "static Arr_var **arr_vars;").?;
     const declarations = upstream[type_start..type_end];
     const source = try std.mem.concat(a, u8, &.{
         "#include <limits.h>\n#include " ++
@@ -127,7 +131,7 @@ test "numeric-extension original array increments preserve signed integer bounda
         ,
     });
     try run_fixture("evidence/numeric-array-boundaries", source, 88);
-    var expected = std.ArrayList(u8).init(a);
+    var expected: std.ArrayList(u8) = .empty;
     const initials = [_]i32{
         0,          1,           -1,          2147483644,  2147483645,  2147483646, //
         2147483647, -2147483648, -2147483647, -2147483646, -2147483645,
@@ -140,13 +144,13 @@ test "numeric-extension original array increments preserve signed integer bounda
                 // C_TYP is float; formatting rounds its already-converted value.
                 const stored: f32 = @floatFromInt(value);
                 const float_bits = @as(i64, @intFromFloat(stored)); //
-                try expected.writer().print("{d} {d} {d} 1 {d} {d}\n", //
+                try expected.print(a, "{d} {d} {d} 1 {d} {d}\n", //
                     .{ index, direction, step, value, float_bits });
             }
         }
     }
-    const original = try std.fs.cwd().readFileAlloc(a, //
-        "evidence/numeric-array-boundaries/original.stdout", 256 * 1024);
+    const original = try Io.Dir.cwd().readFileAlloc(io, //
+        "evidence/numeric-array-boundaries/original.stdout", a, .limited(256 * 1024));
     try std.testing.expectEqualStrings(expected.items, original);
     try require_numeric_negative("evidence/numeric-array-boundaries", "integer overflow");
 }
@@ -155,19 +159,21 @@ fn require_numeric_negative(comptime root: []const u8, diagnostic: []const u8) !
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const a = arena.allocator();
-    const zig17 = try std.process.getEnvVarOwned(a, "ZIBRA_ZIG17");
+    const cwd = Io.Dir.cwd();
+    const zig17 = try std.testing.environ.getAlloc(a, "ZIBRA_ZIG17");
     if (comptime std.mem.endsWith(u8, root, "array-boundaries")) {
         // Keep the historical enum-width repair required to compile this real
         // upstream function. Undo exactly the two new arithmetic repairs so
         // the negative control must execute and fail on their overflow.
-        const fixed = try std.fs.cwd().readFileAlloc(a, root ++ "/translated.zig", 2 * 1024 * 1024);
+        const fixed = try cwd.readFileAlloc(io, root ++ "/translated.zig", a, //
+            .limited(2 * 1024 * 1024));
         try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, fixed, "e.*.val +%= 1;"));
         try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, fixed, "e.*.val -%= 1;"));
         const addition = try std.mem.replaceOwned(u8, a, fixed, "e.*.val +%= 1;", "e.*.val += 1;");
         const from = "e.*.val -%= 1;";
         const to = "e.*.val -= 1;";
         const original = try std.mem.replaceOwned(u8, a, addition, from, to);
-        try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/unrepaired.zig", .data = original });
+        try cwd.writeFile(io, .{ .sub_path = root ++ "/unrepaired.zig", .data = original });
     }
     const build_args = &.{
         zig17, "build-exe", root ++ "/unrepaired.zig", //
@@ -176,26 +182,26 @@ fn require_numeric_negative(comptime root: []const u8, diagnostic: []const u8) !
     };
     _ = try command(a, build_args);
     const control_argv = &.{root ++ "/unrepaired"};
-    const control = try std.process.Child.run(.{
-        .allocator = a, //
-        .argv = control_argv,
-        .max_output_bytes = 2 * 1024 * 1024,
+    const control = try std.process.run(a, io, .{
+        .argv = control_argv, //
+        .stdout_limit = .limited(2 * 1024 * 1024),
+        .stderr_limit = .limited(2 * 1024 * 1024),
     });
-    try std.fs.cwd().writeFile(.{
+    try cwd.writeFile(io, .{
         .sub_path = root ++ "/unrepaired.stdout", //
         .data = control.stdout,
     });
-    try std.fs.cwd().writeFile(.{
+    try cwd.writeFile(io, .{
         .sub_path = root ++ "/unrepaired.stderr", //
         .data = control.stderr,
     });
     const status = try std.fmt.allocPrint(a, "{any}\n", .{control.term});
-    try std.fs.cwd().writeFile(.{
+    try cwd.writeFile(io, .{
         .sub_path = root ++ "/unrepaired.status", //
         .data = status,
     });
-    try std.testing.expectEqualDeep(std.process.Child.Term{ .Signal = 6 }, control.term);
-    try std.testing.expect(std.mem.indexOf(u8, control.stderr, diagnostic) != null);
+    try std.testing.expectEqualDeep(std.process.Child.Term{ .signal = .ABRT }, control.term);
+    try std.testing.expect(std.mem.find(u8, control.stderr, diagnostic) != null);
 }
 
 test "executed C and translated Zig agree across goto structured control and local lifetimes" {
@@ -210,9 +216,10 @@ test "actual upstream lexer promotes all 256 bytes and EOF with signed char sema
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const a = arena.allocator();
-    const upstream = try std.fs.cwd().readFileAlloc(a, "upstream/src/cobra_lex.c", 1024 * 1024);
-    const first = std.mem.indexOf(u8, upstream, "static int\nnextchar(int cid)").?;
-    const last = std.mem.indexOfPos(u8, upstream, first, "static void\nshow1(").?;
+    const upstream = try Io.Dir.cwd().readFileAlloc(io, "upstream/src/cobra_lex.c", a, //
+        .limited(1024 * 1024));
+    const first = std.mem.find(u8, upstream, "static int\nnextchar(int cid)").?;
+    const last = std.mem.findPos(u8, upstream, first, "static void\nshow1(").?;
     // Execute the unchanged function text, with the real pinned Pre definition.
     const source = try std.mem.concat(a, u8, &.{
         "#include <stdio.h>\n#include <string.h>\n#include " ++
@@ -238,16 +245,16 @@ test "actual upstream lexer promotes all 256 bytes and EOF with signed char sema
             \\
     });
     try run_fixture("evidence/lexer-char-boundaries", source, 258);
-    var expected = std.ArrayList(u8).init(a);
+    var expected: std.ArrayList(u8) = .empty;
     for (0..256) |byte| {
         const promoted: i32 = if (byte < 128) @intCast(byte) else @as(i32, @intCast(byte)) - 256;
         const newline_flag = @intFromBool(byte == '\n'); //
-        try expected.writer().print("{d} {d} {d} 1 0 {d} 0\n", //
+        try expected.print(a, "{d} {d} {d} 1 0 {d} 0\n", //
             .{ byte, promoted, promoted, newline_flag });
     }
-    try expected.appendSlice("eof -1\nread-error -1\n");
-    const actual = try std.fs.cwd().readFileAlloc(a, //
-        "evidence/lexer-char-boundaries/original.stdout", 16384);
+    try expected.appendSlice(a, "eof -1\nread-error -1\n");
+    const actual = try Io.Dir.cwd().readFileAlloc(io, //
+        "evidence/lexer-char-boundaries/original.stdout", a, .limited(16384));
     try std.testing.expectEqualStrings(expected.items, actual);
 }
 
@@ -255,8 +262,8 @@ test "upstream byte hashes preserve all byte values and word-length residues" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const a = arena.allocator();
-    var source = std.ArrayList(u8).init(a);
-    try source.appendSlice(
+    var source: std.ArrayList(u8) = .empty;
+    try source.appendSlice(a,
         \\#include <stdio.h>
         \\#include <stdint.h>
         \\#include <string.h>
@@ -274,11 +281,11 @@ test "upstream byte hashes preserve all byte values and word-length residues" {
         .{ .path = "upstream/src/cobra_prog.c", .prefix = "static ulong\nhash2(" },
         .{ .path = "upstream/src/cobra_prog.c", .prefix = "static ulong\nhash3(" },
     }) |item| {
-        const bytes = try std.fs.cwd().readFileAlloc(a, item.path, 1024 * 1024);
-        try source.appendSlice(try extract_function(a, bytes, item.prefix));
-        try source.append('\n');
+        const bytes = try Io.Dir.cwd().readFileAlloc(io, item.path, a, .limited(1024 * 1024));
+        try source.appendSlice(a, try extract_function(a, bytes, item.prefix));
+        try source.append(a, '\n');
     }
-    try source.appendSlice(
+    try source.appendSlice(a,
         \\int main(void) {
         \\ for (int byte=0; byte<256; byte++) {
         \\  for (int count=1; count<=9; count++) {
@@ -300,7 +307,8 @@ test "upstream expression diagnostic prints all signed byte values" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const a = arena.allocator();
-    const upstream = try std.fs.cwd().readFileAlloc(a, "upstream/src/cobra_eval.c", 1024 * 1024);
+    const upstream = try Io.Dir.cwd().readFileAlloc(io, "upstream/src/cobra_eval.c", a, //
+        .limited(1024 * 1024));
     const source = try std.mem.concat(a, u8, &.{
         "#include <stdio.h>\n#include <limits.h>\n#include " ++
             "<assert.h>\nstatic char yytext[2];\nstatic int " ++
@@ -312,27 +320,28 @@ test "upstream expression diagnostic prints all signed byte values" {
             "assert(parse_error==256); return 0; }\n",
     });
     try run_fixture("evidence/diagnostic-char-boundaries", source, null);
-    var expected = std.ArrayList(u8).init(a);
+    var expected: std.ArrayList(u8) = .empty;
     for (0..256) |byte| {
-        try expected.appendSlice("expr: fixture\n");
-        if (byte != 0) try expected.append(@intCast(byte));
+        try expected.appendSlice(a, "expr: fixture\n");
+        if (byte != 0) try expected.append(a, @intCast(byte));
         const promoted: i32 = if (byte < 128) @intCast(byte) else @as(i32, @intCast(byte)) - 256;
-        try expected.writer().print("\n^\n<{d}>", .{promoted});
+        try expected.print(a, "\n^\n<{d}>", .{promoted});
     }
-    const actual = try std.fs.cwd().readFileAlloc(a, //
-        "evidence/diagnostic-char-boundaries/original.stdout", 16384);
+    const actual = try Io.Dir.cwd().readFileAlloc(io, //
+        "evidence/diagnostic-char-boundaries/original.stdout", a, .limited(16384));
     try std.testing.expectEqualStrings(expected.items, actual);
 }
 
 fn check_typedef_unsigned_control(a: std.mem.Allocator, actual: []const u8) !void {
     const root = "evidence/typedef-char-boundaries";
-    const repaired = try std.fs.cwd().readFileAlloc(a, root ++ "/translated.zig", 1024 * 1024);
+    const cwd = Io.Dir.cwd();
+    const repaired = try cwd.readFileAlloc(io, root ++ "/translated.zig", a, .limited(1024 * 1024));
     const needle = "var level: i8 = @bitCast(@as(i8, @truncate(c.*.curly)));";
     try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, repaired, needle));
     const unsigned_form = "var level: u8 = @bitCast(@as(i8, @truncate(c.*.curly)));"; //
     const baseline = try std.mem.replaceOwned(u8, a, repaired, needle, unsigned_form);
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/unsigned-control.zig", .data = baseline });
-    const compiler = try std.process.getEnvVarOwned(a, "ZIBRA_ZIG17");
+    try cwd.writeFile(io, .{ .sub_path = root ++ "/unsigned-control.zig", .data = baseline });
+    const compiler = try std.testing.environ.getAlloc(a, "ZIBRA_ZIG17");
     const build_args = &.{
         compiler, "build-exe", root ++ "/unsigned-control.zig", //
         "-target", "x86_64-linux-musl", //
@@ -341,16 +350,16 @@ fn check_typedef_unsigned_control(a: std.mem.Allocator, actual: []const u8) !voi
     };
     _ = try command(a, build_args);
     const argv = &.{root ++ "/unsigned-control"};
-    const control = try std.process.Child.run(.{ .allocator = a, .argv = argv });
-    try std.fs.cwd().writeFile(.{
+    const control = try std.process.run(a, io, .{ .argv = argv });
+    try cwd.writeFile(io, .{
         .sub_path = root ++ "/unsigned-control.stdout", //
         .data = control.stdout,
     });
-    try std.fs.cwd().writeFile(.{
+    try cwd.writeFile(io, .{
         .sub_path = root ++ "/unsigned-control.stderr", //
         .data = control.stderr,
     });
-    try std.testing.expectEqual(std.process.Child.Term{ .Exited = 0 }, control.term);
+    try std.testing.expectEqual(std.process.Child.Term{ .exited = 0 }, control.term);
     try std.testing.expectEqualStrings("", control.stderr);
     try std.testing.expect(!std.mem.eql(u8, actual, control.stdout));
 }
@@ -359,9 +368,10 @@ test "upstream typedef level retains signed char truncation and scope comparison
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const a = arena.allocator();
-    const upstream = try std.fs.cwd().readFileAlloc(a, "upstream/src/cobra_prep.c", 1024 * 1024);
-    var source = std.ArrayList(u8).init(a);
-    try source.appendSlice(
+    const upstream = try Io.Dir.cwd().readFileAlloc(io, "upstream/src/cobra_prep.c", a, //
+        .limited(1024 * 1024));
+    var source: std.ArrayList(u8) = .empty;
+    try source.appendSlice(a,
         \\#include "../../upstream/src/cobra_pre.h"
         \\#include <limits.h>
         \\int Ncore=1;
@@ -377,10 +387,10 @@ test "upstream typedef level retains signed char truncation and scope comparison
         "static void\nscope_up(",
     };
     for (prefixes) |prefix| {
-        try source.appendSlice(try extract_function(a, upstream, prefix));
-        try source.append('\n');
+        try source.appendSlice(a, try extract_function(a, upstream, prefix));
+        try source.append(a, '\n');
     }
-    try source.appendSlice(
+    try source.appendSlice(a,
         \\int main(void) {
         \\ assert(CHAR_MIN == -128);
         \\ for (int depth=-512; depth<=512; depth++) {
@@ -397,16 +407,16 @@ test "upstream typedef level retains signed char truncation and scope comparison
         \\
     );
     try run_fixture("evidence/typedef-char-boundaries", source.items, 1025);
-    var expected = std.ArrayList(u8).init(a);
+    var expected: std.ArrayList(u8) = .empty;
     var depth: i32 = -512;
     while (depth <= 512) : (depth += 1) {
         const low = depth & 255;
         const promoted = if (low < 128) low else low - 256;
         const scoped = @intFromBool(promoted <= depth - 1); //
-        try expected.writer().print("{d} {d} {d}\n", .{ depth, promoted, scoped });
+        try expected.print(a, "{d} {d} {d}\n", .{ depth, promoted, scoped });
     }
-    const actual = try std.fs.cwd().readFileAlloc(a, //
-        "evidence/typedef-char-boundaries/original.stdout", 32768);
+    const actual = try Io.Dir.cwd().readFileAlloc(io, //
+        "evidence/typedef-char-boundaries/original.stdout", a, .limited(32768));
     try std.testing.expectEqualStrings(expected.items, actual);
     try check_typedef_unsigned_control(a, actual);
 }
@@ -415,18 +425,18 @@ test "auxiliary hashes preserve signed bytes in duplicate scope and taint checks
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const a = arena.allocator();
-    var source = std.ArrayList(u8).init(a);
-    try source.appendSlice("#include <stdio.h>\n#include <stdint.h>\n#include <string.h>\n");
+    var source: std.ArrayList(u8) = .empty;
+    try source.appendSlice(a, "#include <stdio.h>\n#include <stdint.h>\n#include <string.h>\n");
     for ([_]struct { path: []const u8, prefix: []const u8 }{
         .{ .path = "upstream/src_app/duplicates.c", .prefix = "static uint64_t\nhash2_cum(" },
         .{ .path = "upstream/src_app/scope_check.c", .prefix = "int\nhash_s(" },
         .{ .path = "upstream/src_app/find_taint_tbl.c", .prefix = "static unsigned int\nt_hash(" },
     }) |item| {
-        const bytes = try std.fs.cwd().readFileAlloc(a, item.path, 1024 * 1024);
-        try source.appendSlice(try extract_function(a, bytes, item.prefix));
-        try source.append('\n');
+        const bytes = try Io.Dir.cwd().readFileAlloc(io, item.path, a, .limited(1024 * 1024));
+        try source.appendSlice(a, try extract_function(a, bytes, item.prefix));
+        try source.append(a, '\n');
     }
-    try source.appendSlice(
+    try source.appendSlice(a,
         \\int main(void) {
         \\ for (int byte=0; byte<256; byte++) {
         \\  for (int count=1; count<=9; count++) {
@@ -445,7 +455,7 @@ test "auxiliary hashes preserve signed bytes in duplicate scope and taint checks
 fn extract_function(a: std.mem.Allocator, source: []const u8, prefix: []const u8) ![]const u8 {
     assert(source.len <= 64 * 1024 * 1024);
     assert(prefix.len <= 64 * 1024 * 1024);
-    const first = std.mem.indexOf(u8, source, prefix) orelse return error.MissingOriginalFunction;
+    const first = std.mem.find(u8, source, prefix) orelse return error.MissingOriginalFunction;
     const tokens = try @import("prepare.zig").tokenize(a, source[first..]);
     var depth: usize = 0;
     for (tokens) |token| {
@@ -465,9 +475,9 @@ fn run_fixture(comptime root: []const u8, source: []const u8, expected_lines: ?u
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const a = arena.allocator();
-    const zig17 = try std.process.getEnvVarOwned(a, "ZIBRA_ZIG17");
-    const lib17 = try std.process.getEnvVarOwned(a, "ZIBRA_LIB17");
-    const translator = try std.process.getEnvVarOwned(a, "ZIBRA_TRANSLATE_C");
+    const zig17 = try std.testing.environ.getAlloc(a, "ZIBRA_ZIG17");
+    const lib17 = try std.testing.environ.getAlloc(a, "ZIBRA_LIB17");
+    const translator = try std.testing.environ.getAlloc(a, "ZIBRA_TRANSLATE_C");
     assert(source.len > 0);
     try prepare_and_translate(a, root, source, zig17, lib17, translator);
     try compile_fixture(a, root, zig17);
@@ -483,8 +493,9 @@ fn prepare_and_translate(
     translator: []const u8,
 ) !void {
     assert(root.len <= 64 * 1024 * 1024);
-    try std.fs.cwd().makePath(root);
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/original.c", .data = source });
+    const cwd = Io.Dir.cwd();
+    try cwd.createDirPath(io, root);
+    try cwd.writeFile(io, .{ .sub_path = root ++ "/original.c", .data = source });
     const cc_preprocess = &.{
         zig17,      "cc",                  "-target",  "x86_64-linux-musl", //
         "-std=c99", "-O2",                 "-UNDEBUG", "-E",
@@ -492,7 +503,7 @@ fn prepare_and_translate(
     };
     const preprocessed = try command(a, cc_preprocess);
     const prepared = try prepare(a, preprocessed);
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/prepared.c", .data = prepared });
+    try cwd.writeFile(io, .{ .sub_path = root ++ "/prepared.c", .data = prepared });
     const lib_arg = try std.fmt.allocPrint(a, "--zig-lib={s}", .{lib17});
     const translate_args = &.{
         translator, "--target=x86_64-linux-musl", "-lc", //
@@ -500,16 +511,16 @@ fn prepare_and_translate(
     };
     const translated = try command(a, translate_args);
     const demoted = "unable to translate function, demoted to extern";
-    try std.testing.expect(std.mem.indexOf(u8, translated, demoted) == null);
-    const lowered = try lower(a, try a.dupeZ(u8, translated));
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/unrepaired.zig", .data = lowered });
-    const output = try fix(a, try a.dupeZ(u8, lowered));
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/translated.zig", .data = output });
+    try std.testing.expect(std.mem.find(u8, translated, demoted) == null);
+    const lowered = try lower(a, try a.dupeSentinel(u8, translated, 0));
+    try cwd.writeFile(io, .{ .sub_path = root ++ "/unrepaired.zig", .data = lowered });
+    const output = try fix(a, try a.dupeSentinel(u8, lowered, 0));
+    try cwd.writeFile(io, .{ .sub_path = root ++ "/translated.zig", .data = output });
     for ([_][]const u8{ "helpers.zig", "c_builtins.zig" }) |name| {
         const src = try std.fmt.allocPrint(a, //
             "tooling/packages/translate-c/lib/{s}", .{name});
         const dst = try std.fmt.allocPrint(a, root ++ "/{s}", .{name});
-        try std.fs.cwd().copyFile(src, std.fs.cwd(), dst, .{});
+        try cwd.copyFile(src, cwd, dst, io, .{});
     }
 }
 
@@ -537,34 +548,35 @@ fn run_and_compare(
     expected_lines: ?usize,
 ) !void {
     const ref_argv = &.{root ++ "/original"};
-    const reference = try std.process.Child.run(.{
-        .allocator = a, //
-        .argv = ref_argv,
-        .max_output_bytes = 2 * 1024 * 1024,
+    const reference = try std.process.run(a, io, .{
+        .argv = ref_argv, //
+        .stdout_limit = .limited(2 * 1024 * 1024),
+        .stderr_limit = .limited(2 * 1024 * 1024),
     });
     const cand_argv = &.{root ++ "/translated"};
-    const candidate = try std.process.Child.run(.{
-        .allocator = a, //
-        .argv = cand_argv,
-        .max_output_bytes = 2 * 1024 * 1024,
+    const candidate = try std.process.run(a, io, .{
+        .argv = cand_argv, //
+        .stdout_limit = .limited(2 * 1024 * 1024),
+        .stderr_limit = .limited(2 * 1024 * 1024),
     });
-    try std.fs.cwd().writeFile(.{
+    const cwd = Io.Dir.cwd();
+    try cwd.writeFile(io, .{
         .sub_path = root ++ "/original.stdout", //
         .data = reference.stdout,
     });
-    try std.fs.cwd().writeFile(.{
+    try cwd.writeFile(io, .{
         .sub_path = root ++ "/translated.stdout", //
         .data = candidate.stdout,
     });
-    try std.fs.cwd().writeFile(.{
+    try cwd.writeFile(io, .{
         .sub_path = root ++ "/original.stderr", //
         .data = reference.stderr,
     });
-    try std.fs.cwd().writeFile(.{
+    try cwd.writeFile(io, .{
         .sub_path = root ++ "/translated.stderr", //
         .data = candidate.stderr,
     });
-    try std.testing.expectEqual(std.process.Child.Term{ .Exited = 0 }, reference.term);
+    try std.testing.expectEqual(std.process.Child.Term{ .exited = 0 }, reference.term);
     try std.testing.expectEqualDeep(reference.term, candidate.term);
     try std.testing.expectEqualStrings(reference.stdout, candidate.stdout);
     try std.testing.expectEqualStrings(reference.stderr, candidate.stderr);
@@ -578,12 +590,12 @@ fn run_and_compare(
 fn command(a: std.mem.Allocator, argv: []const []const u8) ![]const u8 {
     assert(argv.len > 0);
     assert(argv[0].len > 0);
-    const result = try std.process.Child.run(.{
-        .allocator = a, //
-        .argv = argv,
-        .max_output_bytes = 16 * 1024 * 1024,
+    const result = try std.process.run(a, io, .{
+        .argv = argv, //
+        .stdout_limit = .limited(16 * 1024 * 1024),
+        .stderr_limit = .limited(16 * 1024 * 1024),
     });
-    if (result.term != .Exited or result.term.Exited != 0) {
+    if (result.term != .exited or result.term.exited != 0) {
         std.debug.print("{s}: {s}\n", .{ argv[0], result.stderr });
         return error.FixtureCommandFailed;
     }

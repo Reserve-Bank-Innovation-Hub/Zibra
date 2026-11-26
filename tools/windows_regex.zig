@@ -41,8 +41,8 @@ pub fn prepare(allocator: Allocator, input: []const u8, unit: []const u8) ![]con
         return_before_label,
         guarded_return,
     );
-    assert(std.mem.indexOf(u8, preserved, declaration) == null);
-    assert(std.mem.indexOf(u8, preserved, guarded_return) != null);
+    assert(std.mem.find(u8, preserved, declaration) == null);
+    assert(std.mem.find(u8, preserved, guarded_return) != null);
     return std.mem.concat(allocator, u8, &.{ preserve_return_declaration, preserved });
 }
 
@@ -53,6 +53,6 @@ pub fn fix(allocator: Allocator, input: []const u8, unit: []const u8) ![]const u
     if (std.mem.count(u8, input, declaration) != 1) return error.TreReturnMarkerChanged;
     const output = try std.mem.replaceOwned(u8, allocator, input, declaration, body);
     assert(output.len == input.len - declaration.len + body.len);
-    assert(std.mem.indexOf(u8, output, declaration) == null);
+    assert(std.mem.find(u8, output, declaration) == null);
     return output;
 }

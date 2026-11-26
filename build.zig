@@ -111,8 +111,9 @@ fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, zig14: []const u8) 
     execution.setEnvironmentVariable("ZIBRA_ZIG14", zig14);
     execution.setEnvironmentVariable("ZIBRA_ZIG17", b.graph.zig_exe);
     const lib17_help = "Zig 0.17 library directory for translation fixtures";
-    const lib17 = b.option([]const u8, "zig17-lib", lib17_help) orelse
-        b.pathJoin(&.{ std.fs.path.dirname(b.graph.zig_exe).?, "lib" });
+    // A system install puts the library at /usr/lib/zig, not beside the binary;
+    // -Dzig17-lib overrides this for a local toolchain layout.
+    const lib17 = b.option([]const u8, "zig17-lib", lib17_help) orelse "/usr/lib/zig";
     execution.setEnvironmentVariable("ZIBRA_LIB17", lib17);
     const translator_path = "./tooling/packages/translate-c/zig-out/bin/translate-c";
     execution.setEnvironmentVariable("ZIBRA_TRANSLATE_C", translator_path);
