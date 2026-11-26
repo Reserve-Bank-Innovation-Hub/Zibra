@@ -529,7 +529,9 @@ pub export fn emalloc(arg_size: usize, caller: c_int) ?*anyopaque {
     }
     _ = memset(n, 0, size);
     total_used +%= size;
-    return n;
+    return blk: { const __zibra_post = n;
+        @import("std").debug.assert(__zibra_post != null);
+        break :blk __zibra_post; };
 }
 pub export fn ini_heap() void {
     const static_local_maxn = struct {
@@ -615,7 +617,9 @@ pub export fn hmalloc(arg_size: usize, ix: c_int, caller: c_int) [*c]usize {
         const ref = &heapsz[@bitCast(@as(isize, @intCast(ix)))];
         ref.* = @bitCast(@as(c_uint, @truncate(@as(usize, @bitCast(@as(c_long, ref.*))) -% size)));
     }
-    return m;
+    return blk: { const __zibra_post = m;
+        @import("std").debug.assert(__zibra_post != null);
+        break :blk __zibra_post; };
 }
 pub fn zap_sem() callconv(.c) void {
     if (sem_created != 0) {

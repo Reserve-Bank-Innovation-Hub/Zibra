@@ -1367,7 +1367,9 @@ pub export fn obtain_el(ix: c_int) [*c]Prim {
         };
         nalloc += 1;
     }
-    return n;
+    return blk: { const __zibra_post = n;
+        @import("std").debug.assert(__zibra_post != null);
+        break :blk __zibra_post; };
 }
 pub export fn release_el(arg_n: [*c]Prim, ix: c_int) void {
     @import("std").debug.assert(ix >= 0);
