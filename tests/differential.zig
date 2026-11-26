@@ -414,13 +414,17 @@ test "auxiliary checkers execute positive graph identifier function and taint an
         \\int main(void) { return compute(8); }
         \\
     });
-    try check_with(paths.reference_cfg, paths.candidate_cfg, "cfg-positive", &.{ "-n", "-f", "compute", "evidence/aux-positive.c" });
+    const wide_args_1 = &.{ "-n", "-f", "compute", "evidence/aux-positive.c" };
+    try check_with(paths.reference_cfg, paths.candidate_cfg, "cfg-positive", wide_args_1);
     // Cobra's required -f option also sets quiet mode, suppressing the DOT
     // text. The exact nonzero graph counts prove this computes the graph.
-    try require_observation("cfg-positive", &.{}, &.{"edges 12, nodes 13, cyclomatic complexity 1\n"});
-    try check_with(paths.reference_igrep, paths.candidate_igrep, "igrep-positive", &.{ "-n", "-e", "result", "-f", "compute", "evidence/aux-positive.c" });
+    const wide_args_2 = &.{"edges 12, nodes 13, cyclomatic complexity 1\n"};
+    try require_observation("cfg-positive", &.{}, wide_args_2);
+    const wide_args_3 = &.{ "-n", "-e", "result", "-f", "compute", "evidence/aux-positive.c" };
+    try check_with(paths.reference_igrep, paths.candidate_igrep, "igrep-positive", wide_args_3);
     try require_observation("igrep-positive", &.{ "aux-positive.c:3: int result = 0 ;", "return result ;" }, &.{});
-    try check_with(paths.reference_lf, paths.candidate_lf, "lf-positive", &.{ "-n", "-f", "compute", "evidence/aux-positive.c" });
+    const wide_args_5 = &.{ "-n", "-f", "compute", "evidence/aux-positive.c" };
+    try check_with(paths.reference_lf, paths.candidate_lf, "lf-positive", wide_args_5);
     try require_observation("lf-positive", &.{ "int compute ( int value ) {", "return result ;" }, &.{});
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = "evidence/taint-positive.c", .data =
         \\int main(int argc, char **argv) {
@@ -768,11 +772,14 @@ test "boundary file lists token flags and paths containing spaces" {
     try check("boundary-path-spaces", &.{ "-n", "-tok", first });
     try require_outcome("boundary-path-spaces", .{ .exited = 0 }, null, null);
     try require_observation("boundary-path-spaces", &.{ "first_value", "boundary path café.c" }, &.{});
-    try check("boundary-file-list", &.{ "-n", "-F", "evidence/boundary-files.txt", "-c", "m /value; p" });
+    const wide_args_16 = &.{ "-n", "-F", "evidence/boundary-files.txt", "-c", "m /value; p" };
+    try check("boundary-file-list", wide_args_16);
     try require_outcome("boundary-file-list", .{ .exited = 0 }, null, null);
     try require_observation("boundary-file-list", &.{"second_value"}, &.{});
-    try check("boundary-file-list-empty", &.{ "-n", "-F", "evidence/boundary-files-empty.txt", "-c", "m int; p" });
-    try check("boundary-file-list-missing", &.{ "-n", "-F", "evidence/boundary-files-missing.txt", "-c", "m int; p" });
+    const wide_args_17 = &.{ "-n", "-F", "evidence/boundary-files-empty.txt", "-c", "m int; p" };
+    try check("boundary-file-list-empty", wide_args_17);
+    const wide_args_18 = &.{ "-n", "-F", "evidence/boundary-files-missing.txt", "-c", "m int; p" };
+    try check("boundary-file-list-missing", wide_args_18);
     try require_outcome("boundary-file-list-empty", .{ .exited = 1 }, "", "cobra: error reading 'evidence/boundary-files-empty.txt'\n");
     try require_outcome("boundary-file-list-missing", .{ .exited = 1 }, "", "cobra: error reading 'evidence/boundary-files-missing.txt'\n");
     for ([_][]const u8{ "-eof", "-eol", "-notypes", "-notypedefs", "-noqualifiers" }) |flag| {
@@ -1122,7 +1129,8 @@ test "mode-extension cross-block and cross-global preserve exact observations" {
     const recursive_path = "evidence/cli-recursive-fixture.c";
     const recursive_source = "int recurse_fixture(void) { return 7; }\n";
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = recursive_path, .data = recursive_source });
-    try check("mode-recursive", &.{ "-n", "-recursive", "cli-recursive-fixture.c", "-pe", "return" });
+    const wide_args_29 = &.{ "-n", "-recursive", "cli-recursive-fixture.c", "-pe", "return" };
+    try check("mode-recursive", wide_args_29);
     try require_outcome("mode-recursive", .{ .exited = 0 }, "1 pattern matched\n./evidence/cli-recursive-fixture.c:1..1\n     1  int recurse_fixture(void) { return 7; }\n1 of 1 patterns printed\n", null);
     const recursive_after = try std.Io.Dir.cwd().readFileAlloc(io, recursive_path, a, .limited(4096));
     defer a.free(recursive_after);
