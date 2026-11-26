@@ -25,7 +25,8 @@ test "actual generated Windows main-name helper recognizes installed exe paths" 
     );
     const start = std.mem.indexOf(u8, source_bytes, "fn __zibra_main_name(") orelse
         return error.MissingMainNameHelper;
-    const extension_marker = std.mem.indexOf(u8, source_bytes[start..], "\n// Zibra extension (Apache-2.0)");
+    const extension_marker = std.mem.indexOf(u8, source_bytes[start..], //
+        "\n// Zibra extension (Apache-2.0)");
     // The relex extension is appended after the main-name helper; the fixture
     // compiles the helper standalone and must not include the extension code.
     const helper = if (extension_marker) |at| source_bytes[start .. start + at] else source_bytes[start..];

@@ -138,7 +138,8 @@ test "numeric-extension original array increments preserve signed integer bounda
                 // C_TYP is float; formatting rounds its already-converted value.
                 const stored: f32 = @floatFromInt(value);
                 const float_bits = @as(i64, @intFromFloat(stored)); //
-                try expected.writer().print("{d} {d} {d} 1 {d} {d}\n", .{ index, direction, step, value, float_bits });
+                try expected.writer().print("{d} {d} {d} 1 {d} {d}\n", //
+                    .{ index, direction, step, value, float_bits });
             }
         }
     }
@@ -236,7 +237,8 @@ test "actual upstream lexer promotes all 256 bytes and EOF with signed char sema
     for (0..256) |byte| {
         const promoted: i32 = if (byte < 128) @intCast(byte) else @as(i32, @intCast(byte)) - 256;
         const newline_flag = @intFromBool(byte == '\n'); //
-        try expected.writer().print("{d} {d} {d} 1 0 {d} 0\n", .{ byte, promoted, promoted, newline_flag });
+        try expected.writer().print("{d} {d} {d} 1 0 {d} 0\n", //
+            .{ byte, promoted, promoted, newline_flag });
     }
     try expected.appendSlice("eof -1\nread-error -1\n");
     const actual = try std.fs.cwd().readFileAlloc(a, //

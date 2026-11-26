@@ -411,3 +411,11 @@ original C 93 ms on the 29,662-line corpus.
 helper, and the regeneration output check no longer assumes identifiers only
 grow. All four targets regenerated and all 15 build/test steps passed on the
 same tree, including replay 56/56 and the byte-exact differential suites.
+
+### Authored width reduction — 210 -> 139 physical lines
+
+Applied token-preserving splits with trailing `//` comments so `zig fmt` keeps
+lines within 100 columns, then split the 79-line cross-file test into focused
+cross-global, seed and recursive blocks. Current authored scan:
+`over_len=0 uppercase=0 over_cols=36 lines_over_cols=139`.
+`zig build test` passes on the resulting tree.
