@@ -5,8 +5,8 @@
 //! Every front end (LSP, MCP, web UI, CLI) builds a `Request`, calls
 //! `Core.handle`, and renders the `Response` in its own transport. The core is
 //! therefore the single place that knows what "analyze", "query", "symbols",
-//! "call graph", "diagnostics" and "review" mean; adapters only translate
-//! between their wire format and these types.
+//! "call graph", "diagnostics", "review" and "command" mean; adapters only
+//! translate between their wire format and these types.
 //!
 //! Boundaries, by construction:
 //!
@@ -32,13 +32,23 @@
 
 const std = @import("std");
 const assert = std.debug.assert;
-// `src/lang/advisory.zig` is the canonical file; this entry is the same file
-// reached through a symlink so the core stays a self-contained module root
-// (Zig forbids imports outside the root's directory). See README.md.
+// Both `src/lang` files are canonical and shared; the core is compiled with
+// `src/` as its module root (`src/front.zig` for front ends, `src/zibra.zig`
+// for the source tree), so these relative imports resolve. See README.md.
 const lang = @import("../lang/advisory.zig");
+pub const registry = @import("../lang/registry.zig");
 const engine_backend = @import("engine_backend.zig");
 
 pub const Advisory = lang.Advisory;
+
+/// The one language descriptor type (`src/lang/language.zig`, reached through
+/// the registry). A front end that stores a file's language and the core that
+/// reports its advisories therefore share a type; there is no core copy.
+pub const Language = registry.Language;
+
+/// Longest `command` script the core accepts, in bytes. Linux caps one argv
+/// word at 128 KiB; the ceiling leaves room for the composed view command.
+pub const script_bytes_max = 100 * 1024;
 
 /// How a review is presented. Both modes report the same items and the same
 /// advisories; `human` is meant for a person reading output, `agentic` for a
@@ -48,6 +58,42 @@ pub const Mode = enum { human, agentic };
 
 /// Severity of one `Diagnostic`, in the order engines usually rank them.
 pub const Severity = enum { err, warning, note };
+
+/// The Tk GUI's View.. entries (`changeformat 0..3`). `none` appends no view
+/// command, which is what a `command` script that already ends in `dp <set>`
+/// or `ps json <set>` needs.
+pub const View = enum {
+    none,
+    tokens,
+    context,
+    marked,
+    json,
+
+    /// Accepts the API spellings `tokens`, `context`, `marked`, `json` and the
+    /// script spelling `raw` (the old web enum), nothing else.
+    pub fn parse(text: []const u8) ?View {
+        if (std.mem.eql(u8, text, "raw")) return .none;
+        const found = std.meta.stringToEnum(View, text) orelse return null;
+        if (found == .none) return null;
+        return found;
+    }
+};
+
+/// The view command appended to a `command` script, exactly as the GUI's
+/// `changeformat 0..3` selects it. Empty for `none`.
+pub fn viewCommands(view: View) []const u8 {
+    return switch (view) {
+        // View.. Tokens:  changeformat 0 -> mode tok + default command `l`
+        .tokens => "mode tok; l",
+        // View.. Context: changeformat 1 -> json_format off, mode src, `d`
+        .context => "json_format off; mode src; d",
+        // View.. Marked:  changeformat 2 -> mode pre + default command `p`
+        .marked => "mode pre; p",
+        // View.. JSON:    changeformat 3 -> `json` over the same marks
+        .json => "json",
+        .none => "",
+    };
+}
 
 /// One result. The scaffold passes backend output through verbatim; positions
 /// and rule identities become structured fields when the engine is inlined.
@@ -67,12 +113,19 @@ pub const Diagnostic = struct {
 pub const Response = struct {
     items: []const Item,
     diagnostics: []const Diagnostic,
+    /// The engine's stdout and stderr verbatim. `items` and `diagnostics` are
+    /// derived views of these bytes; an adapter that renders or re-parses the
+    /// output (the web UI) keeps the exact text, blank lines and indentation
+    /// included. Both slices are always owned by the response.
+    stdout: []const u8,
+    stderr: []const u8,
     /// The engine's exit status for this request, propagated unchanged.
     exit_status: u8,
     /// How many bytes the engine wrote to stderr. `diagnostics` keeps the
     /// non-empty lines only, so an adapter that treats *any* stderr output as a
     /// failure (the language server always has) reads this instead of counting
     /// diagnostics: a lone newline is not a diagnostic, but it is output.
+    /// Always `stderr.len`.
     stderr_bytes: usize,
     /// Advisories for the language the request named; static, never freed.
     advisories: []const Advisory,
@@ -82,7 +135,20 @@ pub const Response = struct {
         for (response.diagnostics) |diagnostic| gpa.free(diagnostic.message);
         gpa.free(response.items);
         gpa.free(response.diagnostics);
+        gpa.free(response.stdout);
+        gpa.free(response.stderr);
     }
+};
+
+/// One Cobra command script over one file in one engine session (the GUI's
+/// command window), with an optional `changeformat` view appended.
+pub const Command = struct {
+    path: []const u8,
+    /// The commands that produce the marks, e.g. `pe int main`.
+    script: []const u8,
+    view: View = .none,
+    /// Language spelling, e.g. "java"; selects the engine token map.
+    language: ?[]const u8 = null,
 };
 
 /// The core's request vocabulary. Field names and shapes follow the
@@ -108,12 +174,18 @@ pub const Request = union(enum) {
     diagnostics: struct { path: []const u8 },
     /// Review one or more files with the configured review script.
     review: struct { paths: []const []const u8, mode: Mode = .human },
+    /// Run one Cobra command script in one engine session over one file, as the
+    /// Tk GUI's command window does, with an optional `changeformat` view
+    /// appended. The web UI's Tokens/Context/Marked/JSON views and pattern-set
+    /// scripts are this variant; the script text is Cobra commands, never argv.
+    command: Command,
 
     /// The language the request names, if any. Requests that name none are
     /// left to the engine's defaults and report no advisories.
     pub fn language(request: Request) ?[]const u8 {
         return switch (request) {
             .analyze => |analyze| analyze.language,
+            .command => |command| command.language,
             else => null,
         };
     }
@@ -176,9 +248,11 @@ pub const Error = BackendError || error{
     MissingPath,
     MissingPaths,
     MissingExpression,
+    MissingScript,
     MissingRules,
     MultipleRules,
     InvalidPath,
+    InvalidScript,
     InvalidConfig,
     ItemLimitExceeded,
     /// A `-json` request's output was not a stream of JSON objects. The engine
@@ -251,6 +325,12 @@ pub const Core = struct {
             core.advisories(language)
         else
             &.{};
+        // The verbatim bytes are duplicated first: every result below must be
+        // freeable from the same allocator the caller hands `deinit`.
+        const stdout = try core.gpa.dupe(u8, outcome.stdout);
+        errdefer core.gpa.free(stdout);
+        const stderr = try core.gpa.dupe(u8, outcome.stderr);
+        errdefer core.gpa.free(stderr);
         var items: std.ArrayList(Item) = .empty;
         errdefer {
             for (items.items) |item| core.gpa.free(item.text);
@@ -271,8 +351,10 @@ pub const Core = struct {
         return .{
             .items = owned_items,
             .diagnostics = owned_diagnostics,
+            .stdout = stdout,
+            .stderr = stderr,
             .exit_status = outcome.exit_status,
-            .stderr_bytes = outcome.stderr.len,
+            .stderr_bytes = stderr.len,
             .advisories = language_advisories,
         };
     }
@@ -319,6 +401,11 @@ fn validate(request: Request) Error!void {
             try require_paths(review.paths);
             assert(review.paths.len > 0);
         },
+        .command => |command| {
+            try require_path(command.path);
+            if (command.script.len == 0) return error.MissingScript;
+            try require_script(command.script);
+        },
     }
 }
 
@@ -336,6 +423,15 @@ fn require_paths(paths: []const []const u8) Error!void {
     if (paths.len == 0) return error.MissingPaths;
     for (paths) |path| try require_path(path);
     assert(paths.len > 0);
+}
+
+/// The script travels as one argv word. It cannot carry a NUL, and a script
+/// beyond `script_bytes_max` cannot be executed by any supported platform.
+fn require_script(script: []const u8) Error!void {
+    assert(script.len > 0);
+    if (std.mem.indexOfScalar(u8, script, 0) != null) return error.InvalidScript;
+    if (script.len > script_bytes_max) return error.InvalidScript;
+    assert(script.len <= script_bytes_max);
 }
 
 fn append_lines(

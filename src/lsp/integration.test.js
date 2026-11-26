@@ -7,7 +7,7 @@ const { promisify } = require('node:util');
 const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
-const { Connection } = require('../vscode/protocol');
+const { Connection } = require('../../integrations/vscode/protocol');
 const executable = path.resolve(__dirname, '../../zig-out/bin/zibra-lsp');
 
 async function session(t, mode = 'human', args = []) {

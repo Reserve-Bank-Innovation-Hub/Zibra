@@ -40,10 +40,10 @@ const Fake = struct {
     ) core.BackendError!core.Outcome {
         const fake: *Fake = @ptrCast(@alignCast(raw));
         if (fake.failure) |failure| return failure;
-        const arguments = try engine.argv(gpa, config, request);
-        defer gpa.free(arguments);
-        assert(arguments.len > 0);
-        const joined = try std.mem.join(fake.gpa, " ", arguments);
+        const invocation = try engine.argv(gpa, config, request);
+        defer invocation.deinit(gpa);
+        assert(invocation.arguments.len > 0);
+        const joined = try std.mem.join(fake.gpa, " ", invocation.arguments);
         errdefer fake.gpa.free(joined);
         try fake.calls.append(fake.gpa, joined);
         return .{
@@ -133,6 +133,20 @@ test "every request variant maps to the documented argv" {
         .{ .review = .{ .paths = &.{ "a.c", "b.c" } } },
         "zibra -N1 -json -f rules/main/tiger_style.cobra a.c b.c",
     );
+    // command: `-n -N1 [<language flag>] -c <script> <path>`
+    try expect_argv(
+        .{ .command = .{ .path = "a.c", .script = "pe int main" } },
+        "zibra -n -N1 -c quiet off; pe int main a.c",
+    );
+    try expect_argv(
+        .{ .command = .{
+            .path = "Main.java",
+            .script = "pe int main",
+            .view = .context,
+            .language = "java",
+        } },
+        "zibra -n -N1 -Java -c quiet off; pe int main; json_format off; mode src; d Main.java",
+    );
 }
 
 test "review mode does not change the invocation" {
@@ -150,6 +164,27 @@ test "review mode does not change the invocation" {
     const agentic: core.Request = .{ .review = .{ .paths = &.{"a.c"}, .mode = .agentic } };
     try testing.expectEqual(@as(?[]const u8, null), human.language());
     try testing.expect(human.review.mode != agentic.review.mode);
+}
+
+test "view commands mirror changeformat" {
+    try testing.expectEqualStrings("mode tok; l", core.viewCommands(.tokens));
+    try testing.expectEqualStrings("json_format off; mode src; d", core.viewCommands(.context));
+    try testing.expectEqualStrings("mode pre; p", core.viewCommands(.marked));
+    try testing.expectEqualStrings("json", core.viewCommands(.json));
+    try testing.expectEqualStrings("", core.viewCommands(.none));
+    // The API spellings the web query parameter accepts; `raw` is the old
+    // script-side name for "no view command" and `none` was never accepted.
+    try testing.expectEqual(core.View.tokens, core.View.parse("tokens").?);
+    try testing.expectEqual(core.View.none, core.View.parse("raw").?);
+    try testing.expectEqual(@as(?core.View, null), core.View.parse("none"));
+    try testing.expectEqual(@as(?core.View, null), core.View.parse("nonsense"));
+    // Like `analyze`, `command` names the language whose advisories apply.
+    const command: core.Request = .{ .command = .{
+        .path = "a.c",
+        .script = "pe int main",
+        .language = "java",
+    } };
+    try testing.expectEqualStrings("java", command.language().?);
 }
 
 test "advisories for java and python, none for an unknown language" {
@@ -234,6 +269,23 @@ test "malformed requests are rejected before the backend runs" {
         error.MissingPaths,
         core_value.handle(.{ .review = .{ .paths = &.{} } }),
     );
+    try testing.expectError(
+        error.MissingScript,
+        core_value.handle(.{ .command = .{ .path = "a.c", .script = "" } }),
+    );
+    try testing.expectError(
+        error.InvalidScript,
+        core_value.handle(.{ .command = .{ .path = "a.c", .script = "pe a\x00b" } }),
+    );
+    // One argv word cannot exceed `script_bytes_max`; the composed view is
+    // included in the bytes the engine is asked to run.
+    const oversized = try testing.allocator.alloc(u8, core.script_bytes_max + 1);
+    defer testing.allocator.free(oversized);
+    @memset(oversized, 'x');
+    try testing.expectError(
+        error.InvalidScript,
+        core_value.handle(.{ .command = .{ .path = "a.c", .script = oversized } }),
+    );
     try testing.expectEqual(@as(usize, 0), fake.calls.items.len);
 }
 
@@ -255,6 +307,15 @@ test "exit status and output are propagated from the backend" {
     try testing.expectEqualStrings(
         "{\"type\":\"allocation\",\"line\":3}",
         response.items[0].text,
+    );
+    // The verbatim bytes survive record splitting, blank lines included.
+    try testing.expectEqualStrings(
+        "{\"type\":\"allocation\",\"line\":3}\n\n{\"type\":\"recursion\",\"line\":9}\n",
+        response.stdout,
+    );
+    try testing.expectEqualStrings(
+        "error: cannot open b.c\nwarning: cpp is off\nnote: context\n",
+        response.stderr,
     );
     try testing.expectEqual(@as(usize, 3), response.diagnostics.len);
     try testing.expectEqual(core.Severity.err, response.diagnostics[0].severity);
@@ -357,6 +418,18 @@ test "an injected backend keeps the documented engine flag table" {
     try testing.expectEqualStrings("-C++", engine.language_flag("c++", "a.cpp").?);
     try testing.expectEqual(@as(?[]const u8, null), engine.language_flag("rust", "a.rs"));
     try testing.expectEqual(@as(?[]const u8, null), engine.language_flag("cobol", "a.x"));
+    // The registry's aliases and case-insensitive names reach the same flag;
+    // no table is duplicated here.
+    try testing.expectEqualStrings("-C++", engine.language_flag("cpp", "a.cpp").?);
+    try testing.expectEqualStrings("-Java", engine.language_flag("JAVA", "A.java").?);
+    try testing.expectEqualStrings("-Ada", engine.language_flag("Ada", "a.adb").?);
+    // One descriptor, two token maps: `.mm` is Objective-C++ (`-C++`) while
+    // `.m` keeps the engine's default C map.
+    try testing.expectEqualStrings(
+        "-C++",
+        engine.language_flag("objective-c", "a.mm").?,
+    );
+    try testing.expectEqual(@as(?[]const u8, null), engine.language_flag("objective-c", "a.m"));
 }
 
 test "a core without io reports IoUnavailable instead of spawning" {

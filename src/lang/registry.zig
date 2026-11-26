@@ -227,14 +227,9 @@ test "every class the C sources emit is modelled" {
     }
     try std.testing.expectEqual(@as(usize, 18), emitted);
     try std.testing.expectEqual(emitted, count);
-    std.debug.print("emitted classes:", .{});
-    for (classes, 0..) |class, index| {
-        if (seen[index]) std.debug.print(" {s}", .{keyword_text(class)});
-    }
-    std.debug.print(
-        "\nclasses: {d} emitted names, all modelled; {d} accepted-but-unused\n",
-        .{ count, classes.len - emitted },
-    );
+    // Every emitted name is modelled and every unmodelled name is not emitted;
+    // printing here would make `zig build` echo the whole step tree because a
+    // run step that writes to stderr is treated as noteworthy even on success.
 }
 
 test "registry: every language is reachable by name and by each extension" {

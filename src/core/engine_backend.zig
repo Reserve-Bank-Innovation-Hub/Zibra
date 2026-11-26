@@ -22,6 +22,7 @@
 //! | call_graph         | `-N1 -c fcg <root|.>`                              |
 //! | diagnostics        | `-N1 -tok <path>`                                  |
 //! | review             | `-N1 -json -f <review script> <path>...`           |
+//! | command            | `-n -N1 [<language flag>] -c <script> <path>`      |
 //!
 //! The engine keeps its existing command-line contract. `std.process.run`
 //! connects the child's stdin to nothing, and every request carries its own
@@ -51,10 +52,10 @@ fn run(
     _ = raw;
     const io = config.io orelse return error.IoUnavailable;
     try check_inputs(io, config, request);
-    const arguments = try argv(gpa, config, request);
-    defer gpa.free(arguments);
+    const invocation = try argv(gpa, config, request);
+    defer invocation.deinit(gpa);
     const result = std.process.run(gpa, io, .{
-        .argv = arguments,
+        .argv = invocation.arguments,
         .cwd = if (config.cwd) |path| .{ .path = path } else .inherit,
         .environ_map = config.environ,
         .stdout_limit = .limited(config.stdout_limit),
@@ -71,6 +72,19 @@ fn run(
     };
 }
 
+/// One engine command line plus, for a `command` request, the composed `-c`
+/// script that the argument list points at.
+pub const Invocation = struct {
+    arguments: []const []const u8,
+    /// Owned; non-null only for a `command` request.
+    script: ?[]u8 = null,
+
+    pub fn deinit(invocation: Invocation, gpa: std.mem.Allocator) void {
+        gpa.free(invocation.arguments);
+        if (invocation.script) |script| gpa.free(script);
+    }
+};
+
 /// The documented invocation for `request`. Callers reach it through
 /// `Core.handle`, which validates the request shape first; the asserts below
 /// restate those preconditions so a direct call fails loudly in tests rather
@@ -79,10 +93,12 @@ pub fn argv(
     gpa: std.mem.Allocator,
     config: *const core.Config,
     request: core.Request,
-) core.BackendError![]const []const u8 {
+) core.BackendError!Invocation {
     assert(config.engine_path.len > 0);
     var list: std.ArrayList([]const u8) = .empty;
     errdefer list.deinit(gpa);
+    var script: ?[]u8 = null;
+    errdefer if (script) |owned| gpa.free(owned);
     try list.append(gpa, config.engine_path);
     switch (request) {
         .analyze => |analyze| {
@@ -90,9 +106,8 @@ pub fn argv(
             try list.appendSlice(gpa, &.{ "-N1", "-json", "-f", analyze.rules[0] });
             // The language flag selects the engine's keyword table; a
             // language without one keeps the engine's default.
-            if (analyze.language) |language| {
-                if (language_flag(language, analyze.path)) |flag| try list.append(gpa, flag);
-            }
+            if (analyze.language) |language|
+                try append_language_flag(gpa, &list, language, analyze.path);
             try list.append(gpa, analyze.path);
         },
         .query => |query| {
@@ -120,19 +135,50 @@ pub fn argv(
             try list.appendSlice(gpa, &.{ "-N1", "-json", "-f", config.review_script });
             try list.appendSlice(gpa, review.paths);
         },
+        .command => |command| {
+            script = try command_script(gpa, command);
+            // `-n` keeps the engine from running a C preprocessor; the script
+            // is non-interactive, so `pe` marks tokens instead of defining an
+            // auto-named pattern set.
+            try list.appendSlice(gpa, &.{ "-n", "-N1" });
+            if (command.language) |language|
+                try append_language_flag(gpa, &list, language, command.path);
+            try list.appendSlice(gpa, &.{ "-c", script.?, command.path });
+        },
     }
     // Every documented invocation has the engine plus at least a mode flag, a
     // request flag and one input.
     assert(list.items.len >= 4);
     assert(std.mem.eql(u8, list.items[0], config.engine_path));
-    return try list.toOwnedSlice(gpa);
+    return .{ .arguments = try list.toOwnedSlice(gpa), .script = script };
 }
 
-/// The engine's token-map flag for a language spelling, or null to keep the
-/// default keyword table. Only these four Cobra languages have one.
-/// The engine's token-map flag for `language` reading `path`. The flag is
-/// descriptor data, and the path matters for one case: Objective-C++ (`.mm`)
-/// uses the C++ map while Objective-C (`.m`) keeps the C map.
+fn append_language_flag(
+    gpa: std.mem.Allocator,
+    list: *std.ArrayList([]const u8),
+    language: []const u8,
+    path: []const u8,
+) core.BackendError!void {
+    if (language_flag(language, path)) |flag| try list.append(gpa, flag);
+}
+
+/// `quiet off;` makes the engine print the counts the interactive GUI shows;
+/// the view command, when there is one, is the `changeformat` equivalent.
+fn command_script(
+    gpa: std.mem.Allocator,
+    command: core.Command,
+) core.BackendError![]u8 {
+    assert(command.script.len > 0);
+    const view = core.viewCommands(command.view);
+    if (view.len == 0) return std.fmt.allocPrint(gpa, "quiet off; {s}", .{command.script});
+    return std.fmt.allocPrint(gpa, "quiet off; {s}; {s}", .{ command.script, view });
+}
+
+/// The engine's token-map flag for `language` reading `path`, or null to keep
+/// the default keyword table. The flag and the spelling aliases are the
+/// registry's (`Language.engine_flag`, `advisory.lookup`); this file keeps no
+/// table. The path matters for one case: Objective-C++ (`.mm`) uses the C++
+/// map while Objective-C (`.m`) keeps the C map.
 pub fn language_flag(language: []const u8, path: []const u8) ?[]const u8 {
     assert(language.len > 0);
     assert(path.len > 0);
@@ -156,6 +202,7 @@ fn check_inputs(
             if (call_graph.root) |root| try check_path(io, config, root);
         },
         .review => |review| for (review.paths) |path| try check_path(io, config, path),
+        .command => |command| try check_path(io, config, command.path),
     }
 }
 
