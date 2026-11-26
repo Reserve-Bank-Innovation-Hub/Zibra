@@ -545,3 +545,18 @@ contains zero code or generated files).
 Measured state: authored `over_len=0 over_cols=0 uppercase=0 lines_over_cols=0`,
 average 2.002; generated width and naming zero; translated engine still
 `over_len=85/438` and `low_assert=536/17,756` with 1,976 assertions total.
+
+### Zig version correction and agent halt
+
+The engine and build compile with `/usr/bin/zig` = **0.17.1**; only the pinned
+translation tools run under 0.14.1 via `-Dzig14`. The first two rewrite agents
+were briefed with 0.14.1 stdlib idioms and were halted before producing work —
+both worktrees report zero changed files, so nothing was lost.
+
+`evidence/rewrite-plan.md` now carries a 0.17.1 section verified against
+`/usr/lib/zig/std`: `std.ArrayList` is unmanaged by default
+(`std.array_list.Managed` for the stored-allocator form), `std.mem.find`
+replaces `indexOf`, `@backingInt`/`@fromBackingInt` replace
+`@intFromEnum`/`@enumFromInt`, array multiplication is `@splat`, `errdefer`
+captures are gone, `@bitCast` cannot pun extern structs, and
+`std.heap.DebugAllocator` is now `SafeAllocator`.
