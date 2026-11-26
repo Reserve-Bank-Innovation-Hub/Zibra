@@ -169,3 +169,50 @@ More substitutions confirmed:
 would write `reference=exited with code 0` instead of
 `reference=process.Child.Term{ .Exited = 0 }`. No assertion changed
 (`match=true`); the files only need regeneration by their owner.
+
+## Analyzer-tool findings (scanner, coverage, audits)
+
+The fifth migration produced the strongest single proof in the whole effort: the
+**style scanner is byte-identical** to a 0.14.1-built reference.
+
+```
+fixed set      BYTE-IDENTICAL  md5 6a02dad5…3834
+544-file run   BIG-RUN-IDENTICAL md5 4f0f5ef4…ab20
+               (all counters non-zero: funcs=24604 over_len=624 over_cols=12189
+                low_assert=23902 uppercase=3440 lines_over_cols=63390)
+548-file sweep identical=544, mismatches=4 — each explained:
+  · 3 files where 0.14 rejected `.async(` and 0.17 parses it
+  · 1 evidence copy using `**`, removed from the language
+synthetic edges EDGE-IDENTICAL (unnamed tests, camelCase fns, @"quoted names",
+  tabs, non-ASCII, 100/101-column and 70/71-line boundaries)
+```
+
+Because the scanner is how every other claim in this project is measured, a
+byte-identical scanner is what makes the other migrations' numbers trustworthy.
+
+### The trap that would have shipped a segfault
+
+**Unmanaged `ArrayList` mixes allocators fatally.** In 0.17 every
+`append`/`print(gpa, …)` must receive the allocator that owns `items`. Passing a
+per-unit arena to grow a buffer allocated in the outer arena segfaulted inside
+`Io.Writer`/`memcpy`. `coverage`, `char_audit` and `numeric_audit` now thread an
+explicit report allocator (`Sink`).
+
+Removing per-unit arenas to "simplify" also caused a measured memory
+regression — peak RSS **1,879,644 kB vs 140,212 kB** — restored to 160,956 kB by
+keeping the per-unit arenas. Measured from `/proc/<pid>/status VmHWM`, which is
+why the arenas stay.
+
+### More confirmed substitutions
+
+| 0.14.1 | 0.17.1 |
+|---|---|
+| `Term.Exited` `{any}` → `process.Child.Term{ .Exited = 0 }` | `union(enum)` with `.success()`; `{any}` prints `.{ .exited = 0 }` |
+| `Child.run(max_output_bytes)` | `std.process.run(gpa, io, .{ .stdout_limit = .limited(n), .stderr_limit = .limited(n) })` |
+| `std.os.linux.E.init(r)` | `std.os.linux.errno(r)` |
+| `File.read` | `file.reader(io, &.{})` + `readSliceShort` |
+| `makePath` / `copyFile(3 args)` | `createDirPath` / `copyFile(src, dir, dest, io, .{})` |
+| `.test_decl` name `0` when unnamed | `.opt_token_and_node[0]` is `.none` |
+
+`repeat.zig` renders the legacy `Term` text explicitly so its evidence TSV stays
+byte-stable rather than silently changing format.
