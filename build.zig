@@ -41,6 +41,7 @@ pub fn build(b: *std.Build) void {
     const distribution = @import("build_distribution.zig").add_distribution(b, exe);
     distribution.dependOn(@import("build_editors.zig").add_editors(b, exe));
     _ = @import("build_web.zig").add_web(b, exe);
+    _ = @import("build_src.zig").add_src(b, exe);
     const opts = b.addOptions();
     const refs = add_references(b, target, optimize, exe, opts);
     const reference = refs.reference;

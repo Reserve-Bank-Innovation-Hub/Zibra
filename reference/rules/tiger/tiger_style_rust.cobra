@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: Apache-2.0
+# Tiger Style review candidates for Rust, run without preprocessing (-n).
+# Specification: https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md
+# Scope: the ownership variant. Recursion, body length, assertions, loop bounds, and
+# an `unsafe` review. Memory is owned and freed by the language, so there is no
+# manual-free or allocation-lifetime rule and no static-allocation rule here; the
+# rules that remain are about control flow and about the code the compiler cannot
+# check on its own.
+# These patterns aid review; they do not prove full conformance. See TIGER_STYLE.md.
+#
+# Head form: fn name [<generics>] ( parameters ) [-> type] [where ...] { body }.
+# The negative range between `(` and `{` rejects `;`, `{`, `}`, `=`, and the keywords
+# that start other braced blocks, so `if (...) {` and `match x {` are not functions.
+# Assertion macros (assert!, assert_eq!, debug_assert_eq!) all contain `assert`.
+#
+# Limits:
+#   A head whose return type, `where` clause, or generic bound contains a brace, such
+#   as `-> [u8; { N }]`, is not matched, so that function can go unreported.
+#   `unsafe` is reported wherever it is written: block, fn, impl, or trait. The rule
+#   names the review, it does not check that a safety comment explains the invariant.
+#   `loop {}` is reported even when it ends with `break`, because a token pattern
+#   cannot follow the exit edges.
+
+requires 5.4
+
+pe Tiger_Assertions: k:@ident . ^[( \; { }]* ( .* ) ^[\; { } = fn if for while match]* { ^/[Aa]ssert* } <1> @1 (:k.txt == "fn")
+ps caption Tiger_Assertions No assertion macro in the function body, assert preconditions and postconditions
+
+pe Tiger_Single_Assertion: k:@ident . ^[( \; { }]* ( .* ) ^[\; { } = fn if for while match]* { ^/[Aa]ssert* /[Aa]ssert ^/[Aa]ssert* } <1> @1 (:k.txt == "fn")
+ps caption Tiger_Single_Assertion Only one assertion, average two meaningful assertions per function
+
+pe Tiger_Recursion: fn x:@ident ^[( \; { }]* ( .* ) ^[\; { } = fn if for while match]* { .* :x ( .* ) .* }
+ps caption Tiger_Recursion Direct recursion, replace with bounded explicit state
+
+pe Tiger_Function_Length: k:@ident . ^[( \; { }]* ( .* ) ^[\; { } = fn if for while match]* { .* } <1> @1 (:k.txt == "fn" && .lnr - :k.lnr >= 70)
+ps caption Tiger_Function_Length Function body spans 70 or more physical lines
+
+pe Tiger_Unsafe: unsafe
+ps caption Tiger_Unsafe Review the unsafe code, state its invariant, and keep the block minimal
+
+pe Tiger_Unbounded_Loop: loop {
+ps caption Tiger_Unbounded_Loop Review loop bound and exhaustion behavior
+
+pe Tiger_Unbounded_While: while [true 1] {
+ps caption Tiger_Unbounded_While Review loop bound and exhaustion behavior
+
+ps list

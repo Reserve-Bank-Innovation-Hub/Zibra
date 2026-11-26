@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: Apache-2.0
+# Tiger Style review candidates for C and C++, run without preprocessing (-n).
+# Specification: https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md
+# Scope: the language-neutral rules plus the C/C++ specifics (allocation lifecycle,
+# goto, an empty for header, preprocessor directives). This file is self-contained,
+# so it repeats the neutral patterns instead of including tiger_style.cobra.
+# These patterns aid review; they do not prove full conformance. See TIGER_STYLE.md.
+#
+# Limits:
+#   Allocation is reported at the call, not at the end of its lifetime. Whether a
+#   call is inside an initialization routine, and whether every path frees, needs
+#   data-flow analysis. C++ `new` and `delete` are not in this set: in C the same
+#   token can be an ordinary identifier, so the text alone is not evidence.
+#   `goto` targets are not checked for reachability or for jumping backwards.
+#   The preprocessor rules count directives. They cannot tell an include guard from
+#   a macro that redefines syntax, and every macro use is invisible after
+#   preprocessing, which this ruleset does not do.
+
+requires 5.4
+
+pe Tiger_Recursion: x:@ident ( .* ) { .* :x ( .* ) .* }
+ps caption Tiger_Recursion Direct recursion, replace with bounded explicit state
+
+pe Tiger_Function_Length: @ident ( .* ) { .* } @6 (.range >= 70)
+ps caption Tiger_Function_Length Function body spans 70 or more physical lines
+
+pe Tiger_No_Assertions: @ident ( .* ) { ^assert* }
+ps caption Tiger_No_Assertions No assertion in the function, assert preconditions and postconditions
+
+pe Tiger_Single_Assertion: @ident ( .* ) { ^assert* assert ^assert* }
+ps caption Tiger_Single_Assertion Only one assertion, average two meaningful assertions per function
+
+pe Tiger_Unbounded_While: while ( [1 true] )
+ps caption Tiger_Unbounded_While Unconditional while loop, state its bound and exhaustion behavior
+
+pe Tiger_Compound_Condition: if ( .* [&& ||] .* )
+ps caption Tiger_Compound_Condition Compound condition, factor it into a named predicate
+
+pe Tiger_Allocation: [malloc calloc realloc free] (
+ps caption Tiger_Allocation Review allocation lifecycle, no allocation after initialization
+
+pe Tiger_Goto: goto
+ps caption Tiger_Goto goto abandons structured control flow, review the target and the reason
+
+pe Tiger_Unbounded_For: for ( \; \; )
+ps caption Tiger_Unbounded_For Empty for header, review loop bound and exhaustion behavior
+
+pe Tiger_Preprocessor_Macro: [\#define \#undef]
+ps caption Tiger_Preprocessor_Macro Review the macro, prefer a function and keep the expansion small
+
+pe Tiger_Preprocessor_Conditional: [\#if \#ifdef \#ifndef \#elif \#else \#endif]
+ps caption Tiger_Preprocessor_Conditional Only the selected branches are compiled and reviewed
+
+ps list

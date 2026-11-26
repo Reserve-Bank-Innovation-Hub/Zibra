@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: Apache-2.0
+# Tiger Style review candidates, language neutral.
+# Specification: https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md
+# Scope: brace-delimited functions in any language, run without preprocessing (-n).
+# These patterns aid review; they do not prove full conformance. See TIGER_STYLE.md.
+#
+# The language files in this directory repeat these patterns so that each one can
+# be run on its own with `-f`, and drop the patterns their language cannot express.
+#
+# Limits of a token pattern:
+#   Recursion reports direct calls inside one body only. Indirect and mutual
+#   recursion need a call graph.
+#   Length counts the line span of the body between braces, so blank lines and
+#   comments are included and one-line bodies are never flagged.
+#   Assertions are recognized by the `assert` prefix, so assertion wrappers,
+#   helper macros with another name, and per-function density are not checked.
+#   Indentation-delimited bodies (Python) have no closing token and cannot be
+#   measured this way; see tiger_style_python.cobra.
+# An empty report is not a conformance certificate.
+
+requires 5.4
+
+pe Tiger_Recursion: x:@ident ( .* ) { .* :x ( .* ) .* }
+ps caption Tiger_Recursion Direct recursion, replace with bounded explicit state
+
+pe Tiger_Function_Length: @ident ( .* ) { .* } @6 (.range >= 70)
+ps caption Tiger_Function_Length Function body spans 70 or more physical lines
+
+pe Tiger_No_Assertions: @ident ( .* ) { ^assert* }
+ps caption Tiger_No_Assertions No assertion in the function, assert preconditions and postconditions
+
+pe Tiger_Single_Assertion: @ident ( .* ) { ^assert* assert ^assert* }
+ps caption Tiger_Single_Assertion Only one assertion, average two meaningful assertions per function
+
+pe Tiger_Unbounded_While: while ( [1 true] )
+ps caption Tiger_Unbounded_While Unconditional while loop, state its bound and exhaustion behavior
+
+pe Tiger_Compound_Condition: if ( .* [&& ||] .* )
+ps caption Tiger_Compound_Condition Compound condition, factor it into a named predicate
+
+ps list

@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: Apache-2.0
+# Tiger Style review candidates for Python, run without preprocessing (-n) with -Python.
+# Specification: https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md
+# Scope: recursion, body length, assertions, and loop bounds, minus the C rules that
+# do not apply: Python has no preprocessor, no manual free, and is garbage collected,
+# so there is no allocation-lifetime rule here.
+# These patterns aid review; they do not prove full conformance. See TIGER_STYLE.md.
+#
+# Why a program block: a Python body is delimited by indentation and has no closing
+# token, so `{ ... }`, the matching-brace length rule, and the `^assert*` region check
+# cannot be expressed as token patterns (see integrations/server/rules/python.cobra).
+# The block below runs once per token, takes a body to end at the next `def`, the next
+# `class`, or end of file, and records the body on the `def` line.
+#
+# Limits:
+#   The next `def` ends a body, so a function that contains a nested `def` is
+#   measured and checked only up to that nested definition, never past it.
+#   The last function of a file ends at end of file, so its length includes any
+#   trailing non-function statements.
+#   Only bare `assert` statements are counted, not unittest/self.assert* helpers.
+#   Recursion is a bare name call before the next `def`, so a call from a nested
+#   body to an outer name, or a call to a later sibling, is not reported.
+#   `async def` heads are not counted.
+
+requires 5.4
+
+pe Tiger_Unbounded_While: while [True true 1] :
+ps caption Tiger_Unbounded_While Unconditional while loop, state its bound and exhaustion behavior
+
+%{
+	if (.txt == "def" && .nxt.typ == "ident")
+	{	nm = .nxt.txt;
+		q = .nxt.nxt;
+		na = 0;
+		rc = 0;
+		while (q.txt != "EOF" && q.txt != "def" && q.txt != "class")
+		{	if (strstr(q.txt, "assert") == 1)
+			{	na++;
+			}
+			if (q.txt == nm && q.nxt.txt == "(")
+			{	rc = 1;
+			}
+			q = q.nxt;
+		}
+		if (na == 0)
+		{	add_pattern(Tiger_No_Assertions, ., .);
+		}
+		if (na == 1)
+		{	add_pattern(Tiger_Single_Assertion, ., .);
+		}
+		if (rc == 1)
+		{	add_pattern(Tiger_Recursion, ., .);
+		}
+		if (q.lnr - .lnr >= 70)
+		{	add_pattern(Tiger_Function_Length, ., .);
+		}
+	}
+%}
+ps caption Tiger_No_Assertions No assertion in the function, assert preconditions and postconditions
+ps caption Tiger_Single_Assertion Only one assertion, average two meaningful assertions per function
+ps caption Tiger_Recursion Direct recursion, replace with bounded explicit state
+ps caption Tiger_Function_Length Function body spans 70 or more physical lines
+
+ps list

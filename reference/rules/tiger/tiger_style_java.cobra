@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: Apache-2.0
+# Tiger Style review candidates for Java, run without preprocessing (-n) with -Java.
+# Specification: https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md
+# Scope: the language-neutral rules that Java can express (recursion, body length,
+# assertions, loop bounds) plus the Java specifics (synchronized critical sections).
+# Java is garbage collected, so this file has no allocation-lifetime rule: reserving
+# storage during initialization is a C concern, not a Java one.
+# These patterns aid review; they do not prove full conformance. See TIGER_STYLE.md.
+#
+# Head form: name ( parameters ) [throws ...] { body }. The negative range between
+# the parameter list and the body rejects `=`, `;`, `)` and brace text, and the
+# trailing constraint rejects statement keywords, which the -Java token map reads
+# as plain names, so `if (...) {` and `synchronized (...) {` are not methods.
+#
+# Limits:
+#   Lambdas and anonymous class bodies have a `->` or a `new` before the brace and
+#   are not reported as methods, so their assertions and length are not checked.
+#   try-with-resources and static initializers are not methods either.
+#   A synchronized block is reported, but the lock it holds and its ordering
+#   relative to other locks need a thread model.
+
+requires 5.4
+
+pe Tiger_Assertions: x:@ident ( .* ) ^[\; { } = )]* { ^/[Aa]ssert* } <1> @1 (:x.txt != "catch" && :x.txt != "do" && :x.txt != "for" && :x.txt != "if" && :x.txt != "new" && :x.txt != "return" && :x.txt != "switch" && :x.txt != "synchronized" && :x.txt != "throw" && :x.txt != "try" && :x.txt != "while")
+ps caption Tiger_Assertions No assertion in the method body, assert preconditions and postconditions
+
+pe Tiger_Single_Assertion: x:@ident ( .* ) ^[\; { } = )]* { ^/[Aa]ssert* /[Aa]ssert ^/[Aa]ssert* } <1> @1 (:x.txt != "catch" && :x.txt != "do" && :x.txt != "for" && :x.txt != "if" && :x.txt != "new" && :x.txt != "return" && :x.txt != "switch" && :x.txt != "synchronized" && :x.txt != "throw" && :x.txt != "try" && :x.txt != "while")
+ps caption Tiger_Single_Assertion Only one assertion, average two meaningful assertions per method
+
+pe Tiger_Recursion: x:@ident ( .* ) ^[\; { } = )]* { .* :x ( .* ) .* } <1> @1 (:x.txt != "catch" && :x.txt != "do" && :x.txt != "for" && :x.txt != "if" && :x.txt != "new" && :x.txt != "return" && :x.txt != "switch" && :x.txt != "synchronized" && :x.txt != "throw" && :x.txt != "try" && :x.txt != "while")
+ps caption Tiger_Recursion Direct recursion, replace with bounded explicit state
+
+pe Tiger_Function_Length: x:@ident ( .* ) ^[\; { } = )]* { .* } <1> @1 (.lnr - :x.lnr >= 70 && :x.txt != "catch" && :x.txt != "do" && :x.txt != "for" && :x.txt != "if" && :x.txt != "new" && :x.txt != "return" && :x.txt != "switch" && :x.txt != "synchronized" && :x.txt != "throw" && :x.txt != "try" && :x.txt != "while")
+ps caption Tiger_Function_Length Function body spans 70 or more physical lines
+
+pe Tiger_Unbounded_While: while ( [1 true] )
+ps caption Tiger_Unbounded_While Unconditional while loop, state its bound and exhaustion behavior
+
+pe Tiger_Unbounded_For: for ( \; \; )
+ps caption Tiger_Unbounded_For Empty for header, review loop bound and exhaustion behavior
+
+pe Tiger_Synchronized: synchronized
+ps caption Tiger_Synchronized Review the lock ordering and the guarded invariant
+
+ps list
