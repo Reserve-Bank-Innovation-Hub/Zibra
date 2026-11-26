@@ -1710,6 +1710,8 @@ pub fn new_prim(arg_s: [*c]const u8, arg_t: [*c]const u8, arg_cid: c_int) callco
     return 1;
 }
 pub export fn basic_prim(arg_s: [*c]const u8, arg_cid: c_int) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var s = arg_s;
     _ = &s;
     var cid = arg_cid;
@@ -2001,6 +2003,8 @@ pub export fn seenbefore(arg_s: [*c]const u8, arg_partial: c_int) [*c]Files {
     return r;
 }
 pub export fn remember(arg_s: [*c]const u8, arg_imbalance: c_int, arg_cid: c_int) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var s = arg_s;
     _ = &s;
     var imbalance = arg_imbalance;
@@ -2056,6 +2060,8 @@ pub export fn remember(arg_s: [*c]const u8, arg_imbalance: c_int, arg_cid: c_int
     pre[@bitCast(@as(isize, @intCast(cid)))].lex_files[@bitCast(@as(isize, @intCast(n)))] = r;
 }
 pub export fn sanitycheck(arg_cid: c_int) c_int {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var cid = arg_cid;
     _ = &cid;
     const static_local___func__ = struct {
@@ -2101,6 +2107,8 @@ pub export fn sanitycheck(arg_cid: c_int) c_int {
     return imbalance;
 }
 pub export fn process_line(arg_buf: [*c]u8, arg_cid: c_int) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var buf = arg_buf;
     _ = &buf;
     var cid = arg_cid;
@@ -2222,6 +2230,8 @@ pub export fn prep_pre() void {
     }
 }
 pub export fn rem_file(arg_s: [*c]u8, arg_cid: c_int) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var s = arg_s;
     _ = &s;
     var cid = arg_cid;
@@ -2241,6 +2251,8 @@ pub export fn rem_file(arg_s: [*c]u8, arg_cid: c_int) void {
     set_preproc(op, cid);
 }
 pub export fn get_file(arg_cid: c_int) [*c]u8 {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var cid = arg_cid;
     _ = &cid;
     if (!(frr != null) or !(frr.*.nxt != null)) {
@@ -2362,8 +2374,8 @@ pub export fn post_process(arg_fromscratch: c_int) void {
                                     if (Ncore > @as(c_int, 1)) {
                                         _ = printf("%d: ", cid);
                                     }
-                                    _
-        = fprintf(stderr, "warning: %s unbalanced pairs: {}\n",
+                                
+           _ = fprintf(stderr, "warning: %s unbalanced pairs: {}\n",
         r.*.s);
                                 }
                                 c_imbalance += 1;

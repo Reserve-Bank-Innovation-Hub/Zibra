@@ -13,12 +13,12 @@ pub const __builtin_va_list = [*c]u8;
 pub const __gnuc_va_list = __builtin_va_list;
 pub const va_list = __gnuc_va_list;
 // intermediate/targets/x86_64-windows-gnu/src_app/find_taint.c:10:101:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn __debugbreak() void {
     __zibra_debugbreak();
 }
 // intermediate/targets/x86_64-windows-gnu/src_app/find_taint.c:15:132:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn __fastfail(arg__Code: c_uint) noreturn {
     var _Code = arg__Code;
     _ = &_Code;
@@ -262,7 +262,7 @@ _Delim: [*c]const u8, _Context: [*c]
 [*c]u8, _Locale: _locale_t) [*c]u8;
 pub extern fn strcat_s(_Dst: [*c]u8, _SizeInBytes: rsize_t, _Src: [*c]const u8) errno_t;
 // intermediate/targets/x86_64-windows-gnu/src_app/find_taint.c:185:105:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn strnlen_s(arg__src: [*c]const u8, arg__count: usize) usize {
     var _src = arg__src;
     _ = &_src;
@@ -316,7 +316,7 @@ pub extern fn _wcsnset_s_l(_Str:
 _Val: wchar_t, _Count: usize, _Locale:
 _locale_t) errno_t;
 // intermediate/targets/x86_64-windows-gnu/src_app/find_taint.c:207:105:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn wcsnlen_s(arg__src: [*c]const wchar_t, arg__count: usize) usize {
     var _src = arg__src;
     _ = &_src;
@@ -4268,7 +4268,7 @@ pub extern fn nanosleep64(request:
 [*c]const struct__timespec64, remain:
 [*c]struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src_app/find_taint.c:2180:85:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn nanosleep(arg_request:
 [*c]const struct_timespec, arg_remain:
 [*c]struct_timespec) c_int {
@@ -4287,7 +4287,7 @@ clockid_t, flags: c_int, request:
 [*c]const struct__timespec64, remain:
 [*c]struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src_app/find_taint.c:2186:85:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn clock_nanosleep(arg_clock_id:
 clockid_t, arg_flags: c_int, arg_request:
 [*c]const struct_timespec, arg_remain:
@@ -4307,7 +4307,7 @@ clockid_t, arg_flags: c_int, arg_request:
 pub extern fn clock_getres32(clock_id: clockid_t, res: [*c]struct__timespec32) c_int;
 pub extern fn clock_getres64(clock_id: clockid_t, res: [*c]struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src_app/find_taint.c:2192:85:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn clock_getres(arg_clock_id: clockid_t, arg_res: [*c]struct_timespec) c_int {
     var clock_id = arg_clock_id;
     _ = &clock_id;
@@ -4318,7 +4318,7 @@ pub inline fn clock_getres(arg_clock_id: clockid_t, arg_res: [*c]struct_timespec
 pub extern fn clock_gettime32(clock_id: clockid_t, tp: [*c]struct__timespec32) c_int;
 pub extern fn clock_gettime64(clock_id: clockid_t, tp: [*c]struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src_app/find_taint.c:2198:85:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn clock_gettime(arg_clock_id: clockid_t, arg_tp: [*c]struct_timespec) c_int {
     var clock_id = arg_clock_id;
     _ = &clock_id;
@@ -4329,7 +4329,7 @@ pub inline fn clock_gettime(arg_clock_id: clockid_t, arg_tp: [*c]struct_timespec
 pub extern fn clock_settime32(clock_id: clockid_t, tp: [*c]const struct__timespec32) c_int;
 pub extern fn clock_settime64(clock_id: clockid_t, tp: [*c]const struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src_app/find_taint.c:2204:85:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn clock_settime(arg_clock_id: clockid_t, arg_tp: [*c]const struct_timespec) c_int {
     var clock_id = arg_clock_id;
     _ = &clock_id;
@@ -6421,8 +6421,8 @@ pub fn find_taints() callconv(.c) c_int {
                                 }
                                 if (strcmp(r.*.txt, "gets") == @as(c_int, 0)) {
                                     ngets_bad += 1;
-                                    if
-        (((verbose != 0) or !(no_display
+                                
+           if (((verbose != 0) or !(no_display
         != 0)) or !(no_match != 0)) {
                                         noprint = 0;
                                     }
@@ -6437,13 +6437,13 @@ pub fn find_taints() callconv(.c) c_int {
                                 if (json_format != 0) {
                                     var nbuf: [4096]u8 = undefined;
                                     _ = &nbuf;
-                                    _
-        = sprintf(@ptrCast(@alignCast(&nbuf)),
+                                
+           _ = sprintf(@ptrCast(@alignCast(&nbuf)),
         "potentially dangerous: %s", @as([*c]u8,
         @ptrCast(@alignCast(&lbuf))));
-                                    if
-        ((@as(c_int, r.*.txt[@as(c_int, 0)])
-        == @as(c_int, ',')) or (@as(c_int,
+                                
+           if ((@as(c_int, r.*.txt[@as(c_int,
+        0)]) == @as(c_int, ',')) or (@as(c_int,
         r.*.txt[@as(c_int, 0)]) == @as(c_int,
         '['))) {
                                         _ = strcat(@ptrCast(@alignCast(&nbuf)), "... ");
@@ -6458,8 +6458,8 @@ pub fn find_taints() callconv(.c) c_int {
                                             add_details(fd, cur, 1, cur, 3);
                                             str = multi_line_from_file(fd, 0);
                                             _ = fclose(fd);
-                                            if
-        (((strlen(@ptrCast(@alignCast(&nbuf)))
+                                
+                   if (((strlen(@ptrCast(@alignCast(&nbuf)))
         +% strlen(str)) +% @as(usize, 1))
         < @sizeOf(@TypeOf(nbuf))) {
                                                 _ = strcat(@ptrCast(@alignCast(&nbuf)), str);
@@ -6468,15 +6468,15 @@ pub fn find_taints() callconv(.c) c_int {
                                             }
                                         }
                                     }
-                                    json_match("",
-        "find_taint", @ptrCast(@alignCast(&nbuf)),
+                                
+           json_match("", "find_taint", @ptrCast(@alignCast(&nbuf)),
         cur, null, first_e);
                                     first_e = 0;
                                 } else {
                                     _ = printf("%s", @as([*c]u8, @ptrCast(@alignCast(&lbuf))));
-                                    if
-        ((@as(c_int, r.*.txt[@as(c_int, 0)])
-        == @as(c_int, ',')) or (@as(c_int,
+                                
+           if ((@as(c_int, r.*.txt[@as(c_int,
+        0)]) == @as(c_int, ',')) or (@as(c_int,
         r.*.txt[@as(c_int, 0)]) == @as(c_int,
         '['))) {
                                         _ = printf("...");

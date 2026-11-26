@@ -988,10 +988,10 @@ pub fn os_swap_int64(arg__data: __uint64_t) callconv(.c) __uint64_t {
     return @byteSwap(@as(c_ulong, @truncate(_data)));
 }
 // intermediate/targets/aarch64-macos/src/cobra_json.c:787:16: warning:
-//  struct demoted to opaque type - has bitfield
+// struct demoted to opaque type - has bitfield
 const struct_unnamed_1 = opaque {};
 // intermediate/targets/aarch64-macos/src/cobra_json.c:791:4: warning:
-//  union demoted to opaque type - has opaque field
+// union demoted to opaque type - has opaque field
 pub const union_wait = opaque {};
 pub extern fn wait([*c]c_int) pid_t;
 pub extern fn waitpid(pid_t, [*c]c_int, c_int) pid_t;
@@ -1150,12 +1150,12 @@ pub extern fn arc4random_buf(__buf: ?*anyopaque, __nbytes: usize) void;
 pub extern fn arc4random_stir() void;
 pub extern fn arc4random_uniform(__upper_bound: u32) u32;
 // intermediate/targets/aarch64-macos/src/cobra_json.c:948:14: warning:
-//  unsupported type: 'void (^)(void)'
+// unsupported type: 'void (^)(void)'
 pub const atexit_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_json.c:948:5
 
 // intermediate/targets/aarch64-macos/src/cobra_json.c:950:38: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const bsearch_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_json.c:949:7
 pub extern fn cgetcap([*c]u8, [*c]const u8, c_int) [*c]u8;
@@ -1180,7 +1180,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/aarch64-macos/src/cobra_json.c:973:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const heapsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_json.c:972:5
 pub extern fn mergesort(__base: ?*anyopaque,
@@ -1188,7 +1188,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/aarch64-macos/src/cobra_json.c:978:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const mergesort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_json.c:977:5
 pub extern fn psort(__base: ?*anyopaque,
@@ -1196,7 +1196,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) void;
 // intermediate/targets/aarch64-macos/src/cobra_json.c:984:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const psort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_json.c:983:6
 pub extern fn psort_r(__base: ?*anyopaque,
@@ -1205,7 +1205,7 @@ __compar: ?*const fn (?*anyopaque,
 ?*const anyopaque, ?*const anyopaque)
 callconv(.c) c_int) void;
 // intermediate/targets/aarch64-macos/src/cobra_json.c:990:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const qsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_json.c:989:6
 pub extern fn qsort_r(__base: ?*anyopaque,
@@ -2655,6 +2655,8 @@ pub export fn del_pattern(arg_s:
 [*c]const u8, arg_from: [*c]Prim,
 arg_upto: [*c]Prim, arg_cid: c_int)
 void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var s = arg_s;
     _ = &s;
     var from = arg_from;
@@ -2735,6 +2737,8 @@ u8, arg_msg: [*c]const u8, arg_fnm:
 [*c]const u8, lnr: c_int, arg_pos:
 c_int, arg_len: c_int, arg_ix: c_int)
 callconv(.c) c_int {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var tp = arg_tp;
     _ = &tp;
     var msg = arg_msg;
@@ -2805,6 +2809,8 @@ pub fn json_add2(arg_tp: [*c]const
 u8, arg_msg: [*c]const u8, arg_fnm:
 [*c]const u8, lnr: c_int, arg_ix:
 c_int) callconv(.c) c_int {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var tp = arg_tp;
     _ = &tp;
     var msg = arg_msg;
@@ -2855,6 +2861,8 @@ c_int) callconv(.c) c_int {
     return cnt;
 }
 pub export fn json_import(arg_f: [*c]const u8, arg_ix: c_int) void {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
 var __zibra_v9929_f: @TypeOf(arg_f) = undefined;
 var __zibra_v9935_ix: @TypeOf(arg_ix) = undefined;
 const __zibra_v9941_static_local___func__ = struct {

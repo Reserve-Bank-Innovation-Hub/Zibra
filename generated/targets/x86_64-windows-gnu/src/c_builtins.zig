@@ -229,7 +229,7 @@ pub inline fn inff() f32 {
 }
 
 /// Similar to isinf, except the return value is -1 for an argument of
-///  -Inf and 1 for an argument of +Inf.
+/// -Inf and 1 for an argument of +Inf.
 pub inline fn isinf_sign(x: anytype) c_int {
     if (!std.math.isInf(x)) return 0;
     return if (std.math.isPositiveInf(x)) 1 else -1;
@@ -335,15 +335,15 @@ pub fn mul_overflow(a: anytype, b: anytype, result: *@TypeOf(a, b)) bool {
 /// Since ISO C99 defines this function in terms of strtod, which we do not implement, a description
 /// of the parsing is in order.
 /// The string is parsed as by strtol; that is, the base is recognized by
-///  leading ‘0’ or ‘0x’ prefixes.
+/// leading ‘0’ or ‘0x’ prefixes.
 /// The number parsed is placed in the significand such that the least
-///  significant bit of the number is
+/// significant bit of the number is
 ///    at the least significant bit of the significand.
 /// The number is truncated to fit the significand field provided.
 /// The significand is forced to be a quiet NaN.
 ///
 /// If tagp contains any non-numeric characters, the function returns a
-///  NaN whose significand is zero.
+/// NaN whose significand is zero.
 /// If tagp is empty, the function returns a NaN whose significand is zero.
 pub inline fn nanf(tagp: []const u8) f32 {
     const parsed = std.fmt.parseUnsigned(c_ulong, tagp, 0) catch 0;

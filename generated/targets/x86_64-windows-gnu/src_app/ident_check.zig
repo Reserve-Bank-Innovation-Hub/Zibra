@@ -13,12 +13,12 @@ pub const __builtin_va_list = [*c]u8;
 pub const __gnuc_va_list = __builtin_va_list;
 pub const va_list = __gnuc_va_list;
 // intermediate/targets/x86_64-windows-gnu/src_app/ident_check.c:10:101:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn __debugbreak() void {
     __zibra_debugbreak();
 }
 // intermediate/targets/x86_64-windows-gnu/src_app/ident_check.c:15:132:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn __fastfail(arg__Code: c_uint) noreturn {
     var _Code = arg__Code;
     _ = &_Code;

@@ -3751,52 +3751,56 @@ c_int {
                                 blk_2: {
                                     switch (e) {
                                         lnr_t => {
-                                            return
-        if (q.*.lnr == r.*.lnr) @as(c_int,
-        0) else @as(c_int, 1);
+                                
+                   return if (q.*.lnr ==
+        r.*.lnr) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         seq_t => {
-                                            return
-        if (q.*.seq == r.*.seq) @as(c_int,
-        0) else @as(c_int, 1);
+                                
+                   return if (q.*.seq ==
+        r.*.seq) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         mark_t => {
-                                            return
-        if (q.*.mark == r.*.mark) @as(c_int,
-        0) else @as(c_int, 1);
+                                
+                   return if (q.*.mark ==
+        r.*.mark) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         curly_t => {
-                                            return
-        if (@as(c_int, q.*.curly) == @as(c_int,
-        r.*.curly)) @as(c_int, 0) else @as(c_int,
-        1);
-                                        },
-                                        round_t => {
-                                            return
-        if (@as(c_int, q.*.round) == @as(c_int,
-        r.*.round)) @as(c_int, 0) else @as(c_int,
-        1);
-                                        },
-                                        bracket_t => {
-                                            return
-        if (@as(c_int, q.*.bracket) == @as(c_int,
-        r.*.bracket)) @as(c_int, 0) else
-        @as(c_int, 1);
-                                        },
-                                        len_t => {
-                                            return
-        if (@as(c_int, q.*.len) == @as(c_int,
-        r.*.len)) @as(c_int, 0) else @as(c_int,
-        1);
-                                        },
-                                        txt_t => {
-                                            return
-        if (atoi(q.*.txt) == atoi(r.*.txt))
+                                
+                   return if (@as(c_int,
+        q.*.curly) == @as(c_int, r.*.curly))
         @as(c_int, 0) else @as(c_int, 1);
                                         },
+                                        round_t => {
+                                
+                   return if (@as(c_int,
+        q.*.round) == @as(c_int, r.*.round))
+        @as(c_int, 0) else @as(c_int, 1);
+                                        },
+                                        bracket_t => {
+                                
+                   return if (@as(c_int,
+        q.*.bracket) == @as(c_int, r.*.bracket))
+        @as(c_int, 0) else @as(c_int, 1);
+                                        },
+                                        len_t => {
+                                
+                   return if (@as(c_int,
+        q.*.len) == @as(c_int, r.*.len))
+        @as(c_int, 0) else @as(c_int, 1);
+                                        },
+                                        txt_t => {
+                                
+                   return if (atoi(q.*.txt)
+        == atoi(r.*.txt)) @as(c_int, 0) else
+        @as(c_int, 1);
+                                        },
                                         else => {
-                                            _
-        = fprintf(stderr, "error: invalid use of %s in constraint\n",
+                                
+                   _ = fprintf(stderr, "error: invalid use of %s in constraint\n",
         @as([*c]u8, @constCast("==")));
                                             break :blk_2;
                                         },
@@ -3806,52 +3810,56 @@ c_int {
                                 blk_2: {
                                     switch (e) {
                                         lnr_t => {
-                                            return
-        if (q.*.lnr != r.*.lnr) @as(c_int,
-        0) else @as(c_int, 1);
+                                
+                   return if (q.*.lnr !=
+        r.*.lnr) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         seq_t => {
-                                            return
-        if (q.*.seq != r.*.seq) @as(c_int,
-        0) else @as(c_int, 1);
+                                
+                   return if (q.*.seq !=
+        r.*.seq) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         mark_t => {
-                                            return
-        if (q.*.mark != r.*.mark) @as(c_int,
-        0) else @as(c_int, 1);
+                                
+                   return if (q.*.mark !=
+        r.*.mark) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         curly_t => {
-                                            return
-        if (@as(c_int, q.*.curly) != @as(c_int,
-        r.*.curly)) @as(c_int, 0) else @as(c_int,
-        1);
-                                        },
-                                        round_t => {
-                                            return
-        if (@as(c_int, q.*.round) != @as(c_int,
-        r.*.round)) @as(c_int, 0) else @as(c_int,
-        1);
-                                        },
-                                        bracket_t => {
-                                            return
-        if (@as(c_int, q.*.bracket) != @as(c_int,
-        r.*.bracket)) @as(c_int, 0) else
-        @as(c_int, 1);
-                                        },
-                                        len_t => {
-                                            return
-        if (@as(c_int, q.*.len) != @as(c_int,
-        r.*.len)) @as(c_int, 0) else @as(c_int,
-        1);
-                                        },
-                                        txt_t => {
-                                            return
-        if (atoi(q.*.txt) != atoi(r.*.txt))
+                                
+                   return if (@as(c_int,
+        q.*.curly) != @as(c_int, r.*.curly))
         @as(c_int, 0) else @as(c_int, 1);
                                         },
+                                        round_t => {
+                                
+                   return if (@as(c_int,
+        q.*.round) != @as(c_int, r.*.round))
+        @as(c_int, 0) else @as(c_int, 1);
+                                        },
+                                        bracket_t => {
+                                
+                   return if (@as(c_int,
+        q.*.bracket) != @as(c_int, r.*.bracket))
+        @as(c_int, 0) else @as(c_int, 1);
+                                        },
+                                        len_t => {
+                                
+                   return if (@as(c_int,
+        q.*.len) != @as(c_int, r.*.len))
+        @as(c_int, 0) else @as(c_int, 1);
+                                        },
+                                        txt_t => {
+                                
+                   return if (atoi(q.*.txt)
+        != atoi(r.*.txt)) @as(c_int, 0) else
+        @as(c_int, 1);
+                                        },
                                         else => {
-                                            _
-        = fprintf(stderr, "error: invalid use of %s in constraint\n",
+                                
+                   _ = fprintf(stderr, "error: invalid use of %s in constraint\n",
         @as([*c]u8, @constCast("!=")));
                                             break :blk_2;
                                         },
@@ -4140,6 +4148,8 @@ pub fn dot_match(arg_q: [*c]const
 Prim, op: c_int, arg_lft: [*c]Lextok,
 arg_rgt: [*c]Lextok, arg_ix: c_int)
 callconv(.c) c_int {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var q = arg_q;
     _ = &q;
     _ = &op;
@@ -4282,6 +4292,8 @@ pub fn do_bound(arg_q: [*c]const
 Prim, arg_n: [*c]const Lextok, op:
 c_int, te_call: c_int, arg_ix: c_int)
 callconv(.c) c_int {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var q = arg_q;
     _ = &q;
     var n = arg_n;
@@ -4311,6 +4323,8 @@ callconv(.c) c_int {
     return 0;
 }
 pub fn bound_reference(arg_s: [*c]u8, arg_ix: c_int) callconv(.c) c_int {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var s = arg_s;
     _ = &s;
     var ix = arg_ix;
@@ -4373,6 +4387,8 @@ pub fn bound_reference(arg_s: [*c]u8, arg_ix: c_int) callconv(.c) c_int {
 pub export fn evaluate(arg_q: [*c]const
 Prim, arg_n: [*c]const Lextok, arg_te_call:
 c_int, arg_ix: c_int) c_int {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var q = arg_q;
     _ = &q;
     var n = arg_n;
@@ -4592,6 +4608,8 @@ pub export fn prep_eval() [*c]Lextok {
     return rval;
 }
 pub export fn do_eval(arg_q: [*c]const Prim, ix: c_int) c_int {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var q = arg_q;
     _ = &q;
     _ = &ix;

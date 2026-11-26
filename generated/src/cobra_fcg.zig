@@ -1204,6 +1204,8 @@ pub export var flist: [*c][*c]FHtab = null;
 pub var path: c_int = 1;
 pub var last_fct: [*c]FList = null;
 pub fn add_def(arg_c: [*c]const Prim, arg_r: [*c]const Prim, ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var c = arg_c;
     _ = &c;
     var r = arg_r;
@@ -1289,6 +1291,8 @@ pub fn add_def(arg_c: [*c]const Prim, arg_r: [*c]const Prim, ix: c_int) callconv
     last_fct = q;
 }
 pub fn add_caller(arg_r: [*c]Prim, arg_x: [*c]Prim, ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var r = arg_r;
     _ = &r;
     var x = arg_x;
@@ -1905,8 +1909,8 @@ pub fn print_marked(val: c_int) callconv(.c) void {
                                 }
                                 if (h.*.marked == val) {
                                     if (fd != null) {
-                                        _
-        = fprintf(fd, "  %s_ -> %s_;\t// :: %s\n",
+                                
+               _ = fprintf(fd, "  %s_ -> %s_;\t// :: %s\n",
         f.*.nm, h.*.nm, if (f.*.ns != null)
         f.*.ns else @as([*c]u8, @constCast("")));
                                         edges += 1;

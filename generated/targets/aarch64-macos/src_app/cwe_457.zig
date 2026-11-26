@@ -984,10 +984,10 @@ pub fn os_swap_int64(arg__data: __uint64_t) callconv(.c) __uint64_t {
     return @byteSwap(@as(c_ulong, @truncate(_data)));
 }
 // intermediate/targets/aarch64-macos/src_app/cwe_457.c:783:16: warning:
-//  struct demoted to opaque type - has bitfield
+// struct demoted to opaque type - has bitfield
 const struct_unnamed_1 = opaque {};
 // intermediate/targets/aarch64-macos/src_app/cwe_457.c:787:4: warning:
-//  union demoted to opaque type - has opaque field
+// union demoted to opaque type - has opaque field
 pub const union_wait = opaque {};
 pub extern fn wait([*c]c_int) pid_t;
 pub extern fn waitpid(pid_t, [*c]c_int, c_int) pid_t;
@@ -1146,12 +1146,12 @@ pub extern fn arc4random_buf(__buf: ?*anyopaque, __nbytes: usize) void;
 pub extern fn arc4random_stir() void;
 pub extern fn arc4random_uniform(__upper_bound: u32) u32;
 // intermediate/targets/aarch64-macos/src_app/cwe_457.c:944:14: warning:
-//  unsupported type: 'void (^)(void)'
+// unsupported type: 'void (^)(void)'
 pub const atexit_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src_app/cwe_457.c:944:5
 
 // intermediate/targets/aarch64-macos/src_app/cwe_457.c:946:38: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const bsearch_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src_app/cwe_457.c:945:7
 pub extern fn cgetcap([*c]u8, [*c]const u8, c_int) [*c]u8;
@@ -1176,7 +1176,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/aarch64-macos/src_app/cwe_457.c:969:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const heapsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src_app/cwe_457.c:968:5
 pub extern fn mergesort(__base: ?*anyopaque,
@@ -1184,7 +1184,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/aarch64-macos/src_app/cwe_457.c:974:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const mergesort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src_app/cwe_457.c:973:5
 pub extern fn psort(__base: ?*anyopaque,
@@ -1192,7 +1192,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) void;
 // intermediate/targets/aarch64-macos/src_app/cwe_457.c:980:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const psort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src_app/cwe_457.c:979:6
 pub extern fn psort_r(__base: ?*anyopaque,
@@ -1201,7 +1201,7 @@ __compar: ?*const fn (?*anyopaque,
 ?*const anyopaque, ?*const anyopaque)
 callconv(.c) c_int) void;
 // intermediate/targets/aarch64-macos/src_app/cwe_457.c:986:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const qsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src_app/cwe_457.c:985:6
 pub extern fn qsort_r(__base: ?*anyopaque,

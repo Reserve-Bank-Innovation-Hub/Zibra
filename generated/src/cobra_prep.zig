@@ -2444,6 +2444,8 @@ pub export fn set_tmpname(arg_s: [*c]u8, arg_t: [*c]const u8, n: c_int) void {
     }
 }
 pub export fn ini_pre(arg_cid: c_int) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var cid = arg_cid;
     _ = &cid;
     const static_local___func__ = struct {
@@ -2462,6 +2464,8 @@ pub export fn ini_pre(arg_cid: c_int) void {
     pre[@bitCast(@as(isize, @intCast(cid)))].lex_last = null;
 }
 pub export fn add_file(arg_f: [*c]u8, arg_cid: c_int, arg_slno: c_int) c_int {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var f = arg_f;
     _ = &f;
     var cid = arg_cid;
@@ -3394,6 +3398,8 @@ pub fn ini_files(arg_argc: c_int, arg_argv: [*c][*c]u8) callconv(.c) void {
     }
 }
 pub export fn get_preproc(arg_cid: c_int) [*c]u8 {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < N_max);
     var cid = arg_cid;
     _ = &cid;
     const static_local___func__ = struct {
@@ -3409,6 +3415,8 @@ pub export fn get_preproc(arg_cid: c_int) [*c]u8 {
     return Preproc[@bitCast(@as(isize, @intCast(cid)))];
 }
 pub export fn set_preproc(arg_s: [*c]u8, arg_cid: c_int) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < N_max);
     var s = arg_s;
     _ = &s;
     var cid = arg_cid;
@@ -3536,6 +3544,8 @@ pub export fn par_scan() void {
     }
 }
 pub export fn strip_directives(arg_f: [*c]u8, arg_cid: c_int) [*c]u8 {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < N_max);
     var f = arg_f;
     _ = &f;
     var cid = arg_cid;
@@ -6148,6 +6158,8 @@ pub export fn clear_file_list() void {
     }
 }
 pub export fn do_typedefs(arg_cid: c_int) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var cid = arg_cid;
     _ = &cid;
     if (handle_typedefs != 0) {

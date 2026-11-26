@@ -572,11 +572,11 @@ pub const struct___darwin_i386_thread_state = extern struct {
     __gs: c_uint,
 };
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:317:20: warning:
-//  struct demoted to opaque type - has bitfield
+// struct demoted to opaque type - has bitfield
 pub const struct___darwin_fp_control = opaque {};
 pub const __darwin_fp_control_t = struct___darwin_fp_control;
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:332:20: warning:
-//  struct demoted to opaque type - has bitfield
+// struct demoted to opaque type - has bitfield
 pub const struct___darwin_fp_status = opaque {};
 pub const __darwin_fp_status_t = struct___darwin_fp_status;
 pub const struct___darwin_mmst_reg = extern struct {
@@ -596,13 +596,13 @@ pub const struct___darwin_opmask_reg = extern struct {
     __opmask_reg: [8]u8,
 };
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:372:29: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_i386_float_state = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:407:29: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_i386_avx_state = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:451:29: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_i386_avx512_state = opaque {};
 pub const struct___darwin_i386_exception_state = extern struct {
     __trapno: __uint16_t,
@@ -628,10 +628,10 @@ pub const struct___x86_instruction_state = extern struct {
     __insn_cacheline: [64]__uint8_t,
 };
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:538:13: warning:
-//  struct demoted to opaque type - has bitfield
+// struct demoted to opaque type - has bitfield
 pub const struct___last_branch_record = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:547:13: warning:
-//  struct demoted to opaque type - has bitfield
+// struct demoted to opaque type - has bitfield
 pub const struct___last_branch_state = opaque {};
 pub const struct___x86_pagein_state = extern struct {
     __pagein_error: c_int,
@@ -667,13 +667,13 @@ pub const struct___darwin_x86_thread_full_state64 = extern struct {
     __gsbase: __uint64_t,
 };
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:591:29: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_x86_float_state64 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:634:29: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_x86_avx_state64 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:694:29: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_x86_avx512_state64 = opaque {};
 pub const struct___darwin_x86_exception_state64 = extern struct {
     __trapno: __uint16_t,
@@ -695,31 +695,31 @@ pub const struct___darwin_x86_cpmu_state64 = extern struct {
     __ctrs: [16]__uint64_t,
 };
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:817:35: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext32 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:823:33: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx32 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:829:36: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx512_32 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:835:36: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext64 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:841:36: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext64_full = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:847:34: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx64 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:853:34: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx64_full = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:859:37: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx512_64 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:865:37: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx512_64_full = opaque {};
 pub const mcontext_t = ?*struct___darwin_mcontext64;
 pub const pthread_attr_t = __darwin_pthread_attr_t;
@@ -1085,10 +1085,10 @@ pub fn os_swap_int64(arg__data: __uint64_t) callconv(.c) __uint64_t {
     return @byteSwap(@as(c_ulong, @truncate(_data)));
 }
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:1245:16: warning:
-//  struct demoted to opaque type - has bitfield
+// struct demoted to opaque type - has bitfield
 const struct_unnamed_2 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:1249:4: warning:
-//  union demoted to opaque type - has opaque field
+// union demoted to opaque type - has opaque field
 pub const union_wait = opaque {};
 pub extern fn wait([*c]c_int) pid_t;
 pub extern fn waitpid(pid_t, [*c]c_int, c_int) pid_t;
@@ -1247,12 +1247,12 @@ pub extern fn arc4random_buf(__buf: ?*anyopaque, __nbytes: usize) void;
 pub extern fn arc4random_stir() void;
 pub extern fn arc4random_uniform(__upper_bound: u32) u32;
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:1406:14: warning:
-//  unsupported type: 'void (^)(void)'
+// unsupported type: 'void (^)(void)'
 pub const atexit_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:1406:5
 
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:1408:38: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const bsearch_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:1407:7
 pub extern fn cgetcap([*c]u8, [*c]const u8, c_int) [*c]u8;
@@ -1277,7 +1277,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:1431:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const heapsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:1430:5
 pub extern fn mergesort(__base: ?*anyopaque,
@@ -1285,7 +1285,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:1436:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const mergesort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:1435:5
 pub extern fn psort(__base: ?*anyopaque,
@@ -1293,7 +1293,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) void;
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:1442:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const psort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:1441:6
 pub extern fn psort_r(__base: ?*anyopaque,
@@ -1302,7 +1302,7 @@ __compar: ?*const fn (?*anyopaque,
 ?*const anyopaque, ?*const anyopaque)
 callconv(.c) c_int) void;
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:1448:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const qsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src/cobra_prog.c:1447:6
 pub extern fn qsort_r(__base: ?*anyopaque,
@@ -15321,6 +15321,8 @@ pub fn add_fct(arg_t: [*c]Lextok) callconv(.c) void {
 pub fn map_var(arg_ref_p: [*c][*c]Prim,
 arg_name: [*c]Lextok, arg_expr: [*c]Lextok,
 ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var name = arg_name;
@@ -15422,6 +15424,8 @@ pub fn set_actuals(arg_ref_p: [*c]
 arg_formal: [*c]Lextok, arg_actual:
 [*c]Lextok, ix: c_int) callconv(.c)
 void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var fnm = arg_fnm;
@@ -15457,6 +15461,8 @@ void {
     }
 }
 pub fn find_fct(arg_t: [*c]Lextok, arg_ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var t = arg_t;
     _ = &t;
     var ix = arg_ix;
@@ -15501,6 +15507,8 @@ pub fn find_fct(arg_t: [*c]Lextok, arg_ix: c_int) callconv(.c) void {
     }
 }
 pub fn mk_fsm(arg_t: [*c]Lextok, ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var t = arg_t;
     _ = &t;
     _ = &ix;
@@ -15782,6 +15790,8 @@ pub export fn what_type(arg_fd: [*c]FILE, arg_t: Renum) void {
     }
 }
 pub fn set_var(arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var q = arg_q;
     _ = &q;
     var rv = arg_rv;
@@ -15868,6 +15878,8 @@ pub fn get_var(arg_ref_p: [*c][*c]Prim,
 arg_q: [*c]Lextok, arg_rv: [*c]Rtype,
 ix: c_int) callconv(.c) [*c]Var_nm
 {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -15972,6 +15984,8 @@ ix: c_int) callconv(.c) [*c]Var_nm
 pub fn split(arg_ref_p: [*c][*c]Prim,
 arg_q: [*c]Lextok, arg_rv: [*c]Rtype,
 ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -16020,6 +16034,8 @@ ix: c_int) callconv(.c) void {
 pub fn gsub(arg_ref_p: [*c][*c]Prim,
 arg_q: [*c]Lextok, arg_rv: [*c]Rtype,
 ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -16136,6 +16152,8 @@ pub fn do_common(arg_ref_p: [*c][*c]Prim,
 arg_q: [*c]Lextok, arg_rv: [*c]Rtype,
 arg_which: c_int, ix: c_int) callconv(.c)
 void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -16196,6 +16214,8 @@ void {
 pub fn do_strstr(arg_ref_p: [*c][*c]Prim,
 arg_q: [*c]Lextok, arg_rv: [*c]Rtype,
 ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -16208,6 +16228,8 @@ ix: c_int) callconv(.c) void {
 pub fn do_strrstr(arg_ref_p: [*c][*c]Prim,
 arg_q: [*c]Lextok, arg_rv: [*c]Rtype,
 ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -16220,6 +16242,8 @@ ix: c_int) callconv(.c) void {
 pub fn do_strcmp(arg_ref_p: [*c][*c]Prim,
 arg_q: [*c]Lextok, arg_rv: [*c]Rtype,
 ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -16264,6 +16288,8 @@ ix: c_int) callconv(.c) void {
 pub fn substr(arg_ref_p: [*c][*c]Prim,
 arg_q: [*c]Lextok, arg_rv: [*c]Rtype,
 ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -16339,6 +16365,8 @@ ix: c_int) callconv(.c) void {
     return;
 }
 pub fn nr_marks_int(arg_a: c_int, ix: c_int) callconv(.c) c_int {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var a = arg_a;
     _ = &a;
     _ = &ix;
@@ -16347,6 +16375,8 @@ pub fn nr_marks_int(arg_a: c_int, ix: c_int) callconv(.c) c_int {
     return tokrange[@bitCast(@as(isize, @intCast(ix)))].*.param;
 }
 pub fn disambiguate(arg_s: [*c]const u8, ix: c_int) callconv(.c) [*c]u8 {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var s = arg_s;
     _ = &s;
     _ = &ix;
@@ -16419,6 +16449,8 @@ pub fn disambiguate(arg_s: [*c]const u8, ix: c_int) callconv(.c) [*c]u8 {
 pub fn print_args(arg_ref_p: [*c][*c]Prim,
 arg_q: [*c]Lextok, arg_rv: [*c]Rtype,
 ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -16804,6 +16836,8 @@ pub fn print_format(arg_ref_p: [*c]
 [*c]Prim, arg_q: [*c]Lextok, arg_rv:
 [*c]Rtype, ix: c_int) callconv(.c)
 void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -16923,8 +16957,8 @@ void {
                         blk_1: {
                             switch (rv.*.rtyp) {
                                 @as(Renum, VAL) => {
-                                    _
-        = fprintf(tfd, @ptrCast(@alignCast(&fms)),
+                                
+           _ = fprintf(tfd, @ptrCast(@alignCast(&fms)),
         @as(c_int, __zibra_cast: { const
         __zibra_value = rv.*.val; break :__zibra_cast
         __zibra_unchecked: { @setRuntimeSafety(false);
@@ -16937,8 +16971,8 @@ void {
                                     break :blk_1;
                                 },
                                 @as(Renum, PTR) => {
-                                    _
-        = fprintf(tfd, @ptrCast(@alignCast(&fms)),
+                                
+           _ = fprintf(tfd, @ptrCast(@alignCast(&fms)),
         @as(c_long, @intCast(@intFromPtr(rv.*.ptr))));
                                     break :blk_1;
                                 },
@@ -16980,14 +17014,14 @@ void {
                                     break :blk_1;
                                 },
                                 @as(Renum, STR) => {
-                                    _
-        = fprintf(tfd, @ptrCast(@alignCast(&fms)),
+                                
+           _ = fprintf(tfd, @ptrCast(@alignCast(&fms)),
         @as(f32, @floatCast(atof(rv.*.s))));
                                     break :blk_1;
                                 },
                                 @as(Renum, PTR) => {
-                                    _
-        = fprintf(tfd, @ptrCast(@alignCast(&fms)),
+                                
+           _ = fprintf(tfd, @ptrCast(@alignCast(&fms)),
         @as(c_long, @intCast(@intFromPtr(rv.*.ptr))));
                                     break :blk_1;
                                 },
@@ -17020,6 +17054,8 @@ void {
 pub fn push_context(arg_ent: [*c]Lextok,
 arg_out: [*c]Lextok, arg_ix: c_int,
 arg_n: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var ent = arg_ent;
     _ = &ent;
     var out = arg_out;
@@ -17070,6 +17106,8 @@ arg_n: c_int) callconv(.c) void {
     block[@bitCast(@as(isize, @intCast(ix)))] = b;
 }
 pub fn bfree(arg_b: [*c]Block, arg_ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var b = arg_b;
     _ = &b;
     var ix = arg_ix;
@@ -17093,6 +17131,8 @@ pub fn bfree(arg_b: [*c]Block, arg_ix: c_int) callconv(.c) void {
     b_free[@bitCast(@as(isize, @intCast(ix)))] = b;
 }
 pub fn pop_context(arg_ix: c_int, arg_n: c_int) callconv(.c) [*c]Block {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var ix = arg_ix;
     _ = &ix;
     var n = arg_n;
@@ -17142,6 +17182,8 @@ pub fn str2val(arg_rv: [*c]Rtype) callconv(.c) void {
     }
 }
 pub fn val2str(arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var rv = arg_rv;
     _ = &rv;
     _ = &ix;
@@ -17217,6 +17259,8 @@ pub var r_free: [*c]R_S = null;
 pub fn plus(arg_ref_p: [*c][*c]Prim,
 arg_q: [*c]Lextok, arg_rv: [*c]Rtype,
 ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -17332,6 +17376,8 @@ ix: c_int) callconv(.c) void {
 pub fn binexp(arg_ref_p: [*c][*c]Prim,
 arg_q: [*c]Lextok, arg_rv: [*c]Rtype,
 ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -17391,6 +17437,8 @@ pub fn match_anywhere(arg_ref_p:
 [*c][*c]Prim, arg_q: [*c]Lextok,
 arg_rv: [*c]Rtype, ix: c_int, arg_p:
 [*c]Prim) callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -17468,6 +17516,8 @@ pub fn match_at_start(arg_ref_p:
 [*c][*c]Prim, arg_q: [*c]Lextok,
 arg_rv: [*c]Rtype, ix: c_int, arg_p:
 [*c]Prim) callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -17519,6 +17569,8 @@ arg_rv: [*c]Rtype, ix: c_int, arg_p:
 pub fn do_and(arg_ref_p: [*c][*c]Prim,
 arg_q: [*c]Lextok, arg_rv: [*c]Rtype,
 ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -17585,6 +17637,8 @@ ix: c_int) callconv(.c) void {
 pub fn do_or(arg_ref_p: [*c][*c]Prim,
 arg_q: [*c]Lextok, arg_rv: [*c]Rtype,
 ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -17645,6 +17699,8 @@ pub fn do_incr_decr(arg_ref_p: [*c]
 [*c]Prim, arg_q: [*c]Lextok, arg_rv:
 [*c]Rtype, ix: c_int, arg_p: [*c]Prim)
 callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -17823,6 +17879,8 @@ pub fn do_assignment(arg_ref_p: [*c]
 [*c]Prim, arg_q: [*c]Lextok, arg_rv:
 [*c]Rtype, ix: c_int, arg_p: [*c]Prim)
 callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
 var __zibra_v48546_ref_p: @TypeOf(arg_ref_p) = undefined;
 var __zibra_v48552_q: @TypeOf(arg_q) = undefined;
 var __zibra_v48558_rv: @TypeOf(arg_rv) = undefined;
@@ -19373,6 +19431,8 @@ pub fn do_dot(arg_ref_p: [*c][*c]Prim,
 arg_q: [*c]Lextok, arg_rv: [*c]Rtype,
 ix: c_int, arg_p: [*c]Prim) callconv(.c)
 void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
 var __zibra_v51963_ref_p: @TypeOf(arg_ref_p) = undefined;
 var __zibra_v51969_q: @TypeOf(arg_q) = undefined;
 var __zibra_v51975_rv: @TypeOf(arg_rv) = undefined;
@@ -19775,6 +19835,8 @@ pub fn convert2string(arg_ref_p:
 [*c][*c]Prim, arg_q: [*c]Lextok,
 arg_rv: [*c]Rtype, ix: c_int) callconv(.c)
 void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -19831,6 +19893,8 @@ pub export fn derive_string(arg_ref_p:
 [*c][*c]Prim, arg_q: [*c]Lextok,
 ix: c_int, arg_usethis: [*c]const
 u8) [*c]u8 {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -19898,6 +19962,8 @@ pub fn bad_param_counts(arg_s: [*c]const
 u8, arg_f: [*c]Lextok, arg_a: [*c]Lextok,
 arg_ix: c_int) callconv(.c) c_int
 {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var s = arg_s;
     _ = &s;
     var f = arg_f;
@@ -19933,6 +19999,8 @@ arg_s: [*c]const u8, arg_formals:
 [*c]Lextok, arg_actuals: [*c]Lextok,
 arg_ra: [*c]Lextok, ix: c_int) callconv(.c)
 void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
 var __zibra_v53327_ref_p: @TypeOf(arg_ref_p) = undefined;
 var __zibra_v53333_s: @TypeOf(arg_s) = undefined;
 var __zibra_v53339_formals: @TypeOf(arg_formals) = undefined;
@@ -20146,6 +20214,8 @@ else => unreachable,
 }
 
 pub fn cpop(arg_s: [*c]const u8, ix: c_int) callconv(.c) [*c]Lextok {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var s = arg_s;
     _ = &s;
     _ = &ix;
@@ -20184,6 +20254,8 @@ pub fn cpop(arg_s: [*c]const u8, ix: c_int) callconv(.c) [*c]Lextok {
     return null;
 }
 pub fn unwind_stack(ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     _ = &ix;
     const static_local___func__ = struct {
         const __func__: [12:0]u8 = "unwind_stack".*;
@@ -20285,6 +20357,8 @@ pub fn set_pre(arg_ref_p: [*c][*c]Prim,
 arg_t: [*c]Lextok, arg_ix: c_int,
 arg_txt: c_int) callconv(.c) [*c]u8
 {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var t = arg_t;
@@ -20422,8 +20496,8 @@ pub fn sum_var(arg_s: [*c]const u8) callconv(.c) c_int {
                         blk: {
                             switch (n.*.rtyp) {
                                 @as(Renum, VAL) => {
-                                    j
-        = __zibra_cast: { const __zibra_value
+                                
+           j = __zibra_cast: { const __zibra_value
         = n.*.v; break :__zibra_cast __zibra_unchecked:
         { @setRuntimeSafety(false); break
         :__zibra_unchecked @intFromFloat(__zibra_value);
@@ -20432,11 +20506,12 @@ pub fn sum_var(arg_s: [*c]const u8) callconv(.c) c_int {
                                 },
                                 @as(Renum, STR) => {
                                     if (isdigit(@as(uchar, n.*.s[@as(c_int, 0)])) != 0) {
-                                        j
-        = __zibra_cast: { const __zibra_value
-        = atof(n.*.s); break :__zibra_cast
-        __zibra_unchecked: { @setRuntimeSafety(false);
-        break :__zibra_unchecked @intFromFloat(__zibra_value);
+                                
+               j = __zibra_cast: { const
+        __zibra_value = atof(n.*.s); break
+        :__zibra_cast __zibra_unchecked:
+        { @setRuntimeSafety(false); break
+        :__zibra_unchecked @intFromFloat(__zibra_value);
         }; };
                                     } else if (strlen(n.*.s) > @as(usize, 0)) {
                                         j = 1;
@@ -20466,6 +20541,8 @@ pub fn do_sum(arg_ref_p: [*c][*c]Prim,
 arg_q: [*c]Lextok, arg_rv: [*c]Rtype,
 arg_ix: c_int) callconv(.c) c_int
 {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -20491,6 +20568,8 @@ arg_ix: c_int) callconv(.c) c_int
     return 0;
 }
 pub fn save_int(arg_a: c_int, arg_b: [*c]u8, arg_rv: [*c]Rtype, ix: c_int) callconv(.c) c_int {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var a = arg_a;
     _ = &a;
     var b = arg_b;
@@ -20513,6 +20592,8 @@ pub fn save_int(arg_a: c_int, arg_b: [*c]u8, arg_rv: [*c]Rtype, ix: c_int) callc
     return 0;
 }
 pub fn restore_int(arg_a: c_int, arg_b: [*c]u8, arg_rv: [*c]Rtype, ix: c_int) callconv(.c) c_int {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var a = arg_a;
     _ = &a;
     var b = arg_b;
@@ -20541,6 +20622,8 @@ pub fn restore_int(arg_a: c_int, arg_b: [*c]u8, arg_rv: [*c]Rtype, ix: c_int) ca
     return 0;
 }
 pub fn fcts_int(ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     _ = &ix;
     var z: [*c]Prim = undefined;
     _ = &z;
@@ -20573,10 +20656,14 @@ pub fn fcts_int(ix: c_int) callconv(.c) void {
     }
 }
 pub export fn reset_int(ix: c_int) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     _ = &ix;
     _ = clear_range(@ptrCast(@alignCast(@constCast(&ix))));
 }
 pub fn new_scalar(arg_s: [*c]u8, arg_ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var s = arg_s;
     _ = &s;
     var ix = arg_ix;
@@ -20645,6 +20732,8 @@ pub fn handle_arg(arg_ref_p: [*c][*c]Prim,
 arg_from: [*c]Lextok, arg_rv: [*c]Rtype,
 ix: c_int) callconv(.c) [*c]Prim
 {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var from = arg_from;
@@ -20682,6 +20771,8 @@ pub fn get_cumulative(arg_ref_p:
 arg_rv: [*c]Rtype, arg_with_start:
 c_int, ix: c_int) callconv(.c) c_int
 {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -20765,6 +20856,8 @@ pub fn name_to_set(arg_ref_p: [*c]
 [*c]Prim, arg_q: [*c]Lextok, arg_rv:
 [*c]Rtype, arg_ix: c_int) callconv(.c)
 void {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -20986,6 +21079,8 @@ pub fn convert_list2set(arg_ref_p:
 [*c][*c]Prim, arg_q: [*c]Lextok,
 arg_rv: [*c]Rtype, ix: c_int) callconv(.c)
 void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
 var __zibra_v57297_ref_p: @TypeOf(arg_ref_p) = undefined;
 var __zibra_v57303_q: @TypeOf(arg_q) = undefined;
 var __zibra_v57309_rv: @TypeOf(arg_rv) = undefined;
@@ -21115,6 +21210,8 @@ pub fn dot_chain(arg_p: [*c]Prim,
 arg_q: [*c]Lextok, arg_rv: [*c]Rtype,
 arg_ix: c_int) callconv(.c) void
 {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var p = arg_p;
     _ = &p;
     var q = arg_q;
@@ -21177,6 +21274,8 @@ pub export fn eval_prog(arg_ref_p:
 [*c][*c]Prim, arg_q: [*c]Lextok,
 arg_rv: [*c]Rtype, ix: c_int) void
 {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
 var __zibra_v57750_ref_p: @TypeOf(arg_ref_p) = undefined;
 var __zibra_v57756_q: @TypeOf(arg_q) = undefined;
 var __zibra_v57762_rv: @TypeOf(arg_rv) = undefined;
@@ -26585,6 +26684,8 @@ else => unreachable,
 }
 
 pub fn check_var(arg_s: [*c]const u8, ix: c_int) callconv(.c) [*c]Var_nm {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var s = arg_s;
     _ = &s;
     _ = &ix;
@@ -26628,6 +26729,8 @@ pub fn check_var(arg_s: [*c]const u8, ix: c_int) callconv(.c) [*c]Var_nm {
     return g;
 }
 pub fn mk_var(arg_s: [*c]const u8, t: c_int, ix: c_int) callconv(.c) [*c]Var_nm {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var s = arg_s;
     _ = &s;
     _ = &t;
@@ -26719,6 +26822,8 @@ pub fn mk_var(arg_s: [*c]const u8, t: c_int, ix: c_int) callconv(.c) [*c]Var_nm 
     return n;
 }
 pub export fn rm_var(arg_s: [*c]const u8, arg_one: c_int, ix: c_int) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var s = arg_s;
     _ = &s;
     var one = arg_one;
@@ -26950,6 +27055,8 @@ pub fn ini_blocks() callconv(.c) void {
     }
 }
 pub fn dup_tree(arg_p: [*c]Lextok, arg_ix: c_int) callconv(.c) [*c]Lextok {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var p = arg_p;
     _ = &p;
     var ix = arg_ix;
@@ -27000,6 +27107,8 @@ pub fn clr_marks(arg_p: [*c]Lextok) callconv(.c) void {
     clr_marks(p.*.rgt);
 }
 pub export fn exec_prog(arg_q: [*c][*c]Prim, arg_ix: c_int) c_int {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var q = arg_q;
     _ = &q;
     var ix = arg_ix;

@@ -561,11 +561,11 @@ pub const struct___darwin_i386_thread_state = extern struct {
     __gs: c_uint,
 };
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:310:20: warning:
-//  struct demoted to opaque type - has bitfield
+// struct demoted to opaque type - has bitfield
 pub const struct___darwin_fp_control = opaque {};
 pub const __darwin_fp_control_t = struct___darwin_fp_control;
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:325:20: warning:
-//  struct demoted to opaque type - has bitfield
+// struct demoted to opaque type - has bitfield
 pub const struct___darwin_fp_status = opaque {};
 pub const __darwin_fp_status_t = struct___darwin_fp_status;
 pub const struct___darwin_mmst_reg = extern struct {
@@ -585,13 +585,13 @@ pub const struct___darwin_opmask_reg = extern struct {
     __opmask_reg: [8]u8,
 };
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:365:29: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_i386_float_state = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:400:29: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_i386_avx_state = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:444:29: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_i386_avx512_state = opaque {};
 pub const struct___darwin_i386_exception_state = extern struct {
     __trapno: __uint16_t,
@@ -617,10 +617,10 @@ pub const struct___x86_instruction_state = extern struct {
     __insn_cacheline: [64]__uint8_t,
 };
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:531:13: warning:
-//  struct demoted to opaque type - has bitfield
+// struct demoted to opaque type - has bitfield
 pub const struct___last_branch_record = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:540:13: warning:
-//  struct demoted to opaque type - has bitfield
+// struct demoted to opaque type - has bitfield
 pub const struct___last_branch_state = opaque {};
 pub const struct___x86_pagein_state = extern struct {
     __pagein_error: c_int,
@@ -656,13 +656,13 @@ pub const struct___darwin_x86_thread_full_state64 = extern struct {
     __gsbase: __uint64_t,
 };
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:584:29: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_x86_float_state64 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:627:29: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_x86_avx_state64 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:687:29: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_x86_avx512_state64 = opaque {};
 pub const struct___darwin_x86_exception_state64 = extern struct {
     __trapno: __uint16_t,
@@ -684,31 +684,31 @@ pub const struct___darwin_x86_cpmu_state64 = extern struct {
     __ctrs: [16]__uint64_t,
 };
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:810:35: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext32 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:816:33: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx32 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:822:36: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx512_32 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:828:36: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext64 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:834:36: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext64_full = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:840:34: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx64 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:846:34: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx64_full = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:852:37: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx512_64 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:858:37: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx512_64_full = opaque {};
 pub const mcontext_t = ?*struct___darwin_mcontext64;
 pub const pthread_attr_t = __darwin_pthread_attr_t;
@@ -1074,10 +1074,10 @@ pub fn os_swap_int64(arg__data: __uint64_t) callconv(.c) __uint64_t {
     return @byteSwap(@as(c_ulong, @truncate(_data)));
 }
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:1238:16: warning:
-//  struct demoted to opaque type - has bitfield
+// struct demoted to opaque type - has bitfield
 const struct_unnamed_2 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:1242:4: warning:
-//  union demoted to opaque type - has opaque field
+// union demoted to opaque type - has opaque field
 pub const union_wait = opaque {};
 pub extern fn wait([*c]c_int) pid_t;
 pub extern fn waitpid(pid_t, [*c]c_int, c_int) pid_t;
@@ -1236,12 +1236,12 @@ pub extern fn arc4random_buf(__buf: ?*anyopaque, __nbytes: usize) void;
 pub extern fn arc4random_stir() void;
 pub extern fn arc4random_uniform(__upper_bound: u32) u32;
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:1399:14: warning:
-//  unsupported type: 'void (^)(void)'
+// unsupported type: 'void (^)(void)'
 pub const atexit_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:1399:5
 
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:1401:38: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const bsearch_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:1400:7
 pub extern fn cgetcap([*c]u8, [*c]const u8, c_int) [*c]u8;
@@ -1266,7 +1266,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:1424:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const heapsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:1423:5
 pub extern fn mergesort(__base: ?*anyopaque,
@@ -1274,7 +1274,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:1429:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const mergesort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:1428:5
 pub extern fn psort(__base: ?*anyopaque,
@@ -1282,7 +1282,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) void;
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:1435:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const psort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:1434:6
 pub extern fn psort_r(__base: ?*anyopaque,
@@ -1291,7 +1291,7 @@ __compar: ?*const fn (?*anyopaque,
 ?*const anyopaque, ?*const anyopaque)
 callconv(.c) c_int) void;
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:1441:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const qsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src/cobra_eval.c:1440:6
 pub extern fn qsort_r(__base: ?*anyopaque,
@@ -5152,52 +5152,57 @@ c_int {
                                 blk_2: {
                                     switch (e) {
                                         lnr_t => {
-                                            return
-        if (q.*.lnr == r.*.lnr) @as(c_int,
-        0) else @as(c_int, 1);
+                                
+                   return if (q.*.lnr ==
+        r.*.lnr) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         seq_t => {
-                                            return
-        if (q.*.seq == r.*.seq) @as(c_int,
-        0) else @as(c_int, 1);
+                                
+                   return if (q.*.seq ==
+        r.*.seq) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         mark_t => {
-                                            return
-        if (q.*.mark == r.*.mark) @as(c_int,
-        0) else @as(c_int, 1);
+                                
+                   return if (q.*.mark ==
+        r.*.mark) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         curly_t => {
-                                            return
-        if (@as(c_int, q.*.curly) == @as(c_int,
-        r.*.curly)) @as(c_int, 0) else @as(c_int,
-        1);
-                                        },
-                                        round_t => {
-                                            return
-        if (@as(c_int, q.*.round) == @as(c_int,
-        r.*.round)) @as(c_int, 0) else @as(c_int,
-        1);
-                                        },
-                                        bracket_t => {
-                                            return
-        if (@as(c_int, q.*.bracket) == @as(c_int,
-        r.*.bracket)) @as(c_int, 0) else
-        @as(c_int, 1);
-                                        },
-                                        len_t => {
-                                            return
-        if (@as(c_int, q.*.len) == @as(c_int,
-        r.*.len)) @as(c_int, 0) else @as(c_int,
-        1);
-                                        },
-                                        txt_t => {
-                                            return
-        if (atoi(q.*.txt) == atoi(r.*.txt))
+                                
+                   return if (@as(c_int,
+        q.*.curly) == @as(c_int, r.*.curly))
         @as(c_int, 0) else @as(c_int, 1);
                                         },
+                                        round_t => {
+                                
+                   return if (@as(c_int,
+        q.*.round) == @as(c_int, r.*.round))
+        @as(c_int, 0) else @as(c_int, 1);
+                                        },
+                                        bracket_t => {
+                                
+                   return if (@as(c_int,
+        q.*.bracket) == @as(c_int, r.*.bracket))
+        @as(c_int, 0) else @as(c_int, 1);
+                                        },
+                                        len_t => {
+                                
+                   return if (@as(c_int,
+        q.*.len) == @as(c_int, r.*.len))
+        @as(c_int, 0) else @as(c_int, 1);
+                                        },
+                                        txt_t => {
+                                
+                   return if (atoi(q.*.txt)
+        == atoi(r.*.txt)) @as(c_int, 0) else
+        @as(c_int, 1);
+                                        },
                                         else => {
-                                            _
-        = fprintf(__stderrp, "error: invalid use of %s in constraint\n",
+                                
+                   _ = fprintf(__stderrp,
+        "error: invalid use of %s in constraint\n",
         @as([*c]u8, @constCast("==")));
                                             break :blk_2;
                                         },
@@ -5207,52 +5212,57 @@ c_int {
                                 blk_2: {
                                     switch (e) {
                                         lnr_t => {
-                                            return
-        if (q.*.lnr != r.*.lnr) @as(c_int,
-        0) else @as(c_int, 1);
+                                
+                   return if (q.*.lnr !=
+        r.*.lnr) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         seq_t => {
-                                            return
-        if (q.*.seq != r.*.seq) @as(c_int,
-        0) else @as(c_int, 1);
+                                
+                   return if (q.*.seq !=
+        r.*.seq) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         mark_t => {
-                                            return
-        if (q.*.mark != r.*.mark) @as(c_int,
-        0) else @as(c_int, 1);
+                                
+                   return if (q.*.mark !=
+        r.*.mark) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         curly_t => {
-                                            return
-        if (@as(c_int, q.*.curly) != @as(c_int,
-        r.*.curly)) @as(c_int, 0) else @as(c_int,
-        1);
-                                        },
-                                        round_t => {
-                                            return
-        if (@as(c_int, q.*.round) != @as(c_int,
-        r.*.round)) @as(c_int, 0) else @as(c_int,
-        1);
-                                        },
-                                        bracket_t => {
-                                            return
-        if (@as(c_int, q.*.bracket) != @as(c_int,
-        r.*.bracket)) @as(c_int, 0) else
-        @as(c_int, 1);
-                                        },
-                                        len_t => {
-                                            return
-        if (@as(c_int, q.*.len) != @as(c_int,
-        r.*.len)) @as(c_int, 0) else @as(c_int,
-        1);
-                                        },
-                                        txt_t => {
-                                            return
-        if (atoi(q.*.txt) != atoi(r.*.txt))
+                                
+                   return if (@as(c_int,
+        q.*.curly) != @as(c_int, r.*.curly))
         @as(c_int, 0) else @as(c_int, 1);
                                         },
+                                        round_t => {
+                                
+                   return if (@as(c_int,
+        q.*.round) != @as(c_int, r.*.round))
+        @as(c_int, 0) else @as(c_int, 1);
+                                        },
+                                        bracket_t => {
+                                
+                   return if (@as(c_int,
+        q.*.bracket) != @as(c_int, r.*.bracket))
+        @as(c_int, 0) else @as(c_int, 1);
+                                        },
+                                        len_t => {
+                                
+                   return if (@as(c_int,
+        q.*.len) != @as(c_int, r.*.len))
+        @as(c_int, 0) else @as(c_int, 1);
+                                        },
+                                        txt_t => {
+                                
+                   return if (atoi(q.*.txt)
+        != atoi(r.*.txt)) @as(c_int, 0) else
+        @as(c_int, 1);
+                                        },
                                         else => {
-                                            _
-        = fprintf(__stderrp, "error: invalid use of %s in constraint\n",
+                                
+                   _ = fprintf(__stderrp,
+        "error: invalid use of %s in constraint\n",
         @as([*c]u8, @constCast("!=")));
                                             break :blk_2;
                                         },
@@ -5541,6 +5551,8 @@ pub fn dot_match(arg_q: [*c]const
 Prim, op: c_int, arg_lft: [*c]Lextok,
 arg_rgt: [*c]Lextok, arg_ix: c_int)
 callconv(.c) c_int {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var q = arg_q;
     _ = &q;
     _ = &op;
@@ -5683,6 +5695,8 @@ pub fn do_bound(arg_q: [*c]const
 Prim, arg_n: [*c]const Lextok, op:
 c_int, te_call: c_int, arg_ix: c_int)
 callconv(.c) c_int {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var q = arg_q;
     _ = &q;
     var n = arg_n;
@@ -5712,6 +5726,8 @@ callconv(.c) c_int {
     return 0;
 }
 pub fn bound_reference(arg_s: [*c]u8, arg_ix: c_int) callconv(.c) c_int {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var s = arg_s;
     _ = &s;
     var ix = arg_ix;
@@ -5774,6 +5790,8 @@ pub fn bound_reference(arg_s: [*c]u8, arg_ix: c_int) callconv(.c) c_int {
 pub export fn evaluate(arg_q: [*c]const
 Prim, arg_n: [*c]const Lextok, arg_te_call:
 c_int, arg_ix: c_int) c_int {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var q = arg_q;
     _ = &q;
     var n = arg_n;
@@ -5993,6 +6011,8 @@ pub export fn prep_eval() [*c]Lextok {
     return rval;
 }
 pub export fn do_eval(arg_q: [*c]const Prim, ix: c_int) c_int {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var q = arg_q;
     _ = &q;
     _ = &ix;

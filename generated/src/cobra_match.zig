@@ -1282,6 +1282,8 @@ pub extern var has_suppress_tags: c_int;
 pub extern fn clear_bounds([*c]Prim) void;
 pub var free_match: [*c]Match = null;
 pub fn get_match(ix: c_int) callconv(.c) [*c]Match {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     _ = &ix;
     var m: [*c]Match = undefined;
     _ = &m;
@@ -1335,6 +1337,8 @@ pub export fn put_match(arg_m: [*c]Match) void {
 pub export fn add_match(arg_f: [*c]Prim,
 arg_t: [*c]Prim, arg_bd: [*c]Store,
 pe: c_int, ix: c_int) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var f = arg_f;
     _ = &f;
     var t = arg_t;
@@ -1466,6 +1470,8 @@ pub export fn add_pattern(arg_s:
 [*c]const u8, arg_msg: [*c]const
 u8, arg_from: [*c]Prim, arg_upto:
 [*c]Prim, arg_cid: c_int) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var s = arg_s;
     _ = &s;
     var msg = arg_msg;

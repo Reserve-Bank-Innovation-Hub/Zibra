@@ -13,12 +13,12 @@ pub const __builtin_va_list = [*c]u8;
 pub const __gnuc_va_list = __builtin_va_list;
 pub const va_list = __gnuc_va_list;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_list.c:10:101:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn __debugbreak() void {
     __zibra_debugbreak();
 }
 // intermediate/targets/x86_64-windows-gnu/src/cobra_list.c:15:132:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn __fastfail(arg__Code: c_uint) noreturn {
     var _Code = arg__Code;
     _ = &_Code;
@@ -262,7 +262,7 @@ _Delim: [*c]const u8, _Context: [*c]
 [*c]u8, _Locale: _locale_t) [*c]u8;
 pub extern fn strcat_s(_Dst: [*c]u8, _SizeInBytes: rsize_t, _Src: [*c]const u8) errno_t;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_list.c:185:105:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn strnlen_s(arg__src: [*c]const u8, arg__count: usize) usize {
     var _src = arg__src;
     _ = &_src;
@@ -316,7 +316,7 @@ pub extern fn _wcsnset_s_l(_Str:
 _Val: wchar_t, _Count: usize, _Locale:
 _locale_t) errno_t;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_list.c:207:105:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn wcsnlen_s(arg__src: [*c]const wchar_t, arg__count: usize) usize {
     var _src = arg__src;
     _ = &_src;
@@ -3500,7 +3500,7 @@ pub extern fn _set_abort_behavior(_Flags: c_uint, _Mask: c_uint) c_uint;
 pub extern fn abs(_X: c_int) c_int;
 pub extern fn labs(_X: c_long) c_long;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_list.c:1683:108:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn _abs64(arg_x: c_longlong) c_longlong {
     var x = arg_x;
     _ = &x;
@@ -4412,7 +4412,7 @@ pub extern fn nanosleep64(request:
 [*c]const struct__timespec64, remain:
 [*c]struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_list.c:2297:85:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn nanosleep(arg_request:
 [*c]const struct_timespec, arg_remain:
 [*c]struct_timespec) c_int {
@@ -4431,7 +4431,7 @@ clockid_t, flags: c_int, request:
 [*c]const struct__timespec64, remain:
 [*c]struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_list.c:2303:85:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn clock_nanosleep(arg_clock_id:
 clockid_t, arg_flags: c_int, arg_request:
 [*c]const struct_timespec, arg_remain:
@@ -4451,7 +4451,7 @@ clockid_t, arg_flags: c_int, arg_request:
 pub extern fn clock_getres32(clock_id: clockid_t, res: [*c]struct__timespec32) c_int;
 pub extern fn clock_getres64(clock_id: clockid_t, res: [*c]struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_list.c:2309:85:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn clock_getres(arg_clock_id: clockid_t, arg_res: [*c]struct_timespec) c_int {
     var clock_id = arg_clock_id;
     _ = &clock_id;
@@ -4462,7 +4462,7 @@ pub inline fn clock_getres(arg_clock_id: clockid_t, arg_res: [*c]struct_timespec
 pub extern fn clock_gettime32(clock_id: clockid_t, tp: [*c]struct__timespec32) c_int;
 pub extern fn clock_gettime64(clock_id: clockid_t, tp: [*c]struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_list.c:2315:85:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn clock_gettime(arg_clock_id: clockid_t, arg_tp: [*c]struct_timespec) c_int {
     var clock_id = arg_clock_id;
     _ = &clock_id;
@@ -4473,7 +4473,7 @@ pub inline fn clock_gettime(arg_clock_id: clockid_t, arg_tp: [*c]struct_timespec
 pub extern fn clock_settime32(clock_id: clockid_t, tp: [*c]const struct__timespec32) c_int;
 pub extern fn clock_settime64(clock_id: clockid_t, tp: [*c]const struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_list.c:2321:85:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn clock_settime(arg_clock_id: clockid_t, arg_tp: [*c]const struct_timespec) c_int {
     var clock_id = arg_clock_id;
     _ = &clock_id;
@@ -5238,6 +5238,8 @@ pub var nalloc: c_int = 0;
 pub var nfree_els: c_int = 0;
 pub var nrecycle: c_int = 0;
 pub fn find_list(arg_nm: [*c]const u8, ix: c_int) callconv(.c) [*c]TList {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var nm = arg_nm;
     _ = &nm;
     _ = &ix;
@@ -5275,6 +5277,8 @@ pub export fn ini_lists() void {
     }
 }
 pub export fn top(arg_nm: [*c]const u8, ix: c_int) [*c]Prim {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var nm = arg_nm;
     _ = &nm;
     _ = &ix;
@@ -5283,6 +5287,8 @@ pub export fn top(arg_nm: [*c]const u8, ix: c_int) [*c]Prim {
     return if (t != null) t.*.head else @as([*c]Prim, null);
 }
 pub export fn bot(arg_nm: [*c]const u8, ix: c_int) [*c]Prim {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var nm = arg_nm;
     _ = &nm;
     _ = &ix;
@@ -5291,6 +5297,8 @@ pub export fn bot(arg_nm: [*c]const u8, ix: c_int) [*c]Prim {
     return if (t != null) t.*.tail else @as([*c]Prim, null);
 }
 pub export fn pop_top(arg_nm: [*c]const u8, ix: c_int) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var nm = arg_nm;
     _ = &nm;
     _ = &ix;
@@ -5319,6 +5327,8 @@ pub export fn pop_top(arg_nm: [*c]const u8, ix: c_int) void {
     }
 }
 pub export fn pop_bot(arg_nm: [*c]const u8, ix: c_int) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var nm = arg_nm;
     _ = &nm;
     _ = &ix;
@@ -5347,6 +5357,8 @@ pub export fn pop_bot(arg_nm: [*c]const u8, ix: c_int) void {
     }
 }
 pub export fn llength(arg_nm: [*c]const u8, ix: c_int) c_int {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var nm = arg_nm;
     _ = &nm;
     _ = &ix;
@@ -5355,6 +5367,8 @@ pub export fn llength(arg_nm: [*c]const u8, ix: c_int) c_int {
     return if (t != null) t.*.len else @as(c_int, 0);
 }
 pub export fn obtain_el(ix: c_int) [*c]Prim {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     _ = &ix;
     var n: [*c]Prim = null;
     _ = &n;
@@ -5384,6 +5398,8 @@ pub export fn obtain_el(ix: c_int) [*c]Prim {
     return n;
 }
 pub export fn release_el(arg_n: [*c]Prim, ix: c_int) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var n = arg_n;
     _ = &n;
     _ = &ix;
@@ -5396,6 +5412,8 @@ pub export fn release_el(arg_n: [*c]Prim, ix: c_int) void {
     }
 }
 pub fn newlist(arg_nm: [*c]const u8, arg_n: [*c]Prim, ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var nm = arg_nm;
     _ = &nm;
     var n = arg_n;
@@ -5429,6 +5447,8 @@ pub fn newlist(arg_nm: [*c]const u8, arg_n: [*c]Prim, ix: c_int) callconv(.c) vo
     t.*.len = 1;
 }
 pub export fn add_top(arg_nm: [*c]const u8, arg_n: [*c]Prim, ix: c_int) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var nm = arg_nm;
     _ = &nm;
     var n = arg_n;
@@ -5449,6 +5469,8 @@ pub export fn add_top(arg_nm: [*c]const u8, arg_n: [*c]Prim, ix: c_int) void {
     }
 }
 pub export fn add_bot(arg_nm: [*c]const u8, arg_n: [*c]Prim, ix: c_int) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var nm = arg_nm;
     _ = &nm;
     var n = arg_n;
@@ -5467,6 +5489,8 @@ pub export fn add_bot(arg_nm: [*c]const u8, arg_n: [*c]Prim, ix: c_int) void {
     }
 }
 pub export fn unlist(arg_nm: [*c]const u8, ix: c_int) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var nm = arg_nm;
     _ = &nm;
     _ = &ix;

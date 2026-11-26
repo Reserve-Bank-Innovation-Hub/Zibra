@@ -562,6 +562,8 @@ pub export fn ini_heap() void {
     }
 }
 pub export fn hmalloc(arg_size: usize, ix: c_int, caller: c_int) [*c]usize {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var size = arg_size;
     _ = &size;
     _ = &ix;
@@ -648,10 +650,14 @@ pub export fn ini_lock() void {
     }
 }
 pub export fn have_lock(ix: c_int) c_int {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < 2 * (Ncore + 1));
     _ = &ix;
     return @intFromBool(lock_held == ix);
 }
 pub export fn do_lock(ix: c_int, caller: c_int) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < 2 * (Ncore + 1));
     _ = &ix;
     _ = &caller;
     const static_local___func__ = struct {
@@ -676,6 +682,8 @@ pub export fn do_lock(ix: c_int, caller: c_int) void {
     lock_held = ix;
 }
 pub export fn do_unlock(ix: c_int, caller: c_int) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < 2 * (Ncore + 1));
     _ = &ix;
     _ = &caller;
     if (Ncore <= @as(c_int, 1)) {
@@ -757,6 +765,8 @@ pub export fn ini_timers() void {
     }
 }
 pub export fn start_timer(arg_ix: c_int) void {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < 2 * (Ncore + 1));
     var ix = arg_ix;
     _ = &ix;
     const static_local___func__ = struct {
@@ -775,6 +785,8 @@ pub export fn stop_timer(arg_cid:
 c_int, arg_unused_always: c_int,
 arg_unused_s: [*c]const u8) void
 {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < 2 * (Ncore + 1));
     var cid = arg_cid;
     _ = &cid;
     var unused_always = arg_unused_always;

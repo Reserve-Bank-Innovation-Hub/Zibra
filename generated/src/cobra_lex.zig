@@ -3132,6 +3132,8 @@ pub fn token(arg_c: c_int, arg_cid: c_int) callconv(.c) void {
     show1(@ptrCast(@alignCast(&pre[@bitCast(@as(isize, @intCast(cid)))].lex_yytext)), cid);
 }
 pub export fn line(arg_cid: c_int) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var cid = arg_cid;
     _ = &cid;
     const static_local___func__ = struct {
@@ -3153,11 +3155,15 @@ pub export fn line(arg_cid: c_int) void {
     process_line(@ptrCast(@alignCast(&pre[@bitCast(@as(isize, @intCast(cid)))].lex_out)), cid);
 }
 pub export fn add_eof(arg_cid: c_int) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var cid = arg_cid;
     _ = &cid;
     show2("cpp", "EOF", cid);
 }
 pub export fn t_lex(arg_cid: c_int) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
 var __zibra_v9999_cid: @TypeOf(arg_cid) = undefined;
 const __zibra_v10005_static_local___func__ = struct {
         const __func__: [5:0]u8 = "t_lex".*;
@@ -3891,7 +3897,8 @@ __zibra_pc = 102; continue :__zibra_machine;
 },
 104 => {
 _ = ((__zibra_v10555_n > @as(c_int, '0')) and (__zibra_v10555_n < @as(c_int, '5'))) or ((blk_1: {
-                                        __assert_fail("n > '0' && n < '5'",
+                                
+               __assert_fail("n > '0' && n < '5'",
         "upstream/src/cobra_lex.c", 1188,
         @ptrCast(@alignCast(&__zibra_v10541_static_local___func__.__func__)));
                                         break :blk_1 0;

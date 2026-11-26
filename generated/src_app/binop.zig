@@ -1265,7 +1265,7 @@ pub const __UINTPTR_TYPE__ = c_ulong;
 pub const __INTMAX_TYPE__ = c_long;
 
 // <builtin>:116:9: warning: macro '__INTMAX_C_SUFFIX__' contains a
-//  runtime value, translated to function
+// runtime value, translated to function
 pub inline fn intmax_c_suffix() @TypeOf(L) {
     return L;
 }
@@ -1310,7 +1310,7 @@ pub const __INT64_FMTd__ = "ld";
 pub const __INT64_FMTi__ = "li";
 
 // <builtin>:145:9: warning: macro '__INT64_C_SUFFIX__' contains a
-//  runtime value, translated to function
+// runtime value, translated to function
 pub inline fn int64_c_suffix() @TypeOf(L) {
     return L;
 }

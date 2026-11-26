@@ -1210,6 +1210,8 @@ pub var nalloc: c_int = 0;
 pub var nfree_els: c_int = 0;
 pub var nrecycle: c_int = 0;
 pub fn find_list(arg_nm: [*c]const u8, ix: c_int) callconv(.c) [*c]TList {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var nm = arg_nm;
     _ = &nm;
     _ = &ix;
@@ -1247,6 +1249,8 @@ pub export fn ini_lists() void {
     }
 }
 pub export fn top(arg_nm: [*c]const u8, ix: c_int) [*c]Prim {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var nm = arg_nm;
     _ = &nm;
     _ = &ix;
@@ -1255,6 +1259,8 @@ pub export fn top(arg_nm: [*c]const u8, ix: c_int) [*c]Prim {
     return if (t != null) t.*.head else @as([*c]Prim, null);
 }
 pub export fn bot(arg_nm: [*c]const u8, ix: c_int) [*c]Prim {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var nm = arg_nm;
     _ = &nm;
     _ = &ix;
@@ -1263,6 +1269,8 @@ pub export fn bot(arg_nm: [*c]const u8, ix: c_int) [*c]Prim {
     return if (t != null) t.*.tail else @as([*c]Prim, null);
 }
 pub export fn pop_top(arg_nm: [*c]const u8, ix: c_int) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var nm = arg_nm;
     _ = &nm;
     _ = &ix;
@@ -1291,6 +1299,8 @@ pub export fn pop_top(arg_nm: [*c]const u8, ix: c_int) void {
     }
 }
 pub export fn pop_bot(arg_nm: [*c]const u8, ix: c_int) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var nm = arg_nm;
     _ = &nm;
     _ = &ix;
@@ -1319,6 +1329,8 @@ pub export fn pop_bot(arg_nm: [*c]const u8, ix: c_int) void {
     }
 }
 pub export fn llength(arg_nm: [*c]const u8, ix: c_int) c_int {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var nm = arg_nm;
     _ = &nm;
     _ = &ix;
@@ -1327,6 +1339,8 @@ pub export fn llength(arg_nm: [*c]const u8, ix: c_int) c_int {
     return if (t != null) t.*.len else @as(c_int, 0);
 }
 pub export fn obtain_el(ix: c_int) [*c]Prim {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     _ = &ix;
     var n: [*c]Prim = null;
     _ = &n;
@@ -1356,6 +1370,8 @@ pub export fn obtain_el(ix: c_int) [*c]Prim {
     return n;
 }
 pub export fn release_el(arg_n: [*c]Prim, ix: c_int) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var n = arg_n;
     _ = &n;
     _ = &ix;
@@ -1368,6 +1384,8 @@ pub export fn release_el(arg_n: [*c]Prim, ix: c_int) void {
     }
 }
 pub fn newlist(arg_nm: [*c]const u8, arg_n: [*c]Prim, ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var nm = arg_nm;
     _ = &nm;
     var n = arg_n;
@@ -1401,6 +1419,8 @@ pub fn newlist(arg_nm: [*c]const u8, arg_n: [*c]Prim, ix: c_int) callconv(.c) vo
     t.*.len = 1;
 }
 pub export fn add_top(arg_nm: [*c]const u8, arg_n: [*c]Prim, ix: c_int) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var nm = arg_nm;
     _ = &nm;
     var n = arg_n;
@@ -1421,6 +1441,8 @@ pub export fn add_top(arg_nm: [*c]const u8, arg_n: [*c]Prim, ix: c_int) void {
     }
 }
 pub export fn add_bot(arg_nm: [*c]const u8, arg_n: [*c]Prim, ix: c_int) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var nm = arg_nm;
     _ = &nm;
     var n = arg_n;
@@ -1439,6 +1461,8 @@ pub export fn add_bot(arg_nm: [*c]const u8, arg_n: [*c]Prim, ix: c_int) void {
     }
 }
 pub export fn unlist(arg_nm: [*c]const u8, ix: c_int) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var nm = arg_nm;
     _ = &nm;
     _ = &ix;

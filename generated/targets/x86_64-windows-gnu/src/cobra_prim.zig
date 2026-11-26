@@ -13,12 +13,12 @@ pub const __builtin_va_list = [*c]u8;
 pub const __gnuc_va_list = __builtin_va_list;
 pub const va_list = __gnuc_va_list;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_prim.c:10:101:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn __debugbreak() void {
     __zibra_debugbreak();
 }
 // intermediate/targets/x86_64-windows-gnu/src/cobra_prim.c:15:132:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn __fastfail(arg__Code: c_uint) noreturn {
     var _Code = arg__Code;
     _ = &_Code;
@@ -262,7 +262,7 @@ _Delim: [*c]const u8, _Context: [*c]
 [*c]u8, _Locale: _locale_t) [*c]u8;
 pub extern fn strcat_s(_Dst: [*c]u8, _SizeInBytes: rsize_t, _Src: [*c]const u8) errno_t;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_prim.c:185:105:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn strnlen_s(arg__src: [*c]const u8, arg__count: usize) usize {
     var _src = arg__src;
     _ = &_src;
@@ -316,7 +316,7 @@ pub extern fn _wcsnset_s_l(_Str:
 _Val: wchar_t, _Count: usize, _Locale:
 _locale_t) errno_t;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_prim.c:207:105:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn wcsnlen_s(arg__src: [*c]const wchar_t, arg__count: usize) usize {
     var _src = arg__src;
     _ = &_src;
@@ -3493,7 +3493,7 @@ pub extern fn _set_abort_behavior(_Flags: c_uint, _Mask: c_uint) c_uint;
 pub extern fn abs(_X: c_int) c_int;
 pub extern fn labs(_X: c_long) c_long;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_prim.c:1683:108:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn _abs64(arg_x: c_longlong) c_longlong {
     var x = arg_x;
     _ = &x;
@@ -4405,7 +4405,7 @@ pub extern fn nanosleep64(request:
 [*c]const struct__timespec64, remain:
 [*c]struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_prim.c:2297:85:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn nanosleep(arg_request:
 [*c]const struct_timespec, arg_remain:
 [*c]struct_timespec) c_int {
@@ -4424,7 +4424,7 @@ clockid_t, flags: c_int, request:
 [*c]const struct__timespec64, remain:
 [*c]struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_prim.c:2303:85:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn clock_nanosleep(arg_clock_id:
 clockid_t, arg_flags: c_int, arg_request:
 [*c]const struct_timespec, arg_remain:
@@ -4444,7 +4444,7 @@ clockid_t, arg_flags: c_int, arg_request:
 pub extern fn clock_getres32(clock_id: clockid_t, res: [*c]struct__timespec32) c_int;
 pub extern fn clock_getres64(clock_id: clockid_t, res: [*c]struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_prim.c:2309:85:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn clock_getres(arg_clock_id: clockid_t, arg_res: [*c]struct_timespec) c_int {
     var clock_id = arg_clock_id;
     _ = &clock_id;
@@ -4455,7 +4455,7 @@ pub inline fn clock_getres(arg_clock_id: clockid_t, arg_res: [*c]struct_timespec
 pub extern fn clock_gettime32(clock_id: clockid_t, tp: [*c]struct__timespec32) c_int;
 pub extern fn clock_gettime64(clock_id: clockid_t, tp: [*c]struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_prim.c:2315:85:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn clock_gettime(arg_clock_id: clockid_t, arg_tp: [*c]struct_timespec) c_int {
     var clock_id = arg_clock_id;
     _ = &clock_id;
@@ -4466,7 +4466,7 @@ pub inline fn clock_gettime(arg_clock_id: clockid_t, arg_tp: [*c]struct_timespec
 pub extern fn clock_settime32(clock_id: clockid_t, tp: [*c]const struct__timespec32) c_int;
 pub extern fn clock_settime64(clock_id: clockid_t, tp: [*c]const struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_prim.c:2321:85:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn clock_settime(arg_clock_id: clockid_t, arg_tp: [*c]const struct_timespec) c_int {
     var clock_id = arg_clock_id;
     _ = &clock_id;
@@ -5719,6 +5719,8 @@ pub fn new_prim(arg_s: [*c]const u8, arg_t: [*c]const u8, arg_cid: c_int) callco
     return 1;
 }
 pub export fn basic_prim(arg_s: [*c]const u8, arg_cid: c_int) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var s = arg_s;
     _ = &s;
     var cid = arg_cid;
@@ -5988,6 +5990,8 @@ pub export fn seenbefore(arg_s: [*c]const u8, arg_partial: c_int) [*c]Files {
     return r;
 }
 pub export fn remember(arg_s: [*c]const u8, arg_imbalance: c_int, arg_cid: c_int) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var s = arg_s;
     _ = &s;
     var imbalance = arg_imbalance;
@@ -6035,6 +6039,8 @@ pub export fn remember(arg_s: [*c]const u8, arg_imbalance: c_int, arg_cid: c_int
     pre[@bitCast(@as(isize, @intCast(cid)))].lex_files[@bitCast(@as(isize, @intCast(n)))] = r;
 }
 pub export fn sanitycheck(arg_cid: c_int) c_int {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var cid = arg_cid;
     _ = &cid;
     var imbalance: c_int = 0;
@@ -6074,6 +6080,8 @@ pub export fn sanitycheck(arg_cid: c_int) c_int {
     return imbalance;
 }
 pub export fn process_line(arg_buf: [*c]u8, arg_cid: c_int) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var buf = arg_buf;
     _ = &buf;
     var cid = arg_cid;
@@ -6192,6 +6200,8 @@ pub export fn prep_pre() void {
     }
 }
 pub export fn rem_file(arg_s: [*c]u8, arg_cid: c_int) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var s = arg_s;
     _ = &s;
     var cid = arg_cid;
@@ -6211,6 +6221,8 @@ pub export fn rem_file(arg_s: [*c]u8, arg_cid: c_int) void {
     set_preproc(op, cid);
 }
 pub export fn get_file(arg_cid: c_int) [*c]u8 {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var cid = arg_cid;
     _ = &cid;
     if (!(frr != null) or !(frr.*.nxt != null)) {
@@ -6322,8 +6334,9 @@ pub export fn post_process(arg_fromscratch: c_int) void {
                                     if (Ncore > @as(c_int, 1)) {
                                         _ = printf("%d: ", cid);
                                     }
-                                    _
-        = fprintf(__acrt_iob_func(2), "warning: %s unbalanced pairs: {}\n",
+                                
+           _ = fprintf(__acrt_iob_func(2),
+        "warning: %s unbalanced pairs: {}\n",
         r.*.s);
                                 }
                                 c_imbalance += 1;

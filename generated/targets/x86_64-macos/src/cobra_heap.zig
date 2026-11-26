@@ -408,11 +408,11 @@ pub const struct___darwin_i386_thread_state = extern struct {
     __gs: c_uint,
 };
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:308:20: warning:
-//  struct demoted to opaque type - has bitfield
+// struct demoted to opaque type - has bitfield
 pub const struct___darwin_fp_control = opaque {};
 pub const __darwin_fp_control_t = struct___darwin_fp_control;
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:323:20: warning:
-//  struct demoted to opaque type - has bitfield
+// struct demoted to opaque type - has bitfield
 pub const struct___darwin_fp_status = opaque {};
 pub const __darwin_fp_status_t = struct___darwin_fp_status;
 pub const struct___darwin_mmst_reg = extern struct {
@@ -432,13 +432,13 @@ pub const struct___darwin_opmask_reg = extern struct {
     __opmask_reg: [8]u8,
 };
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:363:29: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_i386_float_state = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:398:29: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_i386_avx_state = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:442:29: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_i386_avx512_state = opaque {};
 pub const struct___darwin_i386_exception_state = extern struct {
     __trapno: __uint16_t,
@@ -464,10 +464,10 @@ pub const struct___x86_instruction_state = extern struct {
     __insn_cacheline: [64]__uint8_t,
 };
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:529:13: warning:
-//  struct demoted to opaque type - has bitfield
+// struct demoted to opaque type - has bitfield
 pub const struct___last_branch_record = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:538:13: warning:
-//  struct demoted to opaque type - has bitfield
+// struct demoted to opaque type - has bitfield
 pub const struct___last_branch_state = opaque {};
 pub const struct___x86_pagein_state = extern struct {
     __pagein_error: c_int,
@@ -503,13 +503,13 @@ pub const struct___darwin_x86_thread_full_state64 = extern struct {
     __gsbase: __uint64_t,
 };
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:582:29: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_x86_float_state64 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:625:29: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_x86_avx_state64 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:685:29: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_x86_avx512_state64 = opaque {};
 pub const struct___darwin_x86_exception_state64 = extern struct {
     __trapno: __uint16_t,
@@ -531,31 +531,31 @@ pub const struct___darwin_x86_cpmu_state64 = extern struct {
     __ctrs: [16]__uint64_t,
 };
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:808:35: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext32 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:814:33: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx32 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:820:36: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx512_32 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:826:36: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext64 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:832:36: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext64_full = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:838:34: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx64 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:844:34: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx64_full = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:850:37: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx512_64 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:856:37: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx512_64_full = opaque {};
 pub const mcontext_t = ?*struct___darwin_mcontext64;
 pub const pthread_attr_t = __darwin_pthread_attr_t;
@@ -923,10 +923,10 @@ pub fn os_swap_int64(arg__data: __uint64_t) callconv(.c) __uint64_t {
     return @byteSwap(@as(c_ulong, @truncate(_data)));
 }
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:1236:16: warning:
-//  struct demoted to opaque type - has bitfield
+// struct demoted to opaque type - has bitfield
 const struct_unnamed_2 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:1240:4: warning:
-//  union demoted to opaque type - has opaque field
+// union demoted to opaque type - has opaque field
 pub const union_wait = opaque {};
 pub extern fn wait([*c]c_int) pid_t;
 pub extern fn waitpid(pid_t, [*c]c_int, c_int) pid_t;
@@ -1085,12 +1085,12 @@ pub extern fn arc4random_buf(__buf: ?*anyopaque, __nbytes: usize) void;
 pub extern fn arc4random_stir() void;
 pub extern fn arc4random_uniform(__upper_bound: u32) u32;
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:1397:14: warning:
-//  unsupported type: 'void (^)(void)'
+// unsupported type: 'void (^)(void)'
 pub const atexit_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:1397:5
 
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:1399:38: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const bsearch_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:1398:7
 pub extern fn cgetcap([*c]u8, [*c]const u8, c_int) [*c]u8;
@@ -1115,7 +1115,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:1422:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const heapsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:1421:5
 pub extern fn mergesort(__base: ?*anyopaque,
@@ -1123,7 +1123,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:1427:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const mergesort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:1426:5
 pub extern fn psort(__base: ?*anyopaque,
@@ -1131,7 +1131,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) void;
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:1433:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const psort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:1432:6
 pub extern fn psort_r(__base: ?*anyopaque,
@@ -1140,7 +1140,7 @@ __compar: ?*const fn (?*anyopaque,
 ?*const anyopaque, ?*const anyopaque)
 callconv(.c) c_int) void;
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:1439:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const qsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src/cobra_heap.c:1438:6
 pub extern fn qsort_r(__base: ?*anyopaque,
@@ -2027,6 +2027,8 @@ pub export fn ini_heap() void {
     }
 }
 pub export fn hmalloc(arg_size: usize, ix: c_int, caller: c_int) [*c]usize {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var size = arg_size;
     _ = &size;
     _ = &ix;
@@ -2124,10 +2126,14 @@ pub export fn ini_lock() void {
     }
 }
 pub export fn have_lock(ix: c_int) c_int {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < 2 * (Ncore + 1));
     _ = &ix;
     return @intFromBool(lock_held == ix);
 }
 pub export fn do_lock(ix: c_int, caller: c_int) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < 2 * (Ncore + 1));
     _ = &ix;
     _ = &caller;
     const static_local___func__ = struct {
@@ -2150,6 +2156,8 @@ pub export fn do_lock(ix: c_int, caller: c_int) void {
     lock_held = ix;
 }
 pub export fn do_unlock(ix: c_int, caller: c_int) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < 2 * (Ncore + 1));
     _ = &ix;
     _ = &caller;
     if (Ncore <= @as(c_int, 1)) {
@@ -2231,6 +2239,8 @@ pub export fn ini_timers() void {
     }
 }
 pub export fn start_timer(arg_ix: c_int) void {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < 2 * (Ncore + 1));
     var ix = arg_ix;
     _ = &ix;
     const static_local___func__ = struct {
@@ -2251,6 +2261,8 @@ pub export fn stop_timer(arg_cid:
 c_int, arg_unused_always: c_int,
 arg_unused_s: [*c]const u8) void
 {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < 2 * (Ncore + 1));
     var cid = arg_cid;
     _ = &cid;
     var unused_always = arg_unused_always;

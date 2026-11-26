@@ -994,10 +994,10 @@ pub fn os_swap_int64(arg__data: __uint64_t) callconv(.c) __uint64_t {
     return @byteSwap(@as(c_ulong, @truncate(_data)));
 }
 // intermediate/targets/aarch64-macos/src/cobra_match.c:785:16: warning:
-//  struct demoted to opaque type - has bitfield
+// struct demoted to opaque type - has bitfield
 const struct_unnamed_1 = opaque {};
 // intermediate/targets/aarch64-macos/src/cobra_match.c:789:4: warning:
-//  union demoted to opaque type - has opaque field
+// union demoted to opaque type - has opaque field
 pub const union_wait = opaque {};
 pub extern fn wait([*c]c_int) pid_t;
 pub extern fn waitpid(pid_t, [*c]c_int, c_int) pid_t;
@@ -1156,12 +1156,12 @@ pub extern fn arc4random_buf(__buf: ?*anyopaque, __nbytes: usize) void;
 pub extern fn arc4random_stir() void;
 pub extern fn arc4random_uniform(__upper_bound: u32) u32;
 // intermediate/targets/aarch64-macos/src/cobra_match.c:946:14: warning:
-//  unsupported type: 'void (^)(void)'
+// unsupported type: 'void (^)(void)'
 pub const atexit_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_match.c:946:5
 
 // intermediate/targets/aarch64-macos/src/cobra_match.c:948:38: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const bsearch_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_match.c:947:7
 pub extern fn cgetcap([*c]u8, [*c]const u8, c_int) [*c]u8;
@@ -1186,7 +1186,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/aarch64-macos/src/cobra_match.c:971:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const heapsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_match.c:970:5
 pub extern fn mergesort(__base: ?*anyopaque,
@@ -1194,7 +1194,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/aarch64-macos/src/cobra_match.c:976:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const mergesort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_match.c:975:5
 pub extern fn psort(__base: ?*anyopaque,
@@ -1202,7 +1202,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) void;
 // intermediate/targets/aarch64-macos/src/cobra_match.c:982:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const psort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_match.c:981:6
 pub extern fn psort_r(__base: ?*anyopaque,
@@ -1211,7 +1211,7 @@ __compar: ?*const fn (?*anyopaque,
 ?*const anyopaque, ?*const anyopaque)
 callconv(.c) c_int) void;
 // intermediate/targets/aarch64-macos/src/cobra_match.c:988:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const qsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_match.c:987:6
 pub extern fn qsort_r(__base: ?*anyopaque,
@@ -2635,6 +2635,8 @@ pub extern var has_suppress_tags: c_int;
 pub extern fn clear_bounds([*c]Prim) void;
 pub var free_match: [*c]Match = null;
 pub fn get_match(ix: c_int) callconv(.c) [*c]Match {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     _ = &ix;
     var m: [*c]Match = undefined;
     _ = &m;
@@ -2688,6 +2690,8 @@ pub export fn put_match(arg_m: [*c]Match) void {
 pub export fn add_match(arg_f: [*c]Prim,
 arg_t: [*c]Prim, arg_bd: [*c]Store,
 pe: c_int, ix: c_int) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var f = arg_f;
     _ = &f;
     var t = arg_t;
@@ -2837,6 +2841,8 @@ pub export fn add_pattern(arg_s:
 [*c]const u8, arg_msg: [*c]const
 u8, arg_from: [*c]Prim, arg_upto:
 [*c]Prim, arg_cid: c_int) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var s = arg_s;
     _ = &s;
     var msg = arg_msg;

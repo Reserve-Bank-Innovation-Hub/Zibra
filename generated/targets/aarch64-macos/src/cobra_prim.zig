@@ -986,10 +986,10 @@ pub fn os_swap_int64(arg__data: __uint64_t) callconv(.c) __uint64_t {
     return @byteSwap(@as(c_ulong, @truncate(_data)));
 }
 // intermediate/targets/aarch64-macos/src/cobra_prim.c:786:16: warning:
-//  struct demoted to opaque type - has bitfield
+// struct demoted to opaque type - has bitfield
 const struct_unnamed_1 = opaque {};
 // intermediate/targets/aarch64-macos/src/cobra_prim.c:790:4: warning:
-//  union demoted to opaque type - has opaque field
+// union demoted to opaque type - has opaque field
 pub const union_wait = opaque {};
 pub extern fn wait([*c]c_int) pid_t;
 pub extern fn waitpid(pid_t, [*c]c_int, c_int) pid_t;
@@ -1148,12 +1148,12 @@ pub extern fn arc4random_buf(__buf: ?*anyopaque, __nbytes: usize) void;
 pub extern fn arc4random_stir() void;
 pub extern fn arc4random_uniform(__upper_bound: u32) u32;
 // intermediate/targets/aarch64-macos/src/cobra_prim.c:947:14: warning:
-//  unsupported type: 'void (^)(void)'
+// unsupported type: 'void (^)(void)'
 pub const atexit_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_prim.c:947:5
 
 // intermediate/targets/aarch64-macos/src/cobra_prim.c:949:38: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const bsearch_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_prim.c:948:7
 pub extern fn cgetcap([*c]u8, [*c]const u8, c_int) [*c]u8;
@@ -1178,7 +1178,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/aarch64-macos/src/cobra_prim.c:972:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const heapsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_prim.c:971:5
 pub extern fn mergesort(__base: ?*anyopaque,
@@ -1186,7 +1186,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/aarch64-macos/src/cobra_prim.c:977:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const mergesort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_prim.c:976:5
 pub extern fn psort(__base: ?*anyopaque,
@@ -1194,7 +1194,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) void;
 // intermediate/targets/aarch64-macos/src/cobra_prim.c:983:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const psort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_prim.c:982:6
 pub extern fn psort_r(__base: ?*anyopaque,
@@ -1203,7 +1203,7 @@ __compar: ?*const fn (?*anyopaque,
 ?*const anyopaque, ?*const anyopaque)
 callconv(.c) c_int) void;
 // intermediate/targets/aarch64-macos/src/cobra_prim.c:989:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const qsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_prim.c:988:6
 pub extern fn qsort_r(__base: ?*anyopaque,
@@ -3096,6 +3096,8 @@ pub fn new_prim(arg_s: [*c]const u8, arg_t: [*c]const u8, arg_cid: c_int) callco
     return 1;
 }
 pub export fn basic_prim(arg_s: [*c]const u8, arg_cid: c_int) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var s = arg_s;
     _ = &s;
     var cid = arg_cid;
@@ -3390,6 +3392,8 @@ pub export fn seenbefore(arg_s: [*c]const u8, arg_partial: c_int) [*c]Files {
     return r;
 }
 pub export fn remember(arg_s: [*c]const u8, arg_imbalance: c_int, arg_cid: c_int) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var s = arg_s;
     _ = &s;
     var imbalance = arg_imbalance;
@@ -3449,6 +3453,8 @@ pub export fn remember(arg_s: [*c]const u8, arg_imbalance: c_int, arg_cid: c_int
     pre[@bitCast(@as(isize, @intCast(cid)))].lex_files[@bitCast(@as(isize, @intCast(n)))] = r;
 }
 pub export fn sanitycheck(arg_cid: c_int) c_int {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var cid = arg_cid;
     _ = &cid;
     const static_local___func__ = struct {
@@ -3495,6 +3501,8 @@ pub export fn sanitycheck(arg_cid: c_int) c_int {
     return imbalance;
 }
 pub export fn process_line(arg_buf: [*c]u8, arg_cid: c_int) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var buf = arg_buf;
     _ = &buf;
     var cid = arg_cid;
@@ -3620,6 +3628,8 @@ pub export fn prep_pre() void {
     }
 }
 pub export fn rem_file(arg_s: [*c]u8, arg_cid: c_int) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var s = arg_s;
     _ = &s;
     var cid = arg_cid;
@@ -3639,6 +3649,8 @@ pub export fn rem_file(arg_s: [*c]u8, arg_cid: c_int) void {
     set_preproc(op, cid);
 }
 pub export fn get_file(arg_cid: c_int) [*c]u8 {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var cid = arg_cid;
     _ = &cid;
     if (!(frr != null) or !(frr.*.nxt != null)) {
@@ -3761,8 +3773,8 @@ pub export fn post_process(arg_fromscratch: c_int) void {
                                     if (Ncore > @as(c_int, 1)) {
                                         _ = printf("%d: ", cid);
                                     }
-                                    _
-        = fprintf(__stderrp, "warning: %s unbalanced pairs: {}\n",
+                                
+           _ = fprintf(__stderrp, "warning: %s unbalanced pairs: {}\n",
         r.*.s);
                                 }
                                 c_imbalance += 1;

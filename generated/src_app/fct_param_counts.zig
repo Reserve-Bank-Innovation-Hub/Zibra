@@ -219,7 +219,7 @@ pub fn __isspace(arg__c: c_int) callconv(.c) c_int {
 pub const time_t = c_long;
 pub const clock_t = c_long;
 // intermediate/src_app/fct_param_counts.c:1:1: warning: struct demoted
-//  to opaque type - has bitfield
+// to opaque type - has bitfield
 pub const struct_timespec = opaque {
     pub const timespec_get = __root.timespec_get;
     pub const get = __root.timespec_get;

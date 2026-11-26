@@ -995,10 +995,10 @@ pub fn os_swap_int64(arg__data: __uint64_t) callconv(.c) __uint64_t {
     return @byteSwap(@as(c_ulong, @truncate(_data)));
 }
 // intermediate/targets/aarch64-macos/src_app/find_taint.c:784:16:
-//  warning: struct demoted to opaque type - has bitfield
+// warning: struct demoted to opaque type - has bitfield
 const struct_unnamed_1 = opaque {};
 // intermediate/targets/aarch64-macos/src_app/find_taint.c:788:4:
-//  warning: union demoted to opaque type - has opaque field
+// warning: union demoted to opaque type - has opaque field
 pub const union_wait = opaque {};
 pub extern fn wait([*c]c_int) pid_t;
 pub extern fn waitpid(pid_t, [*c]c_int, c_int) pid_t;
@@ -1157,12 +1157,12 @@ pub extern fn arc4random_buf(__buf: ?*anyopaque, __nbytes: usize) void;
 pub extern fn arc4random_stir() void;
 pub extern fn arc4random_uniform(__upper_bound: u32) u32;
 // intermediate/targets/aarch64-macos/src_app/find_taint.c:945:14:
-//  warning: unsupported type: 'void (^)(void)'
+// warning: unsupported type: 'void (^)(void)'
 pub const atexit_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src_app/find_taint.c:945:5
 
 // intermediate/targets/aarch64-macos/src_app/find_taint.c:947:38:
-//  warning: unsupported type: 'int (^)(const void *, const void *)'
+// warning: unsupported type: 'int (^)(const void *, const void *)'
 pub const bsearch_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src_app/find_taint.c:946:7
 pub extern fn cgetcap([*c]u8, [*c]const u8, c_int) [*c]u8;
@@ -1187,7 +1187,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/aarch64-macos/src_app/find_taint.c:970:22:
-//  warning: unsupported type: 'int (^)(const void *, const void *)'
+// warning: unsupported type: 'int (^)(const void *, const void *)'
 pub const heapsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src_app/find_taint.c:969:5
 pub extern fn mergesort(__base: ?*anyopaque,
@@ -1195,7 +1195,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/aarch64-macos/src_app/find_taint.c:975:22:
-//  warning: unsupported type: 'int (^)(const void *, const void *)'
+// warning: unsupported type: 'int (^)(const void *, const void *)'
 pub const mergesort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src_app/find_taint.c:974:5
 pub extern fn psort(__base: ?*anyopaque,
@@ -1203,7 +1203,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) void;
 // intermediate/targets/aarch64-macos/src_app/find_taint.c:981:22:
-//  warning: unsupported type: 'int (^)(const void *, const void *)'
+// warning: unsupported type: 'int (^)(const void *, const void *)'
 pub const psort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src_app/find_taint.c:980:6
 pub extern fn psort_r(__base: ?*anyopaque,
@@ -1212,7 +1212,7 @@ __compar: ?*const fn (?*anyopaque,
 ?*const anyopaque, ?*const anyopaque)
 callconv(.c) c_int) void;
 // intermediate/targets/aarch64-macos/src_app/find_taint.c:987:22:
-//  warning: unsupported type: 'int (^)(const void *, const void *)'
+// warning: unsupported type: 'int (^)(const void *, const void *)'
 pub const qsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src_app/find_taint.c:986:6
 pub extern fn qsort_r(__base: ?*anyopaque,
@@ -3741,16 +3741,16 @@ pub fn find_taints() callconv(.c) c_int {
         (((@as(usize, @bitCast(@as(c_long,
         len))) +% strlen(r.*.txt)) +% @as(usize,
         1)) < @sizeOf(@TypeOf(lbuf))) {
-                                    _
-        = __strcat_chk(@ptrCast(@alignCast(&lbuf)),
+                                
+           _ = __strcat_chk(@ptrCast(@alignCast(&lbuf)),
         r.*.txt, __zibra_object_size(&lbuf,
         if (@as(c_int, 2) > @as(c_int, 1))
         @as(c_int, 1) else @as(c_int, 0)));
                                 }
                                 if (strcmp(r.*.txt, "gets") == @as(c_int, 0)) {
                                     ngets_bad += 1;
-                                    if
-        (((verbose != 0) or !(no_display
+                                
+           if (((verbose != 0) or !(no_display
         != 0)) or !(no_match != 0)) {
                                         noprint = 0;
                                     }
@@ -3765,19 +3765,19 @@ pub fn find_taints() callconv(.c) c_int {
                                 if (json_format != 0) {
                                     var nbuf: [4096]u8 = undefined;
                                     _ = &nbuf;
-                                    _
-        = __sprintf_chk(@ptrCast(@alignCast(&nbuf)),
+                                
+           _ = __sprintf_chk(@ptrCast(@alignCast(&nbuf)),
         0, __zibra_object_size(&nbuf, if
         (@as(c_int, 2) > @as(c_int, 1)) @as(c_int,
         1) else @as(c_int, 0)), "potentially dangerous: %s",
         @as([*c]u8, @ptrCast(@alignCast(&lbuf))));
-                                    if
-        ((@as(c_int, r.*.txt[@as(c_int, 0)])
-        == @as(c_int, ',')) or (@as(c_int,
+                                
+           if ((@as(c_int, r.*.txt[@as(c_int,
+        0)]) == @as(c_int, ',')) or (@as(c_int,
         r.*.txt[@as(c_int, 0)]) == @as(c_int,
         '['))) {
-                                        _
-        = __strcat_chk(@ptrCast(@alignCast(&nbuf)),
+                                
+               _ = __strcat_chk(@ptrCast(@alignCast(&nbuf)),
         "... ", __zibra_object_size(&nbuf,
         if (@as(c_int, 2) > @as(c_int, 1))
         @as(c_int, 1) else @as(c_int, 0)));
@@ -3792,12 +3792,12 @@ pub fn find_taints() callconv(.c) c_int {
                                             add_details(fd, cur, 1, cur, 3);
                                             str = multi_line_from_file(fd, 0);
                                             _ = fclose(fd);
-                                            if
-        (((strlen(@ptrCast(@alignCast(&nbuf)))
+                                
+                   if (((strlen(@ptrCast(@alignCast(&nbuf)))
         +% strlen(str)) +% @as(usize, 1))
         < @sizeOf(@TypeOf(nbuf))) {
-                                                _
-        = __strcat_chk(@ptrCast(@alignCast(&nbuf)),
+                                
+                       _ = __strcat_chk(@ptrCast(@alignCast(&nbuf)),
         str, __zibra_object_size(&nbuf, if
         (@as(c_int, 2) > @as(c_int, 1)) @as(c_int,
         1) else @as(c_int, 0)));
@@ -3806,15 +3806,15 @@ pub fn find_taints() callconv(.c) c_int {
                                             }
                                         }
                                     }
-                                    json_match("",
-        "find_taint", @ptrCast(@alignCast(&nbuf)),
+                                
+           json_match("", "find_taint", @ptrCast(@alignCast(&nbuf)),
         cur, null, first_e);
                                     first_e = 0;
                                 } else {
                                     _ = printf("%s", @as([*c]u8, @ptrCast(@alignCast(&lbuf))));
-                                    if
-        ((@as(c_int, r.*.txt[@as(c_int, 0)])
-        == @as(c_int, ',')) or (@as(c_int,
+                                
+           if ((@as(c_int, r.*.txt[@as(c_int,
+        0)]) == @as(c_int, ',')) or (@as(c_int,
         r.*.txt[@as(c_int, 0)]) == @as(c_int,
         '['))) {
                                         _ = printf("...");

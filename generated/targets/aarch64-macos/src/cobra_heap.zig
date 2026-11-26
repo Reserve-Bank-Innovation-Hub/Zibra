@@ -840,10 +840,10 @@ pub fn os_swap_int64(arg__data: __uint64_t) callconv(.c) __uint64_t {
     return @byteSwap(@as(c_ulong, @truncate(_data)));
 }
 // intermediate/targets/aarch64-macos/src/cobra_heap.c:783:16: warning:
-//  struct demoted to opaque type - has bitfield
+// struct demoted to opaque type - has bitfield
 const struct_unnamed_1 = opaque {};
 // intermediate/targets/aarch64-macos/src/cobra_heap.c:787:4: warning:
-//  union demoted to opaque type - has opaque field
+// union demoted to opaque type - has opaque field
 pub const union_wait = opaque {};
 pub extern fn wait([*c]c_int) pid_t;
 pub extern fn waitpid(pid_t, [*c]c_int, c_int) pid_t;
@@ -1002,12 +1002,12 @@ pub extern fn arc4random_buf(__buf: ?*anyopaque, __nbytes: usize) void;
 pub extern fn arc4random_stir() void;
 pub extern fn arc4random_uniform(__upper_bound: u32) u32;
 // intermediate/targets/aarch64-macos/src/cobra_heap.c:944:14: warning:
-//  unsupported type: 'void (^)(void)'
+// unsupported type: 'void (^)(void)'
 pub const atexit_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_heap.c:944:5
 
 // intermediate/targets/aarch64-macos/src/cobra_heap.c:946:38: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const bsearch_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_heap.c:945:7
 pub extern fn cgetcap([*c]u8, [*c]const u8, c_int) [*c]u8;
@@ -1032,7 +1032,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/aarch64-macos/src/cobra_heap.c:969:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const heapsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_heap.c:968:5
 pub extern fn mergesort(__base: ?*anyopaque,
@@ -1040,7 +1040,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/aarch64-macos/src/cobra_heap.c:974:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const mergesort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_heap.c:973:5
 pub extern fn psort(__base: ?*anyopaque,
@@ -1048,7 +1048,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) void;
 // intermediate/targets/aarch64-macos/src/cobra_heap.c:980:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const psort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_heap.c:979:6
 pub extern fn psort_r(__base: ?*anyopaque,
@@ -1057,7 +1057,7 @@ __compar: ?*const fn (?*anyopaque,
 ?*const anyopaque, ?*const anyopaque)
 callconv(.c) c_int) void;
 // intermediate/targets/aarch64-macos/src/cobra_heap.c:986:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const qsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_heap.c:985:6
 pub extern fn qsort_r(__base: ?*anyopaque,
@@ -1917,6 +1917,8 @@ pub export fn ini_heap() void {
     }
 }
 pub export fn hmalloc(arg_size: usize, ix: c_int, caller: c_int) [*c]usize {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var size = arg_size;
     _ = &size;
     _ = &ix;
@@ -2014,10 +2016,14 @@ pub export fn ini_lock() void {
     }
 }
 pub export fn have_lock(ix: c_int) c_int {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < 2 * (Ncore + 1));
     _ = &ix;
     return @intFromBool(lock_held == ix);
 }
 pub export fn do_lock(ix: c_int, caller: c_int) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < 2 * (Ncore + 1));
     _ = &ix;
     _ = &caller;
     const static_local___func__ = struct {
@@ -2040,6 +2046,8 @@ pub export fn do_lock(ix: c_int, caller: c_int) void {
     lock_held = ix;
 }
 pub export fn do_unlock(ix: c_int, caller: c_int) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < 2 * (Ncore + 1));
     _ = &ix;
     _ = &caller;
     if (Ncore <= @as(c_int, 1)) {
@@ -2121,6 +2129,8 @@ pub export fn ini_timers() void {
     }
 }
 pub export fn start_timer(arg_ix: c_int) void {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < 2 * (Ncore + 1));
     var ix = arg_ix;
     _ = &ix;
     const static_local___func__ = struct {
@@ -2141,6 +2151,8 @@ pub export fn stop_timer(arg_cid:
 c_int, arg_unused_always: c_int,
 arg_unused_s: [*c]const u8) void
 {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < 2 * (Ncore + 1));
     var cid = arg_cid;
     _ = &cid;
     var unused_always = arg_unused_always;

@@ -1001,10 +1001,10 @@ pub fn os_swap_int64(arg__data: __uint64_t) callconv(.c) __uint64_t {
     return @byteSwap(@as(c_ulong, @truncate(_data)));
 }
 // intermediate/targets/aarch64-macos/src/cobra_te.c:789:16: warning:
-//  struct demoted to opaque type - has bitfield
+// struct demoted to opaque type - has bitfield
 const struct_unnamed_1 = opaque {};
 // intermediate/targets/aarch64-macos/src/cobra_te.c:793:4: warning:
-//  union demoted to opaque type - has opaque field
+// union demoted to opaque type - has opaque field
 pub const union_wait = opaque {};
 pub extern fn wait([*c]c_int) pid_t;
 pub extern fn waitpid(pid_t, [*c]c_int, c_int) pid_t;
@@ -1163,12 +1163,12 @@ pub extern fn arc4random_buf(__buf: ?*anyopaque, __nbytes: usize) void;
 pub extern fn arc4random_stir() void;
 pub extern fn arc4random_uniform(__upper_bound: u32) u32;
 // intermediate/targets/aarch64-macos/src/cobra_te.c:950:14: warning:
-//  unsupported type: 'void (^)(void)'
+// unsupported type: 'void (^)(void)'
 pub const atexit_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_te.c:950:5
 
 // intermediate/targets/aarch64-macos/src/cobra_te.c:952:38: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const bsearch_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_te.c:951:7
 pub extern fn cgetcap([*c]u8, [*c]const u8, c_int) [*c]u8;
@@ -1193,7 +1193,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/aarch64-macos/src/cobra_te.c:975:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const heapsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_te.c:974:5
 pub extern fn mergesort(__base: ?*anyopaque,
@@ -1201,7 +1201,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/aarch64-macos/src/cobra_te.c:980:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const mergesort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_te.c:979:5
 pub extern fn psort(__base: ?*anyopaque,
@@ -1209,7 +1209,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) void;
 // intermediate/targets/aarch64-macos/src/cobra_te.c:986:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const psort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_te.c:985:6
 pub extern fn psort_r(__base: ?*anyopaque,
@@ -1218,7 +1218,7 @@ __compar: ?*const fn (?*anyopaque,
 ?*const anyopaque, ?*const anyopaque)
 callconv(.c) c_int) void;
 // intermediate/targets/aarch64-macos/src/cobra_te.c:992:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const qsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_te.c:991:6
 pub extern fn qsort_r(__base: ?*anyopaque,
@@ -2799,6 +2799,8 @@ pub fn reinit_te() callconv(.c) void {
     }
 }
 pub fn list_states(arg_tag: [*c]u8, arg_n: c_int, arg_ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var tag = arg_tag;
     _ = &tag;
     var n = arg_n;
@@ -2858,6 +2860,8 @@ pub fn te_error(arg_s: [*c]const u8) callconv(.c) void {
     nerrors += 1;
 }
 pub fn te_regstart(arg_s: [*c]const u8, unusedcaller: c_int, ix: c_int) callconv(.c) [*c]regex_t {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var s = arg_s;
     _ = &s;
     _ = &unusedcaller;
@@ -3988,6 +3992,8 @@ pub fn prep_state(arg_t: [*c]Nd_Stack) callconv(.c) void {
     prep_transitions(t, t.*.seq, 0);
 }
 pub fn prep_initial(arg_t: [*c]Nd_Stack, arg_into: c_int, arg_ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var t = arg_t;
     _ = &t;
     var into = arg_into;
@@ -4250,6 +4256,8 @@ pub fn mk_states(arg_nr: c_int) callconv(.c) void {
     }
 }
 pub fn copy_snapshot(arg_from: c_int, arg_into: c_int, arg_ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var from = arg_from;
     _ = &from;
     var into = arg_into;
@@ -4498,6 +4506,8 @@ void {
     }
 }
 pub fn get_store(arg_n: [*c]Store, arg_ix: c_int) callconv(.c) [*c]Store {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var n = arg_n;
     _ = &n;
     var ix = arg_ix;
@@ -4529,6 +4539,8 @@ pub fn get_store(arg_n: [*c]Store, arg_ix: c_int) callconv(.c) [*c]Store {
     return b;
 }
 pub export fn bound_prim(arg_s: [*c]const u8, arg_ix: c_int) [*c]Prim {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var s = arg_s;
     _ = &s;
     var ix = arg_ix;
@@ -4557,6 +4569,8 @@ pub export fn bound_prim(arg_s: [*c]const u8, arg_ix: c_int) [*c]Prim {
     return null;
 }
 pub export fn bound_text(arg_s: [*c]const u8, arg_ix: c_int) [*c]u8 {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var s = arg_s;
     _ = &s;
     var ix = arg_ix;
@@ -4582,6 +4596,8 @@ pub export fn bound_text(arg_s: [*c]const u8, arg_ix: c_int) [*c]u8 {
     return @as([*c]u8, @constCast(""));
 }
 pub fn leave_state(arg_src: c_int, arg_into: c_int, arg_ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var src = arg_src;
     _ = &src;
     var into = arg_into;
@@ -4663,6 +4679,8 @@ arg_new: [*c]Store, arg_orig: c_int,
 arg_src: c_int, arg_into: c_int,
 arg_ix: c_int) callconv(.c) void
 {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var bnd = arg_bnd;
     _ = &bnd;
     var new = arg_new;
@@ -4843,6 +4861,8 @@ arg_ix: c_int) callconv(.c) void
     }
 }
 pub fn copy_list(arg_src: c_int, arg_ix: c_int, arg_dst: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var src = arg_src;
     _ = &src;
     var ix = arg_ix;
@@ -4873,6 +4893,8 @@ pub fn copy_list(arg_src: c_int, arg_ix: c_int, arg_dst: c_int) callconv(.c) voi
     }
 }
 pub fn free_list(arg_n: c_int, arg_ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var n = arg_n;
     _ = &n;
     var ix = arg_ix;
@@ -4923,6 +4945,8 @@ pub fn free_list(arg_n: c_int, arg_ix: c_int) callconv(.c) void {
     thrl[@bitCast(@as(isize, @intCast(ix)))].curstates[@bitCast(@as(isize, @intCast(n)))] = null;
 }
 pub fn is_accepting(arg_b: [*c]Store, arg_s: c_int, arg_ix: c_int) callconv(.c) c_int {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var b = arg_b;
     _ = &b;
     var s = arg_s;
@@ -4959,6 +4983,8 @@ pub fn is_accepting(arg_b: [*c]Store, arg_s: c_int, arg_ix: c_int) callconv(.c) 
 pub fn saveas(arg_s: [*c]State, arg_name:
 [*c]u8, arg_text: [*c]u8, arg_ix:
 c_int) callconv(.c) [*c]Store {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var s = arg_s;
     _ = &s;
     var name = arg_name;
@@ -4989,6 +5015,8 @@ c_int) callconv(.c) [*c]Store {
 pub fn recall(arg_s: [*c]State, arg_t:
 [*c]Trans, arg_text: [*c]u8, arg_ix:
 c_int) callconv(.c) c_int {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var s = arg_s;
     _ = &s;
     var t = arg_t;
@@ -5079,6 +5107,8 @@ c_int) callconv(.c) c_int {
     return undefined;
 }
 pub fn move2free(arg_n: [*c]PrimStack, arg_ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var n = arg_n;
     _ = &n;
     var ix = arg_ix;
@@ -5094,6 +5124,8 @@ pub fn move2free(arg_n: [*c]PrimStack, arg_ix: c_int) callconv(.c) void {
     }
 }
 pub fn clr_stacks(arg_ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var ix = arg_ix;
     _ = &ix;
     const static_local___func__ = struct {
@@ -5139,6 +5171,8 @@ pub fn clr_stacks(arg_ix: c_int) callconv(.c) void {
     }
 }
 pub fn get_prim(arg_ix: c_int) callconv(.c) [*c]PrimStack {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var ix = arg_ix;
     _ = &ix;
     var n: [*c]PrimStack = undefined;
@@ -5164,6 +5198,8 @@ pub fn get_prim(arg_ix: c_int) callconv(.c) [*c]PrimStack {
     return n;
 }
 pub fn mark_prim(arg_d: c_int, arg_m: c_int, arg_ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var d = arg_d;
     _ = &d;
     var m = arg_m;
@@ -5196,6 +5232,8 @@ pub fn mark_prim(arg_d: c_int, arg_m: c_int, arg_ix: c_int) callconv(.c) void {
     |= @bitCast(@as(c_int, m));
 }
 pub fn check_match(arg_d: c_int, arg_m: c_int, arg_old: c_int, arg_ix: c_int) callconv(.c) c_int {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var d = arg_d;
     _ = &d;
     var m = arg_m;
@@ -5265,6 +5303,8 @@ pub fn check_match(arg_d: c_int, arg_m: c_int, arg_old: c_int, arg_ix: c_int) ca
     return old;
 }
 pub fn push_prim(arg_ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var ix = arg_ix;
     _ = &ix;
     const static_local___func__ = struct {
@@ -5315,6 +5355,8 @@ pub fn push_prim(arg_ix: c_int) callconv(.c) void {
     }
 }
 pub fn pop_prim(arg_ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var ix = arg_ix;
     _ = &ix;
     const static_local___func__ = struct {
@@ -5374,6 +5416,8 @@ pub fn pop_prim(arg_ix: c_int) callconv(.c) void {
     }
 }
 pub fn check_level(arg_ix: c_int) callconv(.c) c_int {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var ix = arg_ix;
     _ = &ix;
     var rv: c_int = 0;
@@ -5670,6 +5714,8 @@ pub fn tp_desc(arg_t: [*c]u8) callconv(.c) [*c]u8 {
     return @as([*c]u8, @constCast(" "));
 }
 pub fn show_curstate(arg_rx: c_int, arg_ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var rx = arg_rx;
     _ = &rx;
     var ix = arg_ix;
@@ -5883,8 +5929,8 @@ void {
         +% @as(usize, 3)) < @sizeOf(@TypeOf(bvars)))
         {
                                 if (@as(c_int, bvars[@as(c_int, 0)]) != @as(c_int, '\x00')) {
-                                    _
-        = __strcat_chk(@ptrCast(@alignCast(&bvars)),
+                                
+           _ = __strcat_chk(@ptrCast(@alignCast(&bvars)),
         ", ", __zibra_object_size(&bvars,
         if (@as(c_int, 2) > @as(c_int, 1))
         @as(c_int, 1) else @as(c_int, 0)));
@@ -5974,11 +6020,11 @@ void {
                                 {
                                     g = m.*.bind.*.aref.*.bound;
                                     while (g != null) : (g = g.*.bound) {
-                                        _
-        = fprintf(fd, "ln %d%s", g.*.lnr,
-        if (g.*.bound != null) @as([*c]u8,
-        @constCast(", ")) else @as([*c]u8,
-        @constCast("")));
+                                
+               _ = fprintf(fd, "ln %d%s",
+        g.*.lnr, if (g.*.bound != null) @as(
+        [*c]u8, @constCast(", ")) else @as(
+        [*c]u8, @constCast("")));
                                     }
                                 }
                                 _ = fprintf(fd, "]");
@@ -6042,9 +6088,10 @@ void {
                                     break :blk;
                                 },
                                 else => {
-                                    show_line(fd,
-        m.*.from.*.fnm, 0, a - @as(c_int,
-        5), a + @as(c_int, 5), a);
+                                
+           show_line(fd, m.*.from.*.fnm,
+        0, a - @as(c_int, 5), a + @as(c_int,
+        5), a);
                                     break :blk;
                                 },
                             }
@@ -7202,6 +7249,8 @@ pub fn clone_set(arg_x: [*c]Named, arg_constraint: [*c]Lextok) callconv(.c) void
     != @as(?*anyopaque, null));
 }
 pub fn clone_all(arg_constraint: [*c]Lextok, arg_ix: c_int) callconv(.c) [*c]Prim {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var constraint = arg_constraint;
     _ = &constraint;
     var ix = arg_ix;
@@ -7236,6 +7285,8 @@ pub fn clone_all(arg_constraint: [*c]Lextok, arg_ix: c_int) callconv(.c) [*c]Pri
     return h;
 }
 pub fn pe_search_range(arg_from: [*c]Prim, arg_upto: [*c]Prim, arg_ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var from = arg_from;
     _ = &from;
     var upto = arg_upto;
@@ -7259,6 +7310,8 @@ pub fn pe_search_run(arg_arg: ?*anyopaque) callconv(.c) ?*anyopaque {
     return null;
 }
 pub fn pe_search(arg_from: [*c]Prim, arg_upto: [*c]Prim, arg_ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
 var __zibra_v28257_from: @TypeOf(arg_from) = undefined;
 var __zibra_v28263_upto: @TypeOf(arg_upto) = undefined;
 var __zibra_v28269_ix: @TypeOf(arg_ix) = undefined;
@@ -9325,6 +9378,8 @@ pub export fn is_pset(arg_s: [*c]const u8) c_int {
     return @intFromBool(@as(?*anyopaque, @ptrCast(@alignCast(x))) != @as(?*anyopaque, null));
 }
 pub export fn cp_pset(arg_s: [*c]u8, arg_constraint: [*c]Lextok, arg_ix: c_int) [*c]Prim {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var s = arg_s;
     _ = &s;
     var constraint = arg_constraint;
@@ -9673,8 +9728,8 @@ pub export fn cobra_te(arg_te: [*c]u8, arg_and: c_int, arg_inv: c_int, arg_topmo
                             fi = 0;
                             while (fi < Nfiles) : (fi += 1) {
                                 if (Fcount[@bitCast(@as(isize, @intCast(fi)))].s != null) {
-                                    if
-        (strcmp(Fcount[@bitCast(@as(isize,
+                                
+           if (strcmp(Fcount[@bitCast(@as(isize,
         @intCast(fi)))].s, m.*.from.*.fnm)
         == @as(c_int, 0)) {
                                         Fcount[@bitCast(@as(isize, @intCast(fi)))].n += 1;

@@ -993,10 +993,10 @@ pub fn os_swap_int64(arg__data: __uint64_t) callconv(.c) __uint64_t {
     return @byteSwap(@as(c_ulong, @truncate(_data)));
 }
 // intermediate/targets/aarch64-macos/src/cobra_array.c:784:16: warning:
-//  struct demoted to opaque type - has bitfield
+// struct demoted to opaque type - has bitfield
 const struct_unnamed_1 = opaque {};
 // intermediate/targets/aarch64-macos/src/cobra_array.c:788:4: warning:
-//  union demoted to opaque type - has opaque field
+// union demoted to opaque type - has opaque field
 pub const union_wait = opaque {};
 pub extern fn wait([*c]c_int) pid_t;
 pub extern fn waitpid(pid_t, [*c]c_int, c_int) pid_t;
@@ -1155,12 +1155,12 @@ pub extern fn arc4random_buf(__buf: ?*anyopaque, __nbytes: usize) void;
 pub extern fn arc4random_stir() void;
 pub extern fn arc4random_uniform(__upper_bound: u32) u32;
 // intermediate/targets/aarch64-macos/src/cobra_array.c:945:14: warning:
-//  unsupported type: 'void (^)(void)'
+// unsupported type: 'void (^)(void)'
 pub const atexit_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_array.c:945:5
 
 // intermediate/targets/aarch64-macos/src/cobra_array.c:947:38: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const bsearch_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_array.c:946:7
 pub extern fn cgetcap([*c]u8, [*c]const u8, c_int) [*c]u8;
@@ -1185,7 +1185,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/aarch64-macos/src/cobra_array.c:970:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const heapsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_array.c:969:5
 pub extern fn mergesort(__base: ?*anyopaque,
@@ -1193,7 +1193,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/aarch64-macos/src/cobra_array.c:975:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const mergesort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_array.c:974:5
 pub extern fn psort(__base: ?*anyopaque,
@@ -1201,7 +1201,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) void;
 // intermediate/targets/aarch64-macos/src/cobra_array.c:981:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const psort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_array.c:980:6
 pub extern fn psort_r(__base: ?*anyopaque,
@@ -1210,7 +1210,7 @@ __compar: ?*const fn (?*anyopaque,
 ?*const anyopaque, ?*const anyopaque)
 callconv(.c) c_int) void;
 // intermediate/targets/aarch64-macos/src/cobra_array.c:987:22: warning:
-//  unsupported type: 'int (^)(const void *, const void *)'
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const qsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_array.c:986:6
 pub extern fn qsort_r(__base: ?*anyopaque,
@@ -2950,6 +2950,8 @@ ix: c_int) callconv(.c) [*c]Arr_el
 pub fn set_array_element(arg_a: [*c]Arr_var,
 arg_el: [*c]const u8, arg_rv: [*c]Rtype,
 ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var a = arg_a;
     _ = &a;
     var el = arg_el;
@@ -3012,6 +3014,8 @@ pub fn find_array_element(arg_nm:
 [*c]const u8, arg_el: [*c]const u8,
 ix: c_int) callconv(.c) [*c]Arr_el
 {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var nm = arg_nm;
     _ = &nm;
     var el = arg_el;
@@ -3023,6 +3027,8 @@ ix: c_int) callconv(.c) [*c]Arr_el
     return get_array_element(a, el, 1, ix);
 }
 pub fn rm_array_element(arg_nm: [*c]const u8, arg_el: [*c]const u8, ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var nm = arg_nm;
     _ = &nm;
     var el = arg_el;
@@ -3130,6 +3136,8 @@ pub fn rm_array_element(arg_nm: [*c]const u8, arg_el: [*c]const u8, ix: c_int) c
     }
 }
 pub fn recycle_els(arg_a: [*c]Arr_var, ix: c_int) callconv(.c) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var a = arg_a;
     _ = &a;
     _ = &ix;
@@ -3165,6 +3173,8 @@ pub fn recycle_els(arg_a: [*c]Arr_var, ix: c_int) callconv(.c) void {
     }
 }
 pub fn find_array_index(arg_nm: [*c]const u8, n: c_int, ix: c_int) callconv(.c) [*c]Arr_el {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var nm = arg_nm;
     _ = &nm;
     _ = &n;
@@ -3455,6 +3465,8 @@ pub export fn array_sum_el(arg_nm: [*c]const u8, arg_el: [*c]const u8) c_int {
     return cnt;
 }
 pub export fn array_ix(arg_a: [*c]const u8, idx: c_int, ix: c_int) [*c]u8 {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var a = arg_a;
     _ = &a;
     _ = &idx;
@@ -3465,6 +3477,8 @@ pub export fn array_ix(arg_a: [*c]const u8, idx: c_int, ix: c_int) [*c]u8 {
     return if (e != null) e.*.a_index else @as([*c]u8, @constCast(""));
 }
 pub export fn array_sz(arg_nm: [*c]const u8, ix: c_int) c_int {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var nm = arg_nm;
     _ = &nm;
     _ = &ix;
@@ -3477,6 +3491,8 @@ pub export fn array_sz(arg_nm: [*c]const u8, ix: c_int) c_int {
     return @bitCast(@as(c_uint, @truncate(a.*.size)));
 }
 pub export fn is_aname(arg_a: [*c]const u8, ix: c_int) c_int {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var a = arg_a;
     _ = &a;
     _ = &ix;
@@ -3486,6 +3502,8 @@ pub export fn incr_aname_el(arg_p:
 [*c]Lextok, arg_ts: [*c]Rtype, tp:
 c_int, arg_rv: [*c]Rtype, ix: c_int)
 c_int {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var p = arg_p;
     _ = &p;
     var ts = arg_ts;
@@ -3522,6 +3540,8 @@ c_int {
     return 1;
 }
 pub export fn array_unify(arg_qin: [*c]Lextok, cid: c_int) void {
+    @import("std").debug.assert(cid >= 0);
+    @import("std").debug.assert(cid < Ncore);
     var qin = arg_qin;
     _ = &qin;
     _ = &cid;
@@ -3545,6 +3565,8 @@ pub export fn array_unify(arg_qin: [*c]Lextok, cid: c_int) void {
     }
 }
 pub export fn rm_aname(arg_a: [*c]const u8, arg_one: c_int, ix: c_int) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var a = arg_a;
     _ = &a;
     var one = arg_one;
@@ -3594,6 +3616,8 @@ pub export fn rm_aname(arg_a: [*c]const u8, arg_one: c_int, ix: c_int) void {
     }
 }
 pub export fn rm_aname_el(arg_ref_p: [*c][*c]Prim, arg_t: [*c]Lextok, ix: c_int) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var t = arg_t;
@@ -3621,6 +3645,8 @@ pub export fn rm_aname_el(arg_ref_p: [*c][*c]Prim, arg_t: [*c]Lextok, ix: c_int)
 pub export fn set_aname(arg_p: [*c]const
 Lextok, arg_ts: [*c]Rtype, arg_rv:
 [*c]Rtype, ix: c_int) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var p = arg_p;
     _ = &p;
     var ts = arg_ts;
@@ -3637,6 +3663,8 @@ pub export fn eval_aname(arg_ref_p:
 [*c][*c]Prim, arg_q: [*c]Lextok,
 arg_ts: [*c]Rtype, arg_ix: c_int)
 void {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -3716,6 +3744,8 @@ void {
     }
 }
 pub export fn new_array(arg_s: [*c]u8, arg_ix: c_int) void {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var s = arg_s;
     _ = &s;
     var ix = arg_ix;
@@ -3770,6 +3800,8 @@ pub export fn ini_arrays() void {
     }
 }
 pub export fn prepopulate(arg_k: c_int, ix: c_int) void {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var k = arg_k;
     _ = &k;
     _ = &ix;
@@ -3809,6 +3841,8 @@ pub export fn do_split(arg_str: [*c]u8,
 arg_nm: [*c]const u8, arg_sep: [*c]const
 u8, arg_rv: [*c]Rtype, ix: c_int)
 c_int {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var str = arg_str;
     _ = &str;
     var nm = arg_nm;

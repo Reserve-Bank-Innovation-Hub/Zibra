@@ -554,11 +554,11 @@ pub const struct___darwin_i386_thread_state = extern struct {
     __gs: c_uint,
 };
 // intermediate/targets/x86_64-macos/src_app/abstract.c:307:20: warning:
-//  struct demoted to opaque type - has bitfield
+// struct demoted to opaque type - has bitfield
 pub const struct___darwin_fp_control = opaque {};
 pub const __darwin_fp_control_t = struct___darwin_fp_control;
 // intermediate/targets/x86_64-macos/src_app/abstract.c:322:20: warning:
-//  struct demoted to opaque type - has bitfield
+// struct demoted to opaque type - has bitfield
 pub const struct___darwin_fp_status = opaque {};
 pub const __darwin_fp_status_t = struct___darwin_fp_status;
 pub const struct___darwin_mmst_reg = extern struct {
@@ -578,13 +578,13 @@ pub const struct___darwin_opmask_reg = extern struct {
     __opmask_reg: [8]u8,
 };
 // intermediate/targets/x86_64-macos/src_app/abstract.c:362:29: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_i386_float_state = opaque {};
 // intermediate/targets/x86_64-macos/src_app/abstract.c:397:29: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_i386_avx_state = opaque {};
 // intermediate/targets/x86_64-macos/src_app/abstract.c:441:29: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_i386_avx512_state = opaque {};
 pub const struct___darwin_i386_exception_state = extern struct {
     __trapno: __uint16_t,
@@ -610,10 +610,10 @@ pub const struct___x86_instruction_state = extern struct {
     __insn_cacheline: [64]__uint8_t,
 };
 // intermediate/targets/x86_64-macos/src_app/abstract.c:528:13: warning:
-//  struct demoted to opaque type - has bitfield
+// struct demoted to opaque type - has bitfield
 pub const struct___last_branch_record = opaque {};
 // intermediate/targets/x86_64-macos/src_app/abstract.c:537:13: warning:
-//  struct demoted to opaque type - has bitfield
+// struct demoted to opaque type - has bitfield
 pub const struct___last_branch_state = opaque {};
 pub const struct___x86_pagein_state = extern struct {
     __pagein_error: c_int,
@@ -649,13 +649,13 @@ pub const struct___darwin_x86_thread_full_state64 = extern struct {
     __gsbase: __uint64_t,
 };
 // intermediate/targets/x86_64-macos/src_app/abstract.c:581:29: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_x86_float_state64 = opaque {};
 // intermediate/targets/x86_64-macos/src_app/abstract.c:624:29: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_x86_avx_state64 = opaque {};
 // intermediate/targets/x86_64-macos/src_app/abstract.c:684:29: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_x86_avx512_state64 = opaque {};
 pub const struct___darwin_x86_exception_state64 = extern struct {
     __trapno: __uint16_t,
@@ -677,31 +677,31 @@ pub const struct___darwin_x86_cpmu_state64 = extern struct {
     __ctrs: [16]__uint64_t,
 };
 // intermediate/targets/x86_64-macos/src_app/abstract.c:807:35: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext32 = opaque {};
 // intermediate/targets/x86_64-macos/src_app/abstract.c:813:33: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx32 = opaque {};
 // intermediate/targets/x86_64-macos/src_app/abstract.c:819:36: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx512_32 = opaque {};
 // intermediate/targets/x86_64-macos/src_app/abstract.c:825:36: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext64 = opaque {};
 // intermediate/targets/x86_64-macos/src_app/abstract.c:831:36: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext64_full = opaque {};
 // intermediate/targets/x86_64-macos/src_app/abstract.c:837:34: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx64 = opaque {};
 // intermediate/targets/x86_64-macos/src_app/abstract.c:843:34: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx64_full = opaque {};
 // intermediate/targets/x86_64-macos/src_app/abstract.c:849:37: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx512_64 = opaque {};
 // intermediate/targets/x86_64-macos/src_app/abstract.c:855:37: warning:
-//  struct demoted to opaque type - has opaque field
+// struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx512_64_full = opaque {};
 pub const mcontext_t = ?*struct___darwin_mcontext64;
 pub const pthread_attr_t = __darwin_pthread_attr_t;
@@ -1067,10 +1067,10 @@ pub fn os_swap_int64(arg__data: __uint64_t) callconv(.c) __uint64_t {
     return @byteSwap(@as(c_ulong, @truncate(_data)));
 }
 // intermediate/targets/x86_64-macos/src_app/abstract.c:1235:16:
-//  warning: struct demoted to opaque type - has bitfield
+// warning: struct demoted to opaque type - has bitfield
 const struct_unnamed_2 = opaque {};
 // intermediate/targets/x86_64-macos/src_app/abstract.c:1239:4: warning:
-//  union demoted to opaque type - has opaque field
+// union demoted to opaque type - has opaque field
 pub const union_wait = opaque {};
 pub extern fn wait([*c]c_int) pid_t;
 pub extern fn waitpid(pid_t, [*c]c_int, c_int) pid_t;
@@ -1229,12 +1229,12 @@ pub extern fn arc4random_buf(__buf: ?*anyopaque, __nbytes: usize) void;
 pub extern fn arc4random_stir() void;
 pub extern fn arc4random_uniform(__upper_bound: u32) u32;
 // intermediate/targets/x86_64-macos/src_app/abstract.c:1396:14:
-//  warning: unsupported type: 'void (^)(void)'
+// warning: unsupported type: 'void (^)(void)'
 pub const atexit_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src_app/abstract.c:1396:5
 
 // intermediate/targets/x86_64-macos/src_app/abstract.c:1398:38:
-//  warning: unsupported type: 'int (^)(const void *, const void *)'
+// warning: unsupported type: 'int (^)(const void *, const void *)'
 pub const bsearch_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src_app/abstract.c:1397:7
 pub extern fn cgetcap([*c]u8, [*c]const u8, c_int) [*c]u8;
@@ -1259,7 +1259,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/x86_64-macos/src_app/abstract.c:1421:22:
-//  warning: unsupported type: 'int (^)(const void *, const void *)'
+// warning: unsupported type: 'int (^)(const void *, const void *)'
 pub const heapsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src_app/abstract.c:1420:5
 pub extern fn mergesort(__base: ?*anyopaque,
@@ -1267,7 +1267,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/x86_64-macos/src_app/abstract.c:1426:22:
-//  warning: unsupported type: 'int (^)(const void *, const void *)'
+// warning: unsupported type: 'int (^)(const void *, const void *)'
 pub const mergesort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src_app/abstract.c:1425:5
 pub extern fn psort(__base: ?*anyopaque,
@@ -1275,7 +1275,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) void;
 // intermediate/targets/x86_64-macos/src_app/abstract.c:1432:22:
-//  warning: unsupported type: 'int (^)(const void *, const void *)'
+// warning: unsupported type: 'int (^)(const void *, const void *)'
 pub const psort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src_app/abstract.c:1431:6
 pub extern fn psort_r(__base: ?*anyopaque,
@@ -1284,7 +1284,7 @@ __compar: ?*const fn (?*anyopaque,
 ?*const anyopaque, ?*const anyopaque)
 callconv(.c) c_int) void;
 // intermediate/targets/x86_64-macos/src_app/abstract.c:1438:22:
-//  warning: unsupported type: 'int (^)(const void *, const void *)'
+// warning: unsupported type: 'int (^)(const void *, const void *)'
 pub const qsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src_app/abstract.c:1437:6
 pub extern fn qsort_r(__base: ?*anyopaque,

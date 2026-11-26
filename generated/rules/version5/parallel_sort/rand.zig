@@ -151,7 +151,7 @@ pub extern fn __ctype_get_mb_cur_max() usize;
 pub const time_t = c_long;
 pub const clock_t = c_long;
 // intermediate/rules/version5/parallel_sort/rand.c:1:1: warning: struct
-//  demoted to opaque type - has bitfield
+// demoted to opaque type - has bitfield
 pub const struct_timespec = opaque {
     pub const timespec_get = __root.timespec_get;
     pub const get = __root.timespec_get;

@@ -13,12 +13,12 @@ pub const __builtin_va_list = [*c]u8;
 pub const __gnuc_va_list = __builtin_va_list;
 pub const va_list = __gnuc_va_list;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_eval.c:10:101:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn __debugbreak() void {
     __zibra_debugbreak();
 }
 // intermediate/targets/x86_64-windows-gnu/src/cobra_eval.c:15:132:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn __fastfail(arg__Code: c_uint) noreturn {
     var _Code = arg__Code;
     _ = &_Code;
@@ -262,7 +262,7 @@ _Delim: [*c]const u8, _Context: [*c]
 [*c]u8, _Locale: _locale_t) [*c]u8;
 pub extern fn strcat_s(_Dst: [*c]u8, _SizeInBytes: rsize_t, _Src: [*c]const u8) errno_t;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_eval.c:185:105:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn strnlen_s(arg__src: [*c]const u8, arg__count: usize) usize {
     var _src = arg__src;
     _ = &_src;
@@ -316,7 +316,7 @@ pub extern fn _wcsnset_s_l(_Str:
 _Val: wchar_t, _Count: usize, _Locale:
 _locale_t) errno_t;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_eval.c:207:105:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn wcsnlen_s(arg__src: [*c]const wchar_t, arg__count: usize) usize {
     var _src = arg__src;
     _ = &_src;
@@ -3500,7 +3500,7 @@ pub extern fn _set_abort_behavior(_Flags: c_uint, _Mask: c_uint) c_uint;
 pub extern fn abs(_X: c_int) c_int;
 pub extern fn labs(_X: c_long) c_long;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_eval.c:1684:108:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn _abs64(arg_x: c_longlong) c_longlong {
     var x = arg_x;
     _ = &x;
@@ -4412,7 +4412,7 @@ pub extern fn nanosleep64(request:
 [*c]const struct__timespec64, remain:
 [*c]struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_eval.c:2298:85:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn nanosleep(arg_request:
 [*c]const struct_timespec, arg_remain:
 [*c]struct_timespec) c_int {
@@ -4431,7 +4431,7 @@ clockid_t, flags: c_int, request:
 [*c]const struct__timespec64, remain:
 [*c]struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_eval.c:2304:85:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn clock_nanosleep(arg_clock_id:
 clockid_t, arg_flags: c_int, arg_request:
 [*c]const struct_timespec, arg_remain:
@@ -4451,7 +4451,7 @@ clockid_t, arg_flags: c_int, arg_request:
 pub extern fn clock_getres32(clock_id: clockid_t, res: [*c]struct__timespec32) c_int;
 pub extern fn clock_getres64(clock_id: clockid_t, res: [*c]struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_eval.c:2310:85:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn clock_getres(arg_clock_id: clockid_t, arg_res: [*c]struct_timespec) c_int {
     var clock_id = arg_clock_id;
     _ = &clock_id;
@@ -4462,7 +4462,7 @@ pub inline fn clock_getres(arg_clock_id: clockid_t, arg_res: [*c]struct_timespec
 pub extern fn clock_gettime32(clock_id: clockid_t, tp: [*c]struct__timespec32) c_int;
 pub extern fn clock_gettime64(clock_id: clockid_t, tp: [*c]struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_eval.c:2316:85:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn clock_gettime(arg_clock_id: clockid_t, arg_tp: [*c]struct_timespec) c_int {
     var clock_id = arg_clock_id;
     _ = &clock_id;
@@ -4473,7 +4473,7 @@ pub inline fn clock_gettime(arg_clock_id: clockid_t, arg_tp: [*c]struct_timespec
 pub extern fn clock_settime32(clock_id: clockid_t, tp: [*c]const struct__timespec32) c_int;
 pub extern fn clock_settime64(clock_id: clockid_t, tp: [*c]const struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_eval.c:2322:85:
-//  warning: cdecl calling convention ignored on inline function
+// warning: cdecl calling convention ignored on inline function
 pub inline fn clock_settime(arg_clock_id: clockid_t, arg_tp: [*c]const struct_timespec) c_int {
     var clock_id = arg_clock_id;
     _ = &clock_id;
@@ -7752,52 +7752,57 @@ c_int {
                                 blk_2: {
                                     switch (e) {
                                         lnr_t => {
-                                            return
-        if (q.*.lnr == r.*.lnr) @as(c_int,
-        0) else @as(c_int, 1);
+                                
+                   return if (q.*.lnr ==
+        r.*.lnr) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         seq_t => {
-                                            return
-        if (q.*.seq == r.*.seq) @as(c_int,
-        0) else @as(c_int, 1);
+                                
+                   return if (q.*.seq ==
+        r.*.seq) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         mark_t => {
-                                            return
-        if (q.*.mark == r.*.mark) @as(c_int,
-        0) else @as(c_int, 1);
+                                
+                   return if (q.*.mark ==
+        r.*.mark) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         curly_t => {
-                                            return
-        if (@as(c_int, q.*.curly) == @as(c_int,
-        r.*.curly)) @as(c_int, 0) else @as(c_int,
-        1);
-                                        },
-                                        round_t => {
-                                            return
-        if (@as(c_int, q.*.round) == @as(c_int,
-        r.*.round)) @as(c_int, 0) else @as(c_int,
-        1);
-                                        },
-                                        bracket_t => {
-                                            return
-        if (@as(c_int, q.*.bracket) == @as(c_int,
-        r.*.bracket)) @as(c_int, 0) else
-        @as(c_int, 1);
-                                        },
-                                        len_t => {
-                                            return
-        if (@as(c_int, q.*.len) == @as(c_int,
-        r.*.len)) @as(c_int, 0) else @as(c_int,
-        1);
-                                        },
-                                        txt_t => {
-                                            return
-        if (atoi(q.*.txt) == atoi(r.*.txt))
+                                
+                   return if (@as(c_int,
+        q.*.curly) == @as(c_int, r.*.curly))
         @as(c_int, 0) else @as(c_int, 1);
                                         },
+                                        round_t => {
+                                
+                   return if (@as(c_int,
+        q.*.round) == @as(c_int, r.*.round))
+        @as(c_int, 0) else @as(c_int, 1);
+                                        },
+                                        bracket_t => {
+                                
+                   return if (@as(c_int,
+        q.*.bracket) == @as(c_int, r.*.bracket))
+        @as(c_int, 0) else @as(c_int, 1);
+                                        },
+                                        len_t => {
+                                
+                   return if (@as(c_int,
+        q.*.len) == @as(c_int, r.*.len))
+        @as(c_int, 0) else @as(c_int, 1);
+                                        },
+                                        txt_t => {
+                                
+                   return if (atoi(q.*.txt)
+        == atoi(r.*.txt)) @as(c_int, 0) else
+        @as(c_int, 1);
+                                        },
                                         else => {
-                                            _
-        = fprintf(__acrt_iob_func(2), "error: invalid use of %s in constraint\n",
+                                
+                   _ = fprintf(__acrt_iob_func(2),
+        "error: invalid use of %s in constraint\n",
         @as([*c]u8, @constCast("==")));
                                             break :blk_2;
                                         },
@@ -7807,52 +7812,57 @@ c_int {
                                 blk_2: {
                                     switch (e) {
                                         lnr_t => {
-                                            return
-        if (q.*.lnr != r.*.lnr) @as(c_int,
-        0) else @as(c_int, 1);
+                                
+                   return if (q.*.lnr !=
+        r.*.lnr) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         seq_t => {
-                                            return
-        if (q.*.seq != r.*.seq) @as(c_int,
-        0) else @as(c_int, 1);
+                                
+                   return if (q.*.seq !=
+        r.*.seq) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         mark_t => {
-                                            return
-        if (q.*.mark != r.*.mark) @as(c_int,
-        0) else @as(c_int, 1);
+                                
+                   return if (q.*.mark !=
+        r.*.mark) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         curly_t => {
-                                            return
-        if (@as(c_int, q.*.curly) != @as(c_int,
-        r.*.curly)) @as(c_int, 0) else @as(c_int,
-        1);
-                                        },
-                                        round_t => {
-                                            return
-        if (@as(c_int, q.*.round) != @as(c_int,
-        r.*.round)) @as(c_int, 0) else @as(c_int,
-        1);
-                                        },
-                                        bracket_t => {
-                                            return
-        if (@as(c_int, q.*.bracket) != @as(c_int,
-        r.*.bracket)) @as(c_int, 0) else
-        @as(c_int, 1);
-                                        },
-                                        len_t => {
-                                            return
-        if (@as(c_int, q.*.len) != @as(c_int,
-        r.*.len)) @as(c_int, 0) else @as(c_int,
-        1);
-                                        },
-                                        txt_t => {
-                                            return
-        if (atoi(q.*.txt) != atoi(r.*.txt))
+                                
+                   return if (@as(c_int,
+        q.*.curly) != @as(c_int, r.*.curly))
         @as(c_int, 0) else @as(c_int, 1);
                                         },
+                                        round_t => {
+                                
+                   return if (@as(c_int,
+        q.*.round) != @as(c_int, r.*.round))
+        @as(c_int, 0) else @as(c_int, 1);
+                                        },
+                                        bracket_t => {
+                                
+                   return if (@as(c_int,
+        q.*.bracket) != @as(c_int, r.*.bracket))
+        @as(c_int, 0) else @as(c_int, 1);
+                                        },
+                                        len_t => {
+                                
+                   return if (@as(c_int,
+        q.*.len) != @as(c_int, r.*.len))
+        @as(c_int, 0) else @as(c_int, 1);
+                                        },
+                                        txt_t => {
+                                
+                   return if (atoi(q.*.txt)
+        != atoi(r.*.txt)) @as(c_int, 0) else
+        @as(c_int, 1);
+                                        },
                                         else => {
-                                            _
-        = fprintf(__acrt_iob_func(2), "error: invalid use of %s in constraint\n",
+                                
+                   _ = fprintf(__acrt_iob_func(2),
+        "error: invalid use of %s in constraint\n",
         @as([*c]u8, @constCast("!=")));
                                             break :blk_2;
                                         },
@@ -8141,6 +8151,8 @@ pub fn dot_match(arg_q: [*c]const
 Prim, op: c_int, arg_lft: [*c]Lextok,
 arg_rgt: [*c]Lextok, arg_ix: c_int)
 callconv(.c) c_int {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var q = arg_q;
     _ = &q;
     _ = &op;
@@ -8283,6 +8295,8 @@ pub fn do_bound(arg_q: [*c]const
 Prim, arg_n: [*c]const Lextok, op:
 c_int, te_call: c_int, arg_ix: c_int)
 callconv(.c) c_int {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var q = arg_q;
     _ = &q;
     var n = arg_n;
@@ -8312,6 +8326,8 @@ callconv(.c) c_int {
     return 0;
 }
 pub fn bound_reference(arg_s: [*c]u8, arg_ix: c_int) callconv(.c) c_int {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var s = arg_s;
     _ = &s;
     var ix = arg_ix;
@@ -8376,6 +8392,8 @@ pub fn bound_reference(arg_s: [*c]u8, arg_ix: c_int) callconv(.c) c_int {
 pub export fn evaluate(arg_q: [*c]const
 Prim, arg_n: [*c]const Lextok, arg_te_call:
 c_int, arg_ix: c_int) c_int {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var q = arg_q;
     _ = &q;
     var n = arg_n;
@@ -8595,6 +8613,8 @@ pub export fn prep_eval() [*c]Lextok {
     return rval;
 }
 pub export fn do_eval(arg_q: [*c]const Prim, ix: c_int) c_int {
+    @import("std").debug.assert(ix >= 0);
+    @import("std").debug.assert(ix < Ncore);
     var q = arg_q;
     _ = &q;
     _ = &ix;

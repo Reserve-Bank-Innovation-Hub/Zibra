@@ -504,3 +504,24 @@ with in-flight hooks.
   352 -> 55 lines, `name` 127 -> 35, and the two unconditional output runs.
 - Authored scan after these additions: `over_len=0 over_cols=0 uppercase=0
   lines_over_cols=0`, assertion average 2.029 over 552 functions.
+
+### Context-assertion pass merged
+
+Ported the validated assertion pass (`tools/context_invariants.zig` plus
+`pub export fn` support) onto the adopted repair fixes, and re-applied two
+correctness repairs to the merged base: no trailing-indent continuation and no
+dropped character when a comment has no space to break at. The DBL_MIN test now
+parses both spellings and compares the resulting f64 bits.
+
+Measured after regenerating all four targets:
+
+```
+generated/src:  funcs=691  over_len=85  low_assert=554  uppercase=0
+                over_cols=0  lines_over_cols=0
+all targets:    funcs=18500 over_len=438 low_assert=17826 uppercase=0
+                over_cols=0  lines_over_cols=0
+authored:       over_len=0 over_cols=0 uppercase=0 lines_over_cols=0
+```
+
+low_assert moved 18,084 -> 17,826 and over_len 444 -> 438 across all targets.
+Diagnostics remain byte-exact (12 `Binexp`, 4 `TaintedReturn`).

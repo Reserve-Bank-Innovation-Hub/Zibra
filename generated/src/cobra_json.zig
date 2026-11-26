@@ -1279,6 +1279,8 @@ pub export fn del_pattern(arg_s:
 [*c]const u8, arg_from: [*c]Prim,
 arg_upto: [*c]Prim, arg_cid: c_int)
 void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var s = arg_s;
     _ = &s;
     var from = arg_from;
@@ -1359,6 +1361,8 @@ u8, arg_msg: [*c]const u8, arg_fnm:
 [*c]const u8, lnr: c_int, arg_pos:
 c_int, arg_len: c_int, arg_ix: c_int)
 callconv(.c) c_int {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var tp = arg_tp;
     _ = &tp;
     var msg = arg_msg;
@@ -1427,6 +1431,8 @@ pub fn json_add2(arg_tp: [*c]const
 u8, arg_msg: [*c]const u8, arg_fnm:
 [*c]const u8, lnr: c_int, arg_ix:
 c_int) callconv(.c) c_int {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
     var tp = arg_tp;
     _ = &tp;
     var msg = arg_msg;
@@ -1475,6 +1481,8 @@ c_int) callconv(.c) c_int {
     return cnt;
 }
 pub export fn json_import(arg_f: [*c]const u8, arg_ix: c_int) void {
+    @import("std").debug.assert(arg_ix >= 0);
+    @import("std").debug.assert(arg_ix < Ncore);
 var __zibra_v5252_f: @TypeOf(arg_f) = undefined;
 var __zibra_v5258_ix: @TypeOf(arg_ix) = undefined;
 const __zibra_v5264_static_local___func__ = struct {
