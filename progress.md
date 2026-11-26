@@ -340,3 +340,31 @@ no claimed speedup.
 **Behavior/capability:** byte-exact differential parity green across all suites;
 Windows binaries validated under Wine; web UI, editor adapters and all auxiliary
 tools preserved.
+
+### Generated engine repair stage — count-checked passes
+
+Added `tools/tiger_generated.zig` with two count-checked repairs applied inside
+`tools/regenerate.zig::finish_unit`:
+
+1. `add_invariants`: genuine context-id preconditions (`arg_cid >= 0` and
+   `arg_cid < Ncore`) on generated functions. Pointer-validity asserts were
+   explicitly rejected because translated C recursively passes NULL; the
+   differential suite caught that and the rule was removed.
+2. `split_wide_line`: token-preserving line breaks at top-level commas, with
+   `//` comments skipped so comment text is never altered.
+
+Regenerated all four targets (56/56 units each). Measured `generated/src`:
+```
+before: over_cols=326 lines_over_cols=3288 low_assert=669
+after:  over_cols=263 lines_over_cols=2054 low_assert=627
+```
+43 generated functions gained genuine invariants. All 15 build/test steps
+green, replay 56/56 per target, byte-exact differential parity, performance
+unchanged (82 ms on the 29,662-line corpus).
+
+Remaining generated-engine gap (all 4 targets, 18,424 functions):
+```
+over_len=380  over_cols=3193  low_assert=18084  uppercase=111
+lines_over_cols=20827
+```
+Full Tiger Style conformance of the generated engine is still NOT achieved.
