@@ -21,6 +21,7 @@ const lexer_number = @import("lexer_number.zig");
 const lexer_name = @import("lexer_name.zig");
 const split_output = @import("split_output.zig");
 const thread_limit = @import("thread_limit.zig");
+const entry_assertions = @import("generated_entry_assertions.zig");
 
 /// The pinned Cobra distribution has exactly this many C translation units.
 pub const unit_count = 56;
@@ -386,7 +387,8 @@ pub fn finish_unit(allocator: std.mem.Allocator, unit: Translation) !Finished {
         std.mem.eql(u8, unit.path, "src/cobra_prep.c") or
         std.mem.eql(u8, unit.path, "src/cobra_lib.c"));
     const bounded = try thread_limit.bound(allocator, split_usage.output, unit.path);
-    const split_number = try lexer_number.repair(allocator, bounded, unit.path);
+    const entry = try entry_assertions.apply(allocator, bounded, unit.path);
+    const split_number = try lexer_number.repair(allocator, entry, unit.path);
     const platform: lexer_name.Platform = switch (unit.target) {
         .linux => .linux,
         .macos => .macos,

@@ -37,12 +37,12 @@ pub const rules = [_]Rule{
     .{
         .path = "src/cobra_lib",
         .function = "one_script",
-        .lines = &.{ "arg_fd != null", "arg_sz == @as(c_int, 1024)" },
+        .lines = &.{ "arg_fd != null", "sz == @as(c_int, 1024)" },
     },
     .{
         .path = "src/cobra_prep",
         .function = "set_tmpname",
-        .lines = &.{"arg_n >= 0"},
+        .lines = &.{"n >= 0"},
     },
     // FSA state ranges: upstream/src/cobra_te.c:1202-1203, :1272, :1387-1390,
     // :1432-1437, :1528, :1535-1540, :1714-1729.
@@ -76,7 +76,8 @@ pub const rules = [_]Rule{
 /// Names the guard accepts as ambient globals rather than parameters.
 const ambient = [_][]const u8{
     "c_int", "c_uint", "usize", "isize", "null", "std", "assert", "intCast",
-    "Ncore", "N_max", "Seq", "nr_states", "NULL", "true", "false",
+    "Ncore", "N_max", "Seq", "nr_states", "NULL", "true", "false", //
+    "as",    "and",   "or",  "not",
 };
 
 fn is_ident_byte(byte: u8) bool {
@@ -93,6 +94,14 @@ fn has_identifier(haystack: []const u8, needle: []const u8) bool {
         index = at + 1;
     }
     return false;
+}
+
+fn is_number(word: []const u8) bool {
+    if (word.len == 0) return false;
+    for (word) |byte| {
+        if (!std.ascii.isDigit(byte)) return false;
+    }
+    return true;
 }
 
 fn is_ambient(word: []const u8) bool {
@@ -113,16 +122,20 @@ fn guard_signature(signature: []const u8, line: []const u8) !void {
         const start = index;
         while (index < line.len and is_ident_byte(line[index])) index += 1;
         const word = line[start..index];
-        if (!std.mem.startsWith(u8, word, "arg_")) continue;
+        // Numeric literals and ambient type/global names are not parameters.
+        if (is_number(word) or is_ambient(word)) continue;
+        // Every remaining identifier must be declared by the signature, which
+        // catches both `n` for `arg_n` and a stale name for `sz`.
         if (!has_identifier(signature, word)) return error.AssertionParameterMissing;
     }
 }
 
 fn rule_for(path: []const u8, line: []const u8) ?Rule {
     for (rules) |rule| {
-        const needle = std.fmt.comptimePrint("fn {s}(", .{rule.function});
-        if (!std.mem.indexOf(u8, line, needle)) continue;
         if (!std.mem.eql(u8, path_without_suffix(path), rule.path)) continue;
+        // Require a declaration line, not a call site, for this name.
+        if (std.mem.indexOf(u8, line, "fn ") == null) continue;
+        if (!has_identifier(line, rule.function)) continue;
         return rule;
     }
     return null;
@@ -166,11 +179,15 @@ pub fn apply(
 test "guard rejects a parameter the signature does not declare" {
     const signature = "pub fn backup(arg_n: c_int) callconv(.c) void {";
     try guard_signature(signature, "arg_n >= 0");
-    // `arg_missing` is not declared by this signature.
+    // Declared parameter passes.
+    try guard_signature(signature, "arg_n >= 0");
+    // An undeclared bare name is rejected, which is the `n`-for-`arg_n` bug.
     try std.testing.expectError(
         error.AssertionParameterMissing,
-        guard_signature(signature, "arg_missing >= 0"),
+        guard_signature("pub fn set_tmpname(arg_s: [*c]u8, n: c_int) void {", "arg_n >= 0"),
     );
+    // Numeric literals and ambient names are not treated as parameters.
+    try guard_signature(signature, "arg_n < @as(c_int, 3)");
 }
 
 test "apply inserts counted assertions only for mapped units" {
@@ -188,6 +205,7 @@ test "apply inserts counted assertions only for mapped units" {
     try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, out, lower));
     try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, out, upper));
     const untouched = "pub fn list_states(arg_n: c_int) callconv(.c) void {}\n";
-    try std.testing.expectEqualStrings(untouched, //
-        try apply(allocator, untouched, "src/cobra_lib.c"));
+    const unchanged = try apply(allocator, untouched, "src/cobra_lib.c");
+    defer allocator.free(unchanged);
+    try std.testing.expectEqualStrings(untouched, unchanged);
 }
