@@ -18,9 +18,13 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
 - [x] **Language-agnostic root** `src/zibra.zig` + `build_src.zig` (`zig build test-src`, 53/53),
       replacing the two symlink bridges the agents needed before this root existed.
 - [x] **P4.7 (partial)** `src/mcp/` + `src/stdx/jsonrpc.zig`, `zig build src` → `zig-out/bin/zibra-mcp`
+- [x] `zibra mcp` subcommand: `main.zig` dispatches on the bare word `mcp` only when no
+      file of that name exists, then calls `zibra_engine_main` (renamed from `main` by
+      `tools/entry_name.zig`, 1 anchor in the engine unit) — verified live
 - [ ] **P4.6** `integrations/server` → `src/lsp/`, `Backend` defaults to in-process core
 - [ ] **P4.7** finish MCP: `symbols` and `call_graph` return engine-backed results (today staged errors)
-- [ ] **P4.9** Web UI onto the core (today `web/` still shells out to the engine)
+- [x] **P4.9 (adapters)** Web UI parity with the Tk GUI: 17 endpoint tests green
+- [ ] **P4.9** Web UI onto the core (today `web/engine.zig` still shells out to the engine)
 - [ ] **P1** `src/` layout: `token/ lex/ parse/ pattern/ te/ eval/ analysis/ output/ library/`
 - [ ] **P2** `reference/` move (`upstream/`, `generated/`, `rules/`) — path contracts isolated
 - [ ] **P3** `deps/` move (`tooling/` → `deps/`)
@@ -40,32 +44,31 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
 ## C. Interfacing packages (all config + prompts, no executable logic)
 
 - [x] `integrations/claude-code/` — 9 files, schema validator + `claude plugin validate`
-- [~] `integrations/codex/` — agent `r8-codex`
-- [~] `integrations/antigravity/` — agent `r9-antigravity`
+- [x] `integrations/codex/` — validator green after merge
+- [x] `integrations/antigravity/` — validator green after merge
 - [~] `integrations/opencode/` — agent `r10-opencode`
-- [~] `integrations/cursor/` — agent `r11-cursor`
+- [x] `integrations/cursor/` — validator green after merge
 - [ ] One shared language registry behind every front end (`src/lang/registry.zig` is the source;
       each validator must read it or a generated copy, never its own list)
-- [ ] `zibra mcp` subcommand in the CLI (`main.zig` dispatch to `src/mcp/main.zig`), so every
-      package's declared command actually resolves
+- [x] `zibra mcp` subcommand in the CLI, so every package's declared command resolves
 
 ## D. Web UI parity with the Cobra Tk GUI
 
-- [ ] Source pane with line numbers, line highlight, `?line=N` jump (from `window.tcl`)
-- [ ] File list, open, add source file
-- [ ] Four views: Tokens, Context, Marked, JSON
-- [ ] Predefined semantic queries: Function Def, Function Calls, Typedef, Macro Def,
+- [x] Source pane with line numbers, line highlight, `?line=N` jump (from `window.tcl`)
+- [x] File list, open, add source file
+- [x] Four views: Tokens, Context, Marked, JSON
+- [x] Predefined semantic queries: Function Def, Function Calls, Typedef, Macro Def,
       Struct/Union Def, Var Decl
-- [ ] Pattern sets: define, read from file, `+ - &` set operations
-- [ ] Save results / patterns / history
-- [ ] Options: line numbers, light/dark, show predefined checks
-- [ ] Docs links (manual, tutorial)
-- [ ] `web/test.js` covers every endpoint — agent `r5-web-parity`
+- [x] Pattern sets: define, read from file, `+ - &` set operations
+- [x] Save results / patterns / history
+- [x] Options: line numbers, light/dark, show predefined checks
+- [x] Docs links (manual, tutorial)
+- [x] `web/test.js` covers every endpoint (17 tests, `zig build test-web` green)
 
 ## E. Performance (start only after the refactor gates are green)
 
-- [ ] Baseline harness: `tools/bench.sh`, corpora (4.1k / 12.2k / 29.7k lines), median of N runs,
-      compared against the C reference *and* the previous Zibra build
+- [x] Baseline harness `tools/bench.sh` (median of N, `taskset -c 0` when available, C-reference ratio)
+- [ ] Record the baseline on a quiet host for the three corpora
 - [ ] Quiet-host wall-clock parity run (previous attempts were contaminated by agent contention)
 - [ ] callgrind profile recorded into `docs/perf/results.md`; `Ir` used as the primary signal
 - [ ] Optimise the recorded hot spots, one at a time, each with before/after `Ir` + wall time:

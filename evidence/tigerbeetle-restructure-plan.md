@@ -246,7 +246,7 @@ rather than a rewrite:
 | Evidence | Finding |
 |---|---|
 | `upstream/src/cobra_lex.c:18` `c_name[]` | one keyword table, each row tagged with a language bitmask |
-| tags present | `c_t` (37 keywords), `cpp_t` (65), `ada_t` (65), `java_t` (28), `python_t` (23) |
+| tags present | `c_t` 35 keywords, `cpp_t` 64, `ada_t` 64, `java_t` 27, `python_t` 22 (measured from the C table; the C++ **descriptor** is the `c_t | cpp_t` union, 99, because the lexer selects that union) |
 | `upstream/src/cobra_prep.c:2211-2415` | `-ada`, `-python`, `-c++` select a language and disable the C preprocessor |
 | `upstream/src/cobra_lex.c:209` `directive[]` | preprocessor directive table (`define`, `if`, `include`, …) |
 | emitted token classes | `key`, `type`, `storage`, `specifier`, `qualifier`, `modifier`, `ident`, `const_int`, `const_flt`, `str`, `chr`, `cmnt`, `oper`, `cpp`, `if`, `else`, `elif` |
