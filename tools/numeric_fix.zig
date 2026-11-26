@@ -217,8 +217,10 @@ fn shift_count(tree: *const Ast, node: Ast.Node.Index) !?Edit {
 
 fn signed_remainder(tree: *const Ast, node: Ast.Node.Index) ?Edit {
     assert(node < tree.nodes.len);
-    if (tree.nodes.items(.tag)[node] != .field_access or
-        !std.mem.eql(u8, tree.getNodeSource(node), "__helpers.signedRemainder")) return null;
+    const source = tree.getNodeSource(node);
+    const old_name = std.mem.eql(u8, source, "__helpers.signedRemainder");
+    const new_name = std.mem.eql(u8, source, "__helpers.signed_remainder");
+    if (tree.nodes.items(.tag)[node] != .field_access or (!old_name and !new_name)) return null;
     const starts = tree.tokens.items(.start);
     const final_token = tree.lastToken(node);
     const edit: Edit = .{
@@ -226,7 +228,7 @@ fn signed_remainder(tree: *const Ast, node: Ast.Node.Index) ?Edit {
         .last = starts[final_token] + tree.tokenSlice(final_token).len,
         .text = "__zibra_signed_remainder",
     };
-    assert(edit.last - edit.first == "__helpers.signedRemainder".len);
+    assert(edit.last - edit.first == source.len);
     return edit;
 }
 

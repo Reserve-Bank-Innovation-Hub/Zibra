@@ -98,7 +98,7 @@ pub export fn eval_prog(arg_a: c_int, arg_b: c_int, arg_op: c_int) c_int {
     _ = &op;
     if (op == @as(c_int, 0)) return a << __zibra_shift_count(b);
     if (op == @as(c_int, 1)) return a >> __zibra_shift_count(b);
-    return __helpers.signed_remainder(a, b);
+    return __zibra_signed_remainder(a, b);
 }
 pub export fn main() c_int {
     var values: [4]c_int = [4]c_int{
@@ -495,4 +495,9 @@ fn __zibra_shift_count(__zibra_count: c_int) u5 {
     // narrowing cast would introduce a new LLVM range assumption.
     comptime { if (@bitSizeOf(c_int) != 32) @compileError("unsupported C shift width"); }
     return @truncate(@as(c_uint, @bitCast(__zibra_count)));
+}
+
+fn __zibra_signed_remainder(numerator: c_int, denominator: c_int) c_int {
+    @setRuntimeSafety(false); // Emit the original C signed remainder operation.
+    return @rem(numerator, denominator);
 }

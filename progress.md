@@ -404,3 +404,10 @@ rest of the file (caught because `cobra_eval.zig` had 0 renames).
 diagnostic string literals must stay byte-exact). All 15 build/test steps
 green, replay 56/56, byte-exact differential parity. Performance 88 ms vs
 original C 93 ms on the 29,662-line corpus.
+
+### Rename/regeneration compatibility — fully revalidated
+
+`numeric_fix.zig` now accepts both the original and renamed signed-remainder
+helper, and the regeneration output check no longer assumes identifiers only
+grow. All four targets regenerated and all 15 build/test steps passed on the
+same tree, including replay 56/56 and the byte-exact differential suites.

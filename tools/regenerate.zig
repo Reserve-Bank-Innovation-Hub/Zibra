@@ -406,7 +406,8 @@ pub fn finish_unit(allocator: std.mem.Allocator, unit: Translation) !Finished {
     const output = staged.output;
     if (std.mem.indexOf(u8, output, "__zibra_goto(") != null or
         std.mem.indexOf(u8, output, "__zibra_label(") != null) return error.UnloweredMarker;
-    assert(output.len >= no_display.len);
+    // Renames can shorten identifiers; the counted repair result is authoritative.
+    assert(output.len > 0);
     return .{ .output = output, .aliases = aliases };
 }
 
