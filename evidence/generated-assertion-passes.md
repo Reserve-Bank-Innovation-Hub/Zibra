@@ -104,3 +104,23 @@ translated signature first: `mk_trans`, `copy_snapshot`, `mk_active`,
 `is_accepting`, `mark_prim`, `check_match`, `mk_states`, and the sixteen
 guaranteed-nonnull return postconditions (those need a return-value temporary,
 a different transformation shape).
+
+## Pass 8 — confirmed-parameter FSA state rules (staged)
+
+Parameter names verified against `intermediate/src/cobra_te.raw.zig`, and
+`nr_states`/`Seq` confirmed as `pub var` in the same unit
+(`generated/src/cobra_te.zig:1392`, `:1396`), so bare-name references resolve.
+
+| Function | Signature (verified) | Assertions | Upstream |
+|---|---|---|---|
+| `mk_trans` | `(arg_src, arg_match, arg_pat, arg_dest, arg_cond)` | `arg_src >= 0`, `arg_src < nr_states` | `cobra_te.c:1272` |
+| `copy_snapshot` | `(arg_from, arg_into, arg_ix)` | both `>= 0` and `<= Seq + 1` | `cobra_te.c:1202-1203` |
+| `mk_active` | `(arg_bnd, arg_new, arg_orig, arg_src, arg_into, arg_ix)` | `arg_orig >= 0`, `arg_orig <= nr_states`, `arg_into >= 0`, `arg_into < 3` | `cobra_te.c:1432-1435` |
+| `is_accepting` | `(arg_b, arg_s, arg_ix)` | `arg_s >= 0` | indexes `states[s]`, `cobra_te.c:1560` |
+| `mark_prim` | `(arg_d, arg_m, arg_ix)` | `arg_d >= 0`, `arg_d <= Seq` | `cobra_te.c:1714-1720` |
+| `check_match` | `(arg_d, arg_m, arg_old, arg_ix)` | `arg_d >= 0`, `arg_d <= Seq` | `cobra_te.c:1725-1729` |
+| `mk_states` | `(arg_nr)` | `arg_nr > 0`, `arg_nr == Seq + 1` | only call is `mk_states(Seq+1)`, `cobra_te.c:1138` |
+
+Deliberately not asserted, because upstream does not prove them at entry:
+`mk_trans.arg_dest` (bounded later, not at entry), `is_accepting.arg_s` upper
+bound, `mark_prim.arg_m`, `check_match.arg_m`/`arg_old`.
