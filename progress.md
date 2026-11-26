@@ -560,3 +560,43 @@ replaces `indexOf`, `@backingInt`/`@fromBackingInt` replace
 `@intFromEnum`/`@enumFromInt`, array multiplication is `@splat`, `errdefer`
 captures are gone, `@bitCast` cannot pun extern structs, and
 `std.heap.DebugAllocator` is now `SafeAllocator`.
+
+## Zig 0.14 → 0.17.1 migration: complete
+
+Every tool, harness and build file now targets 0.17.1 (`/usr/bin/zig`). The
+0.14.1 pin is gone: the build option is `-tool-zig` defaulting to the running
+compiler, help strings name no version, and `README.md`/`PLATFORMS.md` contain
+no 0.14 instruction or stale `0.17.0-dev` string.
+
+Acceptance evidence:
+
+```
+zig build test-replay --release=safe -j1     (0.17.1 only)
+  replay x86_64-linux-musl:  56/56 units identical
+  replay x86_64-macos:       56/56 units identical
+  replay aarch64-macos:      56/56 units identical
+  replay x86_64-windows-gnu: 56/56 units identical
+
+full gate at debf0a6: 15/15 STEP_PASS
+```
+
+Six agents migrated 36 tools, each required to prove behaviour rather than
+compile:
+
+- `prepare` 6,759 inputs → 0 differing; `lower` 2,070 → 7 differing (all files
+  using the removed `**` operator).
+- `fix`/`numeric_fix`/`extend`/`graph`: the `Ast.Node.Data` tagged-union mapping
+  was verified by an oracle over 1,863 files, ~3M nodes, 0 mismatches.
+- Generator and repair stages: old-vs-new byte-identical on all 56 pre-lowering
+  and 62 generated units.
+- `tiger_style_scan`: **byte-identical** to a 0.14.1-built reference across a
+  544-file run and a 548-file sweep — this makes every prior measurement
+  comparable.
+- Platform tools: regenerated notices byte-identical; Mach-O/PE hashes match
+  committed evidence; Windows prepared/translated artifacts SHA-256 identical.
+
+Nine evidence files (`platforms/fortify/*.status`, `numeric-*/unrepaired.status`)
+were regenerated because 0.17 renders `Child.Term` differently. A machine check
+normalising all three renderings confirmed every line is identical apart from
+that rendering; the assertions remain exact (`expectEqualDeep` on tag and
+payload).
