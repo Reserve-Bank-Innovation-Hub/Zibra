@@ -8,7 +8,7 @@ const root = "intermediate/thread-trace";
 /// Largest generated Zig unit that is rewritten.
 const generated_bytes_max = 32 * 1024 * 1024;
 /// Largest main.zig and C unit accepted; both are small fixed project files.
-const main_bytes_max = 8192;
+const main_bytes_max = 32 * 1024;
 const c_source_bytes_max = 256 * 1024;
 /// Calls redirected to the tracing shims in every generated unit.
 const traced_calls = [_][]const u8{ "pthread_create", "pthread_join" };
