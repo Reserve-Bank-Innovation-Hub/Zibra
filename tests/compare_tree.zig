@@ -114,7 +114,6 @@ fn run_query(
     path: []const u8,
 ) !std.process.RunResult {
     assert(executable.len <= 64 * 1024 * 1024);
-    assert(executable.len <= 64 * 1024 * 1024);
     const argv = [_][]const u8{ executable, "-json", "-pe", pattern, path };
     return std.process.run(init.gpa, init.io, .{
         .argv = &argv,
@@ -124,7 +123,6 @@ fn run_query(
 }
 
 fn less(_: void, left: []const u8, right: []const u8) bool {
-    assert(left.len <= 64 * 1024 * 1024);
     assert(left.len <= 64 * 1024 * 1024);
     return std.mem.lessThan(u8, left, right);
 }

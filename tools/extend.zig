@@ -304,7 +304,6 @@ fn rewrite_quote_types(
     path: []const u8,
 ) ![]const u8 {
     assert(input.len <= 64 * 1024 * 1024);
-    assert(input.len <= 64 * 1024 * 1024);
     var output = std.ArrayList(u8).init(allocator);
     var rewritten: usize = 0;
     var position: usize = 0;
@@ -374,7 +373,6 @@ fn count_exact(input: []const u8, needle: []const u8, expected: usize, path: []c
 }
 
 fn quote_site(character: []const u8, lexer: []const u8, buffer: []u8) ![]const u8 {
-    assert(character.len <= 64 * 1024 * 1024);
     assert(character.len <= 64 * 1024 * 1024);
     return std.fmt.bufPrint(buffer, "{s}{s}{s}{s}{s})))].lex_yytext)), {s});\n", .{
         quote_type_prefix, character, quote_type_middle, lexer, "", lexer,

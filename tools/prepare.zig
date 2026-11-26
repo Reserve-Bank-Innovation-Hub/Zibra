@@ -70,7 +70,6 @@ fn goto_labels(
     tokens: []const Token,
 ) !std.StringHashMap(void) {
     assert(input.len <= 64 * 1024 * 1024);
-    assert(input.len <= 64 * 1024 * 1024);
     var names = std.StringHashMap(void).init(allocator);
     for (tokens, 0..) |token, index| {
         if (!std.mem.eql(u8, token_text(input, token), "goto")) continue;

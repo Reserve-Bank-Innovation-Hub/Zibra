@@ -138,7 +138,6 @@ fn create_and_run(
 
 fn quote(writer: *IO.Writer, argument: []const u8) !void {
     assert(argument.len <= 64 * 1024 * 1024);
-    assert(argument.len <= 64 * 1024 * 1024);
     try writer.writeByte('"');
     var slashes: usize = 0;
     for (argument) |byte| {

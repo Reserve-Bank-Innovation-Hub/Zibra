@@ -144,7 +144,6 @@ fn configure(allocator: std.mem.Allocator, args: []const [:0]u8) !Config {
 
 pub fn target_from_name(name: []const u8) !Target {
     assert(name.len <= 64 * 1024 * 1024);
-    assert(name.len <= 64 * 1024 * 1024);
     if (std.mem.eql(u8, name, "x86_64-linux-musl")) return .linux;
     if (std.mem.eql(u8, name, "x86_64-windows-gnu")) return .windows;
     if (std.mem.eql(u8, name, "x86_64-macos")) return .macos;
@@ -290,7 +289,6 @@ pub fn clang_ast_argv(
 
 /// The signed-char lexer repair assumes these exact plain-char buffers.
 fn check_lexer_declarations(path: []const u8, preprocessed: []const u8) !void {
-    assert(path.len <= 64 * 1024 * 1024);
     assert(path.len <= 64 * 1024 * 1024);
     if (!std.mem.eql(u8, path, "src/cobra_lex.c")) return;
     if (std.mem.count(u8, preprocessed, "char lex_in[8192];") != 1 or
@@ -520,7 +518,6 @@ fn body_count(allocator: std.mem.Allocator, source: []const u8) !usize {
 }
 
 fn less(_: void, left: []const u8, right: []const u8) bool {
-    assert(left.len <= 64 * 1024 * 1024);
     assert(left.len <= 64 * 1024 * 1024);
     return std.mem.lessThan(u8, left, right);
 }

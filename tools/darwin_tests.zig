@@ -107,7 +107,6 @@ fn check_alias_imports(
 
 fn undefined_symbols(allocator: Allocator, object: []const u8) ![]const u8 {
     assert(object.len <= 64 * 1024 * 1024);
-    assert(object.len <= 64 * 1024 * 1024);
     return command(allocator, &.{ "llvm-nm", "--undefined-only", "--just-symbol-name", object });
 }
 

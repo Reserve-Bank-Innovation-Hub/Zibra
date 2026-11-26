@@ -61,7 +61,6 @@ fn record_environment(
     argv0: []const u8,
 ) !void {
     assert(argv0.len <= 64 * 1024 * 1024);
-    assert(argv0.len <= 64 * 1024 * 1024);
     const record = try std.fmt.allocPrint(allocator, record_format, .{ cpu, argv0 });
     try IO.Dir.cwd().writeFile(io, .{ .sub_path = record_path, .data = record });
 }
