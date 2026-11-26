@@ -256,7 +256,7 @@ Verified in `/usr/lib/zig/std` on 0.17.1:
 | void literal | `void{}` | `{}` | release notes |
 | errdefer capture | `errdefer \|err\|` | not allowed; wrap in an inner `!void` fn | release notes |
 | type punning extern struct | `@bitCast(extern_struct)` | `@ptrCast` or an `extern union` | release notes |
-| bitset | `std.StaticBitSet(n)` | `std.bit_set.Integer(n)` / `std.bit_set.Array` | `bit_set.zig:59,340` |
+| bitset | `std.StaticBitSet(n).initEmpty()` | `std.bit_set.Integer(n)` with `.empty` (no `initEmpty`) | `bit_set.zig:59,340` |
 | allocator type | `std.mem.Allocator` (unchanged) | `std.mem.Allocator` | `mem/Allocator.zig:22` |
 | allocation calls | — | `allocator.create/destroy/alloc/free/realloc/dupe` | `mem/Allocator.zig:170-480` |
 | formatted print | `std.fmt.allocPrint` | still available (`fmt.zig:625`), or `allocator.allocPrint` | `fmt.zig:625` |
@@ -277,3 +277,14 @@ Other 0.17 changes that affect a rewrite:
 Line-count impact: neutral to slightly better. The unmanaged `ArrayList` costs
 one extra argument per call but removes a stored allocator field; `@splat`
 shortens initialisers; `std.mem.find` removes hand-written search loops.
+
+### Verified by compilation
+
+`tools/zig017_probe.zig` compiles and passes 10/10 tests with `/usr/bin/zig`
+(0.17.1), covering every idiom above: unmanaged `ArrayList` with per-call
+allocator, `array_list.Managed`, `mem.find`, `create/destroy` and `alloc/free`,
+`@splat`, `@backingInt`/`@fromBackingInt`, `bit_set.Integer(...).empty`,
+`StringHashMap`, `@ptrCast` punning of an extern struct, and arena-based
+release. The probe caught one stale idiom (`initEmpty` removed) that the
+written notes had wrong, which is why the briefs now cite working code rather
+than prose.
