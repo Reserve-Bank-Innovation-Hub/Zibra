@@ -343,3 +343,156 @@ for".
 The differential suite against `reference/upstream/` remains the authority for
 every row: if a capability is lost, parity breaks before any checklist can hide
 it.
+
+---
+
+# Interfacing layer: one core, self-contained adapters (added)
+
+Requirement: LSP, Claude Code plugin and MCP server must all remain, each must
+be self-contained, and all must drive **one** core rather than re-implementing
+or shelling out to each other.
+
+## What exists today (measured)
+
+| Component | State | Location |
+|---|---|---|
+| `zibra-lsp` | JSON-RPC over stdio, review mode, `--mode human\|agentic`, `--engine PATH` | `integrations/server/` (1,421 lines: `main`, `model`, `protocol`, `rules`, `backend`, `tests`) |
+| Web UI | HTTP server + bundled static assets | `web/server.zig` |
+| CLI | the engine binary | `main.zig` |
+| MCP server | **absent** | — |
+| Claude Code plugin | **absent** | — |
+
+The LSP's `Backend` currently *spawns the engine binary* (`--engine PATH`). That
+is the coupling this section removes: the adapters will call the core
+in-process, and spawning remains only as an explicit compatibility option.
+
+## Target architecture
+
+```
+                    ┌───────────────────────────────────────────┐
+                    │  src/core/   — the one core               │
+                    │  analyze · query · symbols · call graph   │
+                    │  diagnostics · review · language registry │
+                    └───────────────────────────────────────────┘
+                        ▲          ▲           ▲            ▲
+        ┌───────────────┘          │           │            └───────────────┐
+        │                          │           │                            │
+  src/lsp/                   src/mcp/     src/web/                src/zibra/main.zig
+  JSON-RPC/stdio             JSON-RPC/stdio  HTTP+bundled assets   CLI
+        ▲                          ▲                                   
+        │                          │                                   
+  editor clients             Claude Code plugin  ──► .mcp.json → `zibra mcp`
+  (vscode, neovim,           (manifest + skills + commands; config only)
+   zed, helix)
+```
+
+Rules that make each front self-contained:
+
+1. **No adapter imports another adapter.** Each speaks its own transport and
+   converts to `core.Request` / `core.Response`.
+2. **No adapter shells out to the CLI** for functionality the core provides.
+   `Backend` keeps `--engine PATH` as an *optional* spawn path for testing the
+   shipped binary, not as the default.
+3. **No external runtime dependencies.** JSON-RPC framing is implemented in Zig
+   (`src/stdx/jsonrpc.zig`), the web UI serves embedded assets, and the Claude
+   plugin ships configuration and prompts only — no Node, Python or shell
+   requirement.
+4. **One language registry.** Every adapter asks `src/lang/registry.zig` which
+   languages and extensions are supported, so LSP `documentSelector`, MCP tool
+   schemas and web filters can never disagree.
+
+## The core API (`src/core/core.zig`)
+
+Transport-free, allocation-explicit, no I/O of its own:
+
+```zig
+pub const Request = union(enum) {
+    analyze: struct { path: []const u8, language: ?[]const u8, rules: []const []const u8 },
+    query: struct { expression: []const u8, paths: []const []const u8 },
+    symbols: struct { path: []const u8 },
+    call_graph: struct { root: ?[]const u8 },
+    diagnostics: struct { path: []const u8 },
+    review: struct { paths: []const []const u8, mode: Mode },
+};
+
+pub const Response = struct {
+    items: []const Item,
+    diagnostics: []const Diagnostic,
+    exit_status: u8,
+};
+
+pub const Core = struct {
+    pub fn init(gpa: std.mem.Allocator, config: *const Config) !Core;
+    pub fn handle(core: *Core, request: Request) !Response;  // the single entry
+    pub fn languages(core: *const Core) []const Language;    // for adapter metadata
+    pub fn deinit(core: *Core) void;
+};
+```
+
+The core owns: language registry, analysis passes (`analysis/*`), pattern
+matching (`pattern/`, `te/`), rule evaluation (`reference/rules`), and the
+diagnostic model. It owns **no** socket, no stdin, no file watching.
+
+## Adapter contracts
+
+**LSP (`src/lsp/`)** — moved from `integrations/server`, unchanged capability:
+`initialize`, `textDocument/*`, diagnostics push, `workspace/executeCommand`
+for review, `--stdio`, `--mode human|agentic`. `documentSelector` is generated
+from the language registry.
+
+**MCP (`src/mcp/`)** — new, JSON-RPC 2.0 over stdio, `serverInfo.name =
+"zibra"`:
+
+| MCP method | Maps to |
+|---|---|
+| `initialize`, `ping` | handshake / liveness |
+| `tools/list` | one tool per core request plus `list_languages` |
+| `tools/call` → `analyze`, `query`, `symbols`, `call_graph`, `diagnostics`, `review` | `Core.handle` |
+| `resources/list`, `resources/read` | per-file analysis snapshots |
+
+Tool schemas are generated from the same registry, so a new language appears in
+MCP without touching the adapter.
+
+**Claude Code plugin (`integrations/claude-code/`)** — a self-contained package:
+
+```
+.claude-plugin/plugin.json     name, version, description
+.mcp.json                      { "mcpServers": { "zibra": { "command": "zibra", "args": ["mcp"] } } }
+skills/analyze/SKILL.md        when to run a pattern query, how to read results
+skills/review/SKILL.md         how to request a review and interpret findings
+commands/                    short user-invocable entry points
+```
+
+It contains **no executable logic of its own** — it is configuration plus
+prompts, and all work happens in `zibra mcp`. That is what keeps it
+self-contained and versioned with the binary.
+
+**Web (`src/web/`)** — HTTP adapter; endpoints map 1:1 onto core requests; static
+assets are embedded in the binary so deployment is a single file.
+
+**CLI (`src/zibra/main.zig`)** — parses flags into `Config`, then calls
+`Core.handle` for every mode. All Cobra flags keep working; the CLI becomes an
+adapter like the rest rather than a separate code path.
+
+## Parity additions to the capability checklist
+
+| # | Capability | New home | Guarding test |
+|---|---|---|---|
+| 20 | LSP: diagnostics, hover/definition where present, review command, human/agentic modes | `src/lsp/` | `test-editors`, `integrations/server/tests.zig` |
+| 21 | MCP: tools and resources over stdio | `src/mcp/` | new `test-mcp` step driving a JSON-RPC transcript |
+| 22 | Claude Code plugin: manifest, MCP wiring, skills | `integrations/claude-code/` | schema test validating `.mcp.json` and `plugin.json` |
+| 23 | Web UI | `src/web/` | `test-web` |
+| 24 | One shared language registry across all fronts | `src/lang/registry.zig` | test asserting LSP/MCP/web enumerations match |
+
+## Phases added to §5
+
+| Phase | Content | Gate |
+|---|---|---|
+| **P4.5** | `src/core/core.zig` + `Request`/`Response`; CLI refactored to call it | 15 steps + replay |
+| **P4.6** | `integrations/server` → `src/lsp/`, `Backend` defaults to in-process core | `test-editors`, differential |
+| **P4.7** | `src/mcp/` + `stdx/jsonrpc.zig`; `test-mcp` transcript suite | new `test-mcp` |
+| **P4.8** | `integrations/claude-code/` package; schema validation | plugin schema test |
+| **P4.9** | `src/web/` refactored onto the core | `test-web` |
+
+Waves: P4.5 is mine (it is the contract). P4.6, P4.7, P4.8 and P4.9 are four
+independent agents once the core exists.
