@@ -219,7 +219,7 @@ pub fn __isspace(arg__c: c_int) callconv(.c) c_int {
 pub const time_t = c_long;
 pub const clock_t = c_long;
 // intermediate/src_app/fct_param_counts.c:1:1: warning: struct demoted
-// to opaque type - has bitfield
+//  to opaque type - has bitfield
 pub const struct_timespec = opaque {
     pub const timespec_get = __root.timespec_get;
     pub const get = __root.timespec_get;
@@ -1014,8 +1014,7 @@ pub const __SIZEOF_INT128__ = @as(c_int, 16);
 pub const __INTPTR_TYPE__ = c_long;
 pub const __UINTPTR_TYPE__ = c_ulong;
 pub const __INTMAX_TYPE__ = c_long;
-pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
-"identifier `L`");
+pub const intmax_c_suffix = @compileError("unable to translate macro: undefined identifier `L`");
 // <builtin>:116:9
 pub const __INTMAX_C = __helpers.l_suffix;
 pub const __UINTMAX_TYPE__ = c_ulong;
@@ -1056,7 +1055,7 @@ pub inline fn int32_c(c: anytype) @TypeOf(c) {
 pub const __INT64_TYPE__ = c_long;
 pub const __INT64_FMTd__ = "ld";
 pub const __INT64_FMTi__ = "li";
-pub const __INT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `L`");
+pub const int64_c_suffix = @compileError("unable to translate macro: undefined identifier `L`");
 // <builtin>:145:9
 pub const __INT64_C = __helpers.l_suffix;
 pub const __UINT8_TYPE__ = u8;

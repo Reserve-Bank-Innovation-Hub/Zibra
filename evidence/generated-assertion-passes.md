@@ -1,0 +1,75 @@
+# Generated assertion passes — remaining safe classes
+
+Derived from the upstream-evidence audit. Each class is disjoint from the
+context-ID pass (`0 <= id < Ncore`), the `N_max` preprocessor pass, and the
+`2*(Ncore+1)` timer/lock pass, which are implemented by the `assert-context`
+agent.
+
+## Pass 2 — fixed-size index domains (10 functions, 20 assertions)
+
+- regex slots `0 <= index < 16`: cobra_lib `regstart` (p), `regmark` (p),
+  `r_apply` (w), `t_chain` (w), `regex_match` (n). Evidence: MAX_RE=16 at
+  `upstream/src/cobra_lib.c:42-55`, assertions at `:182`, `:209`, `:271`,
+  `:3836`.
+- file-hash slots `0 <= arg_n < 256`: cobra_prim `seen_one`,
+  `already_there`. Evidence: NHASH=256 at `upstream/src/cobra_pre.h:14`,
+  assertions at `cobra_prim.c:422`, `:882`.
+- mark-backup `0 <= arg_n < 4`: cobra_lib `backup`. Evidence:
+  `cobra_lib.c:551-557`; callers pass zero.
+- allocation callers `0 <= caller < 200`: cobra_heap `emalloc`, `hmalloc`.
+  Evidence: 200-entry `Emu` at `cobra_heap.c:27-30`, max literal caller 159 at
+  `cobra_links.c:775`.
+- preamble selector `0 <= arg_n <= 1`: cobra_lib `preamble`. Evidence: every
+  call passes literal zero or one at `cobra_lib.c:2888-3351`.
+
+## Pass 3 — parser symbol/rule indices (6 functions, 12 assertions)
+
+- cobra_prog `yysymbol_name`, `yy_symbol_value_print`, `yy_symbol_print`,
+  `yydestruct`: `0 <= symbol <= 173` (last symbol `YYSYMBOL_fld=173` at
+  `cobra_prog.c:230-408`).
+- cobra_prog `yy_reduce_print`: `1 <= arg_yyrule <= 187` (YYNRULES=187 at
+  `cobra_prog.c:740-741`).
+- cobra_eval `yydestruct`: `0 <= arg_yykind <= 30` (last symbol
+  `YYSYMBOL_expr=30` at `cobra_eval.c:187-217`).
+
+## Pass 4 — FSA state bounds in cobra_te (12 functions)
+
+`list_states`/`prep_initial`/`leave_state`/`copy_list`/`free_list`:
+`0 <= list < 3`. `mk_states`: `arg_nr == Seq + 1`. `copy_snapshot`,
+`mk_active`: `<= Seq+1`. `mk_trans`: `src < nr_states`, `dest <= nr_states`.
+`is_accepting`: `s <= nr_states`. `mark_prim`, `check_match`: `d <= Seq`.
+Evidence: `upstream/src/cobra_te.c:1202-1203`, `:1272`, `:1387-1390`,
+`:1432-1437`, `:1528`, `:1535-1540`, `:1714-1729`.
+
+## Pass 5 — buffer contracts (4 functions)
+
+- cobra_lib `one_script`: `arg_fd != null`, `arg_sz == 1024`
+  (`cobra_lib.c:1276-1285`).
+- cobra_lib `check_list`: `arg_len > 0`, `arg_s != arg_c`
+  (`cobra_lib.c:1174-1181`).
+- cobra_lib `cnt_delta`: `arg_len != null`, `arg_len.* > 0`
+  (`cobra_lib.c:1161-1165`).
+- cobra_prep `set_tmpname`: `arg_n >= 0 and
+  std.mem.len(arg_t) + 13 <= @as(usize, @intCast(arg_n))`
+  (`cobra_prep.c:993-997`, 32/64-byte callers).
+
+## Pass 6 — guaranteed-nonnull returns (16 functions, 22 sites)
+
+`emalloc`, `hmalloc`, `obtain_el`, `get_match`, `get_bound`, `new_lex`,
+`replace_args`, `add_return`, `check_var`, `mk_var`, `new_range`,
+`get_store`, `get_prim`, `mk_el`, `epsilon`, `v_new`. Each returns either a
+nonnull recycled entry or an allocation that exits on failure.
+
+## Never assert (would be new behavior or false)
+
+- `ix < Ncore` on `find_array`, `resize_array`, `get_array_element`
+  (script-computed index at `cobra_array.c:716-729`).
+- Nonnegative `array_ix`/`find_array_index` (script value at
+  `cobra_prog.c:7336-7342`).
+- `0 <= a <= 3` on `nr_marks_int`, `save_int`, `restore_int`.
+- Range on `store_constraint.arg_n` (deliberate diagnosis at
+  `cobra_te.c:2502-2511`).
+- `n >= 1` on `Nthreads_set`/`set_ncore` (deliberate diagnosis).
+- Generic boolean, `Renum`, or blanket pointer-return rules.
+- `strlen(s) < 1024` on `t_chain`; `strlen(c) < len` on `check_list`.
+- `regex_match` result in `0..1`.

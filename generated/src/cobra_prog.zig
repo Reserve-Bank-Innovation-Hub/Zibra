@@ -15684,8 +15684,8 @@ void {
                         blk_1: {
                             switch (rv.*.rtyp) {
                                 @as(Renum, VAL) => {
-                                
-           _ = fprintf(tfd, @ptrCast(@alignCast(&fms)),
+                                    _
+        = fprintf(tfd, @ptrCast(@alignCast(&fms)),
         @as(c_int, __zibra_cast: { const
         __zibra_value = rv.*.val; break :__zibra_cast
         __zibra_unchecked: { @setRuntimeSafety(false);
@@ -15698,8 +15698,8 @@ void {
                                     break :blk_1;
                                 },
                                 @as(Renum, PTR) => {
-                                
-           _ = fprintf(tfd, @ptrCast(@alignCast(&fms)),
+                                    _
+        = fprintf(tfd, @ptrCast(@alignCast(&fms)),
         @as(c_long, @intCast(@intFromPtr(rv.*.ptr))));
                                     break :blk_1;
                                 },
@@ -15733,14 +15733,14 @@ void {
                                     break :blk_1;
                                 },
                                 @as(Renum, STR) => {
-                                
-           _ = fprintf(tfd, @ptrCast(@alignCast(&fms)),
+                                    _
+        = fprintf(tfd, @ptrCast(@alignCast(&fms)),
         @as(f32, @floatCast(atof(rv.*.s))));
                                     break :blk_1;
                                 },
                                 @as(Renum, PTR) => {
-                                
-           _ = fprintf(tfd, @ptrCast(@alignCast(&fms)),
+                                    _
+        = fprintf(tfd, @ptrCast(@alignCast(&fms)),
         @as(c_long, @intCast(@intFromPtr(rv.*.ptr))));
                                     break :blk_1;
                                 },
@@ -16065,7 +16065,7 @@ ix: c_int) callconv(.c) void {
         sep[@bitCast(@as(isize, @intCast(ix)))].T_stop += 1;
     }
 }
-pub fn Binexp(arg_ref_p: [*c][*c]Prim,
+pub fn binexp(arg_ref_p: [*c][*c]Prim,
 arg_q: [*c]Lextok, arg_rv: [*c]Rtype,
 ix: c_int) callconv(.c) void {
     var ref_p = arg_ref_p;
@@ -19087,8 +19087,8 @@ pub fn sum_var(arg_s: [*c]const u8) callconv(.c) c_int {
                         blk: {
                             switch (n.*.rtyp) {
                                 @as(Renum, VAL) => {
-                                
-           j = __zibra_cast: { const __zibra_value
+                                    j
+        = __zibra_cast: { const __zibra_value
         = n.*.v; break :__zibra_cast __zibra_unchecked:
         { @setRuntimeSafety(false); break
         :__zibra_unchecked @intFromFloat(__zibra_value);
@@ -19096,18 +19096,17 @@ pub fn sum_var(arg_s: [*c]const u8) callconv(.c) c_int {
                                     break :blk;
                                 },
                                 @as(Renum, STR) => {
-                                
-           if ((if (false) isdigit(@as(uchar,
-        n.*.s[@as(c_int, 0)])) else @intFromBool((@as(c_uint,
+                                    if
+        ((if (false) isdigit(@as(uchar, n.*.s
+        [@as(c_int, 0)])) else @intFromBool((@as(c_uint,
         @as(uchar, n.*.s[@as(c_int, 0)]))
         -% @as(c_uint, '0')) < @as(c_uint,
         10))) != 0) {
-                                
-               j = __zibra_cast: { const
-        __zibra_value = atof(n.*.s); break
-        :__zibra_cast __zibra_unchecked:
-        { @setRuntimeSafety(false); break
-        :__zibra_unchecked @intFromFloat(__zibra_value);
+                                        j
+        = __zibra_cast: { const __zibra_value
+        = atof(n.*.s); break :__zibra_cast
+        __zibra_unchecked: { @setRuntimeSafety(false);
+        break :__zibra_unchecked @intFromFloat(__zibra_value);
         }; };
                                     } else if (strlen(n.*.s) > @as(usize, 0)) {
                                         j = 1;
@@ -21807,7 +21806,7 @@ eval_prog(__zibra_v54284_ref_p, __zibra_v54290_q.*.lft, &__zibra_v54328_tmp, ix)
 __zibra_pc = 422; continue :__zibra_machine;
 },
 424 => {
-Binexp(__zibra_v54284_ref_p, __zibra_v54290_q, __zibra_v54296_rv, ix);
+binexp(__zibra_v54284_ref_p, __zibra_v54290_q, __zibra_v54296_rv, ix);
 __zibra_pc = 11; continue :__zibra_machine;
 },
 425 => {
@@ -25983,8 +25982,7 @@ pub const __SIZEOF_INT128__ = @as(c_int, 16);
 pub const __INTPTR_TYPE__ = c_long;
 pub const __UINTPTR_TYPE__ = c_ulong;
 pub const __INTMAX_TYPE__ = c_long;
-pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
-"identifier `L`");
+pub const intmax_c_suffix = @compileError("unable to translate macro: undefined identifier `L`");
 // <builtin>:116:9
 pub const __INTMAX_C = __helpers.l_suffix;
 pub const __UINTMAX_TYPE__ = c_ulong;
@@ -26025,7 +26023,7 @@ pub inline fn int32_c(c: anytype) @TypeOf(c) {
 pub const __INT64_TYPE__ = c_long;
 pub const __INT64_FMTd__ = "ld";
 pub const __INT64_FMTi__ = "li";
-pub const __INT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `L`");
+pub const int64_c_suffix = @compileError("unable to translate macro: undefined identifier `L`");
 // <builtin>:145:9
 pub const __INT64_C = __helpers.l_suffix;
 pub const __UINT8_TYPE__ = u8;

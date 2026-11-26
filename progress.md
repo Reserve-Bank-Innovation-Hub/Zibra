@@ -454,3 +454,35 @@ tree, including replay 56/56 per target and byte-exact differential suites.
 Remaining generated work is 444 over-length functions, 18,084 functions below
 two direct assertions, and 460 uppercase identifiers (implementation agents
 are addressing those independently).
+
+### Generated identifier conformance
+
+Added the nine remaining mappings from the identifier audit to
+`tools/tiger_generated.zig` (`Binexp`, `TaintedReturn`, `_MarkAllocaS`,
+`_OSSwapInt16/32/64`, `__ARM_ACLE_VERSION`, `__INT64_C_SUFFIX__`,
+`__INTMAX_C_SUFFIX__`). The token-aware replacer skips string and character
+literals, so the observable diagnostics stay byte-identical: 12 `Binexp` and 4
+`TaintedReturn` literals are unchanged while 912 code identifiers were renamed,
+matching the audited prediction exactly.
+
+Across all four targets: `uppercase=460 -> 0`, `over_cols=0`,
+`lines_over_cols=0` for 18,424 functions. A new unit test asserts that the two
+Cobra names rename in definitions and calls but never inside diagnostics.
+
+### Delivery is C-free; C retained only as test reference
+
+Verified that every `addCSourceFile` call site belongs to a reference or debug
+target (`trace`, `fixed_reference`, `reference`, `ref_front`, `ref_app`, and
+`windows_runtime(reference = true)`). Shipped artifacts — `zibra`, `zibra-web`,
+the auxiliary `zibra-<app>` tools and the distribution bundle — compile Zig
+only; the shipped Windows runtime uses the translated Zig regex rather than C
+TRE. Policy and inventory recorded in `evidence/c-policy.md`.
+
+### Interface rule tracked
+
+The remaining Tiger Style structural item is uniform, deterministic component
+interfaces. The regeneration stages currently expose near-identical but not
+identical signatures (`prepare`/`extend` take `[]const u8`, `lower`/`fix` take
+`[:0]const u8`, some take `path`). Unifying them is deferred until the pending
+pre-lowering split passes land, so the work happens once rather than colliding
+with in-flight hooks.

@@ -13,12 +13,12 @@ pub const __builtin_va_list = [*c]u8;
 pub const __gnuc_va_list = __builtin_va_list;
 pub const va_list = __gnuc_va_list;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_te.c:10:101:
-// warning: cdecl calling convention ignored on inline function
+//  warning: cdecl calling convention ignored on inline function
 pub inline fn __debugbreak() void {
     __zibra_debugbreak();
 }
 // intermediate/targets/x86_64-windows-gnu/src/cobra_te.c:15:132:
-// warning: cdecl calling convention ignored on inline function
+//  warning: cdecl calling convention ignored on inline function
 pub inline fn __fastfail(arg__Code: c_uint) noreturn {
     var _Code = arg__Code;
     _ = &_Code;
@@ -262,7 +262,7 @@ _Delim: [*c]const u8, _Context: [*c]
 [*c]u8, _Locale: _locale_t) [*c]u8;
 pub extern fn strcat_s(_Dst: [*c]u8, _SizeInBytes: rsize_t, _Src: [*c]const u8) errno_t;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_te.c:185:105:
-// warning: cdecl calling convention ignored on inline function
+//  warning: cdecl calling convention ignored on inline function
 pub inline fn strnlen_s(arg__src: [*c]const u8, arg__count: usize) usize {
     var _src = arg__src;
     _ = &_src;
@@ -316,7 +316,7 @@ pub extern fn _wcsnset_s_l(_Str:
 _Val: wchar_t, _Count: usize, _Locale:
 _locale_t) errno_t;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_te.c:207:105:
-// warning: cdecl calling convention ignored on inline function
+//  warning: cdecl calling convention ignored on inline function
 pub inline fn wcsnlen_s(arg__src: [*c]const wchar_t, arg__count: usize) usize {
     var _src = arg__src;
     _ = &_src;
@@ -3506,7 +3506,7 @@ pub extern fn _set_abort_behavior(_Flags: c_uint, _Mask: c_uint) c_uint;
 pub extern fn abs(_X: c_int) c_int;
 pub extern fn labs(_X: c_long) c_long;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_te.c:1683:108:
-// warning: cdecl calling convention ignored on inline function
+//  warning: cdecl calling convention ignored on inline function
 pub inline fn _abs64(arg_x: c_longlong) c_longlong {
     var x = arg_x;
     _ = &x;
@@ -3887,7 +3887,7 @@ pub extern fn _heapset(_Fill: c_uint) c_int;
 pub extern fn _heapwalk(_EntryInfo: [*c]_HEAPINFO) c_int;
 pub extern fn _heapused(_Used: [*c]usize, _Commit: [*c]usize) usize;
 pub extern fn _get_heap_handle() isize;
-pub fn _MarkAllocaS(arg__Ptr: ?*anyopaque, arg__Marker: c_uint) callconv(.c) ?*anyopaque {
+pub fn mark_alloca_s(arg__Ptr: ?*anyopaque, arg__Marker: c_uint) callconv(.c) ?*anyopaque {
     var _Ptr = arg__Ptr;
     _ = &_Ptr;
     var _Marker = arg__Marker;
@@ -4418,7 +4418,7 @@ pub extern fn nanosleep64(request:
 [*c]const struct__timespec64, remain:
 [*c]struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_te.c:2297:85:
-// warning: cdecl calling convention ignored on inline function
+//  warning: cdecl calling convention ignored on inline function
 pub inline fn nanosleep(arg_request:
 [*c]const struct_timespec, arg_remain:
 [*c]struct_timespec) c_int {
@@ -4437,7 +4437,7 @@ clockid_t, flags: c_int, request:
 [*c]const struct__timespec64, remain:
 [*c]struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_te.c:2303:85:
-// warning: cdecl calling convention ignored on inline function
+//  warning: cdecl calling convention ignored on inline function
 pub inline fn clock_nanosleep(arg_clock_id:
 clockid_t, arg_flags: c_int, arg_request:
 [*c]const struct_timespec, arg_remain:
@@ -4457,7 +4457,7 @@ clockid_t, arg_flags: c_int, arg_request:
 pub extern fn clock_getres32(clock_id: clockid_t, res: [*c]struct__timespec32) c_int;
 pub extern fn clock_getres64(clock_id: clockid_t, res: [*c]struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_te.c:2309:85:
-// warning: cdecl calling convention ignored on inline function
+//  warning: cdecl calling convention ignored on inline function
 pub inline fn clock_getres(arg_clock_id: clockid_t, arg_res: [*c]struct_timespec) c_int {
     var clock_id = arg_clock_id;
     _ = &clock_id;
@@ -4468,7 +4468,7 @@ pub inline fn clock_getres(arg_clock_id: clockid_t, arg_res: [*c]struct_timespec
 pub extern fn clock_gettime32(clock_id: clockid_t, tp: [*c]struct__timespec32) c_int;
 pub extern fn clock_gettime64(clock_id: clockid_t, tp: [*c]struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_te.c:2315:85:
-// warning: cdecl calling convention ignored on inline function
+//  warning: cdecl calling convention ignored on inline function
 pub inline fn clock_gettime(arg_clock_id: clockid_t, arg_tp: [*c]struct_timespec) c_int {
     var clock_id = arg_clock_id;
     _ = &clock_id;
@@ -4479,7 +4479,7 @@ pub inline fn clock_gettime(arg_clock_id: clockid_t, arg_tp: [*c]struct_timespec
 pub extern fn clock_settime32(clock_id: clockid_t, tp: [*c]const struct__timespec32) c_int;
 pub extern fn clock_settime64(clock_id: clockid_t, tp: [*c]const struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_te.c:2321:85:
-// warning: cdecl calling convention ignored on inline function
+//  warning: cdecl calling convention ignored on inline function
 pub inline fn clock_settime(arg_clock_id: clockid_t, arg_tp: [*c]const struct_timespec) c_int {
     var clock_id = arg_clock_id;
     _ = &clock_id;
@@ -8447,11 +8447,11 @@ void {
                                 {
                                     g = m.*.bind.*.aref.*.bound;
                                     while (g != null) : (g = g.*.bound) {
-                                
-               _ = fprintf(fd, "ln %d%s",
-        g.*.lnr, if (g.*.bound != null) @as(
-        [*c]u8, @constCast(", ")) else @as(
-        [*c]u8, @constCast("")));
+                                        _
+        = fprintf(fd, "ln %d%s", g.*.lnr,
+        if (g.*.bound != null) @as([*c]u8,
+        @constCast(", ")) else @as([*c]u8,
+        @constCast("")));
                                     }
                                 }
                                 _ = fprintf(fd, "]");
@@ -8516,10 +8516,9 @@ void {
                                     break :blk;
                                 },
                                 else => {
-                                
-           show_line(fd, m.*.from.*.fnm,
-        0, a - @as(c_int, 5), a + @as(c_int,
-        5), a);
+                                    show_line(fd,
+        m.*.from.*.fnm, 0, a - @as(c_int,
+        5), a + @as(c_int, 5), a);
                                     break :blk;
                                 },
                             }
@@ -9937,8 +9936,7 @@ continue :__zibra_machine;
 },
 38 => {
 _ = !!(thrl[@bitCast(@as(isize, @intCast(__zibra_v34460_ix)))].prim_free != null) or ((blk: {
-                                
-                               _assert("thrl[ix].prim_free",
+                                                        _assert("thrl[ix].prim_free",
         "upstream/src/cobra_te.c", 3617);
                                                         break :blk 0;
                                                     }) != 0);
@@ -9960,8 +9958,7 @@ __zibra_pc = 41; continue :__zibra_machine;
 },
 43 => {
 _ = !!(thrl[@bitCast(@as(isize, @intCast(__zibra_v34460_ix)))].prim_stack != null) or ((blk: {
-                                
-                               _assert("thrl[ix].prim_stack",
+                                                        _assert("thrl[ix].prim_stack",
         "upstream/src/cobra_te.c", 3608);
                                                         break :blk 0;
                                                     }) != 0);
@@ -10533,8 +10530,7 @@ Seq)))) < (@as(c_ulonglong, 8) *%
 },
 155 => {
 _ = !!(thrl[@bitCast(@as(isize, @intCast(__zibra_v34460_ix)))].prim_free != null) or ((blk: {
-                                
-                           _assert("thrl[ix].prim_free",
+                                                    _assert("thrl[ix].prim_free",
         "upstream/src/cobra_te.c", 3400);
                                                     break :blk 0;
                                                 }) != 0);
@@ -10586,8 +10582,7 @@ __zibra_pc = 163; continue :__zibra_machine;
 },
 165 => {
 _ = !!(thrl[@bitCast(@as(isize, @intCast(__zibra_v34460_ix)))].prim_stack != null) or ((blk: {
-                                
-                           _assert("thrl[ix].prim_stack",
+                                                    _assert("thrl[ix].prim_stack",
         "upstream/src/cobra_te.c", 3385);
                                                     break :blk 0;
                                                 }) != 0);
@@ -10692,8 +10687,7 @@ __zibra_pc = 180; continue :__zibra_machine;
 },
 182 => {
 _ = !!(thrl[@bitCast(@as(isize, @intCast(__zibra_v34460_ix)))].prim_stack != null) or ((blk: {
-                                
-                           _assert("thrl[ix].prim_stack",
+                                                    _assert("thrl[ix].prim_stack",
         "upstream/src/cobra_te.c", 3317);
                                                     break :blk 0;
                                                 }) != 0);
@@ -10763,8 +10757,7 @@ Seq)))) < (@as(c_ulonglong, 8) *%
 },
 194 => {
 _ = !!(thrl[@bitCast(@as(isize, @intCast(__zibra_v34460_ix)))].prim_free != null) or ((blk: {
-                                
-                           _assert("thrl[ix].prim_free",
+                                                    _assert("thrl[ix].prim_free",
         "upstream/src/cobra_te.c", 3331);
                                                     break :blk 0;
                                                 }) != 0);
@@ -12072,8 +12065,8 @@ pub export fn cobra_te(arg_te: [*c]u8, arg_and: c_int, arg_inv: c_int, arg_topmo
                             fi = 0;
                             while (fi < Nfiles) : (fi += 1) {
                                 if (Fcount[@bitCast(@as(isize, @intCast(fi)))].s != null) {
-                                
-           if (strcmp(Fcount[@bitCast(@as(isize,
+                                    if
+        (strcmp(Fcount[@bitCast(@as(isize,
         @intCast(fi)))].s, m.*.from.*.fnm)
         == @as(c_int, 0)) {
                                         Fcount[@bitCast(@as(isize, @intCast(fi)))].n += 1;
@@ -12320,8 +12313,7 @@ pub const __SIZEOF_INT128__ = @as(c_int, 16);
 pub const __INTPTR_TYPE__ = c_longlong;
 pub const __UINTPTR_TYPE__ = c_ulonglong;
 pub const __INTMAX_TYPE__ = c_longlong;
-pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
-"identifier `LL`");
+pub const intmax_c_suffix = @compileError("unable to translate macro: undefined identifier `LL`");
 // <builtin>:129:9
 pub const __INTMAX_C = __helpers.ll_suffix;
 pub const __UINTMAX_TYPE__ = c_ulonglong;
@@ -12362,8 +12354,7 @@ pub inline fn int32_c(c: anytype) @TypeOf(c) {
 pub const __INT64_TYPE__ = c_longlong;
 pub const __INT64_FMTd__ = "lld";
 pub const __INT64_FMTi__ = "lli";
-pub const __INT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
-"identifier `LL`");
+pub const int64_c_suffix = @compileError("unable to translate macro: undefined identifier `LL`");
 // <builtin>:158:9
 pub const __INT64_C = __helpers.ll_suffix;
 pub const __UINT8_TYPE__ = u8;

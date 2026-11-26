@@ -2362,8 +2362,8 @@ pub export fn post_process(arg_fromscratch: c_int) void {
                                     if (Ncore > @as(c_int, 1)) {
                                         _ = printf("%d: ", cid);
                                     }
-                                
-           _ = fprintf(stderr, "warning: %s unbalanced pairs: {}\n",
+                                    _
+        = fprintf(stderr, "warning: %s unbalanced pairs: {}\n",
         r.*.s);
                                 }
                                 c_imbalance += 1;
@@ -2617,8 +2617,7 @@ pub const __SIZEOF_INT128__ = @as(c_int, 16);
 pub const __INTPTR_TYPE__ = c_long;
 pub const __UINTPTR_TYPE__ = c_ulong;
 pub const __INTMAX_TYPE__ = c_long;
-pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
-"identifier `L`");
+pub const intmax_c_suffix = @compileError("unable to translate macro: undefined identifier `L`");
 // <builtin>:116:9
 pub const __INTMAX_C = __helpers.l_suffix;
 pub const __UINTMAX_TYPE__ = c_ulong;
@@ -2659,7 +2658,7 @@ pub inline fn int32_c(c: anytype) @TypeOf(c) {
 pub const __INT64_TYPE__ = c_long;
 pub const __INT64_FMTd__ = "ld";
 pub const __INT64_FMTi__ = "li";
-pub const __INT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `L`");
+pub const int64_c_suffix = @compileError("unable to translate macro: undefined identifier `L`");
 // <builtin>:145:9
 pub const __INT64_C = __helpers.l_suffix;
 pub const __UINT8_TYPE__ = u8;

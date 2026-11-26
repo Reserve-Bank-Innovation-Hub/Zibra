@@ -13,12 +13,12 @@ pub const __builtin_va_list = [*c]u8;
 pub const __gnuc_va_list = __builtin_va_list;
 pub const va_list = __gnuc_va_list;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_prog.c:10:101:
-// warning: cdecl calling convention ignored on inline function
+//  warning: cdecl calling convention ignored on inline function
 pub inline fn __debugbreak() void {
     __zibra_debugbreak();
 }
 // intermediate/targets/x86_64-windows-gnu/src/cobra_prog.c:15:132:
-// warning: cdecl calling convention ignored on inline function
+//  warning: cdecl calling convention ignored on inline function
 pub inline fn __fastfail(arg__Code: c_uint) noreturn {
     var _Code = arg__Code;
     _ = &_Code;
@@ -262,7 +262,7 @@ _Delim: [*c]const u8, _Context: [*c]
 [*c]u8, _Locale: _locale_t) [*c]u8;
 pub extern fn strcat_s(_Dst: [*c]u8, _SizeInBytes: rsize_t, _Src: [*c]const u8) errno_t;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_prog.c:185:105:
-// warning: cdecl calling convention ignored on inline function
+//  warning: cdecl calling convention ignored on inline function
 pub inline fn strnlen_s(arg__src: [*c]const u8, arg__count: usize) usize {
     var _src = arg__src;
     _ = &_src;
@@ -316,7 +316,7 @@ pub extern fn _wcsnset_s_l(_Str:
 _Val: wchar_t, _Count: usize, _Locale:
 _locale_t) errno_t;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_prog.c:207:105:
-// warning: cdecl calling convention ignored on inline function
+//  warning: cdecl calling convention ignored on inline function
 pub inline fn wcsnlen_s(arg__src: [*c]const wchar_t, arg__count: usize) usize {
     var _src = arg__src;
     _ = &_src;
@@ -3505,7 +3505,7 @@ pub extern fn _set_abort_behavior(_Flags: c_uint, _Mask: c_uint) c_uint;
 pub extern fn abs(_X: c_int) c_int;
 pub extern fn labs(_X: c_long) c_long;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_prog.c:1684:108:
-// warning: cdecl calling convention ignored on inline function
+//  warning: cdecl calling convention ignored on inline function
 pub inline fn _abs64(arg_x: c_longlong) c_longlong {
     var x = arg_x;
     _ = &x;
@@ -3886,7 +3886,7 @@ pub extern fn _heapset(_Fill: c_uint) c_int;
 pub extern fn _heapwalk(_EntryInfo: [*c]_HEAPINFO) c_int;
 pub extern fn _heapused(_Used: [*c]usize, _Commit: [*c]usize) usize;
 pub extern fn _get_heap_handle() isize;
-pub fn _MarkAllocaS(arg__Ptr: ?*anyopaque, arg__Marker: c_uint) callconv(.c) ?*anyopaque {
+pub fn mark_alloca_s(arg__Ptr: ?*anyopaque, arg__Marker: c_uint) callconv(.c) ?*anyopaque {
     var _Ptr = arg__Ptr;
     _ = &_Ptr;
     var _Marker = arg__Marker;
@@ -4417,7 +4417,7 @@ pub extern fn nanosleep64(request:
 [*c]const struct__timespec64, remain:
 [*c]struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_prog.c:2298:85:
-// warning: cdecl calling convention ignored on inline function
+//  warning: cdecl calling convention ignored on inline function
 pub inline fn nanosleep(arg_request:
 [*c]const struct_timespec, arg_remain:
 [*c]struct_timespec) c_int {
@@ -4436,7 +4436,7 @@ clockid_t, flags: c_int, request:
 [*c]const struct__timespec64, remain:
 [*c]struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_prog.c:2304:85:
-// warning: cdecl calling convention ignored on inline function
+//  warning: cdecl calling convention ignored on inline function
 pub inline fn clock_nanosleep(arg_clock_id:
 clockid_t, arg_flags: c_int, arg_request:
 [*c]const struct_timespec, arg_remain:
@@ -4456,7 +4456,7 @@ clockid_t, arg_flags: c_int, arg_request:
 pub extern fn clock_getres32(clock_id: clockid_t, res: [*c]struct__timespec32) c_int;
 pub extern fn clock_getres64(clock_id: clockid_t, res: [*c]struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_prog.c:2310:85:
-// warning: cdecl calling convention ignored on inline function
+//  warning: cdecl calling convention ignored on inline function
 pub inline fn clock_getres(arg_clock_id: clockid_t, arg_res: [*c]struct_timespec) c_int {
     var clock_id = arg_clock_id;
     _ = &clock_id;
@@ -4467,7 +4467,7 @@ pub inline fn clock_getres(arg_clock_id: clockid_t, arg_res: [*c]struct_timespec
 pub extern fn clock_gettime32(clock_id: clockid_t, tp: [*c]struct__timespec32) c_int;
 pub extern fn clock_gettime64(clock_id: clockid_t, tp: [*c]struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_prog.c:2316:85:
-// warning: cdecl calling convention ignored on inline function
+//  warning: cdecl calling convention ignored on inline function
 pub inline fn clock_gettime(arg_clock_id: clockid_t, arg_tp: [*c]struct_timespec) c_int {
     var clock_id = arg_clock_id;
     _ = &clock_id;
@@ -4478,7 +4478,7 @@ pub inline fn clock_gettime(arg_clock_id: clockid_t, arg_tp: [*c]struct_timespec
 pub extern fn clock_settime32(clock_id: clockid_t, tp: [*c]const struct__timespec32) c_int;
 pub extern fn clock_settime64(clock_id: clockid_t, tp: [*c]const struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_prog.c:2322:85:
-// warning: cdecl calling convention ignored on inline function
+//  warning: cdecl calling convention ignored on inline function
 pub inline fn clock_settime(arg_clock_id: clockid_t, arg_tp: [*c]const struct_timespec) c_int {
     var clock_id = arg_clock_id;
     _ = &clock_id;
@@ -5325,10 +5325,10 @@ pub const union___mingw_flt_type_t = extern union {
 };
 pub const __mingw_flt_type_t = union___mingw_flt_type_t;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_prog.c:3000:11:
-// warning: struct demoted to opaque type - has bitfield
+//  warning: struct demoted to opaque type - has bitfield
 const struct_unnamed_2 = opaque {};
 // intermediate/targets/x86_64-windows-gnu/src/cobra_prog.c:3003:7:
-// warning: union demoted to opaque type - has opaque field
+//  warning: union demoted to opaque type - has opaque field
 pub const union___mingw_ldbl_type_t = opaque {};
 pub const __mingw_ldbl_type_t = union___mingw_ldbl_type_t;
 pub extern var __imp__HUGE: [*c]f64;
@@ -19201,8 +19201,8 @@ void {
                         blk_1: {
                             switch (rv.*.rtyp) {
                                 @as(Renum, VAL) => {
-                                
-           _ = fprintf(tfd, @ptrCast(@alignCast(&fms)),
+                                    _
+        = fprintf(tfd, @ptrCast(@alignCast(&fms)),
         @as(c_int, __zibra_cast: { const
         __zibra_value = rv.*.val; break :__zibra_cast
         __zibra_unchecked: { @setRuntimeSafety(false);
@@ -19215,8 +19215,8 @@ void {
                                     break :blk_1;
                                 },
                                 @as(Renum, PTR) => {
-                                
-           _ = fprintf(tfd, @ptrCast(@alignCast(&fms)),
+                                    _
+        = fprintf(tfd, @ptrCast(@alignCast(&fms)),
         @as(c_long, @intCast(@intFromPtr(rv.*.ptr))));
                                     break :blk_1;
                                 },
@@ -19250,14 +19250,14 @@ void {
                                     break :blk_1;
                                 },
                                 @as(Renum, STR) => {
-                                
-           _ = fprintf(tfd, @ptrCast(@alignCast(&fms)),
+                                    _
+        = fprintf(tfd, @ptrCast(@alignCast(&fms)),
         @as(f32, @floatCast(atof(rv.*.s))));
                                     break :blk_1;
                                 },
                                 @as(Renum, PTR) => {
-                                
-           _ = fprintf(tfd, @ptrCast(@alignCast(&fms)),
+                                    _
+        = fprintf(tfd, @ptrCast(@alignCast(&fms)),
         @as(c_long, @intCast(@intFromPtr(rv.*.ptr))));
                                     break :blk_1;
                                 },
@@ -19559,7 +19559,7 @@ ix: c_int) callconv(.c) void {
         sep[@bitCast(@as(isize, @intCast(ix)))].T_stop += 1;
     }
 }
-pub fn Binexp(arg_ref_p: [*c][*c]Prim,
+pub fn binexp(arg_ref_p: [*c][*c]Prim,
 arg_q: [*c]Lextok, arg_rv: [*c]Rtype,
 ix: c_int) callconv(.c) void {
     var ref_p = arg_ref_p;
@@ -22504,8 +22504,8 @@ pub fn sum_var(arg_s: [*c]const u8) callconv(.c) c_int {
                         blk: {
                             switch (n.*.rtyp) {
                                 @as(Renum, VAL) => {
-                                
-           j = __zibra_cast: { const __zibra_value
+                                    j
+        = __zibra_cast: { const __zibra_value
         = n.*.v; break :__zibra_cast __zibra_unchecked:
         { @setRuntimeSafety(false); break
         :__zibra_unchecked @intFromFloat(__zibra_value);
@@ -22514,12 +22514,11 @@ pub fn sum_var(arg_s: [*c]const u8) callconv(.c) c_int {
                                 },
                                 @as(Renum, STR) => {
                                     if (isdigit(@as(uchar, n.*.s[@as(c_int, 0)])) != 0) {
-                                
-               j = __zibra_cast: { const
-        __zibra_value = atof(n.*.s); break
-        :__zibra_cast __zibra_unchecked:
-        { @setRuntimeSafety(false); break
-        :__zibra_unchecked @intFromFloat(__zibra_value);
+                                        j
+        = __zibra_cast: { const __zibra_value
+        = atof(n.*.s); break :__zibra_cast
+        __zibra_unchecked: { @setRuntimeSafety(false);
+        break :__zibra_unchecked @intFromFloat(__zibra_value);
         }; };
                                     } else if (strlen(n.*.s) > @as(usize, 0)) {
                                         j = 1;
@@ -25202,7 +25201,7 @@ eval_prog(__zibra_v63059_ref_p, __zibra_v63065_q.*.lft, &__zibra_v63090_tmp, ix)
 __zibra_pc = 422; continue :__zibra_machine;
 },
 424 => {
-Binexp(__zibra_v63059_ref_p, __zibra_v63065_q, __zibra_v63071_rv, ix);
+binexp(__zibra_v63059_ref_p, __zibra_v63065_q, __zibra_v63071_rv, ix);
 __zibra_pc = 11; continue :__zibra_machine;
 },
 425 => {
@@ -29390,8 +29389,7 @@ pub const __SIZEOF_INT128__ = @as(c_int, 16);
 pub const __INTPTR_TYPE__ = c_longlong;
 pub const __UINTPTR_TYPE__ = c_ulonglong;
 pub const __INTMAX_TYPE__ = c_longlong;
-pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
-"identifier `LL`");
+pub const intmax_c_suffix = @compileError("unable to translate macro: undefined identifier `LL`");
 // <builtin>:129:9
 pub const __INTMAX_C = __helpers.ll_suffix;
 pub const __UINTMAX_TYPE__ = c_ulonglong;
@@ -29432,8 +29430,7 @@ pub inline fn int32_c(c: anytype) @TypeOf(c) {
 pub const __INT64_TYPE__ = c_longlong;
 pub const __INT64_FMTd__ = "lld";
 pub const __INT64_FMTi__ = "lli";
-pub const __INT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
-"identifier `LL`");
+pub const int64_c_suffix = @compileError("unable to translate macro: undefined identifier `LL`");
 // <builtin>:158:9
 pub const __INT64_C = __helpers.ll_suffix;
 pub const __UINT8_TYPE__ = u8;

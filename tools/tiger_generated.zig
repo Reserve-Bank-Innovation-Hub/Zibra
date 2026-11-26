@@ -234,7 +234,21 @@ fn emit_segment(
 ) !void {
     try out.appendSlice(line[start..end]);
     try out.append('\n');
-    try out.appendSlice(indent);
+    if (end < line.len) try out.appendSlice(indent);
+}
+
+/// Emits one break and returns the next segment start with spaces skipped.
+fn emit_break(
+    out: *std.ArrayList(u8),
+    line: []const u8,
+    start: usize,
+    end: usize,
+    indent: []const u8,
+) !usize {
+    try emit_segment(out, line, start, end, indent);
+    var next = end;
+    while (next < line.len and line[next] == ' ') next += 1;
+    return next;
 }
 
 pub fn split_wide_line(
@@ -246,6 +260,7 @@ pub fn split_wide_line(
     assert(line.len > limit);
     // Line comments are data: splitting them would change their meaning.
     const trimmed = std.mem.trimLeft(u8, line, " \t");
+    const content_start = line.len - trimmed.len;
     if (std.mem.startsWith(u8, trimmed, "//")) {
         try out.appendSlice(line);
         return 0;
@@ -276,9 +291,7 @@ pub fn split_wide_line(
         }
         // Prefer commas inside the outermost parentheses (depth 1).
         if (byte == ',' and depth >= 1 and index + 1 - start > limit / 3) {
-            try emit_segment(out, line, start, index + 1, indent);
-            start = index + 1;
-            while (start < line.len and line[start] == ' ') start += 1;
+            start = try emit_break(out, line, start, index + 1, indent);
             breaks += 1;
         }
         // Otherwise split before the right-hand side of a top-level assignment.
@@ -290,12 +303,10 @@ pub fn split_wide_line(
         if (byte == '=' and depth == 0 and !prev_operator and !next_operator and
             index + 1 - start > 8 and breaks == 0)
         {
-            try emit_segment(out, line, start, index + 1, indent);
-            start = index + 1;
-            while (start < line.len and line[start] == ' ') start += 1;
+            start = try emit_break(out, line, start, index + 1, indent);
             breaks += 1;
         }
-        if (byte == ' ' and index + 1 - start >= limit / 3) {
+        if (byte == ' ' and index >= content_start and index + 1 - start >= limit / 3) {
             try emit_segment(out, line, start, index, indent);
             start = index + 1;
             breaks += 1;
@@ -330,6 +341,40 @@ test "split_wide_line breaks extern params without changing tokens" {
     try std.testing.expectEqualStrings(original.items, compact.items);
 }
 
+fn expect_wide_line_tokens_preserved(line: []const u8, limit: usize) !void {
+    const allocator = std.testing.allocator;
+    var out = std.ArrayList(u8).init(allocator);
+    defer out.deinit();
+    _ = try split_wide_line(&out, line, "    ", limit);
+
+    var compact = std.ArrayList(u8).init(allocator);
+    defer compact.deinit();
+    for (out.items) |byte| {
+        if (byte != '\n' and byte != ' ' and byte != '\t') try compact.append(byte);
+    }
+    var original = std.ArrayList(u8).init(allocator);
+    defer original.deinit();
+    for (line) |byte| {
+        if (byte != ' ' and byte != '\t') try original.append(byte);
+    }
+    try std.testing.expectEqualStrings(original.items, compact.items);
+
+    var lines = std.mem.splitScalar(u8, out.items, '\n');
+    while (lines.next()) |part| {
+        try std.testing.expect(part.len == 0 or std.mem.trim(u8, part, " \t").len > 0);
+        try std.testing.expect(!std.mem.endsWith(u8, part, " "));
+        try std.testing.expect(!std.mem.endsWith(u8, part, "\t"));
+    }
+}
+
+test "split_wide_line preserves assignment, bracket and quoted tokens" {
+    const indented = "                                return function_name(" ++
+        "argument_one, argument_two)[index] == expected;";
+    try expect_wide_line_tokens_preserved(indented, 60);
+    const quoted = "    result = call(\"a string with spaces, = [not syntax]\", ' ')[index];";
+    try expect_wide_line_tokens_preserved(quoted, 40);
+}
+
 /// Applies all count-checked Tiger Style repairs to one generated unit.
 pub fn repair(
     allocator: std.mem.Allocator,
@@ -348,7 +393,7 @@ pub fn repair(
         var lines = std.mem.splitScalar(u8, current, '\n');
         var round: usize = 0;
         while (lines.next()) |line| {
-            if (std.mem.indexOf(u8, line, "22250738585072014") != null) {
+            if (double_min_position(line) != null) {
                 splits += try emit_double_min(&out, line);
             } else if (line.len > 100) {
                 const raw_indent = line[0 .. line.len - std.mem.trimLeft(u8, line, " \t").len];
@@ -414,6 +459,15 @@ pub const renames = [_]Rename{
     .{ .from = "ULL_SUFFIX", .to = "ull_suffix" },
     .{ .from = "WL_CONTAINER_OF", .to = "wl_container_of" },
     .{ .from = "Nthreads", .to = "nthreads" },
+    .{ .from = "Binexp", .to = "binexp" },
+    .{ .from = "TaintedReturn", .to = "tainted_return" },
+    .{ .from = "_MarkAllocaS", .to = "mark_alloca_s" },
+    .{ .from = "_OSSwapInt16", .to = "os_swap_int16" },
+    .{ .from = "_OSSwapInt32", .to = "os_swap_int32" },
+    .{ .from = "_OSSwapInt64", .to = "os_swap_int64" },
+    .{ .from = "__ARM_ACLE_VERSION", .to = "arm_acle_version" },
+    .{ .from = "__INT64_C_SUFFIX__", .to = "int64_c_suffix" },
+    .{ .from = "__INTMAX_C_SUFFIX__", .to = "intmax_c_suffix" },
     .{ .from = "__DOUBLE_BITS", .to = "double_bits" },
     .{ .from = "__FLOAT_BITS", .to = "float_bits" },
     .{ .from = "__INT8_C", .to = "int8_c" },
@@ -491,6 +545,23 @@ test "replace_identifiers renames whole words but not string contents" {
     try std.testing.expect(std.mem.indexOf(u8, r.text, "int8_c") != null);
 }
 
+test "Cobra renames preserve diagnostic string literals" {
+    const allocator = std.testing.allocator;
+    const source =
+        \\pub fn Binexp() void { _ = printf("%d Binexp='\tlft: ", 1); }
+        \\pub fn TaintedReturn() void { _ = printf("\tTaintedReturn %s\n", "x"); }
+        \\fn call() void { Binexp(); TaintedReturn(); }
+    ;
+    const r = try replace_identifiers(allocator, source);
+    defer allocator.free(r.text);
+    try std.testing.expectEqual(@as(usize, 4), r.count);
+    try std.testing.expect(std.mem.indexOf(u8, r.text, "pub fn binexp()") != null);
+    try std.testing.expect(std.mem.indexOf(u8, r.text, "pub fn tainted_return()") != null);
+    try std.testing.expect(std.mem.indexOf(u8, r.text, "binexp(); tainted_return();") != null);
+    try std.testing.expect(std.mem.indexOf(u8, r.text, "\"%d Binexp='\\tlft: \"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, r.text, "\"\\tTaintedReturn %s\\n\"") != null);
+}
+
 /// Wraps a long `//` comment or splits one long string literal with `++`.
 /// String concatenation preserves the exact runtime bytes; comment wrapping
 /// changes no tokens. Returns the number of inserted breaks.
@@ -510,12 +581,15 @@ pub fn split_long_literal(
         var rest = trimmed[prefix_len..];
         var breaks: usize = 0;
         while (indent.len + prefix.len + rest.len > 100 and rest.len > 40) {
-            const cut = std.mem.lastIndexOfScalar(u8, rest[0..70], ' ') orelse 70;
+            var cut = std.mem.lastIndexOfScalar(u8, rest[0..70], ' ') orelse 70;
+            // Keep a separator at the start of the continuation instead of
+            // dropping it or leaving trailing whitespace on the prior line.
+            if (cut == 0) cut = 70;
             try out.appendSlice(indent);
             try out.appendSlice(prefix);
             try out.appendSlice(rest[0..cut]);
             try out.append('\n');
-            rest = rest[cut + 1 ..];
+            rest = rest[cut..];
             breaks += 1;
         }
         try out.appendSlice(indent);
@@ -575,17 +649,67 @@ test "split_long_literal preserves exact string bytes" {
     try std.testing.expect(std.mem.indexOf(u8, out.items, "eleven") != null);
 }
 
+fn expect_comment_preserved(line: []const u8) !void {
+    const allocator = std.testing.allocator;
+    var out = std.ArrayList(u8).init(allocator);
+    defer out.deinit();
+    try std.testing.expect(try split_long_literal(&out, line, "    ") > 0);
+
+    const original = std.mem.trimLeft(u8, line, " \t");
+    const prefix_len = if (std.mem.startsWith(u8, original, "///")) @as(usize, 4) else 3;
+    var reconstructed = std.ArrayList(u8).init(allocator);
+    defer reconstructed.deinit();
+    var lines = std.mem.splitScalar(u8, out.items, '\n');
+    while (lines.next()) |wrapped| {
+        const content = std.mem.trimLeft(u8, wrapped, " \t");
+        try std.testing.expect(std.mem.startsWith(u8, content, original[0..prefix_len]));
+        try reconstructed.appendSlice(content[prefix_len..]);
+        try std.testing.expect(!std.mem.endsWith(u8, wrapped, " "));
+        try std.testing.expect(!std.mem.endsWith(u8, wrapped, "\t"));
+    }
+    try std.testing.expectEqualStrings(original[prefix_len..], reconstructed.items);
+}
+
+test "split_long_literal preserves spaced comment text" {
+    const line = "    // alpha beta gamma delta epsilon zeta eta theta iota kappa " ++
+        "lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega";
+    try expect_comment_preserved(line);
+}
+
+test "split_long_literal preserves unbroken comment text" {
+    const repeated: [140]u8 = @splat('x');
+    const line = "    // " ++ repeated;
+    try expect_comment_preserved(line);
+}
+
+// Exact fixed-point DBL_MIN spelling emitted in x86_64-macos cobra_prog.zig.
+const zero_run: [307]u8 = @splat('0');
+const double_min_decimal = "0." ++ zero_run ++ "22250738585072014";
+const double_min_short = "2.2250738585072014e-308";
+
+fn double_min_position(line: []const u8) ?usize {
+    const position = std.mem.indexOf(u8, line, double_min_decimal) orelse return null;
+    if (position > 0) {
+        const before = line[position - 1];
+        if (is_ident_byte(before) or before == '.') return null;
+    }
+    const end = position + double_min_decimal.len;
+    if (end < line.len) {
+        const after = line[end];
+        if (is_ident_byte(after) or after == '.') return null;
+    }
+    return position;
+}
+
 /// Emits the shortest exactly-rounding form of the translated DBL_MIN literal.
 fn emit_double_min(out: *std.ArrayList(u8), line: []const u8) !usize {
-    const marker = "22250738585072014";
-    const position = std.mem.indexOf(u8, line, marker) orelse {
+    const position = double_min_position(line) orelse {
         try out.appendSlice(line);
         return 0;
     };
-    const start = std.mem.lastIndexOf(u8, line[0..position], "0.").?;
-    try out.appendSlice(line[0..start]);
-    try out.appendSlice("2.2250738585072014e-308");
-    try out.appendSlice(line[position + marker.len ..]);
+    try out.appendSlice(line[0..position]);
+    try out.appendSlice(double_min_short);
+    try out.appendSlice(line[position + double_min_decimal.len ..]);
     return 1;
 }
 
@@ -593,10 +717,36 @@ test "emit_double_min preserves the exact f64 value" {
     const allocator = std.testing.allocator;
     var out = std.ArrayList(u8).init(allocator);
     defer out.deinit();
-    const line = "@as(f64, 0.000022250738585072014);";
+    const prefix = "pub const minimum = @as(f64, ";
+    const suffix = ");";
+    const line = prefix ++ double_min_decimal ++ suffix;
+    try std.testing.expectEqual(@as(usize, 326), double_min_decimal.len);
     try std.testing.expectEqual(@as(usize, 1), try emit_double_min(&out, line));
-    try std.testing.expectEqualStrings(
-        "@as(f64, 2.2250738585072014e-308);",
-        out.items,
-    );
+    try std.testing.expectEqualStrings(prefix ++ double_min_short ++ suffix, out.items);
+
+    const number = out.items[prefix.len .. out.items.len - suffix.len];
+    const parsed = try std.fmt.parseFloat(f64, number);
+    const original = try std.fmt.parseFloat(f64, double_min_decimal);
+    const expected: f64 = 0x1p-1022;
+    const expected_bits = @as(u64, 0x0010000000000000);
+    try std.testing.expectEqual(expected_bits, @as(u64, @bitCast(original)));
+    try std.testing.expectEqual(expected_bits, @as(u64, @bitCast(expected)));
+    try std.testing.expectEqual(expected_bits, @as(u64, @bitCast(parsed)));
+}
+
+test "emit_double_min rejects tiny and embedded numeric literals" {
+    const allocator = std.testing.allocator;
+    var out = std.ArrayList(u8).init(allocator);
+    defer out.deinit();
+    const cases = [_][]const u8{
+        "@as(f64, 0.000022250738585072014);",
+        "@as(f64, 1" ++ double_min_decimal ++ ");",
+        "@as(f64, " ++ double_min_decimal ++ "0);",
+        "@as(f64, 12322250738585072014);",
+    };
+    for (cases) |line| {
+        out.clearRetainingCapacity();
+        try std.testing.expectEqual(@as(usize, 0), try emit_double_min(&out, line));
+        try std.testing.expectEqualStrings(line, out.items);
+    }
 }

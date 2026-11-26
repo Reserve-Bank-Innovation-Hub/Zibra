@@ -3751,56 +3751,52 @@ c_int {
                                 blk_2: {
                                     switch (e) {
                                         lnr_t => {
-                                
-                   return if (q.*.lnr ==
-        r.*.lnr) @as(c_int, 0) else @as(c_int,
-        1);
+                                            return
+        if (q.*.lnr == r.*.lnr) @as(c_int,
+        0) else @as(c_int, 1);
                                         },
                                         seq_t => {
-                                
-                   return if (q.*.seq ==
-        r.*.seq) @as(c_int, 0) else @as(c_int,
-        1);
+                                            return
+        if (q.*.seq == r.*.seq) @as(c_int,
+        0) else @as(c_int, 1);
                                         },
                                         mark_t => {
-                                
-                   return if (q.*.mark ==
-        r.*.mark) @as(c_int, 0) else @as(c_int,
-        1);
+                                            return
+        if (q.*.mark == r.*.mark) @as(c_int,
+        0) else @as(c_int, 1);
                                         },
                                         curly_t => {
-                                
-                   return if (@as(c_int,
-        q.*.curly) == @as(c_int, r.*.curly))
-        @as(c_int, 0) else @as(c_int, 1);
+                                            return
+        if (@as(c_int, q.*.curly) == @as(c_int,
+        r.*.curly)) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         round_t => {
-                                
-                   return if (@as(c_int,
-        q.*.round) == @as(c_int, r.*.round))
-        @as(c_int, 0) else @as(c_int, 1);
+                                            return
+        if (@as(c_int, q.*.round) == @as(c_int,
+        r.*.round)) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         bracket_t => {
-                                
-                   return if (@as(c_int,
-        q.*.bracket) == @as(c_int, r.*.bracket))
-        @as(c_int, 0) else @as(c_int, 1);
-                                        },
-                                        len_t => {
-                                
-                   return if (@as(c_int,
-        q.*.len) == @as(c_int, r.*.len))
-        @as(c_int, 0) else @as(c_int, 1);
-                                        },
-                                        txt_t => {
-                                
-                   return if (atoi(q.*.txt)
-        == atoi(r.*.txt)) @as(c_int, 0) else
+                                            return
+        if (@as(c_int, q.*.bracket) == @as(c_int,
+        r.*.bracket)) @as(c_int, 0) else
         @as(c_int, 1);
                                         },
+                                        len_t => {
+                                            return
+        if (@as(c_int, q.*.len) == @as(c_int,
+        r.*.len)) @as(c_int, 0) else @as(c_int,
+        1);
+                                        },
+                                        txt_t => {
+                                            return
+        if (atoi(q.*.txt) == atoi(r.*.txt))
+        @as(c_int, 0) else @as(c_int, 1);
+                                        },
                                         else => {
-                                
-                   _ = fprintf(stderr, "error: invalid use of %s in constraint\n",
+                                            _
+        = fprintf(stderr, "error: invalid use of %s in constraint\n",
         @as([*c]u8, @constCast("==")));
                                             break :blk_2;
                                         },
@@ -3810,56 +3806,52 @@ c_int {
                                 blk_2: {
                                     switch (e) {
                                         lnr_t => {
-                                
-                   return if (q.*.lnr !=
-        r.*.lnr) @as(c_int, 0) else @as(c_int,
-        1);
+                                            return
+        if (q.*.lnr != r.*.lnr) @as(c_int,
+        0) else @as(c_int, 1);
                                         },
                                         seq_t => {
-                                
-                   return if (q.*.seq !=
-        r.*.seq) @as(c_int, 0) else @as(c_int,
-        1);
+                                            return
+        if (q.*.seq != r.*.seq) @as(c_int,
+        0) else @as(c_int, 1);
                                         },
                                         mark_t => {
-                                
-                   return if (q.*.mark !=
-        r.*.mark) @as(c_int, 0) else @as(c_int,
-        1);
+                                            return
+        if (q.*.mark != r.*.mark) @as(c_int,
+        0) else @as(c_int, 1);
                                         },
                                         curly_t => {
-                                
-                   return if (@as(c_int,
-        q.*.curly) != @as(c_int, r.*.curly))
-        @as(c_int, 0) else @as(c_int, 1);
+                                            return
+        if (@as(c_int, q.*.curly) != @as(c_int,
+        r.*.curly)) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         round_t => {
-                                
-                   return if (@as(c_int,
-        q.*.round) != @as(c_int, r.*.round))
-        @as(c_int, 0) else @as(c_int, 1);
+                                            return
+        if (@as(c_int, q.*.round) != @as(c_int,
+        r.*.round)) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         bracket_t => {
-                                
-                   return if (@as(c_int,
-        q.*.bracket) != @as(c_int, r.*.bracket))
-        @as(c_int, 0) else @as(c_int, 1);
-                                        },
-                                        len_t => {
-                                
-                   return if (@as(c_int,
-        q.*.len) != @as(c_int, r.*.len))
-        @as(c_int, 0) else @as(c_int, 1);
-                                        },
-                                        txt_t => {
-                                
-                   return if (atoi(q.*.txt)
-        != atoi(r.*.txt)) @as(c_int, 0) else
+                                            return
+        if (@as(c_int, q.*.bracket) != @as(c_int,
+        r.*.bracket)) @as(c_int, 0) else
         @as(c_int, 1);
                                         },
+                                        len_t => {
+                                            return
+        if (@as(c_int, q.*.len) != @as(c_int,
+        r.*.len)) @as(c_int, 0) else @as(c_int,
+        1);
+                                        },
+                                        txt_t => {
+                                            return
+        if (atoi(q.*.txt) != atoi(r.*.txt))
+        @as(c_int, 0) else @as(c_int, 1);
+                                        },
                                         else => {
-                                
-                   _ = fprintf(stderr, "error: invalid use of %s in constraint\n",
+                                            _
+        = fprintf(stderr, "error: invalid use of %s in constraint\n",
         @as([*c]u8, @constCast("!=")));
                                             break :blk_2;
                                         },
@@ -4731,8 +4723,7 @@ pub const __SIZEOF_INT128__ = @as(c_int, 16);
 pub const __INTPTR_TYPE__ = c_long;
 pub const __UINTPTR_TYPE__ = c_ulong;
 pub const __INTMAX_TYPE__ = c_long;
-pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
-"identifier `L`");
+pub const intmax_c_suffix = @compileError("unable to translate macro: undefined identifier `L`");
 // <builtin>:116:9
 pub const __INTMAX_C = __helpers.l_suffix;
 pub const __UINTMAX_TYPE__ = c_ulong;
@@ -4773,7 +4764,7 @@ pub inline fn int32_c(c: anytype) @TypeOf(c) {
 pub const __INT64_TYPE__ = c_long;
 pub const __INT64_FMTd__ = "ld";
 pub const __INT64_FMTi__ = "li";
-pub const __INT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `L`");
+pub const int64_c_suffix = @compileError("unable to translate macro: undefined identifier `L`");
 // <builtin>:145:9
 pub const __INT64_C = __helpers.l_suffix;
 pub const __UINT8_TYPE__ = u8;

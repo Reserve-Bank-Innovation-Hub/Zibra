@@ -982,7 +982,7 @@ pub extern fn getrusage(c_int, [*c]struct_rusage) c_int;
 pub extern fn setpriority(c_int, id_t, c_int) c_int;
 pub extern fn setiopolicy_np(c_int, c_int, c_int) c_int;
 pub extern fn setrlimit(c_int, [*c]const struct_rlimit) c_int;
-pub fn _OSSwapInt16(arg__data: __uint16_t) callconv(.c) __uint16_t {
+pub fn os_swap_int16(arg__data: __uint16_t) callconv(.c) __uint16_t {
     var _data = arg__data;
     _ = &_data;
     return @bitCast(@as(c_short,
@@ -990,22 +990,22 @@ pub fn _OSSwapInt16(arg__data: __uint16_t) callconv(.c) __uint16_t {
     8))) | (@as(c_int, _data) >> @intCast(@as(c_int,
     8))))));
 }
-pub fn _OSSwapInt32(arg__data: __uint32_t) callconv(.c) __uint32_t {
+pub fn os_swap_int32(arg__data: __uint32_t) callconv(.c) __uint32_t {
     var _data = arg__data;
     _ = &_data;
     _data = @byteSwap(@as(__uint32_t, _data));
     return _data;
 }
-pub fn _OSSwapInt64(arg__data: __uint64_t) callconv(.c) __uint64_t {
+pub fn os_swap_int64(arg__data: __uint64_t) callconv(.c) __uint64_t {
     var _data = arg__data;
     _ = &_data;
     return @byteSwap(@as(c_ulong, @truncate(_data)));
 }
 // intermediate/targets/aarch64-macos/src/cobra_prog.c:792:16: warning:
-// struct demoted to opaque type - has bitfield
+//  struct demoted to opaque type - has bitfield
 const struct_unnamed_1 = opaque {};
 // intermediate/targets/aarch64-macos/src/cobra_prog.c:796:4: warning:
-// union demoted to opaque type - has opaque field
+//  union demoted to opaque type - has opaque field
 pub const union_wait = opaque {};
 pub extern fn wait([*c]c_int) pid_t;
 pub extern fn waitpid(pid_t, [*c]c_int, c_int) pid_t;
@@ -1164,12 +1164,12 @@ pub extern fn arc4random_buf(__buf: ?*anyopaque, __nbytes: usize) void;
 pub extern fn arc4random_stir() void;
 pub extern fn arc4random_uniform(__upper_bound: u32) u32;
 // intermediate/targets/aarch64-macos/src/cobra_prog.c:953:14: warning:
-// unsupported type: 'void (^)(void)'
+//  unsupported type: 'void (^)(void)'
 pub const atexit_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_prog.c:953:5
 
 // intermediate/targets/aarch64-macos/src/cobra_prog.c:955:38: warning:
-// unsupported type: 'int (^)(const void *, const void *)'
+//  unsupported type: 'int (^)(const void *, const void *)'
 pub const bsearch_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_prog.c:954:7
 pub extern fn cgetcap([*c]u8, [*c]const u8, c_int) [*c]u8;
@@ -1194,7 +1194,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/aarch64-macos/src/cobra_prog.c:978:22: warning:
-// unsupported type: 'int (^)(const void *, const void *)'
+//  unsupported type: 'int (^)(const void *, const void *)'
 pub const heapsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_prog.c:977:5
 pub extern fn mergesort(__base: ?*anyopaque,
@@ -1202,7 +1202,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/aarch64-macos/src/cobra_prog.c:983:22: warning:
-// unsupported type: 'int (^)(const void *, const void *)'
+//  unsupported type: 'int (^)(const void *, const void *)'
 pub const mergesort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_prog.c:982:5
 pub extern fn psort(__base: ?*anyopaque,
@@ -1210,7 +1210,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) void;
 // intermediate/targets/aarch64-macos/src/cobra_prog.c:989:22: warning:
-// unsupported type: 'int (^)(const void *, const void *)'
+//  unsupported type: 'int (^)(const void *, const void *)'
 pub const psort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_prog.c:988:6
 pub extern fn psort_r(__base: ?*anyopaque,
@@ -1219,7 +1219,7 @@ __compar: ?*const fn (?*anyopaque,
 ?*const anyopaque, ?*const anyopaque)
 callconv(.c) c_int) void;
 // intermediate/targets/aarch64-macos/src/cobra_prog.c:995:22: warning:
-// unsupported type: 'int (^)(const void *, const void *)'
+//  unsupported type: 'int (^)(const void *, const void *)'
 pub const qsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_prog.c:994:6
 pub extern fn qsort_r(__base: ?*anyopaque,
@@ -16824,8 +16824,8 @@ void {
                         blk_1: {
                             switch (rv.*.rtyp) {
                                 @as(Renum, VAL) => {
-                                
-           _ = fprintf(tfd, @ptrCast(@alignCast(&fms)),
+                                    _
+        = fprintf(tfd, @ptrCast(@alignCast(&fms)),
         @as(c_int, __zibra_cast: { const
         __zibra_value = rv.*.val; break :__zibra_cast
         __zibra_unchecked: { @setRuntimeSafety(false);
@@ -16838,8 +16838,8 @@ void {
                                     break :blk_1;
                                 },
                                 @as(Renum, PTR) => {
-                                
-           _ = fprintf(tfd, @ptrCast(@alignCast(&fms)),
+                                    _
+        = fprintf(tfd, @ptrCast(@alignCast(&fms)),
         @as(c_long, @intCast(@intFromPtr(rv.*.ptr))));
                                     break :blk_1;
                                 },
@@ -16881,14 +16881,14 @@ void {
                                     break :blk_1;
                                 },
                                 @as(Renum, STR) => {
-                                
-           _ = fprintf(tfd, @ptrCast(@alignCast(&fms)),
+                                    _
+        = fprintf(tfd, @ptrCast(@alignCast(&fms)),
         @as(f32, @floatCast(atof(rv.*.s))));
                                     break :blk_1;
                                 },
                                 @as(Renum, PTR) => {
-                                
-           _ = fprintf(tfd, @ptrCast(@alignCast(&fms)),
+                                    _
+        = fprintf(tfd, @ptrCast(@alignCast(&fms)),
         @as(c_long, @intCast(@intFromPtr(rv.*.ptr))));
                                     break :blk_1;
                                 },
@@ -17230,7 +17230,7 @@ ix: c_int) callconv(.c) void {
         sep[@bitCast(@as(isize, @intCast(ix)))].T_stop += 1;
     }
 }
-pub fn Binexp(arg_ref_p: [*c][*c]Prim,
+pub fn binexp(arg_ref_p: [*c][*c]Prim,
 arg_q: [*c]Lextok, arg_rv: [*c]Rtype,
 ix: c_int) callconv(.c) void {
     var ref_p = arg_ref_p;
@@ -20323,8 +20323,8 @@ pub fn sum_var(arg_s: [*c]const u8) callconv(.c) c_int {
                         blk: {
                             switch (n.*.rtyp) {
                                 @as(Renum, VAL) => {
-                                
-           j = __zibra_cast: { const __zibra_value
+                                    j
+        = __zibra_cast: { const __zibra_value
         = n.*.v; break :__zibra_cast __zibra_unchecked:
         { @setRuntimeSafety(false); break
         :__zibra_unchecked @intFromFloat(__zibra_value);
@@ -20333,12 +20333,11 @@ pub fn sum_var(arg_s: [*c]const u8) callconv(.c) c_int {
                                 },
                                 @as(Renum, STR) => {
                                     if (isdigit(@as(uchar, n.*.s[@as(c_int, 0)])) != 0) {
-                                
-               j = __zibra_cast: { const
-        __zibra_value = atof(n.*.s); break
-        :__zibra_cast __zibra_unchecked:
-        { @setRuntimeSafety(false); break
-        :__zibra_unchecked @intFromFloat(__zibra_value);
+                                        j
+        = __zibra_cast: { const __zibra_value
+        = atof(n.*.s); break :__zibra_cast
+        __zibra_unchecked: { @setRuntimeSafety(false);
+        break :__zibra_unchecked @intFromFloat(__zibra_value);
         }; };
                                     } else if (strlen(n.*.s) > @as(usize, 0)) {
                                         j = 1;
@@ -23052,7 +23051,7 @@ eval_prog(__zibra_v57648_ref_p, __zibra_v57654_q.*.lft, &__zibra_v57692_tmp, ix)
 __zibra_pc = 422; continue :__zibra_machine;
 },
 424 => {
-Binexp(__zibra_v57648_ref_p, __zibra_v57654_q, __zibra_v57660_rv, ix);
+binexp(__zibra_v57648_ref_p, __zibra_v57654_q, __zibra_v57660_rv, ix);
 __zibra_pc = 11; continue :__zibra_machine;
 },
 425 => {
@@ -27213,7 +27212,7 @@ pub const __ARM_STATE_ZT0 = @as(c_int, 1);
 pub const __ARM_ALIGN_MAX_STACK_PWR = @as(c_int, 4);
 pub const __ARM_FEATURE_NUMERIC_MAXMIN = @as(c_int, 1);
 pub const __ARM_FEATURE_DIRECTED_ROUNDING = @as(c_int, 1);
-pub inline fn __ARM_ACLE_VERSION(year:
+pub inline fn arm_acle_version(year:
 anytype, quarter: anytype, patch:
 anytype) @TypeOf(((@as(c_int, 100)
 * year) + (@as(c_int, 10) * quarter))
@@ -27332,8 +27331,7 @@ pub const __SIZEOF_INT128__ = @as(c_int, 16);
 pub const __INTPTR_TYPE__ = c_long;
 pub const __UINTPTR_TYPE__ = c_ulong;
 pub const __INTMAX_TYPE__ = c_long;
-pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
-"identifier `L`");
+pub const intmax_c_suffix = @compileError("unable to translate macro: undefined identifier `L`");
 // <builtin>:163:9
 pub const __INTMAX_C = __helpers.l_suffix;
 pub const __UINTMAX_TYPE__ = c_ulong;
@@ -27374,8 +27372,7 @@ pub inline fn int32_c(c: anytype) @TypeOf(c) {
 pub const __INT64_TYPE__ = c_longlong;
 pub const __INT64_FMTd__ = "lld";
 pub const __INT64_FMTi__ = "lli";
-pub const __INT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
-"identifier `LL`");
+pub const int64_c_suffix = @compileError("unable to translate macro: undefined identifier `LL`");
 // <builtin>:192:9
 pub const __INT64_C = __helpers.ll_suffix;
 pub const __UINT8_TYPE__ = u8;

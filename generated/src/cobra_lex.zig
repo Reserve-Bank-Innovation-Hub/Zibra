@@ -4168,8 +4168,7 @@ __zibra_pc = 102; continue :__zibra_machine;
 },
 104 => {
 _ = ((__zibra_v10842_n > @as(c_int, '0')) and (__zibra_v10842_n < @as(c_int, '5'))) or ((blk_1: {
-                                
-               __assert_fail("n > '0' && n < '5'",
+                                        __assert_fail("n > '0' && n < '5'",
         "upstream/src/cobra_lex.c", 1188,
         @ptrCast(@alignCast(&__zibra_v10828_static_local___func__.__func__)));
                                         break :blk_1 0;
@@ -4458,8 +4457,7 @@ pub const __SIZEOF_INT128__ = @as(c_int, 16);
 pub const __INTPTR_TYPE__ = c_long;
 pub const __UINTPTR_TYPE__ = c_ulong;
 pub const __INTMAX_TYPE__ = c_long;
-pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
-"identifier `L`");
+pub const intmax_c_suffix = @compileError("unable to translate macro: undefined identifier `L`");
 // <builtin>:116:9
 pub const __INTMAX_C = __helpers.l_suffix;
 pub const __UINTMAX_TYPE__ = c_ulong;
@@ -4500,7 +4498,7 @@ pub inline fn int32_c(c: anytype) @TypeOf(c) {
 pub const __INT64_TYPE__ = c_long;
 pub const __INT64_FMTd__ = "ld";
 pub const __INT64_FMTi__ = "li";
-pub const __INT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `L`");
+pub const int64_c_suffix = @compileError("unable to translate macro: undefined identifier `L`");
 // <builtin>:145:9
 pub const __INT64_C = __helpers.l_suffix;
 pub const __UINT8_TYPE__ = u8;

@@ -4558,11 +4558,11 @@ void {
                                 {
                                     g = m.*.bind.*.aref.*.bound;
                                     while (g != null) : (g = g.*.bound) {
-                                
-               _ = fprintf(fd, "ln %d%s",
-        g.*.lnr, if (g.*.bound != null) @as(
-        [*c]u8, @constCast(", ")) else @as(
-        [*c]u8, @constCast("")));
+                                        _
+        = fprintf(fd, "ln %d%s", g.*.lnr,
+        if (g.*.bound != null) @as([*c]u8,
+        @constCast(", ")) else @as([*c]u8,
+        @constCast("")));
                                     }
                                 }
                                 _ = fprintf(fd, "]");
@@ -4626,10 +4626,9 @@ void {
                                     break :blk;
                                 },
                                 else => {
-                                
-           show_line(fd, m.*.from.*.fnm,
-        0, a - @as(c_int, 5), a + @as(c_int,
-        5), a);
+                                    show_line(fd,
+        m.*.from.*.fnm, 0, a - @as(c_int,
+        5), a + @as(c_int, 5), a);
                                     break :blk;
                                 },
                             }
@@ -6067,8 +6066,7 @@ continue :__zibra_machine;
 },
 38 => {
 _ = (thrl[@bitCast(@as(isize, @intCast(__zibra_v23321_ix)))].prim_free != null) or ((blk: {
-                                
-                               __assert_fail("thrl[ix].prim_free",
+                                                        __assert_fail("thrl[ix].prim_free",
         "upstream/src/cobra_te.c", 3617,
         @ptrCast(@alignCast(&__zibra_v23327_static_local___func__.__func__)));
                                                         break :blk 0;
@@ -6091,8 +6089,7 @@ __zibra_pc = 41; continue :__zibra_machine;
 },
 43 => {
 _ = (thrl[@bitCast(@as(isize, @intCast(__zibra_v23321_ix)))].prim_stack != null) or ((blk: {
-                                
-                               __assert_fail("thrl[ix].prim_stack",
+                                                        __assert_fail("thrl[ix].prim_stack",
         "upstream/src/cobra_te.c", 3608,
         @ptrCast(@alignCast(&__zibra_v23327_static_local___func__.__func__)));
                                                         break :blk 0;
@@ -6668,8 +6665,7 @@ Seq))) < (@as(c_ulong, 8) *% @sizeOf(uint)))
 },
 155 => {
 _ = (thrl[@bitCast(@as(isize, @intCast(__zibra_v23321_ix)))].prim_free != null) or ((blk: {
-                                
-                           __assert_fail("thrl[ix].prim_free",
+                                                    __assert_fail("thrl[ix].prim_free",
         "upstream/src/cobra_te.c", 3400,
         @ptrCast(@alignCast(&__zibra_v23327_static_local___func__.__func__)));
                                                     break :blk 0;
@@ -6721,8 +6717,7 @@ __zibra_pc = 163; continue :__zibra_machine;
 },
 165 => {
 _ = (thrl[@bitCast(@as(isize, @intCast(__zibra_v23321_ix)))].prim_stack != null) or ((blk: {
-                                
-                           __assert_fail("thrl[ix].prim_stack",
+                                                    __assert_fail("thrl[ix].prim_stack",
         "upstream/src/cobra_te.c", 3385,
         @ptrCast(@alignCast(&__zibra_v23327_static_local___func__.__func__)));
                                                     break :blk 0;
@@ -6827,8 +6822,7 @@ __zibra_pc = 180; continue :__zibra_machine;
 },
 182 => {
 _ = (thrl[@bitCast(@as(isize, @intCast(__zibra_v23321_ix)))].prim_stack != null) or ((blk: {
-                                
-                           __assert_fail("thrl[ix].prim_stack",
+                                                    __assert_fail("thrl[ix].prim_stack",
         "upstream/src/cobra_te.c", 3317,
         @ptrCast(@alignCast(&__zibra_v23327_static_local___func__.__func__)));
                                                     break :blk 0;
@@ -6898,8 +6892,7 @@ Seq))) < (@as(c_ulong, 8) *% @sizeOf(uint)))
 },
 194 => {
 _ = (thrl[@bitCast(@as(isize, @intCast(__zibra_v23321_ix)))].prim_free != null) or ((blk: {
-                                
-                           __assert_fail("thrl[ix].prim_free",
+                                                    __assert_fail("thrl[ix].prim_free",
         "upstream/src/cobra_te.c", 3331,
         @ptrCast(@alignCast(&__zibra_v23327_static_local___func__.__func__)));
                                                     break :blk 0;
@@ -8237,8 +8230,8 @@ pub export fn cobra_te(arg_te: [*c]u8, arg_and: c_int, arg_inv: c_int, arg_topmo
                             fi = 0;
                             while (fi < Nfiles) : (fi += 1) {
                                 if (Fcount[@bitCast(@as(isize, @intCast(fi)))].s != null) {
-                                
-           if (strcmp(Fcount[@bitCast(@as(isize,
+                                    if
+        (strcmp(Fcount[@bitCast(@as(isize,
         @intCast(fi)))].s, m.*.from.*.fnm)
         == @as(c_int, 0)) {
                                         Fcount[@bitCast(@as(isize, @intCast(fi)))].n += 1;
@@ -8457,8 +8450,7 @@ pub const __SIZEOF_INT128__ = @as(c_int, 16);
 pub const __INTPTR_TYPE__ = c_long;
 pub const __UINTPTR_TYPE__ = c_ulong;
 pub const __INTMAX_TYPE__ = c_long;
-pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
-"identifier `L`");
+pub const intmax_c_suffix = @compileError("unable to translate macro: undefined identifier `L`");
 // <builtin>:116:9
 pub const __INTMAX_C = __helpers.l_suffix;
 pub const __UINTMAX_TYPE__ = c_ulong;
@@ -8499,7 +8491,7 @@ pub inline fn int32_c(c: anytype) @TypeOf(c) {
 pub const __INT64_TYPE__ = c_long;
 pub const __INT64_FMTd__ = "ld";
 pub const __INT64_FMTi__ = "li";
-pub const __INT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `L`");
+pub const int64_c_suffix = @compileError("unable to translate macro: undefined identifier `L`");
 // <builtin>:145:9
 pub const __INT64_C = __helpers.l_suffix;
 pub const __UINT8_TYPE__ = u8;

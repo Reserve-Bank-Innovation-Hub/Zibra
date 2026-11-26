@@ -954,7 +954,7 @@ pub fn t_hash(arg_s: [*c]const u8) callconv(.c) c_uint {
     ^ @as(c_uint, @bitCast(@as(c_int,
     @as(c_int, @as(i8, @bitCast(t))))));
 }
-pub fn TaintedReturn(arg_s: [*c]const u8, cid: c_int) callconv(.c) void {
+pub fn tainted_return(arg_s: [*c]const u8, cid: c_int) callconv(.c) void {
     @import("std").debug.assert(cid >= 0);
     @import("std").debug.assert(cid < Ncore);
     var s = arg_s;
@@ -1641,7 +1641,7 @@ pub export fn search_returns(arg_mycur: [*c]Prim, cid: c_int) void {
             s = r.*.nxt;
             while ((s != null) and (strcmp(s.*.txt, ";") != @as(c_int, 0))) {
                 if (s.*.mark != @as(c_int, 0)) {
-                    TaintedReturn(nm, cid);
+                    tainted_return(nm, cid);
                     cnt += 1;
                     break;
                 }
@@ -1825,8 +1825,7 @@ pub const __SIZEOF_INT128__ = @as(c_int, 16);
 pub const __INTPTR_TYPE__ = c_long;
 pub const __UINTPTR_TYPE__ = c_ulong;
 pub const __INTMAX_TYPE__ = c_long;
-pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
-"identifier `L`");
+pub const intmax_c_suffix = @compileError("unable to translate macro: undefined identifier `L`");
 // <builtin>:116:9
 pub const __INTMAX_C = __helpers.l_suffix;
 pub const __UINTMAX_TYPE__ = c_ulong;
@@ -1867,7 +1866,7 @@ pub inline fn int32_c(c: anytype) @TypeOf(c) {
 pub const __INT64_TYPE__ = c_long;
 pub const __INT64_FMTd__ = "ld";
 pub const __INT64_FMTi__ = "li";
-pub const __INT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `L`");
+pub const int64_c_suffix = @compileError("unable to translate macro: undefined identifier `L`");
 // <builtin>:145:9
 pub const __INT64_C = __helpers.l_suffix;
 pub const __UINT8_TYPE__ = u8;

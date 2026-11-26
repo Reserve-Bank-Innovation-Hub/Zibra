@@ -571,11 +571,11 @@ pub const struct___darwin_i386_thread_state = extern struct {
     __gs: c_uint,
 };
 // intermediate/targets/x86_64-macos/src/cobra_te.c:314:20: warning:
-// struct demoted to opaque type - has bitfield
+//  struct demoted to opaque type - has bitfield
 pub const struct___darwin_fp_control = opaque {};
 pub const __darwin_fp_control_t = struct___darwin_fp_control;
 // intermediate/targets/x86_64-macos/src/cobra_te.c:329:20: warning:
-// struct demoted to opaque type - has bitfield
+//  struct demoted to opaque type - has bitfield
 pub const struct___darwin_fp_status = opaque {};
 pub const __darwin_fp_status_t = struct___darwin_fp_status;
 pub const struct___darwin_mmst_reg = extern struct {
@@ -595,13 +595,13 @@ pub const struct___darwin_opmask_reg = extern struct {
     __opmask_reg: [8]u8,
 };
 // intermediate/targets/x86_64-macos/src/cobra_te.c:369:29: warning:
-// struct demoted to opaque type - has opaque field
+//  struct demoted to opaque type - has opaque field
 pub const struct___darwin_i386_float_state = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_te.c:404:29: warning:
-// struct demoted to opaque type - has opaque field
+//  struct demoted to opaque type - has opaque field
 pub const struct___darwin_i386_avx_state = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_te.c:448:29: warning:
-// struct demoted to opaque type - has opaque field
+//  struct demoted to opaque type - has opaque field
 pub const struct___darwin_i386_avx512_state = opaque {};
 pub const struct___darwin_i386_exception_state = extern struct {
     __trapno: __uint16_t,
@@ -627,10 +627,10 @@ pub const struct___x86_instruction_state = extern struct {
     __insn_cacheline: [64]__uint8_t,
 };
 // intermediate/targets/x86_64-macos/src/cobra_te.c:535:13: warning:
-// struct demoted to opaque type - has bitfield
+//  struct demoted to opaque type - has bitfield
 pub const struct___last_branch_record = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_te.c:544:13: warning:
-// struct demoted to opaque type - has bitfield
+//  struct demoted to opaque type - has bitfield
 pub const struct___last_branch_state = opaque {};
 pub const struct___x86_pagein_state = extern struct {
     __pagein_error: c_int,
@@ -666,13 +666,13 @@ pub const struct___darwin_x86_thread_full_state64 = extern struct {
     __gsbase: __uint64_t,
 };
 // intermediate/targets/x86_64-macos/src/cobra_te.c:588:29: warning:
-// struct demoted to opaque type - has opaque field
+//  struct demoted to opaque type - has opaque field
 pub const struct___darwin_x86_float_state64 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_te.c:631:29: warning:
-// struct demoted to opaque type - has opaque field
+//  struct demoted to opaque type - has opaque field
 pub const struct___darwin_x86_avx_state64 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_te.c:691:29: warning:
-// struct demoted to opaque type - has opaque field
+//  struct demoted to opaque type - has opaque field
 pub const struct___darwin_x86_avx512_state64 = opaque {};
 pub const struct___darwin_x86_exception_state64 = extern struct {
     __trapno: __uint16_t,
@@ -694,31 +694,31 @@ pub const struct___darwin_x86_cpmu_state64 = extern struct {
     __ctrs: [16]__uint64_t,
 };
 // intermediate/targets/x86_64-macos/src/cobra_te.c:814:35: warning:
-// struct demoted to opaque type - has opaque field
+//  struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext32 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_te.c:820:33: warning:
-// struct demoted to opaque type - has opaque field
+//  struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx32 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_te.c:826:36: warning:
-// struct demoted to opaque type - has opaque field
+//  struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx512_32 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_te.c:832:36: warning:
-// struct demoted to opaque type - has opaque field
+//  struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext64 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_te.c:838:36: warning:
-// struct demoted to opaque type - has opaque field
+//  struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext64_full = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_te.c:844:34: warning:
-// struct demoted to opaque type - has opaque field
+//  struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx64 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_te.c:850:34: warning:
-// struct demoted to opaque type - has opaque field
+//  struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx64_full = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_te.c:856:37: warning:
-// struct demoted to opaque type - has opaque field
+//  struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx512_64 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_te.c:862:37: warning:
-// struct demoted to opaque type - has opaque field
+//  struct demoted to opaque type - has opaque field
 pub const struct___darwin_mcontext_avx512_64_full = opaque {};
 pub const mcontext_t = ?*struct___darwin_mcontext64;
 pub const pthread_attr_t = __darwin_pthread_attr_t;
@@ -1065,7 +1065,7 @@ pub extern fn getrusage(c_int, [*c]struct_rusage) c_int;
 pub extern fn setpriority(c_int, id_t, c_int) c_int;
 pub extern fn setiopolicy_np(c_int, c_int, c_int) c_int;
 pub extern fn setrlimit(c_int, [*c]const struct_rlimit) c_int;
-pub fn _OSSwapInt16(arg__data: __uint16_t) callconv(.c) __uint16_t {
+pub fn os_swap_int16(arg__data: __uint16_t) callconv(.c) __uint16_t {
     var _data = arg__data;
     _ = &_data;
     return @bitCast(@as(c_short,
@@ -1073,21 +1073,21 @@ pub fn _OSSwapInt16(arg__data: __uint16_t) callconv(.c) __uint16_t {
     8))) | (@as(c_int, _data) >> @intCast(@as(c_int,
     8))))));
 }
-pub fn _OSSwapInt32(arg__data: __uint32_t) callconv(.c) __uint32_t {
+pub fn os_swap_int32(arg__data: __uint32_t) callconv(.c) __uint32_t {
     var _data = arg__data;
     _ = &_data;
     return @byteSwap(@as(__uint32_t, _data));
 }
-pub fn _OSSwapInt64(arg__data: __uint64_t) callconv(.c) __uint64_t {
+pub fn os_swap_int64(arg__data: __uint64_t) callconv(.c) __uint64_t {
     var _data = arg__data;
     _ = &_data;
     return @byteSwap(@as(c_ulong, @truncate(_data)));
 }
 // intermediate/targets/x86_64-macos/src/cobra_te.c:1242:16: warning:
-// struct demoted to opaque type - has bitfield
+//  struct demoted to opaque type - has bitfield
 const struct_unnamed_2 = opaque {};
 // intermediate/targets/x86_64-macos/src/cobra_te.c:1246:4: warning:
-// union demoted to opaque type - has opaque field
+//  union demoted to opaque type - has opaque field
 pub const union_wait = opaque {};
 pub extern fn wait([*c]c_int) pid_t;
 pub extern fn waitpid(pid_t, [*c]c_int, c_int) pid_t;
@@ -1246,12 +1246,12 @@ pub extern fn arc4random_buf(__buf: ?*anyopaque, __nbytes: usize) void;
 pub extern fn arc4random_stir() void;
 pub extern fn arc4random_uniform(__upper_bound: u32) u32;
 // intermediate/targets/x86_64-macos/src/cobra_te.c:1403:14: warning:
-// unsupported type: 'void (^)(void)'
+//  unsupported type: 'void (^)(void)'
 pub const atexit_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src/cobra_te.c:1403:5
 
 // intermediate/targets/x86_64-macos/src/cobra_te.c:1405:38: warning:
-// unsupported type: 'int (^)(const void *, const void *)'
+//  unsupported type: 'int (^)(const void *, const void *)'
 pub const bsearch_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src/cobra_te.c:1404:7
 pub extern fn cgetcap([*c]u8, [*c]const u8, c_int) [*c]u8;
@@ -1276,7 +1276,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/x86_64-macos/src/cobra_te.c:1428:22: warning:
-// unsupported type: 'int (^)(const void *, const void *)'
+//  unsupported type: 'int (^)(const void *, const void *)'
 pub const heapsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src/cobra_te.c:1427:5
 pub extern fn mergesort(__base: ?*anyopaque,
@@ -1284,7 +1284,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) c_int;
 // intermediate/targets/x86_64-macos/src/cobra_te.c:1433:22: warning:
-// unsupported type: 'int (^)(const void *, const void *)'
+//  unsupported type: 'int (^)(const void *, const void *)'
 pub const mergesort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src/cobra_te.c:1432:5
 pub extern fn psort(__base: ?*anyopaque,
@@ -1292,7 +1292,7 @@ __nel: usize, __width: usize, __compar:
 ?*const fn (?*const anyopaque, ?*const
 anyopaque) callconv(.c) c_int) void;
 // intermediate/targets/x86_64-macos/src/cobra_te.c:1439:22: warning:
-// unsupported type: 'int (^)(const void *, const void *)'
+//  unsupported type: 'int (^)(const void *, const void *)'
 pub const psort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src/cobra_te.c:1438:6
 pub extern fn psort_r(__base: ?*anyopaque,
@@ -1301,7 +1301,7 @@ __compar: ?*const fn (?*anyopaque,
 ?*const anyopaque, ?*const anyopaque)
 callconv(.c) c_int) void;
 // intermediate/targets/x86_64-macos/src/cobra_te.c:1445:22: warning:
-// unsupported type: 'int (^)(const void *, const void *)'
+//  unsupported type: 'int (^)(const void *, const void *)'
 pub const qsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/x86_64-macos/src/cobra_te.c:1444:6
 pub extern fn qsort_r(__base: ?*anyopaque,
@@ -5967,8 +5967,8 @@ void {
         +% @as(usize, 3)) < @sizeOf(@TypeOf(bvars)))
         {
                                 if (@as(c_int, bvars[@as(c_int, 0)]) != @as(c_int, '\x00')) {
-                                
-           _ = __strcat_chk(@ptrCast(@alignCast(&bvars)),
+                                    _
+        = __strcat_chk(@ptrCast(@alignCast(&bvars)),
         ", ", __zibra_object_size(&bvars,
         if (@as(c_int, 2) > @as(c_int, 1))
         @as(c_int, 1) else @as(c_int, 0)));
@@ -6058,11 +6058,11 @@ void {
                                 {
                                     g = m.*.bind.*.aref.*.bound;
                                     while (g != null) : (g = g.*.bound) {
-                                
-               _ = fprintf(fd, "ln %d%s",
-        g.*.lnr, if (g.*.bound != null) @as(
-        [*c]u8, @constCast(", ")) else @as(
-        [*c]u8, @constCast("")));
+                                        _
+        = fprintf(fd, "ln %d%s", g.*.lnr,
+        if (g.*.bound != null) @as([*c]u8,
+        @constCast(", ")) else @as([*c]u8,
+        @constCast("")));
                                     }
                                 }
                                 _ = fprintf(fd, "]");
@@ -6126,10 +6126,9 @@ void {
                                     break :blk;
                                 },
                                 else => {
-                                
-           show_line(fd, m.*.from.*.fnm,
-        0, a - @as(c_int, 5), a + @as(c_int,
-        5), a);
+                                    show_line(fd,
+        m.*.from.*.fnm, 0, a - @as(c_int,
+        5), a + @as(c_int, 5), a);
                                     break :blk;
                                 },
                             }
@@ -9758,8 +9757,8 @@ pub export fn cobra_te(arg_te: [*c]u8, arg_and: c_int, arg_inv: c_int, arg_topmo
                             fi = 0;
                             while (fi < Nfiles) : (fi += 1) {
                                 if (Fcount[@bitCast(@as(isize, @intCast(fi)))].s != null) {
-                                
-           if (strcmp(Fcount[@bitCast(@as(isize,
+                                    if
+        (strcmp(Fcount[@bitCast(@as(isize,
         @intCast(fi)))].s, m.*.from.*.fnm)
         == @as(c_int, 0)) {
                                         Fcount[@bitCast(@as(isize, @intCast(fi)))].n += 1;
@@ -10007,8 +10006,7 @@ pub const __SIZEOF_INT128__ = @as(c_int, 16);
 pub const __INTPTR_TYPE__ = c_long;
 pub const __UINTPTR_TYPE__ = c_ulong;
 pub const __INTMAX_TYPE__ = c_long;
-pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
-"identifier `L`");
+pub const intmax_c_suffix = @compileError("unable to translate macro: undefined identifier `L`");
 // <builtin>:138:9
 pub const __INTMAX_C = __helpers.l_suffix;
 pub const __UINTMAX_TYPE__ = c_ulong;
@@ -10049,8 +10047,7 @@ pub inline fn int32_c(c: anytype) @TypeOf(c) {
 pub const __INT64_TYPE__ = c_longlong;
 pub const __INT64_FMTd__ = "lld";
 pub const __INT64_FMTi__ = "lli";
-pub const __INT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
-"identifier `LL`");
+pub const int64_c_suffix = @compileError("unable to translate macro: undefined identifier `LL`");
 // <builtin>:167:9
 pub const __INT64_C = __helpers.ll_suffix;
 pub const __UINT8_TYPE__ = u8;
