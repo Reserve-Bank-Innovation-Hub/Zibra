@@ -990,6 +990,30 @@ test "numeric-extension deterministic integer operations preserve exact values" 
     }
 }
 
+const mode_cases = [_]struct {
+    name: []const u8,
+    args: []const []const u8,
+    term: std.process.Child.Term,
+    stdout: ?[]const u8 = null,
+    stderr: ?[]const u8 = null,
+    fragments: []const []const u8 = &.{},
+}{
+    .{ .name = "mode-pattern", .args = &.{ "-n", "-pe", "alpha", "evidence/cli-mode-source.c" }, .term = .{ .exited = 0 }, .fragments = &.{ "2 patterns matched", "2 of 2 patterns printed" } },
+    .{ .name = "mode-insensitive", .args = &.{ "-n", "-i", "-pe", "alpha", "evidence/cli-mode-source.c" }, .term = .{ .exited = 0 }, .fragments = &.{ "4 patterns matched", "4 of 4 patterns printed" } },
+    .{ .name = "mode-grep-hit", .args = &.{ "-n", "-tgrep", "-pe", "alpha", "evidence/cli-mode-source.c" }, .term = .{ .exited = 0 }, .fragments = &.{ "2 patterns matched", "2 of 2 patterns printed" } },
+    .{ .name = "mode-grep-miss", .args = &.{ "-n", "-tgrep", "-pe", "missing", "evidence/cli-mode-source.c" }, .term = .{ .exited = 1 }, .stdout = "0 patterns matched\n" },
+    .{ .name = "mode-grep-insensitive", .args = &.{ "-n", "-tgrep", "-i", "-pe", "alpha", "evidence/cli-mode-source.c" }, .term = .{ .exited = 0 }, .fragments = &.{ "4 patterns matched", "4 of 4 patterns printed" } },
+    .{ .name = "mode-quiet", .args = &.{ "-n", "-quiet", "-pe", "alpha", "evidence/cli-mode-source.c" }, .term = .{ .exited = 0 }, .fragments = &.{"2 of 2 patterns printed"} },
+    .{ .name = "mode-terse", .args = &.{ "-n", "-terse", "-pe", "alpha", "evidence/cli-mode-source.c" }, .term = .{ .exited = 0 }, .fragments = &.{ "2 of 2 patterns printed", "int ALPHA = 2;" } },
+    .{ .name = "mode-unnumbered", .args = &.{ "-n", "-u", "-pe", "alpha", "evidence/cli-mode-source.c" }, .term = .{ .exited = 0 }, .fragments = &.{ "2 patterns matched", "int alpha = 1;" } },
+    .{ .name = "mode-scrub", .args = &.{ "-n", "-scrub", "-pe", "alpha", "evidence/cli-mode-source.c" }, .term = .{ .exited = 0 }, .fragments = &.{ "2 patterns matched", "cobra00001 <Med>", "cobra00002 <Med>" } },
+    .{ .name = "mode-var", .args = &.{ "-n", "-var", "TARGET=alpha", "-f", "evidence/cli-var.cobra", "evidence/cli-mode-source.c" }, .term = .{ .exited = 0 }, .fragments = &.{ "alpha = 1", "return alpha + ALPHA" } },
+    .{ .name = "mode-var-override-hit", .args = &.{ "-n", "-var", "TARGET=missing", "-var", "TARGET=alpha", "-f", "evidence/cli-var.cobra", "evidence/cli-mode-source.c" }, .term = .{ .exited = 0 }, .fragments = &.{ "alpha = 1", "return alpha + ALPHA" } },
+    .{ .name = "mode-var-override-miss", .args = &.{ "-n", "-var", "TARGET=alpha", "-var", "TARGET=missing", "-f", "evidence/cli-var.cobra", "evidence/cli-mode-source.c" }, .term = .{ .exited = 0 }, .stdout = "" },
+    .{ .name = "mode-var-empty", .args = &.{ "-n", "-var", "TARGET=", "-f", "evidence/cli-var.cobra", "evidence/cli-mode-source.c" }, .term = .{ .exited = 0 }, .stdout = "", .stderr = "invalid query - mark '' - ''" },
+    .{ .name = "mode-var-malformed", .args = &.{ "-n", "-var", "TARGET", "-f", "evidence/cli-var.cobra", "evidence/cli-mode-source.c" }, .term = .{ .exited = 1 }, .stdout = "", .stderr = "unrecognized option -'TARGET'" },
+};
+
 test "mode-extension option combinations preserve parser substitution and grep status" {
     const source = "int alpha = 1;\nint ALPHA = 2;\nint beta = 3;\nint main(void) { return alpha + ALPHA; }\n";
     const rule = "requires 5.0\n\ndef ShowToken()\n  m TARGET;\n  p;\nend\n\nShowToken()\n";
@@ -997,31 +1021,8 @@ test "mode-extension option combinations preserve parser substitution and grep s
     const rule_path = "evidence/cli-var.cobra";
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = source_path, .data = source });
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = rule_path, .data = rule });
-    const cases = [_]struct {
-        name: []const u8,
-        args: []const []const u8,
-        term: std.process.Child.Term,
-        stdout: ?[]const u8 = null,
-        stderr: ?[]const u8 = null,
-        fragments: []const []const u8 = &.{},
-    }{
-        .{ .name = "mode-pattern", .args = &.{ "-n", "-pe", "alpha", source_path }, .term = .{ .exited = 0 }, .fragments = &.{ "2 patterns matched", "2 of 2 patterns printed" } },
-        .{ .name = "mode-insensitive", .args = &.{ "-n", "-i", "-pe", "alpha", source_path }, .term = .{ .exited = 0 }, .fragments = &.{ "4 patterns matched", "4 of 4 patterns printed" } },
-        .{ .name = "mode-grep-hit", .args = &.{ "-n", "-tgrep", "-pe", "alpha", source_path }, .term = .{ .exited = 0 }, .fragments = &.{ "2 patterns matched", "2 of 2 patterns printed" } },
-        .{ .name = "mode-grep-miss", .args = &.{ "-n", "-tgrep", "-pe", "missing", source_path }, .term = .{ .exited = 1 }, .stdout = "0 patterns matched\n" },
-        .{ .name = "mode-grep-insensitive", .args = &.{ "-n", "-tgrep", "-i", "-pe", "alpha", source_path }, .term = .{ .exited = 0 }, .fragments = &.{ "4 patterns matched", "4 of 4 patterns printed" } },
-        .{ .name = "mode-quiet", .args = &.{ "-n", "-quiet", "-pe", "alpha", source_path }, .term = .{ .exited = 0 }, .fragments = &.{"2 of 2 patterns printed"} },
-        .{ .name = "mode-terse", .args = &.{ "-n", "-terse", "-pe", "alpha", source_path }, .term = .{ .exited = 0 }, .fragments = &.{ "2 of 2 patterns printed", "int ALPHA = 2;" } },
-        .{ .name = "mode-unnumbered", .args = &.{ "-n", "-u", "-pe", "alpha", source_path }, .term = .{ .exited = 0 }, .fragments = &.{ "2 patterns matched", "int alpha = 1;" } },
-        .{ .name = "mode-scrub", .args = &.{ "-n", "-scrub", "-pe", "alpha", source_path }, .term = .{ .exited = 0 }, .fragments = &.{ "2 patterns matched", "cobra00001 <Med>", "cobra00002 <Med>" } },
-        .{ .name = "mode-var", .args = &.{ "-n", "-var", "TARGET=alpha", "-f", rule_path, source_path }, .term = .{ .exited = 0 }, .fragments = &.{ "alpha = 1", "return alpha + ALPHA" } },
-        .{ .name = "mode-var-override-hit", .args = &.{ "-n", "-var", "TARGET=missing", "-var", "TARGET=alpha", "-f", rule_path, source_path }, .term = .{ .exited = 0 }, .fragments = &.{ "alpha = 1", "return alpha + ALPHA" } },
-        .{ .name = "mode-var-override-miss", .args = &.{ "-n", "-var", "TARGET=alpha", "-var", "TARGET=missing", "-f", rule_path, source_path }, .term = .{ .exited = 0 }, .stdout = "" },
-        .{ .name = "mode-var-empty", .args = &.{ "-n", "-var", "TARGET=", "-f", rule_path, source_path }, .term = .{ .exited = 0 }, .stdout = "", .stderr = "invalid query - mark '' - ''" },
-        .{ .name = "mode-var-malformed", .args = &.{ "-n", "-var", "TARGET", "-f", rule_path, source_path }, .term = .{ .exited = 1 }, .stdout = "", .stderr = "unrecognized option -'TARGET'" },
-    };
     var failures: usize = 0;
-    for (cases) |case| {
+    for (mode_cases) |case| {
         check(case.name, case.args) catch |err| {
             std.debug.print("case {s}: {s}\n", .{ case.name, @errorName(err) });
             failures += 1;
@@ -1031,6 +1032,9 @@ test "mode-extension option combinations preserve parser substitution and grep s
         if (case.fragments.len != 0) try require_observation(case.name, case.fragments, &.{});
     }
     try std.testing.expectEqual(@as(usize, 0), failures);
+}
+
+test "mode-extension streaming input preserves exact limits" {
     var stream_source: std.Io.Writer.Allocating = .init(a);
     defer stream_source.deinit();
     for (0..128) |index|
@@ -1049,6 +1053,13 @@ test "mode-extension option combinations preserve parser substitution and grep s
     const stream_after = try std.Io.Dir.cwd().readFileAlloc(io, stream_path, a, .limited(4096));
     defer a.free(stream_after);
     try std.testing.expectEqualStrings(stream_source.written(), stream_after);
+}
+
+test "mode-extension cross-block and cross-global preserve exact observations" {
+    const source_path = "evidence/cli-mode-source.c";
+    const rule_path = "evidence/cli-var.cobra";
+    const source = "int alpha = 1;\nint ALPHA = 2;\nint beta = 3;\nint main(void) { return alpha + ALPHA; }\n";
+    const rule = "requires 5.0\n\ndef ShowToken()\n  m TARGET;\n  p;\nend\n\nShowToken()\n";
     const left_path = "evidence/cli-cross-left.c";
     const right_path = "evidence/cli-cross-right.c";
     const left_source = "int alpha\n";
