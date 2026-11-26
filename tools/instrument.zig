@@ -20,7 +20,7 @@ const c_traced_add_file_call = "(void) zibra_trace_add_file(s, cid, 1);";
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
     const allocator = init.arena.allocator();
-    try std.Io.Dir.cwd().createDirPath(io, root ++ "/generated/src");
+    try std.Io.Dir.cwd().createDirPath(io, root ++ "/reference/generated/src");
     try instrument_generated(io, allocator);
     // The CLI dispatches `zibra mcp` before Cobra runs, so the trace tree needs
     // the same `src/` modules to link; copy them verbatim.
@@ -35,7 +35,7 @@ pub fn main(init: std.process.Init) !void {
 
 /// Writes a traced copy of every file in generated/src.
 fn instrument_generated(io: std.Io, allocator: std.mem.Allocator) !void {
-    var dir = try std.Io.Dir.cwd().openDir(io, "generated/src", .{ .iterate = true });
+    var dir = try std.Io.Dir.cwd().openDir(io, "reference/generated/src", .{ .iterate = true });
     defer dir.close(io);
     var iter = dir.iterate();
     while (try iter.next(io)) |entry| {
@@ -48,7 +48,7 @@ fn instrument_generated(io: std.Io, allocator: std.mem.Allocator) !void {
             .limited(generated_bytes_max),
         );
         const output = try rewrite_generated(allocator, entry.name, source);
-        const dest = try std.fmt.allocPrint(allocator, root ++ "/generated/src/{s}", .{entry.name});
+        const dest = try std.fmt.allocPrint(allocator, root ++ "/reference/generated/src/{s}", .{entry.name});
         assert(std.mem.startsWith(u8, dest, root ++ "/"));
         try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = dest, .data = output });
     }
@@ -145,7 +145,7 @@ fn instrument_main(io: std.Io, allocator: std.mem.Allocator) !void {
 
 /// Writes the C reference unit with its single file-load site traced.
 fn instrument_c_prep(io: std.Io, allocator: std.mem.Allocator) !void {
-    const c_path = "upstream/src/cobra_prep.c";
+    const c_path = "reference/upstream/src/cobra_prep.c";
     const c_source = try std.Io.Dir.cwd().readFileAlloc(
         io,
         c_path,

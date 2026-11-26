@@ -187,15 +187,13 @@ fn failure(err: core.Error) anyerror {
         error.MissingPath,
         error.MissingPaths,
         error.MissingExpression,
-        error.MissingScript,
-        error.MissingRules,
         // Only a `command` request carries a script; `analyze` never reaches
         // these, so they are unreachable for the server.
         error.MissingScript,
         error.InvalidScript,
+        error.MissingRules,
         error.MultipleRules,
         error.InvalidPath,
-        error.InvalidScript,
         => error.AnalyzerFailed,
     };
 }
