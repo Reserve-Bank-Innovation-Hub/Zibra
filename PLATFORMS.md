@@ -29,10 +29,10 @@ zig build install apps references -Dtarget=aarch64-macos \
 
 Each prefix contains 27 translated executables in `bin/` and 27 independently
 compiled original C references in `reference/`. Rules and configurations remain
-data under `upstream/`. On the destination Mac, an ordinary command is:
+data under `reference/upstream/`. On the destination Mac, an ordinary command is:
 
 ```sh
-C_BASE=/path/to/zibra/upstream/rules /path/to/zibra/bin/zibra \
+C_BASE=/path/to/zibra/reference/upstream/rules /path/to/zibra/bin/zibra \
   -n -c 'm int; p' input.c
 ```
 
@@ -111,8 +111,8 @@ is required for ordinary `-n` queries on a compatible Windows installation.
 For example, from the source/package directory in a Windows command prompt:
 
 ```bat
-set C_BASE=upstream/rules
-zig-out\x86_64-windows-gnu\bin\zibra.exe -n -c "m int; p" upstream/src/cobra_sym.c
+set C_BASE=reference/upstream/rules
+zig-out\x86_64-windows-gnu\bin\zibra.exe -n -c "m int; p" reference/upstream/src/cobra_sym.c
 zig-out\x86_64-windows-gnu\tests\zibra-windows-reference-tests.exe
 zig-out\x86_64-windows-gnu\tests\zibra-windows-runtime-tests.exe
 zig-out\x86_64-windows-gnu\tests\zibra-windows-differential.exe

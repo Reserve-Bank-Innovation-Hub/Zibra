@@ -6,7 +6,7 @@
 # equal-or-better than the recorded baseline, and no slower than Cobra itself.
 #
 # Usage: tools/bench.sh [corpus] [runs]
-#   corpus  source file to analyse (default: upstream/src/cobra_lib.c)
+#   corpus  source file to analyse (default: reference/upstream/src/cobra_lib.c)
 #   runs    timed repetitions (default: 7)
 #
 # The engine is pinned to one CPU when `taskset` is available, so a busy host
@@ -16,7 +16,7 @@ set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 engine="$root/zig-out/bin/zibra"
 reference="$root/zig-out/bin/cobra"
-corpus="${1:-$root/upstream/src/cobra_lib.c}"
+corpus="${1:-$root/reference/upstream/src/cobra_lib.c}"
 runs="${2:-7}"
 
 if [ ! -x "$engine" ]; then

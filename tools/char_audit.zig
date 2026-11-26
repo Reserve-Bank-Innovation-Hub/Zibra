@@ -55,9 +55,9 @@ pub fn main(init: std.process.Init) !void {
     std.debug.print("{d} units, {d} plain-char numeric promotions\n", .{ paths.len, rows });
 }
 
-/// Returns the sorted paths of every C file below upstream/, relative to it.
+/// Returns the sorted paths of every C file below reference/upstream/, relative to it.
 fn collect_sources(io: std.Io, allocator: std.mem.Allocator) ![]const []const u8 {
-    var dir = try std.Io.Dir.cwd().openDir(io, "upstream", .{ .iterate = true });
+    var dir = try std.Io.Dir.cwd().openDir(io, "reference/upstream", .{ .iterate = true });
     defer dir.close(io);
     var paths: std.ArrayList([]const u8) = .empty;
     var walk = try dir.walk(allocator);

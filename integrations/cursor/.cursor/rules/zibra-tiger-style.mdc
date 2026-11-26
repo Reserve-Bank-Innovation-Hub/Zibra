@@ -18,20 +18,20 @@ caveat that does not apply:
 
 ```
 reference/rules/tiger/
-  tiger_style.cobra          language-neutral patterns
-  tiger_style_c.cobra        C/C++ specifics: allocation, preprocessor
-  tiger_style_java.cobra     GC-aware variant
-  tiger_style_python.cobra   no-preprocessor variant
-  tiger_style_rust.cobra     ownership/unsafe variant
+  tiger_style.zibra          language-neutral patterns
+  tiger_style_c.zibra        C/C++ specifics: allocation, preprocessor
+  tiger_style_java.zibra     GC-aware variant
+  tiger_style_python.zibra   no-preprocessor variant
+  tiger_style_rust.zibra     ownership/unsafe variant
 ```
 
-Repositories that predate the restructure may keep the single C/C++ script at
-`rules/main/tiger_style.cobra`. Check which layout exists before running, and
+This tree keeps the single C/C++ script at
+`reference/rules/main/tiger_style.zibra`. Check which layout exists before running, and
 say which path and variant you used. Installed distributions place the rule
 library under the prefix's `share/zibra/`.
 
 For C, C++, Java, Python and Rust, select the matching variant plus the neutral
-`tiger_style.cobra`. For Go, JavaScript, TypeScript and Ada there is no
+`tiger_style.zibra`. For Go, JavaScript, TypeScript and Ada there is no
 variant-specific file in this tree: use the neutral ruleset and the default the
 language reports in `list_languages`. Do not invent a variant name. Prefer
 asking the server to resolve the ruleset through the tool's `rules` argument
@@ -54,7 +54,7 @@ over hard-coding a filename.
 Equivalent CLI form, for reproducing a result outside the MCP server:
 
 ```sh
-zibra -n -f reference/rules/tiger/tiger_style.cobra file.c
+zibra -n -f reference/rules/tiger/tiger_style.zibra file.c
 ```
 
 `-n` disables preprocessing for the pattern scripts, matching how the ruleset

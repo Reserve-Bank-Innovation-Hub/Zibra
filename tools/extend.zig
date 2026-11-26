@@ -25,7 +25,7 @@
 //! regenerate.zig and replay.zig apply `extend` as the last stage of
 //! `finish_unit`. `extend FILE...` (Zig 0.17.1) applies it in place to already
 //! generated units of the named upstream paths: `extend src/cobra_lex.c
-//! generated/src/cobra_lex.zig ...`.
+//! reference/generated/src/cobra_lex.zig ...`.
 const std = @import("std");
 const assert = std.debug.assert;
 
@@ -250,7 +250,7 @@ pub fn main(init: std.process.Init) !void {
     }
 }
 
-/// Applies the extensions for upstream unit `path` (relative to upstream/).
+/// Applies the extensions for upstream unit `path` (relative to reference/upstream/).
 pub fn extend(allocator: std.mem.Allocator, input: []const u8, path: []const u8) ![]const u8 {
     assert(std.mem.endsWith(u8, path, ".c"));
     if (std.mem.find(u8, input, marker) != null) {

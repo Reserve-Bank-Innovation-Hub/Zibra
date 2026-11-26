@@ -57,7 +57,7 @@ pub fn build(b: *std.Build) void {
     // Recheck external fixtures and execution environment on every invocation.
     run.has_side_effects = true;
     run.setCwd(b.path(""));
-    run.setEnvironmentVariable("C_BASE", "upstream/rules");
+    run.setEnvironmentVariable("C_BASE", "reference/upstream/rules");
     const test_step = b.step("test", "Differential tests against pinned original Cobra C");
     test_step.dependOn(&run.step);
     add_focused_tests(b, launcher, exe, reference);
@@ -171,7 +171,7 @@ fn add_schedules(
     const run = b.addRunArtifact(tests);
     run.has_side_effects = true;
     run.setCwd(b.path(""));
-    run.setEnvironmentVariable("C_BASE", "upstream/rules");
+    run.setEnvironmentVariable("C_BASE", "reference/upstream/rules");
     const schedules_help = "Compare original and translated under four forced schedules";
     const step = b.step("test-schedules", schedules_help);
     step.dependOn(&run.step);
@@ -218,7 +218,7 @@ fn add_focused_suite(b: *std.Build, paths: *std.Build.Step.Options, case: anytyp
     tests.root_module.addOptions("paths", paths);
     const run = b.addRunArtifact(tests);
     run.setCwd(b.path(""));
-    run.setEnvironmentVariable("C_BASE", "upstream/rules");
+    run.setEnvironmentVariable("C_BASE", "reference/upstream/rules");
     run.has_side_effects = true;
     b.step(case.step, case.description).dependOn(&run.step);
 }
@@ -247,23 +247,23 @@ fn add_trace_reference(b: *std.Build, target: std.Build.ResolvedTarget) *std.Bui
             .link_libc = true,
         }),
     });
-    trace.root_module.addIncludePath(b.path("upstream/src"));
+    trace.root_module.addIncludePath(b.path("reference/upstream/src"));
     trace.root_module.addCSourceFiles(.{ .files = &.{
-        "upstream/src/cobra_prim.c",
-        "upstream/src/cobra_heap.c",
-        "upstream/src/cobra_lib.c",
-        "upstream/src/cobra_fcg.c",
-        "upstream/src/cobra_lex.c",
-        "upstream/src/cobra_sym.c",
-        "upstream/src/cobra_cfg.c",
-        "upstream/src/cobra_links.c",
-        "upstream/src/cobra_array.c",
-        "upstream/src/cobra_list.c",
-        "upstream/src/cobra_eval.c",
-        "upstream/src/cobra_prog.c",
-        "upstream/src/cobra_json.c",
-        "upstream/src/cobra_te.c",
-        "upstream/src/cobra_match.c",
+        "reference/upstream/src/cobra_prim.c",
+        "reference/upstream/src/cobra_heap.c",
+        "reference/upstream/src/cobra_lib.c",
+        "reference/upstream/src/cobra_fcg.c",
+        "reference/upstream/src/cobra_lex.c",
+        "reference/upstream/src/cobra_sym.c",
+        "reference/upstream/src/cobra_cfg.c",
+        "reference/upstream/src/cobra_links.c",
+        "reference/upstream/src/cobra_array.c",
+        "reference/upstream/src/cobra_list.c",
+        "reference/upstream/src/cobra_eval.c",
+        "reference/upstream/src/cobra_prog.c",
+        "reference/upstream/src/cobra_json.c",
+        "reference/upstream/src/cobra_te.c",
+        "reference/upstream/src/cobra_match.c",
     }, .flags = &trace_flags });
     trace.root_module.addCSourceFile(.{
         .file = b.path("intermediate/thread-trace/cobra_prep.c"),
@@ -297,7 +297,7 @@ fn add_rand_fixtures(
         }),
     });
     fixed_reference.root_module.addCSourceFile(.{
-        .file = b.path("upstream/rules/version5/parallel_sort/rand.c"),
+        .file = b.path("reference/upstream/rules/version5/parallel_sort/rand.c"),
         .flags = &.{ "-std=c99", "-UNDEBUG", "-O2", "-ffreestanding" },
     });
     const fixed_candidate = b.addExecutable(.{
@@ -311,7 +311,7 @@ fn add_rand_fixtures(
         }),
     });
     fixed_candidate.root_module.addImport("subject", b.createModule(.{
-        .root_source_file = b.path("generated/rules/version5/parallel_sort/rand.zig"),
+        .root_source_file = b.path("reference/generated/rules/version5/parallel_sort/rand.zig"),
         .target = target,
         .optimize = optimize,
         .link_libc = true,
@@ -347,14 +347,14 @@ fn add_references(
         .root_module = fast_module,
         .linkage = .static,
     });
-    reference.root_module.addIncludePath(b.path("upstream/src"));
+    reference.root_module.addIncludePath(b.path("reference/upstream/src"));
     reference.root_module.addCSourceFiles(.{ .files = &.{
-        "upstream/src/cobra_prim.c",  "upstream/src/cobra_prep.c", "upstream/src/cobra_heap.c",
-        "upstream/src/cobra_lib.c",   "upstream/src/cobra_fcg.c",  "upstream/src/cobra_lex.c",
-        "upstream/src/cobra_sym.c",   "upstream/src/cobra_cfg.c",  "upstream/src/cobra_links.c",
-        "upstream/src/cobra_array.c", "upstream/src/cobra_list.c", "upstream/src/cobra_eval.c",
-        "upstream/src/cobra_prog.c",  "upstream/src/cobra_json.c", "upstream/src/cobra_te.c",
-        "upstream/src/cobra_match.c",
+        "reference/upstream/src/cobra_prim.c",  "reference/upstream/src/cobra_prep.c", "reference/upstream/src/cobra_heap.c",
+        "reference/upstream/src/cobra_lib.c",   "reference/upstream/src/cobra_fcg.c",  "reference/upstream/src/cobra_lex.c",
+        "reference/upstream/src/cobra_sym.c",   "reference/upstream/src/cobra_cfg.c",  "reference/upstream/src/cobra_links.c",
+        "reference/upstream/src/cobra_array.c", "reference/upstream/src/cobra_list.c", "reference/upstream/src/cobra_eval.c",
+        "reference/upstream/src/cobra_prog.c",  "reference/upstream/src/cobra_json.c", "reference/upstream/src/cobra_te.c",
+        "reference/upstream/src/cobra_match.c",
     }, .flags = &.{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2" } });
     const trace = add_trace_reference(b, target);
     const launcher_module = b.createModule(.{
@@ -417,7 +417,7 @@ fn add_apps_step(
             .link_libc = true,
         }),
     });
-    ref_front.root_module.addIncludePath(b.path("upstream/src"));
+    ref_front.root_module.addIncludePath(b.path("reference/upstream/src"));
     const frontend_parts = [_][]const u8{
         "src/cobra_lex",   "src/cobra_prep", "src/cobra_prim", "src/cobra_heap",
         "src/cobra_links", "src/cobra_json", "src/cobra_stub", "src/cobra_match",
@@ -425,7 +425,7 @@ fn add_apps_step(
     };
     for (frontend_parts) |part| {
         const part_module = b.createModule(.{
-            .root_source_file = b.path(b.fmt("generated/{s}.zig", .{part})),
+            .root_source_file = b.path(b.fmt("reference/generated/{s}.zig", .{part})),
             .target = target,
             .optimize = optimize,
             .link_libc = true,
@@ -434,7 +434,7 @@ fn add_apps_step(
         const object = b.addObject(.{ .name = part_name, .root_module = part_module });
         front.root_module.addObject(object);
         ref_front.root_module.addCSourceFile(.{
-            .file = b.path(b.fmt("upstream/{s}.c", .{part})),
+            .file = b.path(b.fmt("reference/upstream/{s}.c", .{part})),
             .flags = &.{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2", "-fcommon" },
         });
     }
@@ -464,7 +464,7 @@ fn add_aux_app(
     var source_path: []const u8 = "cwe.zig";
     if (!std.mem.eql(u8, name, "cwe")) {
         source_path = if (std.mem.eql(u8, name, "find_taint")) "taint.zig" //
-            else b.fmt("generated/src_app/{s}.zig", .{name});
+            else b.fmt("reference/generated/src_app/{s}.zig", .{name});
     }
     module.addImport("backend", b.createModule(.{
         .root_source_file = b.path(source_path),
@@ -496,9 +496,9 @@ fn add_aux_app(
             .link_libc = true,
         }),
     });
-    ref_app.root_module.addIncludePath(b.path("upstream/src"));
+    ref_app.root_module.addIncludePath(b.path("reference/upstream/src"));
     ref_app.root_module.addCSourceFile(.{
-        .file = b.path(b.fmt("upstream/src_app/{s}.c", .{name})),
+        .file = b.path(b.fmt("reference/upstream/src_app/{s}.c", .{name})),
         .flags = &.{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2", "-fcommon" },
     });
     const taint_parts = [_][]const u8{ "find_taint_tbl", "find_taint_cfg" };
@@ -506,7 +506,7 @@ fn add_aux_app(
         else if (std.mem.eql(u8, name, "find_taint")) &taint_parts //
         else &.{};
     for (extra) |part| ref_app.root_module.addCSourceFile(.{
-        .file = b.path(b.fmt("upstream/src_app/{s}.c", .{part})),
+        .file = b.path(b.fmt("reference/upstream/src_app/{s}.c", .{part})),
         .flags = &.{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2", "-fcommon" },
     });
     ref_app.root_module.linkLibrary(ref_front);
@@ -529,7 +529,7 @@ fn add_standalone_app(
     const app = b.addExecutable(.{
         .name = b.fmt("zibra-{s}", .{short}),
         .root_module = b.createModule(.{
-            .root_source_file = b.path(b.fmt("generated/{s}.zig", .{name})),
+            .root_source_file = b.path(b.fmt("reference/generated/{s}.zig", .{name})),
             .target = target,
             .optimize = optimize,
             .link_libc = true,
@@ -552,7 +552,7 @@ fn add_standalone_app(
     else
         &.{ "-std=c99", "-UNDEBUG", "-O2" };
     ref_app.root_module.addCSourceFile(.{
-        .file = b.path(b.fmt("upstream/{s}.c", .{name})),
+        .file = b.path(b.fmt("reference/upstream/{s}.c", .{name})),
         .flags = rand_flags,
     });
     opts.addOptionPath(b.fmt("candidate_{s}", .{short}), app.getEmittedBin());
@@ -602,14 +602,14 @@ const cwe_parts = [_][]const u8{
 };
 
 /// Replays the post-translation tool stages on retained intermediates for all
-/// four targets and requires byte-identical `generated/` output. This checks
+/// four targets and requires byte-identical `reference/generated/` output. This checks
 /// tool refactors without the pinned translation compiler. The Linux and macOS
 /// prepare stages preprocess again with the running Zig, and the Windows stage
 /// needs `clang` on PATH for its AST input.
 fn add_replay_tests(b: *std.Build, dependency: *std.Build.Step, tool_zig: []const u8) *std.Build.Step {
     assert(tool_zig.len <= 64 * 1024 * 1024);
     assert(b.graph.zig_exe.len > 0);
-    const replay_help = "Replay translation-tool stages against generated/ for all targets";
+    const replay_help = "Replay translation-tool stages against reference/generated/ for all targets";
     const step = b.step("test-replay", replay_help);
     var previous = dependency;
     const replay_targets = [_][]const u8{

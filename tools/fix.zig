@@ -457,7 +457,7 @@ fn span_less(_: void, left: Span, right: Span) bool {
 }
 
 /// Every pinned textual repair has an exact, source-specific precondition.
-/// An upstream/compiler change must be reviewed instead of silently skipping
+/// An upstream compiler change must be reviewed instead of silently skipping
 /// a fix or applying it to additional locations.
 pub fn fix_pinned(
     allocator: std.mem.Allocator,

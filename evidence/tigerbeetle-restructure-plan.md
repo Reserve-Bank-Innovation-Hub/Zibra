@@ -1,9 +1,13 @@
 # Zibra: whole-project restructure, TigerBeetle-shaped
 
-**Status: proposal for approval. No restructuring work has started.**
+**Status: P0/P1/P2 implemented. The reference move (§5 P5) is complete.**
 
 Baseline: the 0.14 → 0.17.1 migration is complete and proven (`test-replay`
 56/56 × four targets with `/usr/bin/zig` alone; 15/15 build steps green).
+The pinned C oracle now lives at `reference/upstream/`, the translated units at
+`reference/generated/`, and the tree's own rulesets at
+`reference/rules/{main,tiger}/`. Installed layouts keep the
+`share/zibra/upstream/...` contract.
 
 This plan covers **the entire repository** — build system, tools, tests,
 platform glue, web UI, editor integrations, docs, reference sources and assets —
@@ -163,7 +167,7 @@ Paths that are **contracts**, not just locations, and must move atomically:
 | **P2** | `build_*.zig` → `src/build/*.zig`; `build.zig` becomes a thin entry | 15 steps + replay |
 | **P3** | `tests/` → `src/testing/` + companion files | 15 steps |
 | **P4** | `runtime/` → `src/platform/`, `web/` → `src/web/` | 15 steps + `test-editors` + `test-web` |
-| **P5** | `upstream/`, `generated/`, `rules/` → `reference/`; fix replay + evidence paths | replay 56/56 + differential |
+| **P5** ✅ | `upstream/`, `generated/`, `rules/` → `reference/`; fix replay + evidence paths | replay 56/56 + differential |
 | **P6** | Docs → `docs/`, evidence → `docs/evidence/`; regenerate the TSV path headers | 15 steps + replay |
 | **P7** | Engine rewrite S0–S8 (see §7) | differential + replay each stage |
 

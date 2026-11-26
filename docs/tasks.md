@@ -30,13 +30,14 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
 - [ ] **P4.6** `integrations/server` → `src/lsp/`, `Backend` defaults to in-process core
 - [x] **P4.7** MCP tools all engine-backed (`symbols`, `call_graph` included)
 - [x] **P4.9 (adapters)** Web UI parity with the Tk GUI: 17 endpoint tests green
-- [ ] **P4.9** Web UI onto the core (today `web/engine.zig` still shells out to the engine)
+- [x] **P4.9** Web UI onto the core: `web/engine.zig` has no argv; one `Request`/`Response`
+      union serves web and LSP; `core.Language = registry.Language`
 - [~] **P1** `src/` layout: `token/ lex/ parse/ pattern/ te/ eval/ analysis/ output/ library/`
 - [x] **P1a** build system split into `src/build/{platforms,distribution,editors,web,sources}.zig`
       (the five root `build_*.zig` are gone) and the foundation modules moved to
       `src/{constants,config,static_allocator}.zig`, `src/memory/pool.zig`
       — gate: build, apps, distribution, editors, test-editors, test-tools, test-src, test-web
-- [ ] **P2** `reference/` move (`upstream/`, `generated/`, `rules/`) — path contracts isolated
+- [x] **P2** `reference/` move (`reference/upstream/`, `reference/generated/`, `reference/rules/`) — path contracts isolated
 - [ ] **P3** `deps/` move (`tooling/` → `deps/`)
 - [ ] **P4** `src/platform/` move (`runtime/`), `src/testing/` move (`tests/`)
 - [ ] **P5** `docs/` move, `docs/evidence/`
@@ -64,7 +65,7 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       a comptime check fails the build if a language lacks engine metadata, and `cpp`/`py`/`js`/
       `ts`/`tsx` aliases resolve
 - [x] LSP moved onto the registry (18 languages, aliases for editor IDs)
-- [ ] Web keeps its own language table; move it onto the registry in P4.9
+- [x] Web reads the registry for language and extension detection
 - [ ] Objective-C++ files (`.mm`) use the Objective-C (C-token-map) script; the pre-refactor
       LSP used `-C++` for them. Needs an extension-aware invocation row.
 - [x] `zibra mcp` subcommand in the CLI, so every package's declared command resolves
@@ -131,11 +132,11 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       so the thread-trace CLI links the MCP dispatch.
 - [ ] Generated engine still violates `over_len=438` and `low_assert=17,756`; needs the
       per-function rewrite (P6), not a formatter pass.
-- [ ] `src/lang/registry.zig` reads `upstream/src/cobra_lex.c` by relative path; the P2 move to
-      `reference/upstream/` must update that one constant.
-- [ ] `zig build test-src` prints a spurious `failed command:` line from the Zig 0.17 build
-      runner (it prints the step tree whenever a run step writes to stderr, success or not).
-      The build still exits 0 with `74/74 tests passed`; do not chase it as a failure.
+- [x] `src/lang/registry.zig` reads `reference/upstream/src/cobra_lex.c` by relative path; the P2
+      move updated that one constant.
+- [x] `zig build test-src` no longer prints the spurious `failed command:` line: the
+      remaining tests that wrote progress to stderr were silenced (their counts are
+      asserted instead), so a green run is silent.
 - [ ] Ada is case-insensitive but Cobra matches keywords with `strcmp`; the lexer must keep
       `strcmp` for parity and the descriptor records the language truth. Open item for P1.
 - [ ] `-c++` and `-Java` do **not** disable the preprocessor (only `-ada`/`-python` do); the

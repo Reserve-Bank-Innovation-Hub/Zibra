@@ -105,7 +105,7 @@ fn collect_sources(
     io: std.Io,
     windows: bool,
 ) ![]const []const u8 {
-    var dir = try std.Io.Dir.cwd().openDir(io, "upstream", .{ .iterate = true });
+    var dir = try std.Io.Dir.cwd().openDir(io, "reference/upstream", .{ .iterate = true });
     defer dir.close(io);
     var walker = try dir.walk(allocator);
     defer walker.deinit();
@@ -114,7 +114,7 @@ fn collect_sources(
         if (entry.kind != .file or !std.mem.endsWith(u8, entry.path, ".c")) continue;
         try sources.append(allocator, try std.fmt.allocPrint(
             allocator,
-            "upstream/{s}",
+            "reference/upstream/{s}",
             .{entry.path},
         ));
     }
@@ -154,13 +154,13 @@ fn scan_dependencies(
     else
         "runtime/windows/include/cobra_compat.h";
     const argv: []const []const u8 = if (scan.windows) &.{
-        scan.zig,   "cc",       "-target",        scan.target,          "-std=c99",
-        "-O2",      "-UNDEBUG", "-DYY_NO_INPUT",  "-DNO_SBRK",          "-Iruntime/windows/include",
-        "-include", compat,     "-Iupstream/src", "-Iupstream/src_app", "-M",
+        scan.zig,   "cc",       "-target",                  scan.target,                    "-std=c99",
+        "-O2",      "-UNDEBUG", "-DYY_NO_INPUT",            "-DNO_SBRK",                    "-Iruntime/windows/include",
+        "-include", compat,     "-Ireference/upstream/src", "-Ireference/upstream/src_app", "-M",
         "-MTunit",  source,
     } else &.{
-        scan.zig, "cc",       "-target",       scan.target,      "-std=c99",
-        "-O2",    "-UNDEBUG", "-DYY_NO_INPUT", "-Iupstream/src", "-Iupstream/src_app",
+        scan.zig, "cc",       "-target",       scan.target,                "-std=c99",
+        "-O2",    "-UNDEBUG", "-DYY_NO_INPUT", "-Ireference/upstream/src", "-Ireference/upstream/src_app",
         "-M",     "-MTunit",  source,
     };
     const command = try std.process.run(allocator, io, .{

@@ -179,9 +179,11 @@ fn failure(err: core.Error) anyerror {
         error.MissingPath,
         error.MissingPaths,
         error.MissingExpression,
+        error.MissingScript,
         error.MissingRules,
         error.MultipleRules,
         error.InvalidPath,
+        error.InvalidScript,
         => error.AnalyzerFailed,
     };
 }

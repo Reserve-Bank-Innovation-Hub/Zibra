@@ -14,7 +14,7 @@
 //! # Parity
 //!
 //! The five Cobra languages are not trusted, they are checked. `test "keyword
-//! parity"` re-reads `upstream/src/cobra_lex.c` from disk, parses the
+//! parity"` re-reads `reference/upstream/src/cobra_lex.c` from disk, parses the
 //! `c_name[]` and `directive[]` tables with plain text scanning, and compares
 //! both directions: every row tagged for a language must appear in that
 //! descriptor with the same class, and no descriptor may hold a keyword the C
@@ -135,7 +135,7 @@ pub fn engineFlag(language: *const Language) ?[]const u8 {
 const table = @import("cobra_table.zig");
 // --- tests ----------------------------------------------------------------
 
-test "keyword parity with upstream/src/cobra_lex.c" {
+test "keyword parity with reference/upstream/src/cobra_lex.c" {
     const allocator = std.testing.allocator;
     const source = try table.readUpstreamSource(allocator, "cobra_lex.c");
     defer allocator.free(source);
@@ -174,7 +174,7 @@ test "keyword parity with upstream/src/cobra_lex.c" {
     }
 }
 
-test "directive parity with upstream/src/cobra_lex.c" {
+test "directive parity with reference/upstream/src/cobra_lex.c" {
     const allocator = std.testing.allocator;
     const source = try table.readUpstreamSource(allocator, "cobra_lex.c");
     defer allocator.free(source);
@@ -227,14 +227,9 @@ test "every class the C sources emit is modelled" {
     }
     try std.testing.expectEqual(@as(usize, 18), emitted);
     try std.testing.expectEqual(emitted, count);
-    std.debug.print("emitted classes:", .{});
-    for (classes, 0..) |class, index| {
-        if (seen[index]) std.debug.print(" {s}", .{keyword_text(class)});
-    }
-    std.debug.print(
-        "\nclasses: {d} emitted names, all modelled; {d} accepted-but-unused\n",
-        .{ count, classes.len - emitted },
-    );
+    // Every emitted name is modelled and every unmodelled name is not emitted;
+    // printing here would make `zig build` echo the whole step tree because a
+    // run step that writes to stderr is treated as noteworthy even on success.
 }
 
 test "registry: every language is reachable by name and by each extension" {

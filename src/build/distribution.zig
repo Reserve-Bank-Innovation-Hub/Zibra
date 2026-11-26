@@ -32,38 +32,43 @@ pub fn add_application(
 fn add_resources(b: *std.Build, step: *std.Build.Step) void {
     assert(b.graph.zig_exe.len > 0);
     assert(@intFromPtr(step) != 0);
-    const directories = [_][]const u8{
-        "upstream/rules", "upstream/configs", "upstream/doc", "LICENSES",
+    // Installed layout keeps the `share/zibra/upstream/...` contract; only the
+    // in-tree source moved to `reference/upstream/`.
+    const directories = [_]struct { source: []const u8, install: []const u8 }{
+        .{ .source = "reference/upstream/rules", .install = "share/zibra/upstream/rules" },
+        .{ .source = "reference/upstream/configs", .install = "share/zibra/upstream/configs" },
+        .{ .source = "reference/upstream/doc", .install = "share/zibra/upstream/doc" },
+        .{ .source = "LICENSES", .install = "share/zibra/LICENSES" },
     };
     for (directories) |directory| {
         step.dependOn(&b.addInstallDirectory(.{
-            .source_dir = b.path(directory),
+            .source_dir = b.path(directory.source),
             .install_dir = .prefix,
-            .install_subdir = b.fmt("share/zibra/{s}", .{directory}),
+            .install_subdir = directory.install,
         }).step);
     }
     for ([_][]const u8{ "LICENSE", "LICENSE-APACHE", "LICENSING.md", "TIGER_STYLE.md" }) |name| {
         step.dependOn(&b.addInstallFile(b.path(name), b.fmt("share/zibra/{s}", .{name})).step);
     }
     step.dependOn(&b.addInstallFile(
-        b.path("rules/main/tiger_style.zibra"),
+        b.path("reference/rules/main/tiger_style.zibra"),
         "share/zibra/upstream/rules/main/tiger_style.zibra",
     ).step);
     step.dependOn(&b.addInstallFile(b.path("assets/zibra.svg"), "share/zibra/zibra.svg").step);
     step.dependOn(&b.addInstallFile(b.path("assets/zibra.png"), "share/zibra/zibra.png").step);
     step.dependOn(&b.addInstallDirectory(.{
-        .source_dir = b.path("upstream/doc"),
+        .source_dir = b.path("reference/upstream/doc"),
         .install_dir = .prefix,
         .install_subdir = "share/man/man1",
         .include_extensions = &.{".1"},
     }).step);
     step.dependOn(&b.addInstallFile(
-        b.path("upstream/bin_tools/tgrep"),
+        b.path("reference/upstream/bin_tools/tgrep"),
         "share/zibra/upstream/bin_tools/tgrep",
     ).step);
     step.dependOn(&b.addInstallBinFile(b.path("scripts/tgrep"), "tgrep").step);
     for ([_][]const u8{ "flatten.sh", "x_make" }) |name| {
-        const source = b.path(b.fmt("upstream/bin_tools/{s}", .{name}));
+        const source = b.path(b.fmt("reference/upstream/bin_tools/{s}", .{name}));
         step.dependOn(&b.addInstallBinFile(source, name).step);
     }
 }

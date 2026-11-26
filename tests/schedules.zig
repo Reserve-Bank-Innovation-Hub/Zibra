@@ -24,8 +24,8 @@ fn execute(
         "-N2",
         "-c",
         "m return; p",
-        "upstream/src/cobra_sym.c",
-        "upstream/src/cobra_stub.c",
+        "reference/upstream/src/cobra_sym.c",
+        "reference/upstream/src/cobra_stub.c",
     };
     return std.process.run(a, io, .{
         .argv = &argv,

@@ -1,7 +1,7 @@
 [
   { "type"	:	"Patterns",
     "message"	:	"return NULL ;",
-    "file"	:	"upstream/src/cobra_sym.c",
+    "file"	:	"reference/upstream/src/cobra_sym.c",
     "line"	:	112,
     "cobra"	:	"1 1 3"
   }

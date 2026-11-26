@@ -11,7 +11,7 @@
 //!
 //! What remains here is Cobra-GUI semantics rather than argv: the four View..
 //! entries (`changeformat 0..3`, re-exported from the core), the six
-//! `find_it` checks of `upstream/gui/icobra.tcl`, the pattern and set-name
+//! `find_it` checks of `reference/upstream/gui/icobra.tcl`, the pattern and set-name
 //! validators, and the comma-less JSON-view match parser.
 //!
 //! The former `TODO(core)` seam is gone: there is no spawn in
@@ -45,7 +45,7 @@ pub const Match = struct {
     end_line: u32,
 };
 
-/// The six predefined checks of `find_it` in upstream/gui/icobra.tcl.
+/// The six predefined checks of `find_it` in reference/upstream/gui/icobra.tcl.
 pub const Check = struct {
     id: []const u8,
     label: []const u8,
@@ -318,7 +318,7 @@ fn find_rules(
         executable_directory, "..", "share", "zibra", "upstream", "rules",
     });
     if (exists(context.io, installed)) return installed;
-    if (exists(context.io, "upstream/rules")) return "upstream/rules";
+    if (exists(context.io, "reference/upstream/rules")) return "reference/upstream/rules";
     return null;
 }
 

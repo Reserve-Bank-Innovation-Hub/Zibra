@@ -14,9 +14,9 @@ Record: median, min, max, and the corpus line count. Corpi in use:
 
 | Corpus | Lines | Purpose |
 |---|---:|---|
-| `upstream/src/cobra_lib.c` | 4,152 | small, interactive-shaped |
+| `reference/upstream/src/cobra_lib.c` | 4,152 | small, interactive-shaped |
 | 12k concatenation | 12,236 | medium |
-| all `upstream/src/*.c` | 29,662 | the standing benchmark |
+| all `reference/upstream/src/*.c` | 29,662 | the standing benchmark |
 
 Always compare against the **original C reference** (`zig-out/bin/cobra`) as well
 as the previous Zibra build. Two numbers: parity with C, and delta from last time.

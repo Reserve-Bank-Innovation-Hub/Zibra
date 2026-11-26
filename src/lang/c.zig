@@ -2,7 +2,7 @@
 
 //! C descriptor -- exact Cobra parity for the `c_t` tag.
 //!
-//! Every row of `upstream/src/cobra_lex.c` `c_name[]` carrying `c_t` (35 rows)
+//! Every row of `reference/upstream/src/cobra_lex.c` `c_name[]` carrying `c_t` (35 rows)
 //! appears here with the same class, in the same order, and no other row does.
 //! `registry.zig` re-reads that C file and proves both directions.
 //!
@@ -91,6 +91,6 @@ test "descriptor is well formed" {
     try lang.validate(&language);
     try std.testing.expectEqualStrings("c", language.name);
     try std.testing.expect(language.hasKeyword("static"));
-    // Pinned by `registry.zig` against `upstream/src/cobra_lex.c`.
+    // Pinned by `registry.zig` against `reference/upstream/src/cobra_lex.c`.
     try std.testing.expectEqual(@as(usize, 35), language.keywords.len);
 }

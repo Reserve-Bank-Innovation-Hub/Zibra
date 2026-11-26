@@ -33,7 +33,7 @@ const number_source =
     \\        @constCast("const_int");
     \\    _ = &s;
     \\    _ = ((cid >= @as(c_int, 0)) and (cid < Ncore)) or ((blk: {
-    \\        __assert_fail("cid >= 0 && cid < Ncore", "upstream/src/cobra_lex.c", 558,
+    \\        __assert_fail("cid >= 0 && cid < Ncore", "reference/upstream/src/cobra_lex.c", 558,
     \\            @ptrCast(@alignCast(&static_local___func__.__func__)));
     \\        break :blk 0;
     \\    }) != 0);
@@ -58,7 +58,7 @@ const number_source =
     \\        }
     \\    }
     \\    _ = (m < @as(c_int, 2048)) or ((blk: {
-    \\        __assert_fail("m < MAXYYTEXT", "upstream/src/cobra_lex.c", 650,
+    \\        __assert_fail("m < MAXYYTEXT", "reference/upstream/src/cobra_lex.c", 650,
     \\            @ptrCast(@alignCast(&static_local___func__.__func__)));
     \\        break :blk 0;
     \\    }) != 0);

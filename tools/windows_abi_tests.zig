@@ -28,7 +28,7 @@ test "actual generated Windows main-name helper recognizes installed exe paths" 
     const zig = try environ.getAlloc(allocator, "ZIBRA_ZIG17");
     const source_bytes = try cwd.readFileAlloc(
         io,
-        "generated/targets/x86_64-windows-gnu/src/cobra_prep.zig",
+        "reference/generated/targets/x86_64-windows-gnu/src/cobra_prep.zig",
         allocator,
         .limited(4 * 1024 * 1024),
     );

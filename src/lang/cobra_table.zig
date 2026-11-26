@@ -6,7 +6,7 @@
 //! Nothing here is compiled into a front end. It exists so `registry.zig` can
 //! *prove* parity instead of asserting it: `c_name[]` keywords, `directive[]`
 //! order, and every class string the lexer and preprocessor store in a token's
-//! type column are parsed from `upstream/src/*.c` with plain text scanning.
+//! type column are parsed from `reference/upstream/src/*.c` with plain text scanning.
 //!
 //! The parsers are deliberately dumb: a table row is a line starting with `{`,
 //! a class is a double-quoted literal, and `//` lines are skipped. That is
@@ -29,7 +29,7 @@ pub const classFromText = token_class.fromText;
 // --- parity harness -------------------------------------------------------
 
 /// Reads a pinned C source. The first candidate is derived from this file's
-/// module path (`src/lang/../../upstream/src/<name>`), which is what
+/// module path (`src/lang/../../reference/upstream/src/<name>`), which is what
 /// `zig build` and the gate (`cd <repo> && zig test src/lang/registry.zig`)
 /// provide; the second is the path from the repository root. Neither exists
 /// when the test is started from an unrelated directory, so that case fails
@@ -41,10 +41,10 @@ pub fn readUpstreamSource(allocator: std.mem.Allocator, name: []const u8) ![]u8 
     var relative_buffer: [128]u8 = undefined;
     const derived = try std.fmt.bufPrint(
         &path_buffer,
-        "{s}/../../upstream/src/{s}",
+        "{s}/../../reference/upstream/src/{s}",
         .{ here, name },
     );
-    const relative = try std.fmt.bufPrint(&relative_buffer, "upstream/src/{s}", .{name});
+    const relative = try std.fmt.bufPrint(&relative_buffer, "reference/upstream/src/{s}", .{name});
     assert(derived.len < path_buffer.len and relative.len < relative_buffer.len);
     const candidates = [_][]const u8{ derived, relative };
     for (candidates) |path| {

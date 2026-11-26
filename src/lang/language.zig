@@ -41,7 +41,7 @@ pub const TokenClass = token_class.TokenClass;
 
 /// Ruleset identifiers named by `Language.tiger_style_ruleset` and
 /// `Advisory.affects`. They match the trees described in the plan
-/// (`reference/rules/tiger/` plus the existing C rulesets).
+/// (`reference/rules/{main,tiger}/`).
 pub const ruleset = struct {
     pub const tiger_style = "tiger_style";
     pub const tiger_style_c = "tiger_style_c";

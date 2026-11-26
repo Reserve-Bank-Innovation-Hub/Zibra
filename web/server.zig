@@ -3,7 +3,7 @@
 //! Zibra web review server: an HTTP front end for the same engine the Cobra Tk
 //! GUI drives, plus the review API used by editors.
 //!
-//! ## Shortcuts: upstream/gui/icobra.tcl and window.tcl -> web routes
+//! ## Shortcuts: reference/upstream/gui/icobra.tcl and window.tcl -> web routes
 //!
 //! | Tk GUI feature                              | web route / control                    |
 //! |---------------------------------------------|----------------------------------------|
