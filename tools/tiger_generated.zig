@@ -21,7 +21,7 @@ const Param = struct { name: []const u8, type: []const u8 };
 
 /// Parses a one-line function signature into its parameters.
 fn parse_params(allocator: std.mem.Allocator, signature: []const u8) ![]const Param {
-    const open = std.mem.indexOfScalar(u8, signature, '(') orelse return &.{};
+    const open = std.mem.findScalar(u8, signature, '(') orelse return &.{};
     var depth: usize = 1;
     var close: ?usize = null;
     for (signature[open + 1 ..], open + 1..) |byte, index| {
@@ -36,18 +36,18 @@ fn parse_params(allocator: std.mem.Allocator, signature: []const u8) ![]const Pa
     }
     const end = close orelse return &.{};
     const list = signature[open + 1 .. end];
-    var result = std.ArrayList(Param).init(allocator);
+    var result = std.ArrayList(Param).empty;
     var it = std.mem.splitScalar(u8, list, ',');
     while (it.next()) |raw| {
         const item = std.mem.trim(u8, raw, " \t");
         if (item.len == 0) continue;
-        const colon = std.mem.indexOfScalar(u8, item, ':') orelse continue;
+        const colon = std.mem.findScalar(u8, item, ':') orelse continue;
         const name = std.mem.trim(u8, item[0..colon], " \t");
         const kind = std.mem.trim(u8, item[colon + 1 ..], " \t");
         if (name.len == 0 or kind.len == 0) continue;
-        try result.append(.{ .name = name, .type = kind });
+        try result.append(allocator, .{ .name = name, .type = kind });
     }
-    return result.toOwnedSlice();
+    return result.toOwnedSlice(allocator);
 }
 
 fn is_c_int(kind: []const u8) bool {
@@ -64,15 +64,15 @@ fn context_assertions(
     name: []const u8,
     bound: context_rules.Bound,
 ) ![]const []const u8 {
-    var out = std.ArrayList([]const u8).init(allocator);
+    var out = std.ArrayList([]const u8).empty;
     const ge = "@import(\"std\").debug.assert({s} >= {s});";
     const lower = context_rules.lower_text(bound);
-    try out.append(try std.fmt.allocPrint(allocator, ge, .{ name, lower }));
+    try out.append(allocator, try std.fmt.allocPrint(allocator, ge, .{ name, lower }));
     const lt = "@import(\"std\").debug.assert({s} {s} {s});";
     const upper = context_rules.bound_text(bound);
     const operator = context_rules.upper_operator(bound);
-    try out.append(try std.fmt.allocPrint(allocator, lt, .{ name, operator, upper }));
-    return out.toOwnedSlice();
+    try out.append(allocator, try std.fmt.allocPrint(allocator, lt, .{ name, operator, upper }));
+    return out.toOwnedSlice(allocator);
 }
 
 /// Retains the original generic CID rule for non-exported functions.
@@ -88,8 +88,8 @@ fn generic_invariants(allocator: std.mem.Allocator, params: []const Param) ![]co
 }
 
 fn function_name(line: []const u8) ?[]const u8 {
-    const start = (std.mem.indexOf(u8, line, "fn ") orelse return null) + 3;
-    const open = std.mem.indexOfScalarPos(u8, line, start, '(') orelse return null;
+    const start = (std.mem.find(u8, line, "fn ") orelse return null) + 3;
+    const open = std.mem.findScalarPos(u8, line, start, '(') orelse return null;
     if (open == start) return null;
     return line[start..open];
 }
@@ -163,6 +163,7 @@ fn assertion_exists(lines: []const []const u8, start: usize, rule: []const u8) b
 const Emitted = struct { insertions: usize, existing: usize };
 
 fn emit_assertions(
+    allocator: std.mem.Allocator,
     out: *std.ArrayList(u8),
     lines: []const []const u8,
     start: usize,
@@ -174,9 +175,9 @@ fn emit_assertions(
             emitted.existing += 1;
             continue;
         }
-        try out.appendSlice("    ");
-        try out.appendSlice(rule);
-        try out.append('\n');
+        try out.appendSlice(allocator, "    ");
+        try out.appendSlice(allocator, rule);
+        try out.append(allocator, '\n');
         emitted.insertions += 1;
     }
     return emitted;
@@ -193,12 +194,12 @@ pub fn add_invariants(
 /// Returns whether a supported one-line signature is exported, or null when
 /// this source line is not a function body eligible for the repair.
 fn signature_is_export(line: []const u8) ?bool {
-    const trimmed = std.mem.trimLeft(u8, line, " \t");
+    const trimmed = std.mem.trimStart(u8, line, " \t");
     const is_export = std.mem.startsWith(u8, trimmed, "pub export fn ");
     const is_fn = is_export or std.mem.startsWith(u8, trimmed, "pub fn ") or
         std.mem.startsWith(u8, trimmed, "fn ");
     if (!is_fn or !std.mem.endsWith(u8, line, "{") or
-        std.mem.indexOf(u8, line, "extern") != null) return null;
+        std.mem.find(u8, line, "extern") != null) return null;
     return is_export;
 }
 
@@ -227,11 +228,11 @@ fn add_invariants_impl(
 ) !Result {
     assert(source.len <= 64 * 1024 * 1024);
     assert(std.mem.endsWith(u8, path, ".c") or std.mem.endsWith(u8, path, ".zig"));
-    var lines = std.ArrayList([]const u8).init(allocator);
-    defer lines.deinit();
+    var lines = std.ArrayList([]const u8).empty;
+    defer lines.deinit(allocator);
     var split = std.mem.splitScalar(u8, source, '\n');
-    while (split.next()) |line| try lines.append(line);
-    var out = std.ArrayList(u8).init(allocator);
+    while (split.next()) |line| try lines.append(allocator, line);
+    var out = std.ArrayList(u8).empty;
     var seen: [context_rules.rule_count]bool = @splat(false);
     var functions: usize = 0;
     var insertions: usize = 0;
@@ -242,14 +243,14 @@ fn add_invariants_impl(
     while (index < lines.items.len) : (index += 1) {
         const line = lines.items[index];
         const is_export = signature_is_export(line) orelse {
-            try emit_line(&out, lines.items, index);
+            try emit_line(allocator, &out, lines.items, index);
             continue;
         };
         const selection = try select_assertions(allocator, line, path, is_export);
         if (selection.rules.len == 0) {
             allocator.free(selection.params);
             allocator.free(selection.rules);
-            try emit_line(&out, lines.items, index);
+            try emit_line(allocator, &out, lines.items, index);
             continue;
         }
         functions += 1;
@@ -258,19 +259,25 @@ fn add_invariants_impl(
             seen[dispatch.rule_index] = true;
             dispatch_functions += 1;
         }
-        try emit_line(&out, lines.items, index);
-        const emitted = try emit_assertions(&out, lines.items, index + 1, selection.rules);
+        try emit_line(allocator, &out, lines.items, index);
+        const emitted = try emit_assertions(
+            allocator,
+            &out,
+            lines.items,
+            index + 1,
+            selection.rules,
+        );
         insertions += emitted.insertions;
         if (selection.dispatch != null) {
             dispatch_insertions += emitted.insertions;
             dispatch_existing += emitted.existing;
         }
-        var asserted = std.ArrayList([]const u8).init(allocator);
-        defer asserted.deinit();
+        var asserted = std.ArrayList([]const u8).empty;
+        defer asserted.deinit(allocator);
         for (selection.rules) |rule| {
             for (selection.params) |param| {
-                if (std.mem.indexOf(u8, rule, param.name) != null)
-                    try asserted.append(param.name);
+                if (std.mem.find(u8, rule, param.name) != null)
+                    try asserted.append(allocator, param.name);
             }
             allocator.free(rule);
         }
@@ -287,7 +294,11 @@ fn add_invariants_impl(
     if (check_shape) {
         try check_dispatch_shape(path, dispatch_functions, dispatch_insertions, dispatch_existing);
     }
-    return .{ .output = try out.toOwnedSlice(), .functions = functions, .insertions = insertions };
+    return .{
+        .output = try out.toOwnedSlice(allocator),
+        .functions = functions,
+        .insertions = insertions,
+    };
 }
 
 fn emit_body_without_discards(
@@ -310,15 +321,20 @@ fn emit_body_without_discards(
                 break;
             }
         }
-        if (!discard) try emit_line(out, lines, index);
+        if (!discard) try emit_line(allocator, out, lines, index);
         if (std.mem.eql(u8, body, "}")) break;
     }
     return index;
 }
 
-fn emit_line(out: *std.ArrayList(u8), lines: []const []const u8, index: usize) !void {
-    try out.appendSlice(lines[index]);
-    if (index + 1 < lines.len) try out.append('\n');
+fn emit_line(
+    allocator: std.mem.Allocator,
+    out: *std.ArrayList(u8),
+    lines: []const []const u8,
+    index: usize,
+) !void {
+    try out.appendSlice(allocator, lines[index]);
+    if (index + 1 < lines.len) try out.append(allocator, '\n');
 }
 
 test "invariants add cid bounds first and pointer validity otherwise" {
@@ -361,12 +377,12 @@ test "add_invariants counts every insertion and preserves source bytes" {
     try std.testing.expectEqual(@as(usize, 2), result.insertions);
     const ge = "@import(\"std\").debug.assert(arg_cid >= 0);";
     const lt = "@import(\"std\").debug.assert(arg_cid < Ncore);";
-    try std.testing.expect(std.mem.indexOf(u8, result.output, ge) != null);
-    try std.testing.expect(std.mem.indexOf(u8, result.output, lt) != null);
+    try std.testing.expect(std.mem.find(u8, result.output, ge) != null);
+    try std.testing.expect(std.mem.find(u8, result.output, lt) != null);
 
     // Original statements survive byte-for-byte.
-    try std.testing.expect(std.mem.indexOf(u8, result.output, "_ = &arg_cid;") != null);
-    try std.testing.expect(std.mem.indexOf(u8, result.output, "_ = &arg_s;") != null);
+    try std.testing.expect(std.mem.find(u8, result.output, "_ = &arg_cid;") != null);
+    try std.testing.expect(std.mem.find(u8, result.output, "_ = &arg_s;") != null);
 }
 
 test "export dispatch is exact and excluded array indexes stay untouched" {
@@ -390,10 +406,10 @@ test "export dispatch is exact and excluded array indexes stay untouched" {
     defer allocator.free(result.output);
     try std.testing.expectEqual(@as(usize, 1), result.functions);
     try std.testing.expectEqual(@as(usize, 2), result.insertions);
-    try std.testing.expect(std.mem.indexOf(u8, result.output, "assert(cid >= 0)") != null);
-    try std.testing.expect(std.mem.indexOf(u8, result.output, "assert(cid < Ncore)") != null);
-    try std.testing.expect(std.mem.indexOf(u8, result.output, "assert(ix") == null);
-    try std.testing.expect(std.mem.indexOf(u8, result.output, "assert(arg_cid") == null);
+    try std.testing.expect(std.mem.find(u8, result.output, "assert(cid >= 0)") != null);
+    try std.testing.expect(std.mem.find(u8, result.output, "assert(cid < Ncore)") != null);
+    try std.testing.expect(std.mem.find(u8, result.output, "assert(ix") == null);
+    try std.testing.expect(std.mem.find(u8, result.output, "assert(arg_cid") == null);
 }
 
 test "preprocessor and timer dispatch use their independent bounds" {
@@ -405,8 +421,8 @@ test "preprocessor and timer dispatch use their independent bounds" {
     ;
     const preproc_result = try add_invariants_impl(allocator, preproc, "src/cobra_prep.c", false);
     defer allocator.free(preproc_result.output);
-    try std.testing.expect(std.mem.indexOf(u8, preproc_result.output, "arg_cid < N_max") != null);
-    try std.testing.expect(std.mem.indexOf(u8, preproc_result.output, "arg_cid < Ncore") == null);
+    try std.testing.expect(std.mem.find(u8, preproc_result.output, "arg_cid < N_max") != null);
+    try std.testing.expect(std.mem.find(u8, preproc_result.output, "arg_cid < Ncore") == null);
 
     const timers =
         \\pub export fn start_timer(arg_ix: c_int) callconv(.c) void {
@@ -420,8 +436,8 @@ test "preprocessor and timer dispatch use their independent bounds" {
     try std.testing.expectEqual(@as(usize, 4), timer_result.insertions);
     const bound = "2 * (Ncore + 1)";
     try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, timer_result.output, bound));
-    try std.testing.expect(std.mem.indexOf(u8, timer_result.output, "arg_ix < Ncore") == null);
-    try std.testing.expect(std.mem.indexOf(u8, timer_result.output, "arg_cid < Ncore") == null);
+    try std.testing.expect(std.mem.find(u8, timer_result.output, "arg_ix < Ncore") == null);
+    try std.testing.expect(std.mem.find(u8, timer_result.output, "arg_cid < Ncore") == null);
 }
 
 test "existing context assertions are not duplicated" {
@@ -468,32 +484,35 @@ test "mapped units fail loudly when function shape changes" {
 /// indentation argument is carried to every continuation line. Returns the
 /// number of inserted line breaks.
 fn emit_segment(
+    allocator: std.mem.Allocator,
     out: *std.ArrayList(u8),
     line: []const u8,
     start: usize,
     end: usize,
     indent: []const u8,
 ) !void {
-    try out.appendSlice(line[start..end]);
-    try out.append('\n');
-    if (end < line.len) try out.appendSlice(indent);
+    try out.appendSlice(allocator, line[start..end]);
+    try out.append(allocator, '\n');
+    if (end < line.len) try out.appendSlice(allocator, indent);
 }
 
 /// Emits one break and returns the next segment start with spaces skipped.
 fn emit_break(
+    allocator: std.mem.Allocator,
     out: *std.ArrayList(u8),
     line: []const u8,
     start: usize,
     end: usize,
     indent: []const u8,
 ) !usize {
-    try emit_segment(out, line, start, end, indent);
+    try emit_segment(allocator, out, line, start, end, indent);
     var next = end;
     while (next < line.len and line[next] == ' ') next += 1;
     return next;
 }
 
 pub fn split_wide_line(
+    allocator: std.mem.Allocator,
     out: *std.ArrayList(u8),
     line: []const u8,
     indent: []const u8,
@@ -501,9 +520,9 @@ pub fn split_wide_line(
 ) !usize {
     assert(line.len > limit);
     // Line comments are data: splitting them would change their meaning.
-    const trimmed = std.mem.trimLeft(u8, line, " \t");
+    const trimmed = std.mem.trimStart(u8, line, " \t");
     if (std.mem.startsWith(u8, trimmed, "//")) {
-        try out.appendSlice(line);
+        try out.appendSlice(allocator, line);
         return 0;
     }
     var breaks: usize = 0;
@@ -532,34 +551,34 @@ pub fn split_wide_line(
         }
         // Prefer commas inside the outermost parentheses (depth 1).
         if (byte == ',' and depth >= 1 and index + 1 - start > limit / 3) {
-            start = try emit_break(out, line, start, index + 1, indent);
+            start = try emit_break(allocator, out, line, start, index + 1, indent);
             breaks += 1;
         }
         // Otherwise split before the right-hand side of a top-level assignment.
         const operators = "=<>!+-*%&|^/";
         const prev_operator = index > 0 and //
-            std.mem.indexOfScalar(u8, operators, line[index - 1]) != null;
+            std.mem.findScalar(u8, operators, line[index - 1]) != null;
         const next_operator = index + 1 < line.len and
-            std.mem.indexOfScalar(u8, "=>", line[index + 1]) != null;
+            std.mem.findScalar(u8, "=>", line[index + 1]) != null;
         if (byte == '=' and depth == 0 and !prev_operator and !next_operator and
             index + 1 - start > 8 and breaks == 0)
         {
-            start = try emit_break(out, line, start, index + 1, indent);
+            start = try emit_break(allocator, out, line, start, index + 1, indent);
             breaks += 1;
         }
         if (byte == ' ' and index + 1 - start >= limit / 3) {
-            try emit_segment(out, line, start, index, indent);
+            try emit_segment(allocator, out, line, start, index, indent);
             start = index + 1;
             breaks += 1;
         }
         // A long index expression may also break before its opening bracket.
         if (byte == '[' and index - start > limit / 3) {
-            try emit_segment(out, line, start, index, indent);
+            try emit_segment(allocator, out, line, start, index, indent);
             start = index;
             breaks += 1;
         }
     }
-    try out.appendSlice(line[start..]);
+    try out.appendSlice(allocator, line[start..]);
     return breaks;
 }
 
@@ -567,18 +586,18 @@ test "split_wide_line breaks extern params without changing tokens" {
     const allocator = std.testing.allocator;
     const line = "pub extern fn bsearch(?*const anyopaque, ?*const anyopaque, " ++
         "usize, usize, c_int) ?*anyopaque;";
-    var out = std.ArrayList(u8).init(allocator);
-    defer out.deinit();
-    const breaks = try split_wide_line(&out, line, "    ", 60);
+    var out = std.ArrayList(u8).empty;
+    defer out.deinit(allocator);
+    const breaks = try split_wide_line(allocator, &out, line, "    ", 60);
     try std.testing.expect(breaks > 0);
     // Every original token survives in order once whitespace is removed.
-    var compact = std.ArrayList(u8).init(allocator);
-    defer compact.deinit();
+    var compact = std.ArrayList(u8).empty;
+    defer compact.deinit(allocator);
     for (out.items) |byte| //
-        if (byte != '\n' and byte != ' ' and byte != '\t') try compact.append(byte);
-    var original = std.ArrayList(u8).init(allocator);
-    defer original.deinit();
-    for (line) |byte| if (byte != ' ') try original.append(byte);
+        if (byte != '\n' and byte != ' ' and byte != '\t') try compact.append(allocator, byte);
+    var original = std.ArrayList(u8).empty;
+    defer original.deinit(allocator);
+    for (line) |byte| if (byte != ' ') try original.append(allocator, byte);
     try std.testing.expectEqualStrings(original.items, compact.items);
 }
 
@@ -596,33 +615,33 @@ pub fn repair(
     defer if (owned) |memory| allocator.free(memory);
     var splits: usize = 0;
     for (0..4) |iteration| {
-        var out = std.ArrayList(u8).init(allocator);
+        var out = std.ArrayList(u8).empty;
         var lines = std.mem.splitScalar(u8, current, '\n');
         var round: usize = 0;
         while (lines.next()) |line| {
-            if (std.mem.indexOf(u8, line, "22250738585072014") != null) {
-                splits += try emit_double_min(&out, line);
+            if (std.mem.find(u8, line, "22250738585072014") != null) {
+                splits += try emit_double_min(allocator, &out, line);
             } else if (line.len > 100) {
-                const raw_indent = line[0 .. line.len - std.mem.trimLeft(u8, line, " \t").len];
+                const raw_indent = line[0 .. line.len - std.mem.trimStart(u8, line, " \t").len];
                 const indent = raw_indent[0..@min(raw_indent.len, 8)];
-                var expanded = std.ArrayList(u8).init(allocator);
-                defer expanded.deinit();
-                round += try split_long_literal(&expanded, line, indent);
+                var expanded = std.ArrayList(u8).empty;
+                defer expanded.deinit(allocator);
+                round += try split_long_literal(allocator, &expanded, line, indent);
                 var parts = std.mem.splitScalar(u8, expanded.items, '\n');
                 while (parts.next()) |part| {
                     if (part.len > 100) {
-                        round += try split_wide_line(&out, part, indent, 100);
+                        round += try split_wide_line(allocator, &out, part, indent, 100);
                     } else {
-                        try out.appendSlice(part);
+                        try out.appendSlice(allocator, part);
                     }
-                    if (parts.peek() != null) try out.append('\n');
+                    if (parts.peek() != null) try out.append(allocator, '\n');
                 }
             } else {
-                try out.appendSlice(line);
+                try out.appendSlice(allocator, line);
             }
-            if (lines.peek() != null) try out.append('\n');
+            if (lines.peek() != null) try out.append(allocator, '\n');
         }
-        const next = try out.toOwnedSlice();
+        const next = try out.toOwnedSlice(allocator);
         if (owned) |memory| allocator.free(memory);
         owned = next;
         current = next;
@@ -693,7 +712,7 @@ pub fn replace_identifiers(
     allocator: std.mem.Allocator,
     source: []const u8,
 ) !struct { text: []const u8, count: usize } {
-    var out = std.ArrayList(u8).init(allocator);
+    var out = std.ArrayList(u8).empty;
     var count: usize = 0;
     var index: usize = 0;
     while (index < source.len) {
@@ -716,7 +735,7 @@ pub fn replace_identifiers(
                     break;
                 }
             }
-            try out.appendSlice(source[start..index]);
+            try out.appendSlice(allocator, source[start..index]);
             continue;
         }
         if (is_ident_byte(source[index])) {
@@ -726,19 +745,19 @@ pub fn replace_identifiers(
             var replaced = false;
             for (renames) |r| {
                 if (std.mem.eql(u8, word, r.from)) {
-                    try out.appendSlice(r.to);
+                    try out.appendSlice(allocator, r.to);
                     count += 1;
                     replaced = true;
                     break;
                 }
             }
-            if (!replaced) try out.appendSlice(word);
+            if (!replaced) try out.appendSlice(allocator, word);
             continue;
         }
-        try out.append(source[index]);
+        try out.append(allocator, source[index]);
         index += 1;
     }
-    return .{ .text = try out.toOwnedSlice(), .count = count };
+    return .{ .text = try out.toOwnedSlice(allocator), .count = count };
 }
 
 test "replace_identifiers renames whole words but not string contents" {
@@ -747,9 +766,9 @@ test "replace_identifiers renames whole words but not string contents" {
     const r = try replace_identifiers(allocator, source);
     defer allocator.free(r.text);
     try std.testing.expectEqual(@as(usize, 2), r.count);
-    try std.testing.expect(std.mem.indexOf(u8, r.text, "pub fn promote_int_literal()") != null);
-    try std.testing.expect(std.mem.indexOf(u8, r.text, "\"promoteIntLiteral\"") != null);
-    try std.testing.expect(std.mem.indexOf(u8, r.text, "int8_c") != null);
+    try std.testing.expect(std.mem.find(u8, r.text, "pub fn promote_int_literal()") != null);
+    try std.testing.expect(std.mem.find(u8, r.text, "\"promoteIntLiteral\"") != null);
+    try std.testing.expect(std.mem.find(u8, r.text, "int8_c") != null);
 }
 
 test "Cobra renames preserve diagnostic string literals" {
@@ -762,25 +781,26 @@ test "Cobra renames preserve diagnostic string literals" {
     const r = try replace_identifiers(allocator, source);
     defer allocator.free(r.text);
     try std.testing.expectEqual(@as(usize, 4), r.count);
-    try std.testing.expect(std.mem.indexOf(u8, r.text, "pub fn binexp()") != null);
-    try std.testing.expect(std.mem.indexOf(u8, r.text, "pub fn tainted_return()") != null);
-    try std.testing.expect(std.mem.indexOf(u8, r.text, "binexp(); tainted_return();") != null);
-    try std.testing.expect(std.mem.indexOf(u8, r.text, "\"%d Binexp='\\tlft: \"") != null);
-    try std.testing.expect(std.mem.indexOf(u8, r.text, "\"\\tTaintedReturn %s\\n\"") != null);
+    try std.testing.expect(std.mem.find(u8, r.text, "pub fn binexp()") != null);
+    try std.testing.expect(std.mem.find(u8, r.text, "pub fn tainted_return()") != null);
+    try std.testing.expect(std.mem.find(u8, r.text, "binexp(); tainted_return();") != null);
+    try std.testing.expect(std.mem.find(u8, r.text, "\"%d Binexp='\\tlft: \"") != null);
+    try std.testing.expect(std.mem.find(u8, r.text, "\"\\tTaintedReturn %s\\n\"") != null);
 }
 
 /// Wraps a long `//` comment or splits one long string literal with `++`.
 /// String concatenation preserves the exact runtime bytes; comment wrapping
 /// changes no tokens. Returns the number of inserted breaks.
 pub fn split_long_literal(
+    allocator: std.mem.Allocator,
     out: *std.ArrayList(u8),
     line: []const u8,
     indent: []const u8,
 ) !usize {
-    const trimmed = std.mem.trimLeft(u8, line, " \t");
+    const trimmed = std.mem.trimStart(u8, line, " \t");
     if (std.mem.startsWith(u8, trimmed, "//")) {
         if (line.len <= 100) {
-            try out.appendSlice(line);
+            try out.appendSlice(allocator, line);
             return 0;
         }
         const prefix_len = if (std.mem.startsWith(u8, trimmed, "///")) @as(usize, 4) else 3;
@@ -788,19 +808,19 @@ pub fn split_long_literal(
         var rest = trimmed[prefix_len..];
         var breaks: usize = 0;
         while (indent.len + prefix.len + rest.len > 100 and rest.len > 40) {
-            const space = std.mem.lastIndexOfScalar(u8, rest[0..70], ' ');
+            const space = std.mem.findScalarLast(u8, rest[0..70], ' ');
             const cut = space orelse 70;
-            try out.appendSlice(indent);
-            try out.appendSlice(prefix);
-            try out.appendSlice(rest[0..cut]);
-            try out.append('\n');
+            try out.appendSlice(allocator, indent);
+            try out.appendSlice(allocator, prefix);
+            try out.appendSlice(allocator, rest[0..cut]);
+            try out.append(allocator, '\n');
             // A real space is consumed; an unbroken word keeps every byte.
             rest = if (space) |at| rest[at + 1 ..] else rest[cut..];
             breaks += 1;
         }
-        try out.appendSlice(indent);
-        try out.appendSlice(prefix);
-        try out.appendSlice(rest);
+        try out.appendSlice(allocator, indent);
+        try out.appendSlice(allocator, prefix);
+        try out.appendSlice(allocator, rest);
         return breaks;
     }
     var start: ?usize = null;
@@ -823,60 +843,67 @@ pub fn split_long_literal(
                 start = null;
                 continue;
             }
-            const cut = std.mem.lastIndexOfScalar(u8, raw[0..@min(raw.len, 40)], ' ') orelse {
+            const cut = std.mem.findScalarLast(u8, raw[0..@min(raw.len, 40)], ' ') orelse {
                 start = null;
                 continue;
             };
-            try out.appendSlice(line[0 .. open + 1]);
-            try out.appendSlice(raw[0 .. cut + 1]);
-            try out.appendSlice("\" ++\n");
-            try out.appendSlice(indent);
-            try out.append('"');
-            try out.appendSlice(raw[cut + 1 ..]);
-            try out.appendSlice(line[index..]);
+            try out.appendSlice(allocator, line[0 .. open + 1]);
+            try out.appendSlice(allocator, raw[0 .. cut + 1]);
+            try out.appendSlice(allocator, "\" ++\n");
+            try out.appendSlice(allocator, indent);
+            try out.append(allocator, '"');
+            try out.appendSlice(allocator, raw[cut + 1 ..]);
+            try out.appendSlice(allocator, line[index..]);
             return 1;
         }
         if (byte == '"') start = index;
     }
-    try out.appendSlice(line);
+    try out.appendSlice(allocator, line);
     return 0;
 }
 
 test "split_long_literal preserves exact string bytes" {
     const allocator = std.testing.allocator;
     const line = "    _ = printf(\"one two three four five six seven eight nine ten eleven\");";
-    var out = std.ArrayList(u8).init(allocator);
-    defer out.deinit();
-    try std.testing.expectEqual(@as(usize, 1), try split_long_literal(&out, line, "        "));
-    try std.testing.expect(std.mem.indexOf(u8, out.items, "\" ++\n") != null);
+    var out = std.ArrayList(u8).empty;
+    defer out.deinit(allocator);
+    try std.testing.expectEqual(
+        @as(usize, 1),
+        try split_long_literal(allocator, &out, line, "        "),
+    );
+    try std.testing.expect(std.mem.find(u8, out.items, "\" ++\n") != null);
     // Remove syntax whitespace and concatenation operators; the literal text
     // must be unchanged apart from the inserted delimiter pairs.
-    try std.testing.expect(std.mem.indexOf(u8, out.items, "one two three") != null);
-    try std.testing.expect(std.mem.indexOf(u8, out.items, "eleven") != null);
+    try std.testing.expect(std.mem.find(u8, out.items, "one two three") != null);
+    try std.testing.expect(std.mem.find(u8, out.items, "eleven") != null);
 }
 
 /// Emits the shortest exactly-rounding form of the translated DBL_MIN literal.
-fn emit_double_min(out: *std.ArrayList(u8), line: []const u8) !usize {
+fn emit_double_min(
+    allocator: std.mem.Allocator,
+    out: *std.ArrayList(u8),
+    line: []const u8,
+) !usize {
     const marker = "22250738585072014";
-    const position = std.mem.indexOf(u8, line, marker) orelse {
-        try out.appendSlice(line);
+    const position = std.mem.find(u8, line, marker) orelse {
+        try out.appendSlice(allocator, line);
         return 0;
     };
-    const start = std.mem.lastIndexOf(u8, line[0..position], "0.").?;
-    try out.appendSlice(line[0..start]);
-    try out.appendSlice("2.2250738585072014e-308");
-    try out.appendSlice(line[position + marker.len ..]);
+    const start = std.mem.findLast(u8, line[0..position], "0.").?;
+    try out.appendSlice(allocator, line[0..start]);
+    try out.appendSlice(allocator, "2.2250738585072014e-308");
+    try out.appendSlice(allocator, line[position + marker.len ..]);
     return 1;
 }
 
 test "emit_double_min preserves the exact f64 value" {
     const allocator = std.testing.allocator;
-    var out = std.ArrayList(u8).init(allocator);
-    defer out.deinit();
+    var out = std.ArrayList(u8).empty;
+    defer out.deinit(allocator);
     const zero_run: [307]u8 = @splat('0');
     const literal = "0." ++ zero_run ++ "22250738585072014";
     const line = "@as(f64, " ++ literal ++ ");";
-    try std.testing.expectEqual(@as(usize, 1), try emit_double_min(&out, line));
+    try std.testing.expectEqual(@as(usize, 1), try emit_double_min(allocator, &out, line));
     try std.testing.expectEqualStrings(
         "@as(f64, 2.2250738585072014e-308);",
         out.items,

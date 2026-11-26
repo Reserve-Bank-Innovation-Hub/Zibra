@@ -39,7 +39,7 @@ pub fn bound(allocator: std.mem.Allocator, input: []const u8, path: []const u8) 
     defer allocator.free(replacement);
     const replaced = try std.mem.replaceOwned(u8, allocator, input, anchor, replacement);
     assert(std.mem.count(u8, replaced, anchor) == 1);
-    assert(std.mem.indexOf(u8, replaced, "-N limit is") != null);
+    assert(std.mem.find(u8, replaced, "-N limit is") != null);
     return replaced;
 }
 
@@ -52,8 +52,8 @@ test "bound inserts exactly one ceiling check before the flag is applied" {
     try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, out, guard_marker));
     try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, out, anchor));
     // The check precedes the application of the flag.
-    const guard_at = std.mem.indexOf(u8, out, "-N limit is").?;
-    const apply_at = std.mem.indexOf(u8, out, anchor).?;
+    const guard_at = std.mem.find(u8, out, "-N limit is").?;
+    const apply_at = std.mem.find(u8, out, anchor).?;
     try std.testing.expect(guard_at < apply_at);
 }
 

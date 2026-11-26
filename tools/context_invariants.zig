@@ -199,7 +199,7 @@ fn same_name(rule_name: []const u8, actual: []const u8) bool {
 fn name_index(names: []const []const u8, actual: []const u8) ?usize {
     assert(actual.len > 0);
     for (names, 0..) |rule_name, index| {
-        const function = if (std.mem.indexOfScalar(u8, rule_name, ':')) |colon|
+        const function = if (std.mem.findScalar(u8, rule_name, ':')) |colon|
             rule_name[0..colon]
         else
             rule_name;
@@ -211,7 +211,7 @@ fn name_index(names: []const []const u8, actual: []const u8) ?usize {
 /// Names for explicit-parameter domains are stored as `function:parameter`.
 fn explicit_parameter(entry: []const u8) ?[]const u8 {
     assert(entry.len > 0);
-    const colon = std.mem.indexOfScalar(u8, entry, ':') orelse return null;
+    const colon = std.mem.findScalar(u8, entry, ':') orelse return null;
     assert(colon + 1 < entry.len);
     return entry[colon + 1 ..];
 }

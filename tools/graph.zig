@@ -43,16 +43,19 @@ const popup_head = "pub fn popup_window(arg_fnm: [*c]const u8, lnr: c_int) callc
 /// Head of the function immediately after `popup_window`.
 const set_ncore_head = "pub fn set_ncore(arg_n: c_int) callconv(.c) void {";
 
-pub fn main() !void {
-    var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
-    defer arena.deinit();
-    const allocator = arena.allocator();
-    const args = try std.process.argsAlloc(allocator);
+pub fn main(init: std.process.Init) !void {
+    const allocator = init.arena.allocator();
+    const args = try init.minimal.args.toSlice(allocator);
     assert(args.len > 0);
     if (args.len != 3) return error.UsageGraphDisplayUpstreamPathGeneratedFile;
-    const input = try std.fs.cwd().readFileAlloc(allocator, args[2], 64 * 1024 * 1024);
+    const input = try std.Io.Dir.cwd().readFileAlloc(
+        init.io,
+        args[2],
+        allocator,
+        .limited(64 * 1024 * 1024),
+    );
     const output = try remove_display(allocator, input, args[1]);
-    try std.fs.cwd().writeFile(.{ .sub_path = args[2], .data = output });
+    try std.Io.Dir.cwd().writeFile(init.io, .{ .sub_path = args[2], .data = output });
 }
 
 /// Removes the external graph-display shell-outs for upstream unit `path`.
@@ -96,8 +99,8 @@ fn remove_lib_popup(allocator: std.mem.Allocator, input: []const u8) ![]const u8
     // Neutralize popup_window so the `view` command no longer opens window.tcl.
     try count_exact(input, popup_head, 1);
     try count_exact(input, set_ncore_head, 1);
-    const start = std.mem.indexOf(u8, input, popup_head) orelse return error.PreconditionChanged;
-    const end = std.mem.indexOf(u8, input, set_ncore_head) orelse return error.PreconditionChanged;
+    const start = std.mem.find(u8, input, popup_head) orelse return error.PreconditionChanged;
+    const end = std.mem.find(u8, input, set_ncore_head) orelse return error.PreconditionChanged;
     if (start >= end) return error.PreconditionChanged;
     const replacement =
         popup_head ++ "\n" ++
@@ -139,11 +142,11 @@ test "cfg display removal keeps the computation and drops the shell-out" {
         "        _ = unlink(@ptrCast(@alignCast(&CobraDot)));\n";
     const output = try remove_display(a, unit, "src/cobra_cfg.c");
     const fixture = "edges %d, nodes %d, cyclomatic complexity";
-    try std.testing.expect(std.mem.indexOf(u8, output, fixture) != null);
+    try std.testing.expect(std.mem.find(u8, output, fixture) != null);
     const shell_site = "system(@ptrCast(@alignCast(&ShowDot)))";
-    try std.testing.expect(std.mem.indexOf(u8, output, shell_site) == null);
-    try std.testing.expect(std.mem.indexOf(u8, output, "_ = sleep(2);") != null);
-    try std.testing.expect(std.mem.indexOf(u8, output, marker) != null);
+    try std.testing.expect(std.mem.find(u8, output, shell_site) == null);
+    try std.testing.expect(std.mem.find(u8, output, "_ = sleep(2);") != null);
+    try std.testing.expect(std.mem.find(u8, output, marker) != null);
 }
 
 test "fcg display removal keeps the computation and the file write" {
@@ -173,11 +176,11 @@ test "fcg display removal keeps the computation and the file write" {
         "    }\n";
     const output = try remove_display(a, unit, "src/cobra_fcg.c");
     const shell_site = "system(@ptrCast(@alignCast(&ShowDot)))";
-    try std.testing.expect(std.mem.indexOf(u8, output, shell_site) == null);
-    try std.testing.expect(std.mem.indexOf(u8, output, "view with") == null);
+    try std.testing.expect(std.mem.find(u8, output, shell_site) == null);
+    try std.testing.expect(std.mem.find(u8, output, "view with") == null);
     const unlink_site = "_ = unlink(@ptrCast(@alignCast(&CobraDot)))";
-    try std.testing.expect(std.mem.indexOf(u8, output, unlink_site) != null);
-    try std.testing.expect(std.mem.indexOf(u8, output, "wrote: %s (%d nodes, %d edges)") != null);
+    try std.testing.expect(std.mem.find(u8, output, unlink_site) != null);
+    try std.testing.expect(std.mem.find(u8, output, "wrote: %s (%d nodes, %d edges)") != null);
 }
 
 test "lib popup shells out only when the review feature is used; it is neutralized here" {
@@ -188,8 +191,8 @@ test "lib popup shells out only when the review feature is used; it is neutraliz
         "    var fnm = arg_fnm;\n    _ = &fnm;\n    snprintf(...);\n    system(buf);\n}\n" ++
         "pub fn set_ncore(arg_n: c_int) callconv(.c) void {\n    var n = arg_n;\n}\n";
     const output = try remove_display(a, unit, "src/cobra_lib.c");
-    try std.testing.expect(std.mem.indexOf(u8, output, "_ = arg_fnm;") != null);
-    try std.testing.expect(std.mem.indexOf(u8, output, "system(buf)") == null);
-    try std.testing.expect(std.mem.indexOf(u8, output, "pub fn set_ncore") != null);
-    try std.testing.expect(std.mem.indexOf(u8, output, marker) != null);
+    try std.testing.expect(std.mem.find(u8, output, "_ = arg_fnm;") != null);
+    try std.testing.expect(std.mem.find(u8, output, "system(buf)") == null);
+    try std.testing.expect(std.mem.find(u8, output, "pub fn set_ncore") != null);
+    try std.testing.expect(std.mem.find(u8, output, marker) != null);
 }

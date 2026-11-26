@@ -23,7 +23,7 @@
 //! other commands: marks, sets and function lists refer to the replaced tokens.
 //!
 //! regenerate.zig and replay.zig apply `extend` as the last stage of
-//! `finish_unit`. `extend FILE...` (Zig 0.14.1) applies it in place to already
+//! `finish_unit`. `extend FILE...` (Zig 0.17.1) applies it in place to already
 //! generated units of the named upstream paths: `extend src/cobra_lex.c
 //! generated/src/cobra_lex.zig ...`.
 const std = @import("std");
@@ -228,26 +228,32 @@ const relex_code =
     \\
 ;
 
-pub fn main() !void {
-    var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
-    defer arena.deinit();
-    const allocator = arena.allocator();
-    const args = try std.process.argsAlloc(allocator);
+pub fn main(init: std.process.Init) !void {
+    const allocator = init.arena.allocator();
+    const args = try init.minimal.args.toSlice(allocator);
     assert(args.len > 0);
     if (args.len < 3 or args.len % 2 == 0) return error.UsageExtendUpstreamPathGeneratedFile;
     var index: usize = 1;
     while (index < args.len) : (index += 2) {
-        const input = try std.fs.cwd().readFileAlloc(allocator, args[index + 1], 64 * 1024 * 1024);
+        const input = try std.Io.Dir.cwd().readFileAlloc(
+            init.io,
+            args[index + 1],
+            allocator,
+            .limited(64 * 1024 * 1024),
+        );
         const output = try extend(allocator, input, args[index]);
         assert(output.len >= input.len);
-        try std.fs.cwd().writeFile(.{ .sub_path = args[index + 1], .data = output });
+        try std.Io.Dir.cwd().writeFile(init.io, .{
+            .sub_path = args[index + 1],
+            .data = output,
+        });
     }
 }
 
 /// Applies the extensions for upstream unit `path` (relative to upstream/).
 pub fn extend(allocator: std.mem.Allocator, input: []const u8, path: []const u8) ![]const u8 {
     assert(std.mem.endsWith(u8, path, ".c"));
-    if (std.mem.indexOf(u8, input, marker) != null) {
+    if (std.mem.find(u8, input, marker) != null) {
         std.debug.print("{s}: extension already present\n", .{path});
         return error.ExtensionAlreadyApplied;
     }
@@ -304,29 +310,33 @@ fn rewrite_quote_types(
     path: []const u8,
 ) ![]const u8 {
     assert(input.len <= 64 * 1024 * 1024);
-    var output = std.ArrayList(u8).init(allocator);
+    var output: std.ArrayList(u8) = .empty;
     var rewritten: usize = 0;
     var position: usize = 0;
     // Each iteration consumes at least the prefix, so the loop ends.
-    while (std.mem.indexOfPos(u8, input, position, quote_type_prefix)) |start| {
+    while (std.mem.findPos(u8, input, position, quote_type_prefix)) |start| {
         const name_start = start + quote_type_prefix.len;
         const character = identifier_at(input, name_start);
         const middle = name_start + character.len;
         if (character.len == 0 or !std.mem.startsWith(u8, input[middle..], quote_type_middle)) {
-            try output.appendSlice(input[position .. start + quote_type_prefix.len]);
+            try output.appendSlice(allocator, input[position .. start + quote_type_prefix.len]);
             position = start + quote_type_prefix.len;
             continue;
         }
         const lexer = identifier_at(input, middle + quote_type_middle.len);
         if (lexer.len == 0) return error.ExtensionPreconditionChanged;
-        const expression_end = std.mem.indexOfPos(u8, input, name_start, quote_type_expression).? +
+        const expression_end = std.mem.findPos(u8, input, name_start, quote_type_expression).? +
             quote_type_expression.len;
-        try output.appendSlice(input[position..start]);
-        try output.writer().print("show2(zibra_quote_type({s}, {s})", .{ character, lexer });
+        try output.appendSlice(allocator, input[position..start]);
+        try output.appendSlice(allocator, try std.fmt.allocPrint(
+            allocator,
+            "show2(zibra_quote_type({s}, {s})",
+            .{ character, lexer },
+        ));
         position = expression_end;
         rewritten += 1;
     }
-    try output.appendSlice(input[position..]);
+    try output.appendSlice(allocator, input[position..]);
     if (rewritten != quote_type_count) {
         std.debug.print("{s}: quote types: expected {d}, found {d}\n", .{
             path, quote_type_count, rewritten,
@@ -353,7 +363,7 @@ fn insert_after(
     insertion: []const u8,
 ) ![]const u8 {
     assert(input.len <= 64 * 1024 * 1024);
-    const found = std.mem.indexOf(u8, input, needle) orelse
+    const found = std.mem.find(u8, input, needle) orelse
         return error.ExtensionPreconditionChanged;
     const at = found + needle.len;
     assert(at <= input.len);
@@ -408,8 +418,8 @@ test "command extension hooks pre_scan outside inline programs and lists the com
     const allocator = arena.allocator();
     const unit = prog_fd_declaration ++ pre_scan_head ++ "    return 2;\n}\n" ++ terse_help;
     const output = try extend(allocator, unit, commands_path);
-    try std.testing.expect(std.mem.indexOf(u8, output, pre_scan_head ++ pre_scan_hook) != null);
-    try std.testing.expect(std.mem.indexOf(u8, output, terse_help ++ ticks_help) != null);
+    try std.testing.expect(std.mem.find(u8, output, pre_scan_head ++ pre_scan_hook) != null);
+    try std.testing.expect(std.mem.find(u8, output, terse_help ++ ticks_help) != null);
     try std.testing.expect(std.mem.endsWith(u8, output, commands_code));
     const missing = prog_fd_declaration ++ terse_help;
     const changed = extend(allocator, missing, commands_path);

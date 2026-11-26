@@ -127,7 +127,7 @@ fn is_ident_byte(byte: u8) bool {
 
 fn has_identifier(haystack: []const u8, needle: []const u8) bool {
     var index: usize = 0;
-    while (std.mem.indexOfPos(u8, haystack, index, needle)) |at| {
+    while (std.mem.findPos(u8, haystack, index, needle)) |at| {
         const before_ok = at == 0 or !is_ident_byte(haystack[at - 1]);
         const end = at + needle.len;
         const after_ok = end >= haystack.len or !is_ident_byte(haystack[end]);
@@ -175,7 +175,7 @@ fn rule_for(path: []const u8, line: []const u8) ?Rule {
     for (rules) |rule| {
         if (!std.mem.eql(u8, path_without_suffix(path), rule.path)) continue;
         // Require a declaration line, not a call site, for this name.
-        if (std.mem.indexOf(u8, line, "fn ") == null) continue;
+        if (std.mem.find(u8, line, "fn ") == null) continue;
         if (!has_identifier(line, rule.function)) continue;
         return rule;
     }
@@ -196,25 +196,25 @@ pub fn apply(
 ) ![]const u8 {
     assert(source.len <= 64 * 1024 * 1024);
     assert(path.len > 0);
-    var out = std.ArrayList(u8).init(allocator);
+    var out = std.ArrayList(u8).empty;
     var applied: usize = 0;
     var lines = std.mem.splitScalar(u8, source, '\n');
     while (lines.next()) |line| {
-        try out.appendSlice(line);
-        if (lines.peek() != null) try out.append('\n');
+        try out.appendSlice(allocator, line);
+        if (lines.peek() != null) try out.append(allocator, '\n');
         const rule = rule_for(path, line) orelse continue;
-        if (!std.mem.endsWith(u8, line, "{") or std.mem.indexOf(u8, line, "extern") != null)
+        if (!std.mem.endsWith(u8, line, "{") or std.mem.find(u8, line, "extern") != null)
             continue;
         for (rule.lines) |text| {
             try guard_signature(line, text);
-            try out.appendSlice("    @import(\"std\").debug.assert(");
-            try out.appendSlice(text);
-            try out.appendSlice(");\n");
+            try out.appendSlice(allocator, "    @import(\"std\").debug.assert(");
+            try out.appendSlice(allocator, text);
+            try out.appendSlice(allocator, ");\n");
         }
         applied += 1;
     }
     assert(applied <= rules.len);
-    return out.toOwnedSlice();
+    return out.toOwnedSlice(allocator);
 }
 
 test "guard rejects a parameter the signature does not declare" {

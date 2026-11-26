@@ -13,54 +13,54 @@ const input_size_max = 32 * 1024 * 1024;
 const marker_declarations = "extern void __zibra_goto(const char *);\n" ++
     "extern void __zibra_label(const char *);\n";
 
-pub fn main() !void {
-    var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
-    defer arena.deinit();
-    const allocator = arena.allocator();
-    const args = try std.process.argsAlloc(allocator);
+pub fn main(init: std.process.Init) !void {
+    const allocator = init.arena.allocator();
+    const args = try init.minimal.args.toSlice(allocator);
     assert(args.len > 0);
     if (args.len != 3) return error.UsagePrepareInputOutput;
-    const input = try std.fs.cwd().readFileAlloc(allocator, args[1], input_size_max);
+    const cwd = std.Io.Dir.cwd();
+    const input = try cwd.readFileAlloc(init.io, args[1], allocator, .limited(input_size_max));
     const result = try prepare(allocator, input);
-    try std.fs.cwd().writeFile(.{ .sub_path = args[2], .data = result });
+    try cwd.writeFile(init.io, .{ .sub_path = args[2], .data = result });
 }
 
 pub fn prepare(allocator: Allocator, input: []const u8) ![]const u8 {
     const tokens = try tokenize(allocator, input);
     const labels = try goto_labels(allocator, input, tokens);
-    var out = std.ArrayList(u8).init(allocator);
-    try out.appendSlice(marker_declarations);
+    var out: std.ArrayList(u8) = .empty;
+    try out.appendSlice(allocator, marker_declarations);
     var pos: usize = 0;
     var index: usize = 0;
     var depth: usize = 0;
     // The delimiter depth of each `?` whose `:` has not been seen yet.
-    var questions = std.ArrayList(usize).init(allocator);
+    var questions: std.ArrayList(usize) = .empty;
     while (index < tokens.len) : (index += 1) {
         const token = tokens[index];
         assert(pos <= token.start);
         const word = input[token.start..token.end];
-        if (word.len == 1) try track_delimiter(word[0], &depth, &questions);
+        if (word.len == 1) try track_delimiter(allocator, word[0], &depth, &questions);
         if (std.mem.eql(u8, word, "goto")) {
             // `goto_labels` checked that a label and `;` follow every goto.
             assert(index + 2 < tokens.len);
             const label = tokens[index + 1];
-            try out.appendSlice(input[pos..token.start]);
-            try out.writer().print("__zibra_goto(\"{s}\")", .{input[label.start..label.end]});
+            try out.appendSlice(allocator, input[pos..token.start]);
+            const target = input[label.start..label.end];
+            try out.print(allocator, "__zibra_goto(\"{s}\")", .{target});
             pos = label.end;
             index += 1;
         } else if (labels.contains(word) and index + 1 < tokens.len and
             !in_conditional(questions.items, depth) and
             std.mem.eql(u8, token_text(input, tokens[index + 1]), ":"))
         {
-            try out.appendSlice(input[pos..token.start]);
-            try out.writer().print("__zibra_label(\"{s}\");", .{word});
+            try out.appendSlice(allocator, input[pos..token.start]);
+            try out.print(allocator, "__zibra_label(\"{s}\");", .{word});
             pos = tokens[index + 1].end;
             index += 1;
         }
     }
     assert(pos <= input.len);
-    try out.appendSlice(input[pos..]);
-    return out.toOwnedSlice();
+    try out.appendSlice(allocator, input[pos..]);
+    return out.toOwnedSlice(allocator);
 }
 
 /// Names used as `goto` targets; rejects computed and truncated gotos.
@@ -85,7 +85,12 @@ fn goto_labels(
 }
 
 /// Tracks delimiter depth and the `?` of each conditional awaiting its `:`.
-fn track_delimiter(char: u8, depth: *usize, questions: *std.ArrayList(usize)) !void {
+fn track_delimiter(
+    allocator: Allocator,
+    char: u8,
+    depth: *usize,
+    questions: *std.ArrayList(usize),
+) !void {
     const questions_len = questions.items.len;
     switch (char) {
         '(', '[', '{' => depth.* += 1,
@@ -93,7 +98,7 @@ fn track_delimiter(char: u8, depth: *usize, questions: *std.ArrayList(usize)) !v
             if (depth.* == 0) return error.UnbalancedDelimiter;
             depth.* -= 1;
         },
-        '?' => try questions.append(depth.*),
+        '?' => try questions.append(allocator, depth.*),
         ':' => if (in_conditional(questions.items, depth.*)) {
             _ = questions.pop();
         },
@@ -118,7 +123,7 @@ fn token_text(input: []const u8, token: Token) []const u8 {
 
 pub fn tokenize(allocator: Allocator, input: []const u8) ![]Token {
     assert(input.len <= 64 * 1024 * 1024);
-    var result = std.ArrayList(Token).init(allocator);
+    var result: std.ArrayList(Token) = .empty;
     var index: usize = 0;
     // Every iteration consumes at least one byte, so the loop runs at most
     // `input.len` times.
@@ -142,9 +147,9 @@ pub fn tokenize(allocator: Allocator, input: []const u8) ![]Token {
             while (index < input.len and is_identifier_byte(input[index])) : (index += 1) {}
         } else index += 1;
         assert(start < index and index <= input.len);
-        try result.append(.{ .start = start, .end = index });
+        try result.append(allocator, .{ .start = start, .end = index });
     }
-    return result.toOwnedSlice();
+    return result.toOwnedSlice(allocator);
 }
 
 /// Returns the index after the `*/` closing the comment opened at `start`.
@@ -187,10 +192,10 @@ test "markers preserve comments strings and forward or backward edges" {
         "void f(void) { /* goto bad; */ const char *x=\"goto bad;\"; " ++
             "goto done; done: goto done; }",
     );
-    try std.testing.expect(std.mem.indexOf(u8, out, "/* goto bad; */") != null);
-    try std.testing.expect(std.mem.indexOf(u8, out, "\"goto bad;\"") != null);
+    try std.testing.expect(std.mem.find(u8, out, "/* goto bad; */") != null);
+    try std.testing.expect(std.mem.find(u8, out, "\"goto bad;\"") != null);
     const edges = "__zibra_goto(\"done\"); __zibra_label(\"done\");";
-    try std.testing.expect(std.mem.indexOf(u8, out, edges) != null);
+    try std.testing.expect(std.mem.find(u8, out, edges) != null);
 }
 
 test "computed goto fails explicitly" {
@@ -209,5 +214,5 @@ test "ternary value sharing a goto label is not rewritten as a label" {
         arena.allocator(),
         "void f(void) { p = p ? p->nxt : 0; goto nxt; nxt: return; }",
     );
-    try std.testing.expect(std.mem.indexOf(u8, output, "p ? p->nxt : 0") != null);
+    try std.testing.expect(std.mem.find(u8, output, "p ? p->nxt : 0") != null);
 }

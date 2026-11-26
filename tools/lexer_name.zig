@@ -145,7 +145,7 @@ fn original(allocator: std.mem.Allocator, pinned: Variant) ![]const u8 {
 
 fn index_exact(source: []const u8, needle: []const u8) !usize {
     if (std.mem.count(u8, source, needle) != 1) return error.LexerNameSourceChanged;
-    return std.mem.indexOf(u8, source, needle).?;
+    return std.mem.find(u8, source, needle).?;
 }
 
 fn replacement(
@@ -170,33 +170,34 @@ fn replacement(
         !std.mem.startsWith(u8, pinned[classify_at..], classification_start) or
         !std.mem.endsWith(u8, pinned, "}\n")) return error.LexerNameSourceChanged;
 
-    var wrapper = std.ArrayList(u8).init(allocator);
-    try wrapper.appendSlice(pinned[0..n_at]);
-    try wrapper.appendSlice(pinned[m_at..scan_at]);
-    try wrapper.appendSlice("    {\n        m = name_scan(c, cid);\n");
-    try wrapper.appendSlice(pinned[length_at..preprocessing_at]);
+    var wrapper = std.ArrayList(u8).empty;
+    try wrapper.appendSlice(allocator, pinned[0..n_at]);
+    try wrapper.appendSlice(allocator, pinned[m_at..scan_at]);
+    try wrapper.appendSlice(allocator, "    {\n        m = name_scan(c, cid);\n");
+    try wrapper.appendSlice(allocator, pinned[length_at..preprocessing_at]);
     try wrapper.appendSlice(
+        allocator,
         "    if (name_preprocessing(cid)) return;\n    name_classify(cid);\n}\n",
     );
 
-    var helpers = std.ArrayList(u8).init(allocator);
-    try helpers.appendSlice("fn name_scan(c: c_int, cid: c_int) c_int {\n");
-    try helpers.appendSlice(n_declaration);
-    try helpers.appendSlice(m_declaration);
-    try helpers.appendSlice(pinned[scan_at..length_at]);
-    try helpers.appendSlice("        return m;\n    }\n}\n");
+    var helpers = std.ArrayList(u8).empty;
+    try helpers.appendSlice(allocator, "fn name_scan(c: c_int, cid: c_int) c_int {\n");
+    try helpers.appendSlice(allocator, n_declaration);
+    try helpers.appendSlice(allocator, m_declaration);
+    try helpers.appendSlice(allocator, pinned[scan_at..length_at]);
+    try helpers.appendSlice(allocator, "        return m;\n    }\n}\n");
 
-    try helpers.appendSlice("fn name_preprocessing(cid: c_int) bool {\n");
-    try helpers.appendSlice(pinned[preprocessing_at..return_at]);
-    try helpers.appendSlice("        return true;\n    }\n    return false;\n}\n");
+    try helpers.appendSlice(allocator, "fn name_preprocessing(cid: c_int) bool {\n");
+    try helpers.appendSlice(allocator, pinned[preprocessing_at..return_at]);
+    try helpers.appendSlice(allocator, "        return true;\n    }\n    return false;\n}\n");
 
-    try helpers.appendSlice("fn name_classify(cid: c_int) void {\n");
-    try helpers.appendSlice(n_declaration);
-    try helpers.appendSlice(pinned[classify_at .. pinned.len - 2]);
-    try helpers.appendSlice("}\n");
+    try helpers.appendSlice(allocator, "fn name_classify(cid: c_int) void {\n");
+    try helpers.appendSlice(allocator, n_declaration);
+    try helpers.appendSlice(allocator, pinned[classify_at .. pinned.len - 2]);
+    try helpers.appendSlice(allocator, "}\n");
     return .{
-        .wrapper = try wrapper.toOwnedSlice(),
-        .helpers = try helpers.toOwnedSlice(),
+        .wrapper = try wrapper.toOwnedSlice(allocator),
+        .helpers = try helpers.toOwnedSlice(allocator),
     };
 }
 
@@ -225,8 +226,8 @@ test "platform source spans split with assertions and termination in the wrapper
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const allocator = arena.allocator();
-    inline for (std.meta.fields(Platform)) |field| {
-        const platform: Platform = @enumFromInt(field.value);
+    inline for (@typeInfo(Platform).@"enum".field_values) |value| {
+        const platform: Platform = @fromBackingInt(@intCast(value));
         const source = variant(platform);
         const pinned = try original(allocator, source);
         const following = "pub fn following() void {}\n";
@@ -237,16 +238,16 @@ test "platform source spans split with assertions and termination in the wrapper
         const following_at = try index_exact(result.output, following);
         try std.testing.expect(following_at < helper_at);
         const wrapper = result.output[0..following_at];
-        try std.testing.expect(std.mem.indexOf(u8, wrapper, source.bounds_assert) != null);
-        try std.testing.expect(std.mem.indexOf(u8, wrapper, source.clear) != null);
-        try std.testing.expect(std.mem.indexOf(u8, wrapper, source.length_assert) != null);
-        try std.testing.expect(std.mem.indexOf(u8, wrapper, name_termination) != null);
-        try std.testing.expect(std.mem.indexOf(u8, wrapper, "m = name_scan(c, cid);") != null);
-        try std.testing.expect(std.mem.indexOf(u8, result.output, source.directive_format) != null);
+        try std.testing.expect(std.mem.find(u8, wrapper, source.bounds_assert) != null);
+        try std.testing.expect(std.mem.find(u8, wrapper, source.clear) != null);
+        try std.testing.expect(std.mem.find(u8, wrapper, source.length_assert) != null);
+        try std.testing.expect(std.mem.find(u8, wrapper, name_termination) != null);
+        try std.testing.expect(std.mem.find(u8, wrapper, "m = name_scan(c, cid);") != null);
+        try std.testing.expect(std.mem.find(u8, result.output, source.directive_format) != null);
         var tree = try std.zig.Ast.parse(
             allocator,
-            try allocator.dupeZ(u8, result.output),
-            .zig,
+            try allocator.dupeSentinel(u8, result.output, 0),
+            .{},
         );
         defer tree.deinit(allocator);
         try std.testing.expectEqual(@as(usize, 0), tree.errors.len);

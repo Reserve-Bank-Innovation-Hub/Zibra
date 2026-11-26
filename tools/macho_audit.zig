@@ -311,7 +311,7 @@ test "invalid and truncated Mach-O input is rejected" {
     );
     try std.testing.expectError(
         error.InvalidMachOExecutable,
-        inspect(std.testing.allocator, &([_]u8{0} ** 32), 0x01000007),
+        inspect(std.testing.allocator, &@as([32]u8, @splat(0)), 0x01000007),
     );
     try std.testing.expectError(error.UnterminatedMachOString, terminated("missing terminator"));
 }

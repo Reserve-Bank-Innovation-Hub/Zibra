@@ -161,12 +161,28 @@ test "every kernel variant agrees with the scalar reference" {
         .{ .a = "a", .b = "a", .equal = true },
         .{ .a = "a", .b = "b", .equal = false },
         .{ .a = "short", .b = "short", .equal = true },
-        .{ .a = "x" ** 17, .b = "x" ** 17, .equal = true },
-        .{ .a = "x" ** 17, .b = "x" ** 16 ++ "y", .equal = false },
-        .{ .a = "y" ++ "z" ** 40, .b = "y" ++ "z" ** 40, .equal = true },
-        .{ .a = "y" ++ "z" ** 40, .b = "x" ++ "z" ** 40, .equal = false },
-        .{ .a = "q" ** 33, .b = "q" ** 33, .equal = true },
-        .{ .a = "q" ** 33, .b = "q" ** 32 ++ "r", .equal = false },
+        .{ .a = "xxxxxxxxxxxxxxxxx", .b = "xxxxxxxxxxxxxxxxx", .equal = true },
+        .{ .a = "xxxxxxxxxxxxxxxxx", .b = "xxxxxxxxxxxxxxxxy", .equal = false },
+        .{
+            .a = "yzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            .b = "yzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz", //
+            .equal = true,
+        },
+        .{
+            .a = "yzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+            .b = "xzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz", //
+            .equal = false,
+        },
+        .{
+            .a = "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+            .b = "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq", //
+            .equal = true,
+        },
+        .{
+            .a = "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+            .b = "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr", //
+            .equal = false,
+        },
     };
     const variants = [_]Features{
         .{},

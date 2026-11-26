@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-//! Build this driver with Zig 0.14.1. Preprocess using the same Zig 0.17 C
+//! Build this driver with Zig 0.17.1. Preprocess using the same Zig 0.17 C
 //! compiler/headers as the reference; translate with the official 2.0.1 package.
 //!
 //! The stages between preprocessing and translation (`prepare_unit`) and after
@@ -41,6 +41,7 @@ const Config = struct {
     target_name: []const u8,
     target: Target,
     signed_char: bool,
+    clang: []const u8,
     intermediate_root: []const u8,
     generated_root: []const u8,
     staging_root: []const u8,
@@ -79,46 +80,49 @@ const windows_banner =
     "// Official translate-c plus checked control-flow/ABI repairs; " ++
     "see PROVENANCE.md and LICENSES/.\n";
 
-pub fn main() !void {
-    var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
-    defer arena.deinit();
-    const allocator = arena.allocator();
-    const args = try std.process.argsAlloc(allocator);
+pub fn main(init: std.process.Init) !void {
+    const allocator = init.arena.allocator();
+    const args = try init.minimal.args.toSlice(allocator);
     assert(args.len > 0);
     if (args.len != 4 and args.len != 5) {
         return error.UsageRegenerateZig17TranslatorZig17LibOptionalTarget;
     }
-    const config = try configure(allocator, args);
-    const sources = try source_list(allocator);
+    const config = try configure(allocator, args, init.environ_map, init.io);
+    const sources = try source_list(init.io, allocator);
     assert(sources.len == unit_count);
-    var report = std.ArrayList(u8).init(allocator);
+    var report = std.ArrayList(u8).empty;
     for (sources) |path| {
         // Each unit's intermediates are released before the next unit starts.
         var unit_arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
         defer unit_arena.deinit();
-        try translate_unit(unit_arena.allocator(), &config, path, &report);
+        try translate_unit(unit_arena.allocator(), init.io, &config, path, &report);
     }
     assert(std.mem.count(u8, report.items, "\tplain_char_signed=") == unit_count);
     // Validate every unit before replacing any production-generated file.
-    try install_staged(allocator, &config, sources);
-    try copy_helpers(allocator, &config);
-    try write_report(allocator, &config, report.items);
+    try install_staged(allocator, init.io, &config, sources);
+    try copy_helpers(allocator, init.io, &config);
+    try write_report(allocator, init.io, &config, report.items);
     std.debug.print(
         "Translated {d} C units for {s}; no demoted bodies or goto markers remain.\n",
         .{ sources.len, config.target_name },
     );
 }
 
-fn configure(allocator: std.mem.Allocator, args: []const [:0]u8) !Config {
+fn configure(
+    allocator: std.mem.Allocator,
+    args: []const [:0]const u8,
+    env: *const std.process.Environ.Map,
+    io: std.Io,
+) !Config {
     assert(args.len == 4 or args.len == 5);
     const target_name: []const u8 = if (args.len == 5) args[4] else "x86_64-linux-musl";
     const target = try target_from_name(target_name);
     // Match the actual reference compiler ABI, including targets on which
     // plain char is unsigned. Never infer char signedness from host behavior.
-    const target_macros = try command(allocator, &.{
+    const target_macros = try command(allocator, io, &.{
         args[1], "cc", "-target", target_name, "-dM", "-E", "-x", "c", "/dev/null",
     });
-    const unsigned_char = std.mem.indexOf(u8, target_macros, "#define __CHAR_UNSIGNED__");
+    const unsigned_char = std.mem.find(u8, target_macros, "#define __CHAR_UNSIGNED__");
     if (target == .windows) try windows_tools.prepare_includes(allocator);
     const linux = target == .linux;
     const config: Config = .{
@@ -128,6 +132,7 @@ fn configure(allocator: std.mem.Allocator, args: []const [:0]u8) !Config {
         .target_name = target_name,
         .target = target,
         .signed_char = unsigned_char == null,
+        .clang = env.get("ZIBRA_CLANG") orelse "clang",
         .intermediate_root = if (linux) "intermediate" else try std.fmt.allocPrint(
             allocator,
             "intermediate/targets/{s}",
@@ -159,15 +164,15 @@ pub fn target_from_name(name: []const u8) !Target {
 }
 
 /// Returns every upstream C unit path, relative to `upstream/`, sorted bytewise.
-pub fn source_list(allocator: std.mem.Allocator) ![]const []const u8 {
-    var sources = std.ArrayList([]const u8).init(allocator);
-    var upstream = try std.fs.cwd().openDir("upstream", .{ .iterate = true });
-    defer upstream.close();
+pub fn source_list(io: std.Io, allocator: std.mem.Allocator) ![]const []const u8 {
+    var sources = std.ArrayList([]const u8).empty;
+    var upstream = try std.Io.Dir.cwd().openDir(io, "upstream", .{ .iterate = true });
+    defer upstream.close(io);
     var walk = try upstream.walk(allocator);
     defer walk.deinit();
-    while (try walk.next()) |entry| {
+    while (try walk.next(io)) |entry| {
         if (entry.kind == .file and std.mem.endsWith(u8, entry.path, ".c")) {
-            try sources.append(try allocator.dupe(u8, entry.path));
+            try sources.append(allocator, try allocator.dupe(u8, entry.path));
         }
     }
     std.mem.sort([]const u8, sources.items, {}, less);
@@ -179,16 +184,18 @@ pub fn source_list(allocator: std.mem.Allocator) ![]const []const u8 {
 /// Runs every stage for one upstream unit and stages its generated Zig file.
 fn translate_unit(
     allocator: std.mem.Allocator,
+    io: std.Io,
     config: *const Config,
     path: []const u8,
     report: *std.ArrayList(u8),
 ) !void {
     assert(path.len <= 64 * 1024 * 1024);
     const paths = try unit_paths(allocator, config, path);
-    try std.fs.cwd().makePath(std.fs.path.dirname(paths.prepared).?);
-    try std.fs.cwd().makePath(std.fs.path.dirname(paths.staging).?);
+    const cwd = std.Io.Dir.cwd();
+    try cwd.createDirPath(io, std.fs.path.dirname(paths.prepared).?);
+    try cwd.createDirPath(io, std.fs.path.dirname(paths.staging).?);
     const hosting = hosting_flag(path);
-    const preprocessed = try command(allocator, try preprocess_argv(
+    const preprocessed = try command(allocator, io, try preprocess_argv(
         allocator,
         config.zig,
         config.target_name,
@@ -199,12 +206,12 @@ fn translate_unit(
     try check_lexer_declarations(path, preprocessed);
     var ast: ?std.json.Value = null;
     if (config.target == .windows) {
-        ast = try windows_ast(allocator, paths.base, preprocessed, hosting);
+        ast = try windows_ast(allocator, io, config.clang, paths.base, preprocessed, hosting);
     }
     const prepared = try prepare_unit(allocator, config.target, preprocessed, ast);
-    try std.fs.cwd().writeFile(.{ .sub_path = paths.prepared, .data = prepared.output });
-    const translated = try translate(allocator, config, paths);
-    if (std.mem.indexOf(u8, translated, "demoted to extern") != null) {
+    try cwd.writeFile(io, .{ .sub_path = paths.prepared, .data = prepared.output });
+    const translated = try translate(allocator, io, config, paths);
+    if (std.mem.find(u8, translated, "demoted to extern") != null) {
         std.debug.print(
             "{s}: official translation demoted a body; inspect {s}.raw.zig\n",
             .{ path, paths.base },
@@ -219,11 +226,20 @@ fn translate_unit(
         .functions = prepared.functions,
         .signed_char = config.signed_char,
     });
-    try std.fs.cwd().writeFile(.{ .sub_path = paths.staging, .data = finished.output });
+    try cwd.writeFile(io, .{ .sub_path = paths.staging, .data = finished.output });
     // The staged file is replaced into `generated/` only after every unit passes.
     assert(!std.mem.eql(u8, paths.staging, paths.output));
     const variadic_bodies = prepared.functions.len;
-    try write_report_line(allocator, config, paths, translated, finished, variadic_bodies, report);
+    try write_report_line(
+        allocator,
+        io,
+        config,
+        paths,
+        translated,
+        finished,
+        variadic_bodies,
+        report,
+    );
 }
 
 fn unit_paths(allocator: std.mem.Allocator, config: *const Config, path: []const u8) !UnitPaths {
@@ -300,8 +316,8 @@ fn check_lexer_declarations(path: []const u8, preprocessed: []const u8) !void {
     if (!std.mem.eql(u8, path, "src/cobra_lex.c")) return;
     if (std.mem.count(u8, preprocessed, "char lex_in[8192];") != 1 or
         std.mem.count(u8, preprocessed, "char lex_pback[8];") != 1 or
-        std.mem.indexOf(u8, preprocessed, "unsigned char lex_in[") != null or
-        std.mem.indexOf(u8, preprocessed, "unsigned char lex_pback[") != null)
+        std.mem.find(u8, preprocessed, "unsigned char lex_in[") != null or
+        std.mem.find(u8, preprocessed, "unsigned char lex_pback[") != null)
     {
         return error.LexerCharDeclarationsChanged;
     }
@@ -310,6 +326,8 @@ fn check_lexer_declarations(path: []const u8, preprocessed: []const u8) !void {
 /// Retains the exact Windows preprocessed text and returns clang's AST for it.
 fn windows_ast(
     allocator: std.mem.Allocator,
+    io: std.Io,
+    clang: []const u8,
     base: []const u8,
     preprocessed: []const u8,
     hosting: []const u8,
@@ -317,10 +335,9 @@ fn windows_ast(
     assert(base.len <= 64 * 1024 * 1024);
     assert(std.mem.startsWith(u8, base, "intermediate/targets/"));
     const original_path = try std.fmt.allocPrint(allocator, "{s}.original.c", .{base});
-    try std.fs.cwd().writeFile(.{ .sub_path = original_path, .data = preprocessed });
-    const clang = std.process.getEnvVarOwned(allocator, "ZIBRA_CLANG") catch "clang";
+    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = original_path, .data = preprocessed });
     const argv = clang_ast_argv(clang, hosting, original_path);
-    const ast_json = try command(allocator, &argv);
+    const ast_json = try command(allocator, io, &argv);
     const ast = try std.json.parseFromSlice(std.json.Value, allocator, ast_json, .{});
     return ast.value;
 }
@@ -351,15 +368,20 @@ pub fn prepare_unit(
 }
 
 /// Runs the official translator on the prepared C and retains its raw output.
-fn translate(allocator: std.mem.Allocator, config: *const Config, paths: UnitPaths) ![]const u8 {
+fn translate(
+    allocator: std.mem.Allocator,
+    io: std.Io,
+    config: *const Config,
+    paths: UnitPaths,
+) ![]const u8 {
     assert(std.mem.endsWith(u8, paths.prepared, ".c"));
     const lib = try std.fmt.allocPrint(allocator, "--zig-lib={s}", .{config.zig_lib});
     const target_flag = try std.fmt.allocPrint(allocator, "--target={s}", .{config.target_name});
-    const translated = try command(allocator, &.{
+    const translated = try command(allocator, io, &.{
         config.translator, target_flag, "-lc", lib, "--", paths.prepared,
     });
     const raw_path = try std.fmt.allocPrint(allocator, "{s}.raw.zig", .{paths.base});
-    try std.fs.cwd().writeFile(.{ .sub_path = raw_path, .data = translated });
+    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = raw_path, .data = translated });
     assert(translated.len <= 64 * 1024 * 1024);
     return translated;
 }
@@ -371,7 +393,7 @@ pub fn finish_unit(allocator: std.mem.Allocator, unit: Translation) !Finished {
     assert(std.mem.endsWith(u8, unit.path, ".c"));
     // Only Windows preparation selects variadic bodies to restore.
     assert(unit.target == .windows or unit.functions.len == 0);
-    const translated_z = try allocator.dupeZ(u8, unit.translated);
+    const translated_z = try allocator.dupeSentinel(u8, unit.translated, 0);
     const aliases: darwin.Aliases = switch (unit.target) {
         .macos => try darwin.restore_aliases(allocator, unit.prepared, translated_z),
         .windows => try darwin.restore_coff_aliases(allocator, unit.prepared, translated_z),
@@ -381,7 +403,7 @@ pub fn finish_unit(allocator: std.mem.Allocator, unit: Translation) !Finished {
     // source shape and returns its input unchanged for unrelated units.
     const split_usage = try split_output.split(
         allocator,
-        try allocator.dupeZ(u8, aliases.output),
+        try allocator.dupeSentinel(u8, aliases.output, 0),
         unit.path,
     );
     assert(split_usage.helpers == 0 or
@@ -399,17 +421,17 @@ pub fn finish_unit(allocator: std.mem.Allocator, unit: Translation) !Finished {
     const split_name = try lexer_name.repair(allocator, split_number, unit.path, platform);
     assert(split_name.replacements ==
         @intFromBool(std.mem.eql(u8, unit.path, "src/cobra_lex.c")));
-    const lowered = try lower(allocator, try allocator.dupeZ(u8, split_name.output));
+    const lowered = try lower(allocator, try allocator.dupeSentinel(u8, split_name.output, 0));
     const repaired = switch (unit.target) {
         .macos => try darwin.fix(allocator, lowered, unit.path),
         .windows => try windows_tools.fix(
             allocator,
-            try allocator.dupeZ(u8, lowered),
+            try allocator.dupeSentinel(u8, lowered, 0),
             unit.functions,
         ),
         .linux => lowered,
     };
-    const repaired_z = try allocator.dupeZ(u8, repaired);
+    const repaired_z = try allocator.dupeSentinel(u8, repaired, 0);
     const common = try fix_pinned_signedness(allocator, repaired_z, unit.path, unit.signed_char);
     const named = if (unit.target == .windows)
         try windows_tools.fix_main_name(allocator, common, unit.path)
@@ -432,8 +454,8 @@ pub fn finish_unit(allocator: std.mem.Allocator, unit: Translation) !Finished {
     const staged = try tiger_generated.repair(allocator, extended, unit.path);
     assert(staged.insertions > 0 or staged.functions == 0);
     const output = staged.output;
-    if (std.mem.indexOf(u8, output, "__zibra_goto(") != null or
-        std.mem.indexOf(u8, output, "__zibra_label(") != null) return error.UnloweredMarker;
+    if (std.mem.find(u8, output, "__zibra_goto(") != null or
+        std.mem.find(u8, output, "__zibra_label(") != null) return error.UnloweredMarker;
     // Renames can shorten identifiers; the counted repair result is authoritative.
     assert(output.len > 0);
     return .{ .output = output, .aliases = aliases };
@@ -441,6 +463,7 @@ pub fn finish_unit(allocator: std.mem.Allocator, unit: Translation) !Finished {
 
 fn write_report_line(
     allocator: std.mem.Allocator,
+    io: std.Io,
     config: *const Config,
     paths: UnitPaths,
     translated: []const u8,
@@ -451,38 +474,44 @@ fn write_report_line(
     const report_len = report.items.len;
     var source_hash: [32]u8 = undefined;
     var output_hash: [32]u8 = undefined;
-    const source_bytes = try std.fs.cwd().readFileAlloc(allocator, paths.source, source_size_max);
+    const source_bytes = try std.Io.Dir.cwd().readFileAlloc(
+        io,
+        paths.source,
+        allocator,
+        .limited(source_size_max),
+    );
     std.crypto.hash.sha2.Sha256.hash(source_bytes, &source_hash, .{});
     std.crypto.hash.sha2.Sha256.hash(finished.output, &output_hash, .{});
-    const writer = report.writer();
-    try writer.print("translated\t{s}\t{s}\tbodies={d}\tfinal_bodies={d}" ++
+    try report.print(allocator, "translated\t{s}\t{s}\tbodies={d}\tfinal_bodies={d}" ++
         "\tsource_sha256={s}\toutput_sha256={s}", .{
         paths.source,
         paths.output,
         try body_count(allocator, translated),
         try body_count(allocator, finished.output),
-        std.fmt.fmtSliceHexLower(&source_hash),
-        std.fmt.fmtSliceHexLower(&output_hash),
+        std.fmt.bytesToHex(source_hash, .lower),
+        std.fmt.bytesToHex(output_hash, .lower),
     });
     const aliases = finished.aliases;
     switch (config.target) {
-        .macos => try writer.print("\tasm_declarations={d}\tasm_renamed={d}" ++
+        .macos => try report.print(allocator, "\tasm_declarations={d}\tasm_renamed={d}" ++
             "\tunused_unavailable_header_prototypes={d}", .{
             aliases.declarations, aliases.renamed, aliases.unavailable_prototypes,
         }),
-        .windows => try writer.print(
+        .windows => try report.print(
+            allocator,
             "\tasm_declarations={d}\tasm_renamed={d}\tvariadic_bodies={d}",
             .{ aliases.declarations, aliases.renamed, variadic_bodies },
         ),
         .linux => {},
     }
-    try writer.print("\tplain_char_signed={}\n", .{config.signed_char});
+    try report.print(allocator, "\tplain_char_signed={}\n", .{config.signed_char});
     assert(report.items.len > report_len);
     assert(report.items[report.items.len - 1] == '\n');
 }
 
 fn install_staged(
     allocator: std.mem.Allocator,
+    io: std.Io,
     config: *const Config,
     sources: []const []const u8,
 ) !void {
@@ -500,13 +529,14 @@ fn install_staged(
             "{s}/{s}.zig",
             .{ config.generated_root, stem },
         );
-        try std.fs.cwd().makePath(std.fs.path.dirname(destination).?);
-        try std.fs.cwd().copyFile(staged, std.fs.cwd(), destination, .{});
+        const cwd = std.Io.Dir.cwd();
+        try cwd.createDirPath(io, std.fs.path.dirname(destination).?);
+        try cwd.copyFile(staged, cwd, destination, io, .{});
     }
 }
 
 /// Generated units import the translator's runtime helpers from their directory.
-fn copy_helpers(allocator: std.mem.Allocator, config: *const Config) !void {
+fn copy_helpers(allocator: std.mem.Allocator, io: std.Io, config: *const Config) !void {
     assert(config.generated_root.len > 0);
     for ([_][]const u8{ "src", "src_app", "rules/version5/parallel_sort" }) |dir| {
         for ([_][]const u8{ "helpers.zig", "c_builtins.zig" }) |name| {
@@ -520,14 +550,20 @@ fn copy_helpers(allocator: std.mem.Allocator, config: *const Config) !void {
                 "{s}/{s}/{s}",
                 .{ config.generated_root, dir, name },
             );
-            const bytes = try std.fs.cwd().readFileAlloc(allocator, source, 1024 * 1024);
+            const cwd = std.Io.Dir.cwd();
+            const bytes = try cwd.readFileAlloc(io, source, allocator, .limited(1024 * 1024));
             const repaired = try tiger_generated.repair(allocator, bytes, name);
-            try std.fs.cwd().writeFile(.{ .sub_path = destination, .data = repaired.output });
+            try cwd.writeFile(io, .{ .sub_path = destination, .data = repaired.output });
         }
     }
 }
 
-fn write_report(allocator: std.mem.Allocator, config: *const Config, report: []const u8) !void {
+fn write_report(
+    allocator: std.mem.Allocator,
+    io: std.Io,
+    config: *const Config,
+    report: []const u8,
+) !void {
     assert(report.len <= 64 * 1024 * 1024);
     assert(report.len > 0 and report[report.len - 1] == '\n');
     const report_path = if (config.target == .linux)
@@ -538,18 +574,23 @@ fn write_report(allocator: std.mem.Allocator, config: *const Config, report: []c
             "evidence/platforms/translation-{s}.tsv",
             .{config.target_name},
         );
-    try std.fs.cwd().makePath(std.fs.path.dirname(report_path).?);
-    try std.fs.cwd().writeFile(.{ .sub_path = report_path, .data = report });
+    const cwd = std.Io.Dir.cwd();
+    try cwd.createDirPath(io, std.fs.path.dirname(report_path).?);
+    try cwd.writeFile(io, .{ .sub_path = report_path, .data = report });
 }
 
 fn body_count(allocator: std.mem.Allocator, source: []const u8) !usize {
     assert(source.len <= 64 * 1024 * 1024);
-    var tree = try std.zig.Ast.parse(allocator, try allocator.dupeZ(u8, source), .zig);
+    var tree = try std.zig.Ast.parse(
+        allocator,
+        try allocator.dupeSentinel(u8, source, 0),
+        .{},
+    );
     defer tree.deinit(allocator);
     if (tree.errors.len != 0) return error.InvalidGeneratedZig;
     var count: usize = 0;
     for (tree.rootDecls()) |node| {
-        if (tree.nodes.items(.tag)[node] == .fn_decl) count += 1;
+        if (tree.nodeTag(node) == .fn_decl) count += 1;
     }
     assert(count <= tree.rootDecls().len);
     return count;
@@ -560,15 +601,15 @@ fn less(_: void, left: []const u8, right: []const u8) bool {
     return std.mem.lessThan(u8, left, right);
 }
 
-fn command(allocator: std.mem.Allocator, argv: []const []const u8) ![]const u8 {
+fn command(allocator: std.mem.Allocator, io: std.Io, argv: []const []const u8) ![]const u8 {
     assert(argv.len <= 64 * 1024 * 1024);
     assert(argv.len > 0);
-    const result = try std.process.Child.run(.{
-        .allocator = allocator,
+    const result = try std.process.run(allocator, io, .{
         .argv = argv,
-        .max_output_bytes = command_output_max,
+        .stdout_limit = .limited(command_output_max),
+        .stderr_limit = .limited(command_output_max),
     });
-    if (result.term != .Exited or result.term.Exited != 0) {
+    if (result.term != .exited or result.term.exited != 0) {
         std.debug.print("{s}: {s}\n", .{ argv[0], result.stderr });
         return error.TranslationCommandFailed;
     }

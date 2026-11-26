@@ -57,7 +57,7 @@ fn is_ident_byte(byte: u8) bool {
 
 fn has_identifier(haystack: []const u8, needle: []const u8) bool {
     var index: usize = 0;
-    while (std.mem.indexOfPos(u8, haystack, index, needle)) |at| {
+    while (std.mem.findPos(u8, haystack, index, needle)) |at| {
         const before_ok = at == 0 or !is_ident_byte(haystack[at - 1]);
         const end = at + needle.len;
         const after_ok = end >= haystack.len or !is_ident_byte(haystack[end]);
@@ -70,7 +70,7 @@ fn has_identifier(haystack: []const u8, needle: []const u8) bool {
 fn rule_for(path: []const u8, line: []const u8) ?Rule {
     for (rules) |rule| {
         if (!std.mem.eql(u8, path_without_suffix(path), rule.path)) continue;
-        if (std.mem.indexOf(u8, line, "fn ") == null) continue;
+        if (std.mem.find(u8, line, "fn ") == null) continue;
         if (!has_identifier(line, rule.function)) continue;
         return rule;
     }
@@ -80,14 +80,14 @@ fn rule_for(path: []const u8, line: []const u8) ?Rule {
 /// Rewrites one `return <expr>;` line, or returns null when the line is not a
 /// plain counted return.
 fn rewrite(allocator: std.mem.Allocator, line: []const u8) !?[]const u8 {
-    const trimmed = std.mem.trimLeft(u8, line, " \t");
+    const trimmed = std.mem.trimStart(u8, line, " \t");
     if (!std.mem.startsWith(u8, trimmed, "return ")) return null;
     if (!std.mem.endsWith(u8, trimmed, ";")) return null;
     const expression = std.mem.trim(u8, trimmed["return ".len .. trimmed.len - 1], " \t");
     if (expression.len == 0) return null;
     if (std.mem.eql(u8, expression, "null")) return null;
     // A nested return inside a labelled block is not a plain counted return.
-    if (std.mem.indexOf(u8, expression, "return") != null) return null;
+    if (std.mem.find(u8, expression, "return") != null) return null;
     const indent = line[0 .. line.len - trimmed.len];
     const text: []const u8 = try std.fmt.allocPrint(allocator,
         \\{s}return blk: {{ const {s} = {s};
@@ -105,24 +105,24 @@ pub fn apply(
 ) ![]const u8 {
     assert(source.len <= 64 * 1024 * 1024);
     assert(path.len > 0);
-    var out = std.ArrayList(u8).init(allocator);
-    errdefer out.deinit();
+    var out = std.ArrayList(u8).empty;
+    errdefer out.deinit(allocator);
     var active: ?Rule = null;
     var depth: usize = 0;
     var rewritten: usize = 0;
     var lines = std.mem.splitScalar(u8, source, '\n');
     while (lines.next()) |line| {
-        defer if (lines.peek() != null) out.append('\n') catch {};
+        defer if (lines.peek() != null) out.append(allocator, '\n') catch {};
         if (active) |rule| {
             // Depth does not matter: each `return` is an independent statement,
             // and the labelled block form is valid at any nesting level.
             if (try rewrite(allocator, line)) |replacement| {
                 defer allocator.free(replacement);
-                try out.appendSlice(replacement);
+                try out.appendSlice(allocator, replacement);
                 rewritten += 1;
                 continue;
             }
-            try out.appendSlice(line);
+            try out.appendSlice(allocator, line);
             depth = adjust_depth(depth, line);
             if (depth == 0) {
                 if (rewritten != rule.returns_count) return error.ReturnCountChanged;
@@ -131,16 +131,16 @@ pub fn apply(
             }
             continue;
         }
-        try out.appendSlice(line);
+        try out.appendSlice(allocator, line);
         const rule = rule_for(path, line) orelse continue;
-        if (!std.mem.endsWith(u8, line, "{") or std.mem.indexOf(u8, line, "extern") != null)
+        if (!std.mem.endsWith(u8, line, "{") or std.mem.find(u8, line, "extern") != null)
             continue;
-        if (std.mem.indexOf(u8, line, rule.returns) == null) return error.ReturnTypeChanged;
+        if (std.mem.find(u8, line, rule.returns) == null) return error.ReturnTypeChanged;
         active = rule;
         depth = 1;
     }
     assert(active == null);
-    return out.toOwnedSlice();
+    return out.toOwnedSlice(allocator);
 }
 
 fn adjust_depth(depth: usize, line: []const u8) usize {
@@ -168,9 +168,9 @@ test "rewrite leaves null and non-return lines alone" {
     try std.testing.expect((try rewrite(allocator, "    _ = x;")) == null);
     const rewritten = (try rewrite(allocator, "    return p;")).?;
     defer allocator.free(rewritten);
-    try std.testing.expect(std.mem.indexOf(u8, rewritten, "const __zibra_post = p;") != null);
-    try std.testing.expect(std.mem.indexOf(u8, rewritten, "assert(__zibra_post != null);") != null);
-    try std.testing.expect(std.mem.indexOf(u8, rewritten, "break :blk __zibra_post;") != null);
+    try std.testing.expect(std.mem.find(u8, rewritten, "const __zibra_post = p;") != null);
+    try std.testing.expect(std.mem.find(u8, rewritten, "assert(__zibra_post != null);") != null);
+    try std.testing.expect(std.mem.find(u8, rewritten, "break :blk __zibra_post;") != null);
 }
 
 test "apply counts returns per function and rejects a changed shape" {

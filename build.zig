@@ -60,8 +60,10 @@ pub fn build(b: *std.Build) void {
     const test_step = b.step("test", "Differential tests against pinned original Cobra C");
     test_step.dependOn(&run.step);
     add_focused_tests(b, launcher, exe, reference);
-    const zig14_help = "Zig 0.14.1 executable for translation-tool unit tests";
-    const zig14 = b.option([]const u8, "zig14", zig14_help) orelse "zig-0.14.1";
+    // The translation tools now target 0.17.1 like the rest of the tree. The
+    // old name is kept as an override so a pinned compiler can still be tested.
+    const tool_zig_help = "Zig executable used for translation-tool unit tests";
+    const zig14 = b.option([]const u8, "zig14", tool_zig_help) orelse b.graph.zig_exe;
     add_tools_step(b, test_step, zig14);
     add_schedules(b, target, optimize, launcher, trace, test_step, zig14);
     const apps_step = b.step("apps", "Build every translated auxiliary application and example");

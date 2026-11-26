@@ -191,8 +191,8 @@ fn source_span(input: []const u8) !Span {
     if (std.mem.count(u8, input, name_signature) != 1) {
         return error.LexerNameSignatureChanged;
     }
-    const first = std.mem.indexOf(u8, input, number_signature).?;
-    const last = std.mem.indexOf(u8, input, name_signature).?;
+    const first = std.mem.find(u8, input, number_signature).?;
+    const last = std.mem.find(u8, input, name_signature).?;
     if (first >= last) return error.LexerNumberSourceOrderChanged;
     const original = input[first..last];
     if (std.mem.count(u8, original, "__zibra_goto(\"F\")") != 2 or

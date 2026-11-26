@@ -35,23 +35,21 @@ const main_name_helper =
 const signed_byte_prefix = "@as(c_int, @as(i8, @bitCast(";
 const signed_byte_suffix = ")))";
 
-pub fn main() !void {
-    var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
-    defer arena.deinit();
-    const allocator = arena.allocator();
-    const args = try std.process.argsAlloc(allocator);
+pub fn main(init: std.process.Init) !void {
+    const allocator = init.arena.allocator();
+    const args = try init.minimal.args.toSlice(allocator);
     assert(args.len > 0);
     if (args.len != 2) return error.UsageFixOutput;
-    const input = try std.fs.cwd().readFileAllocOptions(
-        allocator,
+    const input = try std.Io.Dir.cwd().readFileAllocOptions(
+        init.io,
         args[1],
-        input_size_max,
-        null,
-        1,
+        allocator,
+        .limited(input_size_max),
+        .@"1",
         0,
     );
     const output = try fix(allocator, input);
-    try std.fs.cwd().writeFile(.{ .sub_path = args[1], .data = output });
+    try std.Io.Dir.cwd().writeFile(init.io, .{ .sub_path = args[1], .data = output });
 }
 
 pub fn fix(allocator: std.mem.Allocator, input: [:0]const u8) ![]const u8 {
@@ -71,7 +69,11 @@ pub fn fix_signedness(
         try signed_char_promotions(allocator, replaced)
     else
         replaced;
-    const chars = try numeric_fix.repair(allocator, try allocator.dupeZ(u8, chars_raw), false);
+    const chars = try numeric_fix.repair(
+        allocator,
+        try allocator.dupeSentinel(u8, chars_raw, 0),
+        false,
+    );
     const output = try main_name(allocator, chars);
     assert(output.len >= chars.len);
     assert(output.len <= 64 * 1024 * 1024);
@@ -85,7 +87,7 @@ fn explicit_literal_decay(allocator: std.mem.Allocator, input: [:0]const u8) ![]
     defer tree.deinit(allocator);
     const tags = tree.tokens.items(.tag);
     const starts = tree.tokens.items(.start);
-    var out = std.ArrayList(u8).init(allocator);
+    var out: std.ArrayList(u8) = .empty;
     var cursor: usize = 0;
     var count: usize = 0;
     for (tags, 0..) |tag, index| {
@@ -94,16 +96,16 @@ fn explicit_literal_decay(allocator: std.mem.Allocator, input: [:0]const u8) ![]
             tags[index + 1] != .l_paren or tags[index + 2] != .string_literal or
             tags[index + 3] != .r_paren) continue;
         assert(cursor <= starts[index]);
-        try out.appendSlice(input[cursor..starts[index]]);
-        try out.appendSlice("@as([*c]u8, ");
+        try out.appendSlice(allocator, input[cursor..starts[index]]);
+        try out.appendSlice(allocator, "@as([*c]u8, ");
         cursor = starts[index + 3] + 1;
-        try out.appendSlice(input[starts[index]..cursor]);
-        try out.append(')');
+        try out.appendSlice(allocator, input[starts[index]..cursor]);
+        try out.append(allocator, ')');
         count += 1;
     }
-    try out.appendSlice(input[cursor..]);
+    try out.appendSlice(allocator, input[cursor..]);
     assert(out.items.len == input.len + count * "@as([*c]u8, )".len);
-    return out.toOwnedSlice();
+    return out.toOwnedSlice(allocator);
 }
 
 /// Exact textual repairs whose preconditions `fix_pinned_signedness` counts.
@@ -136,7 +138,7 @@ fn pinned_replacements(
     );
     // Upstream defines this shared tentative global in the link analysis unit
     // and three auxiliaries. Keep one definition, matching C -fcommon linking.
-    const common = if (std.mem.indexOf(u8, third, "pub export fn set_links(") != null)
+    const common = if (std.mem.find(u8, third, "pub export fn set_links(") != null)
         third
     else
         try std.mem.replaceOwned(
@@ -148,7 +150,7 @@ fn pinned_replacements(
         );
     // Preserve only unchecked Prim pointer conversions in find_stats. Arithmetic,
     // indexing and the rest of the function retain the selected Zig safety mode.
-    const has_counts = std.mem.indexOf(u8, common, "pub export var counts: [128][*c]Count") != null;
+    const has_counts = std.mem.find(u8, common, "pub export var counts: [128][*c]Count") != null;
     const compatible = if (has_counts) try std.mem.concat(allocator, u8, &.{
         try raw_prim_pointers(allocator, common),
         prim_helper,
@@ -160,9 +162,9 @@ fn pinned_replacements(
 /// Signed plain-char promotions: lexer reads, byte hashes, then the diagnostic.
 fn signed_char_promotions(allocator: std.mem.Allocator, input: []const u8) ![]const u8 {
     assert(input.len <= 64 * 1024 * 1024);
-    const lexer = try signed_lexer_reads(allocator, try allocator.dupeZ(u8, input));
-    const hashes = try signed_hash_reads(allocator, try allocator.dupeZ(u8, lexer));
-    const output = try signed_diagnostic_byte(allocator, try allocator.dupeZ(u8, hashes));
+    const lexer = try signed_lexer_reads(allocator, try allocator.dupeSentinel(u8, input, 0));
+    const hashes = try signed_hash_reads(allocator, try allocator.dupeSentinel(u8, lexer, 0));
+    const output = try signed_diagnostic_byte(allocator, try allocator.dupeSentinel(u8, hashes, 0));
     // Each pass only inserts promotion casts around existing expressions.
     assert(lexer.len >= input.len and hashes.len >= lexer.len and output.len >= hashes.len);
     return output;
@@ -171,7 +173,7 @@ fn signed_char_promotions(allocator: std.mem.Allocator, input: []const u8) ![]co
 /// Keeps the upstream program-name check, but also accepts the `zibra` name.
 fn main_name(allocator: std.mem.Allocator, input: []const u8) ![]const u8 {
     assert(input.len <= 64 * 1024 * 1024);
-    if (std.mem.indexOf(u8, input, main_name_needle) == null) return input;
+    if (std.mem.find(u8, input, main_name_needle) == null) return input;
     const renamed = try std.mem.replaceOwned(
         u8,
         allocator,
@@ -179,7 +181,7 @@ fn main_name(allocator: std.mem.Allocator, input: []const u8) ![]const u8 {
         main_name_needle,
         "__zibra_main_name(progname)",
     );
-    assert(std.mem.indexOf(u8, renamed, main_name_needle) == null);
+    assert(std.mem.find(u8, renamed, main_name_needle) == null);
     return std.mem.concat(allocator, u8, &.{ renamed, main_name_helper });
 }
 
@@ -200,14 +202,14 @@ fn signed_hash_reads(allocator: std.mem.Allocator, input: [:0]const u8) ![]const
     var tree = try parse(allocator, input);
     assert(tree.nodes.len > 0);
     defer tree.deinit(allocator);
-    var edits = std.ArrayList(Span).init(allocator);
+    var edits: std.ArrayList(Span) = .empty;
     for (tree.rootDecls()) |decl| {
         const name = function_name(&tree, decl) orelse continue;
         const rule = for (hash_rules) |rule| {
             if (std.mem.eql(u8, name, rule.name)) break rule;
         } else continue;
         const before = edits.items.len;
-        try hash_promotions(&tree, name, decl_bounds(&tree, decl), &edits);
+        try hash_promotions(allocator, &tree, name, decl_bounds(&tree, decl), &edits);
         const found = edits.items.len - before;
         if (found != rule.promotions) {
             std.debug.print(
@@ -228,6 +230,7 @@ fn signed_hash_reads(allocator: std.mem.Allocator, input: [:0]const u8) ![]const
 
 /// Appends the plain-char reads of hash function `name` that C promotes to int.
 fn hash_promotions(
+    allocator: std.mem.Allocator,
     tree: *const Ast,
     name: []const u8,
     bounds: Bounds,
@@ -242,20 +245,22 @@ fn hash_promotions(
     for (tags, 0..) |tag, index| {
         if (tag != .builtin_call_two) continue;
         const token = main_tokens[index];
+        const arguments = data[index].opt_node_and_opt_node;
+        const type_name = arguments[0].unwrap() orelse continue;
+        const value = arguments[1].unwrap() orelse continue;
         if (starts[token] < bounds.first or starts[token] > bounds.last or
             !std.mem.eql(u8, tree.tokenSlice(token), "@as") or
-            !std.mem.eql(u8, tree.getNodeSource(data[index].lhs), "c_int")) continue;
-        const value = data[index].rhs;
+            !std.mem.eql(u8, tree.getNodeSource(type_name), "c_int")) continue;
         const bytes = tree.getNodeSource(value);
-        const selected = switch (tags[value]) {
+        const selected = switch (tags[@backingInt(value)]) {
             .deref => std.mem.endsWith(u8, bytes, ".*"),
             .identifier => std.mem.eql(u8, bytes, "t"),
             .field_access => std.mem.eql(u8, bytes, "static_local_t.t"),
             .array_access => std.mem.eql(u8, name, "hasher") and
-                std.mem.eql(u8, tree.getNodeSource(data[value].lhs), "s"),
+                std.mem.eql(u8, tree.getNodeSource(data[@backingInt(value)].node_and_node[0]), "s"),
             else => false,
         };
-        if (selected) try edits.append(node_span(tree, value));
+        if (selected) try edits.append(allocator, node_span(tree, value));
     }
 }
 
@@ -292,15 +297,15 @@ fn lexer_read_spans(tree: *const Ast, range: Bounds) ![2]Span {
     var fields: u2 = 0;
     for (tags, 0..) |tag, index| {
         if (tag != .assign) continue;
-        const lhs = data[index].lhs;
-        const rhs = data[index].rhs;
+        const lhs, const rhs = data[index].node_and_node;
         const first = starts[tree.firstToken(rhs)];
-        if (first < range.first or first > range.last or tags[lhs] != .identifier or
+        if (first < range.first or first > range.last or tags[@backingInt(lhs)] != .identifier or
             !std.mem.eql(u8, tree.getNodeSource(lhs), "n")) continue;
-        if (tags[rhs] != .array_access) return error.LexerReadShapeChanged;
-        const accessed = data[rhs].lhs;
-        if (tags[accessed] != .field_access) return error.LexerReadShapeChanged;
-        const bit = try lexer_field_bit(tree.tokenSlice(data[accessed].rhs));
+        if (tags[@backingInt(rhs)] != .array_access) return error.LexerReadShapeChanged;
+        const accessed = data[@backingInt(rhs)].node_and_node[0];
+        if (tags[@backingInt(accessed)] != .field_access) return error.LexerReadShapeChanged;
+        const field = data[@backingInt(accessed)].node_and_token[1];
+        const bit = try lexer_field_bit(tree.tokenSlice(field));
         if (fields & bit != 0 or count == edits.len) return error.LexerReadCountChanged;
         fields |= bit;
         edits[count] = node_span(tree, rhs);
@@ -331,7 +336,8 @@ fn signed_diagnostic_byte(allocator: std.mem.Allocator, input: [:0]const u8) ![]
         if (!std.mem.eql(u8, name, "yyerror")) continue;
         const bounds = decl_bounds(&tree, decl);
         for (0..tree.nodes.len) |index| {
-            const value = try diagnostic_byte(&tree, @intCast(index), bounds) orelse continue;
+            const node: Ast.Node.Index = @fromBackingInt(@intCast(index));
+            const value = try diagnostic_byte(&tree, node, bounds) orelse continue;
             if (found != null) return error.DiagnosticByteCountChanged;
             found = node_span(&tree, value);
         }
@@ -344,7 +350,7 @@ fn signed_diagnostic_byte(allocator: std.mem.Allocator, input: [:0]const u8) ![]
 /// The byte argument of `printf("^\n<%d>", yytext[...])` when `node` is that
 /// call within `bounds`.
 fn diagnostic_byte(tree: *const Ast, node: Ast.Node.Index, bounds: Bounds) !?Ast.Node.Index {
-    assert(node < tree.nodes.len);
+    assert(@backingInt(node) < tree.nodes.len);
     assert(bounds.first <= bounds.last);
     var call_buffer: [1]Ast.Node.Index = undefined;
     const call = tree.fullCall(&call_buffer, node) orelse return null;
@@ -354,8 +360,12 @@ fn diagnostic_byte(tree: *const Ast, node: Ast.Node.Index, bounds: Bounds) !?Ast
         call.ast.params.len != 2 or
         !std.mem.eql(u8, tree.getNodeSource(call.ast.params[0]), "\"^\\n<%d>\"")) return null;
     const value = call.ast.params[1];
-    if (tree.nodes.items(.tag)[value] != .array_access or
-        !std.mem.eql(u8, tree.getNodeSource(tree.nodes.items(.data)[value].lhs), "yytext"))
+    if (tree.nodes.items(.tag)[@backingInt(value)] != .array_access or
+        !std.mem.eql(
+            u8,
+            tree.getNodeSource(tree.nodes.items(.data)[@backingInt(value)].node_and_node[0]),
+            "yytext",
+        ))
     {
         return error.DiagnosticByteShapeChanged;
     }
@@ -382,25 +392,25 @@ fn wrap_spans(
     prefix: []const u8,
     suffix: []const u8,
 ) ![]const u8 {
-    var out = std.ArrayList(u8).init(allocator);
+    var out: std.ArrayList(u8) = .empty;
     var cursor: usize = 0;
     for (spans) |span| {
         assert(cursor <= span.first);
         assert(span.first < span.last and span.last <= input.len);
-        try out.appendSlice(input[cursor..span.first]);
-        try out.appendSlice(prefix);
-        try out.appendSlice(input[span.first..span.last]);
-        try out.appendSlice(suffix);
+        try out.appendSlice(allocator, input[cursor..span.first]);
+        try out.appendSlice(allocator, prefix);
+        try out.appendSlice(allocator, input[span.first..span.last]);
+        try out.appendSlice(allocator, suffix);
         cursor = span.last;
     }
-    try out.appendSlice(input[cursor..]);
+    try out.appendSlice(allocator, input[cursor..]);
     assert(out.items.len == input.len + spans.len * (prefix.len + suffix.len));
-    return out.toOwnedSlice();
+    return out.toOwnedSlice(allocator);
 }
 
 fn parse(allocator: std.mem.Allocator, input: [:0]const u8) !Ast {
     assert(input.len <= 64 * 1024 * 1024);
-    var tree = try Ast.parse(allocator, input, .zig);
+    var tree = try Ast.parse(allocator, input, .{});
     errdefer tree.deinit(allocator);
     if (tree.errors.len != 0) return error.InvalidZig;
     assert(tree.nodes.len > 0);
@@ -410,15 +420,15 @@ fn parse(allocator: std.mem.Allocator, input: [:0]const u8) !Ast {
 /// The name of a top-level function declaration, or null for anything else.
 fn function_name(tree: *const Ast, decl: Ast.Node.Index) ?[]const u8 {
     assert(tree.nodes.len > 0);
-    assert(decl < tree.nodes.len);
-    if (tree.nodes.items(.tag)[decl] != .fn_decl) return null;
+    assert(@backingInt(decl) < tree.nodes.len);
+    if (tree.nodes.items(.tag)[@backingInt(decl)] != .fn_decl) return null;
     var buffer: [1]Ast.Node.Index = undefined;
     const proto = tree.fullFnProto(&buffer, decl).?;
     return tree.tokenSlice(proto.name_token orelse return null);
 }
 
 fn decl_bounds(tree: *const Ast, decl: Ast.Node.Index) Bounds {
-    assert(decl < tree.nodes.len);
+    assert(@backingInt(decl) < tree.nodes.len);
     const starts = tree.tokens.items(.start);
     const bounds: Bounds = .{
         .first = starts[tree.firstToken(decl)],
@@ -429,7 +439,7 @@ fn decl_bounds(tree: *const Ast, decl: Ast.Node.Index) Bounds {
 }
 
 fn node_span(tree: *const Ast, node: Ast.Node.Index) Span {
-    assert(node < tree.nodes.len);
+    assert(@backingInt(node) < tree.nodes.len);
     const starts = tree.tokens.items(.start);
     const final_token = tree.lastToken(node);
     const span: Span = .{
@@ -512,9 +522,9 @@ const PinnedUnit = struct {
         };
         // A path names at most one unit; `common` groups several of them.
         var named: usize = 0;
-        inline for (std.meta.fields(PinnedUnit)) |field| {
-            if (comptime !std.mem.eql(u8, field.name, "common")) {
-                named += @intFromBool(@field(unit, field.name));
+        inline for (@typeInfo(PinnedUnit).@"struct".field_names) |field_name| {
+            if (comptime !std.mem.eql(u8, field_name, "common")) {
+                named += @intFromBool(@field(unit, field_name));
             }
         }
         assert(named <= 1);
