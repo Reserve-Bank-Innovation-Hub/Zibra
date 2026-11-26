@@ -66,8 +66,10 @@ fn invariants(allocator: std.mem.Allocator, params: []const Param) ![]const []co
         const cid = std.mem.eql(u8, param.name, "arg_cid") or
             std.mem.eql(u8, param.name, "cid");
         if (cid and is_c_int(param.type)) {
-            try out.append(try std.fmt.allocPrint(allocator, "@import(\"std\").debug.assert({s} >= 0);", .{param.name}));
-            try out.append(try std.fmt.allocPrint(allocator, "@import(\"std\").debug.assert({s} < Ncore);", .{param.name}));
+            const ge = "@import(\"std\").debug.assert({s} >= 0);"; //
+            try out.append(try std.fmt.allocPrint(allocator, ge, .{param.name}));
+            const lt = "@import(\"std\").debug.assert({s} < Ncore);"; //
+            try out.append(try std.fmt.allocPrint(allocator, lt, .{param.name}));
             return out.toOwnedSlice();
         }
     }
@@ -129,27 +131,42 @@ pub fn add_invariants(
             allocator.free(rule);
         }
         allocator.free(rules);
-        // An asserted parameter no longer needs its `_ = param;` discard.
-        var next = index + 1;
-        while (next < lines.items.len) : (next += 1) {
-            const body = lines.items[next];
-            const clean = std.mem.trim(u8, body, " \t");
-            var discard = false;
-            for (asserted.items) |name| {
-                const needle = std.fmt.allocPrint(allocator, "_ = {s};", .{name}) catch continue;
-                defer allocator.free(needle);
-                if (std.mem.eql(u8, clean, needle)) {
-                    discard = true;
-                    break;
-                }
-            }
-            if (!discard) try emit_line(&out, lines.items, next);
-            if (std.mem.eql(u8, body, "}")) break;
-        }
-        index = next;
+        index = try emit_body_without_discards(
+            allocator,
+            &out,
+            lines.items,
+            index + 1,
+            asserted.items,
+        );
         allocator.free(params);
     }
     return .{ .output = try out.toOwnedSlice(), .functions = functions, .insertions = insertions };
+}
+
+fn emit_body_without_discards(
+    allocator: std.mem.Allocator,
+    out: *std.ArrayList(u8),
+    lines: []const []const u8,
+    start: usize,
+    asserted: []const []const u8,
+) !usize {
+    var index = start;
+    while (index < lines.len) : (index += 1) {
+        const body = lines[index];
+        const clean = std.mem.trim(u8, body, " \t");
+        var discard = false;
+        for (asserted) |name| {
+            const needle = try std.fmt.allocPrint(allocator, "_ = {s};", .{name});
+            defer allocator.free(needle);
+            if (std.mem.eql(u8, clean, needle)) {
+                discard = true;
+                break;
+            }
+        }
+        if (!discard) try emit_line(out, lines, index);
+        if (std.mem.eql(u8, body, "}")) break;
+    }
+    return index;
 }
 
 fn emit_line(out: *std.ArrayList(u8), lines: []const []const u8, index: usize) !void {
@@ -166,8 +183,10 @@ test "invariants add cid bounds first and pointer validity otherwise" {
         allocator.free(cid_rules);
     }
     try std.testing.expectEqual(@as(usize, 2), cid_rules.len);
-    try std.testing.expectEqualStrings("@import(\"std\").debug.assert(arg_cid >= 0);", cid_rules[0]);
-    try std.testing.expectEqualStrings("@import(\"std\").debug.assert(arg_cid < Ncore);", cid_rules[1]);
+    const ge = "@import(\"std\").debug.assert(arg_cid >= 0);";
+    try std.testing.expectEqualStrings(ge, cid_rules[0]);
+    const lt = "@import(\"std\").debug.assert(arg_cid < Ncore);";
+    try std.testing.expectEqualStrings(lt, cid_rules[1]);
 
     const with_ptr = [_]Param{.{ .name = "arg_s", .type = "[*c]const u8" }};
     const ptr_rules = try invariants(allocator, &with_ptr);
@@ -193,8 +212,10 @@ test "add_invariants counts every insertion and preserves source bytes" {
     defer allocator.free(result.output);
     try std.testing.expectEqual(@as(usize, 1), result.functions);
     try std.testing.expectEqual(@as(usize, 2), result.insertions);
-    try std.testing.expect(std.mem.indexOf(u8, result.output, "@import(\"std\").debug.assert(arg_cid >= 0);") != null);
-    try std.testing.expect(std.mem.indexOf(u8, result.output, "@import(\"std\").debug.assert(arg_cid < Ncore);") != null);
+    const ge = "@import(\"std\").debug.assert(arg_cid >= 0);";
+    const lt = "@import(\"std\").debug.assert(arg_cid < Ncore);";
+    try std.testing.expect(std.mem.indexOf(u8, result.output, ge) != null);
+    try std.testing.expect(std.mem.indexOf(u8, result.output, lt) != null);
 
     // Original statements survive byte-for-byte.
     try std.testing.expect(std.mem.indexOf(u8, result.output, "_ = &arg_cid;") != null);
@@ -226,7 +247,9 @@ pub fn split_wide_line(
     while (index < line.len) : (index += 1) {
         const byte = line[index];
         if (in_string) {
-            if (escaped) escaped = false else if (byte == '\\') escaped = true else if (byte == '"') in_string = false;
+            if (escaped) escaped = false //
+            else if (byte == '\\') escaped = true //
+            else if (byte == '"') in_string = false;
             continue;
         }
         if (byte == '"') {
@@ -253,7 +276,8 @@ pub fn split_wide_line(
 
 test "split_wide_line breaks extern params without changing tokens" {
     const allocator = std.testing.allocator;
-    const line = "pub extern fn bsearch(?*const anyopaque, ?*const anyopaque, usize, usize, c_int) ?*anyopaque;";
+    const line = "pub extern fn bsearch(?*const anyopaque, ?*const anyopaque, " ++
+        "usize, usize, c_int) ?*anyopaque;";
     var out = std.ArrayList(u8).init(allocator);
     defer out.deinit();
     const breaks = try split_wide_line(&out, line, "    ", 60);
@@ -261,7 +285,8 @@ test "split_wide_line breaks extern params without changing tokens" {
     // Every original token survives in order once whitespace is removed.
     var compact = std.ArrayList(u8).init(allocator);
     defer compact.deinit();
-    for (out.items) |byte| if (byte != '\n' and byte != ' ' and byte != '\t') try compact.append(byte);
+    for (out.items) |byte| //
+        if (byte != '\n' and byte != ' ' and byte != '\t') try compact.append(byte);
     var original = std.ArrayList(u8).init(allocator);
     defer original.deinit();
     for (line) |byte| if (byte != ' ') try original.append(byte);
