@@ -129,7 +129,8 @@ fn block_statements(tree: *const Ast, body: Node) ![]const Node {
     assert(@backingInt(body) < tree.nodes.len);
     const data = tree.nodeData(body);
     return switch (tree.nodeTag(body)) {
-        // Block contents live in `extra_data`, exactly as in Zig 0.14.
+        // Block contents live in the AST node's `extra_data` range, as the Zig
+        // AST defines it.
         .block, .block_semicolon => tree.extraDataSlice(data.extra_range, Node),
         else => error.UnexpectedFunctionBody,
     };

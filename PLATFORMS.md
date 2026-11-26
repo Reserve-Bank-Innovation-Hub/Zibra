@@ -1,6 +1,6 @@
 # Platform builds and verification
 
-Use Zig `0.17.0-dev.2320+1e770dbef`. All authored build, repair, audit and test tools
+Use Zig `0.17.1`. All authored build, repair, audit and test tools
 are Zig. No original Cobra C is compiled into production application targets.
 Historical accepted source archives and artifact manifests remain intact.
 The current targets also incorporate the later signed-byte input/hash repairs;
@@ -78,11 +78,11 @@ extern stubs are never counted as converted functions. The three unsupported
 Blocks entries are declarations, not missing C function bodies.
 
 ```sh
-zig-0.14.1 run tools/coverage.zig -- /usr/bin/clang x86_64-macos
-zig-0.14.1 run tools/macho_audit.zig -- /path/to/zig-0.17/lib x86_64-macos
-zig-0.14.1 run tools/coverage.zig -- /usr/bin/clang aarch64-macos
-zig-0.14.1 run tools/macho_audit.zig -- /path/to/zig-0.17/lib aarch64-macos
-zig build test-platform-repairs -Dzig14=/path/to/zig-0.14.1 -j1
+zig run tools/coverage.zig -- /usr/bin/clang x86_64-macos
+zig run tools/macho_audit.zig -- /path/to/zig-0.17/lib x86_64-macos
+zig run tools/coverage.zig -- /usr/bin/clang aarch64-macos
+zig run tools/macho_audit.zig -- /path/to/zig-0.17/lib aarch64-macos
+zig build test-platform-repairs -j1
 ```
 
 Repair tests run on x86_64 Linux with glibc and `llvm-nm`. Six actual C/Zig child
@@ -160,15 +160,15 @@ The body audit reads the original preprocessed C, before any variadic, bitfield
 or control-flow repairs. External declarations are never counted as bodies.
 
 ```sh
-zig-0.14.1 run tools/regenerate.zig -- /path/to/zig-0.17 \
+zig run tools/regenerate.zig -- /path/to/zig-0.17 \
   ./tooling/packages/translate-c/zig-out/bin/translate-c \
   /path/to/zig-0.17/lib x86_64-windows-gnu
-zig-0.14.1 run tools/regex_regenerate.zig -- /path/to/zig-0.17 \
+zig run tools/regex_regenerate.zig -- /path/to/zig-0.17 \
   ./tooling/packages/translate-c/zig-out/bin/translate-c /path/to/zig-0.17/lib
-zig-0.14.1 run tools/coverage.zig -- /usr/bin/clang x86_64-windows-gnu
-zig-0.14.1 run tools/coverage.zig -- /usr/bin/clang x86_64-windows-gnu regex
-zig-0.14.1 run tools/pe_audit.zig -- /path/to/zig-0.17/lib
-zig build test-platform-repairs -Dzig14=/path/to/zig-0.14.1 -j1
+zig run tools/coverage.zig -- /usr/bin/clang x86_64-windows-gnu
+zig run tools/coverage.zig -- /usr/bin/clang x86_64-windows-gnu regex
+zig run tools/pe_audit.zig -- /path/to/zig-0.17/lib
+zig build test-platform-repairs -j1
 ```
 
 Executed host fixtures compare actual Win64 machine code, C versus Zig, for

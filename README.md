@@ -21,17 +21,17 @@ their regex provider and authored OS adapters are Zig. This is not a libc-free p
 
 ## Build and run
 
-Use **Zig 0.17.0-dev.2320+1e770dbef** from this directory:
+Use **Zig 0.17.1** from this directory:
 
 ```sh
 zig build --release=safe -j1
 zig build apps --release=safe -j1
 zig build distribution --release=safe -j1
-zig build test -Dzig14=/path/to/zig-0.14.1 --release=safe -j1
+zig build test --release=safe -j1
 zig build test-extensions --release=safe -j1
 zig build test-boundaries --release=safe -j1
 zig build test-modes --release=safe -j1
-zig build test-tools -Dzig14=/path/to/zig-0.14.1 -j1
+zig build test-tools -j1
 zig build web test-web --release=safe -j1
 C_BASE=upstream/rules ./zig-out/bin/zibra -n -c 'm int; p' upstream/src/cobra_sym.c
 ```
@@ -87,8 +87,9 @@ normalization of finding order, whitespace, numeric values or failure statuses.
 Core authored tests are Zig; editor transport and protocol tests use Node.js.
 `test` includes executable comparisons, forced worker
 assignments, translation-tool unit tests, and executed C-to-Zig translation
-regressions. The translation tools use Zig 0.14.1; the application and differential
-tests use the pinned Zig 0.17 build. Test executions are rerun on every invocation.
+regressions. The translation tools, the application and the differential tests all
+build with the same Zig 0.17 toolchain; there is no second compiler to install.
+Test executions are rerun on every invocation.
 
 The original accepted differential checkpoint is recorded in
 `evidence/validation.md`; later signed-byte and boundary coverage is recorded in
@@ -162,7 +163,7 @@ equivalence.
 cd tooling/packages/translate-c
 zig build --release=safe -j1
 cd ../../..
-zig-0.14.1 build-exe tools/regenerate.zig -femit-bin=tooling/regenerate
+zig build-exe tools/regenerate.zig -femit-bin=tooling/regenerate
 ./tooling/regenerate /path/to/zig-0.17 \
   ./tooling/packages/translate-c/zig-out/bin/translate-c /path/to/zig-0.17/lib
 ```
@@ -172,14 +173,13 @@ An optional final argument selects `x86_64-macos`, `aarch64-macos` or
 are kept separately under `generated/targets/`. Darwin repair tests are part of
 `test-tools` and `test`. These host-executed regressions currently require x86_64
 Linux with glibc, Clang, GNU `objcopy`, `llvm-objcopy` and `llvm-nm`, in addition to
-the two pinned Zig versions. Windows regex regeneration is a separate four-unit
+the pinned Zig distribution. Windows regex regeneration is a separate four-unit
 step documented in `PLATFORMS.md`. The
 installed application binaries do not depend on these development tools.
 
-The AST development tools use Zig 0.14.1's library API. The generated application
-and differential suite use the pinned Zig 0.17 compiler. Both versions are needed
-for regeneration and for running every test layer; building the existing generated
-application needs only Zig 0.17. Running the binaries requires neither compiler.
+The AST development tools use the Zig 0.17 standard library API, as do the
+generated application and the differential suite: one compiler covers regeneration
+and every test layer. Running the binaries requires no compiler at all.
 
 ## Validation limits
 
