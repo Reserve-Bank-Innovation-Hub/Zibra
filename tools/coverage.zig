@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! Audit every C function definition against an actual translated Zig body.
-//! Run with Zig 0.14.1 after regeneration; clang only parses preprocessed C.
+//! Run with Zig 0.17.1 after regeneration; clang only parses preprocessed C.
 const std = @import("std");
 const assert = std.debug.assert;
 
@@ -47,21 +47,20 @@ const Counts = struct {
     }
 };
 
-pub fn main() !void {
-    var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
-    defer arena.deinit();
-    const allocator = arena.allocator();
-    const args = try std.process.argsAlloc(allocator);
+pub fn main(init: std.process.Init) !void {
+    const io = init.io;
+    const allocator = init.arena.allocator();
+    const args = try init.minimal.args.toSlice(allocator);
     assert(args.len > 0);
     const config = try parse_config(allocator, args);
-    const sources = try collect_sources(allocator, config);
-    var report = std.ArrayList(u8).init(allocator);
-    try report.appendSlice("source\tfunction\tstatus\n");
+    const sources = try collect_sources(io, allocator, config);
+    var report: std.ArrayList(u8) = .empty;
+    try report.appendSlice(allocator, "source\tfunction\tstatus\n");
     var counts = Counts{};
-    for (sources) |source| try audit_unit(config, source, &report, &counts);
+    for (sources) |source| try audit_unit(io, allocator, config, source, &report, &counts);
     assert(counts.consistent());
     assert(counts.c <= counts.zig);
-    try write_outputs(allocator, config, sources.len, report.items, counts);
+    try write_outputs(io, allocator, config, sources.len, report.items, counts);
 }
 
 fn parse_config(allocator: std.mem.Allocator, args: []const []const u8) !Config {
@@ -138,15 +137,19 @@ fn output_path(
 }
 
 /// Returns the sorted C units below the configured source root.
-fn collect_sources(allocator: std.mem.Allocator, config: Config) ![]const []const u8 {
-    var sources = std.ArrayList([]const u8).init(allocator);
-    var dir = try std.fs.cwd().openDir(config.source_root, .{ .iterate = true });
-    defer dir.close();
+fn collect_sources(
+    io: std.Io,
+    allocator: std.mem.Allocator,
+    config: Config,
+) ![]const []const u8 {
+    var sources: std.ArrayList([]const u8) = .empty;
+    var dir = try std.Io.Dir.cwd().openDir(io, config.source_root, .{ .iterate = true });
+    defer dir.close(io);
     var walk = try dir.walk(allocator);
     defer walk.deinit();
-    while (try walk.next()) |entry| {
+    while (try walk.next(io)) |entry| {
         if (entry.kind == .file and std.mem.endsWith(u8, entry.path, ".c"))
-            try sources.append(try allocator.dupe(u8, entry.path));
+            try sources.append(allocator, try allocator.dupe(u8, entry.path));
     }
     std.mem.sort([]const u8, sources.items, {}, less);
     const expected: usize = if (config.regex) regex_unit_count else cobra_unit_count;
@@ -159,7 +162,10 @@ fn collect_sources(allocator: std.mem.Allocator, config: Config) ![]const []cons
 }
 
 /// Matches every C definition of one unit with exactly one translated Zig body.
+/// `report_allocator` owns the report block; `allocator` is per-unit scratch.
 fn audit_unit(
+    io: std.Io,
+    report_allocator: std.mem.Allocator,
     config: Config,
     source: []const u8,
     report: *std.ArrayList(u8),
@@ -179,35 +185,36 @@ fn audit_unit(
         config.generated_root,
         stem,
     });
-    var functions = try collect_c_definitions(allocator, config, source, prepared);
-    const bytes = try read_generated(allocator, generated);
-    var tree = try std.zig.Ast.parse(allocator, bytes, .zig);
+    var functions = try collect_c_definitions(io, allocator, config, source, prepared);
+    const bytes = try read_generated(io, allocator, generated);
+    var tree = try std.zig.Ast.parse(allocator, bytes, .{});
     defer tree.deinit(allocator);
     if (tree.errors.len != 0) return error.InvalidGeneratedZig;
     const matched_before = counts.c;
-    try audit_zig_bodies(allocator, &tree, &functions, source, report, counts);
+    try audit_zig_bodies(report_allocator, allocator, &tree, &functions, source, report, counts);
     try check_all_translated(&functions, source, counts.c - matched_before);
     assert(counts.consistent());
 }
 
 /// Returns the unit's C function definitions, each marked as not yet matched.
 fn collect_c_definitions(
+    io: std.Io,
     allocator: std.mem.Allocator,
     config: Config,
     source: []const u8,
     prepared: []const u8,
 ) !std.StringHashMap(bool) {
     assert(std.mem.endsWith(u8, prepared, ".c"));
-    const command = try std.process.Child.run(.{
-        .allocator = allocator,
+    const command = try std.process.run(allocator, io, .{
         .argv = &.{
             config.clang,     "-target",       config.clang_target, "-std=c99",
             "-ffreestanding", "-fsyntax-only", "-Xclang",           "-ast-dump=json",
             prepared,
         },
-        .max_output_bytes = ast_bytes_max,
+        .stdout_limit = .limited(ast_bytes_max),
+        .stderr_limit = .limited(ast_bytes_max),
     });
-    if (command.term != .Exited or command.term.Exited != 0) {
+    if (!command.term.success()) {
         std.debug.print("{s}: {s}\n", .{ source, command.stderr });
         return error.CParseFailed;
     }
@@ -232,18 +239,18 @@ fn collect_c_definitions(
 }
 
 /// Reads a generated unit and rejects any trace of an incomplete translation.
-fn read_generated(allocator: std.mem.Allocator, path: []const u8) ![:0]const u8 {
-    const bytes = try std.fs.cwd().readFileAllocOptions(
-        allocator,
+fn read_generated(io: std.Io, allocator: std.mem.Allocator, path: []const u8) ![:0]const u8 {
+    const bytes = try std.Io.Dir.cwd().readFileAllocOptions(
+        io,
         path,
-        generated_bytes_max,
-        null,
-        1,
+        allocator,
+        .limited(generated_bytes_max),
+        .@"1",
         0,
     );
-    if (std.mem.indexOf(u8, bytes, "demoted to extern") != null or
-        std.mem.indexOf(u8, bytes, "__zibra_goto(") != null or
-        std.mem.indexOf(u8, bytes, "__zibra_label(") != null) return error.IncompleteTranslation;
+    if (std.mem.find(u8, bytes, "demoted to extern") != null or
+        std.mem.find(u8, bytes, "__zibra_goto(") != null or
+        std.mem.find(u8, bytes, "__zibra_label(") != null) return error.IncompleteTranslation;
     assert(bytes.len <= generated_bytes_max);
     assert(bytes[bytes.len] == 0);
     return bytes;
@@ -251,6 +258,7 @@ fn read_generated(allocator: std.mem.Allocator, path: []const u8) ![:0]const u8 
 
 /// Classifies every top-level Zig function declaration of one generated unit.
 fn audit_zig_bodies(
+    report_allocator: std.mem.Allocator,
     allocator: std.mem.Allocator,
     tree: *const std.zig.Ast,
     functions: *std.StringHashMap(bool),
@@ -262,7 +270,7 @@ fn audit_zig_bodies(
     const zig_before = counts.zig;
     var declarations: usize = 0;
     for (tree.rootDecls()) |node| {
-        if (tree.nodes.items(.tag)[node] != .fn_decl) continue;
+        if (tree.nodeTag(node) != .fn_decl) continue;
         counts.zig += 1;
         declarations += 1;
         var buffer: [1]std.zig.Ast.Node.Index = undefined;
@@ -272,14 +280,23 @@ fn audit_zig_bodies(
             try std.zig.string_literal.parseAlloc(allocator, spelling[1..])
         else
             spelling;
-        try classify_body(tree, proto, name, functions, source, report, counts);
+        const body = Body{
+            .tree = tree,
+            .proto = proto,
+            .name = name,
+            .functions = functions,
+            .source = source,
+            .report = report,
+            .counts = counts,
+        };
+        try classify_body(report_allocator, body);
         assert(counts.consistent());
     }
     assert(counts.zig == zig_before + declarations);
 }
 
-/// Counts one Zig function body as a C definition, helper or macro wrapper.
-fn classify_body(
+/// The declaration being classified by `classify_body`.
+const Body = struct {
     tree: *const std.zig.Ast,
     proto: std.zig.Ast.full.FnProto,
     name: []const u8,
@@ -287,18 +304,28 @@ fn classify_body(
     source: []const u8,
     report: *std.ArrayList(u8),
     counts: *Counts,
-) !void {
+};
+
+/// Counts one Zig function body as a C definition, helper or macro wrapper.
+fn classify_body(report_allocator: std.mem.Allocator, body: Body) !void {
+    const tree = body.tree;
+    const proto = body.proto;
+    const name = body.name;
+    const source = body.source;
+    const counts = body.counts;
+    const report = body.report;
+    const functions = body.functions;
     // The caller has counted this declaration but not yet classified it.
     assert(counts.zig == counts.c + counts.macro + counts.helper + 1);
     if (functions.getPtr(name)) |found| {
         if (found.*) return error.DuplicateTranslatedDefinition;
         found.* = true;
         counts.c += 1;
-        try report.writer().print("{s}\t{s}\tbody-present\n", .{ source, name });
+        try report.print(report_allocator, "{s}\t{s}\tbody-present\n", .{ source, name });
     } else if (compatibility_helper(name, source)) {
         counts.helper += 1;
     } else if (proto.extern_export_inline_token) |token| {
-        if (tree.tokens.items(.tag)[token] != .keyword_inline) {
+        if (tree.tokenTag(token) != .keyword_inline) {
             std.debug.print("unexpected modified Zig body {s}:{s} modifier {s}\n", .{
                 source, name, tree.tokenSlice(token),
             });
@@ -331,6 +358,7 @@ fn check_all_translated(
 }
 
 fn write_outputs(
+    io: std.Io,
     allocator: std.mem.Allocator,
     config: Config,
     unit_count: usize,
@@ -339,7 +367,7 @@ fn write_outputs(
 ) !void {
     assert(counts.consistent());
     assert(std.mem.startsWith(u8, report, "source\tfunction\tstatus\n"));
-    try std.fs.cwd().writeFile(.{ .sub_path = config.functions_path, .data = report });
+    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = config.functions_path, .data = report });
     const summary = try std.fmt.allocPrint(allocator, "source_units={d}\n" ++
         "C_function_definitions_with_Zig_bodies={d}\n" ++
         "all_Zig_function_bodies={d}\n" ++
@@ -351,7 +379,7 @@ fn write_outputs(
         "no extern declaration is counted as a body.\n", .{
         unit_count, counts.c, counts.zig, counts.macro, counts.helper,
     });
-    try std.fs.cwd().writeFile(.{ .sub_path = config.summary_path, .data = summary });
+    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = config.summary_path, .data = summary });
     std.debug.print("{s}", .{summary});
 }
 

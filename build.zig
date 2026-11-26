@@ -135,8 +135,10 @@ fn add_schedules(
     zig14: []const u8,
 ) void {
     assert(zig14.len <= 64 * 1024 * 1024);
+    // The cache flag must precede the script path; after it, zig would treat it as
+    // a program argument.
     const instrumentation = b.addSystemCommand(&.{
-        zig14, "run", "tools/instrument.zig", "--global-cache-dir", "tooling/cache14",
+        zig14, "run", "--global-cache-dir", "tooling/cache14", "tools/instrument.zig",
     });
     instrumentation.setCwd(b.path(""));
     instrumentation.has_side_effects = true;

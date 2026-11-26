@@ -17,31 +17,35 @@ const zig_traced_add_file_call = "_ = zibra_trace_add_file(s, cid, 1);";
 const c_add_file_call = "(void) add_file(s, cid, 1);";
 const c_traced_add_file_call = "(void) zibra_trace_add_file(s, cid, 1);";
 
-pub fn main() !void {
-    var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
-    defer arena.deinit();
-    const allocator = arena.allocator();
-    try std.fs.cwd().makePath(root ++ "/generated/src");
-    try instrument_generated(allocator);
-    try instrument_main(allocator);
-    const cwd = std.fs.cwd();
-    try cwd.copyFile("tests/thread_trace.zig", cwd, root ++ "/thread_trace.zig", .{});
-    try instrument_c_prep(allocator);
+pub fn main(init: std.process.Init) !void {
+    const io = init.io;
+    const allocator = init.arena.allocator();
+    try std.Io.Dir.cwd().createDirPath(io, root ++ "/generated/src");
+    try instrument_generated(io, allocator);
+    try instrument_main(io, allocator);
+    const cwd = std.Io.Dir.cwd();
+    try cwd.copyFile("tests/thread_trace.zig", cwd, root ++ "/thread_trace.zig", io, .{});
+    try instrument_c_prep(io, allocator);
 }
 
 /// Writes a traced copy of every file in generated/src.
-fn instrument_generated(allocator: std.mem.Allocator) !void {
-    var dir = try std.fs.cwd().openDir("generated/src", .{ .iterate = true });
-    defer dir.close();
+fn instrument_generated(io: std.Io, allocator: std.mem.Allocator) !void {
+    var dir = try std.Io.Dir.cwd().openDir(io, "generated/src", .{ .iterate = true });
+    defer dir.close(io);
     var iter = dir.iterate();
-    while (try iter.next()) |entry| {
+    while (try iter.next(io)) |entry| {
         if (entry.kind != .file) continue;
-        assert(entry.name.len > 0 and std.mem.indexOfScalar(u8, entry.name, '/') == null);
-        const source = try dir.readFileAlloc(allocator, entry.name, generated_bytes_max);
+        assert(entry.name.len > 0 and std.mem.findScalar(u8, entry.name, '/') == null);
+        const source = try dir.readFileAlloc(
+            io,
+            entry.name,
+            allocator,
+            .limited(generated_bytes_max),
+        );
         const output = try rewrite_generated(allocator, entry.name, source);
         const dest = try std.fmt.allocPrint(allocator, root ++ "/generated/src/{s}", .{entry.name});
         assert(std.mem.startsWith(u8, dest, root ++ "/"));
-        try std.fs.cwd().writeFile(.{ .sub_path = dest, .data = output });
+        try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = dest, .data = output });
     }
 }
 
@@ -91,19 +95,29 @@ fn rewrite_generated(
 }
 
 /// Copies main.zig into the trace tree with the tracing shims referenced.
-fn instrument_main(allocator: std.mem.Allocator) !void {
-    const main_source = try std.fs.cwd().readFileAlloc(allocator, "main.zig", main_bytes_max);
+fn instrument_main(io: std.Io, allocator: std.mem.Allocator) !void {
+    const main_source = try std.Io.Dir.cwd().readFileAlloc(
+        io,
+        "main.zig",
+        allocator,
+        .limited(main_bytes_max),
+    );
     const suffix = "\ncomptime { _ = @import(\"thread_trace.zig\"); }\n";
     const output = try std.mem.concat(allocator, u8, &.{ main_source, suffix });
     assert(output.len == main_source.len + suffix.len);
     assert(std.mem.endsWith(u8, output, suffix));
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/main.zig", .data = output });
+    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = root ++ "/main.zig", .data = output });
 }
 
 /// Writes the C reference unit with its single file-load site traced.
-fn instrument_c_prep(allocator: std.mem.Allocator) !void {
+fn instrument_c_prep(io: std.Io, allocator: std.mem.Allocator) !void {
     const c_path = "upstream/src/cobra_prep.c";
-    const c_source = try std.fs.cwd().readFileAlloc(allocator, c_path, c_source_bytes_max);
+    const c_source = try std.Io.Dir.cwd().readFileAlloc(
+        io,
+        c_path,
+        allocator,
+        .limited(c_source_bytes_max),
+    );
     if (std.mem.count(u8, c_source, c_add_file_call) != 1) return error.TraceSiteChanged;
     const c_body = try std.mem.replaceOwned(
         u8,
@@ -118,5 +132,5 @@ fn instrument_c_prep(allocator: std.mem.Allocator) !void {
         "extern int zibra_trace_add_file(char *, int, int);\n#line 1 \"" ++ c_path ++ "\"\n",
         c_body,
     });
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/cobra_prep.c", .data = c_output });
+    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = root ++ "/cobra_prep.c", .data = c_output });
 }

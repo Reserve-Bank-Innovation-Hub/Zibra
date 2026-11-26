@@ -9,7 +9,7 @@
 //! and snake_case function names. Test blocks and extern declarations are not
 //! counted as named function bodies.
 //!
-//! Build with Zig 0.14.1: `zig run tools/tiger_style_scan.zig -- file.zig ...`
+//! Build with Zig 0.17.1: `zig run tools/tiger_style_scan.zig -- file.zig ...`
 const std = @import("std");
 const assert = std.debug.assert;
 const Ast = std.zig.Ast;
@@ -58,53 +58,79 @@ fn longest_line(source: []const u8, first: usize, last: usize) usize {
     return max;
 }
 
+/// Returns the name a function or test is reported under.
+fn node_name(tree: Ast, node: Ast.Node.Index, tag: Ast.Node.Tag) []const u8 {
+    var buffer: [1]Ast.Node.Index = undefined;
+    if (tag == .test_decl) {
+        // An unnamed test declaration stores no name token, which reads as
+        // token 0 exactly as it did before node data became per-tag.
+        const name_token = tree.nodeData(node).opt_token_and_node[0].unwrap() orelse 0;
+        return tree.tokenSlice(name_token);
+    }
+    const proto = tree.fullFnProto(&buffer, node).?;
+    return tree.tokenSlice(proto.name_token.?);
+}
+
+/// Returns whether the declaration is an extern or export prototype.
+fn is_extern_or_export(tree: Ast, node: Ast.Node.Index, tag: Ast.Node.Tag) bool {
+    assert(tag != .test_decl);
+    var buffer: [1]Ast.Node.Index = undefined;
+    const token = tree.fullFnProto(&buffer, node).?.extern_export_inline_token orelse
+        return false;
+    return tree.tokenTag(token) == .keyword_extern or tree.tokenTag(token) == .keyword_export;
+}
+
+/// Counts `assert(` and `expect*` calls between the first and last token.
+fn count_asserts(tree: Ast, node: Ast.Node.Index) usize {
+    var asserts: usize = 0;
+    const first = tree.firstToken(node);
+    const last = tree.lastToken(node);
+    assert(first <= last);
+    for (first..last) |token| {
+        const tok = tree.tokenSlice(@intCast(token));
+        if (std.mem.eql(u8, tok, "assert") or std.mem.startsWith(u8, tok, "expect")) {
+            if (tree.tokenTag(@intCast(token + 1)) == .l_paren) asserts += 1;
+        }
+    }
+    return asserts;
+}
+
+/// Returns whether a function name contains an ASCII uppercase letter.
+fn has_uppercase(name: []const u8) bool {
+    assert(name.len <= 64 * 1024 * 1024);
+    for (name) |byte| {
+        if (byte >= 'A' and byte <= 'Z') return true;
+    }
+    return false;
+}
+
 /// Scans one named function body, updating the counts and writing its row.
 fn scan_function(
-    out: anytype,
+    out: *std.Io.Writer,
     source: []const u8,
     tree: *const Ast,
     node: Ast.Node.Index,
     path: []const u8,
     counts: *Counts,
 ) !void {
-    var buffer: [1]Ast.Node.Index = undefined;
-    const tag = tree.nodes.items(.tag)[node];
-    const name: []const u8 = if (tag == .test_decl) blk: {
-        const name_token: Ast.TokenIndex = @intCast(tree.nodes.items(.data)[node].lhs);
-        break :blk tree.tokenSlice(name_token);
-    } else blk: {
-        const proto = tree.fullFnProto(&buffer, node).?;
-        break :blk tree.tokenSlice(proto.name_token.?);
-    };
+    const tag = tree.nodeTag(node);
+    const name = node_name(tree.*, node, tag);
     // Extern and export declarations have no body and are not counted.
-    if (tag != .test_decl) {
-        if (tree.fullFnProto(&buffer, node).?.extern_export_inline_token) |token| {
-            if (tree.tokens.items(.tag)[token] == .keyword_extern or
-                tree.tokens.items(.tag)[token] == .keyword_export) return;
-        }
-    }
+    if (tag != .test_decl and is_extern_or_export(tree.*, node, tag)) return;
     counts.funcs += 1;
-    const starts = tree.tokens.items(.start);
     const first = tree.firstToken(node);
     const last = tree.lastToken(node);
-    const line_start = 1 + std.mem.count(u8, source[0..starts[first]], "\n");
-    const line_end = 1 + std.mem.count(u8, source[0..starts[last]], "\n");
+    const line_start = 1 + std.mem.count(u8, source[0..tree.tokenStart(first)], "\n");
+    const line_end = 1 + std.mem.count(u8, source[0..tree.tokenStart(last)], "\n");
+    assert(line_end >= line_start);
     const len = line_end - line_start + 1;
-    var asserts: usize = 0;
-    for (first..last) |token| {
-        const tok = tree.tokenSlice(@intCast(token));
-        if (std.mem.eql(u8, tok, "assert") or std.mem.startsWith(u8, tok, "expect")) {
-            if (tree.tokens.items(.tag)[token + 1] == .l_paren) asserts += 1;
-        }
-    }
-    var sanitized = std.ArrayList(u8).init(std.heap.page_allocator);
-    defer sanitized.deinit();
-    for (name) |byte| try sanitized.append(if (byte == ' ') '_' else byte);
+    const asserts = count_asserts(tree.*, node);
+    const page = std.heap.page_allocator;
+    var sanitized: std.ArrayList(u8) = .empty;
+    defer sanitized.deinit(page);
+    for (name) |byte| try sanitized.append(page, if (byte == ' ') '_' else byte);
     const display_name = sanitized.items;
-    var uppercase = false;
-    if (tag == .fn_decl) for (name) |byte| {
-        if (byte >= 'A' and byte <= 'Z') uppercase = true;
-    };
+    const uppercase = tag == .fn_decl and has_uppercase(name);
     const max_cols = longest_line(source, line_start, line_end);
     if (len > 70) counts.over_len += 1;
     if (asserts < 2) counts.low_assert += 1;
@@ -117,40 +143,42 @@ fn scan_function(
 
 /// Scans one file, updating counts and writing one row per named function.
 fn scan_file(
-    out: anytype,
+    io: std.Io,
+    out: *std.Io.Writer,
     allocator: std.mem.Allocator,
     path: []const u8,
     counts: *Counts,
 ) !void {
-    const source = try std.fs.cwd().readFileAllocOptions(
-        allocator,
+    const source = try std.Io.Dir.cwd().readFileAllocOptions(
+        io,
         path,
-        64 * 1024 * 1024,
-        null,
-        1,
+        allocator,
+        .limited(64 * 1024 * 1024),
+        .@"1",
         0,
     );
-    var tree = try Ast.parse(allocator, source, .zig);
+    var tree = try Ast.parse(allocator, source, .{});
     defer tree.deinit(allocator);
     if (tree.errors.len != 0) return error.ParseFailure;
     counts.lines_over_cols += count_wide_lines(source);
     for (tree.nodes.items(.tag), 0..) |tag, index| {
         if (tag != .fn_decl and tag != .test_decl) continue;
-        try scan_function(out, source, &tree, @intCast(index), path, counts);
+        const node: Ast.Node.Index = @fromBackingInt(@intCast(index));
+        try scan_function(out, source, &tree, node, path, counts);
     }
 }
 
-pub fn main() !void {
-    var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
-    defer arena.deinit();
-    const allocator = arena.allocator();
-    const args = try std.process.argsAlloc(allocator);
+pub fn main(init: std.process.Init) !void {
+    const allocator = init.arena.allocator();
+    const args = try init.minimal.args.toSlice(allocator);
     assert(args.len > 0);
-    const out = std.io.getStdOut().writer();
+    var buffer: [0x1000]u8 = undefined;
+    var stdout_writer = std.Io.File.stdout().writer(init.io, &buffer);
+    const out = &stdout_writer.interface;
     var counts = Counts{};
 
     try out.print("path\tfunction\tstart\tend\tlines\tasserts\tmax_cols\n", .{});
-    for (args[1..]) |path| try scan_file(out, allocator, path, &counts);
+    for (args[1..]) |path| try scan_file(init.io, out, allocator, path, &counts);
     try out.print(
         "SUMMARY\tfuncs={d}\tover_len={d}\tover_cols={d}\tlow_assert={d}" ++
             "\tuppercase={d}\tlines_over_cols={d}\n",
@@ -160,4 +188,5 @@ pub fn main() !void {
             counts.uppercase, counts.lines_over_cols,
         },
     );
+    try stdout_writer.flush();
 }

@@ -11,21 +11,21 @@ const revision_digits = 40;
 /// Path buffers are fixed: package names are compile-time constants.
 const path_bytes_max = 128;
 
-pub fn main() !void {
+pub fn main(init: std.process.Init) !void {
     // Each package is verified and cleaned before the next one is checked.
     for (packages) |name| {
-        try check_revision(name);
-        try delete_metadata(name);
+        try check_revision(init.io, name);
+        try delete_metadata(init.io, name);
     }
 }
 
 /// Fails unless evidence/<name>-revision.txt records a pinned revision.
-fn check_revision(name: []const u8) !void {
+fn check_revision(io: std.Io, name: []const u8) !void {
     assert(name.len > 0);
     var path_buffer: [path_bytes_max]u8 = undefined;
     const evidence = try std.fmt.bufPrint(&path_buffer, "evidence/{s}-revision.txt", .{name});
     var bytes: [64]u8 = undefined;
-    const revision = try std.fs.cwd().readFile(evidence, &bytes);
+    const revision = try std.Io.Dir.cwd().readFile(io, evidence, &bytes);
     assert(revision.len <= bytes.len);
     if (revision.len != revision_digits + 1) return error.MissingPinnedRevision;
     for (revision[0..revision_digits]) |digit| {
@@ -34,12 +34,12 @@ fn check_revision(name: []const u8) !void {
 }
 
 /// Deletes tooling/packages/<name>/.git and nothing else.
-fn delete_metadata(name: []const u8) !void {
+fn delete_metadata(io: std.Io, name: []const u8) !void {
     // A separator in the name could direct the deletion outside the package.
-    assert(name.len > 0 and std.mem.indexOfScalar(u8, name, '/') == null);
+    assert(name.len > 0 and std.mem.findScalar(u8, name, '/') == null);
     var path_buffer: [path_bytes_max]u8 = undefined;
     const metadata = try std.fmt.bufPrint(&path_buffer, "tooling/packages/{s}/.git", .{name});
     assert(std.mem.startsWith(u8, metadata, "tooling/packages/"));
     assert(std.mem.endsWith(u8, metadata, "/.git"));
-    try std.fs.cwd().deleteTree(metadata);
+    try std.Io.Dir.cwd().deleteTree(io, metadata);
 }
