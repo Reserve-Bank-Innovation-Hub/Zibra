@@ -612,32 +612,48 @@ test "boundary CLI numeric and expression probes" {
     try require_outcome("boundary-round-float", .{ .exited = 0 }, "16777216 16777218\n", null);
 }
 
+const boundary_cases = [_]struct { name: []const u8, program: []const u8 }{
+    .{ .name = "substring", .program = "print substr(\"abcdef\", 0, 0) \"|\" substr(\"abcdef\", 2, 99) \"|\" substr(\"abcdef\", 6, 2) \"\\n\";" },
+    .{ .name = "gsub-shrink", .program = "print gsub(\"aa\", \"\", \"aaaaab\") \"|\" gsub(\"x\", \"z\", \"abc\") \"\\n\";" },
+    .{ .name = "gsub-grow", .program = "print gsub(\"a\", \"xyz\", \"aaba\") \"\\n\";" },
+    .{ .name = "split-empty-fields", .program = "n = split(\",a,,b,\", fields); print n \"|\" fields[0] \"|\" fields[1] \"|\" fields[2] \"|\" fields[3] \"\\n\";" },
+    .{ .name = "split-reset", .program = "n = split(\"a:b:c\", \":\", fields); print n \"|\" fields[2] \"|\"; n = split(\"\", fields); print n \"\\n\";" },
+    .{ .name = "array-unset", .program = "values[\"a\"] = 3; values[\"b\"] = 7; total = 0; for (value in values) { total = total + values[value]; } print total \"|\"; unset values[\"a\"]; print values[\"b\"] \"|\"; unset values; values[2] = 11; print values[2] \"\\n\";" },
+    .{ .name = "recursion", .program = "function fib(n) { if (n < 2) { return n; } return fib(n - 1) + fib(n - 2); } print fib(12) \"\\n\";" },
+    .{ .name = "loops-goto", .program = "i = 0; total = 0; while (i < 10) { i++; if (i % 2) { continue; } if (i == 8) { break; } total = total + i; } goto finish; total = 999; finish: print total \"\\n\";" },
+    .{ .name = "conversion", .program = "print toint(\"-3.9\") \"|\" toint(\"3.9\") \"|\" atoi(\"-17.5\") \"|\" itostr(42) \"|\" strlen(\"a\\tb\") \"\\n\";" },
+    .{ .name = "integer-cast-edge", .program = "print (2147483520 & 255) \"|\" (-2147483648 >> 30) \"|\" (-2147483648 % 127) \"\\n\";" },
+    .{ .name = "hash-utf8", .program = "print \"%f\\n\" hash(\"é\");" },
+    .{ .name = "list", .program = "p = newtok(); p.txt = \"first\"; q = newtok(); q.txt = \"last\"; list_add_top(items, p); list_add_bot(items, q); top = list_top(items); bottom = list_bot(items); print list_len(items) \"|\" top.txt \"|\" bottom.txt \"|\"; list_pop(items); top = list_top(items); print top.txt \"|\"; list_rel(items); print list_len(items) \"\\n\";" },
+    .{ .name = "substring-type-error", .program = "print substr(7, 0, 1);" },
+    .{ .name = "substring-index-error", .program = "print substr(\"abc\", \"x\", 1);" },
+    .{ .name = "split-type-error", .program = "print split(7, fields);" },
+    .{ .name = "split-separator-error", .program = "print split(\"abc\", \"::\", fields);" },
+    .{ .name = "gsub-empty-error", .program = "print gsub(\"\", \"x\", \"abc\");" },
+    .{ .name = "gsub-replacement-error", .program = "print gsub(\"a\", 7, \"abc\");" },
+    .{ .name = "undefined-function", .program = "missing_function();" },
+    .{ .name = "undefined-label", .program = "goto missing_label;" },
+    .{ .name = "break-outside-loop", .program = "break;" },
+};
+
+const boundary_positive = [_]struct { name: []const u8, output: []const u8 }{
+    .{ .name = "substring", .output = "|cdef|\n" },
+    .{ .name = "gsub-shrink", .output = "ab|abc\n" },
+    .{ .name = "gsub-grow", .output = "xyzxyzbxyz\n" },
+    .{ .name = "split-empty-fields", .output = "4||a||b\n" },
+    .{ .name = "split-reset", .output = "3|c|0\n" },
+    .{ .name = "array-unset", .output = "10|7|11\n" },
+    .{ .name = "recursion", .output = "144\n" },
+    .{ .name = "loops-goto", .output = "12\n" },
+    .{ .name = "conversion", .output = "-4|4|-17.50|42|4\n" },
+    .{ .name = "integer-cast-edge", .output = "128|-2|-8\n" },
+    .{ .name = "hash-utf8", .output = "14700177993272131584.000000\n" },
+    .{ .name = "list", .output = "2|first|last|last|0\n" },
+};
+
 test "boundary interpreter strings arrays recursion loops and diagnostics" {
-    const cases = [_]struct { name: []const u8, program: []const u8 }{
-        .{ .name = "substring", .program = "print substr(\"abcdef\", 0, 0) \"|\" substr(\"abcdef\", 2, 99) \"|\" substr(\"abcdef\", 6, 2) \"\\n\";" },
-        .{ .name = "gsub-shrink", .program = "print gsub(\"aa\", \"\", \"aaaaab\") \"|\" gsub(\"x\", \"z\", \"abc\") \"\\n\";" },
-        .{ .name = "gsub-grow", .program = "print gsub(\"a\", \"xyz\", \"aaba\") \"\\n\";" },
-        .{ .name = "split-empty-fields", .program = "n = split(\",a,,b,\", fields); print n \"|\" fields[0] \"|\" fields[1] \"|\" fields[2] \"|\" fields[3] \"\\n\";" },
-        .{ .name = "split-reset", .program = "n = split(\"a:b:c\", \":\", fields); print n \"|\" fields[2] \"|\"; n = split(\"\", fields); print n \"\\n\";" },
-        .{ .name = "array-unset", .program = "values[\"a\"] = 3; values[\"b\"] = 7; total = 0; for (value in values) { total = total + values[value]; } print total \"|\"; unset values[\"a\"]; print values[\"b\"] \"|\"; unset values; values[2] = 11; print values[2] \"\\n\";" },
-        .{ .name = "recursion", .program = "function fib(n) { if (n < 2) { return n; } return fib(n - 1) + fib(n - 2); } print fib(12) \"\\n\";" },
-        .{ .name = "loops-goto", .program = "i = 0; total = 0; while (i < 10) { i++; if (i % 2) { continue; } if (i == 8) { break; } total = total + i; } goto finish; total = 999; finish: print total \"\\n\";" },
-        .{ .name = "conversion", .program = "print toint(\"-3.9\") \"|\" toint(\"3.9\") \"|\" atoi(\"-17.5\") \"|\" itostr(42) \"|\" strlen(\"a\\tb\") \"\\n\";" },
-        .{ .name = "integer-cast-edge", .program = "print (2147483520 & 255) \"|\" (-2147483648 >> 30) \"|\" (-2147483648 % 127) \"\\n\";" },
-        .{ .name = "hash-utf8", .program = "print \"%f\\n\" hash(\"é\");" },
-        .{ .name = "list", .program = "p = newtok(); p.txt = \"first\"; q = newtok(); q.txt = \"last\"; list_add_top(items, p); list_add_bot(items, q); top = list_top(items); bottom = list_bot(items); print list_len(items) \"|\" top.txt \"|\" bottom.txt \"|\"; list_pop(items); top = list_top(items); print top.txt \"|\"; list_rel(items); print list_len(items) \"\\n\";" },
-        .{ .name = "substring-type-error", .program = "print substr(7, 0, 1);" },
-        .{ .name = "substring-index-error", .program = "print substr(\"abc\", \"x\", 1);" },
-        .{ .name = "split-type-error", .program = "print split(7, fields);" },
-        .{ .name = "split-separator-error", .program = "print split(\"abc\", \"::\", fields);" },
-        .{ .name = "gsub-empty-error", .program = "print gsub(\"\", \"x\", \"abc\");" },
-        .{ .name = "gsub-replacement-error", .program = "print gsub(\"a\", 7, \"abc\");" },
-        .{ .name = "undefined-function", .program = "missing_function();" },
-        .{ .name = "undefined-label", .program = "goto missing_label;" },
-        .{ .name = "break-outside-loop", .program = "break;" },
-    };
     var failures: usize = 0;
-    for (cases) |case| {
+    for (boundary_cases) |case| {
         const name = try std.fmt.allocPrint(a, "boundary-{s}", .{case.name});
         defer a.free(name);
         const program = try std.fmt.allocPrint(a, "%{{ {s} Stop; %}}", .{case.program});
@@ -648,21 +664,8 @@ test "boundary interpreter strings arrays recursion loops and diagnostics" {
         };
     }
     try std.testing.expectEqual(@as(usize, 0), failures);
-    const positive = [_]struct { name: []const u8, output: []const u8 }{
-        .{ .name = "substring", .output = "|cdef|\n" },
-        .{ .name = "gsub-shrink", .output = "ab|abc\n" },
-        .{ .name = "gsub-grow", .output = "xyzxyzbxyz\n" },
-        .{ .name = "split-empty-fields", .output = "4||a||b\n" },
-        .{ .name = "split-reset", .output = "3|c|0\n" },
-        .{ .name = "array-unset", .output = "10|7|11\n" },
-        .{ .name = "recursion", .output = "144\n" },
-        .{ .name = "loops-goto", .output = "12\n" },
-        .{ .name = "conversion", .output = "-4|4|-17.50|42|4\n" },
-        .{ .name = "integer-cast-edge", .output = "128|-2|-8\n" },
-        .{ .name = "hash-utf8", .output = "14700177993272131584.000000\n" },
-        .{ .name = "list", .output = "2|first|last|last|0\n" },
-    };
-    for (positive) |case| {
+
+    for (boundary_positive) |case| {
         const name = try std.fmt.allocPrint(a, "boundary-{s}", .{case.name});
         defer a.free(name);
         try require_outcome(name, .{ .exited = 0 }, case.output, null);
@@ -812,42 +815,54 @@ test "boundary typedef scope byte limits" {
     }
 }
 
+const numeric_cases = [_]struct { name: []const u8, expression: []const u8 }{
+    .{ .name = "largest-int-float", .expression = "2147483520" },
+    .{ .name = "int-max", .expression = "2147483647" },
+    .{ .name = "int-min", .expression = "(-2147483647 - 1)" },
+    .{ .name = "below-int-min", .expression = "(-2147483647 - 256)" },
+    .{ .name = "unsigned-max", .expression = "atoi(\"4294967295\")" },
+    .{ .name = "int64-max", .expression = "atoi(\"9223372036854775807\")" },
+    .{ .name = "float-max", .expression = "atoi(\"3.402823466e38\")" },
+    .{ .name = "float-overflow", .expression = "atoi(\"1e39\")" },
+    .{ .name = "float-underflow", .expression = "atoi(\"1e-50\")" },
+    .{ .name = "float-subnormal", .expression = "atoi(\"1.401298464e-45\")" },
+    .{ .name = "infinity", .expression = "atoi(\"inf\")" },
+    .{ .name = "negative-infinity", .expression = "atoi(\"-inf\")" },
+    .{ .name = "nan", .expression = "atoi(\"nan\")" },
+    .{ .name = "negative-zero", .expression = "atoi(\"-0.0\")" },
+    .{ .name = "negative-fraction", .expression = "atoi(\"-0.25\")" },
+    .{ .name = "toint-positive-half", .expression = "toint(\"2.5\")" },
+    .{ .name = "toint-negative-half", .expression = "toint(\"-2.5\")" },
+    .{ .name = "toint-int-max", .expression = "toint(\"2147483647\")" },
+    .{ .name = "toint-int-min", .expression = "toint(\"-2147483648\")" },
+    .{ .name = "toint-nan", .expression = "toint(\"nan\")" },
+    .{ .name = "integer-format-overflow", .expression = "\"%d\" atoi(\"2147483648\")" },
+    .{ .name = "integer-format-nan", .expression = "\"%d\" atoi(\"nan\")" },
+    .{ .name = "float-format-limit", .expression = "\"%.0f\" atoi(\"2147483648\")" },
+    .{ .name = "string-conversion-limit", .expression = "tostr(atoi(\"2147483648\"))" },
+    .{ .name = "string-conversion-nan", .expression = "tostr(atoi(\"nan\"))" },
+    .{ .name = "power-overflow", .expression = "(2 ** 128)" },
+    .{ .name = "power-fraction", .expression = "((-1) ** atoi(\"0.5\"))" },
+    .{ .name = "modulus-overflow", .expression = "((-2147483647 - 1) % -1)" },
+    .{ .name = "integer-fraction-bits", .expression = "(atoi(\"7.75\") & atoi(\"3.5\"))" },
+    .{ .name = "int-max-bits", .expression = "(atoi(\"2147483648\") & 255)" },
+    .{ .name = "complement-limit", .expression = "~atoi(\"2147483648\")" },
+};
+
+const numeric_outputs = [_][]const u8{
+    "2147483520\n",    "2147483648.00\n",          "-2147483648\n",                                "-2147483904.00\n",
+    "4294967296.00\n", "9223372036854775808.00\n", "340282346638528859811704183484516925440.00\n", "inf\n",
+    "0\n",             "0.00\n",                   "inf\n",                                        "-inf\n",
+    "nan\n",           "0\n",                      "-0.25\n",                                      "3\n",
+    "-3\n",            "-2147483648\n",            "-2147483648\n",                                "-2147483648\n",
+    "-2147483648",     "-2147483648",              "2147483648.000000",                            "2147483648.000000\n",
+    "nan\n",           "inf\n",                    "-nan\n",                                       "",
+    "3\n",             "0\n",                      "2147483648.00\n",
+};
+
 test "numeric-extension conversions formatting and shift limits" {
-    const cases = [_]struct { name: []const u8, expression: []const u8 }{
-        .{ .name = "largest-int-float", .expression = "2147483520" },
-        .{ .name = "int-max", .expression = "2147483647" },
-        .{ .name = "int-min", .expression = "(-2147483647 - 1)" },
-        .{ .name = "below-int-min", .expression = "(-2147483647 - 256)" },
-        .{ .name = "unsigned-max", .expression = "atoi(\"4294967295\")" },
-        .{ .name = "int64-max", .expression = "atoi(\"9223372036854775807\")" },
-        .{ .name = "float-max", .expression = "atoi(\"3.402823466e38\")" },
-        .{ .name = "float-overflow", .expression = "atoi(\"1e39\")" },
-        .{ .name = "float-underflow", .expression = "atoi(\"1e-50\")" },
-        .{ .name = "float-subnormal", .expression = "atoi(\"1.401298464e-45\")" },
-        .{ .name = "infinity", .expression = "atoi(\"inf\")" },
-        .{ .name = "negative-infinity", .expression = "atoi(\"-inf\")" },
-        .{ .name = "nan", .expression = "atoi(\"nan\")" },
-        .{ .name = "negative-zero", .expression = "atoi(\"-0.0\")" },
-        .{ .name = "negative-fraction", .expression = "atoi(\"-0.25\")" },
-        .{ .name = "toint-positive-half", .expression = "toint(\"2.5\")" },
-        .{ .name = "toint-negative-half", .expression = "toint(\"-2.5\")" },
-        .{ .name = "toint-int-max", .expression = "toint(\"2147483647\")" },
-        .{ .name = "toint-int-min", .expression = "toint(\"-2147483648\")" },
-        .{ .name = "toint-nan", .expression = "toint(\"nan\")" },
-        .{ .name = "integer-format-overflow", .expression = "\"%d\" atoi(\"2147483648\")" },
-        .{ .name = "integer-format-nan", .expression = "\"%d\" atoi(\"nan\")" },
-        .{ .name = "float-format-limit", .expression = "\"%.0f\" atoi(\"2147483648\")" },
-        .{ .name = "string-conversion-limit", .expression = "tostr(atoi(\"2147483648\"))" },
-        .{ .name = "string-conversion-nan", .expression = "tostr(atoi(\"nan\"))" },
-        .{ .name = "power-overflow", .expression = "(2 ** 128)" },
-        .{ .name = "power-fraction", .expression = "((-1) ** atoi(\"0.5\"))" },
-        .{ .name = "modulus-overflow", .expression = "((-2147483647 - 1) % -1)" },
-        .{ .name = "integer-fraction-bits", .expression = "(atoi(\"7.75\") & atoi(\"3.5\"))" },
-        .{ .name = "int-max-bits", .expression = "(atoi(\"2147483648\") & 255)" },
-        .{ .name = "complement-limit", .expression = "~atoi(\"2147483648\")" },
-    };
     var failures: usize = 0;
-    for (cases) |case| {
+    for (numeric_cases) |case| {
         const name = try std.fmt.allocPrint(a, "numeric-{s}", .{case.name});
         defer a.free(name);
         const program = try std.fmt.allocPrint(a, "%{{ print {s}{s}; Stop; %}}", .{ case.expression, if (std.mem.startsWith(u8, case.expression, "\"%")) "" else " \"\\n\"" });
@@ -866,19 +881,10 @@ test "numeric-extension conversions formatting and shift limits" {
         };
     }
     try std.testing.expectEqual(@as(usize, 0), failures);
-    const outputs = [_][]const u8{
-        "2147483520\n",    "2147483648.00\n",          "-2147483648\n",                                "-2147483904.00\n",
-        "4294967296.00\n", "9223372036854775808.00\n", "340282346638528859811704183484516925440.00\n", "inf\n",
-        "0\n",             "0.00\n",                   "inf\n",                                        "-inf\n",
-        "nan\n",           "0\n",                      "-0.25\n",                                      "3\n",
-        "-3\n",            "-2147483648\n",            "-2147483648\n",                                "-2147483648\n",
-        "-2147483648",     "-2147483648",              "2147483648.000000",                            "2147483648.000000\n",
-        "nan\n",           "inf\n",                    "-nan\n",                                       "",
-        "3\n",             "0\n",                      "2147483648.00\n",
-    };
+
     // These explicit observations pin the selected C compiler/libc and CPU.
     // Overflow and invalid shifts do not have portable C-language guarantees.
-    for (cases, outputs) |case, output| {
+    for (numeric_cases, numeric_outputs) |case, output| {
         const name = try std.fmt.allocPrint(a, "numeric-{s}", .{case.name});
         defer a.free(name);
         try require_outcome(name, if (std.mem.eql(u8, case.name, "modulus-overflow")) .{ .signal = .FPE } else .{ .exited = 0 }, output, null);
@@ -1121,12 +1127,15 @@ test "mode-extension cross-block and cross-global preserve exact observations" {
     const recursive_after = try std.Io.Dir.cwd().readFileAlloc(io, recursive_path, a, .limited(4096));
     defer a.free(recursive_after);
     try std.testing.expectEqualStrings(recursive_source, recursive_after);
-    const source_after = try std.Io.Dir.cwd().readFileAlloc(io, source_path, a, .limited(4096));
-    defer a.free(source_after);
-    const rule_after = try std.Io.Dir.cwd().readFileAlloc(io, rule_path, a, .limited(4096));
-    defer a.free(rule_after);
-    try std.testing.expectEqualStrings(source, source_after);
-    try std.testing.expectEqualStrings(rule, rule_after);
+    try require_unchanged(source_path, source);
+    try require_unchanged(rule_path, rule);
+}
+
+fn require_unchanged(path: []const u8, expected: []const u8) !void {
+    const actual = try std.Io.Dir.cwd().readFileAlloc(io, path, a, .limited(4096));
+    defer a.free(actual);
+    assert(path.len > 0);
+    try std.testing.expectEqualStrings(expected, actual);
 }
 
 // Zibra extensions: behavior the pinned Cobra lacks, enabled only by a rule-script
