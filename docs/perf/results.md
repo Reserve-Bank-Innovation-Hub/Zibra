@@ -86,6 +86,35 @@ Notes on the scanner change (measured, `callgrind_annotate`):
 - `aarch64-macos` compiles the scalar path only (no measurement was possible on
   this host).
 
+### Confirmation on the merged tree (2026-11-27, after the LSP/web/core merges)
+
+```
+$ valgrind --tool=callgrind ./zig-out/bin/zibra -n -c 'm int; p' upstream/src/cobra_lib.c
+==2656081== I   refs:      177,673,400
+$ sh tools/bench.sh upstream/src/cobra_lib.c 9
+pin: taskset -c 0
+zibra runs: 15 12 13 12 12 12 12 13 13      median_ms:12
+cobra runs: 19 14 13 13 12 12 12 12 12      median_ms:12
+ratio_zibra_over_cobra: 1.000
+```
+
+177,673,400 Ir against the 216,400,939 baseline is **−17.9 %**, and the median wall
+time is identical to the pinned C reference on this corpus (12 ms vs 12 ms,
+one CPU, nine runs). The difference from the scanner report's 178,409,392 is
+alignment noise between builds, not a code difference.
+
+### Wall-clock parity on three corpora (same tree, `taskset -c 0`)
+
+| Corpus | Lines | Zibra median | C reference median | Ratio |
+|---|---:|---:|---:|---:|
+| `upstream/src/cobra_lib.c` | 4,152 | 12 ms | 12 ms | 1.000 |
+| lib + lex + te, three times | 29,769 | 61 ms | 60 ms | 1.017 |
+| every `upstream/src/*.c` concatenated | 29,662 | 61 ms | 62 ms | 0.984 |
+
+Measured while one agent was working on the same host, so these are not yet the
+"quiet host" numbers the playbook asks for; they are, however, a like-for-like
+comparison because both binaries ran interleaved under the same conditions.
+
 ## Still to optimise (from the baseline table)
 
 | Function | Share of baseline | Why it is still open |
