@@ -132,3 +132,66 @@ at a time** without touching the rest:
 
 Groups 2–6 are independent of each other and depend only on foundation.
 Group 10 depends on containers and `eval`.
+
+## Can the rewrite be smaller than the C source? Yes — measured
+
+The C baseline is 29,662 lines, but only **22,156** are code:
+
+```
+3,272  brace-only lines      (Zig needs none: `{` stays on the construct)
+1,041  comment lines
+3,193  blank lines
+22,156 code lines
+```
+
+So a one-statement-to-one-statement Zig translation of the code lines lands at
+**0.75×** before any library compression, and the translation artifacts listed
+above (12,052 lines) never exist at all.
+
+### Zig stdlib features that compress this specific code
+
+Verified in the pinned toolchain at
+`/home/a/research/nozlop/.tooling/zig-x86_64-linux-0.14.1/lib/std`:
+
+| C idiom in Cobra | Occurrences | Zig replacement | File:line |
+|---|---:|---|---|
+| `malloc` + `free` pairs | 232 alloc / 238 free | `ArenaAllocator` + `defer`, or `ArrayList`/`create`/`destroy` | `heap/arena_allocator.zig:43,47` |
+| `memset(p, 0, sizeof *p)` | 47 | `p.* = .{}` or `var x: T = @splat(0)` | — |
+| `strlen(s)` + index loops | 329 | slices carry length; `for (s) |b|` | — |
+| `strcmp` ladders | 428 | `std.mem.eql` + comptime table, or `std.meta.stringToEnum` | `mem.zig:696`, `meta.zig:17` |
+| hand-rolled grow arrays | — | `std.ArrayList(T)` | `array_list.zig:14` |
+| symbol tables | — | `std.StringHashMap(T)` | `hash_map.zig:63` |
+| 64-bool flag structs | — | `std.StaticBitSet(n)` | `bit_set.zig:43` |
+| `int` tag + switches | — | tagged unions, exhaustive `switch` | — |
+| `-1` sentinel returns | — | `?T` + `orelse` | — |
+| `int` error codes | — | `error{...}` unions + `try` | — |
+| `goto done` cleanup | — | `defer` / `errdefer` | — |
+| manual string splitting | — | `std.mem.tokenizeScalar/splitScalar` | `mem.zig:2293,2490` |
+| `sizeof(T)` | many | `@sizeOf(T)` | — |
+
+Generic `anytype` helpers also collapse repeated near-identical functions (Cobra
+has families of `*_int`/`*_aname` accessors differing only in element type).
+
+### Revised target
+
+| Quantity | Now | C source | Rewrite target |
+|---|---:|---:|---:|
+| Total lines | 86,958 | 29,662 | ~22,000–25,000 |
+| Ratio to C | 2.9× | 1.0× | **0.75–0.85×** |
+| Reduction from now | — | — | **~72 %** |
+
+## Naming: Cobra identifiers become Zibra identifiers
+
+No Cobra-specific spelling survives in `engine/`. Rules:
+
+1. Drop the `cobra_` prefix: `cobra_lex.c` → `engine/lex.zig`.
+2. Drop Unix/C abbreviations: `Lextok` → `Token`, `Rtype` → `Value`, `Prim` →
+   `Pattern`, `Pre` → `Preprocessor`, `Lextok *` → `*Token`.
+3. No `yy*` names: Bison's `yysymbol_name`, `yytable` become `symbol_name`,
+   `state_table`.
+4. No type-encoded Hungarian prefixes: `S_…`, `X_…`, `c_…` become plain words.
+5. Globals become `snake_case` nouns: `Ncore` → `core_count`, `tokrange` →
+   `token_ranges`, `pre[]` → `preprocessors`, `Px` → `preprocessor`.
+6. Functions become verbs: `set_ncore` → `set_core_count`, `lex` → `tokenize`,
+   `hmalloc` → `heap_alloc`, `run_threads` → `run_workers`.
+7. Keep upstream C names only in `upstream/` (the oracle), never in `engine/`.
