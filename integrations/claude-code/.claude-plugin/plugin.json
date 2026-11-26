@@ -1,0 +1,11 @@
+{
+  "name": "zibra",
+  "displayName": "Zibra",
+  "version": "0.1.0",
+  "description": "Code analysis, pattern queries, call graphs and Tiger Style review for Zibra, driven entirely by the local `zibra mcp` server.",
+  "author": {
+    "name": "Zibra contributors"
+  },
+  "license": "Apache-2.0",
+  "keywords": ["analysis", "static-analysis", "review", "tiger-style", "mcp"]
+}
