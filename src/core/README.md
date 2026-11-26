@@ -11,6 +11,7 @@ src/core/core.zig       contract: Request, Item, Diagnostic, Response, Core
 src/core/core_tests.zig contract tests; no engine binary, no I/O
 src/core/engine_backend.zig  the only file that spawns a process  TODO(inline)
 src/core/README.md      these rules
+src/front.zig           module root: `core` + `lang` as one module for front ends
 ```
 
 ## Using the core
@@ -36,11 +37,21 @@ defer response.deinit(gpa);
   for the duration of the call.
 * `Response` owns its items and diagnostics; free it with `Response.deinit` on
   the same allocator passed to `Core.init`. `Response.advisories` is static.
+* `Response.items` holds one JSON **record** per item for the two requests the
+  engine is asked for `-json` output (`analyze`, `review`) and one line per item
+  for the text requests (`query`, `symbols`, `call_graph`, `diagnostics`). A
+  record is `{...}` byte for byte, so an adapter can parse it; splitting JSON on
+  lines would hand out fragments of an object.
 * `handle` never panics on adapter input: a missing path, an empty expression,
   more than one rule script, a missing file, missing I/O or engine failure are
-  all returned as errors (`core.Error`). A front end maps them to its own error
-  reporting; it must not retry by shelling out.
-* `Response.exit_status` is the engine's status for the request, unchanged.
+  all returned as errors (`core.Error`). A `-json` output that is not a
+  sequence of records is `error.InvalidOutput`. A front end maps these to its
+  own error reporting; it must not retry by shelling out.
+* `Response.exit_status` is the engine's status for the request, unchanged, and
+  `Response.stderr_bytes` is how many bytes it wrote to stderr. `diagnostics`
+  holds the non-empty stderr lines only, so an adapter that has always failed
+  on *any* stderr output tests `stderr_bytes > 0` instead of counting
+  diagnostics: a lone newline is output without being a diagnostic line.
 
 ## Adapter rules
 
@@ -51,7 +62,8 @@ Taken from the restructure plan ("Interfacing layer") and enforced by review:
    share this directory, never each other.
 2. **No adapter shells out to the CLI** for functionality the core provides.
    Process spawning lives only in `engine_backend.zig`. The LSP's `--engine
-   PATH` stays as an explicit compatibility option, not the default path.
+   PATH` stays as an explicit compatibility option, not the default path: it
+   reaches the same spawn seam through `Config.engine_path`.
 3. **No external runtime dependencies.** Transports are implemented in Zig;
    the Claude Code plugin ships configuration and prompts only.
 4. **One language registry.** Every adapter asks `src/lang/registry.zig` which
@@ -99,26 +111,43 @@ Known limits of this temporary adapter:
   engine.
 * `call_graph.root` is treated as a path to analyze, defaulting to `.`; the
   plan does not say whether it names a function or a source tree.
-* Items are the engine's stdout split into non-empty lines, and diagnostics are
-  its stderr lines classified by their `error`/`warning` prefix. Structured
+* Items are the engine's stdout split into records for `analyze` and `review`
+  and into non-empty lines for the other requests, and diagnostics are its
+  stderr lines classified by their `error`/`warning` prefix. Structured
   positions and rule identities arrive with the inlined engine.
 
-## Why `src/core/lang_advisory.zig` is a symlink
+## Who calls it today
 
-`zig test src/core/core_tests.zig` and `zig build-exe src/core/core.zig` both
-make `src/core/` the module root, and Zig rejects imports outside a module's
-root directory (`error: import of file outside module path`). The advisories
-must stay canonical in `src/lang/advisory.zig`, so `lang_advisory.zig` is a
-symlink to it: one file, two paths, no copy. Once the shared build compiles
-`src/` as one module tree, the core imports the real file and the symlink can
-go.
+| Front end | Request | Where the conversion lives |
+|---|---|---|
+| Language server | `analyze` per document, one language rule script | `src/lsp/backend.zig` |
+| Web UI | the same `Backend.review` as the language server | `src/lsp/backend.zig`, imported as `backend` |
+| MCP server | its own `src/mcp/engine.zig` (not the core yet) | `src/mcp/` |
+| CLI | the engine's own command line (not the core yet) | `main.zig` |
+
+The language server is the first adapter on the core. It writes the document
+text and the language's rule script into its private directory, then asks for
+`analyze` with that script and the registry language; the core adds the
+engine's token-map flag and returns one JSON record per finding. `--engine
+PATH` only changes `Config.engine_path`. Two mappings are deliberate:
+
+* the engine's exit status arrives in `Response.exit_status` and non-empty
+  stderr as `Response.diagnostics`; the LSP reports them as `AnalyzerFailed`
+  and `AnalyzerDiagnostic`, as before;
+* `error.InvalidOutput` is reported as `InvalidAnalyzerOutput`,
+  `error.EngineOutputTooLong` as `StreamTooLong` and `error.ItemLimitExceeded`
+  as `FindingCapacityExceeded`, so every message a client can see is the one it
+  saw when the LSP parsed the stream itself. The LSP sets `Config.item_max` to
+  its output byte ceiling (no record is shorter than one byte), so the store,
+  not the core, is what refuses a finding.
 
 ## Tests and gates
 
 ```sh
-/usr/bin/zig test src/core/core_tests.zig   # 11 tests, no leaks
-/usr/bin/zig build-exe src/core/core.zig    # the contract compiles alone
-/usr/bin/zig fmt --check src/core src/lang
+/usr/bin/zig build test-src --release=safe -j1   # 76 tests, no leaks
+/usr/bin/zig test src/zibra.zig                  # the same tree, directly
+/usr/bin/zig build test-editors --release=safe -j1
+/usr/bin/zig fmt --check src/core src/lang src/lsp src/front.zig src/build
 ```
 
 `core_tests.zig` injects a fake backend (`Core.init_with_backend`) that calls
@@ -128,9 +157,8 @@ missing file is a handled error before any spawn.
 
 ## Not yet here
 
-* `src/lang/registry.zig` (language names, extensions, `Language.advisories`)
-  is owned by another change. Until it lands, advisories are reported only for
-  a language a request names explicitly (`analyze.language`); extension-based
-  detection and `Core.languages` come from the registry.
-* No front end is wired to the core yet. Each one converts its transport in its
-  own directory (P4.6–P4.9 in the plan).
+* `Core.handle` returns the engine's records; parsing a record into a position
+  and a rule identity is still the adapter's job (`src/lsp/model.zig` does it
+  for the editor). The inlined engine fills `Item` with those fields.
+* The MCP server (`src/mcp/engine.zig`) and the CLI still compose their own
+  engine invocations; both are separate changes (P4.7, P4.5 in the plan).

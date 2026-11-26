@@ -4,7 +4,7 @@ const model = @import("model.zig");
 const rules = @import("rules.zig");
 const protocol = @import("protocol.zig");
 const main = @import("main.zig");
-const lang = @import("lang");
+const lang = @import("front").lang;
 
 const registry = lang.registry;
 const advisory = lang.advisory;

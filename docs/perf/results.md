@@ -1,0 +1,95 @@
+# Performance results
+
+Every accepted optimisation gets a row here, with the measurement that justifies
+it. `Ir` is instruction count from `valgrind --tool=callgrind`, which is
+deterministic and does not care how busy the host is. Wall time is recorded
+separately with `tools/bench.sh` (median of N, pinned to one CPU) and only on a
+quiet host.
+
+## Baseline — 2026-11-27
+
+Command (engine built with `zig build --release=fast -j1`):
+
+```sh
+valgrind --tool=callgrind --callgrind-out-file=/tmp/opencode/profile/base-4k.out \
+  ./zig-out/bin/zibra -n -c 'm int; p' upstream/src/cobra_lib.c
+```
+
+```
+I   refs:      216,400,939
+```
+
+Corpus: `upstream/src/cobra_lib.c` (4,152 lines). Output identical to the C
+reference for this command (covered by `zig build test`).
+
+### Where the time goes (top 18 functions, `callgrind_annotate --threshold=80`)
+
+| Ir | Share | Function |
+|---:|---:|---|
+| 34,619,299 | 16.00 % | `std/mem.zig:mem.eqlBytes` |
+| 20,779,212 | 9.60 % | `musl/src/stdio/vfprintf.c:printf_core` |
+| 15,640,353 | 7.23 % | `generated/src/cobra_lex.zig:c_lex` |
+| 14,549,119 | 6.72 % | `compiler_rt.zig:memset` |
+| 14,170,822 | 6.55 % | `std/mem.zig:mem.find__func_51` |
+| 13,032,953 | 6.02 % | `std/mem.zig:strstr` |
+| 10,987,744 | 5.08 % | `std/mem.zig:strcmp` |
+| 9,112,893 | 4.21 % | `musl/src/stdio/fwrite.c:__fwritex` |
+| 8,318,288 | 3.84 % | `c/string.zig:strncpy` |
+| 4,677,884 | 2.16 % | `musl/src/stdio/vfprintf.c:pad` |
+| 4,394,725 | 2.03 % | `std/mem.zig:strchr` |
+| 4,081,656 | 1.89 % | `compiler_rt/memcpy.zig:memcpy` |
+| 4,001,620 | 1.85 % | `generated/src/cobra_prep.zig:typedefs` |
+| 3,946,244 | 1.82 % | `musl/src/stdio/vfscanf.c:vfscanf` |
+| 3,573,116 | 1.65 % | `std/math.zig:strcmp` |
+| 3,412,441 | 1.58 % | `std/mem.zig:mem.findScalarPos__func_277` |
+| 3,303,578 | 1.53 % | `c/string.zig:strcpy` |
+| 3,139,453 | 1.45 % | `generated/src/cobra_lex.zig:nextchar` |
+
+### Reading it
+
+The program is dominated by two groups, not by its own logic:
+
+1. **Byte comparison and search — 33,119,249 Ir (15.3 %) in `mem.eqlBytes`
+   alone, and 42,551,583 Ir (19.7 %) including `strstr`, `strcmp` and
+   `findScalarPos`.** These are the C `strcmp`/`strstr`/`strchr`/`strncpy`
+   idioms that the translation maps onto Zig standard-library scanners. The
+   scanners are correct but not specialised: each comparison walks bytes one at
+   a time. This is the largest single lever, and it is exactly where a
+   runtime-selected SIMD scanner helps (`docs/perf/simd-and-threading.md`).
+2. **Formatted output — 34,569,989 Ir (16.0 %) in `printf_core`, `__fwritex`
+   and `pad`.** Output formatting goes through musl's `vfprintf`. Any change
+   here must keep every output byte identical, so it is not the first place to
+   optimise.
+
+The engine's own hot code is small by comparison: `c_lex` (7.2 %), `typedefs`
+(1.9 %), `nextchar` (1.5 %).
+
+## Optimisation log
+
+| Date | Function | Change | Ir before | Ir after | Wall before | Wall after | Parity |
+|---|---|---:|---:|---:|---:|---:|---|
+| — | — | baseline recorded | 216,400,939 | — | — | — | differential suite green |
+| 2026-11-27 | `strcmp`, `strncmp`, `strlen`, `strchr`, `strstr`, `strncpy` | count-checked pass `tools/libc_scanners.zig` replaces the six C externs in 218 generated units with page-safe 16-byte vector scanners (scalar on aarch64) | 216,399,776 | 178,409,392 (−17.56 %) | 15.5 ms | 12.9 ms | stdout/stderr identical; `test` 31/31; replay 56/56 × four targets |
+
+Notes on the scanner change (measured, `callgrind_annotate`):
+
+- Inclusive cost of the string primitives fell from 98.7 M Ir (45.6 % of the
+  program) to 21.5 M Ir (12.1 %); `strstr` alone went from 63.2 M Ir for 80,634
+  calls (~780 Ir/call) to 6.3 M Ir.
+- `c_lex` self cost rises from 15.6 M to 55.6 M because the scanners are now
+  inlined into it; its inclusive cost falls from 200.9 M to 157.2 M. Read
+  inclusive numbers, not the self column, for this change.
+- Every load goes through one guard that requires the 16 bytes to sit inside a
+  4 KiB page (`4096 - (address & 4095) >= 16`), so a vector read can never cross
+  into an unmapped page where the C version would not fault. Deleting the guard
+  makes the page-boundary test segfault, so the test has teeth.
+- `aarch64-macos` compiles the scalar path only (no measurement was possible on
+  this host).
+
+## Still to optimise (from the baseline table)
+
+| Function | Share of baseline | Why it is still open |
+|---|---:|---|
+| `printf_core` / `__fwritex` / `pad` | 16.0 % | output formatting goes through musl `vfprintf`; any change must keep every output byte identical |
+| `memset` | 6.7 % | bulk zeroing of engine tables |
+| `c_lex` | 7.2 % (before inlining) | the lexer itself; the scanners now sit inside it |

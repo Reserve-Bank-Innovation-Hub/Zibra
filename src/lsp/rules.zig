@@ -13,7 +13,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const model = @import("model.zig");
-const lang = @import("lang");
+const lang = @import("front").lang;
 
 const Language = model.Language;
 

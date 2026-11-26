@@ -87,12 +87,18 @@ pub extern fn _strset(_Str: [*c]u8, _Val: c_int) [*c]u8;
 pub extern fn _strset_l(_Str: [*c]u8, _Val: c_int, _Locale: _locale_t) [*c]u8;
 pub extern fn strcpy(noalias _Dest: [*c]u8, noalias _Source: [*c]const u8) [*c]u8;
 pub extern fn strcat(noalias _Dest: [*c]u8, noalias _Source: [*c]const u8) [*c]u8;
-pub extern fn strcmp(_Str1: [*c]const u8, _Str2: [*c]const u8) c_int;
-pub extern fn strlen(_Str: [*c]const u8) usize;
+pub fn strcmp(zb_a: [*c]const u8, zb_b: [*c]const u8) c_int {
+    return zibra_libc.zb_strcmp(zb_a, zb_b);
+}
+pub fn strlen(zb_s: [*c]const u8) usize {
+    return zibra_libc.zb_strlen(zb_s);
+}
 pub extern fn strnlen(_Str: [*c]const u8, _MaxCount: usize) usize;
 pub extern fn memmove(_Dst: ?*anyopaque, _Src: ?*const anyopaque, _Size: usize) ?*anyopaque;
 pub extern fn _strdup(_Src: [*c]const u8) [*c]u8;
-pub extern fn strchr(_Str: [*c]const u8, _Val: c_int) [*c]u8;
+pub fn strchr(zb_s: [*c]const u8, zb_c: c_int) [*c]u8 {
+    return zibra_libc.zb_strchr(zb_s, zb_c);
+}
 pub extern fn _stricmp(_Str1: [*c]const u8, _Str2: [*c]const u8) c_int;
 pub extern fn _strcmpi(_Str1: [*c]const u8, _Str2: [*c]const u8) c_int;
 pub extern fn _stricmp_l(_Str1: [*c]const u8, _Str2: [*c]const u8, _Locale: _locale_t) c_int;
@@ -116,20 +122,26 @@ pub extern fn strerror(c_int) [*c]u8;
 pub extern fn _strlwr(_String: [*c]u8) [*c]u8;
 pub extern fn strlwr_l(_String: [*c]u8, _Locale: _locale_t) [*c]u8;
 pub extern fn strncat(noalias _Dest: [*c]u8, noalias _Source: [*c]const u8, _Count: usize) [*c]u8;
-pub extern fn strncmp(_Str1: [*c]const u8, _Str2: [*c]const u8, _MaxCount: usize) c_int;
+pub fn strncmp(zb_a: [*c]const u8, zb_b: [*c]const u8, zb_n: usize) c_int {
+    return zibra_libc.zb_strncmp(zb_a, zb_b, zb_n);
+}
 pub extern fn _strnicmp(_Str1: [*c]const u8, _Str2: [*c]const u8, _MaxCount: usize) c_int;
 pub extern fn _strnicmp_l(_Str1:
 [*c]const u8, _Str2: [*c]const u8,
 _MaxCount: usize, _Locale: _locale_t)
 c_int;
-pub extern fn strncpy(noalias _Dest: [*c]u8, noalias _Source: [*c]const u8, _Count: usize) [*c]u8;
+pub fn strncpy(noalias zb_dest: [*c]u8, noalias zb_src: [*c]const u8, zb_n: usize) [*c]u8 {
+    return zibra_libc.zb_strncpy(zb_dest, zb_src, zb_n);
+}
 pub extern fn _strnset(_Str: [*c]u8, _Val: c_int, _MaxCount: usize) [*c]u8;
 pub extern fn _strnset_l(str: [*c]u8, c: c_int, count: usize, _Locale: _locale_t) [*c]u8;
 pub extern fn strpbrk(_Str: [*c]const u8, _Control: [*c]const u8) [*c]u8;
 pub extern fn strrchr(_Str: [*c]const u8, _Ch: c_int) [*c]u8;
 pub extern fn _strrev(_Str: [*c]u8) [*c]u8;
 pub extern fn strspn(_Str: [*c]const u8, _Control: [*c]const u8) usize;
-pub extern fn strstr(_Str: [*c]const u8, _SubStr: [*c]const u8) [*c]u8;
+pub fn strstr(zb_haystack: [*c]const u8, zb_needle: [*c]const u8) [*c]u8 {
+    return zibra_libc.zb_strstr(zb_haystack, zb_needle);
+}
 pub extern fn strtok(noalias _Str: [*c]u8, noalias _Delim: [*c]const u8) [*c]u8;
 pub extern fn strtok_r(noalias _Str:
 [*c]u8, noalias _Delim: [*c]const
@@ -7154,13 +7166,13 @@ pub fn do_script(arg_fnd: [*c]u8, arg_a: [*c]u8, arg_b: [*c]u8) callconv(.c) voi
     }
 }
 pub fn try_read(arg_s: [*c]const u8) callconv(.c) c_int {
-var __zibra_v24264_s: @TypeOf(arg_s) = undefined;
-var __zibra_v24272_fd: [*c]FILE = undefined;
-var __zibra_v24280_c: [*c]u8 = undefined;
-var __zibra_v24289_buf: [1024]u8 = undefined;
-var __zibra_v24298_a: [1024]u8 = undefined;
-var __zibra_v24307_b: [1024]u8 = undefined;
-var __zibra_v24314_n: c_int = undefined;
+var __zibra_v24313_s: @TypeOf(arg_s) = undefined;
+var __zibra_v24321_fd: [*c]FILE = undefined;
+var __zibra_v24329_c: [*c]u8 = undefined;
+var __zibra_v24338_buf: [1024]u8 = undefined;
+var __zibra_v24347_a: [1024]u8 = undefined;
+var __zibra_v24356_b: [1024]u8 = undefined;
+var __zibra_v24363_n: c_int = undefined;
 var __zibra_pc: usize = 42;
 __zibra_machine: while (true) {
 switch (__zibra_pc) {
@@ -7171,14 +7183,14 @@ unreachable;
 return 1;
 },
 2 => {
-_ = fclose(__zibra_v24272_fd);
+_ = fclose(__zibra_v24321_fd);
 __zibra_pc = 1; continue :__zibra_machine;
 },
 3 => {
 __zibra_pc =
-if (fgets(@ptrCast(@alignCast(&__zibra_v24289_buf)),
-@bitCast(@as(c_uint, @truncate(@sizeOf(@TypeOf(__zibra_v24289_buf))))),
-__zibra_v24272_fd) != null) 24 else
+if (fgets(@ptrCast(@alignCast(&__zibra_v24338_buf)),
+@bitCast(@as(c_uint, @truncate(@sizeOf(@TypeOf(__zibra_v24338_buf))))),
+__zibra_v24321_fd) != null) 24 else
 2; continue :__zibra_machine;
 },
 4 => {
@@ -7195,10 +7207,10 @@ __zibra_pc = 24; continue :__zibra_machine;
 },
 7 => {
 __zibra_pc =
-if (one_script(__zibra_v24272_fd,
-@ptrCast(@alignCast(&__zibra_v24298_a)),
-@ptrCast(@alignCast(&__zibra_v24289_buf)),
-@bitCast(@as(c_uint, @truncate(@sizeOf(@TypeOf(__zibra_v24289_buf))))))
+if (one_script(__zibra_v24321_fd,
+@ptrCast(@alignCast(&__zibra_v24347_a)),
+@ptrCast(@alignCast(&__zibra_v24338_buf)),
+@bitCast(@as(c_uint, @truncate(@sizeOf(@TypeOf(__zibra_v24338_buf))))))
 != 0) 6 else 3; continue :__zibra_machine;
 },
 8 => {
@@ -7211,46 +7223,46 @@ __zibra_pc = 8; continue :__zibra_machine;
 },
 10 => {
 __zibra_pc =
-if (((__zibra_v24314_n == @as(c_int,
-2)) and (strstr(@ptrCast(@alignCast(&__zibra_v24307_b)),
+if (((__zibra_v24363_n == @as(c_int,
+2)) and (strstr(@ptrCast(@alignCast(&__zibra_v24356_b)),
 "-n") != null)) and !(no_cpp != 0))
 9 else 8; continue :__zibra_machine;
 },
 11 => {
-_ = printf("script '%s'", @as([*c]u8, @ptrCast(@alignCast(&__zibra_v24298_a))));
+_ = printf("script '%s'", @as([*c]u8, @ptrCast(@alignCast(&__zibra_v24347_a))));
 __zibra_pc = 10; continue :__zibra_machine;
 },
 12 => {
 __zibra_pc =
-if (!(no_match != 0) and (__zibra_v24314_n
+if (!(no_match != 0) and (__zibra_v24363_n
 > @as(c_int, 0))) 11 else 7; continue
 :__zibra_machine;
 },
 13 => {
-_ = strcpy(@ptrCast(@alignCast(&__zibra_v24298_a)), "none");
+_ = strcpy(@ptrCast(@alignCast(&__zibra_v24347_a)), "none");
 __zibra_pc = 12; continue :__zibra_machine;
 },
 14 => {
 _ = fprintf(__acrt_iob_func(2), "error: bad format for 'def:' '%s'\n",
-@as([*c]u8, @ptrCast(@alignCast(&__zibra_v24289_buf))));
+@as([*c]u8, @ptrCast(@alignCast(&__zibra_v24338_buf))));
 __zibra_pc = 13; continue :__zibra_machine;
 },
 15 => {
 __zibra_pc =
-if ((__zibra_v24314_n <= @as(c_int,
-0)) or (__zibra_v24314_n > @as(c_int,
+if ((__zibra_v24363_n <= @as(c_int,
+0)) or (__zibra_v24363_n > @as(c_int,
 2))) 14 else 12; continue :__zibra_machine;
 },
 16 => {
-__zibra_v24314_n =
-sscanf(__zibra_v24280_c, "%s %s",
-@as([*c]u8, @ptrCast(@alignCast(&__zibra_v24298_a))),
-@as([*c]u8, @ptrCast(@alignCast(&__zibra_v24307_b))));
+__zibra_v24363_n =
+sscanf(__zibra_v24329_c, "%s %s",
+@as([*c]u8, @ptrCast(@alignCast(&__zibra_v24347_a))),
+@as([*c]u8, @ptrCast(@alignCast(&__zibra_v24356_b))));
 __zibra_pc = 15; continue :__zibra_machine;
 },
 17 => {
-__zibra_v24280_c =
-@ptrCast(@alignCast(@constCast(skipwhite(__zibra_v24280_c
+__zibra_v24329_c =
+@ptrCast(@alignCast(@constCast(skipwhite(__zibra_v24329_c
 + @as(usize, @bitCast(@as(isize,
 @intCast(@as(c_int, 3)))))))));
 __zibra_pc = 16; continue :__zibra_machine;
@@ -7260,40 +7272,40 @@ _ = fflush(__acrt_iob_func(1));
 __zibra_pc = 2; continue :__zibra_machine;
 },
 19 => {
-__zibra_pc = if (!(one_line(__zibra_v24280_c) != 0)) 18 else 3; continue :__zibra_machine;
+__zibra_pc = if (!(one_line(__zibra_v24329_c) != 0)) 18 else 3; continue :__zibra_machine;
 },
 20 => {
 __zibra_pc =
-if (strncmp(__zibra_v24280_c, "def",
+if (strncmp(__zibra_v24329_c, "def",
 3) == @as(c_int, 0)) 17 else 19;
 continue :__zibra_machine;
 },
 21 => {
 __zibra_pc =
-if (strncmp(__zibra_v24280_c, "quiet off",
+if (strncmp(__zibra_v24329_c, "quiet off",
 strlen("quiet off")) == @as(c_int,
 0)) 5 else 20; continue :__zibra_machine;
 },
 22 => {
 __zibra_pc =
-if (strncmp(__zibra_v24280_c, "quiet on",
+if (strncmp(__zibra_v24329_c, "quiet on",
 strlen("quiet on")) == @as(c_int,
 0)) 4 else 21; continue :__zibra_machine;
 },
 23 => {
-__zibra_pc = if (strlen(__zibra_v24280_c) == @as(usize, 0)) 3 else 22; continue :__zibra_machine;
+__zibra_pc = if (strlen(__zibra_v24329_c) == @as(usize, 0)) 3 else 22; continue :__zibra_machine;
 },
 24 => {
-__zibra_v24280_c = trimline(@ptrCast(@alignCast(&__zibra_v24289_buf)));
+__zibra_v24329_c = trimline(@ptrCast(@alignCast(&__zibra_v24338_buf)));
 __zibra_pc = 23; continue :__zibra_machine;
 },
 25 => {
-_ = printf("reading: %s\n", __zibra_v24264_s);
+_ = printf("reading: %s\n", __zibra_v24313_s);
 __zibra_pc = 3; continue :__zibra_machine;
 },
 26 => {
 __zibra_pc =
-if (((strchr(__zibra_v24264_s, '/')
+if (((strchr(__zibra_v24313_s, '/')
 != null) and !(no_match != 0)) and
 (verbose != 0)) 25 else 3; continue
 :__zibra_machine;
@@ -7303,65 +7315,65 @@ return 0;
 },
 28 => {
 __zibra_pc = if (@as(?*anyopaque, @ptrCast(@alignCast(blk: {
-        const tmp = fopen(__zibra_v24264_s, "r");
-        __zibra_v24272_fd = tmp;
+        const tmp = fopen(__zibra_v24313_s, "r");
+        __zibra_v24321_fd = tmp;
         break :blk tmp;
     }))) == @as(?*anyopaque, null)) 27 else 26; continue :__zibra_machine;
 },
 29 => {
-_ = &__zibra_v24314_n;
+_ = &__zibra_v24363_n;
 __zibra_pc = 28; continue :__zibra_machine;
 },
 30 => {
-__zibra_v24314_n = undefined;
+__zibra_v24363_n = undefined;
 __zibra_pc = 29; continue :__zibra_machine;
 },
 31 => {
-_ = &__zibra_v24307_b;
+_ = &__zibra_v24356_b;
 __zibra_pc = 30; continue :__zibra_machine;
 },
 32 => {
-__zibra_v24307_b = undefined;
+__zibra_v24356_b = undefined;
 __zibra_pc = 31; continue :__zibra_machine;
 },
 33 => {
-_ = &__zibra_v24298_a;
+_ = &__zibra_v24347_a;
 __zibra_pc = 32; continue :__zibra_machine;
 },
 34 => {
-__zibra_v24298_a = undefined;
+__zibra_v24347_a = undefined;
 __zibra_pc = 33; continue :__zibra_machine;
 },
 35 => {
-_ = &__zibra_v24289_buf;
+_ = &__zibra_v24338_buf;
 __zibra_pc = 34; continue :__zibra_machine;
 },
 36 => {
-__zibra_v24289_buf = undefined;
+__zibra_v24338_buf = undefined;
 __zibra_pc = 35; continue :__zibra_machine;
 },
 37 => {
-_ = &__zibra_v24280_c;
+_ = &__zibra_v24329_c;
 __zibra_pc = 36; continue :__zibra_machine;
 },
 38 => {
-__zibra_v24280_c = undefined;
+__zibra_v24329_c = undefined;
 __zibra_pc = 37; continue :__zibra_machine;
 },
 39 => {
-_ = &__zibra_v24272_fd;
+_ = &__zibra_v24321_fd;
 __zibra_pc = 38; continue :__zibra_machine;
 },
 40 => {
-__zibra_v24272_fd = undefined;
+__zibra_v24321_fd = undefined;
 __zibra_pc = 39; continue :__zibra_machine;
 },
 41 => {
-_ = &__zibra_v24264_s;
+_ = &__zibra_v24313_s;
 __zibra_pc = 40; continue :__zibra_machine;
 },
 42 => {
-__zibra_v24264_s = arg_s;
+__zibra_v24313_s = arg_s;
 __zibra_pc = 41; continue :__zibra_machine;
 },
 else => unreachable,
@@ -7850,22 +7862,22 @@ pub fn patterns_caption(arg_s: [*c]u8) callconv(.c) void {
 }
 pub fn pre_scan(arg_bc: [*c]u8) callconv(.c) c_int {
     if (prog_fd == null and zibra_ticks_command(arg_bc) != 0) return 1;
-var __zibra_v27026_bc: @TypeOf(arg_bc) = undefined;
-var __zibra_v27034_a: [*c]u8 = undefined;
-var __zibra_v27042_b: [*c]u8 = undefined;
-var __zibra_v27284_c: [*c]u8 = undefined;
-var __zibra_v27579_qtr: [*c]u8 = undefined;
-var __zibra_v28635_s: [*c]u8 = undefined;
-var __zibra_v28787_ma: c_int = undefined;
-var __zibra_v28794_mi: c_int = undefined;
-var __zibra_v28801_na: c_int = undefined;
-var __zibra_v28808_nb: c_int = undefined;
-var __zibra_v28815_ma2: c_int = undefined;
-var __zibra_v28822_mi2: c_int = undefined;
-var __zibra_v29507_p: [*c]u8 = undefined;
-var __zibra_v29956_s: [*c]u8 = undefined;
-var __zibra_v30038_s: [*c]u8 = undefined;
-var __zibra_v30755_z: [*c]u8 = undefined;
+var __zibra_v27075_bc: @TypeOf(arg_bc) = undefined;
+var __zibra_v27083_a: [*c]u8 = undefined;
+var __zibra_v27091_b: [*c]u8 = undefined;
+var __zibra_v27333_c: [*c]u8 = undefined;
+var __zibra_v27628_qtr: [*c]u8 = undefined;
+var __zibra_v28684_s: [*c]u8 = undefined;
+var __zibra_v28836_ma: c_int = undefined;
+var __zibra_v28843_mi: c_int = undefined;
+var __zibra_v28850_na: c_int = undefined;
+var __zibra_v28857_nb: c_int = undefined;
+var __zibra_v28864_ma2: c_int = undefined;
+var __zibra_v28871_mi2: c_int = undefined;
+var __zibra_v29556_p: [*c]u8 = undefined;
+var __zibra_v30005_s: [*c]u8 = undefined;
+var __zibra_v30087_s: [*c]u8 = undefined;
+var __zibra_v30804_z: [*c]u8 = undefined;
 var __zibra_pc: usize = 465;
 __zibra_machine: while (true) {
 switch (__zibra_pc) {
@@ -7880,23 +7892,23 @@ return 1;
 },
 3 => {
 addscriptfile(blk_1: {
-                    const ref = &__zibra_v27026_bc;
+                    const ref = &__zibra_v27075_bc;
                     ref.* += 1;
                     break :blk_1 ref.*;
                 });
 __zibra_pc = 2; continue :__zibra_machine;
 },
 4 => {
-__zibra_v27026_bc -= 1;
+__zibra_v27075_bc -= 1;
 __zibra_pc = 3; continue :__zibra_machine;
 },
 5 => {
-__zibra_v27026_bc += strlen("import") -% @as(usize, 1);
+__zibra_v27075_bc += strlen("import") -% @as(usize, 1);
 __zibra_pc = 4; continue :__zibra_machine;
 },
 6 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "import",
+if (strncmp(__zibra_v27075_bc, "import",
 strlen("import")) == @as(c_int, 0))
 5 else 1; continue :__zibra_machine;
 },
@@ -7905,7 +7917,7 @@ return 1;
 },
 8 => {
 addscriptfile(blk_1: {
-                    const ref = &__zibra_v27026_bc;
+                    const ref = &__zibra_v27075_bc;
                     ref.* += 1;
                     break :blk_1 ref.*;
                 });
@@ -7916,7 +7928,7 @@ return 1;
 },
 10 => {
 do_script(blk_1: {
-                    const ref = &__zibra_v27026_bc;
+                    const ref = &__zibra_v27075_bc;
                     ref.* += 1;
                     break :blk_1 ref.*;
                 }, @as([*c]u8, @constCast("")), @as([*c]u8, @constCast("")));
@@ -7931,17 +7943,17 @@ __zibra_pc = 11; continue :__zibra_machine;
 },
 13 => {
 __zibra_pc =
-if (!(__zibra_v27284_c != null) or
-(system(__zibra_v27284_c) < @as(c_int,
+if (!(__zibra_v27333_c != null) or
+(system(__zibra_v27333_c) < @as(c_int,
 0))) 12 else 11; continue :__zibra_machine;
 },
 14 => {
-_ = &__zibra_v27284_c;
+_ = &__zibra_v27333_c;
 __zibra_pc = 13; continue :__zibra_machine;
 },
 15 => {
-__zibra_v27284_c =
-check_args(__zibra_v27026_bc + @as(usize,
+__zibra_v27333_c =
+check_args(__zibra_v27075_bc + @as(usize,
 @bitCast(@as(isize, @intCast(@as(c_int,
 1))))), C_BASE);
 __zibra_pc = 14; continue :__zibra_machine;
@@ -7954,30 +7966,30 @@ __zibra_pc = 454; continue :__zibra_machine;
 
 },
 18 => {
-_ = fprintf(prog_fd, "%s\n}\n", __zibra_v27026_bc
+_ = fprintf(prog_fd, "%s\n}\n", __zibra_v27075_bc
 + @as(usize, @bitCast(@as(isize,
 @intCast(@as(c_int, 1))))));
 __zibra_pc = 17; continue :__zibra_machine;
 },
 19 => {
-__zibra_v27034_a.* = '\x00';
+__zibra_v27083_a.* = '\x00';
 __zibra_pc = 18; continue :__zibra_machine;
 },
 20 => {
-_ = fprintf(prog_fd, "%s\n", __zibra_v27026_bc
+_ = fprintf(prog_fd, "%s\n", __zibra_v27075_bc
 + @as(usize, @bitCast(@as(isize,
 @intCast(@as(c_int, 1))))));
 __zibra_pc = 16; continue :__zibra_machine;
 },
 21 => {
 __zibra_pc =
-if (@as(?*anyopaque, @ptrCast(@alignCast(__zibra_v27034_a)))
+if (@as(?*anyopaque, @ptrCast(@alignCast(__zibra_v27083_a)))
 != @as(?*anyopaque, null)) 19 else
 20; continue :__zibra_machine;
 },
 22 => {
-__zibra_v27034_a =
-strstr(__zibra_v27026_bc + @as(usize,
+__zibra_v27083_a =
+strstr(__zibra_v27075_bc + @as(usize,
 @bitCast(@as(isize, @intCast(@as(c_int,
 1))))), "%}");
 __zibra_pc = 21; continue :__zibra_machine;
@@ -7998,7 +8010,7 @@ __zibra_pc = if (@as(?*anyopaque, @ptrCast(@alignCast(blk_1: {
 },
 26 => {
 __zibra_pc =
-if (@as(c_int, (__zibra_v27026_bc
+if (@as(c_int, (__zibra_v27075_bc
 + @as(usize, @bitCast(@as(isize,
 @intCast(@as(c_int, 1)))))).*) !=
 @as(c_int, '{')) 1 else 25; continue
@@ -8008,60 +8020,60 @@ if (@as(c_int, (__zibra_v27026_bc
 return 1;
 },
 28 => {
-_ = save(__zibra_v27034_a, __zibra_v27042_b);
+_ = save(__zibra_v27083_a, __zibra_v27091_b);
 __zibra_pc = 27; continue :__zibra_machine;
 },
 29 => {
-__zibra_v27034_a = __zibra_v27026_bc;
+__zibra_v27083_a = __zibra_v27075_bc;
 __zibra_pc = 28; continue :__zibra_machine;
 },
 30 => {
-__zibra_v27034_a = nextarg(__zibra_v27026_bc);
+__zibra_v27083_a = nextarg(__zibra_v27075_bc);
 __zibra_pc = 28; continue :__zibra_machine;
 },
 31 => {
 __zibra_pc =
-if (isdigit(@as(uchar, __zibra_v27026_bc.*))
+if (isdigit(@as(uchar, __zibra_v27075_bc.*))
 != 0) 29 else 30; continue :__zibra_machine;
 },
 32 => {
-__zibra_v27026_bc += 1;
+__zibra_v27075_bc += 1;
 __zibra_pc = 31; continue :__zibra_machine;
 },
 33 => {
-__zibra_v27042_b = @as([*c]u8, @constCast("&"));
+__zibra_v27091_b = @as([*c]u8, @constCast("&"));
 __zibra_pc = 32; continue :__zibra_machine;
 },
 34 => {
-__zibra_v27026_bc += 1;
+__zibra_v27075_bc += 1;
 __zibra_pc = 31; continue :__zibra_machine;
 },
 35 => {
-__zibra_v27042_b = @as([*c]u8, @constCast("|"));
+__zibra_v27091_b = @as([*c]u8, @constCast("|"));
 __zibra_pc = 34; continue :__zibra_machine;
 },
 36 => {
-__zibra_v27026_bc += 1;
+__zibra_v27075_bc += 1;
 __zibra_pc = 31; continue :__zibra_machine;
 },
 37 => {
-__zibra_v27042_b = @as([*c]u8, @constCast("^"));
+__zibra_v27091_b = @as([*c]u8, @constCast("^"));
 __zibra_pc = 36; continue :__zibra_machine;
 },
 38 => {
-__zibra_v27042_b = @as([*c]u8, @constCast("="));
+__zibra_v27091_b = @as([*c]u8, @constCast("="));
 __zibra_pc = 31; continue :__zibra_machine;
 },
 39 => {
-__zibra_v27026_bc += 1;
+__zibra_v27075_bc += 1;
 __zibra_pc = 38; continue :__zibra_machine;
 },
 40 => {
-__zibra_v27042_b = @as([*c]u8, @constCast("="));
+__zibra_v27091_b = @as([*c]u8, @constCast("="));
 __zibra_pc = 31; continue :__zibra_machine;
 },
 41 => {
-__zibra_pc = switch (@as(c_int, __zibra_v27026_bc.*)) {
+__zibra_pc = switch (@as(c_int, __zibra_v27075_bc.*)) {
 @as(c_int, '*'), @as(c_int, '&') => 33,
 @as(c_int, '+'), @as(c_int, '|') => 35,
 @as(c_int, '-'), @as(c_int, '^') => 37,
@@ -8070,24 +8082,24 @@ else => 40,
 }; continue :__zibra_machine;
 },
 42 => {
-__zibra_v27026_bc += 1;
+__zibra_v27075_bc += 1;
 __zibra_pc = 41; continue :__zibra_machine;
 },
 43 => {
-__zibra_v27026_bc -= 1;
+__zibra_v27075_bc -= 1;
 __zibra_pc = 42; continue :__zibra_machine;
 },
 44 => {
 __zibra_pc =
-if (isspace(@as(uchar, __zibra_v27026_bc.*))
+if (isspace(@as(uchar, __zibra_v27075_bc.*))
 != 0) 45 else 43; continue :__zibra_machine;
 },
 45 => {
-__zibra_v27026_bc += 1;
+__zibra_v27075_bc += 1;
 __zibra_pc = 44; continue :__zibra_machine;
 },
 46 => {
-__zibra_v27026_bc += strlen("save") -% @as(usize, 1);
+__zibra_v27075_bc += strlen("save") -% @as(usize, 1);
 __zibra_pc = 44; continue :__zibra_machine;
 },
 47 => {
@@ -8101,11 +8113,11 @@ __zibra_pc = 47; continue :__zibra_machine;
 return 1;
 },
 50 => {
-json_import(__zibra_v27034_a, 0);
+json_import(__zibra_v27083_a, 0);
 __zibra_pc = 49; continue :__zibra_machine;
 },
 51 => {
-__zibra_v27034_a = nextarg(__zibra_v27026_bc);
+__zibra_v27083_a = nextarg(__zibra_v27075_bc);
 __zibra_pc = 50; continue :__zibra_machine;
 },
 52 => {
@@ -8127,17 +8139,17 @@ _ = printf("stream margin: %d lines\n", stream_margin);
 __zibra_pc = 55; continue :__zibra_machine;
 },
 57 => {
-stream_margin = atoi(__zibra_v27579_qtr);
+stream_margin = atoi(__zibra_v27628_qtr);
 __zibra_pc = 56; continue :__zibra_machine;
 },
 58 => {
-__zibra_v27579_qtr += @as(usize, @bitCast(@as(isize, @intCast(@as(c_int, 7)))));
+__zibra_v27628_qtr += @as(usize, @bitCast(@as(isize, @intCast(@as(c_int, 7)))));
 __zibra_pc = 57; continue :__zibra_machine;
 },
 59 => {
 __zibra_pc = if (@as(?*anyopaque, @ptrCast(@alignCast(blk_1: {
-                        const tmp = strstr(__zibra_v27026_bc, "margin=");
-                        __zibra_v27579_qtr = tmp;
+                        const tmp = strstr(__zibra_v27075_bc, "margin=");
+                        __zibra_v27628_qtr = tmp;
                         break :blk_1 tmp;
                     }))) != @as(?*anyopaque, null)) 58 else 55; continue :__zibra_machine;
 },
@@ -8146,17 +8158,17 @@ _ = printf("stream limit: %d lines\n", stream_lim);
 __zibra_pc = 59; continue :__zibra_machine;
 },
 61 => {
-stream_lim = atoi(__zibra_v27579_qtr);
+stream_lim = atoi(__zibra_v27628_qtr);
 __zibra_pc = 60; continue :__zibra_machine;
 },
 62 => {
-__zibra_v27579_qtr += @as(usize, @bitCast(@as(isize, @intCast(@as(c_int, 6)))));
+__zibra_v27628_qtr += @as(usize, @bitCast(@as(isize, @intCast(@as(c_int, 6)))));
 __zibra_pc = 61; continue :__zibra_machine;
 },
 63 => {
 __zibra_pc = if (@as(?*anyopaque, @ptrCast(@alignCast(blk_1: {
-                        const tmp = strstr(__zibra_v27026_bc, "limit=");
-                        __zibra_v27579_qtr = tmp;
+                        const tmp = strstr(__zibra_v27075_bc, "limit=");
+                        __zibra_v27628_qtr = tmp;
                         break :blk_1 tmp;
                     }))) != @as(?*anyopaque, null)) 62 else 59; continue :__zibra_machine;
 },
@@ -8170,18 +8182,18 @@ __zibra_pc = 63; continue :__zibra_machine;
 },
 66 => {
 __zibra_pc =
-if (strncmp(__zibra_v27579_qtr, "text",
+if (strncmp(__zibra_v27628_qtr, "text",
 4) != @as(c_int, 0)) 64 else 65;
 continue :__zibra_machine;
 },
 67 => {
-__zibra_v27579_qtr += @as(usize, @bitCast(@as(isize, @intCast(@as(c_int, 5)))));
+__zibra_v27628_qtr += @as(usize, @bitCast(@as(isize, @intCast(@as(c_int, 5)))));
 __zibra_pc = 66; continue :__zibra_machine;
 },
 68 => {
 __zibra_pc = if (@as(?*anyopaque, @ptrCast(@alignCast(blk_1: {
-                        const tmp = strstr(__zibra_v27026_bc, "mode=");
-                        __zibra_v27579_qtr = tmp;
+                        const tmp = strstr(__zibra_v27075_bc, "mode=");
+                        __zibra_v27628_qtr = tmp;
                         break :blk_1 tmp;
                     }))) != @as(?*anyopaque, null)) 67 else 63; continue :__zibra_machine;
 },
@@ -8196,40 +8208,40 @@ __zibra_pc = 69; continue :__zibra_machine;
 __zibra_pc = if (!(read_stdin != 0)) 70 else 68; continue :__zibra_machine;
 },
 72 => {
-_ = &__zibra_v27579_qtr;
+_ = &__zibra_v27628_qtr;
 __zibra_pc = 71; continue :__zibra_machine;
 },
 73 => {
-__zibra_v27579_qtr = undefined;
+__zibra_v27628_qtr = undefined;
 __zibra_pc = 72; continue :__zibra_machine;
 },
 74 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "stream",
+if (strncmp(__zibra_v27075_bc, "stream",
 6) == @as(c_int, 0)) 73 else 1; continue
 :__zibra_machine;
 },
 75 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "source",
+if (strncmp(__zibra_v27075_bc, "source",
 6) == @as(c_int, 0)) 54 else 74;
 continue :__zibra_machine;
 },
 76 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "seed ",
+if (strncmp(__zibra_v27075_bc, "seed ",
 5) == @as(c_int, 0)) 51 else 75;
 continue :__zibra_machine;
 },
 77 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "setlinks",
+if (strncmp(__zibra_v27075_bc, "setlinks",
 strlen("setlinks")) == @as(c_int,
 0)) 48 else 76; continue :__zibra_machine;
 },
 78 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "save ",
+if (strncmp(__zibra_v27075_bc, "save ",
 strlen("save ")) == @as(c_int, 0))
 46 else 77; continue :__zibra_machine;
 },
@@ -8237,60 +8249,60 @@ strlen("save ")) == @as(c_int, 0))
 return 1;
 },
 80 => {
-_ = save(__zibra_v27034_a, __zibra_v27042_b);
+_ = save(__zibra_v27083_a, __zibra_v27091_b);
 __zibra_pc = 79; continue :__zibra_machine;
 },
 81 => {
-__zibra_v27034_a = __zibra_v27026_bc;
+__zibra_v27083_a = __zibra_v27075_bc;
 __zibra_pc = 80; continue :__zibra_machine;
 },
 82 => {
-__zibra_v27034_a = nextarg(__zibra_v27026_bc);
+__zibra_v27083_a = nextarg(__zibra_v27075_bc);
 __zibra_pc = 80; continue :__zibra_machine;
 },
 83 => {
 __zibra_pc =
-if (isdigit(@as(uchar, __zibra_v27026_bc.*))
+if (isdigit(@as(uchar, __zibra_v27075_bc.*))
 != 0) 81 else 82; continue :__zibra_machine;
 },
 84 => {
-__zibra_v27026_bc += 1;
+__zibra_v27075_bc += 1;
 __zibra_pc = 83; continue :__zibra_machine;
 },
 85 => {
-__zibra_v27042_b = @as([*c]u8, @constCast("&"));
+__zibra_v27091_b = @as([*c]u8, @constCast("&"));
 __zibra_pc = 84; continue :__zibra_machine;
 },
 86 => {
-__zibra_v27026_bc += 1;
+__zibra_v27075_bc += 1;
 __zibra_pc = 83; continue :__zibra_machine;
 },
 87 => {
-__zibra_v27042_b = @as([*c]u8, @constCast("|"));
+__zibra_v27091_b = @as([*c]u8, @constCast("|"));
 __zibra_pc = 86; continue :__zibra_machine;
 },
 88 => {
-__zibra_v27026_bc += 1;
+__zibra_v27075_bc += 1;
 __zibra_pc = 83; continue :__zibra_machine;
 },
 89 => {
-__zibra_v27042_b = @as([*c]u8, @constCast("^"));
+__zibra_v27091_b = @as([*c]u8, @constCast("^"));
 __zibra_pc = 88; continue :__zibra_machine;
 },
 90 => {
-__zibra_v27042_b = @as([*c]u8, @constCast("="));
+__zibra_v27091_b = @as([*c]u8, @constCast("="));
 __zibra_pc = 83; continue :__zibra_machine;
 },
 91 => {
-__zibra_v27026_bc += 1;
+__zibra_v27075_bc += 1;
 __zibra_pc = 90; continue :__zibra_machine;
 },
 92 => {
-__zibra_v27042_b = @as([*c]u8, @constCast("="));
+__zibra_v27091_b = @as([*c]u8, @constCast("="));
 __zibra_pc = 83; continue :__zibra_machine;
 },
 93 => {
-__zibra_pc = switch (@as(c_int, __zibra_v27026_bc.*)) {
+__zibra_pc = switch (@as(c_int, __zibra_v27075_bc.*)) {
 @as(c_int, '*'), @as(c_int, '&') => 85,
 @as(c_int, '+'), @as(c_int, '|') => 87,
 @as(c_int, '-'), @as(c_int, '^') => 89,
@@ -8299,19 +8311,19 @@ else => 92,
 }; continue :__zibra_machine;
 },
 94 => {
-__zibra_v27026_bc += 1;
+__zibra_v27075_bc += 1;
 __zibra_pc = 93; continue :__zibra_machine;
 },
 95 => {
 return 1;
 },
 96 => {
-_ = fprintf(__acrt_iob_func(2), "cannot create '%s'\n", __zibra_v27034_a);
+_ = fprintf(__acrt_iob_func(2), "cannot create '%s'\n", __zibra_v27083_a);
 __zibra_pc = 95; continue :__zibra_machine;
 },
 97 => {
 __zibra_pc = if (@as(?*anyopaque, @ptrCast(@alignCast(blk_1: {
-                    const tmp = fopen(__zibra_v27034_a, "w");
+                    const tmp = fopen(__zibra_v27083_a, "w");
                     track_fd = tmp;
                     break :blk_1 tmp;
                 }))) == @as(?*anyopaque, null)) 96 else 95; continue :__zibra_machine;
@@ -8320,11 +8332,11 @@ __zibra_pc = if (@as(?*anyopaque, @ptrCast(@alignCast(blk_1: {
 return 1;
 },
 99 => {
-_ = fprintf(__acrt_iob_func(2), "first do:  !rm %s\n", __zibra_v27034_a);
+_ = fprintf(__acrt_iob_func(2), "first do:  !rm %s\n", __zibra_v27083_a);
 __zibra_pc = 98; continue :__zibra_machine;
 },
 100 => {
-_ = fprintf(__acrt_iob_func(2), "warning: '%s' exists\n", __zibra_v27034_a);
+_ = fprintf(__acrt_iob_func(2), "warning: '%s' exists\n", __zibra_v27083_a);
 __zibra_pc = 99; continue :__zibra_machine;
 },
 101 => {
@@ -8337,7 +8349,7 @@ __zibra_pc = 101; continue :__zibra_machine;
 },
 103 => {
 __zibra_pc = if (@as(?*anyopaque, @ptrCast(@alignCast(blk_1: {
-                    const tmp = fopen(__zibra_v27034_a, "r");
+                    const tmp = fopen(__zibra_v27083_a, "r");
                     track_fd = tmp;
                     break :blk_1 tmp;
                 }))) != @as(?*anyopaque, null)) 102 else 97; continue :__zibra_machine;
@@ -8353,24 +8365,24 @@ if (@as(?*anyopaque, @ptrCast(@alignCast(track_fd)))
 103; continue :__zibra_machine;
 },
 106 => {
-__zibra_v27042_b.* = '\x00';
+__zibra_v27091_b.* = '\x00';
 __zibra_pc = 105; continue :__zibra_machine;
 },
 107 => {
 __zibra_pc = if (@as(?*anyopaque, @ptrCast(@alignCast(blk_1: {
-                    const tmp = strchr(__zibra_v27034_a, '\t');
-                    __zibra_v27042_b = tmp;
+                    const tmp = strchr(__zibra_v27083_a, '\t');
+                    __zibra_v27091_b = tmp;
                     break :blk_1 tmp;
                 }))) != @as(?*anyopaque, null)) 106 else 105; continue :__zibra_machine;
 },
 108 => {
-__zibra_v27042_b.* = '\x00';
+__zibra_v27091_b.* = '\x00';
 __zibra_pc = 107; continue :__zibra_machine;
 },
 109 => {
 __zibra_pc = if (@as(?*anyopaque, @ptrCast(@alignCast(blk_1: {
-                    const tmp = strchr(__zibra_v27034_a, ' ');
-                    __zibra_v27042_b = tmp;
+                    const tmp = strchr(__zibra_v27083_a, ' ');
+                    __zibra_v27091_b = tmp;
                     break :blk_1 tmp;
                 }))) != @as(?*anyopaque, null)) 108 else 107; continue :__zibra_machine;
 },
@@ -8382,10 +8394,10 @@ _ = printf("usage: t[rack] start filename\n");
 __zibra_pc = 110; continue :__zibra_machine;
 },
 112 => {
-__zibra_pc = if (strlen(__zibra_v27034_a) == @as(usize, 0)) 111 else 109; continue :__zibra_machine;
+__zibra_pc = if (strlen(__zibra_v27083_a) == @as(usize, 0)) 111 else 109; continue :__zibra_machine;
 },
 113 => {
-__zibra_v27034_a = @ptrCast(@alignCast(@constCast(skipwhite(__zibra_v27034_a + strlen("start")))));
+__zibra_v27083_a = @ptrCast(@alignCast(@constCast(skipwhite(__zibra_v27083_a + strlen("start")))));
 __zibra_pc = 112; continue :__zibra_machine;
 },
 114 => {
@@ -8400,10 +8412,10 @@ _ = printf("usage: t[rack] start filename\n");
 __zibra_pc = 115; continue :__zibra_machine;
 },
 117 => {
-__zibra_pc = if (!(__zibra_v27034_a != null)) 116 else 113; continue :__zibra_machine;
+__zibra_pc = if (!(__zibra_v27083_a != null)) 116 else 113; continue :__zibra_machine;
 },
 118 => {
-__zibra_v27034_a = strstr(__zibra_v27026_bc, "start");
+__zibra_v27083_a = strstr(__zibra_v27075_bc, "start");
 __zibra_pc = 117; continue :__zibra_machine;
 },
 119 => {
@@ -8429,16 +8441,16 @@ if (@as(?*anyopaque, @ptrCast(@alignCast(track_fd)))
 },
 124 => {
 __zibra_pc =
-if (@as(?*anyopaque, @ptrCast(@alignCast(strstr(__zibra_v27026_bc,
+if (@as(?*anyopaque, @ptrCast(@alignCast(strstr(__zibra_v27075_bc,
 "stop")))) != @as(?*anyopaque, null))
 123 else 118; continue :__zibra_machine;
 },
 125 => {
 __zibra_pc =
-if (!(isspace(@as(uchar, (__zibra_v27026_bc
+if (!(isspace(@as(uchar, (__zibra_v27075_bc
 + @as(usize, @bitCast(@as(isize,
 @intCast(@as(c_int, 1)))))).*)) !=
-0) and (strncmp(__zibra_v27026_bc,
+0) and (strncmp(__zibra_v27075_bc,
 "track", strlen("track")) != @as(c_int,
 0))) 1 else 124; continue :__zibra_machine;
 },
@@ -8459,19 +8471,19 @@ __zibra_pc = 126; continue :__zibra_machine;
 },
 130 => {
 __zibra_pc =
-if (strstr(&__zibra_v27026_bc[@as(c_int,
+if (strstr(&__zibra_v27075_bc[@as(c_int,
 5)], "off") != null) 128 else 129;
 continue :__zibra_machine;
 },
 131 => {
 __zibra_pc =
-if (strstr(&__zibra_v27026_bc[@as(c_int,
+if (strstr(&__zibra_v27075_bc[@as(c_int,
 5)], "on") != null) 127 else 130;
 continue :__zibra_machine;
 },
 132 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "terse",
+if (strncmp(__zibra_v27075_bc, "terse",
 5) == @as(c_int, 0)) 131 else 125;
 continue :__zibra_machine;
 },
@@ -8495,17 +8507,17 @@ patterns_create();
 __zibra_pc = 136; continue :__zibra_machine;
 },
 138 => {
-setname(__zibra_v27042_b);
+setname(__zibra_v27091_b);
 __zibra_pc = 137; continue :__zibra_machine;
 },
 139 => {
 __zibra_pc =
-if (@as(c_int, __zibra_v27042_b.*)
+if (@as(c_int, __zibra_v27091_b.*)
 != @as(c_int, '\x00')) 138 else 134;
 continue :__zibra_machine;
 },
 140 => {
-__zibra_v27042_b = nextarg(__zibra_v27034_a);
+__zibra_v27091_b = nextarg(__zibra_v27083_a);
 __zibra_pc = 139; continue :__zibra_machine;
 },
 141 => {
@@ -8524,17 +8536,17 @@ patterns_delete();
 __zibra_pc = 143; continue :__zibra_machine;
 },
 145 => {
-setname(__zibra_v27042_b);
+setname(__zibra_v27091_b);
 __zibra_pc = 144; continue :__zibra_machine;
 },
 146 => {
 __zibra_pc =
-if (@as(c_int, __zibra_v27042_b.*)
+if (@as(c_int, __zibra_v27091_b.*)
 != @as(c_int, '\x00')) 145 else 141;
 continue :__zibra_machine;
 },
 147 => {
-__zibra_v27042_b = nextarg(__zibra_v27034_a);
+__zibra_v27091_b = nextarg(__zibra_v27083_a);
 __zibra_pc = 146; continue :__zibra_machine;
 },
 148 => {
@@ -8548,35 +8560,35 @@ __zibra_pc = 148; continue :__zibra_machine;
 return 1;
 },
 151 => {
-patterns_caption(nextarg(__zibra_v27034_a));
+patterns_caption(nextarg(__zibra_v27083_a));
 __zibra_pc = 150; continue :__zibra_machine;
 },
 152 => {
 return 1;
 },
 153 => {
-patterns_json(nextarg(__zibra_v27034_a));
+patterns_json(nextarg(__zibra_v27083_a));
 __zibra_pc = 152; continue :__zibra_machine;
 },
 154 => {
 return 1;
 },
 155 => {
-patterns_list(nextarg(__zibra_v27034_a));
+patterns_list(nextarg(__zibra_v27083_a));
 __zibra_pc = 154; continue :__zibra_machine;
 },
 156 => {
 return 1;
 },
 157 => {
-cnt = json_convert(nextarg(__zibra_v27034_a));
+cnt = json_convert(nextarg(__zibra_v27083_a));
 __zibra_pc = 156; continue :__zibra_machine;
 },
 158 => {
 return 1;
 },
 159 => {
-patterns_rename(nextarg(__zibra_v27034_a));
+patterns_rename(nextarg(__zibra_v27083_a));
 __zibra_pc = 158; continue :__zibra_machine;
 },
 160 => {
@@ -8586,18 +8598,18 @@ return 1;
 return 0;
 },
 162 => {
-_ = fprintf(__acrt_iob_func(2), "Stop: set '%s' does not exist or is empty\n", __zibra_v28635_s);
+_ = fprintf(__acrt_iob_func(2), "Stop: set '%s' does not exist or is empty\n", __zibra_v28684_s);
 __zibra_pc = 161; continue :__zibra_machine;
 },
 163 => {
-__zibra_pc = if (!(setexists(__zibra_v28635_s) != 0)) 162 else 160; continue :__zibra_machine;
+__zibra_pc = if (!(setexists(__zibra_v28684_s) != 0)) 162 else 160; continue :__zibra_machine;
 },
 164 => {
-_ = &__zibra_v28635_s;
+_ = &__zibra_v28684_s;
 __zibra_pc = 163; continue :__zibra_machine;
 },
 165 => {
-__zibra_v28635_s = nextarg(__zibra_v27034_a);
+__zibra_v28684_s = nextarg(__zibra_v27083_a);
 __zibra_pc = 164; continue :__zibra_machine;
 },
 166 => {
@@ -8608,11 +8620,11 @@ setname(@as([*c]u8, @constCast("")));
 __zibra_pc = 166; continue :__zibra_machine;
 },
 168 => {
-set_operation(nextarg(__zibra_v27042_b));
+set_operation(nextarg(__zibra_v27091_b));
 __zibra_pc = 167; continue :__zibra_machine;
 },
 169 => {
-setname(__zibra_v27034_a);
+setname(__zibra_v27083_a);
 __zibra_pc = 168; continue :__zibra_machine;
 },
 170 => {
@@ -8621,22 +8633,22 @@ __zibra_pc = 166; continue :__zibra_machine;
 },
 171 => {
 __zibra_pc =
-if (@as(c_int, __zibra_v27042_b.*)
+if (@as(c_int, __zibra_v27091_b.*)
 == @as(c_int, '=')) 169 else 170;
 continue :__zibra_machine;
 },
 172 => {
 __zibra_pc =
-if (isspace(@as(uchar, __zibra_v27042_b.*))
+if (isspace(@as(uchar, __zibra_v27091_b.*))
 != 0) 173 else 171; continue :__zibra_machine;
 },
 173 => {
-__zibra_v27042_b += 1;
+__zibra_v27091_b += 1;
 __zibra_pc = 172; continue :__zibra_machine;
 },
 174 => {
 (blk_1: {
-                            const ref = &__zibra_v27042_b;
+                            const ref = &__zibra_v27091_b;
                             const tmp = ref.*;
                             ref.* += 1;
                             break :blk_1 tmp;
@@ -8645,85 +8657,85 @@ __zibra_pc = 172; continue :__zibra_machine;
 },
 175 => {
 __zibra_pc =
-if (!(isspace(@as(uchar, __zibra_v27042_b.*))
+if (!(isspace(@as(uchar, __zibra_v27091_b.*))
 != 0)) 176 else 174; continue :__zibra_machine;
 },
 176 => {
-__zibra_v27042_b += 1;
+__zibra_v27091_b += 1;
 __zibra_pc = 175; continue :__zibra_machine;
 },
 177 => {
-__zibra_v27042_b = __zibra_v27034_a;
+__zibra_v27091_b = __zibra_v27083_a;
 __zibra_pc = 175; continue :__zibra_machine;
 },
 178 => {
 __zibra_pc =
-if (@as(c_int, __zibra_v27034_a.*)
+if (@as(c_int, __zibra_v27083_a.*)
 != @as(c_int, '\x00')) 177 else 133;
 continue :__zibra_machine;
 },
 179 => {
 __zibra_pc =
-if (strncmp(__zibra_v27034_a, "exists",
+if (strncmp(__zibra_v27083_a, "exists",
 6) == @as(c_int, 0)) 165 else 178;
 continue :__zibra_machine;
 },
 180 => {
 __zibra_pc =
-if (strncmp(__zibra_v27034_a, "rename",
+if (strncmp(__zibra_v27083_a, "rename",
 6) == @as(c_int, 0)) 159 else 179;
 continue :__zibra_machine;
 },
 181 => {
 __zibra_pc =
-if (strncmp(__zibra_v27034_a, "convert",
+if (strncmp(__zibra_v27083_a, "convert",
 7) == @as(c_int, 0)) 157 else 180;
 continue :__zibra_machine;
 },
 182 => {
 __zibra_pc =
-if (strncmp(__zibra_v27034_a, "list",
+if (strncmp(__zibra_v27083_a, "list",
 4) == @as(c_int, 0)) 155 else 181;
 continue :__zibra_machine;
 },
 183 => {
 __zibra_pc =
-if (strncmp(__zibra_v27034_a, "json",
+if (strncmp(__zibra_v27083_a, "json",
 4) == @as(c_int, 0)) 153 else 182;
 continue :__zibra_machine;
 },
 184 => {
 __zibra_pc =
-if (strncmp(__zibra_v27034_a, "caption",
+if (strncmp(__zibra_v27083_a, "caption",
 7) == @as(c_int, 0)) 151 else 183;
 continue :__zibra_machine;
 },
 185 => {
 __zibra_pc =
-if ((strncmp(__zibra_v27034_a, "help",
-4) == @as(c_int, 0)) or (strcmp(__zibra_v27034_a,
+if ((strncmp(__zibra_v27083_a, "help",
+4) == @as(c_int, 0)) or (strcmp(__zibra_v27083_a,
 "?") == @as(c_int, 0))) 149 else
 184; continue :__zibra_machine;
 },
 186 => {
 __zibra_pc =
-if (strncmp(__zibra_v27034_a, "delete",
+if (strncmp(__zibra_v27083_a, "delete",
 6) == @as(c_int, 0)) 147 else 185;
 continue :__zibra_machine;
 },
 187 => {
 __zibra_pc =
-if (strncmp(__zibra_v27034_a, "create",
+if (strncmp(__zibra_v27083_a, "create",
 6) == @as(c_int, 0)) 140 else 186;
 continue :__zibra_machine;
 },
 188 => {
-__zibra_v27034_a = nextarg(__zibra_v27026_bc);
+__zibra_v27083_a = nextarg(__zibra_v27075_bc);
 __zibra_pc = 187; continue :__zibra_machine;
 },
 189 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "ps ",
+if (strncmp(__zibra_v27075_bc, "ps ",
 3) == @as(c_int, 0)) 188 else 1;
 continue :__zibra_machine;
 },
@@ -8731,7 +8743,7 @@ continue :__zibra_machine;
 return 1;
 },
 191 => {
-cobra_te(pattern(__zibra_v27034_a), and_mode, inverse, top_only);
+cobra_te(pattern(__zibra_v27083_a), and_mode, inverse, top_only);
 __zibra_pc = 190; continue :__zibra_machine;
 },
 192 => {
@@ -8739,18 +8751,18 @@ regstop();
 __zibra_pc = 191; continue :__zibra_machine;
 },
 193 => {
-__zibra_pc = if (__zibra_v27034_a != null) 192 else 190; continue :__zibra_machine;
+__zibra_pc = if (__zibra_v27083_a != null) 192 else 190; continue :__zibra_machine;
 },
 194 => {
-__zibra_v27034_a =
-check_qualifiers(__zibra_v27026_bc
+__zibra_v27083_a =
+check_qualifiers(__zibra_v27075_bc
 + @as(usize, @bitCast(@as(isize,
 @intCast(@as(c_int, 2))))));
 __zibra_pc = 193; continue :__zibra_machine;
 },
 195 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "pe ",
+if (strncmp(__zibra_v27075_bc, "pe ",
 3) == @as(c_int, 0)) 194 else 189;
 continue :__zibra_machine;
 },
@@ -8759,15 +8771,15 @@ __zibra_pc = 193; continue :__zibra_machine;
 
 },
 197 => {
-__zibra_v27034_a =
-check_qualifiers(__zibra_v27026_bc
+__zibra_v27083_a =
+check_qualifiers(__zibra_v27075_bc
 + @as(usize, @bitCast(@as(isize,
 @intCast(@as(c_int, 3))))));
 __zibra_pc = 196; continue :__zibra_machine;
 },
 198 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "pat ",
+if (strncmp(__zibra_v27075_bc, "pat ",
 4) == @as(c_int, 0)) 197 else 195;
 continue :__zibra_machine;
 },
@@ -8785,60 +8797,60 @@ __zibra_pc = 199; continue :__zibra_machine;
 __zibra_pc = if (!(inscript != 0) and !(no_match != 0)) 200 else 199; continue :__zibra_machine;
 },
 202 => {
-_ = restore(__zibra_v27034_a, __zibra_v27042_b);
+_ = restore(__zibra_v27083_a, __zibra_v27091_b);
 __zibra_pc = 201; continue :__zibra_machine;
 },
 203 => {
-__zibra_v27034_a = __zibra_v27026_bc;
+__zibra_v27083_a = __zibra_v27075_bc;
 __zibra_pc = 202; continue :__zibra_machine;
 },
 204 => {
-__zibra_v27034_a = nextarg(__zibra_v27026_bc);
+__zibra_v27083_a = nextarg(__zibra_v27075_bc);
 __zibra_pc = 202; continue :__zibra_machine;
 },
 205 => {
 __zibra_pc =
-if (isdigit(@as(uchar, __zibra_v27026_bc.*))
+if (isdigit(@as(uchar, __zibra_v27075_bc.*))
 != 0) 203 else 204; continue :__zibra_machine;
 },
 206 => {
-__zibra_v27026_bc += 1;
+__zibra_v27075_bc += 1;
 __zibra_pc = 205; continue :__zibra_machine;
 },
 207 => {
-__zibra_v27042_b = @as([*c]u8, @constCast("&"));
+__zibra_v27091_b = @as([*c]u8, @constCast("&"));
 __zibra_pc = 206; continue :__zibra_machine;
 },
 208 => {
-__zibra_v27026_bc += 1;
+__zibra_v27075_bc += 1;
 __zibra_pc = 205; continue :__zibra_machine;
 },
 209 => {
-__zibra_v27042_b = @as([*c]u8, @constCast("|"));
+__zibra_v27091_b = @as([*c]u8, @constCast("|"));
 __zibra_pc = 208; continue :__zibra_machine;
 },
 210 => {
-__zibra_v27026_bc += 1;
+__zibra_v27075_bc += 1;
 __zibra_pc = 205; continue :__zibra_machine;
 },
 211 => {
-__zibra_v27042_b = @as([*c]u8, @constCast("^"));
+__zibra_v27091_b = @as([*c]u8, @constCast("^"));
 __zibra_pc = 210; continue :__zibra_machine;
 },
 212 => {
-__zibra_v27042_b = @as([*c]u8, @constCast("="));
+__zibra_v27091_b = @as([*c]u8, @constCast("="));
 __zibra_pc = 205; continue :__zibra_machine;
 },
 213 => {
-__zibra_v27026_bc += 1;
+__zibra_v27075_bc += 1;
 __zibra_pc = 212; continue :__zibra_machine;
 },
 214 => {
-__zibra_v27042_b = @as([*c]u8, @constCast("="));
+__zibra_v27091_b = @as([*c]u8, @constCast("="));
 __zibra_pc = 205; continue :__zibra_machine;
 },
 215 => {
-__zibra_pc = switch (@as(c_int, __zibra_v27026_bc.*)) {
+__zibra_pc = switch (@as(c_int, __zibra_v27075_bc.*)) {
 @as(c_int, '*'), @as(c_int, '&') => 207,
 @as(c_int, '+'), @as(c_int, '|') => 209,
 @as(c_int, '-'), @as(c_int, '^') => 211,
@@ -8847,7 +8859,7 @@ else => 214,
 }; continue :__zibra_machine;
 },
 216 => {
-__zibra_v27026_bc += 1;
+__zibra_v27075_bc += 1;
 __zibra_pc = 215; continue :__zibra_machine;
 },
 217 => {
@@ -8867,62 +8879,62 @@ __zibra_pc = 217; continue :__zibra_machine;
 },
 221 => {
 __zibra_pc =
-if (strstr(&__zibra_v27026_bc[@as(c_int,
+if (strstr(&__zibra_v27075_bc[@as(c_int,
 5)], "off") != null) 219 else 220;
 continue :__zibra_machine;
 },
 222 => {
 __zibra_pc =
-if (strstr(&__zibra_v27026_bc[@as(c_int,
+if (strstr(&__zibra_v27075_bc[@as(c_int,
 5)], "on") != null) 218 else 221;
 continue :__zibra_machine;
 },
 223 => {
-__zibra_v27026_bc -= 1;
+__zibra_v27075_bc -= 1;
 __zibra_pc = 216; continue :__zibra_machine;
 },
 224 => {
 __zibra_pc =
-if (isspace(@as(uchar, __zibra_v27026_bc.*))
+if (isspace(@as(uchar, __zibra_v27075_bc.*))
 != 0) 225 else 223; continue :__zibra_machine;
 },
 225 => {
-__zibra_v27026_bc += 1;
+__zibra_v27075_bc += 1;
 __zibra_pc = 224; continue :__zibra_machine;
 },
 226 => {
-__zibra_v27026_bc += strlen("restore");
+__zibra_v27075_bc += strlen("restore");
 __zibra_pc = 224; continue :__zibra_machine;
 },
 227 => {
 return 1;
 },
 228 => {
-cobra_te(unquoted(__zibra_v27034_a), and_mode, inverse, top_only);
+cobra_te(unquoted(__zibra_v27083_a), and_mode, inverse, top_only);
 __zibra_pc = 227; continue :__zibra_machine;
 },
 229 => {
-__zibra_v27034_a =
-check_qualifiers(__zibra_v27026_bc
+__zibra_v27083_a =
+check_qualifiers(__zibra_v27075_bc
 + @as(usize, @bitCast(@as(isize,
 @intCast(@as(c_int, 3))))));
 __zibra_pc = 228; continue :__zibra_machine;
 },
 230 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "re ",
+if (strncmp(__zibra_v27075_bc, "re ",
 3) == @as(c_int, 0)) 229 else 1;
 continue :__zibra_machine;
 },
 231 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "restore",
+if (strncmp(__zibra_v27075_bc, "restore",
 strlen("restore")) == @as(c_int,
 0)) 226 else 230; continue :__zibra_machine;
 },
 232 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "runtimes",
+if (strncmp(__zibra_v27075_bc, "runtimes",
 8) == @as(c_int, 0)) 222 else 231;
 continue :__zibra_machine;
 },
@@ -8934,14 +8946,14 @@ return 0;
 },
 235 => {
 _ = fprintf(__acrt_iob_func(2), "error: requires Cobra Version %d.%d -- " ++
-"have %d.%d\n", __zibra_v28815_ma2, __zibra_v28822_mi2, __zibra_v28787_ma, __zibra_v28794_mi);
+"have %d.%d\n", __zibra_v28864_ma2, __zibra_v28871_mi2, __zibra_v28836_ma, __zibra_v28843_mi);
 __zibra_pc = 234; continue :__zibra_machine;
 },
 236 => {
 __zibra_pc =
-if ((__zibra_v28787_ma < __zibra_v28815_ma2)
-or ((__zibra_v28787_ma == __zibra_v28815_ma2)
-and (__zibra_v28794_mi < __zibra_v28822_mi2)))
+if ((__zibra_v28836_ma < __zibra_v28864_ma2)
+or ((__zibra_v28836_ma == __zibra_v28864_ma2)
+and (__zibra_v28843_mi < __zibra_v28871_mi2)))
 235 else 233; continue :__zibra_machine;
 },
 237 => {
@@ -8953,74 +8965,74 @@ __zibra_pc = 237; continue :__zibra_machine;
 },
 239 => {
 __zibra_pc =
-if ((__zibra_v28801_na != @as(c_int,
-2)) or (__zibra_v28808_nb != @as(c_int,
+if ((__zibra_v28850_na != @as(c_int,
+2)) or (__zibra_v28857_nb != @as(c_int,
 2))) 238 else 236; continue :__zibra_machine;
 },
 240 => {
-__zibra_v28808_nb =
-sscanf(__zibra_v27026_bc, "requires %d.%d",
-&__zibra_v28815_ma2, &__zibra_v28822_mi2);
+__zibra_v28857_nb =
+sscanf(__zibra_v27075_bc, "requires %d.%d",
+&__zibra_v28864_ma2, &__zibra_v28871_mi2);
 __zibra_pc = 239; continue :__zibra_machine;
 },
 241 => {
-__zibra_v28801_na =
+__zibra_v28850_na =
 sscanf("Version 5.4 - 13 April 2026",
-"Version %d.%d", &__zibra_v28787_ma,
-&__zibra_v28794_mi);
+"Version %d.%d", &__zibra_v28836_ma,
+&__zibra_v28843_mi);
 __zibra_pc = 240; continue :__zibra_machine;
 },
 242 => {
-_ = &__zibra_v28822_mi2;
+_ = &__zibra_v28871_mi2;
 __zibra_pc = 241; continue :__zibra_machine;
 },
 243 => {
-__zibra_v28822_mi2 = undefined;
+__zibra_v28871_mi2 = undefined;
 __zibra_pc = 242; continue :__zibra_machine;
 },
 244 => {
-_ = &__zibra_v28815_ma2;
+_ = &__zibra_v28864_ma2;
 __zibra_pc = 243; continue :__zibra_machine;
 },
 245 => {
-__zibra_v28815_ma2 = undefined;
+__zibra_v28864_ma2 = undefined;
 __zibra_pc = 244; continue :__zibra_machine;
 },
 246 => {
-_ = &__zibra_v28808_nb;
+_ = &__zibra_v28857_nb;
 __zibra_pc = 245; continue :__zibra_machine;
 },
 247 => {
-__zibra_v28808_nb = undefined;
+__zibra_v28857_nb = undefined;
 __zibra_pc = 246; continue :__zibra_machine;
 },
 248 => {
-_ = &__zibra_v28801_na;
+_ = &__zibra_v28850_na;
 __zibra_pc = 247; continue :__zibra_machine;
 },
 249 => {
-__zibra_v28801_na = undefined;
+__zibra_v28850_na = undefined;
 __zibra_pc = 248; continue :__zibra_machine;
 },
 250 => {
-_ = &__zibra_v28794_mi;
+_ = &__zibra_v28843_mi;
 __zibra_pc = 249; continue :__zibra_machine;
 },
 251 => {
-__zibra_v28794_mi = undefined;
+__zibra_v28843_mi = undefined;
 __zibra_pc = 250; continue :__zibra_machine;
 },
 252 => {
-_ = &__zibra_v28787_ma;
+_ = &__zibra_v28836_ma;
 __zibra_pc = 251; continue :__zibra_machine;
 },
 253 => {
-__zibra_v28787_ma = undefined;
+__zibra_v28836_ma = undefined;
 __zibra_pc = 252; continue :__zibra_machine;
 },
 254 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "requires",
+if (strncmp(__zibra_v27075_bc, "requires",
 8) == @as(c_int, 0)) 253 else 232;
 continue :__zibra_machine;
 },
@@ -9038,60 +9050,60 @@ __zibra_pc = 255; continue :__zibra_machine;
 __zibra_pc = if (!(inscript != 0) and !(no_match != 0)) 256 else 255; continue :__zibra_machine;
 },
 258 => {
-_ = restore(__zibra_v27034_a, __zibra_v27042_b);
+_ = restore(__zibra_v27083_a, __zibra_v27091_b);
 __zibra_pc = 257; continue :__zibra_machine;
 },
 259 => {
-__zibra_v27034_a = __zibra_v27026_bc;
+__zibra_v27083_a = __zibra_v27075_bc;
 __zibra_pc = 258; continue :__zibra_machine;
 },
 260 => {
-__zibra_v27034_a = nextarg(__zibra_v27026_bc);
+__zibra_v27083_a = nextarg(__zibra_v27075_bc);
 __zibra_pc = 258; continue :__zibra_machine;
 },
 261 => {
 __zibra_pc =
-if (isdigit(@as(uchar, __zibra_v27026_bc.*))
+if (isdigit(@as(uchar, __zibra_v27075_bc.*))
 != 0) 259 else 260; continue :__zibra_machine;
 },
 262 => {
-__zibra_v27026_bc += 1;
+__zibra_v27075_bc += 1;
 __zibra_pc = 261; continue :__zibra_machine;
 },
 263 => {
-__zibra_v27042_b = @as([*c]u8, @constCast("&"));
+__zibra_v27091_b = @as([*c]u8, @constCast("&"));
 __zibra_pc = 262; continue :__zibra_machine;
 },
 264 => {
-__zibra_v27026_bc += 1;
+__zibra_v27075_bc += 1;
 __zibra_pc = 261; continue :__zibra_machine;
 },
 265 => {
-__zibra_v27042_b = @as([*c]u8, @constCast("|"));
+__zibra_v27091_b = @as([*c]u8, @constCast("|"));
 __zibra_pc = 264; continue :__zibra_machine;
 },
 266 => {
-__zibra_v27026_bc += 1;
+__zibra_v27075_bc += 1;
 __zibra_pc = 261; continue :__zibra_machine;
 },
 267 => {
-__zibra_v27042_b = @as([*c]u8, @constCast("^"));
+__zibra_v27091_b = @as([*c]u8, @constCast("^"));
 __zibra_pc = 266; continue :__zibra_machine;
 },
 268 => {
-__zibra_v27042_b = @as([*c]u8, @constCast("="));
+__zibra_v27091_b = @as([*c]u8, @constCast("="));
 __zibra_pc = 261; continue :__zibra_machine;
 },
 269 => {
-__zibra_v27026_bc += 1;
+__zibra_v27075_bc += 1;
 __zibra_pc = 268; continue :__zibra_machine;
 },
 270 => {
-__zibra_v27042_b = @as([*c]u8, @constCast("="));
+__zibra_v27091_b = @as([*c]u8, @constCast("="));
 __zibra_pc = 261; continue :__zibra_machine;
 },
 271 => {
-__zibra_pc = switch (@as(c_int, __zibra_v27026_bc.*)) {
+__zibra_pc = switch (@as(c_int, __zibra_v27075_bc.*)) {
 @as(c_int, '*'), @as(c_int, '&') => 263,
 @as(c_int, '+'), @as(c_int, '|') => 265,
 @as(c_int, '-'), @as(c_int, '^') => 267,
@@ -9100,29 +9112,29 @@ else => 270,
 }; continue :__zibra_machine;
 },
 272 => {
-__zibra_v27026_bc += 1;
+__zibra_v27075_bc += 1;
 __zibra_pc = 271; continue :__zibra_machine;
 },
 273 => {
 return 1;
 },
 274 => {
-browse(__zibra_v27034_a, __zibra_v27042_b);
+browse(__zibra_v27083_a, __zibra_v27091_b);
 __zibra_pc = 273; continue :__zibra_machine;
 },
 275 => {
-__zibra_v27042_b = nextarg(__zibra_v27034_a);
+__zibra_v27091_b = nextarg(__zibra_v27083_a);
 __zibra_pc = 274; continue :__zibra_machine;
 },
 276 => {
-__zibra_v27034_a = nextarg(__zibra_v27026_bc);
+__zibra_v27083_a = nextarg(__zibra_v27075_bc);
 __zibra_pc = 275; continue :__zibra_machine;
 },
 277 => {
 __zibra_pc =
-if ((strlen(__zibra_v27026_bc) >
+if ((strlen(__zibra_v27075_bc) >
 @as(usize, 1)) and !(isspace(@as(uchar,
-(__zibra_v27026_bc + @as(usize, @bitCast(@as(isize,
+(__zibra_v27075_bc + @as(usize, @bitCast(@as(isize,
 @intCast(@as(c_int, 1)))))).*)) !=
 0)) 1 else 276; continue :__zibra_machine;
 },
@@ -9130,20 +9142,20 @@ if ((strlen(__zibra_v27026_bc) >
 return 1;
 },
 279 => {
-popup_window(__zibra_v27034_a, atoi(__zibra_v27042_b));
+popup_window(__zibra_v27083_a, atoi(__zibra_v27091_b));
 __zibra_pc = 278; continue :__zibra_machine;
 },
 280 => {
-__zibra_v27042_b = nextarg(__zibra_v27034_a);
+__zibra_v27091_b = nextarg(__zibra_v27083_a);
 __zibra_pc = 279; continue :__zibra_machine;
 },
 281 => {
-__zibra_v27034_a = nextarg(__zibra_v27026_bc);
+__zibra_v27083_a = nextarg(__zibra_v27075_bc);
 __zibra_pc = 280; continue :__zibra_machine;
 },
 282 => {
 __zibra_pc =
-if (!(isspace(@as(uchar, (__zibra_v27026_bc
+if (!(isspace(@as(uchar, (__zibra_v27075_bc
 + @as(usize, @bitCast(@as(isize,
 @intCast(@as(c_int, 1)))))).*)) !=
 0)) 1 else 281; continue :__zibra_machine;
@@ -9152,14 +9164,14 @@ if (!(isspace(@as(uchar, (__zibra_v27026_bc
 return 1;
 },
 284 => {
-_ = listfiles(1, nextarg(__zibra_v27026_bc));
+_ = listfiles(1, nextarg(__zibra_v27075_bc));
 __zibra_pc = 283; continue :__zibra_machine;
 },
 285 => {
 __zibra_pc =
-if ((strlen(__zibra_v27026_bc) >
+if ((strlen(__zibra_v27075_bc) >
 @as(usize, 1)) and !(isspace(@as(uchar,
-(__zibra_v27026_bc + @as(usize, @bitCast(@as(isize,
+(__zibra_v27075_bc + @as(usize, @bitCast(@as(isize,
 @intCast(@as(c_int, 1)))))).*)) !=
 0)) 1 else 284; continue :__zibra_machine;
 },
@@ -9167,12 +9179,12 @@ if ((strlen(__zibra_v27026_bc) >
 return 1;
 },
 287 => {
-dogrep(nextarg(__zibra_v27026_bc));
+dogrep(nextarg(__zibra_v27075_bc));
 __zibra_pc = 286; continue :__zibra_machine;
 },
 288 => {
 __zibra_pc =
-if (!(isspace(@as(uchar, (__zibra_v27026_bc
+if (!(isspace(@as(uchar, (__zibra_v27075_bc
 + @as(usize, @bitCast(@as(isize,
 @intCast(@as(c_int, 1)))))).*)) !=
 0)) 1 else 287; continue :__zibra_machine;
@@ -9186,7 +9198,7 @@ __zibra_pc = 289; continue :__zibra_machine;
 },
 291 => {
 __zibra_pc =
-if (strcmp(__zibra_v27026_bc, "html")
+if (strcmp(__zibra_v27075_bc, "html")
 == @as(c_int, 0)) 290 else 1; continue
 :__zibra_machine;
 },
@@ -9195,7 +9207,7 @@ return 1;
 },
 293 => {
 help(blk_1: {
-                            const ref = &__zibra_v29507_p;
+                            const ref = &__zibra_v29556_p;
                             ref.* += 1;
                             break :blk_1 ref.*;
                         }, @as([*c]u8, @constCast("")));
@@ -9206,19 +9218,19 @@ help(@as([*c]u8, @constCast("")), @as([*c]u8, @constCast("")));
 __zibra_pc = 292; continue :__zibra_machine;
 },
 295 => {
-__zibra_pc = if (__zibra_v29507_p != null) 293 else 294; continue :__zibra_machine;
+__zibra_pc = if (__zibra_v29556_p != null) 293 else 294; continue :__zibra_machine;
 },
 296 => {
-_ = &__zibra_v29507_p;
+_ = &__zibra_v29556_p;
 __zibra_pc = 295; continue :__zibra_machine;
 },
 297 => {
-__zibra_v29507_p = strchr(__zibra_v27026_bc, ' ');
+__zibra_v29556_p = strchr(__zibra_v27075_bc, ' ');
 __zibra_pc = 296; continue :__zibra_machine;
 },
 298 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "help",
+if (strncmp(__zibra_v27075_bc, "help",
 strlen("help")) == @as(c_int, 0))
 297 else 291; continue :__zibra_machine;
 },
@@ -9226,16 +9238,16 @@ strlen("help")) == @as(c_int, 0))
 return 1;
 },
 300 => {
-xchange(nextarg(__zibra_v27026_bc));
+xchange(nextarg(__zibra_v27075_bc));
 __zibra_pc = 299; continue :__zibra_machine;
 },
 301 => {
 __zibra_pc =
-if ((strncmp(__zibra_v27026_bc, "cpp",
+if ((strncmp(__zibra_v27075_bc, "cpp",
 3) == @as(c_int, 0)) and ((@as(c_int,
-@as(uchar, __zibra_v27026_bc[@as(c_int,
+@as(uchar, __zibra_v27075_bc[@as(c_int,
 3)])) == @as(c_int, ' ')) or (@as(c_int,
-@as(uchar, __zibra_v27026_bc[@as(c_int,
+@as(uchar, __zibra_v27075_bc[@as(c_int,
 3)])) == @as(c_int, '\t')))) 300
 else 1; continue :__zibra_machine;
 },
@@ -9243,7 +9255,7 @@ else 1; continue :__zibra_machine;
 return 1;
 },
 303 => {
-cfg(nextarg(__zibra_v27026_bc), @as([*c]u8, @constCast("")));
+cfg(nextarg(__zibra_v27075_bc), @as([*c]u8, @constCast("")));
 __zibra_pc = 302; continue :__zibra_machine;
 },
 304 => {
@@ -9252,11 +9264,11 @@ __zibra_pc = 303; continue :__zibra_machine;
 },
 305 => {
 __zibra_pc =
-if ((strncmp(__zibra_v27026_bc, "cfg",
+if ((strncmp(__zibra_v27075_bc, "cfg",
 3) == @as(c_int, 0)) and ((@as(c_int,
-@as(uchar, __zibra_v27026_bc[@as(c_int,
+@as(uchar, __zibra_v27075_bc[@as(c_int,
 3)])) == @as(c_int, ' ')) or (@as(c_int,
-@as(uchar, __zibra_v27026_bc[@as(c_int,
+@as(uchar, __zibra_v27075_bc[@as(c_int,
 3)])) == @as(c_int, '\t')))) 304
 else 301; continue :__zibra_machine;
 },
@@ -9264,12 +9276,12 @@ else 301; continue :__zibra_machine;
 return 1;
 },
 307 => {
-context(nextarg(__zibra_v27026_bc), @as([*c]u8, @constCast("")));
+context(nextarg(__zibra_v27075_bc), @as([*c]u8, @constCast("")));
 __zibra_pc = 306; continue :__zibra_machine;
 },
 308 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "context",
+if (strncmp(__zibra_v27075_bc, "context",
 strlen("context")) == @as(c_int,
 0)) 307 else 305; continue :__zibra_machine;
 },
@@ -9286,7 +9298,7 @@ __zibra_pc = 310; continue :__zibra_machine;
 },
 312 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "comments",
+if (strncmp(__zibra_v27075_bc, "comments",
 strlen("comments")) == @as(c_int,
 0)) 311 else 308; continue :__zibra_machine;
 },
@@ -9294,12 +9306,12 @@ strlen("comments")) == @as(c_int,
 return 1;
 },
 314 => {
-set_default(nextarg(__zibra_v27026_bc));
+set_default(nextarg(__zibra_v27075_bc));
 __zibra_pc = 313; continue :__zibra_machine;
 },
 315 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "default",
+if (strncmp(__zibra_v27075_bc, "default",
 strlen("default")) == @as(c_int,
 0)) 314 else 1; continue :__zibra_machine;
 },
@@ -9312,7 +9324,7 @@ __zibra_pc = 316; continue :__zibra_machine;
 },
 318 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "declarations",
+if (strncmp(__zibra_v27075_bc, "declarations",
 strlen("declarations")) == @as(c_int,
 0)) 317 else 315; continue :__zibra_machine;
 },
@@ -9320,12 +9332,12 @@ strlen("declarations")) == @as(c_int,
 return 1;
 },
 320 => {
-patterns_display(nextarg(__zibra_v27026_bc));
+patterns_display(nextarg(__zibra_v27075_bc));
 __zibra_pc = 319; continue :__zibra_machine;
 },
 321 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "dp ",
+if (strncmp(__zibra_v27075_bc, "dp ",
 3) == @as(c_int, 0)) 320 else 318;
 continue :__zibra_machine;
 },
@@ -9338,7 +9350,7 @@ __zibra_pc = 322; continue :__zibra_machine;
 },
 324 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "fix",
+if (strncmp(__zibra_v27075_bc, "fix",
 strlen("fix")) == @as(c_int, 0))
 323 else 1; continue :__zibra_machine;
 },
@@ -9351,7 +9363,7 @@ __zibra_pc = 325; continue :__zibra_machine;
 },
 327 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "lib",
+if (strncmp(__zibra_v27075_bc, "lib",
 strlen("lib")) == @as(c_int, 0))
 326 else 1; continue :__zibra_machine;
 },
@@ -9376,37 +9388,37 @@ __zibra_pc = 328; continue :__zibra_machine;
 },
 333 => {
 __zibra_pc =
-if (strncmp(__zibra_v29956_s, "pre",
+if (strncmp(__zibra_v30005_s, "pre",
 3) == @as(c_int, 0)) 331 else 332;
 continue :__zibra_machine;
 },
 334 => {
 __zibra_pc =
-if (strncmp(__zibra_v29956_s, "src",
+if (strncmp(__zibra_v30005_s, "src",
 3) == @as(c_int, 0)) 330 else 333;
 continue :__zibra_machine;
 },
 335 => {
 __zibra_pc =
-if (strncmp(__zibra_v29956_s, "tok",
+if (strncmp(__zibra_v30005_s, "tok",
 3) == @as(c_int, 0)) 329 else 334;
 continue :__zibra_machine;
 },
 336 => {
-_ = &__zibra_v29956_s;
+_ = &__zibra_v30005_s;
 __zibra_pc = 335; continue :__zibra_machine;
 },
 337 => {
-__zibra_v29956_s = nextarg(__zibra_v27026_bc);
+__zibra_v30005_s = nextarg(__zibra_v27075_bc);
 __zibra_pc = 336; continue :__zibra_machine;
 },
 338 => {
 __zibra_pc =
-if ((strncmp(__zibra_v27026_bc, "mode",
+if ((strncmp(__zibra_v27075_bc, "mode",
 strlen("mode")) == @as(c_int, 0))
-and ((@as(c_int, @as(uchar, __zibra_v27026_bc
+and ((@as(c_int, @as(uchar, __zibra_v27075_bc
 [@as(c_int, 4)])) == @as(c_int, ' '))
-or (@as(c_int, @as(uchar, __zibra_v27026_bc
+or (@as(c_int, @as(uchar, __zibra_v27075_bc
 [@as(c_int, 4)])) == @as(c_int, '\t'))))
 337 else 1; continue :__zibra_machine;
 },
@@ -9424,16 +9436,16 @@ __zibra_pc = 339; continue :__zibra_machine;
 __zibra_pc = if (!(inscript != 0) and !(no_match != 0)) 340 else 339; continue :__zibra_machine;
 },
 342 => {
-load_map(nextarg(__zibra_v27026_bc));
+load_map(nextarg(__zibra_v27075_bc));
 __zibra_pc = 341; continue :__zibra_machine;
 },
 343 => {
 __zibra_pc =
-if ((strncmp(__zibra_v27026_bc, "map",
+if ((strncmp(__zibra_v27075_bc, "map",
 strlen("map")) == @as(c_int, 0))
-and ((@as(c_int, @as(uchar, __zibra_v27026_bc
+and ((@as(c_int, @as(uchar, __zibra_v27075_bc
 [@as(c_int, 3)])) == @as(c_int, ' '))
-or (@as(c_int, @as(uchar, __zibra_v27026_bc
+or (@as(c_int, @as(uchar, __zibra_v27075_bc
 [@as(c_int, 3)])) == @as(c_int, '\t'))))
 342 else 338; continue :__zibra_machine;
 },
@@ -9446,7 +9458,7 @@ __zibra_pc = 344; continue :__zibra_machine;
 },
 346 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "nowindow",
+if (strncmp(__zibra_v27075_bc, "nowindow",
 strlen("nowindow")) == @as(c_int,
 0)) 345 else 1; continue :__zibra_machine;
 },
@@ -9454,25 +9466,25 @@ strlen("nowindow")) == @as(c_int,
 return 1;
 },
 348 => {
-set_ncore(atoi(__zibra_v30038_s));
+set_ncore(atoi(__zibra_v30087_s));
 __zibra_pc = 347; continue :__zibra_machine;
 },
 349 => {
 __zibra_pc =
-if (isdigit(@as(uchar, __zibra_v30038_s.*))
+if (isdigit(@as(uchar, __zibra_v30087_s.*))
 != 0) 348 else 346; continue :__zibra_machine;
 },
 350 => {
-_ = &__zibra_v30038_s;
+_ = &__zibra_v30087_s;
 __zibra_pc = 349; continue :__zibra_machine;
 },
 351 => {
-__zibra_v30038_s = nextarg(__zibra_v27026_bc);
+__zibra_v30087_s = nextarg(__zibra_v27075_bc);
 __zibra_pc = 350; continue :__zibra_machine;
 },
 352 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "ncore",
+if (strncmp(__zibra_v27075_bc, "ncore",
 strlen("ncore")) == @as(c_int, 0))
 351 else 346; continue :__zibra_machine;
 },
@@ -9581,7 +9593,7 @@ _ = nr_marks(0);
 __zibra_pc = 378; continue :__zibra_machine;
 },
 380 => {
-__zibra_pc = if (prep_print(__zibra_v27026_bc) != 0) 379 else 353; continue :__zibra_machine;
+__zibra_pc = if (prep_print(__zibra_v27075_bc) != 0) 379 else 353; continue :__zibra_machine;
 },
 381 => {
 return 1;
@@ -9614,7 +9626,7 @@ __zibra_pc = 386; continue :__zibra_machine;
 __zibra_pc = if (cnt == -@as(c_int, 1)) 387 else 386; continue :__zibra_machine;
 },
 389 => {
-with_eval(__zibra_v27026_bc);
+with_eval(__zibra_v27075_bc);
 __zibra_pc = 388; continue :__zibra_machine;
 },
 390 => {
@@ -9623,18 +9635,18 @@ __zibra_pc = 389; continue :__zibra_machine;
 },
 391 => {
 __zibra_pc =
-if ((@as(c_int, __zibra_v27026_bc.*)
-!= 0) and !(isspace(@as(uchar, __zibra_v27026_bc.*))
+if ((@as(c_int, __zibra_v27075_bc.*)
+!= 0) and !(isspace(@as(uchar, __zibra_v27075_bc.*))
 != 0)) 392 else 390; continue :__zibra_machine;
 },
 392 => {
-__zibra_v27026_bc += 1;
+__zibra_v27075_bc += 1;
 __zibra_pc = 391; continue :__zibra_machine;
 },
 393 => {
 __zibra_pc =
-if ((strncmp(__zibra_v27026_bc, "w",
-1) == @as(c_int, 0)) or (strncmp(__zibra_v27026_bc,
+if ((strncmp(__zibra_v27075_bc, "w",
+1) == @as(c_int, 0)) or (strncmp(__zibra_v27075_bc,
 "eval", strlen("eval")) == @as(c_int,
 0))) 391 else 1; continue :__zibra_machine;
 },
@@ -9647,7 +9659,7 @@ __zibra_pc = 394; continue :__zibra_machine;
 },
 396 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "window",
+if (strncmp(__zibra_v27075_bc, "window",
 strlen("window")) == @as(c_int, 0))
 395 else 393; continue :__zibra_machine;
 },
@@ -9659,7 +9671,7 @@ inverse = 0;
 __zibra_pc = 397; continue :__zibra_machine;
 },
 399 => {
-mark(__zibra_v27034_a, __zibra_v27042_b);
+mark(__zibra_v27083_a, __zibra_v27091_b);
 __zibra_pc = 398; continue :__zibra_machine;
 },
 400 => {
@@ -9667,16 +9679,16 @@ inverse = 1;
 __zibra_pc = 399; continue :__zibra_machine;
 },
 401 => {
-__zibra_v27042_b = nextarg(__zibra_v27034_a);
+__zibra_v27091_b = nextarg(__zibra_v27083_a);
 __zibra_pc = 400; continue :__zibra_machine;
 },
 402 => {
-__zibra_v27034_a = nextarg(__zibra_v27026_bc);
+__zibra_v27083_a = nextarg(__zibra_v27075_bc);
 __zibra_pc = 401; continue :__zibra_machine;
 },
 403 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "unmark",
+if (strncmp(__zibra_v27075_bc, "unmark",
 strlen("unmark")) == @as(c_int, 0))
 402 else 1; continue :__zibra_machine;
 },
@@ -9685,8 +9697,8 @@ return 0;
 },
 405 => {
 __zibra_pc =
-if ((strcmp(__zibra_v27026_bc, "quit")
-== @as(c_int, 0)) or (strcmp(__zibra_v27026_bc,
+if ((strcmp(__zibra_v27075_bc, "quit")
+== @as(c_int, 0)) or (strcmp(__zibra_v27075_bc,
 "q") == @as(c_int, 0))) 404 else
 1; continue :__zibra_machine;
 },
@@ -9707,19 +9719,19 @@ __zibra_pc = 406; continue :__zibra_machine;
 },
 410 => {
 __zibra_pc =
-if (strstr(&__zibra_v27026_bc[@as(c_int,
+if (strstr(&__zibra_v27075_bc[@as(c_int,
 5)], "off") != null) 408 else 409;
 continue :__zibra_machine;
 },
 411 => {
 __zibra_pc =
-if (strstr(&__zibra_v27026_bc[@as(c_int,
+if (strstr(&__zibra_v27075_bc[@as(c_int,
 5)], "on") != null) 407 else 410;
 continue :__zibra_machine;
 },
 412 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "quiet",
+if (strncmp(__zibra_v27075_bc, "quiet",
 strlen("quiet")) == @as(c_int, 0))
 411 else 405; continue :__zibra_machine;
 },
@@ -9743,19 +9755,19 @@ __zibra_pc = 413; continue :__zibra_machine;
 },
 418 => {
 __zibra_pc =
-if (strstr(&__zibra_v27026_bc[@as(c_int,
+if (strstr(&__zibra_v27075_bc[@as(c_int,
 7)], "off") != null) 416 else 417;
 continue :__zibra_machine;
 },
 419 => {
 __zibra_pc =
-if (strstr(&__zibra_v27026_bc[@as(c_int,
+if (strstr(&__zibra_v27075_bc[@as(c_int,
 7)], "on") != null) 414 else 418;
 continue :__zibra_machine;
 },
 420 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "verbose",
+if (strncmp(__zibra_v27075_bc, "verbose",
 strlen("verbose")) == @as(c_int,
 0)) 419 else 1; continue :__zibra_machine;
 },
@@ -9763,30 +9775,30 @@ strlen("verbose")) == @as(c_int,
 return 1;
 },
 422 => {
-json(__zibra_v30755_z);
+json(__zibra_v30804_z);
 __zibra_pc = 421; continue :__zibra_machine;
 },
 423 => {
 return 1;
 },
 424 => {
-patterns_json(__zibra_v30755_z);
+patterns_json(__zibra_v30804_z);
 __zibra_pc = 423; continue :__zibra_machine;
 },
 425 => {
 __zibra_pc =
-if (!(strchr(__zibra_v30755_z, ' ')
-!= null) and (findset(__zibra_v30755_z,
+if (!(strchr(__zibra_v30804_z, ' ')
+!= null) and (findset(__zibra_v30804_z,
 0) != null)) 424 else 422; continue
 :__zibra_machine;
 },
 426 => {
-_ = &__zibra_v30755_z;
+_ = &__zibra_v30804_z;
 __zibra_pc = 425; continue :__zibra_machine;
 },
 427 => {
-__zibra_v30755_z =
-(__zibra_v27026_bc + strlen("json "))
+__zibra_v30804_z =
+(__zibra_v27075_bc + strlen("json "))
 + @as(usize, @bitCast(@as(isize,
 @intCast(json_plus))));
 __zibra_pc = 426; continue :__zibra_machine;
@@ -9797,14 +9809,14 @@ __zibra_pc = 421; continue :__zibra_machine;
 },
 429 => {
 __zibra_pc =
-if (strlen(__zibra_v27026_bc) > strlen("json "))
+if (strlen(__zibra_v27075_bc) > strlen("json "))
 427 else 428; continue :__zibra_machine;
 },
 430 => {
 __zibra_pc = if (cnt > @as(c_int, 0)) 429 else 421; continue :__zibra_machine;
 },
 431 => {
-json_plus = @intFromBool(@as(c_int, __zibra_v27026_bc[@as(c_int, 4)]) == @as(c_int, '+'));
+json_plus = @intFromBool(@as(c_int, __zibra_v27075_bc[@as(c_int, 4)]) == @as(c_int, '+'));
 __zibra_pc = 430; continue :__zibra_machine;
 },
 432 => {
@@ -9813,7 +9825,7 @@ __zibra_pc = 431; continue :__zibra_machine;
 },
 433 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "json",
+if (strncmp(__zibra_v27075_bc, "json",
 4) == @as(c_int, 0)) 432 else 1;
 continue :__zibra_machine;
 },
@@ -9838,13 +9850,13 @@ __zibra_pc = 434; continue :__zibra_machine;
 },
 437 => {
 __zibra_pc =
-if (strstr(&__zibra_v27026_bc[@as(c_int,
+if (strstr(&__zibra_v27075_bc[@as(c_int,
 11)], "off") != null) 435 else 436;
 continue :__zibra_machine;
 },
 438 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "json_plus",
+if (strncmp(__zibra_v27075_bc, "json_plus",
 strlen("json_plus")) == @as(c_int,
 0)) 437 else 433; continue :__zibra_machine;
 },
@@ -9861,18 +9873,18 @@ __zibra_pc = 439; continue :__zibra_machine;
 },
 442 => {
 __zibra_pc =
-if (strstr(&__zibra_v27026_bc[@as(c_int,
+if (strstr(&__zibra_v27075_bc[@as(c_int,
 11)], "off") != null) 440 else 441;
 continue :__zibra_machine;
 },
 443 => {
 __zibra_pc =
-if (strncmp(__zibra_v27026_bc, "json_format",
+if (strncmp(__zibra_v27075_bc, "json_format",
 strlen("json_format")) == @as(c_int,
 0)) 442 else 438; continue :__zibra_machine;
 },
 444 => {
-__zibra_pc = switch (@as(c_int, __zibra_v27026_bc.*)) {
+__zibra_pc = switch (@as(c_int, __zibra_v27075_bc.*)) {
 @as(c_int, 'i') => 6,
 @as(c_int, '.') => 8,
 @as(c_int, ':') => 10,
@@ -9945,21 +9957,21 @@ _ = fclose(prog_fd);
 __zibra_pc = 453; continue :__zibra_machine;
 },
 455 => {
-_ = fprintf(prog_fd, "%s\n", __zibra_v27026_bc);
+_ = fprintf(prog_fd, "%s\n", __zibra_v27075_bc);
 __zibra_pc = 454; continue :__zibra_machine;
 },
 456 => {
-__zibra_v27034_a.* = ' ';
+__zibra_v27083_a.* = ' ';
 __zibra_pc = 455; continue :__zibra_machine;
 },
 457 => {
-_ = fprintf(prog_fd, "%s\n", __zibra_v27026_bc);
+_ = fprintf(prog_fd, "%s\n", __zibra_v27075_bc);
 __zibra_pc = 445; continue :__zibra_machine;
 },
 458 => {
 __zibra_pc = if (@as(?*anyopaque, @ptrCast(@alignCast(blk: {
-            const tmp = strstr(__zibra_v27026_bc, "%}");
-            __zibra_v27034_a = tmp;
+            const tmp = strstr(__zibra_v27075_bc, "%}");
+            __zibra_v27083_a = tmp;
             break :blk tmp;
         }))) != @as(?*anyopaque, null)) 456 else 457; continue :__zibra_machine;
 },
@@ -9967,27 +9979,27 @@ __zibra_pc = if (@as(?*anyopaque, @ptrCast(@alignCast(blk: {
 __zibra_pc = if (prog_fd != null) 458 else 444; continue :__zibra_machine;
 },
 460 => {
-_ = &__zibra_v27042_b;
+_ = &__zibra_v27091_b;
 __zibra_pc = 459; continue :__zibra_machine;
 },
 461 => {
-__zibra_v27042_b = undefined;
+__zibra_v27091_b = undefined;
 __zibra_pc = 460; continue :__zibra_machine;
 },
 462 => {
-_ = &__zibra_v27034_a;
+_ = &__zibra_v27083_a;
 __zibra_pc = 461; continue :__zibra_machine;
 },
 463 => {
-__zibra_v27034_a = undefined;
+__zibra_v27083_a = undefined;
 __zibra_pc = 462; continue :__zibra_machine;
 },
 464 => {
-_ = &__zibra_v27026_bc;
+_ = &__zibra_v27075_bc;
 __zibra_pc = 463; continue :__zibra_machine;
 },
 465 => {
-__zibra_v27026_bc = arg_bc;
+__zibra_v27075_bc = arg_bc;
 __zibra_pc = 464; continue :__zibra_machine;
 },
 else => unreachable,
@@ -9996,21 +10008,21 @@ else => unreachable,
 }
 
 pub fn one_command(arg_bc: [*c]u8) callconv(.c) c_int {
-var __zibra_v30829_bc: @TypeOf(arg_bc) = undefined;
-var __zibra_v30837_a: [*c]u8 = undefined;
-var __zibra_v30845_b: [*c]u8 = undefined;
-var __zibra_v30852_i: c_int = undefined;
-var __zibra_v30859_n: c_int = undefined;
-const __zibra_v30865_static_local_dfd = struct {
+var __zibra_v30878_bc: @TypeOf(arg_bc) = undefined;
+var __zibra_v30886_a: [*c]u8 = undefined;
+var __zibra_v30894_b: [*c]u8 = undefined;
+var __zibra_v30901_i: c_int = undefined;
+var __zibra_v30908_n: c_int = undefined;
+const __zibra_v30914_static_local_dfd = struct {
         var dfd: c_int = 0;
     };
-const __zibra_v30874_static_local_s = struct {
+const __zibra_v30923_static_local_s = struct {
         var s: [16]u8 = @import("std").mem.zeroes([16]u8);
     };
-var __zibra_v31386_xx: c_int = undefined;
-var __zibra_v31399_yy: c_int = undefined;
-var __zibra_v31578_ob: [*c]u8 = undefined;
-var __zibra_v31586_oy: [*c]u8 = undefined;
+var __zibra_v31435_xx: c_int = undefined;
+var __zibra_v31448_yy: c_int = undefined;
+var __zibra_v31627_ob: [*c]u8 = undefined;
+var __zibra_v31635_oy: [*c]u8 = undefined;
 var __zibra_pc: usize = 88;
 __zibra_machine: while (true) {
 switch (__zibra_pc) {
@@ -10021,25 +10033,25 @@ unreachable;
 return 1;
 },
 2 => {
-do_script(__zibra_v30829_bc, __zibra_v30837_a, __zibra_v30845_b);
+do_script(__zibra_v30878_bc, __zibra_v30886_a, __zibra_v30894_b);
 __zibra_pc = 1; continue :__zibra_machine;
 },
 3 => {
 __zibra_pc =
-if (!(table[@bitCast(@as(isize, @intCast(__zibra_v30852_i)))].cmd
-!= null) and (__zibra_v30859_n >
+if (!(table[@bitCast(@as(isize, @intCast(__zibra_v30901_i)))].cmd
+!= null) and (__zibra_v30908_n >
 @as(c_int, 0))) 2 else 1; continue
 :__zibra_machine;
 },
 4 => {
 __zibra_pc =
-if ((__zibra_v30859_n > @as(c_int,
+if ((__zibra_v30908_n > @as(c_int,
 0)) and (table[@bitCast(@as(isize,
-@intCast(__zibra_v30852_i)))].cmd
+@intCast(__zibra_v30901_i)))].cmd
 != null)) 35 else 3; continue :__zibra_machine;
 },
 5 => {
-__zibra_v30852_i += 1;
+__zibra_v30901_i += 1;
 __zibra_pc = 4; continue :__zibra_machine;
 },
 6 => {
@@ -10051,36 +10063,36 @@ __zibra_pc = 3; continue :__zibra_machine;
 },
 7 => {
 __zibra_pc =
-if (((((((((((@as(c_int, __zibra_v30829_bc.*)
+if (((((((((((@as(c_int, __zibra_v30878_bc.*)
 != @as(c_int, 'a')) and (@as(c_int,
-__zibra_v30829_bc.*) != @as(c_int,
-'d'))) and (@as(c_int, __zibra_v30829_bc.*)
+__zibra_v30878_bc.*) != @as(c_int,
+'d'))) and (@as(c_int, __zibra_v30878_bc.*)
 != @as(c_int, 'h'))) and (@as(c_int,
-__zibra_v30829_bc.*) != @as(c_int,
-'i'))) and (@as(c_int, __zibra_v30829_bc.*)
+__zibra_v30878_bc.*) != @as(c_int,
+'i'))) and (@as(c_int, __zibra_v30878_bc.*)
 != @as(c_int, 'l'))) and (@as(c_int,
-__zibra_v30829_bc.*) != @as(c_int,
-'p'))) and ((@as(c_int, __zibra_v30829_bc.*)
-!= @as(c_int, 'r')) or ((strncmp(__zibra_v30829_bc,
-"re", 2) == @as(c_int, 0)) and (strncmp(__zibra_v30829_bc,
+__zibra_v30878_bc.*) != @as(c_int,
+'p'))) and ((@as(c_int, __zibra_v30878_bc.*)
+!= @as(c_int, 'r')) or ((strncmp(__zibra_v30878_bc,
+"re", 2) == @as(c_int, 0)) and (strncmp(__zibra_v30878_bc,
 "reset", 5) != @as(c_int, 0)))))
-and (@as(c_int, __zibra_v30829_bc.*)
+and (@as(c_int, __zibra_v30878_bc.*)
 != @as(c_int, '?'))) and (@as(c_int,
-__zibra_v30829_bc.*) != @as(c_int,
+__zibra_v30878_bc.*) != @as(c_int,
 '>'))) and !(inscript != 0)) and
 !(no_match != 0)) 6 else 3; continue
 :__zibra_machine;
 },
 8 => {
-table[@bitCast(@as(isize, @intCast(__zibra_v30852_i)))].f.?(__zibra_v30837_a, __zibra_v30845_b);
+table[@bitCast(@as(isize, @intCast(__zibra_v30901_i)))].f.?(__zibra_v30886_a, __zibra_v30894_b);
 __zibra_pc = 7; continue :__zibra_machine;
 },
 9 => {
-yytext = __zibra_v31586_oy;
+yytext = __zibra_v31635_oy;
 __zibra_pc = 8; continue :__zibra_machine;
 },
 10 => {
-b_cmd = __zibra_v31578_ob;
+b_cmd = __zibra_v31627_ob;
 __zibra_pc = 9; continue :__zibra_machine;
 },
 11 => {
@@ -10103,49 +10115,49 @@ b_cmd = blk: {
 __zibra_pc = 13; continue :__zibra_machine;
 },
 15 => {
-_ = &__zibra_v31586_oy;
+_ = &__zibra_v31635_oy;
 __zibra_pc = 14; continue :__zibra_machine;
 },
 16 => {
-__zibra_v31586_oy = yytext;
+__zibra_v31635_oy = yytext;
 __zibra_pc = 15; continue :__zibra_machine;
 },
 17 => {
-_ = &__zibra_v31578_ob;
+_ = &__zibra_v31627_ob;
 __zibra_pc = 16; continue :__zibra_machine;
 },
 18 => {
-__zibra_v31578_ob = b_cmd;
+__zibra_v31627_ob = b_cmd;
 __zibra_pc = 17; continue :__zibra_machine;
 },
 19 => {
-__zibra_v30845_b.* = '\x00';
+__zibra_v30894_b.* = '\x00';
 __zibra_pc = 18; continue :__zibra_machine;
 },
 20 => {
-__zibra_v30837_a = @ptrCast(@alignCast(&specialcase));
+__zibra_v30886_a = @ptrCast(@alignCast(&specialcase));
 __zibra_pc = 19; continue :__zibra_machine;
 },
 21 => {
 _ = snprintf(@ptrCast(@alignCast(&specialcase)),
 @sizeOf(@TypeOf(specialcase)), "%s %s)",
-__zibra_v30837_a, __zibra_v30845_b);
+__zibra_v30886_a, __zibra_v30894_b);
 __zibra_pc = 20; continue :__zibra_machine;
 },
 22 => {
-__zibra_v30845_b[@bitCast(@as(isize, @intCast(__zibra_v31386_xx - @as(c_int, 1))))] = ' ';
+__zibra_v30894_b[@bitCast(@as(isize, @intCast(__zibra_v31435_xx - @as(c_int, 1))))] = ' ';
 __zibra_pc = 21; continue :__zibra_machine;
 },
 23 => {
 __zibra_pc =
-if ((((__zibra_v31386_xx > @as(c_int,
-2)) and (@as(c_int, __zibra_v30837_a.*)
+if ((((__zibra_v31435_xx > @as(c_int,
+2)) and (@as(c_int, __zibra_v30886_a.*)
 == @as(c_int, '('))) and (@as(c_int,
-__zibra_v30845_b[@bitCast(@as(isize,
-@intCast(__zibra_v31386_xx - @as(c_int,
+__zibra_v30894_b[@bitCast(@as(isize,
+@intCast(__zibra_v31435_xx - @as(c_int,
 1))))]) == @as(c_int, ')'))) and
-((strlen(__zibra_v30837_a) +% @as(usize,
-@bitCast(@as(c_longlong, __zibra_v31386_xx))))
+((strlen(__zibra_v30886_a) +% @as(usize,
+@bitCast(@as(c_longlong, __zibra_v31435_xx))))
 < @as(usize, @bitCast(@as(c_longlong,
 @as(c_int, 2048) - @as(c_int, 2))))))
 22 else 8; continue :__zibra_machine;
@@ -10155,47 +10167,47 @@ __zibra_pc = 21; continue :__zibra_machine;
 
 },
 25 => {
-__zibra_v30837_a[@bitCast(@as(isize, @intCast(__zibra_v31399_yy - @as(c_int, 1))))] = '\x00';
+__zibra_v30886_a[@bitCast(@as(isize, @intCast(__zibra_v31448_yy - @as(c_int, 1))))] = '\x00';
 __zibra_pc = 24; continue :__zibra_machine;
 },
 26 => {
 __zibra_pc =
-if ((((__zibra_v31386_xx == @as(c_int,
-0)) and (__zibra_v31399_yy > @as(c_int,
-2))) and (@as(c_int, __zibra_v30837_a.*)
+if ((((__zibra_v31435_xx == @as(c_int,
+0)) and (__zibra_v31448_yy > @as(c_int,
+2))) and (@as(c_int, __zibra_v30886_a.*)
 == @as(c_int, '('))) and (@as(c_int,
-__zibra_v30837_a[@bitCast(@as(isize,
-@intCast(__zibra_v31399_yy - @as(c_int,
+__zibra_v30886_a[@bitCast(@as(isize,
+@intCast(__zibra_v31448_yy - @as(c_int,
 1))))]) == @as(c_int, ')'))) 25 else
 23; continue :__zibra_machine;
 },
 27 => {
-_ = &__zibra_v31399_yy;
+_ = &__zibra_v31448_yy;
 __zibra_pc = 26; continue :__zibra_machine;
 },
 28 => {
-__zibra_v31399_yy = @bitCast(@as(c_uint, @truncate(strlen(__zibra_v30837_a))));
+__zibra_v31448_yy = @bitCast(@as(c_uint, @truncate(strlen(__zibra_v30886_a))));
 __zibra_pc = 27; continue :__zibra_machine;
 },
 29 => {
-_ = &__zibra_v31386_xx;
+_ = &__zibra_v31435_xx;
 __zibra_pc = 28; continue :__zibra_machine;
 },
 30 => {
-__zibra_v31386_xx = @bitCast(@as(c_uint, @truncate(strlen(__zibra_v30845_b))));
+__zibra_v31435_xx = @bitCast(@as(c_uint, @truncate(strlen(__zibra_v30894_b))));
 __zibra_pc = 29; continue :__zibra_machine;
 },
 31 => {
 __zibra_pc =
-if ((strcmp(__zibra_v30829_bc, "scripts")
+if ((strcmp(__zibra_v30878_bc, "scripts")
 == @as(c_int, 0)) and (strcmp(table
-[@bitCast(@as(isize, @intCast(__zibra_v30852_i)))].cmd,
+[@bitCast(@as(isize, @intCast(__zibra_v30901_i)))].cmd,
 "stretch") == @as(c_int, 0))) 5 else
 30; continue :__zibra_machine;
 },
 32 => {
 _ = fprintf(__acrt_iob_func(2), " at least %d chars\n",
-table[@bitCast(@as(isize, @intCast(__zibra_v30852_i)))].n);
+table[@bitCast(@as(isize, @intCast(__zibra_v30901_i)))].n);
 __zibra_pc = 3; continue :__zibra_machine;
 },
 33 => {
@@ -10204,20 +10216,20 @@ __zibra_pc = 32; continue :__zibra_machine;
 },
 34 => {
 __zibra_pc =
-if (__zibra_v30859_n < table[@bitCast(@as(isize,
-@intCast(__zibra_v30852_i)))].n)
+if (__zibra_v30908_n < table[@bitCast(@as(isize,
+@intCast(__zibra_v30901_i)))].n)
 33 else 31; continue :__zibra_machine;
 },
 35 => {
 __zibra_pc =
-if (strncmp(__zibra_v30829_bc, table
-[@bitCast(@as(isize, @intCast(__zibra_v30852_i)))].cmd,
-@bitCast(@as(c_longlong, __zibra_v30859_n)))
+if (strncmp(__zibra_v30878_bc, table
+[@bitCast(@as(isize, @intCast(__zibra_v30901_i)))].cmd,
+@bitCast(@as(c_longlong, __zibra_v30908_n)))
 == @as(c_int, 0)) 34 else 5; continue
 :__zibra_machine;
 },
 36 => {
-__zibra_v30852_i = 0;
+__zibra_v30901_i = 0;
 __zibra_pc = 4; continue :__zibra_machine;
 },
 37 => {
@@ -10229,21 +10241,21 @@ __zibra_pc = 37; continue :__zibra_machine;
 },
 39 => {
 __zibra_pc =
-if ((@as(c_int, __zibra_v30837_a.*)
+if ((@as(c_int, __zibra_v30886_a.*)
 == @as(c_int, '(')) and (@as(c_int,
-__zibra_v30845_b.*) == @as(c_int,
+__zibra_v30894_b.*) == @as(c_int,
 '('))) 38 else 36; continue :__zibra_machine;
 },
 40 => {
-__zibra_v30859_n = @bitCast(@as(c_uint, @truncate(strlen(__zibra_v30829_bc))));
+__zibra_v30908_n = @bitCast(@as(c_uint, @truncate(strlen(__zibra_v30878_bc))));
 __zibra_pc = 39; continue :__zibra_machine;
 },
 41 => {
-__zibra_v30845_b = nextarg(__zibra_v30837_a);
+__zibra_v30894_b = nextarg(__zibra_v30886_a);
 __zibra_pc = 40; continue :__zibra_machine;
 },
 42 => {
-__zibra_v30837_a = nextarg(__zibra_v30829_bc);
+__zibra_v30886_a = nextarg(__zibra_v30878_bc);
 __zibra_pc = 41; continue :__zibra_machine;
 },
 43 => {
@@ -10253,7 +10265,7 @@ return 0;
 return 1;
 },
 45 => {
-__zibra_pc = switch (pre_scan(__zibra_v30829_bc)) {
+__zibra_pc = switch (pre_scan(__zibra_v30878_bc)) {
 @as(c_int, 0) => 43,
 @as(c_int, 1) => 44,
 else => 42,
@@ -10263,11 +10275,11 @@ else => 42,
 return 1;
 },
 47 => {
-__zibra_v30865_static_local_dfd.dfd = 0;
+__zibra_v30914_static_local_dfd.dfd = 0;
 __zibra_pc = 46; continue :__zibra_machine;
 },
 48 => {
-_ = close(__zibra_v30865_static_local_dfd.dfd);
+_ = close(__zibra_v30914_static_local_dfd.dfd);
 __zibra_pc = 47; continue :__zibra_machine;
 },
 49 => {
@@ -10277,14 +10289,14 @@ __zibra_pc = 48; continue :__zibra_machine;
 50 => {
 __zibra_pc =
 if (@as(usize, @bitCast(@as(c_longlong,
-write(__zibra_v30865_static_local_dfd.dfd,
-@ptrCast(@alignCast(__zibra_v30829_bc)),
-@truncate(strlen(__zibra_v30829_bc))))))
-!= strlen(__zibra_v30829_bc)) 49
+write(__zibra_v30914_static_local_dfd.dfd,
+@ptrCast(@alignCast(__zibra_v30878_bc)),
+@truncate(strlen(__zibra_v30878_bc))))))
+!= strlen(__zibra_v30878_bc)) 49
 else 46; continue :__zibra_machine;
 },
 51 => {
-_ = strcat(__zibra_v30829_bc, "\n");
+_ = strcat(__zibra_v30878_bc, "\n");
 __zibra_pc = 50; continue :__zibra_machine;
 },
 52 => {
@@ -10296,22 +10308,22 @@ __zibra_pc = 52; continue :__zibra_machine;
 },
 54 => {
 __zibra_pc = if ((blk: {
-            const tmp = mkstemp(@ptrCast(@alignCast(&__zibra_v30874_static_local_s.s)));
-            __zibra_v30865_static_local_dfd.dfd = tmp;
+            const tmp = mkstemp(@ptrCast(@alignCast(&__zibra_v30923_static_local_s.s)));
+            __zibra_v30914_static_local_dfd.dfd = tmp;
             break :blk tmp;
         }) < @as(c_int, 0)) 53 else 51; continue :__zibra_machine;
 },
 55 => {
-_ = strcpy(@ptrCast(@alignCast(&__zibra_v30874_static_local_s.s)), "/tmp/_c_XXXXXX");
+_ = strcpy(@ptrCast(@alignCast(&__zibra_v30923_static_local_s.s)), "/tmp/_c_XXXXXX");
 __zibra_pc = 54; continue :__zibra_machine;
 },
 56 => {
 __zibra_pc =
-if ((strncmp(__zibra_v30829_bc, "def",
+if ((strncmp(__zibra_v30878_bc, "def",
 3) == @as(c_int, 0)) and ((@as(c_int,
-__zibra_v30829_bc[@as(c_int, 3)])
+__zibra_v30878_bc[@as(c_int, 3)])
 == @as(c_int, ' ')) or (@as(c_int,
-__zibra_v30829_bc[@as(c_int, 3)])
+__zibra_v30878_bc[@as(c_int, 3)])
 == @as(c_int, '\t')))) 55 else 45;
 continue :__zibra_machine;
 },
@@ -10319,24 +10331,24 @@ continue :__zibra_machine;
 return 1;
 },
 58 => {
-_ = unlink(@ptrCast(@alignCast(&__zibra_v30874_static_local_s.s)));
+_ = unlink(@ptrCast(@alignCast(&__zibra_v30923_static_local_s.s)));
 __zibra_pc = 57; continue :__zibra_machine;
 },
 59 => {
-_ = try_read(@ptrCast(@alignCast(&__zibra_v30874_static_local_s.s)));
+_ = try_read(@ptrCast(@alignCast(&__zibra_v30923_static_local_s.s)));
 __zibra_pc = 58; continue :__zibra_machine;
 },
 60 => {
-__zibra_v30865_static_local_dfd.dfd = 0;
+__zibra_v30914_static_local_dfd.dfd = 0;
 __zibra_pc = 59; continue :__zibra_machine;
 },
 61 => {
-_ = close(__zibra_v30865_static_local_dfd.dfd);
+_ = close(__zibra_v30914_static_local_dfd.dfd);
 __zibra_pc = 60; continue :__zibra_machine;
 },
 62 => {
 __zibra_pc =
-if (strncmp(__zibra_v30829_bc, "end",
+if (strncmp(__zibra_v30878_bc, "end",
 3) == @as(c_int, 0)) 61 else 57;
 continue :__zibra_machine;
 },
@@ -10344,11 +10356,11 @@ continue :__zibra_machine;
 return 1;
 },
 64 => {
-__zibra_v30865_static_local_dfd.dfd = 0;
+__zibra_v30914_static_local_dfd.dfd = 0;
 __zibra_pc = 63; continue :__zibra_machine;
 },
 65 => {
-_ = close(__zibra_v30865_static_local_dfd.dfd);
+_ = close(__zibra_v30914_static_local_dfd.dfd);
 __zibra_pc = 64; continue :__zibra_machine;
 },
 66 => {
@@ -10358,19 +10370,19 @@ __zibra_pc = 65; continue :__zibra_machine;
 67 => {
 __zibra_pc =
 if (@as(usize, @bitCast(@as(c_longlong,
-write(__zibra_v30865_static_local_dfd.dfd,
-@ptrCast(@alignCast(__zibra_v30829_bc)),
-@truncate(strlen(__zibra_v30829_bc))))))
-!= strlen(__zibra_v30829_bc)) 66
+write(__zibra_v30914_static_local_dfd.dfd,
+@ptrCast(@alignCast(__zibra_v30878_bc)),
+@truncate(strlen(__zibra_v30878_bc))))))
+!= strlen(__zibra_v30878_bc)) 66
 else 62; continue :__zibra_machine;
 },
 68 => {
-_ = strcat(__zibra_v30829_bc, "\n");
+_ = strcat(__zibra_v30878_bc, "\n");
 __zibra_pc = 67; continue :__zibra_machine;
 },
 69 => {
 __zibra_pc =
-if (__zibra_v30865_static_local_dfd.dfd
+if (__zibra_v30914_static_local_dfd.dfd
 != @as(c_int, 0)) 68 else 56; continue
 :__zibra_machine;
 },
@@ -10412,67 +10424,67 @@ __zibra_pc = 72; continue :__zibra_machine;
 },
 74 => {
 __zibra_pc =
-if ((strcmp(__zibra_v30829_bc, "%{")
+if ((strcmp(__zibra_v30878_bc, "%{")
 != @as(c_int, 0)) and !(prog_fd !=
 null)) 73 else 71; continue :__zibra_machine;
 },
 75 => {
-_ = strncpy(__zibra_v30829_bc, dflt, 2048);
+_ = strncpy(__zibra_v30878_bc, dflt, 2048);
 __zibra_pc = 74; continue :__zibra_machine;
 },
 76 => {
 __zibra_pc =
-if ((strlen(__zibra_v30829_bc) ==
+if ((strlen(__zibra_v30878_bc) ==
 @as(usize, 0)) and (strlen(dflt)
 > @as(usize, 0))) 75 else 74; continue
 :__zibra_machine;
 },
 77 => {
-_ = &__zibra_v30874_static_local_s;
+_ = &__zibra_v30923_static_local_s;
 __zibra_pc = 76; continue :__zibra_machine;
 },
 78 => {
-_ = &__zibra_v30865_static_local_dfd;
+_ = &__zibra_v30914_static_local_dfd;
 __zibra_pc = 77; continue :__zibra_machine;
 },
 79 => {
-_ = &__zibra_v30859_n;
+_ = &__zibra_v30908_n;
 __zibra_pc = 78; continue :__zibra_machine;
 },
 80 => {
-__zibra_v30859_n = undefined;
+__zibra_v30908_n = undefined;
 __zibra_pc = 79; continue :__zibra_machine;
 },
 81 => {
-_ = &__zibra_v30852_i;
+_ = &__zibra_v30901_i;
 __zibra_pc = 80; continue :__zibra_machine;
 },
 82 => {
-__zibra_v30852_i = undefined;
+__zibra_v30901_i = undefined;
 __zibra_pc = 81; continue :__zibra_machine;
 },
 83 => {
-_ = &__zibra_v30845_b;
+_ = &__zibra_v30894_b;
 __zibra_pc = 82; continue :__zibra_machine;
 },
 84 => {
-__zibra_v30845_b = undefined;
+__zibra_v30894_b = undefined;
 __zibra_pc = 83; continue :__zibra_machine;
 },
 85 => {
-_ = &__zibra_v30837_a;
+_ = &__zibra_v30886_a;
 __zibra_pc = 84; continue :__zibra_machine;
 },
 86 => {
-__zibra_v30837_a = undefined;
+__zibra_v30886_a = undefined;
 __zibra_pc = 85; continue :__zibra_machine;
 },
 87 => {
-_ = &__zibra_v30829_bc;
+_ = &__zibra_v30878_bc;
 __zibra_pc = 86; continue :__zibra_machine;
 },
 88 => {
-__zibra_v30829_bc = arg_bc;
+__zibra_v30878_bc = arg_bc;
 __zibra_pc = 87; continue :__zibra_machine;
 },
 else => unreachable,
@@ -12337,12 +12349,12 @@ pub export fn @"noreturn"() void {
     exit(1);
 }
 pub export fn cobra_main() void {
-var __zibra_v40052_ch: c_int = undefined;
-var __zibra_v40059_i: c_int = undefined;
-var __zibra_v40066_n: c_int = undefined;
-var __zibra_v40073_m: c_int = undefined;
-var __zibra_v40081_h_ptr: [*c]History = undefined;
-var __zibra_v40090_buf: [2048]u8 = undefined;
+var __zibra_v40101_ch: c_int = undefined;
+var __zibra_v40108_i: c_int = undefined;
+var __zibra_v40115_n: c_int = undefined;
+var __zibra_v40122_m: c_int = undefined;
+var __zibra_v40130_h_ptr: [*c]History = undefined;
+var __zibra_v40139_buf: [2048]u8 = undefined;
 var __zibra_pc: usize = 124;
 __zibra_machine: while (true) {
 switch (__zibra_pc) {
@@ -12368,18 +12380,18 @@ p_stop = 0;
 __zibra_pc = 4; continue :__zibra_machine;
 },
 6 => {
-__zibra_v40081_h_ptr = null;
+__zibra_v40130_h_ptr = null;
 __zibra_pc = 5; continue :__zibra_machine;
 },
 7 => {
 __zibra_pc =
-if (!(one_line(trimline(@ptrCast(@alignCast(&__zibra_v40090_buf))))
+if (!(one_line(trimline(@ptrCast(@alignCast(&__zibra_v40139_buf))))
 != 0)) 3 else 6; continue :__zibra_machine;
 },
 8 => {
 __zibra_pc =
-if (!(fgets(@ptrCast(@alignCast(&__zibra_v40090_buf)),
-@bitCast(@as(c_uint, @truncate(@sizeOf(@TypeOf(__zibra_v40090_buf))))),
+if (!(fgets(@ptrCast(@alignCast(&__zibra_v40139_buf)),
+@bitCast(@as(c_uint, @truncate(@sizeOf(@TypeOf(__zibra_v40139_buf))))),
 __acrt_iob_func(0)) != null)) 3 else
 7; continue :__zibra_machine;
 },
@@ -12396,17 +12408,17 @@ __zibra_pc = if (true) 68 else 7; continue :__zibra_machine;
 },
 12 => {
 __zibra_pc =
-if (!(((__zibra_v40052_ch != @as(c_int,
+if (!(((__zibra_v40101_ch != @as(c_int,
 '\n')) and (@as(c_ulonglong, @bitCast(@as(c_longlong,
-__zibra_v40066_n))) < @sizeOf(@TypeOf(__zibra_v40090_buf))))
+__zibra_v40115_n))) < @sizeOf(@TypeOf(__zibra_v40139_buf))))
 and (p_stop < @as(c_int, 10)))) 7
 else 11; continue :__zibra_machine;
 },
 13 => {
-__zibra_pc = if (__zibra_v40059_i < __zibra_v40073_m) 15 else 12; continue :__zibra_machine;
+__zibra_pc = if (__zibra_v40108_i < __zibra_v40122_m) 15 else 12; continue :__zibra_machine;
 },
 14 => {
-__zibra_v40059_i += 1;
+__zibra_v40108_i += 1;
 __zibra_pc = 13; continue :__zibra_machine;
 },
 15 => {
@@ -12414,14 +12426,14 @@ _ = putchar(8);
 __zibra_pc = 14; continue :__zibra_machine;
 },
 16 => {
-__zibra_v40059_i = 0;
+__zibra_v40108_i = 0;
 __zibra_pc = 13; continue :__zibra_machine;
 },
 17 => {
-__zibra_pc = if (__zibra_v40059_i < __zibra_v40073_m) 19 else 16; continue :__zibra_machine;
+__zibra_pc = if (__zibra_v40108_i < __zibra_v40122_m) 19 else 16; continue :__zibra_machine;
 },
 18 => {
-__zibra_v40059_i += 1;
+__zibra_v40108_i += 1;
 __zibra_pc = 17; continue :__zibra_machine;
 },
 19 => {
@@ -12429,24 +12441,24 @@ _ = putchar(' ');
 __zibra_pc = 18; continue :__zibra_machine;
 },
 20 => {
-__zibra_v40059_i = 0;
+__zibra_v40108_i = 0;
 __zibra_pc = 17; continue :__zibra_machine;
 },
 21 => {
 _ = printf("%c%s %s", @as(c_int,
 13), if (prog_fd != null) @as([*c]u8,
 @constCast("")) else @as([*c]u8,
-@constCast(":")), @as([*c]u8, @ptrCast(@alignCast(&__zibra_v40090_buf))));
+@constCast(":")), @as([*c]u8, @ptrCast(@alignCast(&__zibra_v40139_buf))));
 __zibra_pc = 20; continue :__zibra_machine;
 },
 22 => {
-__zibra_v40073_m = 1;
+__zibra_v40122_m = 1;
 __zibra_pc = 21; continue :__zibra_machine;
 },
 23 => {
-__zibra_v40090_buf[
+__zibra_v40139_buf[
                                     @bitCast(@as(isize, @intCast(blk_1: {
-                                        const ref = &__zibra_v40066_n;
+                                        const ref = &__zibra_v40115_n;
                                         ref.* -= 1;
                                         break :blk_1 ref.*;
                                     })))
@@ -12454,12 +12466,12 @@ __zibra_v40090_buf[
 __zibra_pc = 22; continue :__zibra_machine;
 },
 24 => {
-__zibra_pc = if (__zibra_v40066_n > @as(c_int, 0)) 23 else 21; continue :__zibra_machine;
+__zibra_pc = if (__zibra_v40115_n > @as(c_int, 0)) 23 else 21; continue :__zibra_machine;
 },
 25 => {
-__zibra_v40090_buf[
+__zibra_v40139_buf[
                                 @bitCast(@as(isize, @intCast(blk_1: {
-                                    const ref = &__zibra_v40066_n;
+                                    const ref = &__zibra_v40115_n;
                                     ref.* -= 1;
                                     break :blk_1 ref.*;
                                 })))
@@ -12468,38 +12480,38 @@ __zibra_pc = 24; continue :__zibra_machine;
 },
 26 => {
 _ = memset(@ptrCast(@alignCast(@as(
-[*c]u8, @ptrCast(@alignCast(&__zibra_v40090_buf))))),
-0, @sizeOf(@TypeOf(__zibra_v40090_buf)));
+[*c]u8, @ptrCast(@alignCast(&__zibra_v40139_buf))))),
+0, @sizeOf(@TypeOf(__zibra_v40139_buf)));
 __zibra_pc = 21; continue :__zibra_machine;
 },
 27 => {
-__zibra_v40073_m =
-@bitCast(@as(c_uint, @truncate(strlen(@ptrCast(@alignCast(&__zibra_v40090_buf))))));
+__zibra_v40122_m =
+@bitCast(@as(c_uint, @truncate(strlen(@ptrCast(@alignCast(&__zibra_v40139_buf))))));
 __zibra_pc = 26; continue :__zibra_machine;
 },
 28 => {
-__zibra_v40066_n = 0;
+__zibra_v40115_n = 0;
 __zibra_pc = 27; continue :__zibra_machine;
 },
 29 => {
-__zibra_v40066_n += 1;
+__zibra_v40115_n += 1;
 __zibra_pc = 21; continue :__zibra_machine;
 },
 30 => {
-__zibra_pc = if (__zibra_v40066_n > @as(c_int, 0)) 29 else 21; continue :__zibra_machine;
+__zibra_pc = if (__zibra_v40115_n > @as(c_int, 0)) 29 else 21; continue :__zibra_machine;
 },
 31 => {
 __zibra_pc =
-if ((__zibra_v40066_n >= @as(c_int,
-0)) and (@as(c_int, __zibra_v40090_buf
-[@bitCast(@as(isize, @intCast(__zibra_v40066_n)))])
+if ((__zibra_v40115_n >= @as(c_int,
+0)) and (@as(c_int, __zibra_v40139_buf
+[@bitCast(@as(isize, @intCast(__zibra_v40115_n)))])
 != @as(c_int, ' '))) 32 else 30;
 continue :__zibra_machine;
 },
 32 => {
-__zibra_v40090_buf[
+__zibra_v40139_buf[
                                     @bitCast(@as(isize, @intCast(blk_1: {
-                                        const ref = &__zibra_v40066_n;
+                                        const ref = &__zibra_v40115_n;
                                         const tmp = ref.*;
                                         ref.* -= 1;
                                         break :blk_1 tmp;
@@ -12508,14 +12520,14 @@ __zibra_v40090_buf[
 __zibra_pc = 31; continue :__zibra_machine;
 },
 33 => {
-__zibra_v40073_m =
-@bitCast(@as(c_uint, @truncate(strlen(@ptrCast(@alignCast(&__zibra_v40090_buf))))));
+__zibra_v40122_m =
+@bitCast(@as(c_uint, @truncate(strlen(@ptrCast(@alignCast(&__zibra_v40139_buf))))));
 __zibra_pc = 31; continue :__zibra_machine;
 },
 34 => {
-__zibra_v40090_buf[
+__zibra_v40139_buf[
                                 @bitCast(@as(isize, @intCast(blk_1: {
-                                    const ref = &__zibra_v40066_n;
+                                    const ref = &__zibra_v40115_n;
                                     ref.* -= 1;
                                     break :blk_1 ref.*;
                                 })))
@@ -12523,53 +12535,53 @@ __zibra_v40090_buf[
 __zibra_pc = 33; continue :__zibra_machine;
 },
 35 => {
-__zibra_v40066_n =
-@bitCast(@as(c_uint, @truncate(strlen(@ptrCast(@alignCast(&__zibra_v40090_buf))))));
+__zibra_v40115_n =
+@bitCast(@as(c_uint, @truncate(strlen(@ptrCast(@alignCast(&__zibra_v40139_buf))))));
 __zibra_pc = 21; continue :__zibra_machine;
 },
 36 => {
-_ = snprintf(@ptrCast(@alignCast(&__zibra_v40090_buf)),
-@sizeOf(@TypeOf(__zibra_v40090_buf)),
-"%s", __zibra_v40081_h_ptr.*.s);
+_ = snprintf(@ptrCast(@alignCast(&__zibra_v40139_buf)),
+@sizeOf(@TypeOf(__zibra_v40139_buf)),
+"%s", __zibra_v40130_h_ptr.*.s);
 __zibra_pc = 35; continue :__zibra_machine;
 },
 37 => {
 _ = memset(@ptrCast(@alignCast(@as(
-[*c]u8, @ptrCast(@alignCast(&__zibra_v40090_buf))))),
-0, @sizeOf(@TypeOf(__zibra_v40090_buf)));
+[*c]u8, @ptrCast(@alignCast(&__zibra_v40139_buf))))),
+0, @sizeOf(@TypeOf(__zibra_v40139_buf)));
 __zibra_pc = 36; continue :__zibra_machine;
 },
 38 => {
-__zibra_v40073_m =
-@bitCast(@as(c_uint, @truncate(strlen(@ptrCast(@alignCast(&__zibra_v40090_buf))))));
+__zibra_v40122_m =
+@bitCast(@as(c_uint, @truncate(strlen(@ptrCast(@alignCast(&__zibra_v40139_buf))))));
 __zibra_pc = 37; continue :__zibra_machine;
 },
 39 => {
 __zibra_pc =
-if ((__zibra_v40081_h_ptr != null)
-and (strlen(__zibra_v40081_h_ptr.*.s)
-< @sizeOf(@TypeOf(__zibra_v40090_buf))))
+if ((__zibra_v40130_h_ptr != null)
+and (strlen(__zibra_v40130_h_ptr.*.s)
+< @sizeOf(@TypeOf(__zibra_v40139_buf))))
 38 else 11; continue :__zibra_machine;
 },
 40 => {
-__zibra_v40081_h_ptr = __zibra_v40081_h_ptr.*.prv;
+__zibra_v40130_h_ptr = __zibra_v40130_h_ptr.*.prv;
 __zibra_pc = 39; continue :__zibra_machine;
 },
 41 => {
-__zibra_v40081_h_ptr = h_last;
+__zibra_v40130_h_ptr = h_last;
 __zibra_pc = 39; continue :__zibra_machine;
 },
 42 => {
-__zibra_pc = if (!(__zibra_v40081_h_ptr != null)) 41 else 39; continue :__zibra_machine;
+__zibra_pc = if (!(__zibra_v40130_h_ptr != null)) 41 else 39; continue :__zibra_machine;
 },
 43 => {
 __zibra_pc =
-if ((__zibra_v40081_h_ptr != null)
-and (__zibra_v40081_h_ptr.*.prv !=
+if ((__zibra_v40130_h_ptr != null)
+and (__zibra_v40130_h_ptr.*.prv !=
 null)) 40 else 42; continue :__zibra_machine;
 },
 44 => {
-__zibra_v40081_h_ptr = __zibra_v40081_h_ptr.*.nxt;
+__zibra_v40130_h_ptr = __zibra_v40130_h_ptr.*.nxt;
 __zibra_pc = 39; continue :__zibra_machine;
 },
 45 => {
@@ -12577,29 +12589,29 @@ __zibra_pc = 21; continue :__zibra_machine;
 
 },
 46 => {
-__zibra_v40081_h_ptr = null;
+__zibra_v40130_h_ptr = null;
 __zibra_pc = 45; continue :__zibra_machine;
 },
 47 => {
 _ = memset(@ptrCast(@alignCast(@as(
-[*c]u8, @ptrCast(@alignCast(&__zibra_v40090_buf))))),
-0, @sizeOf(@TypeOf(__zibra_v40090_buf)));
+[*c]u8, @ptrCast(@alignCast(&__zibra_v40139_buf))))),
+0, @sizeOf(@TypeOf(__zibra_v40139_buf)));
 __zibra_pc = 46; continue :__zibra_machine;
 },
 48 => {
-__zibra_v40073_m =
-@bitCast(@as(c_uint, @truncate(strlen(@ptrCast(@alignCast(&__zibra_v40090_buf))))));
+__zibra_v40122_m =
+@bitCast(@as(c_uint, @truncate(strlen(@ptrCast(@alignCast(&__zibra_v40139_buf))))));
 __zibra_pc = 47; continue :__zibra_machine;
 },
 49 => {
-__zibra_v40066_n = 0;
+__zibra_v40115_n = 0;
 __zibra_pc = 48; continue :__zibra_machine;
 },
 50 => {
-__zibra_pc = if (__zibra_v40081_h_ptr.*.nxt != null) 44 else 49; continue :__zibra_machine;
+__zibra_pc = if (__zibra_v40130_h_ptr.*.nxt != null) 44 else 49; continue :__zibra_machine;
 },
 51 => {
-__zibra_pc = if (__zibra_v40081_h_ptr != null) 50 else 39; continue :__zibra_machine;
+__zibra_pc = if (__zibra_v40130_h_ptr != null) 50 else 39; continue :__zibra_machine;
 },
 52 => {
 __zibra_pc = 24; continue :__zibra_machine;
@@ -12618,9 +12630,9 @@ else => 39,
 __zibra_pc = if (fgetc(__acrt_iob_func(0)) != @as(c_int, 91)) 11 else 53; continue :__zibra_machine;
 },
 55 => {
-__zibra_v40090_buf[
+__zibra_v40139_buf[
                                 @bitCast(@as(isize, @intCast(blk_1: {
-                                    const ref = &__zibra_v40066_n;
+                                    const ref = &__zibra_v40115_n;
                                     ref.* -= 1;
                                     break :blk_1 ref.*;
                                 })))
@@ -12632,7 +12644,7 @@ __zibra_pc = 12; continue :__zibra_machine;
 
 },
 57 => {
-_ = putchar(__zibra_v40052_ch);
+_ = putchar(__zibra_v40101_ch);
 __zibra_pc = 56; continue :__zibra_machine;
 },
 58 => {
@@ -12647,14 +12659,14 @@ __zibra_pc = 12; continue :__zibra_machine;
 
 },
 61 => {
-_ = putchar(__zibra_v40052_ch);
+_ = putchar(__zibra_v40101_ch);
 __zibra_pc = 60; continue :__zibra_machine;
 },
 62 => {
 __zibra_pc = if (!(no_echo != 0)) 61 else 60; continue :__zibra_machine;
 },
 63 => {
-__zibra_pc = switch (__zibra_v40052_ch) {
+__zibra_pc = switch (__zibra_v40101_ch) {
 @as(c_int, 127), @as(c_int, 8) => 25,
 @as(c_int, 21) => 28,
 @as(c_int, 23) => 34,
@@ -12664,14 +12676,14 @@ else => 62,
 }; continue :__zibra_machine;
 },
 64 => {
-__zibra_v40090_buf[
+__zibra_v40139_buf[
                     @bitCast(@as(isize, @intCast(blk: {
-                        const ref = &__zibra_v40066_n;
+                        const ref = &__zibra_v40115_n;
                         const tmp = ref.*;
                         ref.* += 1;
                         break :blk tmp;
                     })))
-                ] = @bitCast(@as(i8, @truncate(__zibra_v40052_ch)));
+                ] = @bitCast(@as(i8, @truncate(__zibra_v40101_ch)));
 __zibra_pc = 63; continue :__zibra_machine;
 },
 65 => {
@@ -12679,7 +12691,7 @@ _ = signal(2, ihandler);
 __zibra_pc = 64; continue :__zibra_machine;
 },
 66 => {
-__zibra_v40052_ch = fgetc(__acrt_iob_func(0));
+__zibra_v40101_ch = fgetc(__acrt_iob_func(0));
 __zibra_pc = 65; continue :__zibra_machine;
 },
 67 => {
@@ -12687,17 +12699,17 @@ _ = signal(2, @ptrFromInt(@as(usize, @intCast(@as(c_int, 1)))));
 __zibra_pc = 66; continue :__zibra_machine;
 },
 68 => {
-__zibra_v40073_m = 0;
+__zibra_v40122_m = 0;
 __zibra_pc = 67; continue :__zibra_machine;
 },
 69 => {
 _ = memset(@ptrCast(@alignCast(@as(
-[*c]u8, @ptrCast(@alignCast(&__zibra_v40090_buf))))),
-0, @sizeOf(@TypeOf(__zibra_v40090_buf)));
+[*c]u8, @ptrCast(@alignCast(&__zibra_v40139_buf))))),
+0, @sizeOf(@TypeOf(__zibra_v40139_buf)));
 __zibra_pc = 11; continue :__zibra_machine;
 },
 70 => {
-__zibra_v40066_n = 0;
+__zibra_v40115_n = 0;
 __zibra_pc = 69; continue :__zibra_machine;
 },
 71 => {
@@ -12745,11 +12757,11 @@ done();
 __zibra_pc = 81; continue :__zibra_machine;
 },
 83 => {
-_ = one_line(trimline(@ptrCast(@alignCast(&__zibra_v40090_buf))));
+_ = one_line(trimline(@ptrCast(@alignCast(&__zibra_v40139_buf))));
 __zibra_pc = 82; continue :__zibra_machine;
 },
 84 => {
-_ = strcpy(@ptrCast(@alignCast(&__zibra_v40090_buf)), cobra_commands);
+_ = strcpy(@ptrCast(@alignCast(&__zibra_v40139_buf)), cobra_commands);
 __zibra_pc = 83; continue :__zibra_machine;
 },
 85 => {
@@ -12768,12 +12780,12 @@ __zibra_pc = 87; continue :__zibra_machine;
 },
 89 => {
 _ = printf("cobra: command too long (max %d chars)\n",
-@as(c_int, @bitCast(@as(c_uint, @truncate(@sizeOf(@TypeOf(__zibra_v40090_buf)))))));
+@as(c_int, @bitCast(@as(c_uint, @truncate(@sizeOf(@TypeOf(__zibra_v40139_buf)))))));
 __zibra_pc = 88; continue :__zibra_machine;
 },
 90 => {
 __zibra_pc =
-if (strlen(cobra_commands) >= @sizeOf(@TypeOf(__zibra_v40090_buf)))
+if (strlen(cobra_commands) >= @sizeOf(@TypeOf(__zibra_v40139_buf)))
 89 else 86; continue :__zibra_machine;
 },
 91 => {
@@ -12872,51 +12884,51 @@ ctokens(1);
 __zibra_pc = 111; continue :__zibra_machine;
 },
 113 => {
-_ = &__zibra_v40090_buf;
+_ = &__zibra_v40139_buf;
 __zibra_pc = 112; continue :__zibra_machine;
 },
 114 => {
-__zibra_v40090_buf = undefined;
+__zibra_v40139_buf = undefined;
 __zibra_pc = 113; continue :__zibra_machine;
 },
 115 => {
-_ = &__zibra_v40081_h_ptr;
+_ = &__zibra_v40130_h_ptr;
 __zibra_pc = 114; continue :__zibra_machine;
 },
 116 => {
-__zibra_v40081_h_ptr = null;
+__zibra_v40130_h_ptr = null;
 __zibra_pc = 115; continue :__zibra_machine;
 },
 117 => {
-_ = &__zibra_v40073_m;
+_ = &__zibra_v40122_m;
 __zibra_pc = 116; continue :__zibra_machine;
 },
 118 => {
-__zibra_v40073_m = undefined;
+__zibra_v40122_m = undefined;
 __zibra_pc = 117; continue :__zibra_machine;
 },
 119 => {
-_ = &__zibra_v40066_n;
+_ = &__zibra_v40115_n;
 __zibra_pc = 118; continue :__zibra_machine;
 },
 120 => {
-__zibra_v40066_n = undefined;
+__zibra_v40115_n = undefined;
 __zibra_pc = 119; continue :__zibra_machine;
 },
 121 => {
-_ = &__zibra_v40059_i;
+_ = &__zibra_v40108_i;
 __zibra_pc = 120; continue :__zibra_machine;
 },
 122 => {
-__zibra_v40059_i = undefined;
+__zibra_v40108_i = undefined;
 __zibra_pc = 121; continue :__zibra_machine;
 },
 123 => {
-_ = &__zibra_v40052_ch;
+_ = &__zibra_v40101_ch;
 __zibra_pc = 122; continue :__zibra_machine;
 },
 124 => {
-__zibra_v40052_ch = undefined;
+__zibra_v40101_ch = undefined;
 __zibra_pc = 123; continue :__zibra_machine;
 },
 else => unreachable,
@@ -13448,6 +13460,248 @@ pub const sched_param = struct_sched_param;
 pub const TokenStream = enum_TokenStream;
 pub const re_pattern_buffer = struct_re_pattern_buffer;
 pub const termios = struct_termios;
+
+// Zibra vectorised C string primitives (Apache-2.0); generated, do not edit.
+// Source: tools/libc_scanners_impl.zig, injected by tools/libc_scanners.zig.
+const zibra_libc = struct {
+// SPDX-License-Identifier: Apache-2.0
+
+// Zibra's vectorised C string primitives. `tools/libc_scanners.zig` embeds this
+// file verbatim into every translated unit that declares the six C functions,
+// wrapped in the `zibra_libc` container that opens just above it. Read this
+// file as that container's body: no imports beyond `std` and `builtin`, and no
+// test blocks, because every scanned unit carries this text verbatim.
+//
+// Every name here carries a `zb_` prefix. A translated unit declares globals
+// with short C names (`stop`, `n`, `c`, ...), and Zig rejects a local or a
+// parameter that shadows a declaration of an enclosing container, so the
+// helpers keep a namespace the C source cannot occupy.
+//
+// Page safety: a 16-byte vector load starts at `zb_p + zb_i` only when all 16
+// bytes lie in the 4096-byte page that contains `zb_p + zb_i`. The guard uses
+// 4096 rather than the host page size, so a target with 16 KiB pages is
+// covered too. A load that cannot be issued as a vector goes through the
+// scalar path, which reads exactly up to the terminating NUL, as C permits.
+//
+// Semantics are the C semantics: bytes compare as unsigned char, `n == 0`
+// compares equal, `strncpy` pads with zeros up to `n`, `strchr(s, 0)` finds the
+// terminator and `strstr` with an empty needle returns the haystack. Nothing
+// checks for a null argument; C passes such a pointer at its own risk.
+const zb_builtin = @import("builtin");
+const zb_std = @import("std");
+const zb_assert = zb_std.debug.assert;
+
+/// Bytes per vector load.
+const zb_lanes = 16;
+/// Vector type used for every block operation.
+const zb_vec = @Vector(zb_lanes, u8);
+/// Granularity of the load guard, independent of the host page size.
+const zb_page_size = 4096;
+/// Vector paths are compiled for x86-64 only; every other target is scalar.
+const zb_vector = zb_builtin.cpu.arch == .x86_64;
+/// A block of 16 zero bytes.
+const zb_zero: zb_vec = @splat(0);
+
+/// Bytes available from `zb_address` to the end of its 4096-byte page.
+inline fn zb_room(zb_address: usize) usize {
+    return zb_page_size - (zb_address & (zb_page_size - 1));
+}
+
+/// `zb_p[zb_i..zb_i+16]` as a vector, or null when that would cross a 4096-byte
+/// page. This is exactly `room >= 16 and zb_i + 16 <= room` with `room`
+/// measured once at `zb_p`.
+inline fn zb_load(zb_p: [*]const u8, zb_i: usize) ?zb_vec {
+    if (comptime !zb_vector) return null;
+    if (zb_room(@intFromPtr(zb_p) + zb_i) < zb_lanes) return null;
+    return zb_p[zb_i..][0..zb_lanes].*;
+}
+
+/// Bit `k` is set when byte `k` of the block is zero.
+inline fn zb_zeros(zb_v: zb_vec) u16 {
+    return @bitCast(zb_v == zb_zero);
+}
+
+/// Bit `k` is set when byte `k` of the block at `zb_i` is `zb_a` or `zb_b`, or
+/// null when the block cannot be loaded inside one 4096-byte page.
+inline fn zb_match(zb_p: [*]const u8, zb_i: usize, zb_a: u8, zb_b: u8) ?u16 {
+    const zb_v = zb_load(zb_p, zb_i) orelse return null;
+    const zb_hits: @Vector(zb_lanes, bool) =
+        (zb_v == @as(zb_vec, @splat(zb_a))) | (zb_v == @as(zb_vec, @splat(zb_b)));
+    return @bitCast(zb_hits);
+}
+
+/// Offset of the first byte where `zb_a` and `zb_b` differ or terminate, or
+/// `zb_lanes` when the blocks are equal and neither holds a terminator.
+inline fn zb_first(zb_a: zb_vec, zb_b: zb_vec) usize {
+    const zb_differing: @Vector(zb_lanes, bool) = zb_a != zb_b;
+    const zb_ended: @Vector(zb_lanes, bool) = (zb_a == zb_zero) | (zb_b == zb_zero);
+    const zb_stop: u16 = @bitCast(zb_differing | zb_ended);
+    return if (zb_stop == 0) zb_lanes else @ctz(zb_stop);
+}
+
+/// Offset in the block at `zb_i` where `zb_x` and `zb_y` first differ or
+/// terminate, within the `zb_n - zb_i` bytes the caller allows; null when no
+/// vector compare applies because a load would cross a page or the block does
+/// not fit.
+inline fn zb_compare_block(zb_x: [*]const u8, zb_y: [*]const u8, zb_i: usize, zb_n: usize) ?usize {
+    if (comptime !zb_vector) return null;
+    if (zb_n - zb_i < zb_lanes) return null;
+    const zb_vx = zb_load(zb_x, zb_i) orelse return null;
+    const zb_vy = zb_load(zb_y, zb_i) orelse return null;
+    return zb_first(zb_vx, zb_vy);
+}
+
+/// The C comparison result of two unsigned bytes: -1, 0 or 1.
+inline fn zb_order(zb_a: u8, zb_b: u8) c_int {
+    if (zb_a < zb_b) return -1;
+    if (zb_a > zb_b) return 1;
+    return 0;
+}
+
+/// The C `strlen`: the number of bytes before the terminating NUL.
+pub fn zb_strlen(zb_s: [*c]const u8) usize {
+    const zb_p: [*]const u8 = @ptrCast(zb_s);
+    var zb_i: usize = 0;
+    while (true) {
+        if (zb_load(zb_p, zb_i)) |zb_v| {
+            const zb_mask = zb_zeros(zb_v);
+            if (zb_mask != 0) return zb_i + @as(usize, @ctz(zb_mask));
+            zb_i += zb_lanes;
+        } else {
+            if (zb_p[zb_i] == 0) return zb_i;
+            zb_i += 1;
+        }
+    }
+}
+
+/// The C `strncmp`: at most `zb_n` bytes, unsigned comparison, 0 when equal,
+/// including when `zb_n == 0`.
+pub fn zb_strncmp(zb_a: [*c]const u8, zb_b: [*c]const u8, zb_n: usize) c_int {
+    const zb_x: [*]const u8 = @ptrCast(zb_a);
+    const zb_y: [*]const u8 = @ptrCast(zb_b);
+    var zb_i: usize = 0;
+    while (zb_i < zb_n) {
+        // The block resolves at its first difference or terminator, so one
+        // vector compare covers the whole block.
+        if (zb_compare_block(zb_x, zb_y, zb_i, zb_n)) |zb_stop| {
+            if (zb_stop == zb_lanes) {
+                zb_i += zb_lanes;
+                continue;
+            }
+            return zb_order(zb_x[zb_i + zb_stop], zb_y[zb_i + zb_stop]);
+        }
+        const zb_cx = zb_x[zb_i];
+        const zb_cy = zb_y[zb_i];
+        if (zb_cx != zb_cy) return zb_order(zb_cx, zb_cy);
+        if (zb_cx == 0) return 0;
+        zb_i += 1;
+    }
+    return 0;
+}
+
+/// The C `strcmp`: compares two C strings as unsigned bytes. Like the Zig
+/// runtime shim it replaced, the result is exactly -1, 0 or 1.
+pub fn zb_strcmp(zb_a: [*c]const u8, zb_b: [*c]const u8) c_int {
+    return zb_strncmp(zb_a, zb_b, zb_std.math.maxInt(usize));
+}
+
+/// The C `strchr`: the first byte equal to `zb_c` (its low byte, so `0` finds
+/// the terminating NUL) or null.
+pub fn zb_strchr(zb_s: [*c]const u8, zb_c: c_int) [*c]u8 {
+    const zb_p: [*]const u8 = @ptrCast(zb_s);
+    const zb_target: u8 = @truncate(@as(c_uint, @bitCast(zb_c)));
+    var zb_i: usize = 0;
+    while (true) {
+        if (zb_match(zb_p, zb_i, zb_target, 0)) |zb_mask| {
+            if (zb_mask == 0) {
+                zb_i += zb_lanes;
+                continue;
+            }
+            const zb_k = @as(usize, @ctz(zb_mask));
+            return if (zb_p[zb_i + zb_k] == zb_target) @constCast(&zb_p[zb_i + zb_k]) else null;
+        }
+        const zb_byte = zb_p[zb_i];
+        if (zb_byte == zb_target) return @constCast(&zb_p[zb_i]);
+        if (zb_byte == 0) return null;
+        zb_i += 1;
+    }
+}
+
+/// True when `zb_hay[zb_at..zb_at+zb_len]` holds the `zb_len` non-zero bytes of
+/// `zb_pin`, whose first byte the caller already matched. Reading stops at the
+/// first mismatch, so it never passes the haystack's terminator.
+fn zb_matches(zb_hay: [*]const u8, zb_pin: [*]const u8, zb_at: usize, zb_len: usize) bool {
+    zb_assert(zb_len >= 1);
+    var zb_k: usize = 1;
+    while (zb_k < zb_len) : (zb_k += 1) {
+        if (zb_hay[zb_at + zb_k] != zb_pin[zb_k]) return false;
+    }
+    return true;
+}
+
+/// The C `strstr`: the first occurrence of `zb_pin` in `zb_hay`, or null. An
+/// empty needle returns the haystack, as in C.
+pub fn zb_strstr(zb_hay_c: [*c]const u8, zb_pin_c: [*c]const u8) [*c]u8 {
+    const zb_hay: [*]const u8 = @ptrCast(zb_hay_c);
+    const zb_pin: [*]const u8 = @ptrCast(zb_pin_c);
+    const zb_first_byte = zb_pin[0];
+    if (zb_first_byte == 0) return @constCast(zb_hay_c);
+    const zb_len = zb_strlen(zb_pin_c);
+    var zb_i: usize = 0;
+    while (true) {
+        // Skip to the next candidate first byte, stopping at the terminator.
+        if (zb_match(zb_hay, zb_i, zb_first_byte, 0)) |zb_mask| {
+            if (zb_mask == 0) {
+                zb_i += zb_lanes;
+                continue;
+            }
+            const zb_k = @as(usize, @ctz(zb_mask));
+            if (zb_hay[zb_i + zb_k] == 0) return null;
+            if (zb_matches(zb_hay, zb_pin, zb_i + zb_k, zb_len)) {
+                return @constCast(&zb_hay[zb_i + zb_k]);
+            }
+            zb_i += zb_k + 1;
+            continue;
+        }
+        const zb_byte = zb_hay[zb_i];
+        if (zb_byte == 0) return null;
+        if (zb_byte == zb_first_byte and zb_matches(zb_hay, zb_pin, zb_i, zb_len)) {
+            return @constCast(&zb_hay[zb_i]);
+        }
+        zb_i += 1;
+    }
+}
+
+/// The C `strncpy`: copies at most `zb_n` bytes of `zb_src` and zero-fills the
+/// rest of `zb_dest[0..zb_n]` when `zb_src` ends first. No terminator is
+/// written when `zb_src` is at least `zb_n` bytes long.
+pub fn zb_strncpy(zb_dest: [*c]u8, zb_src: [*c]const u8, zb_n: usize) [*c]u8 {
+    const zb_d: [*]u8 = @ptrCast(zb_dest);
+    const zb_s: [*]const u8 = @ptrCast(zb_src);
+    var zb_i: usize = 0;
+    while (zb_i < zb_n) {
+        // A page-safe block without a terminator copies whole; the matching
+        // store stays inside the caller's `zb_n` bytes.
+        if (zb_n - zb_i >= zb_lanes) {
+            if (zb_load(zb_s, zb_i)) |zb_v| {
+                if (zb_zeros(zb_v) == 0) {
+                    zb_d[zb_i..][0..zb_lanes].* = zb_v;
+                    zb_i += zb_lanes;
+                    continue;
+                }
+            }
+        }
+        const zb_byte = zb_s[zb_i];
+        zb_d[zb_i] = zb_byte;
+        zb_i += 1;
+        if (zb_byte == 0) {
+            @memset(zb_d[zb_i..zb_n], 0);
+            break;
+        }
+    }
+    return zb_dest;
+}
+};
 
 extern fn @"llvm.va_start.p0"(*anyopaque) callconv(.c) void;
 extern fn @"llvm.va_end.p0"(*anyopaque) callconv(.c) void;

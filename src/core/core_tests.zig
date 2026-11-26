@@ -277,12 +277,86 @@ test "output beyond the item ceiling is a handled error" {
     try testing.expectEqual(@as(usize, 1), fake.calls.items.len);
 }
 
+test "stderr_bytes reports stderr the diagnostics list cannot show" {
+    // A whitespace-only stderr is output without a diagnostic line; an adapter
+    // that treats any stderr as a failure reads the byte count.
+    var fake: Fake = .{ .gpa = testing.allocator, .stderr = " \n" };
+    defer fake.deinit();
+    var core_value = setup(&fake);
+    defer core_value.deinit();
+    const response = try core_value.handle(.{ .diagnostics = .{ .path = "a.c" } });
+    defer response.deinit(testing.allocator);
+    try testing.expectEqual(@as(usize, 2), response.stderr_bytes);
+    try testing.expectEqual(@as(usize, 0), response.diagnostics.len);
+}
+
+test "a -json request yields one item per record, not one per line" {
+    // Cobra prints each record over several lines, separated by commas.
+    var fake: Fake = .{
+        .gpa = testing.allocator,
+        .stdout = "  { \"type\"\t:\t\"allocation\",\n    \"line\"\t:\t3\n  }\n,\n" ++
+            "  { \"type\"\t:\t\"loop_bound\",\n    \"line\"\t:\t4\n  }\n",
+    };
+    defer fake.deinit();
+    var core_value = setup(&fake);
+    defer core_value.deinit();
+    const response = try core_value.handle(.{ .review = .{ .paths = &.{"a.c"} } });
+    defer response.deinit(testing.allocator);
+    try testing.expectEqual(@as(usize, 2), response.items.len);
+    try testing.expectEqualStrings(
+        "{ \"type\"\t:\t\"allocation\",\n    \"line\"\t:\t3\n  }",
+        response.items[0].text,
+    );
+    // The record stays parseable JSON; a line split would have broken it.
+    const parsed = try std.json.parseFromSlice(
+        std.json.Value,
+        testing.allocator,
+        response.items[1].text,
+        .{},
+    );
+    defer parsed.deinit();
+    try testing.expectEqual(@as(i64, 4), parsed.value.object.get("line").?.integer);
+    // A brace inside a quoted string does not open or close a record.
+    fake.stdout = "{\"message\":\"a } { b\"}\n";
+    const second = try core_value.handle(.{ .analyze = .{
+        .path = "a.c",
+        .rules = &.{"one.zibra"},
+    } });
+    defer second.deinit(testing.allocator);
+    try testing.expectEqual(@as(usize, 1), second.items.len);
+    try testing.expectEqualStrings("{\"message\":\"a } { b\"}", second.items[0].text);
+}
+
+test "a -json stream that is not records is rejected, never fragmented" {
+    var fake: Fake = .{ .gpa = testing.allocator, .stdout = "{}\n" };
+    defer fake.deinit();
+    var core_value = setup(&fake);
+    defer core_value.deinit();
+    const request: core.Request = .{ .analyze = .{ .path = "a.c", .rules = &.{"one.zibra"} } };
+    for ([_][]const u8{
+        "text before",
+        "{} trailing",
+        "{ \"a\": { } }",
+        "{ \"a\": 1", // unbalanced
+        "{ \"a\": \"1", // unterminated string
+        "}", // close without open
+    }) |bad| {
+        fake.stdout = bad;
+        try testing.expectError(error.InvalidOutput, core_value.handle(request));
+    }
+    // The text requests keep their line split; JSON-looking lines are lines.
+    fake.stdout = "{}\n";
+    const diagnostics = try core_value.handle(.{ .diagnostics = .{ .path = "a.c" } });
+    defer diagnostics.deinit(testing.allocator);
+    try testing.expectEqual(@as(usize, 1), diagnostics.items.len);
+}
+
 test "an injected backend keeps the documented engine flag table" {
-    try testing.expectEqualStrings("-Java", engine.language_flag("java").?);
-    try testing.expectEqualStrings("-Python", engine.language_flag("python").?);
-    try testing.expectEqualStrings("-C++", engine.language_flag("c++").?);
-    try testing.expectEqual(@as(?[]const u8, null), engine.language_flag("rust"));
-    try testing.expectEqual(@as(?[]const u8, null), engine.language_flag("cobol"));
+    try testing.expectEqualStrings("-Java", engine.language_flag("java", "A.java").?);
+    try testing.expectEqualStrings("-Python", engine.language_flag("python", "a.py").?);
+    try testing.expectEqualStrings("-C++", engine.language_flag("c++", "a.cpp").?);
+    try testing.expectEqual(@as(?[]const u8, null), engine.language_flag("rust", "a.rs"));
+    try testing.expectEqual(@as(?[]const u8, null), engine.language_flag("cobol", "a.x"));
 }
 
 test "a core without io reports IoUnavailable instead of spawning" {

@@ -21,6 +21,7 @@ const lexer_number = @import("lexer_number.zig");
 const lexer_name = @import("lexer_name.zig");
 const split_output = @import("split_output.zig");
 const thread_limit = @import("thread_limit.zig");
+const libc_scanners = @import("libc_scanners.zig");
 const ruleset_extension = @import("ruleset_extension.zig");
 const entry_assertions = @import("generated_entry_assertions.zig");
 const entry_name = @import("entry_name.zig");
@@ -406,8 +407,11 @@ fn pre_lowering(
         std.mem.eql(u8, unit.path, "src/cobra_prep.c") or
         std.mem.eql(u8, unit.path, "src/cobra_lib.c"));
     const bounded = try thread_limit.bound(allocator, split_usage.output, unit.path);
+    // The six hot C string primitives become page-safe vectorised definitions
+    // that forward to the helper appended once per unit.
+    const scanned = try libc_scanners.replace(allocator, bounded, unit.path);
     // `.zibra` is an accepted `-f` extension beside `.cobra` and `.def`.
-    const rulesets = try ruleset_extension.repair(allocator, bounded, unit.path);
+    const rulesets = try ruleset_extension.repair(allocator, scanned, unit.path);
     const entry = try entry_assertions.apply(allocator, rulesets, unit.path);
     const post = try return_assertions.apply(allocator, entry, unit.path);
     // The engine entry becomes `zibra_engine_entry`, so the CLI owns `main`

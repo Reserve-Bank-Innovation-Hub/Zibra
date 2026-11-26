@@ -117,6 +117,10 @@
 
     <section id="results-panel">
       <h2>Results <span id="count" class="count"></span></h2>
+      <div id="advisory-banner" class="advisory-banner" role="status" hidden>
+        <div id="advisory-text"></div>
+        <button id="advisory-dismiss" class="secondary" title="Dismiss advisories">dismiss</button>
+      </div>
       <div class="row">
         <button id="prev" class="secondary">&#8249; prev</button>
         <span id="position" class="position">0 / 0</span>
@@ -147,6 +151,7 @@
       <tr><td>Options.. Invert B/W (light/dark)</td><td>POST /api/options (theme)</td></tr>
       <tr><td>Manual / Tutorial / iManual</td><td>GET /api/docs and the header links</td></tr>
       <tr><td>command window, history (h_log), ps/dp/pe/set/changeformat</td><td>GET /api/history, /api/analyze, /api/patterns/*</td></tr>
+      <tr><td>Per-language caveats (src/lang/advisory.zig)</td><td>GET /api/status, /api/source, /api/analyze (advisories), banner above the results</td></tr>
     </table>
   </details>
 </footer>

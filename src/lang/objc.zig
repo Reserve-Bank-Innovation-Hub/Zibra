@@ -28,6 +28,7 @@ const ruleset = lang.ruleset;
 pub const language: Language = .{
     .name = "objective-c",
     .extensions = &.{ "m", "mm" },
+    .extension_invocations = &.{.{ .extension = "mm", .flag = "-C++" }},
     .keywords = &keyword_table,
     // Objective-C adds no directives; C's preprocessor table is in `c.zig`.
     .directives = &.{},

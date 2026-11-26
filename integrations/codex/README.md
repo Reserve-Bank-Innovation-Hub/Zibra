@@ -180,7 +180,7 @@ Checked on 2026-11-26/27. Where a page moved, the cited URL is the one fetched.
   language registry (`src/lang/registry.zig`) is not present in this worktree,
   so this package deliberately does not enumerate languages: `AGENTS.md` defers
   to `list_languages`, and the advisory examples (Java, Python, Rust, C/C++) are
-  the ones in the plan and in `integrations/server/model.zig`.
+  the ones in the plan and in `src/lsp/model.zig`.
 - **Exact wording or behaviour of the desktop app's MCP picker.** Not used; the
   package edits `config.toml`, which all local surfaces share.
 

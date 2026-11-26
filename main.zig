@@ -13,6 +13,8 @@
 
 const std = @import("std");
 const assert = std.debug.assert;
+const registry = @import("src/lang/registry.zig");
+const advisory = @import("src/lang/advisory.zig");
 
 /// The translated engine's entry point, renamed from `main` by
 /// `tools/entry_name.zig` so this file can own the process entry symbol.
@@ -55,12 +57,129 @@ pub fn main(init: std.process.Init) !void {
         // Arguments after `mcp` belong to the server.
         return @import("src/mcp/main.zig").run(init, args[2..]);
     }
+    // `-L <language>` is Zibra CLI sugar: it is rewritten into Cobra's own
+    // flags before the engine sees the command line. Everything else is
+    // forwarded untouched, so parity for existing invocations is exact.
+    const outgoing = try rewriteLanguage(arena, init.io, args);
     // Cobra keeps its C entry contract (argc/argv, integer status) and its
     // stdio buffering: with libc linked, exit() flushes exactly as returning
     // from the original main did.
-    const argv = try cArguments(arena, args);
-    const status = engine_main(@intCast(args.len), argv);
+    const argv = try cArguments(arena, outgoing);
+    const status = engine_main(@intCast(outgoing.len), argv);
     std.process.exit(@intCast(status));
+}
+
+/// Options that already select what to run; with one of these present an
+/// implicit `-f` from `-L` would override the user's explicit choice.
+const rule_options = [_][]const u8{
+    "-f",    "-F",  "-c",   "-e",       "-re",   "-regex",
+    "-expr", "-pe", "-pat", "-pattern", "-view",
+};
+
+/// Options that consume the following argument, mirroring Cobra's own parser,
+/// so a value that happens to read `-L` is never mistaken for the flag.
+const value_options = [_][]const u8{
+    "-c",         "-e",      "-re",  "-regex",   "-expr", "-f",
+    "-F",         "-MaxMem", "-pat", "-pattern", "-pe",   "-configure",
+    "-recursive", "-seed",   "-var", "-n",
+};
+
+/// Replaces `-L <language>` with the language's engine token-map flag and, when
+/// the user selected no rules themselves, its Tiger Style ruleset.
+fn rewriteLanguage(
+    arena: std.mem.Allocator,
+    io: std.Io,
+    args: []const []const u8,
+) ![]const []const u8 {
+    assert(args.len >= 1);
+    const found = try selectedLanguage(io, args);
+    if (found == null) return args;
+    const language = found.?.language;
+    const flag = registry.engineFlag(language);
+    const wanted: std.ArrayList([]const u8) = .empty;
+    var out = wanted;
+    try out.append(arena, args[0]);
+    if (flag) |value| try out.append(arena, value);
+    if (!hasRuleOption(args)) {
+        if (registry.tigerStyleRuleset(language)) |ruleset| {
+            const path = try std.fmt.allocPrint(arena, "reference/rules/tiger/{s}.zibra", .{ruleset});
+            try out.append(arena, "-f");
+            try out.append(arena, path);
+        }
+    }
+    // Everything except the `-L` option and its value is forwarded verbatim.
+    var index: usize = 1;
+    while (index < args.len) : (index += 1) {
+        if (index == found.?.at) {
+            index += found.?.width - 1;
+            continue;
+        }
+        try out.append(arena, args[index]);
+    }
+    assert(out.items.len + found.?.width >= args.len);
+    return out.items;
+}
+
+/// The language named by a leading `-L` option, or null when there is none.
+/// Only the leading option region is scanned, exactly where Cobra parses
+/// options; a later `-L` is a file name and is left alone.
+const Selected = struct {
+    language: *const registry.Language,
+    /// Index of the `-L` argument in the original vector.
+    at: usize,
+    /// How many arguments the option occupies: 2 for `-L <name>`, 1 for `-L<name>`.
+    width: usize,
+};
+
+fn selectedLanguage(io: std.Io, args: []const []const u8) !?Selected {
+    assert(args.len >= 1);
+    var index: usize = 1;
+    while (index < args.len) : (index += 1) {
+        const argument = args[index];
+        if (!std.mem.startsWith(u8, argument, "-")) break;
+        if (std.mem.eql(u8, argument, "-L")) {
+            if (index + 1 == args.len) usageLanguage(io, null);
+            const name = args[index + 1];
+            const language = advisory.lookup(name) orelse usageLanguage(io, name);
+            return .{ .language = language, .at = index, .width = 2 };
+        }
+        if (std.mem.startsWith(u8, argument, "-L")) {
+            const name = argument[2..];
+            const language = advisory.lookup(name) orelse usageLanguage(io, name);
+            return .{ .language = language, .at = index, .width = 1 };
+        }
+        if (takesValue(argument)) index += 1;
+    }
+    return null;
+}
+
+fn takesValue(argument: []const u8) bool {
+    for (value_options) |option| {
+        if (std.mem.eql(u8, argument, option)) return true;
+    }
+    return false;
+}
+
+fn hasRuleOption(args: []const []const u8) bool {
+    for (args) |argument| {
+        for (rule_options) |option| {
+            if (std.mem.eql(u8, argument, option) or
+                (option.len > 2 and std.mem.startsWith(u8, argument, option))) return true;
+        }
+    }
+    return false;
+}
+
+/// Reports an unusable `-L` the way Cobra reports a usage error, and exits 1.
+fn usageLanguage(io: std.Io, name: ?[]const u8) noreturn {
+    const stderr = std.Io.File.stderr();
+    stderr.writeStreamingAll(io, "error: usage -L <language>\n") catch {};
+    if (name) |value| {
+        var buffer: [256]u8 = undefined;
+        const detail = std.fmt.bufPrint(&buffer, "unknown language '{s}'\n", .{value}) catch "";
+        stderr.writeStreamingAll(io, detail) catch {};
+    }
+    std.process.exit(1);
 }
 
 /// True when `name` exists in the working directory, in which case Cobra must

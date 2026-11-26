@@ -2,7 +2,7 @@
 
 //! Module root for front ends that live outside `src/`.
 //!
-//! The LSP (`integrations/server`) and the web UI compile their own module, so
+//! The LSP (`src/lsp`) and the web UI compile their own module, so
 //! a relative import into `src/lang/` would be rejected as "outside module
 //! path". They import this file as the module `lang` instead:
 //!

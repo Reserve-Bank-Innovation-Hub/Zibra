@@ -73,3 +73,46 @@ Before and after any I/O change, record with callgrind plus a wall-clock run:
 | latency per request | `tools/bench.sh` on a scripted client |
 
 An I/O change that does not reduce syscalls, copies, or latency is reverted.
+
+## Implemented (first landing)
+
+The modules named above now exist, as standalone and tested units:
+
+```
+src/platform/io/io.zig        the interface: init(selection), read, write, open_file,
+                              close, submit/wait (batched), Completion, deinit, describe()
+src/platform/io/io_uring.zig  probe() + Uring: IORING_OP_{READ,WRITE,OPENAT}
+src/platform/io/io_posix.zig  pread/pwrite (or read/write) with EINTR retry and errno mapping
+src/platform/io/buffer.zig    fixed-capacity buffer with explicit bytes_max
+src/platform/net/net.zig      loopback Listener, Connection, accept loop (Server.serve), handle_http
+src/platform/net/http.zig     HTTP/1.1 request parse + response render, no dependency
+src/workers/pool.zig          bounded worker pool, wait group, futex parking
+src/platform/platform_tests.zig  one test root: `zig test src/platform/platform_tests.zig`
+```
+
+Backend selection, once at start-up:
+
+1. `io.Io.init(.auto)` probes with `io_uring_setup(queue_depth_default = 256)` — no
+   mmap, the descriptor is closed again. `EPERM`, `ENOSYS`, `EMFILE`/`ENFILE`,
+   `ENOMEM` and a failed mapping all fall back to `.posix`; the reason is stored in
+   `Io.fallback` and printed by `Io.describe_choice()`, which is what `-verbose`
+   should call. `describe()` itself returns `"io_uring"` or `"posix"`.
+2. `io.Io.init(.posix)` (`-io=posix`) never probes, and keeps the fallback exercised
+   on hosts that do have io_uring.
+3. `io.Io.init(.uring)` reports the kernel's error instead of degrading, so a
+   benchmark that asked for the fast path never silently measures the fallback.
+
+Deviations from the plan above, to be resolved when this is wired into the tree:
+
+- `queue_depth_max` (1024), `timeout_ms`/`request_bytes_max` (net) are declared
+  in their modules, not in `src/constants.zig`, because this landing adds files only.
+  They should move to `constants.zig` and be imported.
+- `workers/pool.zig` repeats the `-N` ceiling as the literal 1024 (equal to
+  `constants.core_count_max`) for the same reason; wiring should switch it to the
+  constant.
+- `src/platform/workers_pool.zig` is a symlink to `../workers/pool.zig` so the
+  platform test root can reach the pool: `zig test` limits imports to the root
+  file's directory.
+- `net.zig` uses blocking Linux sockets (`std.os.linux`); a Winsock backend is still
+  the separate `net_windows.zig` the plan calls for. `io_posix.zig` is portable
+  (`std.posix.system`), `io_uring.zig` is Linux-only by construction.

@@ -1,68 +1,49 @@
 // SPDX-License-Identifier: Apache-2.0
 
-//! Seam between the web UI and the analysis engine.
+//! Seam between the web UI and the one core (`src/core`).
 //!
-//! Every parity request runs the built `zibra` binary exactly once:
+//! The web UI owns a private `0700` work directory under `TMPDIR`; sources are
+//! written there with `0600` permissions and the core runs the engine with that
+//! directory as its `cwd`, so Cobra's own output uses short, stable file names.
+//! Every argv detail belongs to the core: `Core.handle(.{ .command = ... })`
+//! adds `-n -N1`, the registry's token-map flag, `-c "quiet off; <script>;
+//! <view>"` and the path. Nothing in `web/` builds an argument list.
 //!
-//!     [C_BASE=<rules>] zibra -n -N1 [-C++|-Ada|-Java|-Python] \
-//!         -c "quiet off; <analysis>; <view command>" <basename>
+//! What remains here is Cobra-GUI semantics rather than argv: the four View..
+//! entries (`changeformat 0..3`, re-exported from the core), the six
+//! `find_it` checks of `upstream/gui/icobra.tcl`, the pattern and set-name
+//! validators, and the comma-less JSON-view match parser.
 //!
-//! * `-n`   disables the external C preprocessor; `-N1` uses one core so that
-//!          output order is deterministic.
-//! * `-c`   runs the semicolon-separated command script. A script passed with
-//!          `-c` is treated as non-interactive, so `pe` marks tokens instead of
-//!          storing an auto-named pattern set: exactly what the GUI's
-//!          Tokens/Context/Marked/JSON views (`l`, `d`, `p`, `json`) display.
-//! * `quiet off;` makes the engine print the same match counts the interactive
-//!          GUI shows.
-//! * the last argument is a base name inside the engine work directory (the
-//!          child's cwd), so Cobra's own output uses short, stable file names.
-//! * semicolons inside a pattern must be written `\;`, exactly as the GUI
-//!          sends them (`one_line` unescapes them before matching).
-//!
-//! The work directory is a private `0700` directory under `TMPDIR`; sources
-//! are written there with `0600` permissions and the child never inherits the
-//! workspace rules directory as its cwd.
-//!
-//! TODO(core): replace with src/core
+//! The former `TODO(core)` seam is gone: there is no spawn in
+//! `web/engine.zig`; the only process seam is `src/core/engine_backend.zig`.
 
 const std = @import("std");
 const builtin = @import("builtin");
 const assert = std.debug.assert;
+const core = @import("front").core;
 
 pub const max_stdout = 8 * 1024 * 1024;
 pub const max_stderr = 64 * 1024;
 pub const max_analysis = 16 * 1024;
 pub const max_name = 128;
+/// The web renders the core's verbatim `stdout`; its line-item ceiling only
+/// bounds the core's derived `items`, so it is set above the most lines an
+/// 8 MiB output can hold at two bytes per line rather than at the core default.
+const item_max = 4 * 1024 * 1024;
 
-/// The four View.. entries of the Tk GUI (`changeformat 0..3`).
-pub const View = enum {
-    tokens,
-    context,
-    marked,
-    json,
-    /// No trailing view command: used for pattern-set scripts that already
-    /// end in `dp <set>` or `ps json <set>`.
-    raw,
-
-    pub fn parse(text: []const u8) ?View {
-        return std.meta.stringToEnum(View, text);
-    }
+/// The four View.. entries of the Tk GUI (`changeformat 0..3`), owned by the
+/// core because the view command is part of the engine invocation.
+pub const View = core.View;
+pub const view_commands = core.viewCommands;
+/// The core's language caveats are passed through to the page, never acted on.
+pub const Advisory = core.Advisory;
+pub const Match = struct {
+    kind: []const u8,
+    message: []const u8,
+    file: []const u8,
+    line: u32,
+    end_line: u32,
 };
-
-pub fn view_commands(view: View) []const u8 {
-    return switch (view) {
-        // View.. Tokens:  changeformat 0 -> mode tok + default command `l`
-        .tokens => "mode tok; l",
-        // View.. Context: changeformat 1 -> json_format off, mode src, `d`
-        .context => "json_format off; mode src; d",
-        // View.. Marked:  changeformat 2 -> mode pre + default command `p`
-        .marked => "mode pre; p",
-        // View.. JSON:    changeformat 3 -> `json` over the same marks
-        .json => "json",
-        .raw => "",
-    };
-}
 
 /// The six predefined checks of `find_it` in upstream/gui/icobra.tcl.
 pub const Check = struct {
@@ -183,34 +164,44 @@ pub fn valid_pattern(pattern: []const u8) bool {
     return true;
 }
 
-pub const Output = struct {
-    stdout: []u8,
-    stderr: []u8,
-    exit_code: u8,
+/// One analysis: the base name inside the work directory, the Cobra commands
+/// that produce the marks and the view to append, plus the file's language so
+/// the core can append the registry's token-map flag and report advisories.
+pub const Invocation = struct {
+    file: []const u8,
+    analysis: []const u8,
+    view: View,
+    language: ?[]const u8 = null,
+};
 
-    pub fn succeeded(output: Output) bool {
-        return output.exit_code == 0 and output.stderr.len == 0;
+/// The core's response with the pieces the routes render. `deinit` releases
+/// the response on the engine's allocator.
+pub const Output = struct {
+    gpa: std.mem.Allocator,
+    response: core.Response,
+    stdout: []const u8,
+    stderr: []const u8,
+    exit_code: u8,
+    advisories: []const Advisory,
+
+    pub fn deinit(output: Output) void {
+        output.response.deinit(output.gpa);
     }
 };
 
-pub const Invocation = struct {
-    /// Base name of the source inside the engine work directory.
-    file: []const u8,
-    /// Cobra commands that produce the marks, e.g. `pe int main`.
-    analysis: []const u8,
-    view: View,
-    /// Token-map flag for the language, e.g. `-Java`; null selects the C map.
-    language_flag: ?[]const u8 = null,
-};
-
 pub const Engine = struct {
+    /// General-purpose allocator: the core allocates one response with it and
+    /// `Output.deinit` returns it, so request memory does not accumulate.
+    gpa: std.mem.Allocator,
+    /// Startup arena: the executable path, work directory and environment
+    /// live for the whole process.
+    arena: std.mem.Allocator,
     io: std.Io,
-    allocator: std.mem.Allocator,
-    executable: []const u8,
+    instance: core.Core,
     rules: ?[]const u8,
-    /// A private copy of the process environment, so the review backend's own
-    /// C_BASE (its scratch rules directory) cannot leak into parity runs.
-    environment: std.process.Environ.Map,
+    /// Heap-allocated because `core.Config.environ` points at it and the
+    /// engine value itself moves when `App.init` returns.
+    environment: *std.process.Environ.Map,
     directory: std.Io.Dir,
     directory_path: []const u8,
 
@@ -221,38 +212,40 @@ pub const Engine = struct {
             executable_directory, if (builtin.os.tag == .windows) "zibra.exe" else "zibra",
         });
         const rules = try find_rules(context, allocator, executable_directory);
-        var environment = try context.environ_map.clone(allocator);
+        const environment = try allocator.create(std.process.Environ.Map);
+        errdefer allocator.destroy(environment);
+        environment.* = try context.environ_map.clone(allocator);
         errdefer environment.deinit();
         if (rules) |directory| try environment.put("C_BASE", directory);
-        const temporary_root = context.environ_map.get("TMPDIR") orelse
-            context.environ_map.get("TEMP") orelse if (builtin.os.tag == .windows) "." else "/tmp";
-        var random: [16]u8 = undefined;
-        try context.io.randomSecure(&random);
-        const name = try std.fmt.allocPrint(allocator, "zibra-web-{x}", .{random});
-        const path = try std.fs.path.join(allocator, &.{ temporary_root, name });
-        const permissions: std.Io.Dir.Permissions = if (builtin.os.tag == .windows)
-            .default_dir
-        else
-            .fromMode(0o700);
-        try std.Io.Dir.cwd().createDir(context.io, path, permissions);
-        errdefer std.Io.Dir.cwd().deleteDir(context.io, path) catch |err| {
-            std.debug.print("cleanup directory: {s}\n", .{@errorName(err)});
-        };
-        const directory = try std.Io.Dir.cwd().openDir(context.io, path, .{});
+        const directory_path = try create_work_dir(context, allocator);
+        errdefer std.Io.Dir.cwd().deleteTree(context.io, directory_path) catch {};
+        const directory = try std.Io.Dir.cwd().openDir(context.io, directory_path, .{});
         errdefer directory.close(context.io);
-        return .{
+        const config: core.Config = .{
+            .engine_path = executable,
+            .cwd = directory_path,
+            .environ = environment,
             .io = context.io,
-            .allocator = allocator,
-            .executable = executable,
+            .stdout_limit = max_stdout,
+            .stderr_limit = max_stderr,
+            .item_max = item_max,
+        };
+        return .{
+            .gpa = context.gpa,
+            .arena = allocator,
+            .io = context.io,
+            .instance = try core.Core.init(context.gpa, &config),
             .rules = rules,
             .environment = environment,
             .directory = directory,
-            .directory_path = path,
+            .directory_path = directory_path,
         };
     }
 
     pub fn deinit(engine: *Engine) void {
+        engine.instance.deinit();
         engine.environment.deinit();
+        engine.arena.destroy(engine.environment);
         engine.directory.close(engine.io);
         std.Io.Dir.cwd().deleteTree(engine.io, engine.directory_path) catch |err| {
             std.debug.print("cleanup directory: {s}\n", .{@errorName(err)});
@@ -275,61 +268,43 @@ pub const Engine = struct {
         return safe;
     }
 
-    /// Runs one engine invocation; the caller owns `stdout` and `stderr`.
-    pub fn run(
-        engine: *Engine,
-        allocator: std.mem.Allocator,
-        invocation: Invocation,
-    ) !Output {
+    /// Runs one command script through `src/core`; the caller owns the output
+    /// and releases it with `Output.deinit`.
+    pub fn run(engine: *Engine, invocation: Invocation) !Output {
         assert(invocation.file.len > 0);
         assert(invocation.analysis.len > 0);
-        const script = if (invocation.view == .raw)
-            try std.fmt.allocPrint(allocator, "quiet off; {s}", .{invocation.analysis})
-        else
-            try std.fmt.allocPrint(allocator, "quiet off; {s}; {s}", .{
-                invocation.analysis, view_commands(invocation.view),
-            });
-        defer allocator.free(script);
-        var arguments: [8][]const u8 = undefined;
-        var count: usize = 0;
-        arguments[count] = engine.executable;
-        count += 1;
-        arguments[count] = "-n";
-        count += 1;
-        arguments[count] = "-N1";
-        count += 1;
-        if (invocation.language_flag) |flag| {
-            arguments[count] = flag;
-            count += 1;
-        }
-        arguments[count] = "-c";
-        count += 1;
-        arguments[count] = script;
-        count += 1;
-        arguments[count] = invocation.file;
-        count += 1;
-        assert(count <= arguments.len);
-        const timeout: std.Io.Timeout = .{
-            .duration = .{ .raw = .fromSeconds(10), .clock = .awake },
-        };
-        const result = try std.process.run(allocator, engine.io, .{
-            .argv = arguments[0..count],
-            .cwd = .{ .dir = engine.directory },
-            .environ_map = &engine.environment,
-            .stdout_limit = .limited(max_stdout),
-            .stderr_limit = .limited(max_stderr),
-            .timeout = timeout.toDeadline(engine.io),
-        });
+        const response = try engine.instance.handle(.{ .command = .{
+            .path = invocation.file,
+            .script = invocation.analysis,
+            .view = invocation.view,
+            .language = invocation.language,
+        } });
         return .{
-            .stdout = result.stdout,
-            .stderr = result.stderr,
-            .exit_code = switch (result.term) {
-                .exited => |code| code,
-                else => 1,
-            },
+            .gpa = engine.gpa,
+            .response = response,
+            .stdout = response.stdout,
+            .stderr = response.stderr,
+            .exit_code = response.exit_status,
+            .advisories = response.advisories,
         };
     }
 };
+
+fn create_work_dir(context: std.process.Init, allocator: std.mem.Allocator) ![]const u8 {
+    const temporary_root = context.environ_map.get("TMPDIR") orelse
+        context.environ_map.get("TEMP") orelse if (builtin.os.tag == .windows) "." else "/tmp";
+    var random: [16]u8 = undefined;
+    try context.io.randomSecure(&random);
+    const name = try std.fmt.allocPrint(allocator, "zibra-web-{x}", .{random});
+    const path = try std.fs.path.join(allocator, &.{ temporary_root, name });
+    try std.Io.Dir.cwd().createDir(context.io, path, work_dir_permissions());
+    return path;
+}
+
+fn work_dir_permissions() std.Io.Dir.Permissions {
+    if (builtin.os.tag == .windows) return .default_dir;
+    return .fromMode(0o700);
+}
 
 fn find_rules(
     context: std.process.Init,
@@ -362,15 +337,6 @@ pub fn sanitize_name(allocator: std.mem.Allocator, name: []const u8) ![]const u8
     }
     return safe;
 }
-
-/// One match reported by the JSON view (`json`, `ps json`).
-pub const Match = struct {
-    kind: []const u8,
-    message: []const u8,
-    file: []const u8,
-    line: u32,
-    end_line: u32,
-};
 
 /// Cobra's JSON view writes comma-less objects (`{ ... }\n  { ... }`), so the
 /// text is split on brace boundaries and each object parsed on its own.
@@ -451,11 +417,12 @@ test "sanitize keeps a safe base name" {
     try std.testing.expectEqualStrings("c_d.c", name);
 }
 
-test "view commands mirror changeformat" {
+test "view commands come from the core, not a second table" {
     try std.testing.expectEqualStrings("mode tok; l", view_commands(.tokens));
     try std.testing.expectEqualStrings("json_format off; mode src; d", view_commands(.context));
     try std.testing.expectEqualStrings("mode pre; p", view_commands(.marked));
     try std.testing.expectEqualStrings("json", view_commands(.json));
+    try std.testing.expectEqualStrings("", view_commands(.none));
 }
 
 test "checks render named and bare commands" {
@@ -465,6 +432,7 @@ test "checks render named and bare commands" {
     defer allocator.free(named);
     try std.testing.expectEqualStrings("pe add ( .* ) \\;", named);
     try std.testing.expectEqualStrings("pe ( .* ) \\;", calls.bare);
+    try std.testing.expect(std.mem.eql(u8, find_check("function_def").?.bare, "fcts"));
     try std.testing.expect(valid_name("add"));
     try std.testing.expect(!valid_name("add(1)"));
     try std.testing.expect(!valid_pattern("int; rm"));

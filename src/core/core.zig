@@ -52,8 +52,9 @@ pub const Severity = enum { err, warning, note };
 /// One result. The scaffold passes backend output through verbatim; positions
 /// and rule identities become structured fields when the engine is inlined.
 pub const Item = struct {
-    /// The backend's output for this item, verbatim (a JSON object for `-json`
-    /// output, a text or token line otherwise), trimmed.
+    /// The backend's output for this item, verbatim: one JSON object for
+    /// `-json` requests (`analyze`, `review`), one line for the text requests.
+    /// Whitespace *between* records is not part of any item.
     text: []const u8,
 };
 
@@ -68,6 +69,11 @@ pub const Response = struct {
     diagnostics: []const Diagnostic,
     /// The engine's exit status for this request, propagated unchanged.
     exit_status: u8,
+    /// How many bytes the engine wrote to stderr. `diagnostics` keeps the
+    /// non-empty lines only, so an adapter that treats *any* stderr output as a
+    /// failure (the language server always has) reads this instead of counting
+    /// diagnostics: a lone newline is not a diagnostic, but it is output.
+    stderr_bytes: usize,
     /// Advisories for the language the request named; static, never freed.
     advisories: []const Advisory,
 
@@ -175,6 +181,11 @@ pub const Error = BackendError || error{
     InvalidPath,
     InvalidConfig,
     ItemLimitExceeded,
+    /// A `-json` request's output was not a stream of JSON objects. The engine
+    /// is asked for `-json` only for `analyze` and `review`; anything outside
+    /// `{...}` records (other than whitespace and the separating commas) is
+    /// reported instead of being passed on as a fragment.
+    InvalidOutput,
 };
 
 /// Raw engine result as returned by a backend.
@@ -250,7 +261,7 @@ pub const Core = struct {
             for (diagnostics.items) |diagnostic| core.gpa.free(diagnostic.message);
             diagnostics.deinit(core.gpa);
         }
-        try append_lines(core.gpa, &items, outcome.stdout, core.config.item_max);
+        try append_output(core.gpa, &items, outcome.stdout, core.config.item_max, request);
         try append_diagnostics(core.gpa, &diagnostics, outcome.stderr, core.config.item_max);
         assert(items.items.len <= core.config.item_max);
         const owned_items = try items.toOwnedSlice(core.gpa);
@@ -261,6 +272,7 @@ pub const Core = struct {
             .items = owned_items,
             .diagnostics = owned_diagnostics,
             .exit_status = outcome.exit_status,
+            .stderr_bytes = outcome.stderr.len,
             .advisories = language_advisories,
         };
     }
@@ -339,6 +351,80 @@ fn append_lines(
         if (items.items.len >= limit) return error.ItemLimitExceeded;
         try items.append(gpa, .{ .text = try gpa.dupe(u8, line) });
     }
+    assert(items.items.len <= limit);
+}
+
+/// The requests whose backend invocation carries `-json` (`engine_backend.argv`
+/// is the table). Only those produce records rather than lines.
+fn is_json(request: Request) bool {
+    return switch (request) {
+        .analyze, .review => true,
+        else => false,
+    };
+}
+
+fn append_output(
+    gpa: std.mem.Allocator,
+    items: *std.ArrayList(Item),
+    bytes: []const u8,
+    limit: usize,
+    request: Request,
+) Error!void {
+    if (is_json(request)) return append_records(gpa, items, bytes, limit);
+    return append_lines(gpa, items, bytes, limit);
+}
+
+/// Splits the engine's `-json` output into one item per record.
+///
+/// Cobra prints a record over several lines and separates records with commas,
+/// so splitting on lines would cut objects in half and hand an adapter JSON
+/// fragments. This scanner tracks quoting and bracketing the way a JSON reader
+/// would, keeps each `{...}` record byte for byte, and rejects a stream that is
+/// not a sequence of records rather than passing a fragment on as an item.
+fn append_records(
+    gpa: std.mem.Allocator,
+    items: *std.ArrayList(Item),
+    bytes: []const u8,
+    limit: usize,
+) Error!void {
+    var start: ?usize = null;
+    var quoted = false;
+    var escaped = false;
+    for (bytes, 0..) |byte, offset| {
+        if (quoted) {
+            if (escaped) {
+                escaped = false;
+            } else if (byte == '\\') {
+                escaped = true;
+            } else if (byte == '"') {
+                quoted = false;
+            }
+            continue;
+        }
+        switch (byte) {
+            '"' => quoted = true,
+            '{' => {
+                // Records never nest: without a `}` between them, a second `{`
+                // is a second record the engine did not separate.
+                if (start != null) return error.InvalidOutput;
+                start = offset;
+            },
+            '}' => {
+                const first = start orelse return error.InvalidOutput;
+                if (items.items.len >= limit) return error.ItemLimitExceeded;
+                try items.append(gpa, .{
+                    .text = try gpa.dupe(u8, bytes[first .. offset + 1]),
+                });
+                start = null;
+            },
+            else => {
+                if (start != null) continue;
+                if (std.ascii.isWhitespace(byte) or byte == ',') continue;
+                return error.InvalidOutput;
+            },
+        }
+    }
+    if (start != null or quoted) return error.InvalidOutput;
     assert(items.items.len <= limit);
 }
 

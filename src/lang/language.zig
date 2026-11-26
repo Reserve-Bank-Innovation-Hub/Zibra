@@ -114,6 +114,14 @@ pub const AdvisorySet = struct {
     }
 };
 
+/// A token-map override for one extension of a language.
+pub const ExtensionInvocation = struct {
+    /// Extension without the dot, lower-case.
+    extension: []const u8,
+    /// Engine token-map flag for this extension; must start with '-'.
+    flag: []const u8,
+};
+
 /// Block comment delimiters; `nested` records languages where `open` inside a
 /// comment starts another comment (Rust), which a flat scan gets wrong.
 pub const BlockComment = struct {
@@ -173,6 +181,14 @@ pub const Language = struct {
     advisories: []const Advisory = &.{},
     /// Tiger Style ruleset selected with this language; empty means none.
     tiger_style_ruleset: []const u8 = "",
+    /// The engine's token-map flag, e.g. `-Java`; empty keeps the engine's
+    /// default C table. It lives here so a front end never keeps its own
+    /// language-to-flag table (`registry.engineFlag` is the accessor).
+    engine_flag: []const u8 = "",
+    /// Extensions whose token map differs from `engine_flag`, e.g. Objective-C++
+    /// `.mm` needs `-C++` while `.m` keeps the C map. One table, read by every
+    /// adapter, so no front end keeps its own extension list.
+    extension_invocations: []const ExtensionInvocation = &.{},
 
     /// Class Cobra assigns to `text` in this language, if it is a keyword.
     pub fn keyword(self: *const Language, text: []const u8) ?TokenClass {
@@ -210,6 +226,18 @@ pub const Language = struct {
             if (std.ascii.eqlIgnoreCase(candidate, stripped)) return true;
         }
         return false;
+    }
+
+    /// The engine token-map flag for `extension`, or the language default.
+    pub fn tokenMap(self: *const Language, extension: ?[]const u8) ?[]const u8 {
+        if (extension) |suffix| {
+            for (self.extension_invocations) |row| {
+                if (std.ascii.eqlIgnoreCase(row.extension, suffix)) return row.flag;
+            }
+        }
+        if (self.engine_flag.len == 0) return null;
+        assert(self.engine_flag[0] == '-');
+        return self.engine_flag;
     }
 
     /// The caveats that apply to `named`, in descriptor order.
@@ -251,6 +279,14 @@ fn validateIdentity(language: *const Language) !void {
     }
     if (language.tiger_style_ruleset.len > 0) {
         if (!ruleset.known(language.tiger_style_ruleset)) return error.RulesetUnknown;
+    }
+    if (language.engine_flag.len > 0) {
+        // The flag is one argv word: `-` followed by a name the engine accepts.
+        if (language.engine_flag[0] != '-') return error.EngineFlagWithoutDash;
+        if (language.engine_flag.len == 1) return error.EngineFlagEmpty;
+        for (language.engine_flag) |byte| {
+            if (std.ascii.isWhitespace(byte)) return error.EngineFlagHasWhitespace;
+        }
     }
 }
 
@@ -344,6 +380,7 @@ test "extension contract: a synthetic language needs no code change" {
             },
         },
         .tiger_style_ruleset = ruleset.tiger_style,
+        .engine_flag = "-Synthetic",
     };
 
     try std.testing.expectEqual(TokenClass.key, synthetic.keyword("let").?);
@@ -357,6 +394,7 @@ test "extension contract: a synthetic language needs no code change" {
     try std.testing.expect(synthetic.acceptsExtension("syn"));
     try std.testing.expect(synthetic.acceptsExtension(".SYN2"));
     try std.testing.expect(!synthetic.acceptsExtension("syn3"));
+    try std.testing.expectEqualStrings("-Synthetic", synthetic.engine_flag);
 
     const tiger = synthetic.advisoryFor(ruleset.tiger_style);
     try std.testing.expectEqual(@as(usize, 2), tiger.slice().len);

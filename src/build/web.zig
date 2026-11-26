@@ -11,16 +11,18 @@ pub fn add_web(b: *std.Build, engine: *std.Build.Step.Compile) *std.Build.Step {
     assert(@intFromPtr(engine) != 0);
     const step = b.step("web", "Build the localhost web UI (separate artifact set)");
     step.dependOn(&b.addInstallArtifact(engine, .{}).step);
-    const backend_module = b.createModule(.{
-        .root_source_file = b.path("integrations/server/backend.zig"),
+    const front_module = b.createModule(.{
+        .root_source_file = b.path("src/front.zig"),
         .target = b.graph.host,
         .optimize = .ReleaseSafe,
-        // The one language registry; `integrations/server` is outside `src/`.
-        .imports = &.{.{ .name = "lang", .module = b.createModule(.{
-            .root_source_file = b.path("src/lang/root.zig"),
-            .target = b.graph.host,
-            .optimize = .ReleaseSafe,
-        }) }},
+    });
+    const backend_module = b.createModule(.{
+        .root_source_file = b.path("src/lsp/backend.zig"),
+        .target = b.graph.host,
+        .optimize = .ReleaseSafe,
+        // The one language registry and the one core, as one module: the web
+        // UI shares the language server's review backend, which imports both.
+        .imports = &.{.{ .name = "front", .module = front_module }},
     });
     const server = b.addExecutable(.{
         .name = "zibra-web",
@@ -30,6 +32,7 @@ pub fn add_web(b: *std.Build, engine: *std.Build.Step.Compile) *std.Build.Step {
             .optimize = .ReleaseSafe,
             .imports = &.{
                 .{ .name = "backend", .module = backend_module },
+                .{ .name = "front", .module = front_module },
             },
         }),
     });

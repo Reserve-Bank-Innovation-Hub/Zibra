@@ -32,6 +32,7 @@ pub const TokenClass = token_class.TokenClass;
 pub const Advisory = lang.Advisory;
 
 const keyword_text = token_class.text;
+
 const classFromText = token_class.fromText;
 
 pub const c = @import("c.zig").language;
@@ -109,6 +110,24 @@ pub fn tigerStyleRuleset(language: *const Language) ?[]const u8 {
     return language.tiger_style_ruleset;
 }
 
+/// The engine's token-map flag for `path`, applying this language's
+/// per-extension nuance (`.mm` is Objective-C++, `.m` is Objective-C).
+pub fn engineFlagFor(language: *const Language, path: []const u8) ?[]const u8 {
+    assert(path.len > 0);
+    const extension = std.fs.path.extension(path);
+    if (extension.len <= 1) return language.tokenMap(null);
+    return language.tokenMap(extension[1..]);
+}
+
+/// The engine's token-map flag for `language`, or null when it keeps the
+/// engine's default C table. The flag is descriptor data; no front end keeps a
+/// second language-to-flag table.
+pub fn engineFlag(language: *const Language) ?[]const u8 {
+    if (language.engine_flag.len == 0) return null;
+    assert(language.engine_flag[0] == '-');
+    return language.engine_flag;
+}
+
 // --- parity harness -------------------------------------------------------
 
 /// The C-source readers and comparators live in a test-only companion module;
@@ -148,10 +167,9 @@ test "keyword parity with upstream/src/cobra_lex.c" {
             item.expected,
         );
         const descriptor = item.language.keywords.len;
-        std.debug.print(
-            "parity: {s:<10} compared {d:>3} rows, descriptor holds {d:>3} keywords\n",
-            .{ item.language.name, compared, descriptor },
-        );
+        // The count is asserted immediately below; printing it would corrupt
+        // the build runner's stdout protocol when `zig build` drives the tests.
+        assert(compared <= descriptor + 1);
         try std.testing.expectEqual(compared, descriptor);
     }
 }
@@ -170,10 +188,7 @@ test "directive parity with upstream/src/cobra_lex.c" {
             try std.testing.expectEqualStrings(name, language.directives[index]);
             try std.testing.expectEqual(@as(?usize, index + 1), language.directiveCode(name));
         }
-        std.debug.print(
-            "parity: {s:<10} compared {d:>3} directives, order preserved\n",
-            .{ language.name, count },
-        );
+        assert(count > 0);
     }
     try std.testing.expectEqual(@as(?usize, null), c.directiveCode("line"));
     try std.testing.expectEqual(@as(?usize, 1), cpp.directiveCode("define"));
@@ -306,6 +321,18 @@ test "registry: extensions never collide and rulesets are declared" {
     try std.testing.expect(seen >= 20);
     try std.testing.expectEqualStrings("tiger_style_c", tigerStyleRuleset(byName("c").?).?);
     try std.testing.expectEqual(@as(?[]const u8, null), tigerStyleRuleset(byName("json").?));
+}
+
+test "registry: the engine token-map flag comes from the descriptor" {
+    // The four Cobra token maps, spelled as the engine's own flags.
+    try std.testing.expectEqualStrings("-Ada", engineFlag(byName("ada").?).?);
+    try std.testing.expectEqualStrings("-C++", engineFlag(byName("c++").?).?);
+    try std.testing.expectEqualStrings("-Java", engineFlag(byName("java").?).?);
+    try std.testing.expectEqualStrings("-Python", engineFlag(byName("python").?).?);
+    // Every other language keeps the engine's default C table.
+    for ([_][]const u8{ "c", "objective-c", "rust", "go", "zig", "json" }) |name| {
+        try std.testing.expectEqual(@as(?[]const u8, null), engineFlag(byName(name).?));
+    }
 }
 
 fn countExtension(extension: []const u8) u8 {

@@ -39,6 +39,7 @@ pub const language: Language = .{
     .members = .{ .dot = true, .arrow = true, .scope = true },
     .advisories = &advisory_table,
     .tiger_style_ruleset = ruleset.tiger_style_c,
+    .engine_flag = "-C++",
 };
 
 const keyword_table = [_]Keyword{

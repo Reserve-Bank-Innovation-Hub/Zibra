@@ -36,7 +36,8 @@ wrappers and manuals; `evidence/distribution-source.sha256` records their hashes
 The `distribution` build installs CLI resources, editor integrations, and command-name
 aliases. The GUI launcher was removed at the user's request. Its upstream sources
 and embedded BWidget notices remain unchanged as reference material. Original
-editor adapters and the shared Zig review server are under `integrations/`.
+editor adapters are under `integrations/`; the shared Zig review server is
+`src/lsp/`.
 The supplied rule files and pinned `configs/taint_cfg.txt` are retained as data.
 Positive taint tests reject a missing configuration and require actual findings.
 Some rule-library support scripts
@@ -44,7 +45,7 @@ and vendored translator test fixtures are consequently not Zig.
 
 Zibra's own rulesets use the `.zibra` extension: `rules/main/tiger_style.zibra`,
 `reference/rules/tiger/*.zibra` and the editor server's scripts under
-`integrations/server/rules/`. The pinned upstream rule library keeps its original
+`src/lsp/rules/`. The pinned upstream rule library keeps its original
 `.cobra` names, untouched, so hashes and the replay oracle stay valid. The `-f`
 resolver accepts both extensions plus `.def`; `tools/ruleset_extension.zig` adds
 the `.zibra` test to the two count-checked guards in the translated

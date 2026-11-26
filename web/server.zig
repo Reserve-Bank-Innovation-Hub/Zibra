@@ -29,8 +29,12 @@
 //! POSTs; and the Tk `reverse`/`normal` highlight procs become the light/dark
 //! theme option (no terminal or Tk state is involved anywhere).
 //!
-//! Every analysis forwards to `web/engine.zig`, which shells out to the built
-//! `zibra` binary once per request; the exact arguments are documented there.
+//! Every analysis forwards to `web/engine.zig`, which calls the one core
+//! (`src/core`): the core owns the engine invocation, including the language
+//! token map it takes from `src/lang/registry.zig`. No route builds argv.
+//! Advisories from `src/lang/advisory.zig` are returned with the status and
+//! analysis responses and displayed next to the results; they never filter or
+//! re-rank a match.
 
 const std = @import("std");
 const http = std.http;
@@ -40,7 +44,6 @@ const state = @import("state.zig");
 const App = state.App;
 const Backend = @import("backend").Backend;
 const model = @import("backend").Model;
-const Rules = @import("backend").Rules;
 
 const index_html = @embedFile("static/index.html");
 const style_css = @embedFile("static/style.css");
@@ -318,13 +321,42 @@ fn route_is(target: []const u8, route: []const u8) bool {
 }
 
 fn get_status(request: *http.Server.Request, app: *App, allocator: std.mem.Allocator) !void {
+    var language: ?[]const u8 = null;
+    var advisories: []const AdvisoryView = &.{};
+    if (app.current) |name| if (app.find_file(name)) |file| {
+        language = file.language.name;
+        advisories = try advisory_views(allocator, state.File.advisories(file.*));
+    };
     try respond_value(request, allocator, .ok, .{
         .ok = true,
         .files = app.files.items.len,
         .patterns = app.patterns.items.len,
         .history = app.history.items.len,
         .current = app.current,
+        .language = language,
+        .advisories = advisories,
     });
+}
+
+const AdvisoryView = struct {
+    label: []const u8,
+    detail: []const u8,
+    affects: []const []const u8,
+};
+
+/// The advisories verbatim, in registry order: a caveat is reported next to
+/// the results, never applied to them.
+fn advisory_views(
+    allocator: std.mem.Allocator,
+    list: []const engine.Advisory,
+) ![]AdvisoryView {
+    var views: std.ArrayListUnmanaged(AdvisoryView) = .empty;
+    for (list) |entry| try views.append(allocator, .{
+        .label = entry.label,
+        .detail = entry.detail,
+        .affects = entry.affects,
+    });
+    return views.toOwnedSlice(allocator);
 }
 
 const FileView = struct {
@@ -393,6 +425,7 @@ fn get_source(request: *http.Server.Request, app: *App, allocator: std.mem.Alloc
         .language = file.language.name,
         .lines = lines,
         .jump = jump,
+        .advisories = try advisory_views(allocator, state.File.advisories(file.*)),
     });
 }
 
@@ -571,7 +604,7 @@ fn handle_load(
         return respond_error(request, .bad_request, message, allocator);
     };
     try respond_value(request, allocator, .ok, .{
-        .language = model.language_from_path(path).name,
+        .language = state.language_for_path(path).name,
         .source = source,
     });
 }
@@ -637,7 +670,7 @@ fn resolve_spec(
         return .{
             .kind = "set",
             .text = try app.pattern_commands(allocator, name, view),
-            .view = .raw,
+            .view = .none,
         };
     }
     if (fields.pattern) |pattern| {
@@ -678,6 +711,7 @@ fn analyze(
     const output = run_engine(app, allocator, file, spec.text, spec.view) catch |err| {
         return respond_error(request, .internal_server_error, @errorName(err), allocator);
     };
+    defer output.deinit();
     if (engine_problem(output)) |problem| {
         return respond_error(request, .bad_request, problem, allocator);
     }
@@ -704,6 +738,7 @@ fn finish_result(
         .text = output.stdout,
         .stderr = output.stderr,
         .matches = matches,
+        .advisories = try advisory_views(allocator, output.advisories),
     });
 }
 
@@ -715,11 +750,11 @@ fn run_engine(
     view: engine.View,
 ) !engine.Output {
     const name = try app.engine.write_source(allocator, file.name, file.source);
-    return app.engine.run(allocator, .{
+    return app.engine.run(.{
         .file = name,
         .analysis = analysis,
         .view = view,
-        .language_flag = Rules.invocation(file.language).flag,
+        .language = file.language.name,
     });
 }
 
@@ -805,10 +840,11 @@ fn post_patterns(
     const saved = if (app.find_pattern(name)) |set| set.* else null;
     _ = try app.define_pattern(name, pattern, title, .defined);
     const script = try app.pattern_commands(allocator, name, .context);
-    const output = run_engine(app, allocator, file, script, .raw) catch |err| {
+    const output = run_engine(app, allocator, file, script, .none) catch |err| {
         app.restore(name, saved);
         return respond_error(request, .internal_server_error, @errorName(err), allocator);
     };
+    defer output.deinit();
     if (engine_problem(output)) |problem| {
         app.restore(name, saved);
         return respond_error(request, .bad_request, problem, allocator);
@@ -865,9 +901,10 @@ fn post_patterns_load(
         const last = app.patterns.items[app.patterns.items.len - 1].name;
         try script.appendSlice(allocator, try app.pattern_commands(allocator, last, .context));
         try script.appendSlice(allocator, "; ps list");
-        const output = run_engine(app, allocator, file, script.items, .raw) catch |err| {
+        const output = run_engine(app, allocator, file, script.items, .none) catch |err| {
             return respond_error(request, .internal_server_error, @errorName(err), allocator);
         };
+        defer output.deinit();
         if (engine_problem(output)) |problem|
             return respond_error(request, .bad_request, problem, allocator);
         try app.set_results(output.stdout);
@@ -961,10 +998,11 @@ fn post_patterns_apply(
     var script: std.ArrayListUnmanaged(u8) = .empty;
     try script.appendSlice(allocator, try app.pattern_commands(allocator, target, .context));
     try script.appendSlice(allocator, "; ps list");
-    const output = run_engine(app, allocator, file, script.items, .raw) catch |err| {
+    const output = run_engine(app, allocator, file, script.items, .none) catch |err| {
         app.restore(target, saved);
         return respond_error(request, .internal_server_error, @errorName(err), allocator);
     };
+    defer output.deinit();
     if (engine_problem(output)) |problem| {
         app.restore(target, saved);
         return respond_error(request, .bad_request, problem, allocator);
@@ -999,9 +1037,10 @@ fn get_pattern_query(
     const file = app.find_file(file_name) orelse
         return respond_error(request, .not_found, "unknown file", allocator);
     const script = try app.pattern_commands(allocator, name, view);
-    const output = run_engine(app, allocator, file, script, .raw) catch |err| {
+    const output = run_engine(app, allocator, file, script, .none) catch |err| {
         return respond_error(request, .internal_server_error, @errorName(err), allocator);
     };
+    defer output.deinit();
     if (engine_problem(output)) |problem|
         return respond_error(request, .bad_request, problem, allocator);
     try app.set_results(output.stdout);
@@ -1009,7 +1048,7 @@ fn get_pattern_query(
     try finish_result(request, allocator, file.name, view_text, .{
         .kind = "set",
         .text = script,
-        .view = .raw,
+        .view = .none,
     }, output);
 }
 

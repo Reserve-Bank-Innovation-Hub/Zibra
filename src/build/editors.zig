@@ -6,21 +6,23 @@ pub fn add_editors(b: *std.Build, engine: *std.Build.Step.Compile) *std.Build.St
     assert(b.graph.zig_exe.len > 0);
     assert(@intFromPtr(engine) != 0);
     const step = b.step("editors", "Build the shared review server and editor integration sources");
-    // The one language registry, as a module: `integrations/server` sits outside
-    // `src/`, so a relative import would cross the module root. One module for
-    // the server and one for its tests, because a module is bound to a target.
-    const server_lang = b.createModule(.{
-        .root_source_file = b.path("src/lang/root.zig"),
-        .target = engine.root_module.resolved_target.?,
+    // `src/front.zig` is the one module holding the language registry and the
+    // core; the language server lives in `src/lsp/`, so a relative import into
+    // either would cross its module root. One module set for the server and one
+    // for its tests, because a module is bound to a target.
+    const target = engine.root_module.resolved_target.?;
+    const server_front = b.createModule(.{
+        .root_source_file = b.path("src/front.zig"),
+        .target = target,
         .optimize = .ReleaseSafe,
     });
     const server = b.addExecutable(.{
         .name = "zibra-lsp",
         .root_module = b.createModule(.{
-            .root_source_file = b.path("integrations/server/main.zig"),
-            .target = engine.root_module.resolved_target.?,
+            .root_source_file = b.path("src/lsp/main.zig"),
+            .target = target,
             .optimize = .ReleaseSafe,
-            .imports = &.{.{ .name = "lang", .module = server_lang }},
+            .imports = &.{.{ .name = "front", .module = server_front }},
         }),
     });
     step.dependOn(&b.addInstallArtifact(engine, .{}).step);
@@ -31,16 +33,16 @@ pub fn add_editors(b: *std.Build, engine: *std.Build.Step.Compile) *std.Build.St
         .install_subdir = "share/zibra/integrations",
         .exclude_extensions = &.{".vsix"},
     }).step);
-    const test_lang = b.createModule(.{
-        .root_source_file = b.path("src/lang/root.zig"),
+    const test_front = b.createModule(.{
+        .root_source_file = b.path("src/front.zig"),
         .target = b.graph.host,
         .optimize = .ReleaseSafe,
     });
     const tests = b.addTest(.{ .root_module = b.createModule(.{
-        .root_source_file = b.path("integrations/server/tests.zig"),
+        .root_source_file = b.path("src/lsp/tests.zig"),
         .target = b.graph.host,
         .optimize = .ReleaseSafe,
-        .imports = &.{.{ .name = "lang", .module = test_lang }},
+        .imports = &.{.{ .name = "front", .module = test_front }},
     }) });
     const run = b.addRunArtifact(tests);
     b.step("test-editors", "Test review priority and fixed-batch semantics").dependOn(&run.step);

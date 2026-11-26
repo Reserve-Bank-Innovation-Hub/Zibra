@@ -12,19 +12,38 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const engine = @import("engine.zig");
-const model = @import("backend").Model;
+// `core.registry` / `core.advisory` are `src/lang/registry.zig` and
+// `src/lang/advisory.zig`, reached through the core's module root so this file
+// and the core share one `Language` type. There is no language table here.
+const core = @import("front").core;
 
 pub const history_max = 1000;
 
 pub const Origin = enum { opened, pasted, uploaded };
+
+/// The registry's descriptor for `path`'s extension, or C when the registry
+/// has none (Cobra's default, as before). `src/lang/registry.zig` decides and
+/// `src/lang/advisory.zig` answers the caveats, so a language added to the
+/// registry appears in the UI's label, detection and advisories without a
+/// `web/` change.
+pub fn language_for_path(path: []const u8) *const core.Language {
+    assert(path.len > 0);
+    const extension = std.fs.path.extension(path);
+    return core.registry.byExtension(extension) orelse &core.registry.c;
+}
 
 pub const File = struct {
     name: []const u8,
     /// Absolute path when the file was opened from disk; null for pasted text.
     path: ?[]const u8,
     source: []const u8,
-    language: *const model.Language,
+    language: *const core.Language,
     origin: Origin,
+
+    /// The caveats this file's language reports; never used to filter results.
+    pub fn advisories(file: File) []const core.Advisory {
+        return file.language.advisories;
+    }
 
     pub fn line_count(file: File) usize {
         if (file.source.len == 0) return 1;
@@ -130,7 +149,7 @@ pub const App = struct {
         const owned_name = try app.allocator.dupe(u8, name);
         const owned_path = if (path) |value| try app.allocator.dupe(u8, value) else null;
         const owned_source = try app.allocator.dupe(u8, source);
-        const language = model.language_from_path(name);
+        const language = language_for_path(name);
         if (app.find_file(name)) |file| {
             file.path = owned_path;
             file.source = owned_source;

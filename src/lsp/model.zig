@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 const std = @import("std");
 const assert = std.debug.assert;
-const lang = @import("lang");
+const lang = @import("front").lang;
 
 pub const document_max = 64;
 pub const source_bytes_max = 1024 * 1024;

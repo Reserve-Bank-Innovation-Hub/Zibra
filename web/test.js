@@ -84,6 +84,7 @@ test('web UI reaches parity with the Cobra Tk GUI', async t => {
         assert.match(index.body, /Zibra Review/);
         assert.match(index.body, /Feature map/);
         assert.match(index.body, /api\/export\/results/);
+        assert.match(index.body, /advisory-banner/);
         const css = await request('/static/style.css');
         assert.equal(css.status, 200);
         assert.match(css.headers['content-type'], /text\/css/);
@@ -98,6 +99,7 @@ test('web UI reaches parity with the Cobra Tk GUI', async t => {
         const status = await json('/api/status');
         assert.equal(status.status, 200);
         assert.equal(status.json.ok, true);
+        assert.deepEqual(status.json.advisories, []);
     });
 
     // ---------------------------------------------------------------- files
@@ -135,9 +137,25 @@ test('web UI reaches parity with the Cobra Tk GUI', async t => {
         const badName = await json('/api/files', { name: '../x.c', source: 'int x;' }, 'POST');
         assert.equal(badName.status, 400);
 
+        // Language labels and detection come from src/lang/registry.zig: a
+        // registry language the web never names is labelled from its extension.
+        const zig = await json('/api/files', {
+            name: 'probe.zig', source: 'const answer: u8 = 42;\n', origin: 'pasted',
+        }, 'POST');
+        assert.equal(zig.status, 200);
+        assert.equal(zig.json.language, 'zig');
+
         // The fixture is current again for the analysis tests below.
         const reopen = await json('/api/files/open', { path: fixture }, 'POST');
         assert.equal(reopen.status, 200);
+
+        // Status reports the current file's language and its advisories; the
+        // C descriptor in src/lang/c.zig carries one.
+        const status = await json('/api/status');
+        assert.equal(status.json.language, 'c');
+        assert.ok(status.json.advisories.some(entry => entry.label === 'manual-memory'));
+        const source = await json('/api/source?name=parity.c');
+        assert.deepEqual(source.json.advisories, status.json.advisories);
     });
 
     await t.test('keeps the original /api/load helper and index alias', async () => {
@@ -236,6 +254,9 @@ test('web UI reaches parity with the Cobra Tk GUI', async t => {
         assert.equal(viewJson.status, 200);
         assert.equal(viewJson.json.matches[0].line, 23);
         assert.equal(viewJson.json.matches[0].kind, 'Patterns');
+        // The advisory is reported with the results and changes no match.
+        assert.ok(viewJson.json.advisories.some(entry => entry.label === 'manual-memory'));
+        assert.equal(viewJson.json.matches[0].line, 23);
 
         const badView = await json(base + 'nonsense');
         assert.equal(badView.status, 400);

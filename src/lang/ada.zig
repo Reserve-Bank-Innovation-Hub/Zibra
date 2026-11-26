@@ -42,6 +42,7 @@ pub const language: Language = .{
     .members = .{ .dot = true },
     .advisories = &advisory_table,
     .tiger_style_ruleset = ruleset.tiger_style,
+    .engine_flag = "-Ada",
 };
 
 const keyword_table = [_]Keyword{

@@ -17,6 +17,7 @@ const state = {
   lastQuery: null,
   matches: [],
   index: -1,
+  advisories: [],
 };
 
 function setStatus(text, isError) {
@@ -88,6 +89,7 @@ async function selectFile(name, line) {
     const data = await api("/api/source?" + query.toString());
     state.current = data.name;
     renderSource(data, line);
+    renderAdvisories(data.advisories);
     renderFiles();
     setStatus("loaded " + data.name);
   } catch (error) {
@@ -181,7 +183,32 @@ function renderResult(data) {
   $("count").textContent = data.matches.length ? "(" + data.matches.length + ")" : "";
   state.matches = data.matches || [];
   renderMatches();
+  renderAdvisories(data.advisories);
   setStatus("ok · " + data.kind + " · " + data.view + " · " + state.matches.length + " match(es)");
+}
+
+// Advisories come from src/lang/advisory.zig through the core. They are shown
+// next to the results and never filter, hide or re-rank a match.
+function renderAdvisories(list) {
+  const banner = $("advisory-banner");
+  const text = $("advisory-text");
+  const advisories = Array.isArray(list) ? list : [];
+  state.advisories = advisories;
+  text.innerHTML = "";
+  banner.hidden = advisories.length === 0;
+  for (const advisory of advisories) {
+    const line = document.createElement("div");
+    line.className = "advisory";
+    const label = document.createElement("strong");
+    label.textContent = advisory.label.replace(/-/g, " ");
+    const detail = document.createElement("span");
+    const affects = advisory.affects && advisory.affects.length
+      ? " (rulesets: " + advisory.affects.join(", ") + ")"
+      : "";
+    detail.textContent = " — " + advisory.detail + affects;
+    line.append(label, detail);
+    text.append(line);
+  }
 }
 
 async function analyze(spec, view) {
@@ -351,6 +378,9 @@ function wire() {
   });
   $("prev").addEventListener("click", () => stepMatch(-1));
   $("next").addEventListener("click", () => stepMatch(1));
+  $("advisory-dismiss").addEventListener("click", () => {
+    $("advisory-banner").hidden = true;
+  });
 
   for (const button of $("views").querySelectorAll("button")) {
     button.addEventListener("click", () => {

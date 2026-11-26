@@ -30,6 +30,8 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const core = @import("core.zig");
+const advisory = @import("../lang/advisory.zig");
+const registry = @import("../lang/registry.zig");
 
 /// The backend is stateless: `run` receives the core's `Config` on every call.
 /// That keeps the interface context a constant instead of a pointer into a
@@ -89,7 +91,7 @@ pub fn argv(
             // The language flag selects the engine's keyword table; a
             // language without one keeps the engine's default.
             if (analyze.language) |language| {
-                if (language_flag(language)) |flag| try list.append(gpa, flag);
+                if (language_flag(language, analyze.path)) |flag| try list.append(gpa, flag);
             }
             try list.append(gpa, analyze.path);
         },
@@ -128,18 +130,14 @@ pub fn argv(
 
 /// The engine's token-map flag for a language spelling, or null to keep the
 /// default keyword table. Only these four Cobra languages have one.
-pub fn language_flag(language: []const u8) ?[]const u8 {
-    const flags = [_]struct { name: []const u8, flag: []const u8 }{
-        .{ .name = "ada", .flag = "-Ada" },
-        .{ .name = "c++", .flag = "-C++" },
-        .{ .name = "cpp", .flag = "-C++" },
-        .{ .name = "java", .flag = "-Java" },
-        .{ .name = "python", .flag = "-Python" },
-    };
-    for (flags) |entry| {
-        if (std.ascii.eqlIgnoreCase(language, entry.name)) return entry.flag;
-    }
-    return null;
+/// The engine's token-map flag for `language` reading `path`. The flag is
+/// descriptor data, and the path matters for one case: Objective-C++ (`.mm`)
+/// uses the C++ map while Objective-C (`.m`) keeps the C map.
+pub fn language_flag(language: []const u8, path: []const u8) ?[]const u8 {
+    assert(language.len > 0);
+    assert(path.len > 0);
+    const descriptor = advisory.lookup(language) orelse return null;
+    return registry.engineFlagFor(descriptor, path);
 }
 
 /// Checks every input before spawning, so a missing file is a handled

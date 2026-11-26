@@ -85,24 +85,29 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
 ## E. Performance (start only after the refactor gates are green)
 
 - [x] Baseline harness `tools/bench.sh` (median of N, `taskset -c 0` when available, C-reference ratio)
-- [ ] Record the baseline on a quiet host for the three corpora
+- [x] callgrind baseline recorded in `docs/perf/results.md` (216,400,939 Ir on the 4.1k corpus)
+- [ ] Wall-clock baseline on a quiet host for the three corpora
 - [ ] Quiet-host wall-clock parity run (previous attempts were contaminated by agent contention)
-- [ ] callgrind profile recorded into `docs/perf/results.md`; `Ir` used as the primary signal
+- [x] callgrind profile recorded into `docs/perf/results.md`; `Ir` used as the primary signal
 - [ ] Optimise the recorded hot spots, one at a time, each with before/after `Ir` + wall time:
-      - [ ] `mem.eqlBytes`
-      - [ ] `c_lex`
-      - [ ] `mem.find__func_*`
-      - [ ] `strstr` / `strcmp`
-      - [ ] `memset`
-      - [ ] `printf_core`
+      - [x] `strcmp` / `strncmp` / `strlen` / `strchr` / `strstr` / `strncpy` →
+            `tools/libc_scanners.zig`: 216,399,776 → 178,409,392 Ir (−17.56 %), output identical
+      - [x] `mem.eqlBytes` and `mem.find__func_*` (the std paths behind `strstr`/`strcmp`) — subsumed
+      - [ ] `c_lex` own cost (7.2 % before the scanners inlined into it)
+      - [ ] `memset` (6.7 %)
+      - [ ] `printf_core` + `__fwritex` + `pad` (16.0 %)
 - [ ] Hot-loop extraction to free functions with primitive arguments (Tiger Style)
-- [ ] I/O layer `src/platform/io/`: io_uring fast path + read/write fallback, probed once
-      at startup, backend reported under `-verbose`, forced-fallback test
-- [ ] Networking `src/platform/net/` + in-house HTTP for the web adapter, loopback by default
-- [ ] SIMD: runtime CPU dispatch for the byte scanners (already prototyped in `runtime/cpu.zig`),
-      with a scalar fallback tested for equivalence
-- [ ] Threading: worker pool, bounded signalling queue, chunked token ranges, wait-group
-      completion, `-N` up to 1024 with default 1, measured `-N1` vs `-N4` vs `-N16`
+- [x] I/O layer `src/platform/io/`: io_uring fast path + posix fallback, probed once at startup,
+      `describe()` reports the backend; fallback proven by exhausting file descriptors (EMFILE);
+      38 tests pass. `-io=`/`-verbose` flags still unwired (needs the engine rewrite)
+- [x] Networking `src/platform/net/` + in-house HTTP parser/writer, loopback by default
+      (`allow_remote` gate); malformed requests rejected with explicit statuses
+- [x] SIMD scanners with a scalar fallback: `runtime/cpu.zig` (runtime probe) and the generated
+      page-safe scanners (comptime vector path on x86_64, scalar on aarch64), equivalence tested
+- [x] Worker pool `src/workers/pool.zig`: bounded queue, futex park (no spin), wait group,
+      output order independent of thread count; measured 39,723 → 321,415 chunks/s at `-N1` → `-N16`
+- [ ] Wire the pool into the engine's token scan (blocked on the engine rewrite: the translated
+      scheduler is Cobra's own)
 - [ ] No allocation after init proven under a run (static allocator already in place)
 
 ## F. Correctness gates that must stay green throughout

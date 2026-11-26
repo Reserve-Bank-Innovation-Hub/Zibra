@@ -26,7 +26,7 @@ Use the repository's pinned Zig compiler:
 zig build editors test-editors --release=safe -j1
 node integrations/vscode/protocol.test.js
 node integrations/vscode/extension.test.js
-node integrations/server/integration.test.js
+node src/lsp/integration.test.js
 nvim --headless -u NONE -l integrations/neovim/test.lua
 ```
 
@@ -153,14 +153,14 @@ caveats in a new top-level `advisories` array next to the unchanged
                 "label":"gc-memory-rules","detail":"Java is garbage collected, ..."}]}
 ```
 
-See [the protocol tests](server/integration.test.js) for an executable client.
+See [the protocol tests](../src/lsp/integration.test.js) for an executable client.
 VS Code's [framing/transport module](vscode/protocol.js) has no editor dependency.
 
 ## Rules and bounds
 
 Every language is analyzed by the Cobra engine: the server runs embedded, trusted
-per-language rule scripts ([server/rules](server/rules), selected by registry name
-in [rules.zig](server/rules.zig)) in a private temporary directory; workspace
+per-language rule scripts ([src/lsp/rules](../src/lsp/rules), selected by registry
+name in [rules.zig](../src/lsp/rules.zig)) in a private temporary directory; workspace
 `.cobra_run` files and shell rules are not executed. There is no language-specific
 scanner. Line width, a property of the text, is the one check made outside the engine.
 C++ uses the engine's own token map (`-C++`), as do Ada (`-Ada`), Java (`-Java`)
@@ -179,7 +179,7 @@ Checks cover allocation calls (manual memory only), unsafe C string calls, direc
 assertions, unbounded loops, architecture-sized integer types, direct recursion,
 function length and line width, in the form each language writes them. Python's
 indentation blocks have no closing token, so only its loop rule applies.
-[The fixtures](server/fixtures) give each registry-reviewed language's expected
+[The fixtures](../src/lsp/fixtures) give each registry-reviewed language's expected
 findings and are checked against the real server; fixtures for languages the
 registry does not describe yet (`zig`, `odin`, `d`, `csharp`, `kotlin`, `swift`,
 `objc`) are kept but exercised only by the "outside the registry" protocol test.
