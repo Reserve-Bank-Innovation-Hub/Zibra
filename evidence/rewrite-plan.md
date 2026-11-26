@@ -288,3 +288,60 @@ allocator, `array_list.Managed`, `mem.find`, `create/destroy` and `alloc/free`,
 release. The probe caught one stale idiom (`initEmpty` removed) that the
 written notes had wrong, which is why the briefs now cite working code rather
 than prose.
+
+## Measured reduction: C code → Zig (0.17.1)
+
+Method: four real Cobra functions were rewritten in Zig using the verified
+0.17.1 idiom set and kept compilable (`engine/samples.zig`, test passes), then
+counted. C counts are raw source lines including brace-only lines.
+
+| Function | C lines | Zig lines | Ratio |
+|---|---:|---:|---:|
+| `cobra_list.c find_list` | 11 | 8 | 0.73 |
+| `cobra_list.c ini_lists` | 9 | 9 | 1.00 |
+| `cobra_match.c get_match` | 20 | 11 | 0.55 |
+| `cobra_match.c put_match` | 21 | 15 | 0.71 |
+| **sample total** | **61** | **43** | **0.70** |
+
+`ini_lists` is the instructive one: it hits the C line count exactly, because
+Zig's `realloc` leaves the new tail undefined whereas Cobra's `emalloc` gave
+zeroed memory, so the rewrite must initialise it:
+
+```zig
+const grown_from = heap.cores.len;
+heap.cores = try heap.allocator.realloc(heap.cores, count);
+for (heap.cores[grown_from..]) |*core| core.* = .{};
+```
+
+That single line is the only place the probe found Zig *adding* a line, and it
+is a real correctness requirement, not verbosity.
+
+### Function population of the C source
+
+| Category | Functions | Lines | Share |
+|---|---:|---:|---:|
+| with `goto` | 23 | 5,288 | 18 % |
+| without `goto` | 615 | 16,181 | 55 % |
+| non-function code (types, tables, declarations) | — | ~2,600 | 9 % |
+
+The remaining lines are comments, blanks and brace-only lines already counted
+in the 29,662 total.
+
+### Whole-program estimate
+
+| Part | Basis | Zig lines |
+|---|---|---:|
+| 615 plain functions | 16,181 × 0.70 (measured) | ~11,300 |
+| 23 `goto` functions | 5,288 × 1.0–1.2 (explicit state, **unmeasured**) | 5,300–6,300 |
+| shared `engine/c.zig` + `state.zig` | replaces 4,188 duplicated prelude + `cobra_stub` 1,443 | ~1,000 |
+| entry point | — | ~200 |
+| **total** | | **~17,800–18,800** |
+
+Against the current engine that is **78–79 % smaller** (86,958 → ~18,000).
+Against the C source it is **0.60–0.63×**.
+
+Caveat: the `goto` factor is an assumption, not a measurement. The 23
+`goto` functions are exactly the lowered state machines, and they may land
+above 1.2×; if they reach 1.5× the total rises to ~20,000, still 0.67× of C.
+Shared type declarations also grow slightly because a hand-written engine
+names its types once instead of re-declaring them per unit.
