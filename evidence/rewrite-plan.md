@@ -387,3 +387,54 @@ Unmodelled upside: two of the `goto` functions are Bison-generated parsers
 (`yyparse` 1,323 and 584 lines, 36 % of the `goto` mass). A hand-written or
 table-driven parser should be considerably smaller than generated LALR code,
 so 5,700 is likely conservative.
+
+## Revised estimate under the full Tiger Style ruleset
+
+Source: <https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md>.
+The earlier 0.61× figure assumed only that `goto`, brace-only lines and the
+per-unit prelude disappear. Tiger Style adds requirements that **cost** lines.
+Driver counts below are measured in `upstream/src/*.c`; the deltas are
+justified multipliers, not measurements.
+
+| Tiger Style rule | Measured driver | Effect | Δ lines |
+|---|---:|---|---:|
+| "assertion density ... average a minimum of two assertions per function"; "split compound assertions" | 662 functions | 2 assertion lines per function | **+1,324** |
+| "split compound conditions into simple conditions using nested `if/else`" | 400 `if` lines contain `&&` or `||` | ~2 brace/branch lines each | **+800** |
+| "split complex `else if` chains into `else { if { } }` trees" | 142 `else if` | one brace line each, plus re-wrap | **+200** |
+| "hard limit of 70 lines per function" | 53 functions exceed it, needing ~113 splits | signature + braces + return per helper | **+700** |
+| "all memory must be statically allocated at startup. No memory may be dynamically allocated (or freed and reallocated) after initialization" | 241 `emalloc`/`hmalloc`/`Realloc` sites, 3 `free` | capacity-bounded pools, exhaustion branches, startup sizing | **+400** |
+| "Do not abbreviate variable names" + 100-column hard limit | mean C identifier 6.1 chars; descriptive Zibra names ~2.5× longer | more wrapped lines | **+1,700** |
+| "Always motivate, always say why" — comments are required prose | 1,041 comment lines in C today | motivation comments ≈15 % of code | **+2,500** |
+
+| Line | Lines |
+|---|---:|
+| Base rewrite (measured 0.70 plain / 1.08 `goto` / shared interface) | 18,200 |
+| Tiger Style additions | +7,624 |
+| **Revised total** | **~25,800** |
+| vs C source (29,662) | **0.87×** |
+| vs current engine (86,958) | **−70 %** |
+
+### Why the ratio rises above the 0.61× estimate
+
+The earlier figure measured *translation* of existing control flow. Full Tiger
+Style conformance is a stricter specification than the C it replaces:
+
+- Assertions alone (−1,324) exceed the savings from removing every `goto`.
+- Splitting compound conditions and long functions deliberately trades lines
+  for locality; the rules say so explicitly.
+- Required explanatory comments and unabbreviated names are the two largest
+  single drivers (+4,200 combined) and are pure additions.
+- Static-only memory removes 3 `free` sites but adds capacity plumbing.
+
+So the honest expectation is **~26,000 lines (0.85–0.90× of C, ±20 %)**, not
+below 1.0×. It remains a ~70 % reduction against the current 86,958-line
+engine, because that engine pays translation artifacts *on top of* every one
+of these costs.
+
+### What could push it back under 1.0×
+
+- The two Bison parsers (`yyparse`, 1,907 lines combined) are generated LALR
+  code; a table-driven hand-written parser should be far smaller.
+- Cobra's 241 allocation sites mostly become single pool `acquire()` calls,
+  which may remove more lines than the capacity plumbing adds.
+- Comments can be dense but are written once per rationale, not per line.
