@@ -2,7 +2,7 @@
 #include <string.h>
 #include <assert.h>
 #include <limits.h>
-#include "../../upstream/src/cobra_pre.h"
+#include "../../reference/upstream/src/cobra_pre.h"
 int Ncore=1;
 static Pre storage;
 Pre *pre=&storage;

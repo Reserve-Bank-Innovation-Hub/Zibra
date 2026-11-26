@@ -1,6 +1,6 @@
 #include <limits.h>
-#include "../../upstream/src/cobra.h"
-#include "../../upstream/src/cobra_prog.h"
+#include "../../reference/upstream/src/cobra.h"
+#include "../../reference/upstream/src/cobra_prog.h"
 typedef struct Arr_var	Arr_var;
 typedef struct Arr_el	Arr_el;
 typedef struct Alist	Alist;

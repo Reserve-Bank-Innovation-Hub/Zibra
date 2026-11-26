@@ -323,7 +323,7 @@ asserts=1065  avg=2.048   (>= 2.0 target met)
   `lines_over_cols=254` counts these physical lines.
 - All 15 build/test steps green, including 56/56 replay per target.
 
-**Generated engine — NOT Tiger Style conformant.** `generated/src/*.zig`
+**Generated engine — NOT Tiger Style conformant.** `reference/generated/src/*.zig`
 (77,490 lines; 672 functions) measures:
 ```
 over_len=72  over_cols=326  low_assert=669  uppercase=111
@@ -353,7 +353,7 @@ Added `tools/tiger_generated.zig` with two count-checked repairs applied inside
 2. `split_wide_line`: token-preserving line breaks at top-level commas, with
    `//` comments skipped so comment text is never altered.
 
-Regenerated all four targets (56/56 units each). Measured `generated/src`:
+Regenerated all four targets (56/56 units each). Measured `reference/generated/src`:
 ```
 before: over_cols=326 lines_over_cols=3288 low_assert=669
 after:  over_cols=263 lines_over_cols=2054 low_assert=627
@@ -373,7 +373,7 @@ Full Tiger Style conformance of the generated engine is still NOT achieved.
 
 Extended `split_wide_line` in `tools/tiger_generated.zig` to split at a
 top-level assignment operator when no comma boundary exists (e.g. the repeated
-`pre[cid].lex_* = ...` lines). Regenerated all four targets. `generated/src`:
+`pre[cid].lex_* = ...` lines). Regenerated all four targets. `reference/generated/src`:
 ```
 pass 1: over_cols=263  lines_over_cols=2054
 pass 2: over_cols=258  lines_over_cols=1833
@@ -400,7 +400,7 @@ so byte-exact diagnostics stay unchanged.
 Fixed a scanner bug where `'"'` char literals made the quote scanner skip the
 rest of the file (caught because `cobra_eval.zig` had 0 renames).
 
-`generated/src`: `uppercase=111 -> 1` (only `Binexp`, a C function name whose
+`reference/generated/src`: `uppercase=111 -> 1` (only `Binexp`, a C function name whose
 diagnostic string literals must stay byte-exact). All 15 build/test steps
 green, replay 56/56, byte-exact differential parity. Performance 88 ms vs
 original C 93 ms on the 29,662-line corpus.
@@ -516,7 +516,7 @@ parses both spellings and compares the resulting f64 bits.
 Measured after regenerating all four targets:
 
 ```
-generated/src:  funcs=691  over_len=85  low_assert=554  uppercase=0
+reference/generated/src:  funcs=691  over_len=85  low_assert=554  uppercase=0
                 over_cols=0  lines_over_cols=0
 all targets:    funcs=18500 over_len=438 low_assert=17826 uppercase=0
                 over_cols=0  lines_over_cols=0

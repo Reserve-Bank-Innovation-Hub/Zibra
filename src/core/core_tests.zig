@@ -61,7 +61,7 @@ const Fake = struct {
 
 const test_config: core.Config = .{
     .engine_path = "zibra",
-    .review_script = "rules/main/tiger_style.cobra",
+    .review_script = "reference/rules/main/tiger_style.zibra",
 };
 
 fn setup(fake: *Fake) core.Core {
@@ -131,7 +131,21 @@ test "every request variant maps to the documented argv" {
     // review: `-N1 -json -f <review script> <path>...`
     try expect_argv(
         .{ .review = .{ .paths = &.{ "a.c", "b.c" } } },
-        "zibra -N1 -json -f rules/main/tiger_style.cobra a.c b.c",
+        "zibra -N1 -json -f reference/rules/main/tiger_style.zibra a.c b.c",
+    );
+    // command: `-n -N1 [<language flag>] -c <script> <path>`
+    try expect_argv(
+        .{ .command = .{ .path = "a.c", .script = "pe int main" } },
+        "zibra -n -N1 -c quiet off; pe int main a.c",
+    );
+    try expect_argv(
+        .{ .command = .{
+            .path = "Main.java",
+            .script = "pe int main",
+            .view = .context,
+            .language = "java",
+        } },
+        "zibra -n -N1 -Java -c quiet off; pe int main; json_format off; mode src; d Main.java",
     );
     // command: `-n -N1 [<language flag>] -c <script> <path>`
     try expect_argv(
@@ -150,7 +164,7 @@ test "every request variant maps to the documented argv" {
 }
 
 test "review mode does not change the invocation" {
-    const expected = "zibra -N1 -json -f rules/main/tiger_style.cobra a.c";
+    const expected = "zibra -N1 -json -f reference/rules/main/tiger_style.zibra a.c";
     try expect_argv(
         .{ .review = .{ .paths = &.{"a.c"}, .mode = .human } },
         expected,

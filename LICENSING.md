@@ -39,7 +39,7 @@ of the translated material.
 
 [LICENSE](LICENSE) preserves Cobra's original Caltech and Gerard Holzmann/Nimble
 Research copyright notices and redistribution conditions. These continue to
-apply to the Cobra material in `upstream/`, its translations in `generated/`,
+apply to the Cobra material in `reference/upstream/`, its translations in `reference/generated/`,
 and any Cobra-derived snippets, intermediate files, fixtures, or archived copies.
 Generated parser material also retains the Bison notices and skeleton exception
 described in [PROVENANCE.md](PROVENANCE.md).
@@ -62,7 +62,7 @@ Non-Cobra third-party code retains its existing licenses. In particular:
 - Imported or translated system headers, generated Bison parser skeletons, and
   linked runtime components retain their respective notices under `LICENSES/`.
 - Cobra's GUI embeds BWidget code with its own notice; that notice remains in the
-  unmodified GUI sources shipped in `upstream/gui/` and `upstream/bin_tools/`.
+  unmodified GUI sources shipped in `reference/upstream/gui/` and `reference/upstream/bin_tools/`.
 - Archives, evidence captures, and build outputs retain the licenses of the
   material they contain; their location does not make them original Zibra work.
 

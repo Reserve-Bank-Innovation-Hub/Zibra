@@ -54,7 +54,7 @@ a new one.
 | `.mcp.json` | Declares one stdio MCP server, named `zibra`, as `zibra` with arguments `["mcp"]`. Claude Code starts it, lists it in `/mcp` as `plugin:zibra:zibra`, and names its tools `mcp__plugin_zibra_zibra__<tool>`. |
 | `skills/analyze/SKILL.md` | When to reach for Zibra, which tool answers which intent, how to read results, and how per-language advisories change interpretation. |
 | `skills/review/SKILL.md` | How to request a review of an explicit file set and how to read findings by severity/priority, including caveats. |
-| `skills/tiger-style/SKILL.md` | How to run the `reference/rules/tiger/` rulesets (and the pre-restructure `rules/main/tiger_style.cobra`), and what "review candidate, not proof of conformance" means. |
+| `skills/tiger-style/SKILL.md` | How to run the `reference/rules/tiger/` rulesets (and the C/C++ `reference/rules/main/tiger_style.zibra`), and what "review candidate, not proof of conformance" means. |
 | `commands/analyze.md` | User entry point `/zibra:analyze <target>`; forwards to the `analyze` skill and tools. |
 | `commands/review.md` | User entry point `/zibra:review <files>`; forwards to the `review` skill. |
 | `README.md` | This file. |

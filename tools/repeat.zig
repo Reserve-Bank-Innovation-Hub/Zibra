@@ -105,8 +105,8 @@ fn compare_once(
             "-N2",
             "-c",
             "m return; p",
-            "upstream/src/cobra_sym.c",
-            "upstream/src/cobra_stub.c",
+            "reference/upstream/src/cobra_sym.c",
+            "reference/upstream/src/cobra_stub.c",
         };
         results[side] = try std.process.run(allocator, io, .{
             .argv = &argv,

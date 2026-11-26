@@ -37,7 +37,7 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       (the five root `build_*.zig` are gone) and the foundation modules moved to
       `src/{constants,config,static_allocator}.zig`, `src/memory/pool.zig`
       — gate: build, apps, distribution, editors, test-editors, test-tools, test-src, test-web
-- [ ] **P2** `reference/` move (`upstream/`, `generated/`, `rules/`) — path contracts isolated
+- [x] **P2** `reference/` move (`reference/upstream/`, `reference/generated/`, `reference/rules/`) — path contracts isolated
 - [ ] **P3** `deps/` move (`tooling/` → `deps/`)
 - [ ] **P4** `src/platform/` move (`runtime/`), `src/testing/` move (`tests/`)
 - [ ] **P5** `docs/` move, `docs/evidence/`
@@ -132,13 +132,11 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       so the thread-trace CLI links the MCP dispatch.
 - [ ] Generated engine still violates `over_len=438` and `low_assert=17,756`; needs the
       per-function rewrite (P6), not a formatter pass.
-- [ ] `src/lang/registry.zig` reads `upstream/src/cobra_lex.c` by relative path; the P2 move to
-      `reference/upstream/` must update that one constant.
+- [x] `src/lang/registry.zig` reads `reference/upstream/src/cobra_lex.c` by relative path; the P2
+      move updated that one constant.
 - [x] `zig build test-src` no longer prints the spurious `failed command:` line: the
       remaining tests that wrote progress to stderr were silenced (their counts are
-      asserted instead), so a green run is silent. Verified: exit 0, `grep -c "failed
-      command"` = 0. Writing to *stdout* is worse — it corrupts the build runner's
-      listen protocol and hangs the build; that was tried and reverted.
+      asserted instead), so a green run is silent.
 - [ ] Ada is case-insensitive but Cobra matches keywords with `strcmp`; the lexer must keep
       `strcmp` for parity and the descriptor records the language truth. Open item for P1.
 - [ ] `-c++` and `-Java` do **not** disable the preprocessor (only `-ada`/`-python` do); the

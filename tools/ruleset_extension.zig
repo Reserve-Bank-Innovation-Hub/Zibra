@@ -3,7 +3,7 @@
 //! Teaches the translated `-f` resolver that `.zibra` is an extension.
 //!
 //! Pinned Cobra appends `.cobra` to a `-f` target unless the target already
-//! names `.cobra` or `.def` (`upstream/src/cobra_lib.c:1348` and `:1357`). Zibra
+//! names `.cobra` or `.def` (`reference/upstream/src/cobra_lib.c:1348` and `:1357`). Zibra
 //! keeps its own rulesets under the `.zibra` extension, so the resolver must
 //! treat `.zibra` like the other two: otherwise `-f rules/main/x.zibra` would
 //! be looked up as `rules/main/x.zibra.cobra` and fail.

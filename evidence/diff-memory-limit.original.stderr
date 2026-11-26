@@ -1,2 +1,2 @@
 cobra: exceeding max memory of    1 MB (change limit with -MaxMem N)
-39: out of memory (1064 bytes - wanted 33554432 more)
+39: out of memory (1080 bytes - wanted 33554432 more)

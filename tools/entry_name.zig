@@ -29,7 +29,7 @@ pub fn rename(allocator: std.mem.Allocator, input: []const u8, path: []const u8)
     assert(input.len <= 64 * 1024 * 1024);
     assert(std.mem.endsWith(u8, path, ".c"));
     // Only the engine's own root unit is renamed. Auxiliary programs under
-    // `upstream/rules/` keep their `main`; they are separate executables.
+    // `reference/upstream/rules/` keep their `main`; they are separate executables.
     if (!std.mem.eql(u8, path, target_unit)) return input;
     if (std.mem.count(u8, input, before) != 1) return error.EntryNameAnchorChanged;
     if (std.mem.count(u8, input, after) != 0) return error.EntryNameAlreadyRenamed;

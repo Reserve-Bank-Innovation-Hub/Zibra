@@ -4,7 +4,7 @@
 //!
 //! Every consumer -- the lexer, patterns, evaluation, analysis, `-tok` output
 //! (`cobra_lib.c:3193` prints `r->typ` verbatim), rule scripts (`@const_hex`,
-//! `@const_oct`, `@tag` in `upstream/rules/`) -- compares token classes as
+//! `@const_oct`, `@tag` in `reference/upstream/rules/`) -- compares token classes as
 //! strings, so `text` is the only supported source of those bytes: it returns
 //! exactly what the C source puts in `->typ`, and renaming an enum field can
 //! never change observable output.

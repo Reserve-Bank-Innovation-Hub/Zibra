@@ -1,5 +1,5 @@
 #define main upstream_example_main
-#include "../../upstream/rules/version5/parallel_sort/qsort.c"
+#include "../../reference/upstream/rules/version5/parallel_sort/qsort.c"
 #undef main
 #include <limits.h>
 int main(void) {

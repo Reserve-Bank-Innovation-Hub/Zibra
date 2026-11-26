@@ -7,7 +7,7 @@ const assert = std.debug.assert;
 const translator_path = "./tooling/packages/translate-c/zig-out/bin/translate-c";
 const compat_header = "runtime/windows/include/cobra_compat.h";
 const regex_header = "runtime/windows/include/regex_compat.h";
-const rand_source = "generated/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.zig";
+const rand_source = "reference/generated/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.zig";
 
 /// Installs a compiled artifact into the reference/ or tests/ subdirectory.
 fn windows_flags(b: *std.Build, base: []const []const u8) []const []const u8 {
@@ -79,7 +79,7 @@ fn build_frontends(
     optimize: std.builtin.OptimizeMode,
 ) struct { front: *std.Build.Step.Compile, ref_front: *std.Build.Step.Compile } {
     assert(b.graph.zig_exe.len > 0);
-    const front_module = source_module(b, "generated/empty.zig", target, optimize, true);
+    const front_module = source_module(b, "reference/generated/empty.zig", target, optimize, true);
     const front = b.addLibrary(.{
         .name = "zibra-frontend",
         .linkage = .static,
@@ -95,10 +95,10 @@ fn build_frontends(
         .linkage = .static,
         .root_module = ref_module2,
     });
-    ref_front.root_module.addIncludePath(b.path("upstream/src"));
+    ref_front.root_module.addIncludePath(b.path("reference/upstream/src"));
     for (front_parts) |part| {
         const obj_mod = b.createModule(.{
-            .root_source_file = b.path(b.fmt("generated/{s}.zig", .{part})),
+            .root_source_file = b.path(b.fmt("reference/generated/{s}.zig", .{part})),
             .target = target,
             .optimize = optimize,
             .link_libc = true,
@@ -129,9 +129,9 @@ fn build_cross(
     _ = add_repair_tests(b, &translator.step, tool_zig, lib17);
     const arch = @tagName(target.result.cpu.arch);
     const tag = if (windows) "x86_64-windows-gnu" else b.fmt("{s}-macos", .{arch});
-    const root = b.fmt("generated/targets/{s}", .{tag});
+    const root = b.fmt("reference/generated/targets/{s}", .{tag});
     const outputs = b.addWriteFiles();
-    _ = outputs.addCopyDirectory(b.path(root), "generated", .{});
+    _ = outputs.addCopyDirectory(b.path(root), "reference/generated", .{});
     const main = aggregate(b, outputs, target, optimize, "main", &core_parts, true);
     const runtime = if (windows) windows_runtime(b, target, optimize, false) else null;
     const reference_runtime = if (windows) windows_runtime(b, target, .ReleaseFast, true) else null;
@@ -314,14 +314,14 @@ fn aggregate(
     // builds the engine itself forwards; an auxiliary application that reuses
     // Cobra's entry through the frontend library calls it by that name.
     const main_decl = "pub export fn main(argc: c_int, argv: [*c][*c]u8) c_int {\n" ++
-        "    return @import(\"generated/src/cobra_prep.zig\").zibra_engine_entry(argc, argv);\n" ++
+        "    return @import(\"reference/generated/src/cobra_prep.zig\").zibra_engine_entry(argc, argv);\n" ++
         "}\n";
     const extern_decl = "pub extern fn main(c_int, [*c][*c]u8) c_int;\n";
     source.writer.writeAll(if (is_main) main_decl else extern_decl) catch @panic("OOM");
     source.writer.writeAll("comptime {\n") catch @panic("OOM");
     const module = b.createModule(.{ .target = target, .optimize = optimize, .link_libc = true });
     for (parts) |part| {
-        const imp = "    _ = @import(\"generated/{s}.zig\");\n";
+        const imp = "    _ = @import(\"reference/generated/{s}.zig\");\n";
         source.writer.print(imp, .{part}) catch @panic("OOM");
     }
     source.writer.writeAll("}\n") catch @panic("OOM");
@@ -349,7 +349,7 @@ fn c_reference(
         .linkage = linkage,
         .root_module = exe_module,
     });
-    exe.root_module.addIncludePath(b.path("upstream/src"));
+    exe.root_module.addIncludePath(b.path("reference/upstream/src"));
     for (parts) |part| add_c(b, exe.root_module, part);
     return exe;
 }
@@ -365,7 +365,7 @@ fn add_c(b: *std.Build, module: *std.Build.Module, part: []const u8) void {
     else
         &c_flags;
     module.addCSourceFile(.{
-        .file = b.path(b.fmt("upstream/{s}.c", .{part})),
+        .file = b.path(b.fmt("reference/upstream/{s}.c", .{part})),
         .flags = if (windows) windows_flags(b, flags) else flags,
     });
 }

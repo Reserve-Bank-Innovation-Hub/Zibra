@@ -1,4 +1,4 @@
-#include "../../upstream/src/cobra_pre.h"
+#include "../../reference/upstream/src/cobra_pre.h"
 #include <limits.h>
 int Ncore=1;
 static Pre storage;

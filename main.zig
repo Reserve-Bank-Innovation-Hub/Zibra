@@ -18,24 +18,24 @@ const advisory = @import("src/lang/advisory.zig");
 
 /// The translated engine's entry point, renamed from `main` by
 /// `tools/entry_name.zig` so this file can own the process entry symbol.
-pub const engine_main = @import("generated/src/cobra_prep.zig").zibra_engine_entry;
+pub const engine_main = @import("reference/generated/src/cobra_prep.zig").zibra_engine_entry;
 
 comptime {
-    _ = @import("generated/src/cobra_prim.zig");
-    _ = @import("generated/src/cobra_heap.zig");
-    _ = @import("generated/src/cobra_lib.zig");
-    _ = @import("generated/src/cobra_fcg.zig");
-    _ = @import("generated/src/cobra_lex.zig");
-    _ = @import("generated/src/cobra_sym.zig");
-    _ = @import("generated/src/cobra_cfg.zig");
-    _ = @import("generated/src/cobra_links.zig");
-    _ = @import("generated/src/cobra_array.zig");
-    _ = @import("generated/src/cobra_list.zig");
-    _ = @import("generated/src/cobra_eval.zig");
-    _ = @import("generated/src/cobra_prog.zig");
-    _ = @import("generated/src/cobra_json.zig");
-    _ = @import("generated/src/cobra_te.zig");
-    _ = @import("generated/src/cobra_match.zig");
+    _ = @import("reference/generated/src/cobra_prim.zig");
+    _ = @import("reference/generated/src/cobra_heap.zig");
+    _ = @import("reference/generated/src/cobra_lib.zig");
+    _ = @import("reference/generated/src/cobra_fcg.zig");
+    _ = @import("reference/generated/src/cobra_lex.zig");
+    _ = @import("reference/generated/src/cobra_sym.zig");
+    _ = @import("reference/generated/src/cobra_cfg.zig");
+    _ = @import("reference/generated/src/cobra_links.zig");
+    _ = @import("reference/generated/src/cobra_array.zig");
+    _ = @import("reference/generated/src/cobra_list.zig");
+    _ = @import("reference/generated/src/cobra_eval.zig");
+    _ = @import("reference/generated/src/cobra_prog.zig");
+    _ = @import("reference/generated/src/cobra_json.zig");
+    _ = @import("reference/generated/src/cobra_te.zig");
+    _ = @import("reference/generated/src/cobra_match.zig");
 }
 
 /// Cobra sometimes dies by signal on malformed input (a missing option value

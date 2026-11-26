@@ -6,7 +6,7 @@
 //! The stages between preprocessing and translation (`prepare_unit`) and after
 //! translation (`finish_unit`) are public so that `replay.zig` runs exactly this
 //! sequence on the retained intermediates and compares the result with the
-//! checked-in `generated/` files.
+//! checked-in `reference/generated/` files.
 const std = @import("std");
 const assert = std.debug.assert;
 const prepare = @import("prepare.zig").prepare;
@@ -65,7 +65,7 @@ pub const Prepared = struct { output: []const u8, functions: []const []const u8 
 /// Inputs of the post-translation stages for one unit.
 pub const Translation = struct {
     target: Target,
-    /// Unit path relative to `upstream/`, ending in `.c`.
+    /// Unit path relative to `reference/upstream/`, ending in `.c`.
     path: []const u8,
     prepared: []const u8,
     translated: []const u8,
@@ -79,7 +79,7 @@ const goto_extern = "pub extern fn __zibra_goto([*c]const u8) void;\n";
 const label_extern = "pub extern fn __zibra_label([*c]const u8) void;\n";
 const windows_banner =
     "// Generated translation, modified by Zibra on 2026-11-02.\n" ++
-    "// Sources: upstream/{s} and pinned Zig/MinGW headers.\n" ++
+    "// Sources: reference/upstream/{s} and pinned Zig/MinGW headers.\n" ++
     "// Official translate-c plus checked control-flow/ABI repairs; " ++
     "see PROVENANCE.md and LICENSES/.\n";
 
@@ -141,9 +141,9 @@ fn configure(
             "intermediate/targets/{s}",
             .{target_name},
         ),
-        .generated_root = if (linux) "generated" else try std.fmt.allocPrint(
+        .generated_root = if (linux) "reference/generated" else try std.fmt.allocPrint(
             allocator,
-            "generated/targets/{s}",
+            "reference/generated/targets/{s}",
             .{target_name},
         ),
         .staging_root = if (linux) "intermediate/next-generated" else try std.fmt.allocPrint(
@@ -152,7 +152,7 @@ fn configure(
             .{target_name},
         ),
     };
-    assert(std.mem.startsWith(u8, config.generated_root, "generated"));
+    assert(std.mem.startsWith(u8, config.generated_root, "reference/generated"));
     assert(std.mem.startsWith(u8, config.staging_root, "intermediate/next-generated"));
     return config;
 }
@@ -166,10 +166,10 @@ pub fn target_from_name(name: []const u8) !Target {
     return error.UnsupportedTranslationTarget;
 }
 
-/// Returns every upstream C unit path, relative to `upstream/`, sorted bytewise.
+/// Returns every upstream C unit path, relative to `reference/upstream/`, sorted bytewise.
 pub fn source_list(io: std.Io, allocator: std.mem.Allocator) ![]const []const u8 {
     var sources = std.ArrayList([]const u8).empty;
-    var upstream = try std.Io.Dir.cwd().openDir(io, "upstream", .{ .iterate = true });
+    var upstream = try std.Io.Dir.cwd().openDir(io, "reference/upstream", .{ .iterate = true });
     defer upstream.close(io);
     var walk = try upstream.walk(allocator);
     defer walk.deinit();
@@ -231,7 +231,7 @@ fn translate_unit(
         .signed_char = config.signed_char,
     });
     try cwd.writeFile(io, .{ .sub_path = paths.staging, .data = finished.output });
-    // The staged file is replaced into `generated/` only after every unit passes.
+    // The staged file is replaced into `reference/generated/` only after every unit passes.
     assert(!std.mem.eql(u8, paths.staging, paths.output));
     const variadic_bodies = prepared.functions.len;
     try write_report_line(
@@ -254,7 +254,7 @@ fn unit_paths(allocator: std.mem.Allocator, config: *const Config, path: []const
     const base = try std.fmt.allocPrint(allocator, "{s}/{s}", .{ config.intermediate_root, stem });
     const generated = config.generated_root;
     return .{
-        .source = try std.fmt.allocPrint(allocator, "upstream/{s}", .{path}),
+        .source = try std.fmt.allocPrint(allocator, "reference/upstream/{s}", .{path}),
         .base = base,
         .prepared = try std.fmt.allocPrint(allocator, "{s}.c", .{base}),
         .output = try std.fmt.allocPrint(allocator, "{s}/{s}.zig", .{ generated, stem }),
@@ -279,7 +279,7 @@ pub fn preprocess_argv(
     hosting: []const u8,
     source: []const u8,
 ) ![]const []const u8 {
-    assert(std.mem.startsWith(u8, source, "upstream/"));
+    assert(std.mem.startsWith(u8, source, "reference/upstream/"));
     const windows_flags = [_][]const u8{
         "-I",                                     "runtime/windows/include", "-include",
         "runtime/windows/include/cobra_compat.h", "-DNO_SBRK",
@@ -289,8 +289,8 @@ pub fn preprocess_argv(
         &.{ zig, "cc", "-target", target_name },
         target_flags,
         &.{
-            "-I",       "upstream/src",  "-I",    "upstream/src_app", "-std=c99", "-O2",
-            "-UNDEBUG", "-DYY_NO_INPUT", hosting, "-E",               "-P",       source,
+            "-I",       "reference/upstream/src", "-I",    "reference/upstream/src_app", "-std=c99", "-O2",
+            "-UNDEBUG", "-DYY_NO_INPUT",          hosting, "-E",                         "-P",       source,
         },
     });
     assert(argv.len == 16 + target_flags.len);

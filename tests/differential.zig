@@ -6,7 +6,7 @@ const paths = @import("paths");
 const io = std.testing.io;
 const a = std.testing.allocator;
 
-const input = "upstream/src/cobra_sym.c";
+const input = "reference/upstream/src/cobra_sym.c";
 
 /// Result of running one reference/candidate pair with the test launcher.
 const Pair = struct {
@@ -277,7 +277,7 @@ test "tokens queries grammar and JSON preserve exact observations" {
                 "-c",
                 "m return; p",
                 input,
-                "upstream/src/cobra_stub.c",
+                "reference/upstream/src/cobra_stub.c",
             },
         },
         .{
@@ -288,7 +288,7 @@ test "tokens queries grammar and JSON preserve exact observations" {
                 "-c",
                 "m return; p",
                 input,
-                "upstream/src/cobra_stub.c",
+                "reference/upstream/src/cobra_stub.c",
             },
         },
         .{
@@ -319,7 +319,7 @@ test "supplied rule programs exercise the translated parser and interpreter" {
         "print_format",
     };
     for (rules) |name| {
-        const path = try std.fmt.allocPrint(a, "upstream/rules/version5/{s}.cobra", .{name});
+        const path = try std.fmt.allocPrint(a, "reference/upstream/rules/version5/{s}.cobra", .{name});
         defer a.free(path);
         try check(name, &.{ "-n", "-f", path, input });
     }

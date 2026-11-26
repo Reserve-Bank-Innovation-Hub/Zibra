@@ -7,7 +7,7 @@ building it does not read files from the parent documentation-checker project.
 | Component | Pinned source | Use and license notices |
 | --- | --- | --- |
 | Original Zibra work | Authored files in this repository | Build/link code, translation repair tools, test harnesses, Windows adapters and original documentation are Apache-2.0 under `LICENSE-APACHE`. `LICENSING.md` defines the scope and third-party exceptions. |
-| Cobra 5.4 | `https://github.com/nimble-code/Cobra`, revision `eebff89637542b0bfdc76739fbad4f6a365c51ae` | Original source and rule library in `upstream/`; translated application in `generated/`. Copyright and redistribution terms are retained in `LICENSE` and `upstream/src/License`. |
+| Cobra 5.4 | `https://github.com/nimble-code/Cobra`, revision `eebff89637542b0bfdc76739fbad4f6a365c51ae` | Original source and rule library in `reference/upstream/`; translated application in `reference/generated/`. Copyright and redistribution terms are retained in `LICENSE` and `reference/upstream/src/License`. |
 | Generated Yacc parsers | GNU Bison 3.8.2 output from the pinned Cobra grammars | Original `.y`, generated `.c` and header files are retained. Bison's GPL notice and parser-skeleton exception are in `LICENSES/Bison-NOTICE`; full GPL in `LICENSES/Bison-GPL-3`. |
 | Official translate-c 2.0.1 | `https://codeberg.org/ziglang/translate-c`, revision `4f5ad374e50d1a98d3da79fa5d3bda9949103bf7` | Vendored in `tooling/packages/translate-c`; build-time translator. Its `helpers.zig` and `c_builtins.zig` are copied into generated directories. MIT notice in the package and `LICENSES/translate-c-MIT`. |
 | Aro | `https://codeberg.org/ziglang/arocc`, revision `630d99ed60fe61ccabe721f1af60881f8b2adde3` | Vendored C frontend used by translate-c, not linked into Zibra. MIT and Unicode notices retained in the package and `LICENSES/`. |
@@ -43,7 +43,7 @@ Positive taint tests reject a missing configuration and require actual findings.
 Some rule-library support scripts
 and vendored translator test fixtures are consequently not Zig.
 
-Zibra's own rulesets use the `.zibra` extension: `rules/main/tiger_style.zibra`,
+Zibra's own rulesets use the `.zibra` extension: `reference/rules/main/tiger_style.zibra`,
 `reference/rules/tiger/*.zibra` and the editor server's scripts under
 `src/lsp/rules/`. The pinned upstream rule library keeps its original
 `.cobra` names, untouched, so hashes and the replay oracle stay valid. The `-f`

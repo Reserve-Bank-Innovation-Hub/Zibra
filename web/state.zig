@@ -12,10 +12,13 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const engine = @import("engine.zig");
-// `core.registry` / `core.advisory` are `src/lang/registry.zig` and
-// `src/lang/advisory.zig`, reached through the core's module root so this file
-// and the core share one `Language` type. There is no language table here.
-const core = @import("front").core;
+// `lang.registry` / `lang.advisory` are `src/lang/registry.zig` and
+// `src/lang/advisory.zig`, reached through the shared `front` module root so
+// this file and the core share one `Language` type. There is no language table
+// here.
+const front = @import("front");
+const core = front.core;
+const lang = front.lang;
 
 pub const history_max = 1000;
 
@@ -26,10 +29,10 @@ pub const Origin = enum { opened, pasted, uploaded };
 /// `src/lang/advisory.zig` answers the caveats, so a language added to the
 /// registry appears in the UI's label, detection and advisories without a
 /// `web/` change.
-pub fn language_for_path(path: []const u8) *const core.Language {
+pub fn language_for_path(path: []const u8) *const lang.Language {
     assert(path.len > 0);
     const extension = std.fs.path.extension(path);
-    return core.registry.byExtension(extension) orelse &core.registry.c;
+    return lang.registry.byExtension(extension) orelse &lang.registry.c;
 }
 
 pub const File = struct {
@@ -37,7 +40,7 @@ pub const File = struct {
     /// Absolute path when the file was opened from disk; null for pasted text.
     path: ?[]const u8,
     source: []const u8,
-    language: *const core.Language,
+    language: *const lang.Language,
     origin: Origin,
 
     /// The caveats this file's language reports; never used to filter results.

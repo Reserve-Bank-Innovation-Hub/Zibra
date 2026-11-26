@@ -80,6 +80,6 @@ test "descriptor is well formed" {
     try lang.validate(&language);
     try std.testing.expectEqualStrings("java", language.name);
     try std.testing.expect(language.hasKeyword("extends"));
-    // Pinned by `registry.zig` against `upstream/src/cobra_lex.c`.
+    // Pinned by `registry.zig` against `reference/upstream/src/cobra_lex.c`.
     try std.testing.expectEqual(@as(usize, 27), language.keywords.len);
 }

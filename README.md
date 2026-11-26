@@ -6,7 +6,7 @@ project. It does not import the documentation checker or its build system.
 
 All 56 Cobra C translation units are included: the main analyzer, generated Yacc
 parsers, auxiliary checkers, JSON conversion, statement counting and sorting
-examples. Original C and `.y` files are retained under `upstream/` as translation
+examples. Original C and `.y` files are retained under `reference/upstream/` as translation
 provenance and an independent differential-test reference. Production targets do
 not compile or link that Cobra C. The complete pinned upstream distribution,
 including its historical GUI, shell wrappers and manuals, is retained as a
@@ -33,7 +33,7 @@ zig build test-boundaries --release=safe -j1
 zig build test-modes --release=safe -j1
 zig build test-tools -j1
 zig build web test-web --release=safe -j1
-C_BASE=upstream/rules ./zig-out/bin/zibra -n -c 'm int; p' upstream/src/cobra_sym.c
+C_BASE=reference/upstream/rules ./zig-out/bin/zibra -n -c 'm int; p' reference/upstream/src/cobra_sym.c
 ```
 
 The `web` step builds the optional localhost web UI (`zibra-web`, a Zig HTTP
@@ -65,13 +65,13 @@ lettering. Alternate logo drafts have been removed.
 
 The [Tiger Style ruleset](TIGER_STYLE.md) applies to implementation work, including
 the translated engine. Run its C/C++ review patterns with
-`zig-out/bin/zibra -n -f rules/main/tiger_style.zibra file.c`.
+`zig-out/bin/zibra -n -f reference/rules/main/tiger_style.zibra file.c`.
 These checks assist review; full Tiger Style conformance remains unfinished.
 
-Zibra's own rulesets use the `.zibra` extension (`rules/main/tiger_style.zibra`,
+Zibra's own rulesets use the `.zibra` extension (`reference/rules/main/tiger_style.zibra`,
 `reference/rules/tiger/*.zibra`, and the editor server's language scripts). The
 pinned Cobra rules kept for provenance and reference parity stay `.cobra` under
-`upstream/rules/`. The resolver accepts both: a `-f` target that already ends in
+`reference/upstream/rules/`. The resolver accepts both: a `-f` target that already ends in
 `.zibra`, `.cobra` or `.def` is used as written, and anything else gets `.cobra`
 appended exactly as before.
 
@@ -130,7 +130,7 @@ displays graphs externally, so it does not invoke Graphviz `dot`. Preprocessing
 (`-cpp`), terminal controls, recursive file discovery and explicit rule-program
 shell commands retain Cobra's external program dependencies, including `gcc`,
 `stty`, `find` and a shell. Ordinary `-n` tokenization and queries need no
-C compiler at runtime. Rules remain files under `upstream/rules`; set `C_BASE` to
+C compiler at runtime. Rules remain files under `reference/upstream/rules`; set `C_BASE` to
 that directory when moving the tool.
 
 ## Regeneration
@@ -177,7 +177,7 @@ zig build-exe tools/regenerate.zig -femit-bin=tooling/regenerate
 
 An optional final argument selects `x86_64-macos`, `aarch64-macos` or
 `x86_64-windows-gnu`; their outputs
-are kept separately under `generated/targets/`. Darwin repair tests are part of
+are kept separately under `reference/generated/targets/`. Darwin repair tests are part of
 `test-tools` and `test`. These host-executed regressions currently require x86_64
 Linux with glibc, Clang, GNU `objcopy`, `llvm-objcopy` and `llvm-nm`, in addition to
 the pinned Zig distribution. Windows regex regeneration is a separate four-unit

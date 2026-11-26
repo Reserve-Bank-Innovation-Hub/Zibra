@@ -12,14 +12,14 @@ Command (engine built with `zig build --release=fast -j1`):
 
 ```sh
 valgrind --tool=callgrind --callgrind-out-file=/tmp/opencode/profile/base-4k.out \
-  ./zig-out/bin/zibra -n -c 'm int; p' upstream/src/cobra_lib.c
+  ./zig-out/bin/zibra -n -c 'm int; p' reference/upstream/src/cobra_lib.c
 ```
 
 ```
 I   refs:      216,400,939
 ```
 
-Corpus: `upstream/src/cobra_lib.c` (4,152 lines). Output identical to the C
+Corpus: `reference/upstream/src/cobra_lib.c` (4,152 lines). Output identical to the C
 reference for this command (covered by `zig build test`).
 
 ### Where the time goes (top 18 functions, `callgrind_annotate --threshold=80`)
@@ -28,7 +28,7 @@ reference for this command (covered by `zig build test`).
 |---:|---:|---|
 | 34,619,299 | 16.00 % | `std/mem.zig:mem.eqlBytes` |
 | 20,779,212 | 9.60 % | `musl/src/stdio/vfprintf.c:printf_core` |
-| 15,640,353 | 7.23 % | `generated/src/cobra_lex.zig:c_lex` |
+| 15,640,353 | 7.23 % | `reference/generated/src/cobra_lex.zig:c_lex` |
 | 14,549,119 | 6.72 % | `compiler_rt.zig:memset` |
 | 14,170,822 | 6.55 % | `std/mem.zig:mem.find__func_51` |
 | 13,032,953 | 6.02 % | `std/mem.zig:strstr` |
@@ -38,12 +38,12 @@ reference for this command (covered by `zig build test`).
 | 4,677,884 | 2.16 % | `musl/src/stdio/vfprintf.c:pad` |
 | 4,394,725 | 2.03 % | `std/mem.zig:strchr` |
 | 4,081,656 | 1.89 % | `compiler_rt/memcpy.zig:memcpy` |
-| 4,001,620 | 1.85 % | `generated/src/cobra_prep.zig:typedefs` |
+| 4,001,620 | 1.85 % | `reference/generated/src/cobra_prep.zig:typedefs` |
 | 3,946,244 | 1.82 % | `musl/src/stdio/vfscanf.c:vfscanf` |
 | 3,573,116 | 1.65 % | `std/math.zig:strcmp` |
 | 3,412,441 | 1.58 % | `std/mem.zig:mem.findScalarPos__func_277` |
 | 3,303,578 | 1.53 % | `c/string.zig:strcpy` |
-| 3,139,453 | 1.45 % | `generated/src/cobra_lex.zig:nextchar` |
+| 3,139,453 | 1.45 % | `reference/generated/src/cobra_lex.zig:nextchar` |
 
 ### Reading it
 

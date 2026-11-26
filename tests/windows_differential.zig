@@ -7,7 +7,7 @@ const assert = std.debug.assert;
 const io = std.testing.io;
 const a = std.testing.allocator;
 const root = "evidence/platforms/windows-native";
-const source = "upstream/src/cobra_sym.c";
+const source = "reference/upstream/src/cobra_sym.c";
 const fixture = root ++ "/fixture.c";
 extern "kernel32" fn GetModuleFileNameW(?*anyopaque, [*]u16, u32) callconv(.c) u32;
 extern "c" fn _putenv([*:0]const u8) c_int;
@@ -180,7 +180,7 @@ test "native actual random-generator CLI compares raw status and seeded output" 
 
 fn prepare() !void {
     try std.Io.Dir.cwd().createDirPath(io, root);
-    try std.testing.expectEqual(@as(c_int, 0), _putenv("C_BASE=upstream/rules"));
+    try std.testing.expectEqual(@as(c_int, 0), _putenv("C_BASE=reference/upstream/rules"));
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = fixture, .data =
         \\;
         \\int compute(int value) {
@@ -251,12 +251,12 @@ test "native original and translated main preserve raw queries and programs" {
         },
         .{
             .name = "factorial",
-            .args = &.{ "-n", "-f", "upstream/rules/version5/factorial.cobra", fixture }, //
+            .args = &.{ "-n", "-f", "reference/upstream/rules/version5/factorial.cobra", fixture }, //
             .positive = "10! = 3628800",
         },
         .{
             .name = "powers",
-            .args = &.{ "-n", "-f", "upstream/rules/version5/powers.cobra", fixture }, //
+            .args = &.{ "-n", "-f", "reference/upstream/rules/version5/powers.cobra", fixture }, //
             .positive = "4",
         },
     };

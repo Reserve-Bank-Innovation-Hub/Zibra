@@ -23,7 +23,7 @@ pub const Rule = struct {
 /// Upstream evidence for each rule is recorded in
 /// `evidence/generated-assertion-passes.md`.
 pub const rules = [_]Rule{
-    // MAX_RE slots: upstream/src/cobra_lib.c:182, :209, :271, :3836.
+    // MAX_RE slots: reference/upstream/src/cobra_lib.c:182, :209, :271, :3836.
     .{
         .path = "src/cobra_lib",
         .function = "check_list",
@@ -44,7 +44,7 @@ pub const rules = [_]Rule{
         .function = "set_tmpname",
         .lines = &.{"n >= 0"},
     },
-    // FSA state ranges: upstream/src/cobra_te.c:1202-1203, :1272, :1387-1390,
+    // FSA state ranges: reference/upstream/src/cobra_te.c:1202-1203, :1272, :1387-1390,
     // :1432-1437, :1528, :1535-1540, :1714-1729.
     .{
         .path = "src/cobra_te",

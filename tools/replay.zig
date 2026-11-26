@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! Replays the deterministic Zig stages of `regenerate.zig` on retained
-//! intermediates and compares each result byte for byte with `generated/`.
+//! intermediates and compares each result byte for byte with `reference/generated/`.
 //!
 //! Regeneration needs the pinned Zig 0.17 preprocessor and translate-c, which
 //! may be unavailable. The stages after translation are pure functions of the
@@ -10,7 +10,7 @@
 //! tool calls the same `prepare_unit` and `finish_unit` functions that
 //! `regenerate.zig` runs, so it checks the production sequence itself. The
 //! checked-in generated files are the expected outcome; this tool never writes
-//! to `generated/`. Windows units also need `clang` (or `ZIBRA_CLANG`) for the
+//! to `reference/generated/`. Windows units also need `clang` (or `ZIBRA_CLANG`) for the
 //! AST that selects variadic bodies.
 //!
 //! Build with Zig 0.17.1: `zig build-exe tools/replay.zig`, then run
@@ -86,13 +86,13 @@ fn paths_for(allocator: std.mem.Allocator, target: Target, name: []const u8) !Pa
         return .{
             .target_name = name,
             .intermediate_root = "intermediate",
-            .generated_root = "generated",
+            .generated_root = "reference/generated",
         };
     }
     return .{
         .target_name = name,
         .intermediate_root = try std.fmt.allocPrint(allocator, "intermediate/targets/{s}", .{name}),
-        .generated_root = try std.fmt.allocPrint(allocator, "generated/targets/{s}", .{name}),
+        .generated_root = try std.fmt.allocPrint(allocator, "reference/generated/targets/{s}", .{name}),
     };
 }
 
@@ -193,7 +193,7 @@ fn preprocess(
     assert(path.len <= 64 * 1024 * 1024);
     // Windows preprocessed text is retained, so it is never rebuilt here.
     assert(target != .windows);
-    const source = try std.fmt.allocPrint(allocator, "upstream/{s}", .{path});
+    const source = try std.fmt.allocPrint(allocator, "reference/upstream/{s}", .{path});
     const hosting = regenerate.hosting_flag(path);
     const argv = try regenerate.preprocess_argv(
         allocator,

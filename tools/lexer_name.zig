@@ -46,7 +46,7 @@ const windows_prologue =
 const linux_bounds =
     "    _ = ((cid >= @as(c_int, 0)) and (cid < Ncore)) or ((blk: {\n" ++
     "        __assert_fail(\"cid >= 0 && cid < Ncore\", " ++
-    "\"upstream/src/cobra_lex.c\", 661, " ++
+    "\"reference/upstream/src/cobra_lex.c\", 661, " ++
     "@ptrCast(@alignCast(&static_local___func__.__func__)));\n" ++
     "        break :blk 0;\n    }) != 0);\n";
 const linux_clear =
@@ -54,7 +54,7 @@ const linux_clear =
     ".lex_yytext)), \"\");\n";
 const linux_length =
     "        _ = (m < @as(c_int, 2048)) or ((blk: {\n" ++
-    "            __assert_fail(\"m < MAXYYTEXT\", \"upstream/src/cobra_lex.c\", 678, " ++
+    "            __assert_fail(\"m < MAXYYTEXT\", \"reference/upstream/src/cobra_lex.c\", 678, " ++
     "@ptrCast(@alignCast(&static_local___func__.__func__)));\n" ++
     "            break :blk 0;\n        }) != 0);\n";
 const linux_format =
@@ -88,11 +88,11 @@ const darwin_format =
 
 const windows_bounds =
     "    _ = !!((cid >= @as(c_int, 0)) and (cid < Ncore)) or ((blk: {\n" ++
-    "        _assert(\"cid >= 0 && cid < Ncore\", \"upstream/src/cobra_lex.c\", 661);\n" ++
+    "        _assert(\"cid >= 0 && cid < Ncore\", \"reference/upstream/src/cobra_lex.c\", 661);\n" ++
     "        break :blk 0;\n    }) != 0);\n";
 const windows_length =
     "        _ = !!(m < @as(c_int, 2048)) or ((blk: {\n" ++
-    "            _assert(\"m < MAXYYTEXT\", \"upstream/src/cobra_lex.c\", 678);\n" ++
+    "            _assert(\"m < MAXYYTEXT\", \"reference/upstream/src/cobra_lex.c\", 678);\n" ++
     "            break :blk 0;\n        }) != 0);\n";
 
 fn variant(platform: Platform) Variant {

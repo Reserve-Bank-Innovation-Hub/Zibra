@@ -71,8 +71,8 @@ Two consequences worth stating explicitly:
 ## Per-language Tiger Style rulesets
 
 Each language names its own Tiger Style ruleset, so selecting the language
-selects the caveat-aware rule set. Do not run `tiger_style_c.cobra` against Java
-or Python; use `tiger_style_java.cobra` or `tiger_style_python.cobra`, and see
+selects the caveat-aware rule set. Do not run `tiger_style_c.zibra` against Java
+or Python; use `tiger_style_java.zibra` or `tiger_style_python.zibra`, and see
 the `zibra-tiger-style` skill for what the results mean.
 
 ## Engine limits

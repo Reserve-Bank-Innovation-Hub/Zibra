@@ -23,9 +23,10 @@ reference/rules/tiger/
   tiger_style_rust.zibra     ownership/unsafe variant
 ```
 
-Repositories that predate the `reference/` restructure keep the single C/C++
-script at `rules/main/tiger_style.zibra`. Check which layout you are in before
-running: `ls reference/rules/tiger/ 2>/dev/null || ls rules/main/tiger_style.zibra`.
+This tree keeps the single C/C++ script at
+`reference/rules/main/tiger_style.zibra` beside the variants. Check which layout
+you are in before running: `ls reference/rules/tiger/ 2>/dev/null || ls
+reference/rules/main/`.
 Installed distributions place the rule library under the prefix's
 `share/zibra/`; use the path that exists and say which one you used.
 

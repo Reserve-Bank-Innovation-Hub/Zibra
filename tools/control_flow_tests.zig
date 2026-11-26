@@ -89,15 +89,15 @@ test "numeric-extension original array increments preserve signed integer bounda
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const a = arena.allocator();
-    const upstream = try Io.Dir.cwd().readFileAlloc(io, "upstream/src/cobra_array.c", a, //
+    const upstream = try Io.Dir.cwd().readFileAlloc(io, "reference/upstream/src/cobra_array.c", a, //
         .limited(1024 * 1024));
     const type_start = std.mem.find(u8, upstream, "typedef struct Arr_var").?;
     const type_end = std.mem.find(u8, upstream, "static Arr_var **arr_vars;").?;
     const declarations = upstream[type_start..type_end];
     const source = try std.mem.concat(a, u8, &.{
         "#include <limits.h>\n#include " ++
-            "\"../../upstream/src/cobra.h\"\n#include " ++
-            "\"../../upstream/src/cobra_prog.h\"\n",
+            "\"../../reference/upstream/src/cobra.h\"\n#include " ++
+            "\"../../reference/upstream/src/cobra_prog.h\"\n",
         declarations,
         try extract_function(a, upstream, "static const char *\nlooktyp("),
         \\
@@ -216,7 +216,7 @@ test "actual upstream lexer promotes all 256 bytes and EOF with signed char sema
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const a = arena.allocator();
-    const upstream = try Io.Dir.cwd().readFileAlloc(io, "upstream/src/cobra_lex.c", a, //
+    const upstream = try Io.Dir.cwd().readFileAlloc(io, "reference/upstream/src/cobra_lex.c", a, //
         .limited(1024 * 1024));
     const first = std.mem.find(u8, upstream, "static int\nnextchar(int cid)").?;
     const last = std.mem.findPos(u8, upstream, first, "static void\nshow1(").?;
@@ -224,7 +224,7 @@ test "actual upstream lexer promotes all 256 bytes and EOF with signed char sema
     const source = try std.mem.concat(a, u8, &.{
         "#include <stdio.h>\n#include <string.h>\n#include " ++
             "<assert.h>\n#include <limits.h>\n#include " ++
-            "\"../../upstream/src/cobra_pre.h\"\nint " ++
+            "\"../../reference/upstream/src/cobra_pre.h\"\nint " ++
             "Ncore=1;\nstatic Pre storage;\nPre *pre=&storage;\n",
         upstream[first..last],
         \\
@@ -274,12 +274,12 @@ test "upstream byte hashes preserve all byte values and word-length residues" {
         \\
     );
     for ([_]struct { path: []const u8, prefix: []const u8 }{
-        .{ .path = "upstream/src/cobra_links.c", .prefix = "uint\nhasher(" },
-        .{ .path = "upstream/src/cobra_prim.c", .prefix = "static int\nfhash(" },
-        .{ .path = "upstream/src/cobra_prep.c", .prefix = "static inline int\ns_hash(" },
-        .{ .path = "upstream/src/cobra_prog.c", .prefix = "static ulong\nhash2_cum(" },
-        .{ .path = "upstream/src/cobra_prog.c", .prefix = "static ulong\nhash2(" },
-        .{ .path = "upstream/src/cobra_prog.c", .prefix = "static ulong\nhash3(" },
+        .{ .path = "reference/upstream/src/cobra_links.c", .prefix = "uint\nhasher(" },
+        .{ .path = "reference/upstream/src/cobra_prim.c", .prefix = "static int\nfhash(" },
+        .{ .path = "reference/upstream/src/cobra_prep.c", .prefix = "static inline int\ns_hash(" },
+        .{ .path = "reference/upstream/src/cobra_prog.c", .prefix = "static ulong\nhash2_cum(" },
+        .{ .path = "reference/upstream/src/cobra_prog.c", .prefix = "static ulong\nhash2(" },
+        .{ .path = "reference/upstream/src/cobra_prog.c", .prefix = "static ulong\nhash3(" },
     }) |item| {
         const bytes = try Io.Dir.cwd().readFileAlloc(io, item.path, a, .limited(1024 * 1024));
         try source.appendSlice(a, try extract_function(a, bytes, item.prefix));
@@ -307,7 +307,7 @@ test "upstream expression diagnostic prints all signed byte values" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const a = arena.allocator();
-    const upstream = try Io.Dir.cwd().readFileAlloc(io, "upstream/src/cobra_eval.c", a, //
+    const upstream = try Io.Dir.cwd().readFileAlloc(io, "reference/upstream/src/cobra_eval.c", a, //
         .limited(1024 * 1024));
     const source = try std.mem.concat(a, u8, &.{
         "#include <stdio.h>\n#include <limits.h>\n#include " ++
@@ -368,11 +368,11 @@ test "upstream typedef level retains signed char truncation and scope comparison
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const a = arena.allocator();
-    const upstream = try Io.Dir.cwd().readFileAlloc(io, "upstream/src/cobra_prep.c", a, //
+    const upstream = try Io.Dir.cwd().readFileAlloc(io, "reference/upstream/src/cobra_prep.c", a, //
         .limited(1024 * 1024));
     var source: std.ArrayList(u8) = .empty;
     try source.appendSlice(a,
-        \\#include "../../upstream/src/cobra_pre.h"
+        \\#include "../../reference/upstream/src/cobra_pre.h"
         \\#include <limits.h>
         \\int Ncore=1;
         \\static Pre storage;
@@ -428,9 +428,9 @@ test "auxiliary hashes preserve signed bytes in duplicate scope and taint checks
     var source: std.ArrayList(u8) = .empty;
     try source.appendSlice(a, "#include <stdio.h>\n#include <stdint.h>\n#include <string.h>\n");
     for ([_]struct { path: []const u8, prefix: []const u8 }{
-        .{ .path = "upstream/src_app/duplicates.c", .prefix = "static uint64_t\nhash2_cum(" },
-        .{ .path = "upstream/src_app/scope_check.c", .prefix = "int\nhash_s(" },
-        .{ .path = "upstream/src_app/find_taint_tbl.c", .prefix = "static unsigned int\nt_hash(" },
+        .{ .path = "reference/upstream/src_app/duplicates.c", .prefix = "static uint64_t\nhash2_cum(" },
+        .{ .path = "reference/upstream/src_app/scope_check.c", .prefix = "int\nhash_s(" },
+        .{ .path = "reference/upstream/src_app/find_taint_tbl.c", .prefix = "static unsigned int\nt_hash(" },
     }) |item| {
         const bytes = try Io.Dir.cwd().readFileAlloc(io, item.path, a, .limited(1024 * 1024));
         try source.appendSlice(a, try extract_function(a, bytes, item.prefix));
@@ -634,7 +634,7 @@ const fixture =
 
 const qsort_fixture =
     \\#define main upstream_example_main
-    \\#include "../../upstream/rules/version5/parallel_sort/qsort.c"
+    \\#include "../../reference/upstream/rules/version5/parallel_sort/qsort.c"
     \\#undef main
     \\#include <limits.h>
     \\int main(void) {

@@ -48,7 +48,7 @@ runtimes; allocation-free guarantees do not apply to those host environments.
 Run the review patterns on C/C++ source:
 
 ```sh
-C_BASE=upstream/rules zig-out/bin/zibra -n -f rules/main/tiger_style.zibra file.c
+C_BASE=reference/upstream/rules zig-out/bin/zibra -n -f reference/rules/main/tiger_style.zibra file.c
 ```
 
 The patterns report direct recursion, bodies exceeding 70 physical lines,

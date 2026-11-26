@@ -1,16 +1,16 @@
-line	1	upstream/src/cobra_sym.c
+line	1	reference/upstream/src/cobra_sym.c
 cmnt	218	/*
  * This file is part of the public release of Cobra. It is subject to the
  * terms in the License file that is included in this source directory.
  * Tool documentation is available at https://codescrub.com/cobra
  */
-line	6	upstream/src/cobra_sym.c
-line	7	upstream/src/cobra_sym.c
+line	6	reference/upstream/src/cobra_sym.c
+line	7	reference/upstream/src/cobra_sym.c
 cpp	8	#include
 str	9	"cobra.h"
-line	8	upstream/src/cobra_sym.c
+line	8	reference/upstream/src/cobra_sym.c
 cpp	3	EOL
-line	9	upstream/src/cobra_sym.c
+line	9	reference/upstream/src/cobra_sym.c
 cpp	7	#define
 ident	7	R_MATCH
 (
@@ -30,7 +30,7 @@ ident	1	x
 oper	2	==
 const_int	1	0
 )
-line	10	upstream/src/cobra_sym.c
+line	10	reference/upstream/src/cobra_sym.c
 cpp	3	EOL
 cpp	7	#define
 ident	6	R_TYPE
@@ -51,36 +51,36 @@ ident	1	x
 oper	2	==
 const_int	1	0
 )
-line	11	upstream/src/cobra_sym.c
+line	11	reference/upstream/src/cobra_sym.c
 cpp	3	EOL
-line	12	upstream/src/cobra_sym.c
+line	12	reference/upstream/src/cobra_sym.c
 cmnt	44	// modifiers : long, short, signed, unsigned
-line	12	upstream/src/cobra_sym.c
-line	13	upstream/src/cobra_sym.c
+line	12	reference/upstream/src/cobra_sym.c
+line	13	reference/upstream/src/cobra_sym.c
 cmnt	30	// qualifiers: const, volatile
-line	13	upstream/src/cobra_sym.c
-line	14	upstream/src/cobra_sym.c
+line	13	reference/upstream/src/cobra_sym.c
+line	14	reference/upstream/src/cobra_sym.c
 cmnt	45	// storage   : static, extern, register, auto
-line	14	upstream/src/cobra_sym.c
-line	15	upstream/src/cobra_sym.c
+line	14	reference/upstream/src/cobra_sym.c
+line	15	reference/upstream/src/cobra_sym.c
 cmnt	45	// type      : int, char, float, double, void
-line	15	upstream/src/cobra_sym.c
-line	16	upstream/src/cobra_sym.c
+line	15	reference/upstream/src/cobra_sym.c
+line	16	reference/upstream/src/cobra_sym.c
 cmnt	34	// other     : struct, enum, union
-line	16	upstream/src/cobra_sym.c
-line	17	upstream/src/cobra_sym.c
-line	18	upstream/src/cobra_sym.c
+line	16	reference/upstream/src/cobra_sym.c
+line	17	reference/upstream/src/cobra_sym.c
+line	18	reference/upstream/src/cobra_sym.c
 storage	6	static
 type	4	void
 oper	1	*
-line	19	upstream/src/cobra_sym.c
+line	19	reference/upstream/src/cobra_sym.c
 ident	18	declarations_range
 (
 type	4	void
 oper	1	*
 ident	3	arg
 )
-line	20	upstream/src/cobra_sym.c
+line	20	reference/upstream/src/cobra_sym.c
 {
 type	3	int
 oper	1	*
@@ -92,7 +92,7 @@ oper	1	*
 )
 ident	3	arg
 ;
-line	21	upstream/src/cobra_sym.c
+line	21	reference/upstream/src/cobra_sym.c
 ident	4	Prim
 oper	1	*
 ident	1	q
@@ -106,14 +106,14 @@ ident	4	from
 oper	1	*
 ident	4	upto
 ;
-line	22	upstream/src/cobra_sym.c
+line	22	reference/upstream/src/cobra_sym.c
 type	3	int
 ident	9	local_cnt
 oper	1	=
 const_int	1	0
 ;
-line	23	upstream/src/cobra_sym.c
-line	24	upstream/src/cobra_sym.c
+line	23	reference/upstream/src/cobra_sym.c
+line	24	reference/upstream/src/cobra_sym.c
 ident	4	from
 oper	1	=
 ident	8	tokrange
@@ -124,7 +124,7 @@ ident	1	i
 oper	2	->
 ident	4	from
 ;
-line	25	upstream/src/cobra_sym.c
+line	25	reference/upstream/src/cobra_sym.c
 ident	4	upto
 oper	1	=
 ident	8	tokrange
@@ -135,8 +135,8 @@ ident	1	i
 oper	2	->
 ident	4	upto
 ;
-line	26	upstream/src/cobra_sym.c
-line	27	upstream/src/cobra_sym.c
+line	26	reference/upstream/src/cobra_sym.c
+line	27	reference/upstream/src/cobra_sym.c
 key	3	for
 (
 ident	1	r
@@ -159,7 +159,7 @@ ident	1	r
 oper	2	->
 ident	3	nxt
 )
-line	28	upstream/src/cobra_sym.c
+line	28	reference/upstream/src/cobra_sym.c
 {
 key	2	if
 (
@@ -168,7 +168,7 @@ ident	7	R_MATCH
 str	9	"typedef"
 )
 )
-line	29	upstream/src/cobra_sym.c
+line	29	reference/upstream/src/cobra_sym.c
 {
 key	2	do
 {
@@ -178,7 +178,7 @@ ident	1	r
 oper	2	->
 ident	3	nxt
 ;
-line	30	upstream/src/cobra_sym.c
+line	30	reference/upstream/src/cobra_sym.c
 }
 key	5	while
 (
@@ -189,19 +189,19 @@ str	3	";"
 )
 )
 ;
-line	31	upstream/src/cobra_sym.c
+line	31	reference/upstream/src/cobra_sym.c
 key	8	continue
 ;
-line	32	upstream/src/cobra_sym.c
+line	32	reference/upstream/src/cobra_sym.c
 }
-line	33	upstream/src/cobra_sym.c
+line	33	reference/upstream/src/cobra_sym.c
 key	2	if
 (
 ident	6	R_TYPE
 (
 str	6	"type"
 )
-line	34	upstream/src/cobra_sym.c
+line	34	reference/upstream/src/cobra_sym.c
 oper	2	&&
 oper	1	!
 ident	7	R_MATCH
@@ -209,7 +209,7 @@ ident	7	R_MATCH
 str	6	"void"
 )
 )
-line	35	upstream/src/cobra_sym.c
+line	35	reference/upstream/src/cobra_sym.c
 {
 ident	1	r
 oper	2	->
@@ -217,32 +217,32 @@ ident	4	mark
 oper	1	=
 const_int	1	1
 ;
-line	36	upstream/src/cobra_sym.c
+line	36	reference/upstream/src/cobra_sym.c
 key	8	continue
 ;
-line	37	upstream/src/cobra_sym.c
+line	37	reference/upstream/src/cobra_sym.c
 }
-line	38	upstream/src/cobra_sym.c
+line	38	reference/upstream/src/cobra_sym.c
 key	2	if
 (
 ident	7	R_MATCH
 (
 str	8	"struct"
 )
-line	39	upstream/src/cobra_sym.c
+line	39	reference/upstream/src/cobra_sym.c
 oper	2	||
 ident	7	R_MATCH
 (
 str	7	"union"
 )
-line	40	upstream/src/cobra_sym.c
+line	40	reference/upstream/src/cobra_sym.c
 oper	2	||
 ident	7	R_MATCH
 (
 str	6	"enum"
 )
 )
-line	41	upstream/src/cobra_sym.c
+line	41	reference/upstream/src/cobra_sym.c
 {
 ident	1	r
 oper	2	->
@@ -250,15 +250,15 @@ ident	4	mark
 oper	1	=
 const_int	1	2
 ;
-line	42	upstream/src/cobra_sym.c
+line	42	reference/upstream/src/cobra_sym.c
 key	8	continue
 ;
-line	43	upstream/src/cobra_sym.c
+line	43	reference/upstream/src/cobra_sym.c
 }
-line	44	upstream/src/cobra_sym.c
+line	44	reference/upstream/src/cobra_sym.c
 cmnt	58	// add modifiers without explicit type (defaulting to int)
-line	44	upstream/src/cobra_sym.c
-line	45	upstream/src/cobra_sym.c
+line	44	reference/upstream/src/cobra_sym.c
+line	45	reference/upstream/src/cobra_sym.c
 key	2	if
 (
 oper	1	!
@@ -267,25 +267,25 @@ ident	6	R_TYPE
 str	10	"modifier"
 )
 )
-line	46	upstream/src/cobra_sym.c
+line	46	reference/upstream/src/cobra_sym.c
 {
 key	8	continue
 ;
-line	47	upstream/src/cobra_sym.c
+line	47	reference/upstream/src/cobra_sym.c
 }
-line	48	upstream/src/cobra_sym.c
+line	48	reference/upstream/src/cobra_sym.c
 ident	1	q
 oper	1	=
 ident	1	r
 ;
-line	49	upstream/src/cobra_sym.c
+line	49	reference/upstream/src/cobra_sym.c
 ident	1	r
 oper	1	=
 ident	1	r
 oper	2	->
 ident	3	nxt
 ;
-line	50	upstream/src/cobra_sym.c
+line	50	reference/upstream/src/cobra_sym.c
 key	5	while
 (
 ident	6	R_TYPE
@@ -293,7 +293,7 @@ ident	6	R_TYPE
 str	11	"qualifier"
 )
 )
-line	51	upstream/src/cobra_sym.c
+line	51	reference/upstream/src/cobra_sym.c
 {
 ident	1	r
 oper	1	=
@@ -301,9 +301,9 @@ ident	1	r
 oper	2	->
 ident	3	nxt
 ;
-line	52	upstream/src/cobra_sym.c
+line	52	reference/upstream/src/cobra_sym.c
 }
-line	53	upstream/src/cobra_sym.c
+line	53	reference/upstream/src/cobra_sym.c
 key	2	if
 (
 ident	6	R_TYPE
@@ -311,7 +311,7 @@ ident	6	R_TYPE
 str	6	"type"
 )
 )
-line	54	upstream/src/cobra_sym.c
+line	54	reference/upstream/src/cobra_sym.c
 {
 ident	1	r
 oper	1	=
@@ -319,12 +319,12 @@ ident	1	r
 oper	2	->
 ident	3	prv
 ;
-line	55	upstream/src/cobra_sym.c
+line	55	reference/upstream/src/cobra_sym.c
 key	8	continue
 ;
-line	56	upstream/src/cobra_sym.c
+line	56	reference/upstream/src/cobra_sym.c
 }
-line	57	upstream/src/cobra_sym.c
+line	57	reference/upstream/src/cobra_sym.c
 ident	1	q
 oper	2	->
 ident	4	mark
@@ -332,10 +332,10 @@ oper	1	=
 const_int	1	3
 ;
 cmnt	18	// defaults to int
-line	57	upstream/src/cobra_sym.c
-line	58	upstream/src/cobra_sym.c
+line	57	reference/upstream/src/cobra_sym.c
+line	58	reference/upstream/src/cobra_sym.c
 }
-line	59	upstream/src/cobra_sym.c
+line	59	reference/upstream/src/cobra_sym.c
 key	3	for
 (
 ident	1	r
@@ -358,7 +358,7 @@ ident	1	r
 oper	2	->
 ident	3	nxt
 )
-line	60	upstream/src/cobra_sym.c
+line	60	reference/upstream/src/cobra_sym.c
 {
 key	2	if
 (
@@ -367,32 +367,32 @@ ident	1	r
 oper	2	->
 ident	4	mark
 )
-line	61	upstream/src/cobra_sym.c
+line	61	reference/upstream/src/cobra_sym.c
 {
 key	8	continue
 ;
-line	62	upstream/src/cobra_sym.c
+line	62	reference/upstream/src/cobra_sym.c
 }
-line	63	upstream/src/cobra_sym.c
+line	63	reference/upstream/src/cobra_sym.c
 ident	1	r
 oper	2	->
 ident	4	mark
 oper	1	=
 const_int	1	0
 ;
-line	64	upstream/src/cobra_sym.c
+line	64	reference/upstream/src/cobra_sym.c
 ident	1	q
 oper	1	=
 ident	1	r
 ;
-line	65	upstream/src/cobra_sym.c
+line	65	reference/upstream/src/cobra_sym.c
 ident	1	r
 oper	1	=
 ident	1	r
 oper	2	->
 ident	3	nxt
 ;
-line	66	upstream/src/cobra_sym.c
+line	66	reference/upstream/src/cobra_sym.c
 key	2	if
 (
 ident	7	R_MATCH
@@ -401,34 +401,34 @@ str	3	"{"
 )
 )
 cmnt	33	// unnamed struct, union, or enum
-line	66	upstream/src/cobra_sym.c
-line	67	upstream/src/cobra_sym.c
+line	66	reference/upstream/src/cobra_sym.c
+line	67	reference/upstream/src/cobra_sym.c
 {
 key	8	continue
 ;
-line	68	upstream/src/cobra_sym.c
+line	68	reference/upstream/src/cobra_sym.c
 }
-line	69	upstream/src/cobra_sym.c
+line	69	reference/upstream/src/cobra_sym.c
 key	5	while
 (
 ident	7	R_MATCH
 (
 str	3	"*"
 )
-line	70	upstream/src/cobra_sym.c
+line	70	reference/upstream/src/cobra_sym.c
 oper	2	||
 ident	7	R_MATCH
 (
 str	3	"&"
 )
-line	71	upstream/src/cobra_sym.c
+line	71	reference/upstream/src/cobra_sym.c
 oper	2	||
 ident	6	R_TYPE
 (
 str	11	"qualifier"
 )
 )
-line	72	upstream/src/cobra_sym.c
+line	72	reference/upstream/src/cobra_sym.c
 {
 ident	1	r
 oper	1	=
@@ -436,10 +436,10 @@ ident	1	r
 oper	2	->
 ident	3	nxt
 ;
-line	73	upstream/src/cobra_sym.c
+line	73	reference/upstream/src/cobra_sym.c
 }
-line	74	upstream/src/cobra_sym.c
-line	75	upstream/src/cobra_sym.c
+line	74	reference/upstream/src/cobra_sym.c
+line	75	reference/upstream/src/cobra_sym.c
 ident	4	more
 oper	1	:
 key	2	if
@@ -448,7 +448,7 @@ ident	6	R_TYPE
 (
 str	7	"ident"
 )
-line	76	upstream/src/cobra_sym.c
+line	76	reference/upstream/src/cobra_sym.c
 oper	2	&&
 ident	6	strcmp
 (
@@ -463,17 +463,17 @@ str	3	"("
 oper	2	!=
 const_int	1	0
 )
-line	77	upstream/src/cobra_sym.c
+line	77	reference/upstream/src/cobra_sym.c
 {
 cmnt	20	// add_symtab(q, r);
-line	77	upstream/src/cobra_sym.c
-line	78	upstream/src/cobra_sym.c
-line	79	upstream/src/cobra_sym.c
+line	77	reference/upstream/src/cobra_sym.c
+line	78	reference/upstream/src/cobra_sym.c
+line	79	reference/upstream/src/cobra_sym.c
 ident	6	printf
 (
 str	16	"%s:%d: %s %s\n"
 ,
-line	80	upstream/src/cobra_sym.c
+line	80	reference/upstream/src/cobra_sym.c
 ident	1	q
 oper	2	->
 ident	3	fnm
@@ -482,7 +482,7 @@ ident	1	q
 oper	2	->
 ident	3	lnr
 ,
-line	81	upstream/src/cobra_sym.c
+line	81	reference/upstream/src/cobra_sym.c
 ident	1	q
 oper	2	->
 ident	3	txt
@@ -492,40 +492,40 @@ oper	2	->
 ident	3	txt
 )
 ;
-line	82	upstream/src/cobra_sym.c
-line	83	upstream/src/cobra_sym.c
+line	82	reference/upstream/src/cobra_sym.c
+line	83	reference/upstream/src/cobra_sym.c
 cmnt	33	// so that it can be found later:
-line	83	upstream/src/cobra_sym.c
-line	84	upstream/src/cobra_sym.c
+line	83	reference/upstream/src/cobra_sym.c
+line	84	reference/upstream/src/cobra_sym.c
 ident	1	r
 oper	2	->
 ident	5	bound
 oper	1	=
 ident	1	q
 ;
-line	85	upstream/src/cobra_sym.c
+line	85	reference/upstream/src/cobra_sym.c
 ident	1	r
 oper	2	->
 ident	4	mark
 oper	1	=
 const_int	1	1
 ;
-line	86	upstream/src/cobra_sym.c
-line	87	upstream/src/cobra_sym.c
+line	86	reference/upstream/src/cobra_sym.c
+line	87	reference/upstream/src/cobra_sym.c
 ident	9	local_cnt
 oper	2	++
 ;
-line	88	upstream/src/cobra_sym.c
+line	88	reference/upstream/src/cobra_sym.c
 }
-line	89	upstream/src/cobra_sym.c
+line	89	reference/upstream/src/cobra_sym.c
 ident	1	r
 oper	1	=
 ident	1	r
 oper	2	->
 ident	3	nxt
 ;
-line	90	upstream/src/cobra_sym.c
-line	91	upstream/src/cobra_sym.c
+line	90	reference/upstream/src/cobra_sym.c
+line	91	reference/upstream/src/cobra_sym.c
 key	2	if
 (
 ident	7	R_MATCH
@@ -533,8 +533,8 @@ ident	7	R_MATCH
 str	3	"("
 )
 cmnt	18	// fct or fct ptr?
-line	91	upstream/src/cobra_sym.c
-line	92	upstream/src/cobra_sym.c
+line	91	reference/upstream/src/cobra_sym.c
+line	92	reference/upstream/src/cobra_sym.c
 oper	2	||
 ident	7	R_MATCH
 (
@@ -542,8 +542,8 @@ str	3	"{"
 )
 )
 cmnt	22	// struct, union, enum
-line	92	upstream/src/cobra_sym.c
-line	93	upstream/src/cobra_sym.c
+line	92	reference/upstream/src/cobra_sym.c
+line	93	reference/upstream/src/cobra_sym.c
 {
 ident	1	r
 oper	1	=
@@ -551,17 +551,17 @@ ident	1	r
 oper	2	->
 ident	3	jmp
 ;
-line	94	upstream/src/cobra_sym.c
+line	94	reference/upstream/src/cobra_sym.c
 key	8	continue
 ;
-line	95	upstream/src/cobra_sym.c
+line	95	reference/upstream/src/cobra_sym.c
 }
-line	96	upstream/src/cobra_sym.c
-line	97	upstream/src/cobra_sym.c
+line	96	reference/upstream/src/cobra_sym.c
+line	97	reference/upstream/src/cobra_sym.c
 cmnt	33	//		if (R_MATCH("["))	{}	// array
-line	97	upstream/src/cobra_sym.c
-line	98	upstream/src/cobra_sym.c
-line	99	upstream/src/cobra_sym.c
+line	97	reference/upstream/src/cobra_sym.c
+line	98	reference/upstream/src/cobra_sym.c
+line	99	reference/upstream/src/cobra_sym.c
 key	5	while
 (
 oper	1	!
@@ -569,14 +569,14 @@ ident	7	R_MATCH
 (
 str	3	","
 )
-line	100	upstream/src/cobra_sym.c
+line	100	reference/upstream/src/cobra_sym.c
 oper	2	&&
 oper	1	!
 ident	7	R_MATCH
 (
 str	3	";"
 )
-line	101	upstream/src/cobra_sym.c
+line	101	reference/upstream/src/cobra_sym.c
 oper	2	&&
 ident	1	r
 oper	2	->
@@ -586,7 +586,7 @@ ident	1	q
 oper	2	->
 ident	5	round
 )
-line	102	upstream/src/cobra_sym.c
+line	102	reference/upstream/src/cobra_sym.c
 {
 ident	1	r
 oper	1	=
@@ -594,9 +594,9 @@ ident	1	r
 oper	2	->
 ident	3	nxt
 ;
-line	103	upstream/src/cobra_sym.c
+line	103	reference/upstream/src/cobra_sym.c
 }
-line	104	upstream/src/cobra_sym.c
+line	104	reference/upstream/src/cobra_sym.c
 key	2	if
 (
 ident	7	R_MATCH
@@ -604,7 +604,7 @@ ident	7	R_MATCH
 str	3	","
 )
 )
-line	105	upstream/src/cobra_sym.c
+line	105	reference/upstream/src/cobra_sym.c
 {
 ident	1	r
 oper	1	=
@@ -612,16 +612,16 @@ ident	1	r
 oper	2	->
 ident	3	nxt
 ;
-line	106	upstream/src/cobra_sym.c
+line	106	reference/upstream/src/cobra_sym.c
 key	4	goto
 ident	4	more
 ;
-line	107	upstream/src/cobra_sym.c
+line	107	reference/upstream/src/cobra_sym.c
 }
-line	108	upstream/src/cobra_sym.c
+line	108	reference/upstream/src/cobra_sym.c
 }
-line	109	upstream/src/cobra_sym.c
-line	110	upstream/src/cobra_sym.c
+line	109	reference/upstream/src/cobra_sym.c
+line	110	reference/upstream/src/cobra_sym.c
 ident	8	tokrange
 [
 oper	1	*
@@ -632,30 +632,30 @@ ident	5	param
 oper	1	=
 ident	9	local_cnt
 ;
-line	111	upstream/src/cobra_sym.c
-line	112	upstream/src/cobra_sym.c
+line	111	reference/upstream/src/cobra_sym.c
+line	112	reference/upstream/src/cobra_sym.c
 key	6	return
 ident	4	NULL
 ;
-line	113	upstream/src/cobra_sym.c
+line	113	reference/upstream/src/cobra_sym.c
 }
-line	114	upstream/src/cobra_sym.c
-line	115	upstream/src/cobra_sym.c
+line	114	reference/upstream/src/cobra_sym.c
+line	115	reference/upstream/src/cobra_sym.c
 type	4	void
-line	116	upstream/src/cobra_sym.c
+line	116	reference/upstream/src/cobra_sym.c
 ident	12	declarations
 (
 type	4	void
 )
-line	117	upstream/src/cobra_sym.c
+line	117	reference/upstream/src/cobra_sym.c
 {
-line	118	upstream/src/cobra_sym.c
+line	118	reference/upstream/src/cobra_sym.c
 ident	11	run_threads
 (
 ident	18	declarations_range
 )
 ;
-line	119	upstream/src/cobra_sym.c
+line	119	reference/upstream/src/cobra_sym.c
 }
-line	120	upstream/src/cobra_sym.c
+line	120	reference/upstream/src/cobra_sym.c
 cpp	3	EOF

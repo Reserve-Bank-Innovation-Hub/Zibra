@@ -95,7 +95,7 @@ or ask for the `zibra-reviewer` subagent by name.
 | `agents/zibra-reviewer.md` | Subagent (`mode: subagent`, edit-denied) that runs Zibra and reports findings as review candidates; its body names the seven tools. |
 | `commands/zibra-analyze.md` | `/zibra-analyze <target>`; forwards to `query`, `symbols`, `call_graph`, `diagnostics` or `analyze` via `$ARGUMENTS`. |
 | `commands/zibra-review.md` | `/zibra-review <files>`; forwards to `review` via `$ARGUMENTS`, with Tiger Style on request. |
-| `skills/zibra-tiger-style/SKILL.md` | How to run the `reference/rules/tiger/` rulesets (and the pre-restructure `rules/main/tiger_style.cobra`), and what "review candidate, not proof of conformance" means. |
+| `skills/zibra-tiger-style/SKILL.md` | How to run the `reference/rules/tiger/` rulesets (and the C/C++ `reference/rules/main/tiger_style.zibra`), and what "review candidate, not proof of conformance" means. |
 | `skills/zibra-languages/SKILL.md` | How to choose a language and extension, and how per-language advisories change interpretation. |
 | `README.md` | This file. |
 | `validate.zig` | Schema test for this package. Not read by OpenCode; run it from the repository root. |

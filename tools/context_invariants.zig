@@ -333,21 +333,21 @@ pub fn bound_text(bound: Bound) []const u8 {
         .core => "Ncore",
         .preproc => "N_max",
         .timer => "2 * (Ncore + 1)",
-        // MAX_RE in upstream/src/cobra_lib.c:42-55
+        // MAX_RE in reference/upstream/src/cobra_lib.c:42-55
         .regex_slots => "16",
-        // NHASH in upstream/src/cobra_pre.h:14
+        // NHASH in reference/upstream/src/cobra_pre.h:14
         .hash_slots => "256",
-        // backup slots asserted at upstream/src/cobra_lib.c:551-557
+        // backup slots asserted at reference/upstream/src/cobra_lib.c:551-557
         .backup_slots => "4",
-        // Emu entry count in upstream/src/cobra_heap.c:27-30
+        // Emu entry count in reference/upstream/src/cobra_heap.c:27-30
         .alloc_callers => "200",
         // preamble() callers pass literal 0 or 1
         .preamble_selector => "1",
-        // last YYSYMBOL_fld in upstream/src/cobra_prog.c:230-408
+        // last YYSYMBOL_fld in reference/upstream/src/cobra_prog.c:230-408
         .program_symbols => "173",
-        // last YYSYMBOL_expr in upstream/src/cobra_eval.c:187-217
+        // last YYSYMBOL_expr in reference/upstream/src/cobra_eval.c:187-217
         .evaluator_symbols => "30",
-        // YYNRULES in upstream/src/cobra_prog.c:740-741
+        // YYNRULES in reference/upstream/src/cobra_prog.c:740-741
         .program_rules => "187",
     };
     // Postcondition: every domain has a non-empty textual upper bound.
