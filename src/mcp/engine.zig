@@ -17,7 +17,10 @@
 //! print text, not JSON, so `symbols` and `call_graph` convert that text and
 //! document every limit of the conversion where it happens.
 //! The token map flag names the language (`-C++`, `-Ada`, `-Java`, `-Python`);
-//! languages without one use the default C map, exactly as the LSP does.
+//! languages without one use the default C map, exactly as the LSP does. The
+//! flag is descriptor data selected per file: `registry.engineFlagFor` reads
+//! the path's extension, so Objective-C++ (`.mm`) is `-C++` while Objective-C
+//! (`.m`) keeps the C map. This file keeps no language-to-flag table.
 //!
 //! The interface is deliberately shaped like `src/core/core.zig`: one
 //! `handle(arena, Request) Reply` entry, one `Request` union, one `Reply`. An
@@ -38,13 +41,14 @@ const stdout_bytes_max = 8 * 1024 * 1024;
 const stderr_bytes_max = 64 * 1024;
 const timeout_seconds = 60;
 
+/// One registry language as MCP presents it. The engine's token-map flag is
+/// not a column here: the descriptor decides it, from the reviewed file's own
+/// extension (see `path_flag`), so `.mm` is Objective-C++ while `.m` is C.
 pub const Language = struct {
     name: []const u8,
     /// Per-language caveats, carried from the registry so every front end can
     /// report the same ones.
     advisories: []const advisory.Advisory = &.{},
-    /// The engine's token map flag; null selects the default C token map.
-    flag: ?[]const u8 = null,
     /// Extensions used when the caller omits `language`.
     extensions: []const []const u8,
     /// Default review script; a comment-only script when the language has no
@@ -52,9 +56,9 @@ pub const Language = struct {
     rules: []const u8,
 };
 
-/// Engine-specific metadata per language: the token-map flag (null keeps the
-/// default C map) and the review script used when the caller names no rules.
-const Invocation = struct { flag: ?[]const u8 = null, rules: []const u8 };
+/// Engine-specific metadata per language: the review script used when the
+/// caller names no rules. The token map comes from the registry descriptor.
+const Invocation = struct { rules: []const u8 };
 
 /// One engine entry per registry language. The table is keyed by the registry
 /// name and checked against it at compile time, so a language added to
@@ -62,7 +66,7 @@ const Invocation = struct { flag: ?[]const u8 = null, rules: []const u8 };
 /// an entry here or fails the build.
 const engine_metadata = [_]struct { name: []const u8, invocation: Invocation }{
     .{ .name = "c", .invocation = .{ .rules = c_rules } },
-    .{ .name = "c++", .invocation = .{ .flag = "-C++", .rules = c_rules } },
+    .{ .name = "c++", .invocation = .{ .rules = c_rules } },
     .{ .name = "objective-c", .invocation = .{ .rules = c_rules } },
     .{ .name = "zig", .invocation = .{ .rules = zig_rules } },
     .{ .name = "odin", .invocation = .{ .rules = odin_rules } },
@@ -70,9 +74,9 @@ const engine_metadata = [_]struct { name: []const u8, invocation: Invocation }{
     .{ .name = "csharp", .invocation = .{ .rules = c_like_rules } },
     .{ .name = "kotlin", .invocation = .{ .rules = c_like_rules } },
     .{ .name = "swift", .invocation = .{ .rules = c_like_rules } },
-    .{ .name = "ada", .invocation = .{ .flag = "-Ada", .rules = ada_rules } },
-    .{ .name = "java", .invocation = .{ .flag = "-Java", .rules = java_rules } },
-    .{ .name = "python", .invocation = .{ .flag = "-Python", .rules = python_rules } },
+    .{ .name = "ada", .invocation = .{ .rules = ada_rules } },
+    .{ .name = "java", .invocation = .{ .rules = java_rules } },
+    .{ .name = "python", .invocation = .{ .rules = python_rules } },
     .{ .name = "rust", .invocation = .{ .rules = rust_rules } },
     .{ .name = "go", .invocation = .{ .rules = go_rules } },
     .{ .name = "javascript", .invocation = .{ .rules = c_rules } },
@@ -91,7 +95,8 @@ fn metadata(name: []const u8) Invocation {
 comptime {
     // Exactly one metadata row per registry language, and every row named by
     // the registry.
-    if (engine_metadata.len != lang.all.len) @compileError("engine metadata must cover the registry");
+    if (engine_metadata.len != lang.all.len)
+        @compileError("engine metadata must cover the registry");
     for (lang.all) |descriptor| {
         var found = false;
         for (engine_metadata) |entry| {
@@ -117,11 +122,28 @@ fn describe(descriptor: *const lang.Language) Language {
     const invocation = metadata(descriptor.name);
     return .{
         .name = descriptor.name,
-        .flag = invocation.flag,
         .extensions = descriptor.extensions,
         .rules = invocation.rules,
         .advisories = descriptor.advisories,
     };
+}
+
+/// The engine's token-map flag for `path` under `language`: the registry
+/// descriptor decides, from the file's own extension, so Objective-C++ (`.mm`)
+/// asks for `-C++` while Objective-C (`.m`) keeps the engine's default C map.
+/// Null keeps that default; there is no second language-to-flag table here.
+fn path_flag(language: ?Language, path: []const u8) ?[]const u8 {
+    const entry = language orelse return null;
+    assert(path.len > 0);
+    const descriptor = advisory.lookup(entry.name) orelse return null;
+    return lang.engineFlagFor(descriptor, path);
+}
+
+/// The language's token-map flag without a file behind it, for listings and
+/// descriptions. Per-extension nuance needs a path: see `path_flag`.
+pub fn language_flag(language: Language) ?[]const u8 {
+    const descriptor = advisory.lookup(language.name) orelse return null;
+    return lang.engineFlag(descriptor);
 }
 
 // TODO(registry): replace with src/lang/registry.zig
@@ -333,9 +355,9 @@ pub const Engine = struct {
             engine.path, "-n", "-N1", "-json", "-pe", options.expression,
         });
         const language = try resolve(.{ .path = options.paths[0], .language = options.language });
-        if (language) |entry| {
-            if (entry.flag) |flag| try argv.append(arena, flag);
-        }
+        // Every path in one query is reviewed with the first path's token map,
+        // the same path that selected the language.
+        if (path_flag(language, options.paths[0])) |flag| try argv.append(arena, flag);
         try argv.appendSlice(arena, options.paths);
         const executed = try engine.run(arena, argv.items);
         return .{
@@ -365,14 +387,13 @@ pub const Engine = struct {
         assert(options.path.len > 0);
         if (!valid_argument(options.path)) return error.InvalidPath;
         const language = try resolve(.{ .path = options.path });
-        const flag = if (language) |entry| entry.flag else null;
         const declared = try engine.run(
             arena,
-            try declarations_argv(arena, engine.path, options.path, flag),
+            try declarations_argv(arena, engine.path, language, options.path),
         );
         const defined = try engine.run(
             arena,
-            try functions_argv(arena, engine.path, options.path, flag),
+            try functions_argv(arena, engine.path, language, options.path),
         );
         if (failed_run(declared)) return engine_failure(declared);
         if (failed_run(defined)) return engine_failure(defined);
@@ -410,10 +431,9 @@ pub const Engine = struct {
         if (!valid_argument(root)) return error.InvalidPath;
         if (is_directory(engine, root)) return error.CallGraphRootDirectory;
         const language = try resolve(.{ .path = root });
-        const flag = if (language) |entry| entry.flag else null;
         const defined_run = try engine.run(
             arena,
-            try functions_argv(arena, engine.path, root, flag),
+            try functions_argv(arena, engine.path, language, root),
         );
         if (failed_run(defined_run)) return engine_failure(defined_run);
         var nodes: std.ArrayList(SymbolEntry) = .empty;
@@ -421,7 +441,10 @@ pub const Engine = struct {
         var edges: std.ArrayList(CallEdge) = .empty;
         var command: []const u8 = "context";
         if (nodes.items.len > fcg_threshold) {
-            const dot_run = try engine.run(arena, try fcg_argv(arena, engine.path, root, flag));
+            const dot_run = try engine.run(
+                arena,
+                try fcg_argv(arena, engine.path, root, language),
+            );
             if (failed_run(dot_run)) return engine_failure(dot_run);
             if (try read_dot_edges(engine, arena, dot_run.stdout)) |dot_edges| {
                 command = "fcg";
@@ -430,7 +453,7 @@ pub const Engine = struct {
         }
         if (edges.items.len == 0 and std.mem.eql(u8, command, "context")) {
             if (nodes.items.len > context_limit) return error.CallGraphTooLarge;
-            try collect_context_edges(engine, arena, root, flag, nodes.items, &edges);
+            try collect_context_edges(engine, arena, root, language, nodes.items, &edges);
         }
         const payload = CallGraphPayload{
             .root = root,
@@ -458,9 +481,7 @@ pub const Engine = struct {
         defer if (rules == null) std.Io.Dir.cwd().deleteFile(engine.io, script) catch {};
         var argv: std.ArrayList([]const u8) = .empty;
         try argv.appendSlice(arena, &.{ engine.path, "-n", "-N1", "-json", "-f", script });
-        if (language) |entry| {
-            if (entry.flag) |flag| try argv.append(arena, flag);
-        }
+        if (path_flag(language, paths[0])) |flag| try argv.append(arena, flag);
         try argv.appendSlice(arena, paths);
         return engine.run(arena, argv.items);
     }
@@ -545,15 +566,17 @@ const functions_command = "fcts; l";
 /// <name>` for every declaration it recognizes.
 const declarations_command = "declarations";
 
-/// `<engine> -n -N1 [-<flag>] -c declarations <path>`.
+/// `<engine> -n -N1 [-<flag>] -c declarations <path>`. The `-<flag>` is the
+/// token map for `path` under `language`, never a caller-supplied string.
 pub fn declarations_argv(
     arena: std.mem.Allocator,
     engine_path: []const u8,
+    language: ?Language,
     path: []const u8,
-    flag: ?[]const u8,
 ) ![]const []const u8 {
     assert(engine_path.len > 0);
     assert(path.len > 0);
+    const flag = path_flag(language, path);
     return cobra_argv(arena, engine_path, flag, declarations_command, &.{path});
 }
 
@@ -561,10 +584,11 @@ pub fn declarations_argv(
 pub fn functions_argv(
     arena: std.mem.Allocator,
     engine_path: []const u8,
+    language: ?Language,
     path: []const u8,
-    flag: ?[]const u8,
 ) ![]const []const u8 {
     assert(path.len > 0);
+    const flag = path_flag(language, path);
     return cobra_argv(arena, engine_path, flag, functions_command, &.{path});
 }
 
@@ -575,12 +599,12 @@ pub fn fcg_argv(
     arena: std.mem.Allocator,
     engine_path: []const u8,
     root: []const u8,
-    flag: ?[]const u8,
+    language: ?Language,
 ) ![]const []const u8 {
     assert(root.len > 0);
     var argv: std.ArrayList([]const u8) = .empty;
     try argv.appendSlice(arena, &.{ engine_path, "-n", "-N1", "-preserve" });
-    if (flag) |value| try argv.append(arena, value);
+    if (path_flag(language, root)) |flag| try argv.append(arena, flag);
     try argv.appendSlice(arena, &.{ "-c", "fcg", root });
     assert(argv.items.len >= 7);
     return argv.items;
@@ -612,9 +636,10 @@ pub fn context_argv(
     engine_path: []const u8,
     command: []const u8,
     root: []const u8,
-    flag: ?[]const u8,
+    language: ?Language,
 ) ![]const []const u8 {
     assert(std.mem.startsWith(u8, command, "context "));
+    const flag = path_flag(language, root);
     return cobra_argv(arena, engine_path, flag, command, &.{root});
 }
 
@@ -662,7 +687,7 @@ fn collect_context_edges(
     engine: *Engine,
     arena: std.mem.Allocator,
     root: []const u8,
-    flag: ?[]const u8,
+    language: ?Language,
     defined: []const SymbolEntry,
     edges: *std.ArrayList(CallEdge),
 ) !void {
@@ -674,7 +699,7 @@ fn collect_context_edges(
         engine.path,
         try context_command(arena, names),
         root,
-        flag,
+        language,
     ));
     if (failed_run(executed)) return error.CallGraphUnavailable;
     try parse_context(arena, executed.stdout, names, edges);
@@ -1036,7 +1061,7 @@ test "the registry names the supported languages exactly once" {
     // the C++ token map after the descriptor took its language's own name.
     const cpp = language_by_name("cpp") orelse return error.MissingCpp;
     try std.testing.expectEqualStrings("c++", cpp.name);
-    try std.testing.expectEqualStrings("-C++", cpp.flag.?);
+    try std.testing.expectEqualStrings("-C++", language_flag(cpp).?);
     try std.testing.expect(language_by_name("java") != null);
     try std.testing.expect(language_by_name("klingon") == null);
     for (languages(), 0..) |language, index| {

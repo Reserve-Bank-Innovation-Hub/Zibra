@@ -13,9 +13,11 @@
 //!
 //! Each review is `core.Request.analyze` with one rule script and the
 //! document's registry language: the LSP selects the script and the token-map
-//! flag per language, which is exactly what `analyze` names. The core maps the
-//! language to the engine's own flag (`-Ada`, `-C++`, `-Java`, `-Python`, none
-//! otherwise) and returns the engine's JSON records as one item each, so this
+//! flag per document, which is exactly what `analyze` names. The flag comes
+//! from the registry descriptor through `rules.flag`, read from the document's
+//! own path rather than from the `input.c` copy, so an Objective-C++ document
+//! (`.mm`) is reviewed with the C++ map while Objective-C (`.m`) keeps the C
+//! one. The core returns the engine's JSON records as one item each, so this
 //! file only turns a record into a finding.
 //!
 //! The core's `analyze` invocation is `<engine> -N1 -json -f <script>
@@ -47,7 +49,8 @@ const timeout_seconds = 10;
 
 /// The document and rule script names inside the private directory. The engine
 /// reads the copy by this fixed name; the language is selected by the rule
-/// script and the token-map flag, not by the file name.
+/// script and the token-map flag, never by the copy's name. That is why
+/// `review` passes the flag derived from the document's own path.
 const input_name = "input.c";
 const script_name = "review.cobra";
 
@@ -118,6 +121,10 @@ pub const Backend = struct {
         allocator: std.mem.Allocator,
     ) !void {
         const language = store.documents[index].language;
+        // The engine reads the copy as `input.c`; the token map is the
+        // document's own, so `.mm` (Objective-C++) gets `-C++` and `.m` keeps
+        // the C map. The decision is the registry's, through `rules.flag`.
+        const document_path = store.documents[index].uri_slice();
         try backend.write_private(script_name, rules.text(language));
         try backend.write_private(input_name, store.documents[index].text());
         const config: core.Config = .{
@@ -134,9 +141,10 @@ pub const Backend = struct {
         var instance = core.Core.init(allocator, &config) catch |err| return failure(err);
         defer instance.deinit();
         // `analyze` runs exactly this document's language script over the copy;
-        // the flag and the script are the language's, never the workspace's.
+        // the flag and the script are the document's, never the workspace's.
         const request: core.Request = .{ .analyze = .{
             .path = input_name,
+            .flag = rules.flag(language, document_path),
             .language = language.name,
             .rules = &.{script_name},
         } };
@@ -179,11 +187,13 @@ fn failure(err: core.Error) anyerror {
         error.MissingPath,
         error.MissingPaths,
         error.MissingExpression,
-        error.MissingScript,
         error.MissingRules,
+        // Only a `command` request carries a script; `analyze` never reaches
+        // these, so they are unreachable for the server.
+        error.MissingScript,
+        error.InvalidScript,
         error.MultipleRules,
         error.InvalidPath,
-        error.InvalidScript,
         => error.AnalyzerFailed,
     };
 }

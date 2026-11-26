@@ -95,7 +95,12 @@ fn rewriteLanguage(
     const found = try selectedLanguage(io, args);
     if (found == null) return args;
     const language = found.?.language;
-    const flag = registry.engineFlag(language);
+    // The flag may depend on the file's extension (Objective-C++ `.mm` needs
+    // the C++ map); use the first file argument when the command line has one.
+    const flag = if (firstPath(args)) |path|
+        registry.engineFlagFor(language, path)
+    else
+        registry.engineFlag(language);
     const wanted: std.ArrayList([]const u8) = .empty;
     var out = wanted;
     try out.append(arena, args[0]);
@@ -148,6 +153,17 @@ fn selectedLanguage(io: std.Io, args: []const []const u8) !?Selected {
             const language = advisory.lookup(name) orelse usageLanguage(io, name);
             return .{ .language = language, .at = index, .width = 1 };
         }
+        if (takesValue(argument)) index += 1;
+    }
+    return null;
+}
+
+/// The first non-option argument, which is the file the engine will read.
+fn firstPath(args: []const []const u8) ?[]const u8 {
+    var index: usize = 1;
+    while (index < args.len) : (index += 1) {
+        const argument = args[index];
+        if (!std.mem.startsWith(u8, argument, "-")) return argument;
         if (takesValue(argument)) index += 1;
     }
     return null;

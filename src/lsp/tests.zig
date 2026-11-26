@@ -192,7 +192,7 @@ test "cpp still resolves, through the alias layer, to the C++ script and flag" {
     try std.testing.expectEqualStrings("c++", registry.cpp.name);
     try expect_language("c++", advisory.lookup("cpp").?);
     const selected = rules.invocation(&registry.cpp);
-    try std.testing.expectEqualStrings("-C++", selected.flag.?);
+    try std.testing.expectEqualStrings("-C++", rules.flag(&registry.cpp, "example.cpp").?);
     const new_delete = "pe allocation: [new delete]";
     try std.testing.expect(std.mem.indexOf(u8, selected.script, new_delete) != null);
 }
@@ -217,8 +217,31 @@ test "a Java review carries the GC advisory, and its findings are not suppressed
     try std.testing.expectEqualStrings("gc-memory-rules", reported[0].label);
     try std.testing.expectEqual(@as(u32, 1), store.count);
     // The advisory did not change how Java is reviewed.
-    try std.testing.expectEqualStrings("-Java", rules.invocation(java).flag.?);
+    try std.testing.expectEqualStrings("-Java", rules.flag(java, "Main.java").?);
     try std.testing.expect(!rules.reports(rules.text(java), .allocation));
+}
+
+test "the engine flag follows the document's extension" {
+    const objective_c = registry.byName("objective-c").?;
+    const cpp = registry.byName("c++").?;
+    const c = registry.byName("c").?;
+    // Objective-C++ is one registry language with two token maps.
+    try std.testing.expectEqualStrings("-C++", rules.flag(objective_c, "file:///p/view.mm").?);
+    try std.testing.expectEqual(
+        @as(?[]const u8, null),
+        rules.flag(objective_c, "file:///p/view.m"),
+    );
+    try std.testing.expectEqualStrings("-C++", rules.flag(cpp, "file:///p/view.cpp").?);
+    try std.testing.expectEqual(@as(?[]const u8, null), rules.flag(c, "file:///p/view.c"));
+    // An extensionless document keeps the language default, never a guess.
+    try std.testing.expectEqualStrings("-C++", rules.flag(cpp, "file:///p/view").?);
+    try std.testing.expectEqual(@as(?[]const u8, null), rules.flag(objective_c, "file:///p/view"));
+    // The review script is the descriptor's, unchanged by the extension: `.mm`
+    // still runs Objective-C's script, as it did before the flag was known.
+    const selected = rules.invocation(objective_c);
+    try std.testing.expectEqualStrings(rules.text(objective_c), selected.script);
+    try std.testing.expect(rules.reports(rules.text(objective_c), .allocation));
+    try std.testing.expect(std.mem.indexOf(u8, rules.text(objective_c), "[new delete]") == null);
 }
 
 test "a C review carries its own manual-memory advisory" {
@@ -269,10 +292,14 @@ test "the seven languages the LSP restored resolve and keep reviewing" {
         .{ .path = "App.swift", .name = "swift" },
     };
     for (paths) |entry| try expect_language(entry.name, model.language_from_path(entry.path));
-    // Objective-C and the six others keep the C token map, as before.
+    // Objective-C and the six others keep the C token map, as before; only
+    // Objective-C++ (`.mm`) differs, and that is a path question.
     for ([_][]const u8{ "objective-c", "zig", "odin", "d", "csharp", "kotlin", "swift" }) |name| {
         const descriptor = registry.byName(name).?;
-        try std.testing.expectEqual(@as(?[]const u8, null), rules.invocation(descriptor).flag);
+        // Its primary extension: `.m` for Objective-C, `.zig`, `.odin`, …
+        var buffer: [64]u8 = undefined;
+        const path = try std.fmt.bufPrint(&buffer, "file.{s}", .{descriptor.extensions[0]});
+        try std.testing.expectEqual(@as(?[]const u8, null), rules.flag(descriptor, path));
         try std.testing.expect(descriptor.advisories.len > 0);
     }
 }

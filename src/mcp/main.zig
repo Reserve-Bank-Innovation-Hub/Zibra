@@ -575,7 +575,7 @@ fn list_languages(arena: std.mem.Allocator) !ToolOutcome {
     for (engine.languages()) |language| {
         var item = json_object();
         try put_string(arena, &item, "name", language.name);
-        const flag = if (language.flag) |value| jsonrpc_value(value) else .null;
+        const flag = if (engine.language_flag(language)) |value| jsonrpc_value(value) else .null;
         try put(arena, &item, "engine_flag", flag);
         var extensions = json_array(arena);
         for (language.extensions) |extension| try extensions.array.append(jsonrpc_value(extension));

@@ -162,6 +162,10 @@ pub const Request = union(enum) {
         /// decide from its defaults.
         language: ?[]const u8 = null,
         rules: []const []const u8,
+        /// The engine's token-map flag, e.g. `-C++`, when the front end chose
+        /// it from a path the engine will not see: the language server copies
+        /// the document to `input.c`, so only it knows the real extension.
+        flag: ?[]const u8 = null,
     },
     /// Pattern-expression query over one or more files.
     query: struct { expression: []const u8, paths: []const []const u8 },
@@ -386,6 +390,9 @@ fn validate(request: Request) Error!void {
             for (analyze.rules) |rule| try require_path(rule);
             // `engine_backend.argv` builds `-f` from exactly one script.
             assert(analyze.rules.len == 1);
+            // A front end may name the engine's token-map flag when the path
+            // the engine sees is not the path the user opened.
+            if (analyze.flag) |flag| try require_flag(flag);
         },
         .query => |query| {
             if (query.expression.len == 0) return error.MissingExpression;
@@ -432,6 +439,16 @@ fn require_script(script: []const u8) Error!void {
     if (std.mem.indexOfScalar(u8, script, 0) != null) return error.InvalidScript;
     if (script.len > script_bytes_max) return error.InvalidScript;
     assert(script.len <= script_bytes_max);
+}
+
+/// A token-map flag is one argv word: `-` and a name the engine accepts. A
+/// value the engine would read as a path, or that carries whitespace or a NUL,
+/// is a configuration mistake, not something to pass on.
+fn require_flag(flag: []const u8) Error!void {
+    if (flag.len < 2 or flag[0] != '-') return error.InvalidConfig;
+    for (flag) |byte| {
+        if (std.ascii.isWhitespace(byte) or byte == 0) return error.InvalidConfig;
+    }
 }
 
 fn append_lines(

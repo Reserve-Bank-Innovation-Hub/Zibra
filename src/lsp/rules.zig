@@ -4,11 +4,13 @@
 //!
 //! This file holds no language list and no extension table: the reviewed
 //! languages are the registry's (`src/lang/registry.zig`). What lives here is
-//! only what the engine needs to review one descriptor — the token-map flag,
-//! the default review script and whether that script reports the
-//! static-allocation rule. A registry language without a row of its own gets
-//! `default_invocation`, so adding a language to the registry still needs no
-//! LSP change; the rows exist to give the C-family languages their real scripts.
+//! only what the engine needs to review one descriptor — the default review
+//! script and whether that script reports the static-allocation rule. The
+//! token-map flag is the registry's too: `flag` reads it per document path, so
+//! Objective-C++ (`.mm`) gets `-C++` while Objective-C (`.m`) keeps the C map.
+//! A registry language without a row of its own gets `default_invocation`, so
+//! adding a language to the registry still needs no LSP change; the rows exist
+//! to give the C-family languages their real scripts.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -55,8 +57,6 @@ const no_rules =
 
 /// What the engine needs to review one language.
 pub const Invocation = struct {
-    /// The engine's token map, e.g. `-Java`; null keeps the default C map.
-    flag: ?[]const u8 = null,
     /// The rule script the engine runs for this language.
     script: []const u8,
     /// True when `script` reports the static-allocation rule. Reserve memory
@@ -75,7 +75,7 @@ const rows = [_]struct { name: []const u8, invocation: Invocation }{
     .{ .name = "c", .invocation = .{ .script = c_script, .allocation = true } },
     .{
         .name = "c++",
-        .invocation = .{ .flag = "-C++", .script = cpp_script, .allocation = true },
+        .invocation = .{ .script = cpp_script, .allocation = true },
     },
     // Objective-C, Zig and Odin free memory manually: the static-allocation
     // rule applies, and the engine's default C token map covers their syntax.
@@ -93,10 +93,10 @@ const rows = [_]struct { name: []const u8, invocation: Invocation }{
     },
     .{
         .name = "ada",
-        .invocation = .{ .flag = "-Ada", .script = header ++ ada, .allocation = true },
+        .invocation = .{ .script = header ++ ada, .allocation = true },
     },
-    .{ .name = "java", .invocation = .{ .flag = "-Java", .script = c_like } },
-    .{ .name = "python", .invocation = .{ .flag = "-Python", .script = header ++ python } },
+    .{ .name = "java", .invocation = .{ .script = c_like } },
+    .{ .name = "python", .invocation = .{ .script = header ++ python } },
     .{ .name = "rust", .invocation = .{ .script = header ++ rust } },
     .{ .name = "go", .invocation = .{ .script = header ++ go } },
     // Optional or absent garbage collection: allocation-lifetime rules do not
@@ -118,6 +118,16 @@ pub fn invocation(language: *const Language) Invocation {
         if (std.mem.eql(u8, row.name, language.name)) return row.invocation;
     }
     return default_invocation;
+}
+
+/// The engine's token-map flag for `language` reading `path`. The registry
+/// descriptor decides, from the path's own extension: Objective-C++ (`.mm`)
+/// takes the C++ map (`-C++`) and Objective-C (`.m`) keeps the engine's default
+/// C map. Null keeps that default; no table here spells a flag.
+pub fn flag(language: *const Language, path: []const u8) ?[]const u8 {
+    assert(language.name.len > 0);
+    assert(path.len > 0);
+    return lang.registry.engineFlagFor(language, path);
 }
 
 /// The default review script for a reviewed language.

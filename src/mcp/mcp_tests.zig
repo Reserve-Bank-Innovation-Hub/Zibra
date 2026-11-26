@@ -329,39 +329,90 @@ test "symbols argv names the engine's declarations and fcts commands" {
     var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    const declared = try engine.declarations_argv(arena, "zibra", "a.c", null);
+    const c = engine.language_by_name("c");
+    const cpp = engine.language_by_name("c++");
+    const declared = try engine.declarations_argv(arena, "zibra", c, "a.c");
     try std.testing.expectEqualStrings(
         "zibra -n -N1 -c declarations a.c",
         try argv_join(arena, declared),
     );
-    const listed = try engine.functions_argv(arena, "zibra", "a.c", null);
+    const listed = try engine.functions_argv(arena, "zibra", c, "a.c");
     try std.testing.expectEqualStrings(
         "zibra -n -N1 -c fcts; l a.c",
         try argv_join(arena, listed),
     );
-    const cpp = try engine.functions_argv(arena, "zibra", "a.cc", "-C++");
+    const with_cpp = try engine.functions_argv(arena, "zibra", cpp, "a.cc");
     try std.testing.expectEqualStrings(
         "zibra -n -N1 -C++ -c fcts; l a.cc",
-        try argv_join(arena, cpp),
+        try argv_join(arena, with_cpp),
     );
     // No JSON switch: the engine has no JSON form of `-c` commands.
     try std.testing.expect(std.mem.indexOf(u8, try argv_join(arena, listed), "-json") == null);
+}
+
+// The one extension nuance in the tree: Objective-C++ sources (`.mm`) are
+// reviewed with the C++ token map, Objective-C (`.m`) with the C one, and the
+// review script is the Objective-C descriptor's either way.
+test "the engine flag follows the file extension for every builder" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const objective_c = engine.language_by_name("objc") orelse return error.MissingObjectiveC;
+    const cpp = engine.language_by_name("cpp") orelse return error.MissingCpp;
+    const c = engine.language_by_name("c") orelse return error.MissingC;
+    const cases = [_]struct {
+        language: engine.Language,
+        path: []const u8,
+        flag: ?[]const u8,
+    }{
+        .{ .language = objective_c, .path = "a.mm", .flag = "-C++" },
+        .{ .language = objective_c, .path = "a.m", .flag = null },
+        .{ .language = cpp, .path = "a.cpp", .flag = "-C++" },
+        .{ .language = c, .path = "a.c", .flag = null },
+    };
+    for (cases) |case| {
+        const builders = [_][]const []const u8{
+            try engine.declarations_argv(arena, "zibra", case.language, case.path),
+            try engine.functions_argv(arena, "zibra", case.language, case.path),
+            try engine.fcg_argv(arena, "zibra", case.path, case.language),
+            try engine.context_argv(arena, "zibra", "context main", case.path, case.language),
+        };
+        for (builders) |argv| {
+            const joined = try argv_join(arena, argv);
+            const flag = case.flag orelse {
+                // No token map flag: the engine keeps its default C table.
+                try std.testing.expect(std.mem.indexOf(u8, joined, "-C++") == null);
+                continue;
+            };
+            try std.testing.expect(std.mem.indexOf(u8, joined, flag) != null);
+        }
+    }
+    // The review script stays the descriptor's: `.mm` and `.m` resolve to the
+    // same language and the same script, so only the token map differs.
+    const dot_m = engine.language_by_path("a.m") orelse return error.MissingObjectiveC;
+    const dot_mm = engine.language_by_path("a.mm") orelse return error.MissingObjectiveC;
+    try std.testing.expectEqualStrings(dot_m.name, dot_mm.name);
+    try std.testing.expectEqualStrings(dot_m.rules, dot_mm.rules);
+    try std.testing.expectEqualStrings("-C++", engine.language_flag(cpp).?);
+    try std.testing.expectEqual(@as(?[]const u8, null), engine.language_flag(objective_c));
 }
 
 test "call_graph argv selects fcg or an explicit context list" {
     var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
-    const fcg = try engine.fcg_argv(arena, "zibra", "a.c", null);
+    const c = engine.language_by_name("c");
+    const cpp = engine.language_by_name("c++");
+    const fcg = try engine.fcg_argv(arena, "zibra", "a.c", c);
     try std.testing.expectEqualStrings(
         "zibra -n -N1 -preserve -c fcg a.c",
         try argv_join(arena, fcg),
     );
     const command = try engine.context_command(arena, &.{ "main", "helper" });
     try std.testing.expectEqualStrings("context main; context helper", command);
-    const context = try engine.context_argv(arena, "zibra", command, "a.c", "-C++");
+    const context = try engine.context_argv(arena, "zibra", command, "a.cc", cpp);
     try std.testing.expectEqualStrings(
-        "zibra -n -N1 -C++ -c context main; context helper a.c",
+        "zibra -n -N1 -C++ -c context main; context helper a.cc",
         try argv_join(arena, context),
     );
 }

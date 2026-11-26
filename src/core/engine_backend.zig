@@ -106,8 +106,11 @@ pub fn argv(
             try list.appendSlice(gpa, &.{ "-N1", "-json", "-f", analyze.rules[0] });
             // The language flag selects the engine's keyword table; a
             // language without one keeps the engine's default.
-            if (analyze.language) |language|
+            if (analyze.flag) |flag| {
+                try list.append(gpa, flag);
+            } else if (analyze.language) |language| {
                 try append_language_flag(gpa, &list, language, analyze.path);
+            }
             try list.append(gpa, analyze.path);
         },
         .query => |query| {
