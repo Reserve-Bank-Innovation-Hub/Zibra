@@ -7,7 +7,7 @@ const assert = std.debug.assert;
 /// produces `zibra-web` (and its bundled frontend) for people who want the
 /// web review interface.
 pub fn add_web(b: *std.Build, engine: *std.Build.Step.Compile) *std.Build.Step {
-    assert(@intFromPtr(b) != 0);
+    assert(b.graph.zig_exe.len > 0);
     assert(@intFromPtr(engine) != 0);
     const step = b.step("web", "Build the localhost web UI (separate artifact set)");
     step.dependOn(&b.addInstallArtifact(engine, .{}).step);

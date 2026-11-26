@@ -11,7 +11,7 @@ const rand_source = "generated/targets/x86_64-windows-gnu/rules/version5/paralle
 
 /// Installs a compiled artifact into the reference/ or tests/ subdirectory.
 fn windows_flags(b: *std.Build, base: []const []const u8) []const []const u8 {
-    assert(@intFromPtr(b) != 0);
+    assert(b.graph.zig_exe.len > 0);
     assert(base.len <= 64 * 1024 * 1024);
     const compat = b.root.joinString(b.allocator, compat_header) catch @panic("OOM");
     const extra = [_][]const u8{ "-DNO_SBRK", "-include", compat };
@@ -47,7 +47,7 @@ pub fn build_darwin(
     target: std.Build.ResolvedTarget,
     optimize: std.builtin.OptimizeMode,
 ) void {
-    assert(@intFromPtr(b) != 0);
+    assert(b.graph.zig_exe.len > 0);
     build_cross(b, target, optimize);
 }
 pub fn build_windows(
@@ -55,7 +55,7 @@ pub fn build_windows(
     target: std.Build.ResolvedTarget,
     optimize: std.builtin.OptimizeMode,
 ) void {
-    assert(@intFromPtr(b) != 0);
+    assert(b.graph.zig_exe.len > 0);
     build_cross(b, target, optimize);
 }
 fn source_module(
@@ -81,7 +81,7 @@ fn build_frontends(
     target: std.Build.ResolvedTarget,
     optimize: std.builtin.OptimizeMode,
 ) struct { front: *std.Build.Step.Compile, ref_front: *std.Build.Step.Compile } {
-    assert(@intFromPtr(b) != 0);
+    assert(b.graph.zig_exe.len > 0);
     const front_module = source_module(b, "generated/empty.zig", target, optimize, true);
     const front = b.addLibrary(.{
         .name = "zibra-frontend",
@@ -119,7 +119,7 @@ fn build_cross(
     target: std.Build.ResolvedTarget,
     optimize: std.builtin.OptimizeMode,
 ) void {
-    assert(@intFromPtr(b) != 0);
+    assert(b.graph.zig_exe.len > 0);
     const windows = target.result.os.tag == .windows;
     const linkage: std.builtin.LinkMode = if (windows) .static else .dynamic;
     const zig14_help = "Zig 0.14.1 executable for translation-tool tests";
@@ -375,7 +375,7 @@ fn windows_runtime(
     optimize: std.builtin.OptimizeMode,
     reference: bool,
 ) *std.Build.Step.Compile {
-    assert(@intFromPtr(b) != 0);
+    assert(b.graph.zig_exe.len > 0);
     const lib_name = if (reference) "zibra-windows-reference-runtime" else "zibra-windows-runtime";
     const lib_mod = b.createModule(.{
         .target = target,
@@ -419,7 +419,7 @@ fn add_windows_rand_fixtures(
     optimize: std.builtin.OptimizeMode,
     build_tests: *std.Build.Step,
 ) void {
-    assert(@intFromPtr(b) != 0);
+    assert(b.graph.zig_exe.len > 0);
     assert(@intFromPtr(build_tests) != 0);
     const clock = b.addObject(.{ .name = "windows-test-clock", .root_module = b.createModule(.{
         .root_source_file = b.path("tests/windows_fixed_clock.zig"),
@@ -458,7 +458,7 @@ const TestBinaries = struct {
         runtime: *std.Build.Step.Compile,
         reference_runtime: *std.Build.Step.Compile,
     ) TestBinaries {
-        assert(@intFromPtr(b) != 0);
+        assert(b.graph.zig_exe.len > 0);
         assert(@intFromPtr(runtime) != 0);
         const runtime_module = b.createModule(.{
             .root_source_file = b.path("runtime/windows/runtime_tests.zig"),
@@ -506,7 +506,7 @@ fn add_windows_runtime_tests(
     apps: *std.Build.Step,
     references: *std.Build.Step,
 ) void {
-    assert(@intFromPtr(b) != 0);
+    assert(b.graph.zig_exe.len > 0);
     assert(@intFromPtr(runtime) != 0);
     const bins = TestBinaries.create(b, target, optimize, runtime, reference_runtime);
     const native = bins.native;

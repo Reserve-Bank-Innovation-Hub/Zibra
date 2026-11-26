@@ -4,7 +4,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 
 pub fn build(b: *std.Build) void {
-    assert(@intFromPtr(b) != 0);
+    assert(b.graph.zig_exe.len > 0);
     const target = b.standardTargetOptions(.{ .default_target = .{
         .cpu_arch = .x86_64,
         .os_tag = .linux,
@@ -167,7 +167,7 @@ fn add_focused_tests(
     exe: *std.Build.Step.Compile,
     reference: *std.Build.Step.Compile,
 ) void {
-    assert(@intFromPtr(b) != 0);
+    assert(b.graph.zig_exe.len > 0);
     assert(@intFromPtr(launcher) != 0);
     const paths = b.addOptions();
     paths.addOptionPath("launcher", launcher.getEmittedBin());
@@ -187,7 +187,7 @@ fn add_focused_tests(
 }
 
 fn add_focused_suite(b: *std.Build, paths: *std.Build.Step.Options, case: anytype) void {
-    assert(@intFromPtr(b) != 0);
+    assert(b.graph.zig_exe.len > 0);
     assert(@intFromPtr(paths) != 0);
     const tests = b.addTest(.{
         .filters = &.{case.filter},
@@ -218,7 +218,7 @@ const prep_flags = [_][]const u8{
 };
 
 fn add_trace_reference(b: *std.Build, target: std.Build.ResolvedTarget) *std.Build.Step.Compile {
-    assert(@intFromPtr(b) != 0);
+    assert(b.graph.zig_exe.len > 0);
     const trace = b.addExecutable(.{
         .name = "cobra-thread-trace",
         .linkage = .static,
@@ -266,7 +266,7 @@ fn add_rand_fixtures(
     optimize: std.builtin.OptimizeMode,
     opts: *std.Build.Step.Options,
 ) void {
-    assert(@intFromPtr(b) != 0);
+    assert(b.graph.zig_exe.len > 0);
     assert(@intFromPtr(opts) != 0);
     const fixed_reference = b.addExecutable(.{
         .name = "rand-fixed-reference",
@@ -317,7 +317,7 @@ fn add_references(
     exe: *std.Build.Step.Compile,
     opts: *std.Build.Step.Options,
 ) References {
-    assert(@intFromPtr(b) != 0);
+    assert(b.graph.zig_exe.len > 0);
     assert(@intFromPtr(exe) != 0);
     const fast_module = b.createModule(.{
         .target = target,
@@ -364,7 +364,7 @@ fn add_apps_step(
     opts: *std.Build.Step.Options,
     apps_step: *std.Build.Step,
 ) void {
-    assert(@intFromPtr(b) != 0);
+    assert(b.graph.zig_exe.len > 0);
     assert(@intFromPtr(distribution) != 0);
     const outputs = b.addWriteFiles();
     const front = b.addLibrary(.{
@@ -579,7 +579,7 @@ const cwe_parts = [_][]const u8{
 /// needs `clang` on PATH for its AST input.
 fn add_replay_tests(b: *std.Build, dependency: *std.Build.Step, zig14: []const u8) *std.Build.Step {
     assert(zig14.len <= 64 * 1024 * 1024);
-    assert(@intFromPtr(b) != 0);
+    assert(b.graph.zig_exe.len > 0);
     const replay_help = "Replay translation-tool stages against generated/ for all targets";
     const step = b.step("test-replay", replay_help);
     var previous = dependency;

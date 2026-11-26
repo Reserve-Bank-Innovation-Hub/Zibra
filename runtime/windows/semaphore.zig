@@ -187,6 +187,7 @@ fn open(name: ?[*:0]const u8, flags: c_int, mode: u16, value: c_uint) callconv(.
 fn close(sem: Sem) callconv(.c) c_int {
     assert(sem != null);
     const instance = decode(sem) orelse return -1;
+    assert(@intFromPtr(instance) != 0);
     const ok = UnmapViewOfFile(instance.shared) != 0;
     const map_ok = CloseHandle(instance.mapping) != 0;
     const file_ok = CloseHandle(instance.file) != 0;
@@ -200,6 +201,7 @@ fn close(sem: Sem) callconv(.c) c_int {
 
 fn unlink(name: ?[*:0]const u8) callconv(.c) c_int {
     assert(name != null);
+    assert(@sizeOf(Path) == 520);
     const path = namespace_path(name) catch return -1;
     const namespace_guard = namespace_lock(&path) orelse return -1;
     defer _ = CloseHandle(namespace_guard);
@@ -218,14 +220,17 @@ fn unlink(name: ?[*:0]const u8) callconv(.c) c_int {
 
 fn wait(sem: Sem) callconv(.c) c_int {
     assert(sem != null);
+    assert(@sizeOf(Shared) == 32);
     return take(sem, false);
 }
 fn try_wait(sem: Sem) callconv(.c) c_int {
     assert(sem != null);
+    assert(@sizeOf(Shared) == 32);
     return take(sem, true);
 }
 fn take(sem: Sem, nonblocking: bool) c_int {
     assert(sem != null);
+    assert(@sizeOf(Shared) == 32);
     const instance = decode(sem) orelse return -1;
     while (true) {
         if (!lock(instance.mutex)) return -1;
@@ -245,6 +250,7 @@ fn take(sem: Sem, nonblocking: bool) c_int {
 
 fn post(sem: Sem) callconv(.c) c_int {
     assert(sem != null);
+    assert(@sizeOf(Shared) == 32);
     const instance = decode(sem) orelse return -1;
     if (!lock(instance.mutex)) return -1;
     defer _ = ReleaseMutex(instance.mutex);
@@ -265,6 +271,7 @@ fn get_value(sem: Sem, destination: ?*c_int) callconv(.c) c_int {
 
 fn decode(sem: Sem) ?*Instance {
     assert(sem != null);
+    assert(@alignOf(Instance) >= @alignOf(usize));
     const slot = sem orelse {
         _ = fail(22);
         return null;
@@ -287,6 +294,7 @@ fn lock(mutex: H) bool {
 }
 fn namespace_path(name: ?[*:0]const u8) !Path {
     assert(name != null);
+    assert(@sizeOf(Path) == 520);
     const raw = name orelse {
         _ = fail(22);
         return error.InvalidName;
@@ -396,7 +404,8 @@ fn increment(count: *i32) bool {
     return true;
 }
 fn errno_from_windows(code: u32) c_int {
-    return switch (code) {
+    assert(code <= 0xffff);
+    const result: c_int = switch (code) {
         2, 3 => 2,
         5 => 13,
         6 => 22,
@@ -405,13 +414,19 @@ fn errno_from_windows(code: u32) c_int {
         206 => 36,
         else => 5,
     };
+    assert(result > 0);
+    return result;
 }
 fn fail(number: c_int) c_int {
+    assert(number > 0);
+    assert(_errno() != null);
     _errno().* = number;
     return -1;
 }
 fn fail_open(number: c_int) Sem {
+    assert(number > 0);
     _ = fail(number);
+    assert(_errno().* == number);
     return null;
 }
 

@@ -124,7 +124,7 @@ const Work = union(enum) {
 
         /// The same successor, environment and targets for a child node.
         fn with(self: Statement, node: Node) Statement {
-            assert(node <= 32 * 1024 * 1024);
+            assert(node < 32 * 1024 * 1024);
             var child = self;
             child.node = node;
             return child;
@@ -247,6 +247,7 @@ const Pass = struct {
 
     /// Pushes `continuation`, then the child statement whose entry it consumes.
     fn descend(self: *Pass, continuation: Work, child: Work.Statement) Step {
+        assert(self.tree.nodes.len > 0);
         assert(self.work.items.len + 2 <= self.work_max);
         self.push(continuation);
         self.push(.{ .statement = child });
@@ -294,6 +295,7 @@ const Pass = struct {
     }
 
     fn local_assignment(self: *Pass, s: Work.Statement) !usize {
+        assert(self.tree.nodes.len > 0);
         assert(s.node < self.tree.nodes.len);
         const tree = self.tree;
         const decl = tree.fullVarDecl(s.node).?;
@@ -328,6 +330,7 @@ const Pass = struct {
     }
 
     fn if_then(self: *Pass, w: Work.IfThen, yes: usize) Step {
+        assert(self.tree.nodes.len > 0);
         assert(yes < self.states.items.len);
         const branch = self.tree.fullIf(w.statement.node).?;
         const continuation: Work = .{ .if_else = .{ .statement = w.statement, .yes = yes } };
@@ -335,6 +338,7 @@ const Pass = struct {
     }
 
     fn if_else(self: *Pass, w: Work.IfElse, no: usize) !Step {
+        assert(self.tree.nodes.len > 0);
         assert(no < self.states.items.len);
         const branch = self.tree.fullIf(w.statement.node).?;
         const condition = try self.expression(branch.ast.cond_expr, w.statement.env);
@@ -346,6 +350,7 @@ const Pass = struct {
     }
 
     fn while_increment(self: *Pass, w: Work.WhileIncrement, increment: usize) !Step {
+        assert(self.tree.nodes.len > 0);
         assert(increment < self.states.items.len);
         const tree = self.tree;
         const loop = tree.fullWhile(w.statement.node).?;

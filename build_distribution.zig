@@ -30,7 +30,7 @@ pub fn add_application(
 }
 
 fn add_resources(b: *std.Build, step: *std.Build.Step) void {
-    assert(@intFromPtr(b) != 0);
+    assert(b.graph.zig_exe.len > 0);
     assert(@intFromPtr(step) != 0);
     const directories = [_][]const u8{
         "upstream/rules", "upstream/configs", "upstream/doc", "LICENSES",

@@ -34,14 +34,14 @@ fn wait_for(flag: *u8, bit: u8) void {
 /// Marks one worker finished in the trace bitmask.
 fn mark_finished(cid: c_int) void {
     assert(cid >= 0 and cid < 8);
-    assert(finished <= 0xff);
+    assert(@alignOf(u8) == 1);
     _ = @atomicRmw(u8, &finished, .Or, @as(u8, 1) << @intCast(cid), .release);
 }
 
 /// Marks one worker's file assignment in the trace bitmask.
 fn mark_assigned(cid: c_int) void {
     assert(cid >= 0 and cid < 8);
-    assert(assigned <= 0xff);
+    assert(@alignOf(u8) == 1);
     _ = @atomicRmw(u8, &assigned, .Or, @as(u8, 1) << @intCast(cid), .release);
 }
 

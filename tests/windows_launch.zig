@@ -28,7 +28,7 @@ extern "kernel32" fn CreateFileW(
 
 /// Closes an optional handle, ignoring cleanup errors.
 fn close_optional(handle: ?w.HANDLE) void {
-    assert(@sizeOf(w.HANDLE) >= 4);
+    assert(handle == null or @intFromPtr(handle.?) != 0);
     if (handle) |file| _ = CloseHandle(file);
 }
 

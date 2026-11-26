@@ -56,6 +56,7 @@ pub fn main() !void {
 
 pub fn fix(allocator: std.mem.Allocator, input: [:0]const u8) ![]const u8 {
     assert(input.len <= 64 * 1024 * 1024);
+    assert(input.len > 0);
     return fix_signedness(allocator, input, true);
 }
 
@@ -265,6 +266,7 @@ fn hash_promotions(
 // Select actual assignment expressions inside nextchar; never rewrite stores,
 // unsigned lex_pcnt reads, string literals, or unrelated byte buffers.
 fn signed_lexer_reads(allocator: std.mem.Allocator, input: [:0]const u8) ![]const u8 {
+    assert(input.len > 0);
     var tree = try parse(allocator, input);
     defer tree.deinit(allocator);
     var bounds: ?Bounds = null;
@@ -322,6 +324,7 @@ fn lexer_field_bit(field: []const u8) !u2 {
 // This diagnostic prints the numeric byte value, so C's default promotion of
 // signed plain char is observable even though other %c calls preserve its bits.
 fn signed_diagnostic_byte(allocator: std.mem.Allocator, input: [:0]const u8) ![]const u8 {
+    assert(input.len > 0);
     var tree = try parse(allocator, input);
     defer tree.deinit(allocator);
     var found: ?Span = null;

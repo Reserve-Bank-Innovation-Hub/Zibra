@@ -163,6 +163,7 @@ fn check_environment(
 /// A missing bundled configuration must never pass as a shared failure.
 fn no_missing_config(stderr: []const u8) bool {
     assert(stderr.len <= 64 * 1024 * 1024);
+    assert(stderr.len <= 1024 * 1024);
     return std.mem.indexOf(u8, stderr, "taint_configs: no file") == null;
 }
 
@@ -326,6 +327,7 @@ test "known upstream null dereference remains a visible strict differential regr
 /// Reads the status evidence file for a case.
 fn read_status(name: []const u8) ![]const u8 {
     assert(name.len <= 64 * 1024 * 1024);
+    assert(name.len > 0);
     const path = try std.fmt.allocPrint(a, "evidence/diff-{s}.status", .{name});
     defer a.free(path);
     return std.Io.Dir.cwd().readFileAlloc(io, path, a, .limited(4096));
@@ -1129,6 +1131,7 @@ const extension_tokens =
 
 fn run_extension(binary: []const u8, args: []const []const u8) !std.process.RunResult {
     assert(binary.len <= 64 * 1024 * 1024);
+    assert(binary.len > 0);
     const argv = try a.alloc([]const u8, args.len + 3);
     defer a.free(argv);
     argv[0] = paths.launcher;

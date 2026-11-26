@@ -119,6 +119,8 @@ test "native named semaphores persist share counts and unlink independently from
 
 const Worker = struct { sem: Sem, value: *volatile u64 };
 fn work(raw: ?*anyopaque) callconv(.c) u32 {
+    assert(raw != null);
+    assert(@intFromPtr(raw.?) != 0);
     const context: *Worker = @ptrCast(@alignCast(raw.?));
     for (0..1000) |_| {
         if (__zibra_sem_wait(context.sem) != 0) return 1;
@@ -281,6 +283,8 @@ test "native attached console switches mode and restores every saved bit" {
 }
 
 fn test_name(buffer: *[128:0]u8, suffix: [*:0]const u8) [*:0]const u8 {
+    assert(suffix[0] != 0);
+    assert(buffer.len > 0);
     const pattern = "/ZibraTest_%lu_%s";
     const pid = @as(c_ulong, GetCurrentProcessId());
     const size = snprintf(buffer, buffer.len, pattern, pid, suffix);

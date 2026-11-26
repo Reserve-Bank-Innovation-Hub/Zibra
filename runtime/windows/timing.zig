@@ -62,6 +62,7 @@ fn clock_configuration(name: c_int) callconv(.c) c_long {
 }
 
 fn wrap_ticks(ticks: u64) i32 {
+    assert(@sizeOf(u32) == 4);
     const result: i32 = @bitCast(@as(u32, @truncate(ticks)));
     assert(@as(u32, @bitCast(result)) == @as(u32, @truncate(ticks)));
     return result;

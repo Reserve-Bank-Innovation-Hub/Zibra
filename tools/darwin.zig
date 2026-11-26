@@ -225,6 +225,7 @@ const AliasRewrite = struct {
     unavailable: usize = 0,
 
     fn declaration(rewrite: *AliasRewrite, aliases: *AliasMap, node: Ast.Node.Index) !void {
+        assert(node < rewrite.tree.nodes.len);
         const tree = rewrite.tree;
         var buffer: [1]Ast.Node.Index = undefined;
         const proto = tree.fullFnProto(&buffer, node);
