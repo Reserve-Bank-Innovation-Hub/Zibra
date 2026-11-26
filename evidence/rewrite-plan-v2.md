@@ -247,3 +247,19 @@ generated objects exactly). None has behavioural parity. Their ratios are far
 above the 0.87 target **precisely because each re-declares the shared `extern`
 prelude** — about 70 and 130 lines respectively. Stream 0 exists to remove that,
 and these drafts are the argument for landing it first.
+
+## Stream 0 delivered (verified)
+
+| File | Purpose | Test |
+|---|---|---|
+| `constants.zig` | every limit, with comptime assertions on their relationships | comptime block |
+| `static_allocator.zig` | `mem.Allocator` wrapper: `init` → `lock` → `.static_`; growth after lock panics | 2/2 |
+| `memory/pool.zig` | `pool_type(T, count_max)` with bitset free set, exhaustion as `?*T`, releasing reused | 3/3 |
+| `config.zig` | immutable `Config` from the command line, with `validate()` rejecting zero/excess workers, streaming+multithread, tiny memory | 3/3 |
+
+Scanner over the four files: `funcs=25 over_len=0 over_cols=0 uppercase=0
+lines_over_cols=0`, `zig fmt --check` clean. The first pass failed my own gate
+with five camelCase names (`PoolType`, `isStatic`, `unlockDeinit`,
+`allocGrowthAllowed`, `freeAllowed`); all renamed to snake_case. TigerBeetle
+uses `FooType` factories, our local ruleset forbids CamelCase, so the local
+rule wins.
