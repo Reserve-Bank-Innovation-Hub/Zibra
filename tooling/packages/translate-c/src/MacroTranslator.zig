@@ -389,7 +389,7 @@ fn parseCNumLit(mt: *MacroTranslator) ParseError!ZigNode {
         });
         const value = std.fmt.parseInt(i128, bytes.items, 0) catch math.maxInt(i128);
 
-        // make the output less noisy by skipping promoteIntLiteral where
+        // make the output less noisy by skipping promote_int_literal where
         // it's guaranteed to not be required because of C standard type constraints
         const guaranteed_to_fit = switch (suffix) {
             .None => math.cast(i16, value) != null,
@@ -413,7 +413,7 @@ fn parseCNumLit(mt: *MacroTranslator) ParseError!ZigNode {
         if (guaranteed_to_fit) {
             return ZigTag.as.create(arena, .{ .lhs = type_node, .rhs = literal_node });
         } else {
-            return mt.t.createHelperCallNode(.promoteIntLiteral, &.{ type_node, literal_node, try ZigTag.enum_literal.create(arena, @tagName(prefix)) });
+            return mt.t.createHelperCallNode(.promote_int_literal, &.{ type_node, literal_node, try ZigTag.enum_literal.create(arena, @tagName(prefix)) });
         }
     }
 }

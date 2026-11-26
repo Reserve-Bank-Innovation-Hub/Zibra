@@ -1,17 +1,17 @@
 const std = @import("std");
 
 /// "Usual arithmetic conversions" from C11 standard 6.3.1.8
-pub fn ArithmeticConversion(comptime A: type, comptime B: type) type {
+pub fn arithmetic_conversion(comptime A: type, comptime B: type) type {
     if (A == c_longdouble or B == c_longdouble) return c_longdouble;
     if (A == f80 or B == f80) return f80;
     if (A == f64 or B == f64) return f64;
     if (A == f32 or B == f32) return f32;
 
-    const A_Promoted = PromotedIntType(A);
-    const B_Promoted = PromotedIntType(B);
+    const A_Promoted = promoted_int_type(A);
+    const B_Promoted = promoted_int_type(B);
     comptime {
-        std.debug.assert(integerRank(A_Promoted) >= integerRank(c_int));
-        std.debug.assert(integerRank(B_Promoted) >= integerRank(c_int));
+        std.debug.assert(integer_rank(A_Promoted) >= integer_rank(c_int));
+        std.debug.assert(integer_rank(B_Promoted) >= integer_rank(c_int));
     }
 
     if (A_Promoted == B_Promoted) return A_Promoted;
@@ -20,21 +20,21 @@ pub fn ArithmeticConversion(comptime A: type, comptime B: type) type {
     const b_signed = @typeInfo(B_Promoted).int.signedness == .signed;
 
     if (a_signed == b_signed) {
-        return if (integerRank(A_Promoted) > integerRank(B_Promoted)) A_Promoted else B_Promoted;
+        return if (integer_rank(A_Promoted) > integer_rank(B_Promoted)) A_Promoted else B_Promoted;
     }
 
     const SignedType = if (a_signed) A_Promoted else B_Promoted;
     const UnsignedType = if (!a_signed) A_Promoted else B_Promoted;
 
-    if (integerRank(UnsignedType) >= integerRank(SignedType)) return UnsignedType;
+    if (integer_rank(UnsignedType) >= integer_rank(SignedType)) return UnsignedType;
 
     if (std.math.maxInt(SignedType) >= std.math.maxInt(UnsignedType)) return SignedType;
 
-    return ToUnsigned(SignedType);
+    return to_unsigned(SignedType);
 }
 
 /// Integer promotion described in C11 6.3.1.1.2
-fn PromotedIntType(comptime T: type) type {
+fn promoted_int_type(comptime T: type) type {
     return switch (T) {
         bool, c_short => c_int,
         c_ushort => if (@sizeOf(c_ushort) == @sizeOf(c_int)) c_uint else c_int,
@@ -59,7 +59,7 @@ fn PromotedIntType(comptime T: type) type {
 }
 
 /// C11 6.3.1.1.1
-fn integerRank(comptime T: type) u8 {
+fn integer_rank(comptime T: type) u8 {
     return switch (T) {
         bool => 0,
         u8, i8 => 1,
@@ -71,7 +71,7 @@ fn integerRank(comptime T: type) u8 {
     };
 }
 
-fn ToUnsigned(comptime T: type) type {
+fn to_unsigned(comptime T: type) type {
     return switch (T) {
         c_int => c_uint,
         c_long => c_ulong,
@@ -82,7 +82,7 @@ fn ToUnsigned(comptime T: type) type {
 
 /// Constructs a [*c] pointer with the const and volatile annotations
 /// from SelfType for pointing to a C flexible array of ElementType.
-pub fn FlexibleArrayType(comptime SelfType: type, comptime ElementType: type) type {
+pub fn flexible_array_type(comptime SelfType: type, comptime ElementType: type) type {
     switch (@typeInfo(SelfType)) {
         .pointer => |ptr| {
             return @Pointer(.c, .{
@@ -98,17 +98,17 @@ pub fn FlexibleArrayType(comptime SelfType: type, comptime ElementType: type) ty
 }
 
 /// Promote the type of an integer literal until it fits as C would.
-pub inline fn promoteIntLiteral(
+pub inline fn promote_int_literal(
     comptime SuffixType: type,
     comptime number: comptime_int,
     comptime base: CIntLiteralBase,
-) PromoteIntLiteralReturnType(SuffixType, number, base) {
+) promote_int_literal_return_type(SuffixType, number, base) {
     return number;
 }
 
 const CIntLiteralBase = enum { decimal, octal, hex };
 
-fn PromoteIntLiteralReturnType(comptime SuffixType: type, comptime number: comptime_int, comptime base: CIntLiteralBase) type {
+fn promote_int_literal_return_type(comptime SuffixType: type, comptime number: comptime_int, comptime base: CIntLiteralBase) type {
     const signed_decimal = [_]type{ c_int, c_long, c_longlong, c_ulonglong };
     const signed_oct_hex = [_]type{ c_int, c_uint, c_long, c_ulong, c_longlong, c_ulonglong };
     const unsigned = [_]type{ c_uint, c_ulong, c_ulonglong };
@@ -136,7 +136,7 @@ fn PromoteIntLiteralReturnType(comptime SuffixType: type, comptime number: compt
 /// clang enforces that `this_index` is less than the total number of vector elements
 /// See https://ziglang.org/documentation/master/#shuffle
 /// See https://clang.llvm.org/docs/LanguageExtensions.html#langext-builtin-shufflevector
-pub fn shuffleVectorIndex(comptime this_index: c_int, comptime source_vector_len: usize) i32 {
+pub fn shuffle_vector_index(comptime this_index: c_int, comptime source_vector_len: usize) i32 {
     const positive_index = std.math.cast(usize, this_index) orelse return undefined;
     if (positive_index < source_vector_len) return @as(i32, @intCast(this_index));
     const b_index = positive_index - source_vector_len;
@@ -148,7 +148,7 @@ pub fn shuffleVectorIndex(comptime this_index: c_int, comptime source_vector_len
 /// The quotient is not representable if denominator is zero, or if numerator is the minimum integer for
 /// the type and denominator is -1. C has undefined behavior for those two cases; this function has safety
 /// checked undefined behavior
-pub fn signedRemainder(numerator: anytype, denominator: anytype) @TypeOf(numerator, denominator) {
+pub fn signed_remainder(numerator: anytype, denominator: anytype) @TypeOf(numerator, denominator) {
     std.debug.assert(@typeInfo(@TypeOf(numerator, denominator)).int.signedness == .signed);
     if (denominator > 0) return @rem(numerator, denominator);
     return numerator - @divTrunc(numerator, denominator) * denominator;
@@ -159,30 +159,30 @@ pub fn cast(comptime DestType: type, target: anytype) DestType {
     // this function should behave like transCCast in translate-c, except it's for macros
     const SourceType = @TypeOf(target);
     switch (@typeInfo(DestType)) {
-        .@"fn" => return castToPtr(*const DestType, SourceType, target),
-        .pointer => return castToPtr(DestType, SourceType, target),
+        .@"fn" => return cast_to_ptr(*const DestType, SourceType, target),
+        .pointer => return cast_to_ptr(DestType, SourceType, target),
         .optional => |dest_opt| {
             if (@typeInfo(dest_opt.child) == .pointer) {
-                return castToPtr(DestType, SourceType, target);
+                return cast_to_ptr(DestType, SourceType, target);
             } else if (@typeInfo(dest_opt.child) == .@"fn") {
-                return castToPtr(?*const dest_opt.child, SourceType, target);
+                return cast_to_ptr(?*const dest_opt.child, SourceType, target);
             }
         },
         .int => {
             switch (@typeInfo(SourceType)) {
                 .pointer => {
-                    return castInt(DestType, @intFromPtr(target));
+                    return cast_int(DestType, @intFromPtr(target));
                 },
                 .optional => |opt| {
                     if (@typeInfo(opt.child) == .pointer) {
-                        return castInt(DestType, @intFromPtr(target));
+                        return cast_int(DestType, @intFromPtr(target));
                     }
                 },
                 .int => {
-                    return castInt(DestType, target);
+                    return cast_int(DestType, target);
                 },
                 .@"fn" => {
-                    return castInt(DestType, @intFromPtr(&target));
+                    return cast_int(DestType, @intFromPtr(&target));
                 },
                 .bool => {
                     return @intFromBool(target);
@@ -212,7 +212,7 @@ pub fn cast(comptime DestType: type, target: anytype) DestType {
     return @as(DestType, target);
 }
 
-fn castInt(comptime DestType: type, target: anytype) DestType {
+fn cast_int(comptime DestType: type, target: anytype) DestType {
     const dest = @typeInfo(DestType).int;
     const source = @typeInfo(@TypeOf(target)).int;
 
@@ -224,14 +224,14 @@ fn castInt(comptime DestType: type, target: anytype) DestType {
         return @as(DestType, @bitCast(@as(Int, target)));
 }
 
-fn castPtr(comptime DestType: type, target: anytype) DestType {
+fn cast_ptr(comptime DestType: type, target: anytype) DestType {
     return @ptrCast(@alignCast(@constCast(@volatileCast(target))));
 }
 
-fn castToPtr(comptime DestType: type, comptime SourceType: type, target: anytype) DestType {
+fn cast_to_ptr(comptime DestType: type, comptime SourceType: type, target: anytype) DestType {
     switch (@typeInfo(SourceType)) {
         .int => {
-            return @as(DestType, @ptrFromInt(castInt(usize, target)));
+            return @as(DestType, @ptrFromInt(cast_int(usize, target)));
         },
         .comptime_int => {
             if (target < 0)
@@ -240,14 +240,14 @@ fn castToPtr(comptime DestType: type, comptime SourceType: type, target: anytype
                 return @as(DestType, @ptrFromInt(@as(usize, @intCast(target))));
         },
         .pointer => {
-            return castPtr(DestType, target);
+            return cast_ptr(DestType, target);
         },
         .@"fn" => {
-            return castPtr(DestType, &target);
+            return cast_ptr(DestType, &target);
         },
         .optional => |target_opt| {
             if (@typeInfo(target_opt.child) == .pointer) {
-                return castPtr(DestType, target);
+                return cast_ptr(DestType, target);
             }
         },
         else => {},
@@ -324,8 +324,8 @@ pub fn sizeof(target: anytype) usize {
     }
 }
 
-pub fn div(a: anytype, b: anytype) ArithmeticConversion(@TypeOf(a), @TypeOf(b)) {
-    const ResType = ArithmeticConversion(@TypeOf(a), @TypeOf(b));
+pub fn div(a: anytype, b: anytype) arithmetic_conversion(@TypeOf(a), @TypeOf(b)) {
+    const ResType = arithmetic_conversion(@TypeOf(a), @TypeOf(b));
     const a_casted = cast(ResType, a);
     const b_casted = cast(ResType, b);
     switch (@typeInfo(ResType)) {
@@ -335,14 +335,14 @@ pub fn div(a: anytype, b: anytype) ArithmeticConversion(@TypeOf(a), @TypeOf(b)) 
     }
 }
 
-pub fn rem(a: anytype, b: anytype) ArithmeticConversion(@TypeOf(a), @TypeOf(b)) {
-    const ResType = ArithmeticConversion(@TypeOf(a), @TypeOf(b));
+pub fn rem(a: anytype, b: anytype) arithmetic_conversion(@TypeOf(a), @TypeOf(b)) {
+    const ResType = arithmetic_conversion(@TypeOf(a), @TypeOf(b));
     const a_casted = cast(ResType, a);
     const b_casted = cast(ResType, b);
     switch (@typeInfo(ResType)) {
         .int => {
             if (@typeInfo(ResType).int.signedness == .signed) {
-                return signedRemainder(a_casted, b_casted);
+                return signed_remainder(a_casted, b_casted);
             } else {
                 return a_casted % b_casted;
             }
@@ -353,7 +353,7 @@ pub fn rem(a: anytype, b: anytype) ArithmeticConversion(@TypeOf(a), @TypeOf(b)) 
 
 /// A 2-argument function-like macro defined as #define FOO(A, B) (A)(B)
 /// could be either: cast B to A, or call A with the value B.
-pub fn CAST_OR_CALL(a: anytype, b: anytype) switch (@typeInfo(@TypeOf(a))) {
+pub fn cast_or_call(a: anytype, b: anytype) switch (@typeInfo(@TypeOf(a))) {
     .type => a,
     .@"fn" => |fn_info| fn_info.return_type orelse void,
     else => |info| @compileError("Unexpected argument type: " ++ @tagName(info)),
@@ -365,46 +365,46 @@ pub fn CAST_OR_CALL(a: anytype, b: anytype) switch (@typeInfo(@TypeOf(a))) {
     }
 }
 
-pub inline fn DISCARD(x: anytype) void {
+pub inline fn discard(x: anytype) void {
     _ = x;
 }
 
-pub fn F_SUFFIX(comptime f: comptime_float) f32 {
+pub fn f_suffix(comptime f: comptime_float) f32 {
     return @as(f32, f);
 }
 
-fn L_SUFFIX_ReturnType(comptime number: anytype) type {
+fn l_suffix_return_type(comptime number: anytype) type {
     switch (@typeInfo(@TypeOf(number))) {
-        .int, .comptime_int => return @TypeOf(promoteIntLiteral(c_long, number, .decimal)),
+        .int, .comptime_int => return @TypeOf(promote_int_literal(c_long, number, .decimal)),
         .float, .comptime_float => return c_longdouble,
         else => @compileError("Invalid value for L suffix"),
     }
 }
 
-pub inline fn L_SUFFIX(comptime number: anytype) L_SUFFIX_ReturnType(number) {
+pub inline fn l_suffix(comptime number: anytype) l_suffix_return_type(number) {
     switch (@typeInfo(@TypeOf(number))) {
-        .int, .comptime_int => return promoteIntLiteral(c_long, number, .decimal),
+        .int, .comptime_int => return promote_int_literal(c_long, number, .decimal),
         .float, .comptime_float => @compileError("TODO: c_longdouble initialization from comptime_float not supported"),
         else => @compileError("Invalid value for L suffix"),
     }
 }
 
-pub inline fn LL_SUFFIX(comptime n: comptime_int) @TypeOf(promoteIntLiteral(c_longlong, n, .decimal)) {
-    return promoteIntLiteral(c_longlong, n, .decimal);
+pub inline fn ll_suffix(comptime n: comptime_int) @TypeOf(promote_int_literal(c_longlong, n, .decimal)) {
+    return promote_int_literal(c_longlong, n, .decimal);
 }
 
-pub inline fn U_SUFFIX(comptime n: comptime_int) @TypeOf(promoteIntLiteral(c_uint, n, .decimal)) {
-    return promoteIntLiteral(c_uint, n, .decimal);
+pub inline fn u_suffix(comptime n: comptime_int) @TypeOf(promote_int_literal(c_uint, n, .decimal)) {
+    return promote_int_literal(c_uint, n, .decimal);
 }
 
-pub inline fn UL_SUFFIX(comptime n: comptime_int) @TypeOf(promoteIntLiteral(c_ulong, n, .decimal)) {
-    return promoteIntLiteral(c_ulong, n, .decimal);
+pub inline fn ul_suffix(comptime n: comptime_int) @TypeOf(promote_int_literal(c_ulong, n, .decimal)) {
+    return promote_int_literal(c_ulong, n, .decimal);
 }
 
-pub inline fn ULL_SUFFIX(comptime n: comptime_int) @TypeOf(promoteIntLiteral(c_ulonglong, n, .decimal)) {
-    return promoteIntLiteral(c_ulonglong, n, .decimal);
+pub inline fn ull_suffix(comptime n: comptime_int) @TypeOf(promote_int_literal(c_ulonglong, n, .decimal)) {
+    return promote_int_literal(c_ulonglong, n, .decimal);
 }
 
-pub fn WL_CONTAINER_OF(ptr: anytype, sample: anytype, comptime member: []const u8) @TypeOf(sample) {
+pub fn wl_container_of(ptr: anytype, sample: anytype, comptime member: []const u8) @TypeOf(sample) {
     return @fieldParentPtr(member, ptr);
 }

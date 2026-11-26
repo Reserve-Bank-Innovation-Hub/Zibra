@@ -10646,15 +10646,15 @@ pub const __SCHAR_MAX__ = @as(c_int, 127);
 pub const __SCHAR_WIDTH__ = @as(c_int, 8);
 pub const __SHRT_MAX__ = @as(c_int, 32767);
 pub const __SHRT_WIDTH__ = @as(c_int, 16);
-pub const __INT_MAX__ = __helpers.promoteIntLiteral(c_int, 2147483647, .decimal);
+pub const __INT_MAX__ = __helpers.promote_int_literal(c_int, 2147483647, .decimal);
 pub const __INT_WIDTH__ = @as(c_int, 32);
 pub const __LONG_MAX__ = @as(c_long, 2147483647);
 pub const __LONG_WIDTH__ = @as(c_int, 32);
 pub const __LONG_LONG_MAX__ = @as(c_longlong, 9223372036854775807);
 pub const __LONG_LONG_WIDTH__ = @as(c_int, 64);
-pub const __WCHAR_MAX__ = __helpers.promoteIntLiteral(c_int, 65535, .decimal);
+pub const __WCHAR_MAX__ = __helpers.promote_int_literal(c_int, 65535, .decimal);
 pub const __WCHAR_WIDTH__ = @as(c_int, 16);
-pub const __WINT_MAX__ = __helpers.promoteIntLiteral(c_int, 65535, .decimal);
+pub const __WINT_MAX__ = __helpers.promote_int_literal(c_int, 65535, .decimal);
 pub const __WINT_WIDTH__ = @as(c_int, 16);
 pub const __INTMAX_MAX__ = @as(c_longlong, 9223372036854775807);
 pub const __INTMAX_WIDTH__ = @as(c_int, 64);
@@ -10668,9 +10668,9 @@ pub const __INTPTR_MAX__ = @as(c_longlong, 9223372036854775807);
 pub const __INTPTR_WIDTH__ = @as(c_int, 64);
 pub const __UINTPTR_MAX__ = @as(c_ulonglong, 18446744073709551615);
 pub const __UINTPTR_WIDTH__ = @as(c_int, 64);
-pub const __SIG_ATOMIC_MAX__ = __helpers.promoteIntLiteral(c_int, 2147483647, .decimal);
+pub const __SIG_ATOMIC_MAX__ = __helpers.promote_int_literal(c_int, 2147483647, .decimal);
 pub const __SIG_ATOMIC_WIDTH__ = @as(c_int, 32);
-pub const __BITINT_MAXWIDTH__ = __helpers.promoteIntLiteral(c_int, 65535, .decimal);
+pub const __BITINT_MAXWIDTH__ = __helpers.promote_int_literal(c_int, 65535, .decimal);
 pub const __SIZEOF_FLOAT__ = @as(c_int, 4);
 pub const __SIZEOF_DOUBLE__ = @as(c_int, 8);
 pub const __SIZEOF_LONG_DOUBLE__ = @as(c_int, 10);
@@ -10689,11 +10689,11 @@ pub const __UINTPTR_TYPE__ = c_ulonglong;
 pub const __INTMAX_TYPE__ = c_longlong;
 pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `LL`");
 // <builtin>:129:9
-pub const __INTMAX_C = __helpers.LL_SUFFIX;
+pub const __INTMAX_C = __helpers.ll_suffix;
 pub const __UINTMAX_TYPE__ = c_ulonglong;
 pub const __UINTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `ULL`");
 // <builtin>:132:9
-pub const __UINTMAX_C = __helpers.ULL_SUFFIX;
+pub const __UINTMAX_C = __helpers.ull_suffix;
 pub const __PTRDIFF_TYPE__ = c_longlong;
 pub const __SIZE_TYPE__ = c_ulonglong;
 pub const __WCHAR_TYPE__ = c_ushort;
@@ -10704,7 +10704,7 @@ pub const __INT8_TYPE__ = i8;
 pub const __INT8_FMTd__ = "hhd";
 pub const __INT8_FMTi__ = "hhi";
 pub const __INT8_C_SUFFIX__ = "";
-pub inline fn __INT8_C(c: anytype) @TypeOf(c) {
+pub inline fn int8_c(c: anytype) @TypeOf(c) {
     _ = &c;
     return c;
 }
@@ -10712,7 +10712,7 @@ pub const __INT16_TYPE__ = c_short;
 pub const __INT16_FMTd__ = "hd";
 pub const __INT16_FMTi__ = "hi";
 pub const __INT16_C_SUFFIX__ = "";
-pub inline fn __INT16_C(c: anytype) @TypeOf(c) {
+pub inline fn int16_c(c: anytype) @TypeOf(c) {
     _ = &c;
     return c;
 }
@@ -10720,7 +10720,7 @@ pub const __INT32_TYPE__ = c_int;
 pub const __INT32_FMTd__ = "d";
 pub const __INT32_FMTi__ = "i";
 pub const __INT32_C_SUFFIX__ = "";
-pub inline fn __INT32_C(c: anytype) @TypeOf(c) {
+pub inline fn int32_c(c: anytype) @TypeOf(c) {
     _ = &c;
     return c;
 }
@@ -10729,14 +10729,14 @@ pub const __INT64_FMTd__ = "lld";
 pub const __INT64_FMTi__ = "lli";
 pub const __INT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `LL`");
 // <builtin>:158:9
-pub const __INT64_C = __helpers.LL_SUFFIX;
+pub const __INT64_C = __helpers.ll_suffix;
 pub const __UINT8_TYPE__ = u8;
 pub const __UINT8_FMTo__ = "hho";
 pub const __UINT8_FMTu__ = "hhu";
 pub const __UINT8_FMTx__ = "hhx";
 pub const __UINT8_FMTX__ = "hhX";
 pub const __UINT8_C_SUFFIX__ = "";
-pub inline fn __UINT8_C(c: anytype) @TypeOf(c) {
+pub inline fn uint8_c(c: anytype) @TypeOf(c) {
     _ = &c;
     return c;
 }
@@ -10748,11 +10748,11 @@ pub const __UINT16_FMTu__ = "hu";
 pub const __UINT16_FMTx__ = "hx";
 pub const __UINT16_FMTX__ = "hX";
 pub const __UINT16_C_SUFFIX__ = "";
-pub inline fn __UINT16_C(c: anytype) @TypeOf(c) {
+pub inline fn uint16_c(c: anytype) @TypeOf(c) {
     _ = &c;
     return c;
 }
-pub const __UINT16_MAX__ = __helpers.promoteIntLiteral(c_int, 65535, .decimal);
+pub const __UINT16_MAX__ = __helpers.promote_int_literal(c_int, 65535, .decimal);
 pub const __INT16_MAX__ = @as(c_int, 32767);
 pub const __UINT32_TYPE__ = c_uint;
 pub const __UINT32_FMTo__ = "o";
@@ -10761,9 +10761,9 @@ pub const __UINT32_FMTx__ = "x";
 pub const __UINT32_FMTX__ = "X";
 pub const __UINT32_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `U`");
 // <builtin>:183:9
-pub const __UINT32_C = __helpers.U_SUFFIX;
-pub const __UINT32_MAX__ = __helpers.promoteIntLiteral(c_uint, 4294967295, .decimal);
-pub const __INT32_MAX__ = __helpers.promoteIntLiteral(c_int, 2147483647, .decimal);
+pub const __UINT32_C = __helpers.u_suffix;
+pub const __UINT32_MAX__ = __helpers.promote_int_literal(c_uint, 4294967295, .decimal);
+pub const __INT32_MAX__ = __helpers.promote_int_literal(c_int, 2147483647, .decimal);
 pub const __UINT64_TYPE__ = c_ulonglong;
 pub const __UINT64_FMTo__ = "llo";
 pub const __UINT64_FMTu__ = "llu";
@@ -10771,7 +10771,7 @@ pub const __UINT64_FMTx__ = "llx";
 pub const __UINT64_FMTX__ = "llX";
 pub const __UINT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `ULL`");
 // <builtin>:192:9
-pub const __UINT64_C = __helpers.ULL_SUFFIX;
+pub const __UINT64_C = __helpers.ull_suffix;
 pub const __UINT64_MAX__ = @as(c_ulonglong, 18446744073709551615);
 pub const __INT64_MAX__ = @as(c_longlong, 9223372036854775807);
 pub const __INT_LEAST8_TYPE__ = i8;
@@ -10802,7 +10802,7 @@ pub const __INT_LEAST16_WIDTH__ = @as(c_int, 16);
 pub const INT_LEAST16_FMTd__ = "hd";
 pub const INT_LEAST16_FMTi__ = "hi";
 pub const __UINT_LEAST16_TYPE__ = c_ushort;
-pub const __UINT_LEAST16_MAX__ = __helpers.promoteIntLiteral(c_int, 65535, .decimal);
+pub const __UINT_LEAST16_MAX__ = __helpers.promote_int_literal(c_int, 65535, .decimal);
 pub const UINT_LEAST16_FMTo__ = "ho";
 pub const UINT_LEAST16_FMTu__ = "hu";
 pub const UINT_LEAST16_FMTx__ = "hx";
@@ -10813,29 +10813,29 @@ pub const __INT_FAST16_WIDTH__ = @as(c_int, 16);
 pub const INT_FAST16_FMTd__ = "hd";
 pub const INT_FAST16_FMTi__ = "hi";
 pub const __UINT_FAST16_TYPE__ = c_ushort;
-pub const __UINT_FAST16_MAX__ = __helpers.promoteIntLiteral(c_int, 65535, .decimal);
+pub const __UINT_FAST16_MAX__ = __helpers.promote_int_literal(c_int, 65535, .decimal);
 pub const UINT_FAST16_FMTo__ = "ho";
 pub const UINT_FAST16_FMTu__ = "hu";
 pub const UINT_FAST16_FMTx__ = "hx";
 pub const UINT_FAST16_FMTX__ = "hX";
 pub const __INT_LEAST32_TYPE__ = c_int;
-pub const __INT_LEAST32_MAX__ = __helpers.promoteIntLiteral(c_int, 2147483647, .decimal);
+pub const __INT_LEAST32_MAX__ = __helpers.promote_int_literal(c_int, 2147483647, .decimal);
 pub const __INT_LEAST32_WIDTH__ = @as(c_int, 32);
 pub const INT_LEAST32_FMTd__ = "d";
 pub const INT_LEAST32_FMTi__ = "i";
 pub const __UINT_LEAST32_TYPE__ = c_uint;
-pub const __UINT_LEAST32_MAX__ = __helpers.promoteIntLiteral(c_uint, 4294967295, .decimal);
+pub const __UINT_LEAST32_MAX__ = __helpers.promote_int_literal(c_uint, 4294967295, .decimal);
 pub const UINT_LEAST32_FMTo__ = "o";
 pub const UINT_LEAST32_FMTu__ = "u";
 pub const UINT_LEAST32_FMTx__ = "x";
 pub const UINT_LEAST32_FMTX__ = "X";
 pub const __INT_FAST32_TYPE__ = c_int;
-pub const __INT_FAST32_MAX__ = __helpers.promoteIntLiteral(c_int, 2147483647, .decimal);
+pub const __INT_FAST32_MAX__ = __helpers.promote_int_literal(c_int, 2147483647, .decimal);
 pub const __INT_FAST32_WIDTH__ = @as(c_int, 32);
 pub const INT_FAST32_FMTd__ = "d";
 pub const INT_FAST32_FMTi__ = "i";
 pub const __UINT_FAST32_TYPE__ = c_uint;
-pub const __UINT_FAST32_MAX__ = __helpers.promoteIntLiteral(c_uint, 4294967295, .decimal);
+pub const __UINT_FAST32_MAX__ = __helpers.promote_int_literal(c_uint, 4294967295, .decimal);
 pub const UINT_FAST32_FMTo__ = "o";
 pub const UINT_FAST32_FMTu__ = "u";
 pub const UINT_FAST32_FMTx__ = "x";

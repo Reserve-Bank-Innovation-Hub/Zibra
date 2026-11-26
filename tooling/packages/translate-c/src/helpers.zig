@@ -97,16 +97,16 @@ test sizeof {
     try testing.expect(sizeof(anyopaque) == 1);
 }
 
-const promoteIntLiteral = helpers.promoteIntLiteral;
+const promote_int_literal = helpers.promote_int_literal;
 
-test promoteIntLiteral {
-    const signed_hex = promoteIntLiteral(c_int, math.maxInt(c_int) + 1, .hex);
+test promote_int_literal {
+    const signed_hex = promote_int_literal(c_int, math.maxInt(c_int) + 1, .hex);
     try testing.expectEqual(c_uint, @TypeOf(signed_hex));
 
     if (math.maxInt(c_longlong) == math.maxInt(c_int)) return;
 
-    const signed_decimal = promoteIntLiteral(c_int, math.maxInt(c_int) + 1, .decimal);
-    const unsigned = promoteIntLiteral(c_uint, math.maxInt(c_uint) + 1, .hex);
+    const signed_decimal = promote_int_literal(c_int, math.maxInt(c_int) + 1, .decimal);
+    const unsigned = promote_int_literal(c_uint, math.maxInt(c_uint) + 1, .hex);
 
     if (math.maxInt(c_long) > math.maxInt(c_int)) {
         try testing.expectEqual(c_long, @TypeOf(signed_decimal));
@@ -117,55 +117,55 @@ test promoteIntLiteral {
     }
 }
 
-const shuffleVectorIndex = helpers.shuffleVectorIndex;
+const shuffle_vector_index = helpers.shuffle_vector_index;
 
-test shuffleVectorIndex {
+test shuffle_vector_index {
     const vector_len: usize = 4;
 
-    _ = shuffleVectorIndex(-1, vector_len);
+    _ = shuffle_vector_index(-1, vector_len);
 
-    try testing.expect(shuffleVectorIndex(0, vector_len) == 0);
-    try testing.expect(shuffleVectorIndex(1, vector_len) == 1);
-    try testing.expect(shuffleVectorIndex(2, vector_len) == 2);
-    try testing.expect(shuffleVectorIndex(3, vector_len) == 3);
+    try testing.expect(shuffle_vector_index(0, vector_len) == 0);
+    try testing.expect(shuffle_vector_index(1, vector_len) == 1);
+    try testing.expect(shuffle_vector_index(2, vector_len) == 2);
+    try testing.expect(shuffle_vector_index(3, vector_len) == 3);
 
-    try testing.expect(shuffleVectorIndex(4, vector_len) == -1);
-    try testing.expect(shuffleVectorIndex(5, vector_len) == -2);
-    try testing.expect(shuffleVectorIndex(6, vector_len) == -3);
-    try testing.expect(shuffleVectorIndex(7, vector_len) == -4);
+    try testing.expect(shuffle_vector_index(4, vector_len) == -1);
+    try testing.expect(shuffle_vector_index(5, vector_len) == -2);
+    try testing.expect(shuffle_vector_index(6, vector_len) == -3);
+    try testing.expect(shuffle_vector_index(7, vector_len) == -4);
 }
 
-const FlexibleArrayType = helpers.FlexibleArrayType;
+const flexible_array_type = helpers.flexible_array_type;
 
-test FlexibleArrayType {
+test flexible_array_type {
     const Container = extern struct {
         size: usize,
     };
 
-    try testing.expectEqual(FlexibleArrayType(*Container, c_int), [*c]c_int);
-    try testing.expectEqual(FlexibleArrayType(*const Container, c_int), [*c]const c_int);
-    try testing.expectEqual(FlexibleArrayType(*volatile Container, c_int), [*c]volatile c_int);
-    try testing.expectEqual(FlexibleArrayType(*const volatile Container, c_int), [*c]const volatile c_int);
+    try testing.expectEqual(flexible_array_type(*Container, c_int), [*c]c_int);
+    try testing.expectEqual(flexible_array_type(*const Container, c_int), [*c]const c_int);
+    try testing.expectEqual(flexible_array_type(*volatile Container, c_int), [*c]volatile c_int);
+    try testing.expectEqual(flexible_array_type(*const volatile Container, c_int), [*c]const volatile c_int);
 }
 
-const signedRemainder = helpers.signedRemainder;
+const signed_remainder = helpers.signed_remainder;
 
-test signedRemainder {
+test signed_remainder {
     // TODO add test
     return error.SkipZigTest;
 }
 
-const ArithmeticConversion = helpers.ArithmeticConversion;
+const arithmetic_conversion = helpers.arithmetic_conversion;
 
-test ArithmeticConversion {
+test arithmetic_conversion {
     // Promotions not necessarily the same for other platforms
     if (builtin.target.cpu.arch != .x86_64 or builtin.target.os.tag != .linux) return error.SkipZigTest;
 
     const Test = struct {
         /// Order of operands should not matter for arithmetic conversions
         fn checkPromotion(comptime A: type, comptime B: type, comptime Expected: type) !void {
-            try std.testing.expect(ArithmeticConversion(A, B) == Expected);
-            try std.testing.expect(ArithmeticConversion(B, A) == Expected);
+            try std.testing.expect(arithmetic_conversion(A, B) == Expected);
+            try std.testing.expect(arithmetic_conversion(B, A) == Expected);
         }
     };
 
@@ -198,106 +198,106 @@ test ArithmeticConversion {
     try Test.checkPromotion(usize, c_int, c_ulong);
 }
 
-const F_SUFFIX = helpers.F_SUFFIX;
+const f_suffix = helpers.f_suffix;
 
-test F_SUFFIX {
-    try testing.expect(@TypeOf(F_SUFFIX(1)) == f32);
+test f_suffix {
+    try testing.expect(@TypeOf(f_suffix(1)) == f32);
 }
 
-const U_SUFFIX = helpers.U_SUFFIX;
+const u_suffix = helpers.u_suffix;
 
-test U_SUFFIX {
-    try testing.expect(@TypeOf(U_SUFFIX(1)) == c_uint);
+test u_suffix {
+    try testing.expect(@TypeOf(u_suffix(1)) == c_uint);
     if (math.maxInt(c_ulong) > math.maxInt(c_uint)) {
-        try testing.expect(@TypeOf(U_SUFFIX(math.maxInt(c_uint) + 1)) == c_ulong);
+        try testing.expect(@TypeOf(u_suffix(math.maxInt(c_uint) + 1)) == c_ulong);
     }
     if (math.maxInt(c_ulonglong) > math.maxInt(c_ulong)) {
-        try testing.expect(@TypeOf(U_SUFFIX(math.maxInt(c_ulong) + 1)) == c_ulonglong);
+        try testing.expect(@TypeOf(u_suffix(math.maxInt(c_ulong) + 1)) == c_ulonglong);
     }
 }
 
-const L_SUFFIX = helpers.L_SUFFIX;
+const l_suffix = helpers.l_suffix;
 
-test L_SUFFIX {
-    try testing.expect(@TypeOf(L_SUFFIX(1)) == c_long);
+test l_suffix {
+    try testing.expect(@TypeOf(l_suffix(1)) == c_long);
     if (math.maxInt(c_long) > math.maxInt(c_int)) {
-        try testing.expect(@TypeOf(L_SUFFIX(math.maxInt(c_int) + 1)) == c_long);
+        try testing.expect(@TypeOf(l_suffix(math.maxInt(c_int) + 1)) == c_long);
     }
     if (math.maxInt(c_longlong) > math.maxInt(c_long)) {
-        try testing.expect(@TypeOf(L_SUFFIX(math.maxInt(c_long) + 1)) == c_longlong);
+        try testing.expect(@TypeOf(l_suffix(math.maxInt(c_long) + 1)) == c_longlong);
     }
 }
-const UL_SUFFIX = helpers.UL_SUFFIX;
+const ul_suffix = helpers.ul_suffix;
 
-test UL_SUFFIX {
-    try testing.expect(@TypeOf(UL_SUFFIX(1)) == c_ulong);
+test ul_suffix {
+    try testing.expect(@TypeOf(ul_suffix(1)) == c_ulong);
     if (math.maxInt(c_ulonglong) > math.maxInt(c_ulong)) {
-        try testing.expect(@TypeOf(UL_SUFFIX(math.maxInt(c_ulong) + 1)) == c_ulonglong);
+        try testing.expect(@TypeOf(ul_suffix(math.maxInt(c_ulong) + 1)) == c_ulonglong);
     }
 }
-const LL_SUFFIX = helpers.LL_SUFFIX;
+const ll_suffix = helpers.ll_suffix;
 
-test LL_SUFFIX {
-    try testing.expect(@TypeOf(LL_SUFFIX(1)) == c_longlong);
+test ll_suffix {
+    try testing.expect(@TypeOf(ll_suffix(1)) == c_longlong);
 }
-const ULL_SUFFIX = helpers.ULL_SUFFIX;
+const ull_suffix = helpers.ull_suffix;
 
-test ULL_SUFFIX {
-    try testing.expect(@TypeOf(ULL_SUFFIX(1)) == c_ulonglong);
+test ull_suffix {
+    try testing.expect(@TypeOf(ull_suffix(1)) == c_ulonglong);
 }
 
 test "Extended C ABI casting" {
     if (math.maxInt(c_long) > math.maxInt(c_char)) {
-        try testing.expect(@TypeOf(L_SUFFIX(@as(c_char, math.maxInt(c_char) - 1))) == c_long); // c_char
+        try testing.expect(@TypeOf(l_suffix(@as(c_char, math.maxInt(c_char) - 1))) == c_long); // c_char
     }
     if (math.maxInt(c_long) > math.maxInt(c_short)) {
-        try testing.expect(@TypeOf(L_SUFFIX(@as(c_short, math.maxInt(c_short) - 1))) == c_long); // c_short
+        try testing.expect(@TypeOf(l_suffix(@as(c_short, math.maxInt(c_short) - 1))) == c_long); // c_short
     }
 
     if (math.maxInt(c_long) > math.maxInt(c_ushort)) {
-        try testing.expect(@TypeOf(L_SUFFIX(@as(c_ushort, math.maxInt(c_ushort) - 1))) == c_long); //c_ushort
+        try testing.expect(@TypeOf(l_suffix(@as(c_ushort, math.maxInt(c_ushort) - 1))) == c_long); //c_ushort
     }
 
     if (math.maxInt(c_long) > math.maxInt(c_int)) {
-        try testing.expect(@TypeOf(L_SUFFIX(@as(c_int, math.maxInt(c_int) - 1))) == c_long); // c_int
+        try testing.expect(@TypeOf(l_suffix(@as(c_int, math.maxInt(c_int) - 1))) == c_long); // c_int
     }
 
     if (math.maxInt(c_long) > math.maxInt(c_uint)) {
-        try testing.expect(@TypeOf(L_SUFFIX(@as(c_uint, math.maxInt(c_uint) - 1))) == c_long); // c_uint
-        try testing.expect(@TypeOf(L_SUFFIX(math.maxInt(c_uint) + 1)) == c_long); // comptime_int -> c_long
+        try testing.expect(@TypeOf(l_suffix(@as(c_uint, math.maxInt(c_uint) - 1))) == c_long); // c_uint
+        try testing.expect(@TypeOf(l_suffix(math.maxInt(c_uint) + 1)) == c_long); // comptime_int -> c_long
     }
 
     if (math.maxInt(c_longlong) > math.maxInt(c_long)) {
-        try testing.expect(@TypeOf(L_SUFFIX(@as(c_long, math.maxInt(c_long) - 1))) == c_long); // c_long
-        try testing.expect(@TypeOf(L_SUFFIX(math.maxInt(c_long) + 1)) == c_longlong); // comptime_int -> c_longlong
+        try testing.expect(@TypeOf(l_suffix(@as(c_long, math.maxInt(c_long) - 1))) == c_long); // c_long
+        try testing.expect(@TypeOf(l_suffix(math.maxInt(c_long) + 1)) == c_longlong); // comptime_int -> c_longlong
     }
 }
 
-const WL_CONTAINER_OF = helpers.WL_CONTAINER_OF;
+const wl_container_of = helpers.wl_container_of;
 
-test WL_CONTAINER_OF {
+test wl_container_of {
     const S = struct {
         a: u32 = 0,
         b: u32 = 0,
     };
     const x = S{};
     const y = S{};
-    const ptr = WL_CONTAINER_OF(&x.b, &y, "b");
+    const ptr = wl_container_of(&x.b, &y, "b");
     try testing.expectEqual(&x, ptr);
 }
 
-const CAST_OR_CALL = helpers.CAST_OR_CALL;
+const cast_or_call = helpers.cast_or_call;
 
 test "CAST_OR_CALL casting" {
     const arg: c_int = 1000;
-    const casted = CAST_OR_CALL(u8, arg);
+    const casted = cast_or_call(u8, arg);
     try testing.expectEqual(cast(u8, arg), casted);
 
     const S = struct {
         x: u32 = 0,
     };
     var s: S = .{};
-    const casted_ptr = CAST_OR_CALL(*u8, &s);
+    const casted_ptr = cast_or_call(*u8, &s);
     try testing.expectEqual(cast(*u8, &s), casted_ptr);
 }
 
@@ -315,13 +315,13 @@ test "CAST_OR_CALL calling" {
         }
     };
 
-    CAST_OR_CALL(Helper.returnsVoid, true);
+    cast_or_call(Helper.returnsVoid, true);
     try testing.expectEqual(true, Helper.last_val);
-    CAST_OR_CALL(Helper.returnsVoid, false);
+    cast_or_call(Helper.returnsVoid, false);
     try testing.expectEqual(false, Helper.last_val);
 
-    try testing.expectEqual(Helper.returnsBool(1), CAST_OR_CALL(Helper.returnsBool, @as(f32, 1)));
-    try testing.expectEqual(Helper.returnsBool(-1), CAST_OR_CALL(Helper.returnsBool, @as(f32, -1)));
+    try testing.expectEqual(Helper.returnsBool(1), cast_or_call(Helper.returnsBool, @as(f32, 1)));
+    try testing.expectEqual(Helper.returnsBool(-1), cast_or_call(Helper.returnsBool, @as(f32, -1)));
 
-    try testing.expectEqual(Helper.identity(@as(c_uint, 100)), CAST_OR_CALL(Helper.identity, @as(c_uint, 100)));
+    try testing.expectEqual(Helper.identity(@as(c_uint, 100)), cast_or_call(Helper.identity, @as(c_uint, 100)));
 }

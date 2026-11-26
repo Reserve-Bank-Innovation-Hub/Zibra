@@ -386,3 +386,21 @@ fire on legitimate Cobra calls (`fix_while` recursion, `cpop(null, ix)`,
 `reverse_polish`). Only the context-id bounds invariant is safe to apply
 generically. Reaching two genuine assertions per generated function requires
 per-function semantic analysis, not a generic pass.
+
+### Generated identifier rename — 111 uppercase -> 1
+
+Added a count-checked, token-aware `replace_identifiers` pass to
+`tools/tiger_generated.zig` covering 30 transliterated translate-c helper
+names (`promoteIntLiteral` -> `promote_int_literal`, `CAST_OR_CALL` ->
+`cast_or_call`, etc.). Applied to the vendored helper library, the translate-c
+tool source (`MacroTranslator.zig`, `PatternList.zig`, `Translator.zig`,
+`helpers.zig`) and all generated units. String and char literals are skipped,
+so byte-exact diagnostics stay unchanged.
+
+Fixed a scanner bug where `'"'` char literals made the quote scanner skip the
+rest of the file (caught because `cobra_eval.zig` had 0 renames).
+
+`generated/src`: `uppercase=111 -> 1` (only `Binexp`, a C function name whose
+diagnostic string literals must stay byte-exact). All 15 build/test steps
+green, replay 56/56, byte-exact differential parity. Performance 88 ms vs
+original C 93 ms on the 29,662-line corpus.

@@ -2226,10 +2226,10 @@ fn transExpr(t: *Translator, scope: *Scope, expr: Node.Index, used: ResultUsed) 
         },
         .mod_expr => |mod_expr| res: {
             if (qt.isInt(t.comp) and t.signedness(qt) == .signed) {
-                // signed integer remainder uses __helpers.signedRemainder
+                // signed integer remainder uses __helpers.signed_remainder
                 const lhs = try t.transExpr(scope, mod_expr.lhs, .used);
                 const rhs = try t.transExpr(scope, mod_expr.rhs, .used);
-                break :res try t.createHelperCallNode(.signedRemainder, &.{ lhs, rhs });
+                break :res try t.createHelperCallNode(.signed_remainder, &.{ lhs, rhs });
             }
             // unsigned/float division uses the operator
             break :res try t.transBinExpr(scope, mod_expr, .mod);
@@ -4131,7 +4131,7 @@ fn transShufflevectorExpr(
         const init_list = try t.arena.alloc(ZigNode, mask_len);
         for (init_list, shufflevector.indexes) |*init, index| {
             const index_expr = try t.transExprCoercing(scope, index, .used);
-            const converted_index = try t.createHelperCallNode(.shuffleVectorIndex, &.{ index_expr, vector_len });
+            const converted_index = try t.createHelperCallNode(.shuffle_vector_index, &.{ index_expr, vector_len });
             init.* = converted_index;
         }
 
@@ -4310,7 +4310,7 @@ fn createFlexibleMemberFn(
     const array_info = try ZigTag.field_access.create(t.arena, .{ .lhs = type_info, .field_name = "array" });
     const child_info = try ZigTag.field_access.create(t.arena, .{ .lhs = array_info, .field_name = "child" });
 
-    const return_type = try t.createHelperCallNode(.FlexibleArrayType, &.{ self_type, child_info });
+    const return_type = try t.createHelperCallNode(.flexible_array_type, &.{ self_type, child_info });
 
     // return @ptrCast(&self.*.<field_name>);
     const address_of = try ZigTag.address_of.create(t.arena, field_access);

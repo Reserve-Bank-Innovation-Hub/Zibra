@@ -312,8 +312,10 @@ pub fn repair(
     path: []const u8,
 ) !Result {
     const invariants_result = try add_invariants(allocator, source, path);
+    const renamed = try replace_identifiers(allocator, invariants_result.output);
+    defer allocator.free(renamed.text);
     var out = std.ArrayList(u8).init(allocator);
-    var lines = std.mem.splitScalar(u8, invariants_result.output, '\n');
+    var lines = std.mem.splitScalar(u8, renamed.text, '\n');
     var splits: usize = 0;
     while (lines.next()) |line| {
         if (line.len > 100) {
@@ -327,6 +329,108 @@ pub fn repair(
     return .{
         .output = try out.toOwnedSlice(),
         .functions = invariants_result.functions,
-        .insertions = invariants_result.insertions + splits,
+        .insertions = invariants_result.insertions + splits + renamed.count,
     };
+}
+
+/// Transliterated identifiers from the pinned translate-c helper library.
+/// Renaming them to snake_case is a Zibra-owned tool adaptation; the mapping
+/// is exact and count-checked, and string literals are never touched.
+pub const Rename = struct { from: []const u8, to: []const u8 };
+pub const renames = [_]Rename{
+    .{ .from = "ArithmeticConversion", .to = "arithmetic_conversion" },
+    .{ .from = "FlexibleArrayType", .to = "flexible_array_type" },
+    .{ .from = "PromotedIntType", .to = "promoted_int_type" },
+    .{ .from = "PromoteIntLiteralReturnType", .to = "promote_int_literal_return_type" },
+    .{ .from = "L_SUFFIX_ReturnType", .to = "l_suffix_return_type" },
+    .{ .from = "promoteIntLiteral", .to = "promote_int_literal" },
+    .{ .from = "shuffleVectorIndex", .to = "shuffle_vector_index" },
+    .{ .from = "signedRemainder", .to = "signed_remainder" },
+    .{ .from = "integerRank", .to = "integer_rank" },
+    .{ .from = "castToPtr", .to = "cast_to_ptr" },
+    .{ .from = "castInt", .to = "cast_int" },
+    .{ .from = "castPtr", .to = "cast_ptr" },
+    .{ .from = "ToUnsigned", .to = "to_unsigned" },
+    .{ .from = "CAST_OR_CALL", .to = "cast_or_call" },
+    .{ .from = "DISCARD", .to = "discard" },
+    .{ .from = "F_SUFFIX", .to = "f_suffix" },
+    .{ .from = "L_SUFFIX", .to = "l_suffix" },
+    .{ .from = "LL_SUFFIX", .to = "ll_suffix" },
+    .{ .from = "U_SUFFIX", .to = "u_suffix" },
+    .{ .from = "UL_SUFFIX", .to = "ul_suffix" },
+    .{ .from = "ULL_SUFFIX", .to = "ull_suffix" },
+    .{ .from = "WL_CONTAINER_OF", .to = "wl_container_of" },
+    .{ .from = "Nthreads", .to = "nthreads" },
+    .{ .from = "__DOUBLE_BITS", .to = "double_bits" },
+    .{ .from = "__FLOAT_BITS", .to = "float_bits" },
+    .{ .from = "__INT8_C", .to = "int8_c" },
+    .{ .from = "__INT16_C", .to = "int16_c" },
+    .{ .from = "__INT32_C", .to = "int32_c" },
+    .{ .from = "__UINT8_C", .to = "uint8_c" },
+    .{ .from = "__UINT16_C", .to = "uint16_c" },
+};
+
+fn is_ident_byte(byte: u8) bool {
+    return std.ascii.isAlphanumeric(byte) or byte == '_';
+}
+
+/// Replaces whole identifiers only, never text inside string literals.
+pub fn replace_identifiers(allocator: std.mem.Allocator, source: []const u8) !struct { text: []const u8, count: usize } {
+    var out = std.ArrayList(u8).init(allocator);
+    var count: usize = 0;
+    var index: usize = 0;
+    while (index < source.len) {
+        if (source[index] == '"' or source[index] == '\'') {
+            const quote = source[index];
+            const start = index;
+            index += 1;
+            var escaped = false;
+            while (index < source.len) : (index += 1) {
+                if (escaped) {
+                    escaped = false;
+                    continue;
+                }
+                if (source[index] == '\\') {
+                    escaped = true;
+                    continue;
+                }
+                if (source[index] == quote) {
+                    index += 1;
+                    break;
+                }
+            }
+            try out.appendSlice(source[start..index]);
+            continue;
+        }
+        if (is_ident_byte(source[index])) {
+            const start = index;
+            while (index < source.len and is_ident_byte(source[index])) index += 1;
+            const word = source[start..index];
+            var replaced = false;
+            for (renames) |r| {
+                if (std.mem.eql(u8, word, r.from)) {
+                    try out.appendSlice(r.to);
+                    count += 1;
+                    replaced = true;
+                    break;
+                }
+            }
+            if (!replaced) try out.appendSlice(word);
+            continue;
+        }
+        try out.append(source[index]);
+        index += 1;
+    }
+    return .{ .text = try out.toOwnedSlice(), .count = count };
+}
+
+test "replace_identifiers renames whole words but not string contents" {
+    const allocator = std.testing.allocator;
+    const source = "pub fn promoteIntLiteral() { const s = \"promoteIntLiteral\"; _ = __INT8_C; }";
+    const r = try replace_identifiers(allocator, source);
+    defer allocator.free(r.text);
+    try std.testing.expectEqual(@as(usize, 2), r.count);
+    try std.testing.expect(std.mem.indexOf(u8, r.text, "pub fn promote_int_literal()") != null);
+    try std.testing.expect(std.mem.indexOf(u8, r.text, "\"promoteIntLiteral\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, r.text, "int8_c") != null);
 }

@@ -17,68 +17,68 @@ const Template = struct { [:0]const u8, Impl };
 /// first element is macro source, second element is the name of the function
 /// in __helpers which implements it
 const templates = [_]Template{
-    .{ "f_SUFFIX(X) (X ## f)", .F_SUFFIX },
-    .{ "F_SUFFIX(X) (X ## F)", .F_SUFFIX },
+    .{ "f_SUFFIX(X) (X ## f)", .f_suffix },
+    .{ "F_SUFFIX(X) (X ## F)", .f_suffix },
 
-    .{ "u_SUFFIX(X) (X ## u)", .U_SUFFIX },
-    .{ "U_SUFFIX(X) (X ## U)", .U_SUFFIX },
+    .{ "u_SUFFIX(X) (X ## u)", .u_suffix },
+    .{ "U_SUFFIX(X) (X ## U)", .u_suffix },
 
-    .{ "l_SUFFIX(X) (X ## l)", .L_SUFFIX },
-    .{ "L_SUFFIX(X) (X ## L)", .L_SUFFIX },
+    .{ "l_SUFFIX(X) (X ## l)", .l_suffix },
+    .{ "L_SUFFIX(X) (X ## L)", .l_suffix },
 
-    .{ "ul_SUFFIX(X) (X ## ul)", .UL_SUFFIX },
-    .{ "uL_SUFFIX(X) (X ## uL)", .UL_SUFFIX },
-    .{ "Ul_SUFFIX(X) (X ## Ul)", .UL_SUFFIX },
-    .{ "UL_SUFFIX(X) (X ## UL)", .UL_SUFFIX },
+    .{ "ul_SUFFIX(X) (X ## ul)", .ul_suffix },
+    .{ "uL_SUFFIX(X) (X ## uL)", .ul_suffix },
+    .{ "Ul_SUFFIX(X) (X ## Ul)", .ul_suffix },
+    .{ "UL_SUFFIX(X) (X ## UL)", .ul_suffix },
 
-    .{ "ll_SUFFIX(X) (X ## ll)", .LL_SUFFIX },
-    .{ "LL_SUFFIX(X) (X ## LL)", .LL_SUFFIX },
+    .{ "ll_SUFFIX(X) (X ## ll)", .ll_suffix },
+    .{ "LL_SUFFIX(X) (X ## LL)", .ll_suffix },
 
-    .{ "ull_SUFFIX(X) (X ## ull)", .ULL_SUFFIX },
-    .{ "uLL_SUFFIX(X) (X ## uLL)", .ULL_SUFFIX },
-    .{ "Ull_SUFFIX(X) (X ## Ull)", .ULL_SUFFIX },
-    .{ "ULL_SUFFIX(X) (X ## ULL)", .ULL_SUFFIX },
+    .{ "ull_SUFFIX(X) (X ## ull)", .ull_suffix },
+    .{ "uLL_SUFFIX(X) (X ## uLL)", .ull_suffix },
+    .{ "Ull_SUFFIX(X) (X ## Ull)", .ull_suffix },
+    .{ "ULL_SUFFIX(X) (X ## ULL)", .ull_suffix },
 
-    .{ "f_SUFFIX(X) X ## f", .F_SUFFIX },
-    .{ "F_SUFFIX(X) X ## F", .F_SUFFIX },
+    .{ "f_SUFFIX(X) X ## f", .f_suffix },
+    .{ "F_SUFFIX(X) X ## F", .f_suffix },
 
-    .{ "u_SUFFIX(X) X ## u", .U_SUFFIX },
-    .{ "U_SUFFIX(X) X ## U", .U_SUFFIX },
+    .{ "u_SUFFIX(X) X ## u", .u_suffix },
+    .{ "U_SUFFIX(X) X ## U", .u_suffix },
 
-    .{ "l_SUFFIX(X) X ## l", .L_SUFFIX },
-    .{ "L_SUFFIX(X) X ## L", .L_SUFFIX },
+    .{ "l_SUFFIX(X) X ## l", .l_suffix },
+    .{ "L_SUFFIX(X) X ## L", .l_suffix },
 
-    .{ "ul_SUFFIX(X) X ## ul", .UL_SUFFIX },
-    .{ "uL_SUFFIX(X) X ## uL", .UL_SUFFIX },
-    .{ "Ul_SUFFIX(X) X ## Ul", .UL_SUFFIX },
-    .{ "UL_SUFFIX(X) X ## UL", .UL_SUFFIX },
+    .{ "ul_SUFFIX(X) X ## ul", .ul_suffix },
+    .{ "uL_SUFFIX(X) X ## uL", .ul_suffix },
+    .{ "Ul_SUFFIX(X) X ## Ul", .ul_suffix },
+    .{ "UL_SUFFIX(X) X ## UL", .ul_suffix },
 
-    .{ "ll_SUFFIX(X) X ## ll", .LL_SUFFIX },
-    .{ "LL_SUFFIX(X) X ## LL", .LL_SUFFIX },
+    .{ "ll_SUFFIX(X) X ## ll", .ll_suffix },
+    .{ "LL_SUFFIX(X) X ## LL", .ll_suffix },
 
-    .{ "ull_SUFFIX(X) X ## ull", .ULL_SUFFIX },
-    .{ "uLL_SUFFIX(X) X ## uLL", .ULL_SUFFIX },
-    .{ "Ull_SUFFIX(X) X ## Ull", .ULL_SUFFIX },
-    .{ "ULL_SUFFIX(X) X ## ULL", .ULL_SUFFIX },
+    .{ "ull_SUFFIX(X) X ## ull", .ull_suffix },
+    .{ "uLL_SUFFIX(X) X ## uLL", .ull_suffix },
+    .{ "Ull_SUFFIX(X) X ## Ull", .ull_suffix },
+    .{ "ULL_SUFFIX(X) X ## ULL", .ull_suffix },
 
-    .{ "CAST_OR_CALL(X, Y) (X)(Y)", .CAST_OR_CALL },
-    .{ "CAST_OR_CALL(X, Y) ((X)(Y))", .CAST_OR_CALL },
+    .{ "CAST_OR_CALL(X, Y) (X)(Y)", .cast_or_call },
+    .{ "CAST_OR_CALL(X, Y) ((X)(Y))", .cast_or_call },
 
     .{
         "wl_container_of(ptr, sample, member) (__typeof__(sample))((char *)(ptr) - offsetof(__typeof__(*sample), member))",
-        .WL_CONTAINER_OF,
+        .wl_container_of,
     },
 
-    .{ "IGNORE_ME(X) ((void)(X))", .DISCARD },
-    .{ "IGNORE_ME(X) (void)(X)", .DISCARD },
-    .{ "IGNORE_ME(X) ((const void)(X))", .DISCARD },
-    .{ "IGNORE_ME(X) (const void)(X)", .DISCARD },
-    .{ "IGNORE_ME(X) ((volatile void)(X))", .DISCARD },
-    .{ "IGNORE_ME(X) (volatile void)(X)", .DISCARD },
-    .{ "IGNORE_ME(X) ((const volatile void)(X))", .DISCARD },
-    .{ "IGNORE_ME(X) (const volatile void)(X)", .DISCARD },
-    .{ "IGNORE_ME(X) ((volatile const void)(X))", .DISCARD },
-    .{ "IGNORE_ME(X) (volatile const void)(X)", .DISCARD },
+    .{ "IGNORE_ME(X) ((void)(X))", .discard },
+    .{ "IGNORE_ME(X) (void)(X)", .discard },
+    .{ "IGNORE_ME(X) ((const void)(X))", .discard },
+    .{ "IGNORE_ME(X) (const void)(X)", .discard },
+    .{ "IGNORE_ME(X) ((volatile void)(X))", .discard },
+    .{ "IGNORE_ME(X) (volatile void)(X)", .discard },
+    .{ "IGNORE_ME(X) ((const volatile void)(X))", .discard },
+    .{ "IGNORE_ME(X) (const volatile void)(X)", .discard },
+    .{ "IGNORE_ME(X) ((volatile const void)(X))", .discard },
+    .{ "IGNORE_ME(X) (volatile const void)(X)", .discard },
 };
 
 const Pattern = struct {
@@ -258,24 +258,24 @@ test "Macro matching" {
     var pattern_list = try PatternList.init(allocator);
     defer pattern_list.deinit(allocator);
 
-    try helper.checkMacro(allocator, pattern_list, "BAR(Z) (Z ## F)", .F_SUFFIX);
-    try helper.checkMacro(allocator, pattern_list, "BAR(Z) (Z ## U)", .U_SUFFIX);
-    try helper.checkMacro(allocator, pattern_list, "BAR(Z) (Z ## L)", .L_SUFFIX);
-    try helper.checkMacro(allocator, pattern_list, "BAR(Z) (Z ## LL)", .LL_SUFFIX);
-    try helper.checkMacro(allocator, pattern_list, "BAR(Z) (Z ## UL)", .UL_SUFFIX);
-    try helper.checkMacro(allocator, pattern_list, "BAR(Z) (Z ## ULL)", .ULL_SUFFIX);
+    try helper.checkMacro(allocator, pattern_list, "BAR(Z) (Z ## F)", .f_suffix);
+    try helper.checkMacro(allocator, pattern_list, "BAR(Z) (Z ## U)", .u_suffix);
+    try helper.checkMacro(allocator, pattern_list, "BAR(Z) (Z ## L)", .l_suffix);
+    try helper.checkMacro(allocator, pattern_list, "BAR(Z) (Z ## LL)", .ll_suffix);
+    try helper.checkMacro(allocator, pattern_list, "BAR(Z) (Z ## UL)", .ul_suffix);
+    try helper.checkMacro(allocator, pattern_list, "BAR(Z) (Z ## ULL)", .ull_suffix);
 
     try helper.checkMacro(allocator, pattern_list, "NO_MATCH(X, Y) (X + Y)", null);
-    try helper.checkMacro(allocator, pattern_list, "CAST_OR_CALL(X, Y) (X)(Y)", .CAST_OR_CALL);
-    try helper.checkMacro(allocator, pattern_list, "CAST_OR_CALL(X, Y) ((X)(Y))", .CAST_OR_CALL);
-    try helper.checkMacro(allocator, pattern_list, "IGNORE_ME(X) (void)(X)", .DISCARD);
-    try helper.checkMacro(allocator, pattern_list, "IGNORE_ME(X) ((void)(X))", .DISCARD);
-    try helper.checkMacro(allocator, pattern_list, "IGNORE_ME(X) (const void)(X)", .DISCARD);
-    try helper.checkMacro(allocator, pattern_list, "IGNORE_ME(X) ((const void)(X))", .DISCARD);
-    try helper.checkMacro(allocator, pattern_list, "IGNORE_ME(X) (volatile void)(X)", .DISCARD);
-    try helper.checkMacro(allocator, pattern_list, "IGNORE_ME(X) ((volatile void)(X))", .DISCARD);
-    try helper.checkMacro(allocator, pattern_list, "IGNORE_ME(X) (const volatile void)(X)", .DISCARD);
-    try helper.checkMacro(allocator, pattern_list, "IGNORE_ME(X) ((const volatile void)(X))", .DISCARD);
-    try helper.checkMacro(allocator, pattern_list, "IGNORE_ME(X) (volatile const void)(X)", .DISCARD);
-    try helper.checkMacro(allocator, pattern_list, "IGNORE_ME(X) ((volatile const void)(X))", .DISCARD);
+    try helper.checkMacro(allocator, pattern_list, "CAST_OR_CALL(X, Y) (X)(Y)", .cast_or_call);
+    try helper.checkMacro(allocator, pattern_list, "CAST_OR_CALL(X, Y) ((X)(Y))", .cast_or_call);
+    try helper.checkMacro(allocator, pattern_list, "IGNORE_ME(X) (void)(X)", .discard);
+    try helper.checkMacro(allocator, pattern_list, "IGNORE_ME(X) ((void)(X))", .discard);
+    try helper.checkMacro(allocator, pattern_list, "IGNORE_ME(X) (const void)(X)", .discard);
+    try helper.checkMacro(allocator, pattern_list, "IGNORE_ME(X) ((const void)(X))", .discard);
+    try helper.checkMacro(allocator, pattern_list, "IGNORE_ME(X) (volatile void)(X)", .discard);
+    try helper.checkMacro(allocator, pattern_list, "IGNORE_ME(X) ((volatile void)(X))", .discard);
+    try helper.checkMacro(allocator, pattern_list, "IGNORE_ME(X) (const volatile void)(X)", .discard);
+    try helper.checkMacro(allocator, pattern_list, "IGNORE_ME(X) ((const volatile void)(X))", .discard);
+    try helper.checkMacro(allocator, pattern_list, "IGNORE_ME(X) (volatile const void)(X)", .discard);
+    try helper.checkMacro(allocator, pattern_list, "IGNORE_ME(X) ((volatile const void)(X))", .discard);
 }
