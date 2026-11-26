@@ -42,6 +42,16 @@ Positive taint tests reject a missing configuration and require actual findings.
 Some rule-library support scripts
 and vendored translator test fixtures are consequently not Zig.
 
+Zibra's own rulesets use the `.zibra` extension: `rules/main/tiger_style.zibra`,
+`reference/rules/tiger/*.zibra` and the editor server's scripts under
+`integrations/server/rules/`. The pinned upstream rule library keeps its original
+`.cobra` names, untouched, so hashes and the replay oracle stay valid. The `-f`
+resolver accepts both extensions plus `.def`; `tools/ruleset_extension.zig` adds
+the `.zibra` test to the two count-checked guards in the translated
+`src/cobra_lib.c` unit (`error.RulesetGuardCountChanged` if either count changes).
+Without the repair, a rule library name is only found when the file also exists
+at the literal `-f` path, because the extension fallback appends `.cobra`.
+
 The authored build files, translation repair tools, launcher, differential tests
 and corpus comparison tool are Zig. Normal `install` and `apps` targets compile
 the translated Zig files and link the target runtime; they do not compile any original Cobra C.

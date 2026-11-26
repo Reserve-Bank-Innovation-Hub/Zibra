@@ -26,7 +26,9 @@ const ruleset = lang.ruleset;
 
 pub const language: Language = .{
     .name = "c++",
-    .extensions = &.{ "cpp", "cc", "cxx", "hpp", "hh", "hxx", "c++" },
+    // `h++` is the historical header spelling and `cu`/`cuh` are CUDA, which
+    // the engine lexes with this same `-C++` token map.
+    .extensions = &.{ "cpp", "cc", "cxx", "hpp", "hh", "hxx", "c++", "h++", "cu", "cuh" },
     .keywords = &keyword_table,
     .directives = &directive_table,
     .line_comment = "//",

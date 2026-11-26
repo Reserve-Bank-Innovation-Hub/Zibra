@@ -23,7 +23,7 @@ pub const File = struct {
     /// Absolute path when the file was opened from disk; null for pasted text.
     path: ?[]const u8,
     source: []const u8,
-    language: model.Language,
+    language: *const model.Language,
     origin: Origin,
 
     pub fn line_count(file: File) usize {
@@ -130,7 +130,7 @@ pub const App = struct {
         const owned_name = try app.allocator.dupe(u8, name);
         const owned_path = if (path) |value| try app.allocator.dupe(u8, value) else null;
         const owned_source = try app.allocator.dupe(u8, source);
-        const language = model.Language.from_path(name);
+        const language = model.language_from_path(name);
         if (app.find_file(name)) |file| {
             file.path = owned_path;
             file.source = owned_source;

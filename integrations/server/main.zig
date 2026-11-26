@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 const std = @import("std");
+const assert = std.debug.assert;
 const model = @import("model.zig");
 const protocol = @import("protocol.zig");
 const Backend = @import("backend.zig").Backend;
@@ -85,6 +86,15 @@ const Diagnostic = struct {
 };
 const ReviewItem = struct { uri: []const u8, diagnostic: Diagnostic };
 
+/// One advisory as the `--review` JSON reports it, next to the unchanged
+/// `findings` list. `tests.zig` and the live transcript check this shape.
+pub const AdvisoryItem = struct {
+    uri: []const u8,
+    language: []const u8,
+    label: []const u8,
+    detail: []const u8,
+};
+
 const Server = struct {
     io: std.Io,
     store: *model.Store,
@@ -96,6 +106,7 @@ const Server = struct {
     backup: [model.finding_max]model.Finding = undefined,
     diagnostics: [model.finding_max]Diagnostic = undefined,
     review_items: [model.finding_max]ReviewItem = undefined,
+    review_advisories: [model.document_max * model.advisories_max]AdvisoryItem = undefined,
     initialized: bool = false,
     shutdown: bool = false,
     exit_requested: bool = false,
@@ -207,6 +218,10 @@ const Server = struct {
             try server.execute(params, id);
         } else if (std.mem.eql(u8, method, "zibra/status")) {
             if (id) |request_id| try server.result(request_id, server.status());
+        } else if (std.mem.eql(u8, method, "zibra/languages")) {
+            // The registry's own list, advisories included: an editor can build
+            // its document selector from this instead of hard-coding languages.
+            if (id) |request_id| try server.result(request_id, model.languages());
         } else if (std.mem.eql(u8, method, "zibra/setMode")) {
             try server.configure(params);
             try server.publish_all();
@@ -247,14 +262,18 @@ const Server = struct {
     fn open_document(server: *Server, params: Value) !void {
         const value = try get(params, "textDocument");
         const uri = try text(try get(value, "uri"));
-        const language = try text(try get(value, "languageId"));
-        const reviewed = model.Language.from_id(language) orelse return;
+        const language_id = try text(try get(value, "languageId"));
+        // An editor spelling the registry does not describe is an error the
+        // client sees (`window/logMessage` plus `zibra/status`): the language is
+        // never guessed and never a panic.
+        const reviewed = try model.language_from_id(language_id);
         const source = try text(try get(value, "text"));
         const version = try integer(try get(value, "version"));
         const index = try server.store.document_index(uri);
         const document = &server.store.documents[index];
         document.open = true;
         document.language = reviewed;
+        document.advisory_reported = false;
         try server.set_text(document, source, version);
         try server.analyze(index);
         try server.publish_all();
@@ -326,8 +345,29 @@ const Server = struct {
                 .version = document.analyzed_version,
                 .diagnostics = server.diagnostics[0..count],
             });
+            try server.report_advisories(document);
         }
         try server.notify("zibra/status", server.status());
+    }
+
+    /// Advisories are *reported*, never acted on: the findings above are
+    /// published first and unchanged, then each caveat for this document's
+    /// language is shown once per session at the lowest severity,
+    /// `window/showMessage` type 3 (Info). The diagnostic list keeps its shape
+    /// and its count, so clients that count or index diagnostics are unaffected.
+    fn report_advisories(server: *Server, document: *model.Document) !void {
+        assert(document.used);
+        if (document.advisory_reported) return;
+        const advisories = document.language.advisories;
+        if (advisories.len == 0) return;
+        document.advisory_reported = true;
+        for (advisories) |advisory| {
+            var buffer: [512]u8 = undefined;
+            try server.notify("window/showMessage", .{
+                .type = 3,
+                .message = advisory_message(&buffer, document.language, advisory),
+            });
+        }
     }
 
     fn status(server: *const Server) struct {
@@ -394,6 +434,47 @@ fn diagnostic(document: *const model.Document, finding: model.Finding) Diagnosti
     };
 }
 
+/// The one-line text of an advisory message. Public so `tests.zig` can check
+/// the wording a client sees without a live connection.
+pub fn advisory_message(
+    buffer: []u8,
+    language: *const model.Language,
+    advisory: model.Advisory,
+) []const u8 {
+    assert(language.name.len > 0);
+    assert(advisory.label.len > 0);
+    assert(advisory.detail.len > 0);
+    // A registry detail longer than the buffer still surfaces the label: the
+    // caveat is reported, not dropped because it did not fit.
+    return std.fmt.bufPrint(buffer, "zibra advisory ({s}): {s} -- {s}", .{
+        language.name, advisory.label, advisory.detail,
+    }) catch advisory.label;
+}
+
+/// Every advisory for every reviewed document, in document order. The
+/// `--review` JSON carries this list; the findings list keeps its shape.
+pub fn collect_advisories(
+    store: *model.Store,
+    items: []AdvisoryItem,
+) []const AdvisoryItem {
+    assert(items.len >= model.document_max * model.advisories_max);
+    var count: usize = 0;
+    for (&store.documents) |*document| {
+        if (!document.used) continue;
+        for (document.language.advisories) |advisory| {
+            assert(count < items.len);
+            items[count] = .{
+                .uri = document.uri_slice(),
+                .language = document.language.name,
+                .label = advisory.label,
+                .detail = advisory.detail,
+            };
+            count += 1;
+        }
+    }
+    return items[0..count];
+}
+
 fn review_files(server: *Server, init: std.process.Init, files: []const []const u8) !void {
     for (files) |file| {
         var memory = std.heap.FixedBufferAllocator.init(server.json_memory);
@@ -409,7 +490,7 @@ fn review_files(server: *Server, init: std.process.Init, files: []const []const 
         }
         const index = try server.store.document_index(uri_writer.buffered());
         const document = &server.store.documents[index];
-        document.language = model.Language.from_path(file);
+        document.language = model.language_from_path(file);
         const source = try std.Io.Dir.cwd().readFileAlloc(
             init.io,
             file,
@@ -431,12 +512,15 @@ fn review_files(server: *Server, init: std.process.Init, files: []const []const 
         count += 1;
     }
     var writer = std.Io.Writer.fixed(&server.output);
+    const advisories = collect_advisories(server.store, &server.review_advisories);
     try std.json.Stringify.value(.{
         .mode = @tagName(server.store.mode),
         .total = server.store.count,
         .visible = count,
         .complete = true,
         .findings = server.review_items[0..count],
+        // Reported beside the findings, never in place of them.
+        .advisories = advisories,
     }, .{}, &writer);
     try writer.writeByte('\n');
     try std.Io.File.stdout().writeStreamingAll(init.io, writer.buffered());

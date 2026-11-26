@@ -10,7 +10,7 @@ const ast_bytes_max = 128 * 1024 * 1024;
 /// Largest generated Zig unit read for one C unit.
 const generated_bytes_max = 32 * 1024 * 1024;
 /// The pinned Cobra tree has 56 C units; the Windows regex reference has four.
-const cobra_unit_count = 56;
+const source_unit_count = 56;
 const regex_unit_count = 4;
 
 /// Inputs and outputs selected by the command line.
@@ -152,7 +152,7 @@ fn collect_sources(
             try sources.append(allocator, try allocator.dupe(u8, entry.path));
     }
     std.mem.sort([]const u8, sources.items, {}, less);
-    const expected: usize = if (config.regex) regex_unit_count else cobra_unit_count;
+    const expected: usize = if (config.regex) regex_unit_count else source_unit_count;
     if (sources.items.len != expected) return error.SourceUnitSetChanged;
     for (sources.items, 0..) |source, index| {
         assert(std.mem.endsWith(u8, source, ".c"));

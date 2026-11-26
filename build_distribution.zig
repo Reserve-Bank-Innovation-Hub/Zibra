@@ -46,8 +46,8 @@ fn add_resources(b: *std.Build, step: *std.Build.Step) void {
         step.dependOn(&b.addInstallFile(b.path(name), b.fmt("share/zibra/{s}", .{name})).step);
     }
     step.dependOn(&b.addInstallFile(
-        b.path("rules/main/tiger_style.cobra"),
-        "share/zibra/upstream/rules/main/tiger_style.cobra",
+        b.path("rules/main/tiger_style.zibra"),
+        "share/zibra/upstream/rules/main/tiger_style.zibra",
     ).step);
     step.dependOn(&b.addInstallFile(b.path("assets/zibra.svg"), "share/zibra/zibra.svg").step);
     step.dependOn(&b.addInstallFile(b.path("assets/zibra.png"), "share/zibra/zibra.png").step);

@@ -1,7 +1,12 @@
 # Editor integrations
 
-Zibra reviews C, C++, Objective-C/C++, Zig, Ada, Odin, Rust, Go, D, Java, C#,
-Kotlin, Swift, JavaScript, TypeScript, and Python source. Two optional UIs are
+Zibra's editor adapters review the languages described by the one language
+registry, [`src/lang/registry.zig`](../src/lang/registry.zig): C, C++, Ada, Java,
+Python, Rust, Go, JavaScript, TypeScript, and — for data and notes — JSON and
+plain text. The registry is the only language list: names, file extensions, the
+default rule script and the per-language advisories all come from it, so a
+language added there needs no change in this directory. The generated Cobra
+engine and the CLI keep their own broader `-L` language set. Two optional UIs are
 available: the editor integrations below, and a localhost web UI built by the
 separate `zig build web` step (see [README.md](../README.md)). The web UI ships
 apart from the CLI-only install.
@@ -54,7 +59,7 @@ Agentic mode publishes all detected findings in the reviewed documents. It does
 not autonomously edit code. Agents can consume standard LSP diagnostics or JSON:
 
 ```sh
-zibra-lsp --review src/one.c src/two.zig --mode agentic
+zibra-lsp --review src/one.c src/two.rs --mode agentic
 ```
 
 CLI reviews select their batch after all supplied files have been analyzed. CLI
@@ -85,9 +90,12 @@ require('zibra').setup({ cmd = { '/path/to/zibra/zig-out/bin/zibra-lsp', '--stdi
 ```
 
 Commands: `:ZibraHuman`, `:ZibraAgentic`, `:ZibraReview`, `:ZibraStatus`.
-The Neovim and VS Code adapters are tested here. For the languages beyond C, C++
-and Zig, the Helix server names and Zed language names follow those editors'
-conventions but have not been run in Helix or Zed.
+The Neovim and VS Code adapters are tested here. The shipped editor packages
+still declare file types the registry does not describe yet (`zig`, `odin`, `d`,
+`csharp`, `kotlin`, `swift`, Objective-C); opening one asks for a review the
+server answers with `UnsupportedLanguage`, and the file simply has no Zibra
+diagnostics. Beyond C and C++, the Helix server names and Zed language names
+follow those editors' conventions but have not been run in Helix or Zed.
 Keep each language's own server (clangd, ZLS, rust-analyzer, gopls, ...) attached for
 completion and semantic language features.
 In Zed, change `lsp.zibra.initialization_options.mode` to `agentic` or `human` and
@@ -110,33 +118,74 @@ succeeded; it does not mean human mode exposes every result. Diagnostics carry
 `code`, `source`, and `data: {category,priority}`. Notifications with failed
 analysis are logged, and previous findings retain their analyzed version.
 
+The optional `zibra/languages` request returns the registry itself — one entry
+per language with `name`, `extensions` and `advisories` — so a client can build
+its document selector from the server instead of hard-coding a language list.
+A `languageId` the registry does not describe (anything outside the list above,
+for example `zig`) is answered in `window/logMessage` as
+`{"type":1,"message":"UnsupportedLanguage"}` and is **not** reviewed as C under a
+wrong language's rules. Use each editor's own language features for those files
+until the registry gains a descriptor.
+
+### Advisories
+
+A language's caveats (`Language.advisories` in the registry) are *reported*,
+never acted on: every finding is still produced. The server emits them as
+`window/showMessage` with `type: 3` (Info, the lowest severity) once per document
+per session, immediately after that document's `publishDiagnostics`:
+
+```
+{"method":"window/showMessage","params":{"type":3,
+ "message":"zibra advisory (java): gc-memory-rules -- Java is garbage collected, ..."}}
+```
+
+`publishDiagnostics` keeps its exact shape and count, so clients that index or
+count diagnostics are unaffected, and no diagnostic is added or removed. A
+custom notification was rejected because clients that only render
+`window/showMessage` would never show it; a Hint diagnostic was rejected because
+it would change the diagnostic count. `zibra-lsp --review` reports the same
+caveats in a new top-level `advisories` array next to the unchanged
+`mode`/`total`/`visible`/`complete`/`findings` fields:
+
+```json
+{"mode":"agentic","total":4,"visible":4,"complete":true,"findings":[...],
+ "advisories":[{"uri":"file:///tmp/Example.java","language":"java",
+                "label":"gc-memory-rules","detail":"Java is garbage collected, ..."}]}
+```
+
 See [the protocol tests](server/integration.test.js) for an executable client.
 VS Code's [framing/transport module](vscode/protocol.js) has no editor dependency.
 
 ## Rules and bounds
 
 Every language is analyzed by the Cobra engine: the server runs embedded, trusted
-per-language rule scripts ([server/rules](server/rules), composed in
-[rules.zig](server/rules.zig)) in a private temporary directory; workspace
+per-language rule scripts ([server/rules](server/rules), selected by registry name
+in [rules.zig](server/rules.zig)) in a private temporary directory; workspace
 `.cobra_run` files and shell rules are not executed. There is no language-specific
 scanner. Line width, a property of the text, is the one check made outside the engine.
-Ada, C++/Objective-C++, Java and Python use the engine's own token maps (`-Ada`,
-`-C++`, `-Java`, `-Python`); the other languages use its default C-like map.
+C++ uses the engine's own token map (`-C++`), as do Ada (`-Ada`), Java (`-Java`)
+and Python (`-Python`); the other languages use its default C-like map. A
+language the registry adds without a row in `rules.zig` gets that default script,
+so it is still reviewed.
 
 | Memory model | Languages | Static-allocation rule |
 | --- | --- | --- |
-| Manual | C, C++, Objective-C/C++, Zig, Ada, Odin | Reported |
+| Manual | C, C++, Ada | Reported |
 | Ownership | Rust | Exempt |
-| Garbage collected or reference counted | Go, D, Java, C#, Kotlin, Swift, JavaScript, TypeScript, Python | Exempt |
+| Garbage collected | Go, Java, JavaScript, TypeScript, Python | Exempt |
+| Data only | JSON, plain text | No code rules |
 
 Checks cover allocation calls (manual memory only), unsafe C string calls, direct
-assertions, unbounded loops, architecture-sized integer types, empty Zig call
-options, direct recursion, function length, line width, and Zig function naming,
-in the form each language writes them. Python's indentation blocks have no closing
-token, so only its loop rule applies. [The fixtures](server/fixtures) give each
-language's expected findings and are checked against the real server.
+assertions, unbounded loops, architecture-sized integer types, direct recursion,
+function length and line width, in the form each language writes them. Python's
+indentation blocks have no closing token, so only its loop rule applies.
+[The fixtures](server/fixtures) give each registry-reviewed language's expected
+findings and are checked against the real server; fixtures for languages the
+registry does not describe yet (`zig`, `odin`, `d`, `csharp`, `kotlin`, `swift`,
+`objc`) are kept but exercised only by the "outside the registry" protocol test.
 
-Known engine token-map limits: a Rust lifetime (`'a`) or an Ada attribute tick
+Known engine token-map limits, measured while the LSP still had scripts for
+languages outside the registry: a Rust lifetime (`'a`) or an Ada attribute tick
 (`X'Length`) is read as the start of a character literal up to the next tick on that
 line, which can hide a function head on that line; on 200 sampled files each, about
 9% of Rust function bodies were missed, and Ada function findings changed by about

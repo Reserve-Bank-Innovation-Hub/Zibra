@@ -314,3 +314,151 @@ test "analyze runs the engine and caches one resource per file" {
         "zibra://analysis/",
     ));
 }
+
+fn argv_join(allocator: std.mem.Allocator, argv: []const []const u8) ![]const u8 {
+    try std.testing.expect(argv.len > 0);
+    return std.mem.join(allocator, " ", argv);
+}
+
+fn expect_contains(text: []const u8, needle: []const u8) !void {
+    try std.testing.expect(text.len >= needle.len);
+    try std.testing.expect(std.mem.indexOf(u8, text, needle) != null);
+}
+
+test "symbols argv names the engine's declarations and fcts commands" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const declared = try engine.declarations_argv(arena, "zibra", "a.c", null);
+    try std.testing.expectEqualStrings(
+        "zibra -n -N1 -c declarations a.c",
+        try argv_join(arena, declared),
+    );
+    const listed = try engine.functions_argv(arena, "zibra", "a.c", null);
+    try std.testing.expectEqualStrings(
+        "zibra -n -N1 -c fcts; l a.c",
+        try argv_join(arena, listed),
+    );
+    const cpp = try engine.functions_argv(arena, "zibra", "a.cc", "-C++");
+    try std.testing.expectEqualStrings(
+        "zibra -n -N1 -C++ -c fcts; l a.cc",
+        try argv_join(arena, cpp),
+    );
+    // No JSON switch: the engine has no JSON form of `-c` commands.
+    try std.testing.expect(std.mem.indexOf(u8, try argv_join(arena, listed), "-json") == null);
+}
+
+test "call_graph argv selects fcg or an explicit context list" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const fcg = try engine.fcg_argv(arena, "zibra", "a.c", null);
+    try std.testing.expectEqualStrings(
+        "zibra -n -N1 -preserve -c fcg a.c",
+        try argv_join(arena, fcg),
+    );
+    const command = try engine.context_command(arena, &.{ "main", "helper" });
+    try std.testing.expectEqualStrings("context main; context helper", command);
+    const context = try engine.context_argv(arena, "zibra", command, "a.c", "-C++");
+    try std.testing.expectEqualStrings(
+        "zibra -n -N1 -C++ -c context main; context helper a.c",
+        try argv_join(arena, context),
+    );
+}
+
+test "a tool call without a path is a validation error" {
+    var server = try fixture();
+    defer server.deinit();
+    var buffer: [response_bytes_max]u8 = undefined;
+    const missing = try call(&server, &buffer, 21, "symbols", "{}");
+    defer missing.deinit();
+    try std.testing.expectEqual(@as(i64, -32602), error_code(missing.value));
+    const option = try call(&server, &buffer, 22, "call_graph", "{\"root\":\"-x.c\"}");
+    defer option.deinit();
+    const result = result_of(option.value);
+    try std.testing.expect(result.object.get("isError").?.bool);
+    const content = result.object.get("content").?.array.items;
+    try std.testing.expect(std.mem.indexOf(
+        u8,
+        content[0].object.get("text").?.string,
+        "start with '-'",
+    ) != null);
+}
+
+/// A source file with two call sites, for the engine-backed tests below.
+fn write_fixture(source: []const u8) ![]const u8 {
+    var random: [8]u8 = undefined;
+    std.Io.random(std.testing.io, &random);
+    const name = try std.fmt.allocPrint(std.testing.allocator, "/tmp/zibra-mcp-symbols-{x}.c", .{
+        std.mem.readInt(u64, &random, .little),
+    });
+    errdefer std.testing.allocator.free(name);
+    const file = try std.Io.Dir.cwd().createFile(std.testing.io, name, .{});
+    defer file.close(std.testing.io);
+    try file.writeStreamingAll(std.testing.io, source);
+    return name;
+}
+
+test "symbols reports the engine's function and declaration list" {
+    std.Io.Dir.cwd().access(std.testing.io, engine.default_path, .{ .execute = true }) catch
+        return error.SkipZigTest;
+    const source =
+        "struct point { int x; int y; };\n" ++
+        "static int helper(int x) { return x + 1; }\n" ++
+        "int caller(int y) { return helper(y); }\n";
+    const name = try write_fixture(source);
+    defer std.testing.allocator.free(name);
+    defer std.Io.Dir.cwd().deleteFile(std.testing.io, name) catch {};
+    var server = try Server.init(std.testing.allocator, std.testing.io, .{
+        .engine_path = engine.default_path,
+    });
+    defer server.deinit();
+    var buffer: [response_bytes_max]u8 = undefined;
+    var arguments: [4096]u8 = undefined;
+    const response = try call(
+        &server,
+        &buffer,
+        23,
+        "symbols",
+        try std.fmt.bufPrint(&arguments, "{{\"path\":\"{s}\"}}", .{name}),
+    );
+    defer response.deinit();
+    const result = result_of(response.value);
+    try std.testing.expect(!result.object.get("isError").?.bool);
+    const text = result.object.get("content").?.array.items[0].object.get("text").?.string;
+    try expect_contains(text, "\"name\":\"helper\",\"kind\":\"function\"");
+    try expect_contains(text, "\"name\":\"point\",\"kind\":\"struct\"");
+    try expect_contains(text, "\"not_reported\":[\"macro\",\"typedef\"]");
+}
+
+test "call_graph reports the engine's call sites for a small file" {
+    std.Io.Dir.cwd().access(std.testing.io, engine.default_path, .{ .execute = true }) catch
+        return error.SkipZigTest;
+    const source =
+        "static int helper(int x) { return x + 1; }\n" ++
+        "int caller(int y) { return helper(y); }\n" ++
+        "int main(void) { return caller(2); }\n";
+    const name = try write_fixture(source);
+    defer std.testing.allocator.free(name);
+    defer std.Io.Dir.cwd().deleteFile(std.testing.io, name) catch {};
+    var server = try Server.init(std.testing.allocator, std.testing.io, .{
+        .engine_path = engine.default_path,
+    });
+    defer server.deinit();
+    var buffer: [response_bytes_max]u8 = undefined;
+    var arguments: [4096]u8 = undefined;
+    const response = try call(
+        &server,
+        &buffer,
+        24,
+        "call_graph",
+        try std.fmt.bufPrint(&arguments, "{{\"root\":\"{s}\"}}", .{name}),
+    );
+    defer response.deinit();
+    const result = result_of(response.value);
+    try std.testing.expect(!result.object.get("isError").?.bool);
+    const text = result.object.get("content").?.array.items[0].object.get("text").?.string;
+    try expect_contains(text, "\"caller\":\"main\",\"callee\":\"caller\"");
+    try expect_contains(text, "\"caller\":\"caller\",\"callee\":\"helper\"");
+    try expect_contains(text, "\"command\":\"context\"");
+}

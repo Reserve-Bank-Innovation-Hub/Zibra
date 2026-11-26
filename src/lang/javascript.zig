@@ -22,7 +22,7 @@ const ruleset = lang.ruleset;
 
 pub const language: Language = .{
     .name = "javascript",
-    .extensions = &.{ "js", "mjs", "cjs" },
+    .extensions = &.{ "js", "mjs", "cjs", "jsx" },
     .keywords = &keyword_table,
     .directives = &.{},
     .line_comment = "//",

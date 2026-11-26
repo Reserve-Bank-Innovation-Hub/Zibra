@@ -282,7 +282,7 @@ pub const Server = struct {
             return server.symbols_tool(arena, arguments);
         }
         if (std.mem.eql(u8, tool_name, "call_graph")) {
-            return server.run_engine(arena, .{ .call_graph = .{} });
+            return server.call_graph_tool(arena, arguments);
         }
         if (std.mem.eql(u8, tool_name, "list_languages")) return list_languages(arena);
         return error.UnknownTool;
@@ -354,6 +354,18 @@ pub const Server = struct {
         assert(arguments != .array);
         const request: engine.Request = .{ .symbols = .{
             .path = try required_string(arguments, "path"),
+        } };
+        return server.run_engine(arena, request);
+    }
+
+    fn call_graph_tool(
+        server: *Server,
+        arena: std.mem.Allocator,
+        arguments: std.json.Value,
+    ) !ToolOutcome {
+        assert(arguments != .array);
+        const request: engine.Request = .{ .call_graph = .{
+            .root = try string_argument(arguments, "root"),
         } };
         return server.run_engine(arena, request);
     }
@@ -514,10 +526,28 @@ fn failure_text(arena: std.mem.Allocator, engine_path: []const u8, err: anyerror
             "The engine produced more than 8 MiB of output; narrow the analysis.",
             .{},
         ),
-        error.SymbolsNotImplemented, error.CallGraphNotImplemented => std.fmt.allocPrint(
+        error.CallGraphRootDirectory => std.fmt.allocPrint(
             arena,
-            "This engine build cannot answer {s}; it waits on the in-process core (src/core).",
-            .{@errorName(err)},
+            "The engine reads source files, not directories: its `fcg` and `context` " ++
+                "commands read no tokens from a directory. Pass a source file as `root`.",
+            .{},
+        ),
+        error.CallGraphTooLarge => std.fmt.allocPrint(
+            arena,
+            "The engine's `fcg` command prints a call graph only above 32 functions, and " ++
+                "its `context` command costs one second per function, so this input is " ++
+                "above the 32-function limit for that fallback. Pass fewer source files.",
+            .{},
+        ),
+        error.CallGraphUnavailable => std.fmt.allocPrint(
+            arena,
+            "The engine's `context` command could not report callers for this input.",
+            .{},
+        ),
+        error.CallGraphUnreadable => std.fmt.allocPrint(
+            arena,
+            "The engine's `fcg` command reported a Graphviz file that could not be read.",
+            .{},
         ),
         error.UnknownLanguage => std.fmt.allocPrint(
             arena,
@@ -629,14 +659,25 @@ const tools = [_]Tool{
     },
     .{
         .name = "symbols",
-        .description = "List the functions declared in one file. Needs the in-process core.",
+        .description = "List the definitions the engine reports for one file as JSON: " ++
+            "functions (engine command `fcts`) and struct, union, enum and variable " ++
+            "declarations (engine command `declarations`), each with name, kind, file " ++
+            "and line. The engine reports no macros or typedefs; it names them in " ++
+            "`not_reported` instead of omitting them silently.",
         .properties = &.{path_property},
         .required = &.{"path"},
     },
     .{
         .name = "call_graph",
-        .description = "Report the call graph rooted at a function. Needs the in-process core.",
-        .properties = &.{.{ .name = "root", .description = "Function to start from" }},
+        .description = "Report the call graph the engine produces for one source file as " ++
+            "JSON: `functions` (definitions) and `edges` of caller to callee, with the call " ++
+            "site when the engine's `context` command supplied it. The engine's `fcg` " ++
+            "command is used above 32 functions; a directory cannot be analyzed.",
+        .properties = &.{.{
+            .name = "root",
+            .description = "Source file to analyze; must be a file, not a directory " ++
+                "(the schema default '.' is a directory and is rejected with an explanation)",
+        }},
     },
     .{
         .name = "diagnostics",

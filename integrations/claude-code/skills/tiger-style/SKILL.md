@@ -16,21 +16,21 @@ enforce a caveat that does not apply:
 
 ```
 reference/rules/tiger/
-  tiger_style.cobra          language-neutral patterns
-  tiger_style_c.cobra        C/C++ specifics: allocation, preprocessor
-  tiger_style_java.cobra     GC-aware variant
-  tiger_style_python.cobra   no-preprocessor variant
-  tiger_style_rust.cobra     ownership/unsafe variant
+  tiger_style.zibra          language-neutral patterns
+  tiger_style_c.zibra        C/C++ specifics: allocation, preprocessor
+  tiger_style_java.zibra     GC-aware variant
+  tiger_style_python.zibra   no-preprocessor variant
+  tiger_style_rust.zibra     ownership/unsafe variant
 ```
 
 Repositories that predate the `reference/` restructure keep the single C/C++
-script at `rules/main/tiger_style.cobra`. Check which layout you are in before
-running: `ls reference/rules/tiger/ 2>/dev/null || ls rules/main/tiger_style.cobra`.
+script at `rules/main/tiger_style.zibra`. Check which layout you are in before
+running: `ls reference/rules/tiger/ 2>/dev/null || ls rules/main/tiger_style.zibra`.
 Installed distributions place the rule library under the prefix's
 `share/zibra/`; use the path that exists and say which one you used.
 
 Select the variant that matches the language of the files, plus the neutral
-`tiger_style.cobra`. A language descriptor names its own Tiger Style ruleset, so
+`tiger_style.zibra`. A language descriptor names its own Tiger Style ruleset, so
 prefer asking Zibra to resolve it (see below) over hard-coding a filename.
 
 ## Running it
@@ -50,7 +50,7 @@ any other review.
 Equivalent CLI form, for reproducing a result without the MCP server:
 
 ```sh
-zibra -n -f reference/rules/tiger/tiger_style.cobra file.c
+zibra -n -f reference/rules/tiger/tiger_style.zibra file.c
 ```
 
 `-n` disables preprocessing for the pattern scripts, matching how the ruleset

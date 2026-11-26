@@ -6,9 +6,16 @@
 //!
 //!     <engine> -n -N1 -json -f <script>    [-<flag>] <path>...
 //!     <engine> -n -N1 -json -pe <pattern>  [-<flag>] <path>...
+//!     <engine> -n -N1 [-<flag>] -c declarations <path>
+//!     <engine> -n -N1 [-<flag>] -c "fcts; l" <path>
+//!     <engine> -n -N1 -preserve -c fcg [-<flag>] <path>
+//!     <engine> -n -N1 [-<flag>] -c "context a; context b" <path>
 //!
 //! `-n` keeps the engine from running a C preprocessor, `-N1` pins one thread
 //! so output order is stable, and `-json` selects the JSON form of matches.
+//! The `-c` commands are the engine's own symbol and call-graph commands; they
+//! print text, not JSON, so `symbols` and `call_graph` convert that text and
+//! document every limit of the conversion where it happens.
 //! The token map flag names the language (`-C++`, `-Ada`, `-Java`, `-Python`);
 //! languages without one use the default C map, exactly as the LSP does.
 //!
@@ -56,6 +63,13 @@ const Invocation = struct { flag: ?[]const u8 = null, rules: []const u8 };
 const engine_metadata = [_]struct { name: []const u8, invocation: Invocation }{
     .{ .name = "c", .invocation = .{ .rules = c_rules } },
     .{ .name = "c++", .invocation = .{ .flag = "-C++", .rules = c_rules } },
+    .{ .name = "objective-c", .invocation = .{ .rules = c_rules } },
+    .{ .name = "zig", .invocation = .{ .rules = zig_rules } },
+    .{ .name = "odin", .invocation = .{ .rules = odin_rules } },
+    .{ .name = "d", .invocation = .{ .rules = c_like_rules } },
+    .{ .name = "csharp", .invocation = .{ .rules = c_like_rules } },
+    .{ .name = "kotlin", .invocation = .{ .rules = c_like_rules } },
+    .{ .name = "swift", .invocation = .{ .rules = c_like_rules } },
     .{ .name = "ada", .invocation = .{ .flag = "-Ada", .rules = ada_rules } },
     .{ .name = "java", .invocation = .{ .flag = "-Java", .rules = java_rules } },
     .{ .name = "python", .invocation = .{ .flag = "-Python", .rules = python_rules } },
@@ -160,12 +174,20 @@ pub const Query = struct {
 pub const Diagnostics = struct { path: []const u8, language: ?[]const u8 = null };
 pub const Review = struct { paths: []const []const u8, language: ?[]const u8 = null };
 
+/// One file whose definitions the engine reports.
+pub const Symbols = struct { path: []const u8 };
+
+/// A source file whose call graph the engine reports; `.` is the schema's
+/// default and is a directory, which the engine cannot read (see
+/// `error.CallGraphRootDirectory`).
+pub const CallGraph = struct { root: ?[]const u8 = null };
+
 /// A transport-free analysis request; mirrors `core.Request`.
 pub const Request = union(enum) {
     analyze: Analyze,
     query: Query,
-    symbols: struct { path: []const u8 },
-    call_graph: struct { root: ?[]const u8 = null },
+    symbols: Symbols,
+    call_graph: CallGraph,
     diagnostics: Diagnostics,
     review: Review,
 };
@@ -242,11 +264,8 @@ pub const Engine = struct {
             }),
             .review => |options| engine.review_files(arena, options.paths, options.language),
             .query => |options| engine.query_paths(arena, options),
-            // The shell engine exposes token queries, not symbols or a call
-            // graph. The in-process core will implement both without touching
-            // main.zig.
-            .symbols => return error.SymbolsNotImplemented,
-            .call_graph => return error.CallGraphNotImplemented,
+            .symbols => |options| engine.symbols_file(arena, options),
+            .call_graph => |options| engine.call_graph_file(arena, options),
         };
     }
 
@@ -324,6 +343,105 @@ pub const Engine = struct {
             .diagnostic = executed.stderr,
             .status = executed.status,
         };
+    }
+
+    /// Symbols the engine can report for one file, as JSON:
+    ///
+    ///     {"path": "a.c",
+    ///      "symbols": [{"name": "main", "kind": "function", "file": "a.c",
+    ///                   "line": 7},
+    ///                  {"name": "counter", "kind": "variable", "file": "a.c",
+    ///                   "line": 3, "type": "int"},
+    ///                  {"name": "point", "kind": "struct", "file": "a.c",
+    ///                   "line": 4}],
+    ///      "not_reported": ["macro", "typedef"]}
+    ///
+    /// The engine's `declarations` command lists struct, union, enum and
+    /// variable declarations; its `fcts` command lists function definitions.
+    /// It skips `typedef` lines outright and never reports `#define` names, so
+    /// those two kinds are named in `not_reported` instead of being dropped
+    /// silently. The order is the engine's order: declarations, then functions.
+    fn symbols_file(engine: *Engine, arena: std.mem.Allocator, options: Symbols) !Reply {
+        assert(options.path.len > 0);
+        if (!valid_argument(options.path)) return error.InvalidPath;
+        const language = try resolve(.{ .path = options.path });
+        const flag = if (language) |entry| entry.flag else null;
+        const declared = try engine.run(
+            arena,
+            try declarations_argv(arena, engine.path, options.path, flag),
+        );
+        const defined = try engine.run(
+            arena,
+            try functions_argv(arena, engine.path, options.path, flag),
+        );
+        if (failed_run(declared)) return engine_failure(declared);
+        if (failed_run(defined)) return engine_failure(defined);
+        var symbols: std.ArrayList(SymbolEntry) = .empty;
+        try parse_declarations(arena, declared.stdout, &symbols);
+        try parse_functions(arena, defined.stdout, options.path, &symbols);
+        const payload = SymbolsPayload{
+            .path = options.path,
+            .symbols = symbols.items,
+            .not_reported = &.{ "macro", "typedef" },
+        };
+        const text = try std.json.Stringify.valueAlloc(arena, payload, .{
+            .emit_null_optional_fields = false,
+        });
+        return .{ .text = text };
+    }
+
+    /// The call graph the engine produces for one source file, as JSON:
+    ///
+    ///     {"root": "a.c", "command": "context",
+    ///      "functions": [{"name": "main", "file": "a.c", "line": 7}],
+    ///      "edges": [{"caller": "main", "callee": "caller",
+    ///                 "file": "a.c", "line": 7}]}
+    ///
+    /// `command` names the engine command that supplied the edges: `fcg` walks
+    /// the whole graph and writes Graphviz text, which carries no call site, so
+    /// its edges have no `file`/`line`. `fcg` only prints that file when the
+    /// graph has more than 32 nodes (otherwise it opens a viewer and deletes
+    /// it), so smaller graphs use the engine's `context` command, one second
+    /// per function, which does carry the call site. `context` therefore only
+    /// runs for inputs with at most `context_limit` functions; beyond that the
+    /// request is `error.CallGraphTooLarge` rather than a partial graph.
+    fn call_graph_file(engine: *Engine, arena: std.mem.Allocator, options: CallGraph) !Reply {
+        const root = options.root orelse ".";
+        if (!valid_argument(root)) return error.InvalidPath;
+        if (is_directory(engine, root)) return error.CallGraphRootDirectory;
+        const language = try resolve(.{ .path = root });
+        const flag = if (language) |entry| entry.flag else null;
+        const defined_run = try engine.run(
+            arena,
+            try functions_argv(arena, engine.path, root, flag),
+        );
+        if (failed_run(defined_run)) return engine_failure(defined_run);
+        var nodes: std.ArrayList(SymbolEntry) = .empty;
+        try parse_functions(arena, defined_run.stdout, root, &nodes);
+        var edges: std.ArrayList(CallEdge) = .empty;
+        var command: []const u8 = "context";
+        if (nodes.items.len > fcg_threshold) {
+            const dot_run = try engine.run(arena, try fcg_argv(arena, engine.path, root, flag));
+            if (failed_run(dot_run)) return engine_failure(dot_run);
+            if (try read_dot_edges(engine, arena, dot_run.stdout)) |dot_edges| {
+                command = "fcg";
+                try edges.appendSlice(arena, dot_edges);
+            }
+        }
+        if (edges.items.len == 0 and std.mem.eql(u8, command, "context")) {
+            if (nodes.items.len > context_limit) return error.CallGraphTooLarge;
+            try collect_context_edges(engine, arena, root, flag, nodes.items, &edges);
+        }
+        const payload = CallGraphPayload{
+            .root = root,
+            .command = command,
+            .functions = try call_nodes(arena, nodes.items),
+            .edges = edges.items,
+        };
+        const text = try std.json.Stringify.valueAlloc(arena, payload, .{
+            .emit_null_optional_fields = false,
+        });
+        return .{ .text = text };
     }
 
     fn run_rules(
@@ -408,6 +526,416 @@ fn valid_argument(argument: []const u8) bool {
     return argument.len > 0 and argument[0] != '-';
 }
 
+/// The engine's `fcg` command prints a Graphviz file only when the graph has
+/// more than this many nodes; at or below it, it opens a viewer and deletes the
+/// file, so `call_graph` asks `context` instead.
+const fcg_threshold = 32;
+
+/// The engine's `context` command spawns a graph viewer and sleeps one second
+/// per function, so `call_graph` uses it only for inputs this small. Beyond it
+/// the answer is `error.CallGraphTooLarge`, never a partial graph.
+const context_limit = 32;
+
+/// The engine's `fcts` command marks every function definition; `l` (list)
+/// prints the marks as `<line>:` headers and tab-separated entries whose third
+/// field is the name.
+const functions_command = "fcts; l";
+
+/// The engine's `declarations` command; it prints `<file>:<line>: <type>
+/// <name>` for every declaration it recognizes.
+const declarations_command = "declarations";
+
+/// `<engine> -n -N1 [-<flag>] -c declarations <path>`.
+pub fn declarations_argv(
+    arena: std.mem.Allocator,
+    engine_path: []const u8,
+    path: []const u8,
+    flag: ?[]const u8,
+) ![]const []const u8 {
+    assert(engine_path.len > 0);
+    assert(path.len > 0);
+    return cobra_argv(arena, engine_path, flag, declarations_command, &.{path});
+}
+
+/// `<engine> -n -N1 [-<flag>] -c "fcts; l" <path>`.
+pub fn functions_argv(
+    arena: std.mem.Allocator,
+    engine_path: []const u8,
+    path: []const u8,
+    flag: ?[]const u8,
+) ![]const []const u8 {
+    assert(path.len > 0);
+    return cobra_argv(arena, engine_path, flag, functions_command, &.{path});
+}
+
+/// `<engine> -n -N1 -preserve -c fcg [-<flag>] <path>`. `-preserve` keeps the
+/// Graphviz file the engine writes; without it the engine deletes the file
+/// before it exits and the edges are unrecoverable.
+pub fn fcg_argv(
+    arena: std.mem.Allocator,
+    engine_path: []const u8,
+    root: []const u8,
+    flag: ?[]const u8,
+) ![]const []const u8 {
+    assert(root.len > 0);
+    var argv: std.ArrayList([]const u8) = .empty;
+    try argv.appendSlice(arena, &.{ engine_path, "-n", "-N1", "-preserve" });
+    if (flag) |value| try argv.append(arena, value);
+    try argv.appendSlice(arena, &.{ "-c", "fcg", root });
+    assert(argv.items.len >= 7);
+    return argv.items;
+}
+
+/// `<engine> -n -N1 [-<flag>] -c <command> <path>`.
+fn cobra_argv(
+    arena: std.mem.Allocator,
+    engine_path: []const u8,
+    flag: ?[]const u8,
+    command: []const u8,
+    paths: []const []const u8,
+) ![]const []const u8 {
+    assert(engine_path.len > 0);
+    assert(command.len > 0);
+    assert(paths.len > 0);
+    var argv: std.ArrayList([]const u8) = .empty;
+    try argv.appendSlice(arena, &.{ engine_path, "-n", "-N1" });
+    if (flag) |value| try argv.append(arena, value);
+    try argv.appendSlice(arena, &.{ "-c", command });
+    try argv.appendSlice(arena, paths);
+    assert(argv.items.len >= 6);
+    return argv.items;
+}
+
+/// `<engine> -n -N1 [-<flag>] -c "context a; context b" <path>`.
+pub fn context_argv(
+    arena: std.mem.Allocator,
+    engine_path: []const u8,
+    command: []const u8,
+    root: []const u8,
+    flag: ?[]const u8,
+) ![]const []const u8 {
+    assert(std.mem.startsWith(u8, command, "context "));
+    return cobra_argv(arena, engine_path, flag, command, &.{root});
+}
+
+/// The engine command that asks `context` for every named function, e.g.
+/// `context main; context helper`. Names that are not plain identifiers (C++
+/// operators, qualified names) are skipped by `context_names`.
+pub fn context_command(arena: std.mem.Allocator, names: []const []const u8) ![]const u8 {
+    assert(names.len > 0);
+    var command: std.ArrayList(u8) = .empty;
+    for (names, 0..) |name, index| {
+        assert(is_identifier(name));
+        if (index > 0) try command.appendSlice(arena, "; ");
+        try command.print(arena, "context {s}", .{name});
+    }
+    return command.items;
+}
+
+/// Names `context` can accept: plain identifiers only, first use of each.
+fn context_names(arena: std.mem.Allocator, defined: []const SymbolEntry) ![]const []const u8 {
+    assert(defined.len > 0);
+    var names: std.ArrayList([]const u8) = .empty;
+    for (defined) |entry| {
+        if (!is_identifier(entry.name)) continue;
+        var seen = false;
+        for (names.items) |existing| {
+            if (std.mem.eql(u8, existing, entry.name)) seen = true;
+        }
+        if (!seen) try names.append(arena, entry.name);
+    }
+    assert(names.items.len <= defined.len);
+    return names.items;
+}
+
+fn is_identifier(text: []const u8) bool {
+    if (text.len == 0) return false;
+    if (!std.ascii.isAlphabetic(text[0]) and text[0] != '_') return false;
+    for (text[1..]) |byte| {
+        if (!std.ascii.isAlphanumeric(byte) and byte != '_') return false;
+    }
+    return true;
+}
+
+/// Runs `context` for each defined function and appends the call sites.
+fn collect_context_edges(
+    engine: *Engine,
+    arena: std.mem.Allocator,
+    root: []const u8,
+    flag: ?[]const u8,
+    defined: []const SymbolEntry,
+    edges: *std.ArrayList(CallEdge),
+) !void {
+    if (defined.len == 0) return;
+    const names = try context_names(arena, defined);
+    if (names.len == 0) return;
+    const executed = try engine.run(arena, try context_argv(
+        arena,
+        engine.path,
+        try context_command(arena, names),
+        root,
+        flag,
+    ));
+    if (failed_run(executed)) return error.CallGraphUnavailable;
+    try parse_context(arena, executed.stdout, names, edges);
+    assert(edges.items.len <= executed.stdout.len);
+}
+
+/// The engine exits 0 even when it cannot read a path, so its stderr decides.
+fn failed_run(executed: Run) bool {
+    if (executed.status != 0) return true;
+    return std.mem.indexOf(u8, executed.stderr, "cannot open file") != null;
+}
+
+/// A rejected engine invocation; `main.zig` renders a non-zero status as a
+/// tool error and keeps the engine's own words.
+fn engine_failure(executed: Run) Reply {
+    const text = if (executed.stderr.len > 0) executed.stderr else executed.stdout;
+    return .{ .text = text, .status = 1 };
+}
+
+fn is_directory(engine: *Engine, path: []const u8) bool {
+    assert(path.len > 0);
+    if (std.Io.Dir.cwd().openDir(engine.io, path, .{})) |directory| {
+        directory.close(engine.io);
+        return true;
+    } else |_| {
+        return false;
+    }
+}
+
+/// Reads and deletes the Graphviz file named by the engine's `wrote: <path>
+/// (<n> nodes, <m> edges)` line, or null when `fcg` printed no file.
+fn read_dot_edges(
+    engine: *Engine,
+    arena: std.mem.Allocator,
+    stdout: []const u8,
+) !?[]CallEdge {
+    const path = dot_path(stdout) orelse return null;
+    defer std.Io.Dir.cwd().deleteFile(engine.io, path) catch {};
+    const text = std.Io.Dir.cwd().readFileAlloc(
+        engine.io,
+        path,
+        arena,
+        .limited(stdout_bytes_max),
+    ) catch return error.CallGraphUnreadable;
+    return try parse_dot(arena, text);
+}
+
+const dot_marker = "wrote: ";
+const dot_prefix = "/tmp/cobra_dot_";
+
+/// The path in the engine's `wrote: /tmp/cobra_dot_XXXX (n nodes, m edges)`.
+fn dot_path(stdout: []const u8) ?[]const u8 {
+    const marker = std.mem.indexOf(u8, stdout, dot_marker) orelse return null;
+    const rest = stdout[marker + dot_marker.len ..];
+    const end = std.mem.indexOfScalar(u8, rest, ' ') orelse return null;
+    const path = rest[0..end];
+    if (!std.mem.startsWith(u8, path, dot_prefix)) return null;
+    return path;
+}
+
+const SymbolEntry = struct {
+    name: []const u8,
+    kind: []const u8,
+    file: []const u8,
+    line: u32,
+    type: ?[]const u8 = null,
+};
+
+const SymbolsPayload = struct {
+    path: []const u8,
+    symbols: []const SymbolEntry,
+    not_reported: []const []const u8,
+};
+
+const CallNode = struct { name: []const u8, file: []const u8, line: u32 };
+
+const CallEdge = struct {
+    caller: []const u8,
+    callee: []const u8,
+    file: ?[]const u8 = null,
+    line: ?u32 = null,
+};
+
+const CallGraphPayload = struct {
+    root: []const u8,
+    command: []const u8,
+    functions: []const CallNode,
+    edges: []const CallEdge,
+};
+
+fn call_nodes(arena: std.mem.Allocator, defined: []const SymbolEntry) ![]const CallNode {
+    const nodes = try arena.alloc(CallNode, defined.len);
+    for (defined, nodes) |entry, *node| {
+        node.* = .{ .name = entry.name, .file = entry.file, .line = entry.line };
+    }
+    assert(nodes.len == defined.len);
+    return nodes;
+}
+
+fn parse_declarations(
+    arena: std.mem.Allocator,
+    text: []const u8,
+    entries: *std.ArrayList(SymbolEntry),
+) !void {
+    assert(entries.items.len <= text.len);
+    var lines = std.mem.splitScalar(u8, text, '\n');
+    while (lines.next()) |line| {
+        const entry = declaration_entry(line) orelse continue;
+        try entries.append(arena, entry);
+    }
+}
+
+/// One `<file>:<line>: <type> <name>` line from the engine's `declarations`.
+fn declaration_entry(line: []const u8) ?SymbolEntry {
+    const marker = std.mem.lastIndexOf(u8, line, ": ") orelse return null;
+    const location = line[0..marker];
+    const rest = line[marker + 2 ..];
+    if (std.mem.indexOfScalar(u8, rest, '\t') != null) return null;
+    const colon = std.mem.lastIndexOfScalar(u8, location, ':') orelse return null;
+    const file = std.mem.trim(u8, location[0..colon], " ");
+    const number = std.fmt.parseUnsigned(u32, location[colon + 1 ..], 10) catch return null;
+    const space = std.mem.indexOfScalar(u8, rest, ' ') orelse return null;
+    const type_name = rest[0..space];
+    const name = std.mem.trim(u8, rest[space + 1 ..], " \t");
+    if (file.len == 0 or type_name.len == 0 or name.len == 0) return null;
+    if (std.mem.indexOfScalar(u8, name, ' ') != null) return null;
+    const kind = declaration_kind(type_name);
+    const variable = std.mem.eql(u8, kind, "variable");
+    return .{
+        .name = name,
+        .kind = kind,
+        .file = file,
+        .line = number,
+        .type = if (variable) type_name else null,
+    };
+}
+
+fn declaration_kind(type_name: []const u8) []const u8 {
+    assert(type_name.len > 0);
+    if (std.mem.eql(u8, type_name, "struct")) return "struct";
+    if (std.mem.eql(u8, type_name, "union")) return "union";
+    if (std.mem.eql(u8, type_name, "enum")) return "enum";
+    return "variable";
+}
+
+fn parse_functions(
+    arena: std.mem.Allocator,
+    text: []const u8,
+    path: []const u8,
+    entries: *std.ArrayList(SymbolEntry),
+) !void {
+    assert(path.len > 0);
+    var lines = std.mem.splitScalar(u8, text, '\n');
+    while (lines.next()) |line| {
+        const entry = function_entry(line, path) orelse continue;
+        try entries.append(arena, entry);
+    }
+}
+
+/// One `<index>: <enclosing>():<tab><line><tab><name>` line from `fcts; l`.
+fn function_entry(line: []const u8, path: []const u8) ?SymbolEntry {
+    const first = std.mem.indexOfScalar(u8, line, '\t') orelse return null;
+    const rest = line[first + 1 ..];
+    const second = std.mem.indexOfScalar(u8, rest, '\t') orelse return null;
+    const number = std.fmt.parseUnsigned(u32, std.mem.trim(u8, rest[0..second], " "), 10) catch
+        return null;
+    const name = std.mem.trim(u8, rest[second + 1 ..], " \t");
+    if (name.len == 0) return null;
+    return .{ .name = name, .kind = "function", .file = path, .line = number };
+}
+
+/// Graphviz lines from `fcg`, `  caller_ -> callee_;`. Node ids carry one
+/// trailing underscore that is not part of the function name.
+fn parse_dot(arena: std.mem.Allocator, text: []const u8) ![]CallEdge {
+    var edges: std.ArrayList(CallEdge) = .empty;
+    var lines = std.mem.splitScalar(u8, text, '\n');
+    while (lines.next()) |line| {
+        const arrow = std.mem.indexOf(u8, line, " -> ") orelse continue;
+        const rest = line[arrow + 4 ..];
+        const semicolon = std.mem.indexOfScalar(u8, rest, ';') orelse continue;
+        const caller = strip_node(line[0..arrow]);
+        const callee = strip_node(rest[0..semicolon]);
+        if (caller.len == 0 or callee.len == 0) continue;
+        try edges.append(arena, .{ .caller = caller, .callee = callee });
+    }
+    assert(edges.items.len <= text.len);
+    return edges.items;
+}
+
+fn strip_node(text: []const u8) []const u8 {
+    const trimmed = std.mem.trim(u8, text, " ");
+    if (std.mem.endsWith(u8, trimmed, "_")) return trimmed[0 .. trimmed.len - 1];
+    return trimmed;
+}
+
+/// Parses the `context` blocks for `names`, in the order they were asked for:
+///
+///     a.c:3-5
+///     calls:
+///         a.c:4: helper()
+///     is called by:
+///
+/// Only the `calls:` section is used; every defined caller reports its own
+/// callees, so the callers section would repeat the same edges.
+fn parse_context(
+    arena: std.mem.Allocator,
+    text: []const u8,
+    names: []const []const u8,
+    edges: *std.ArrayList(CallEdge),
+) !void {
+    assert(names.len > 0);
+    const State = enum { outside, calls };
+    var state: State = .outside;
+    var caller: ?[]const u8 = null;
+    var next: usize = 0;
+    var lines = std.mem.splitScalar(u8, text, '\n');
+    while (lines.next()) |line| {
+        if (std.mem.eql(u8, line, "is called by:")) {
+            state = .outside;
+            continue;
+        }
+        if (std.mem.eql(u8, line, "calls:")) {
+            state = if (caller != null) .calls else .outside;
+            continue;
+        }
+        if (line.len == 0) continue;
+        if (line[0] != '\t') {
+            caller = if (next < names.len) names[next] else null;
+            next += 1;
+            state = .outside;
+            continue;
+        }
+        if (state != .calls) continue;
+        const target = callee_entry(line[1..]) orelse continue;
+        try edges.append(arena, .{
+            .caller = caller.?,
+            .callee = target.name,
+            .file = target.file,
+            .line = target.line,
+        });
+    }
+    assert(next <= names.len + 1);
+}
+
+const CallTarget = struct { name: []const u8, file: []const u8, line: u32 };
+
+/// One `<file>:<line>: <name>()` line from a `context` block.
+fn callee_entry(text: []const u8) ?CallTarget {
+    const tab = std.mem.indexOfScalar(u8, text, '\t') orelse text.len;
+    const head = text[0..tab];
+    if (!std.mem.endsWith(u8, head, "()")) return null;
+    const marker = std.mem.lastIndexOf(u8, head, ": ") orelse return null;
+    const location = head[0..marker];
+    const name = head[marker + 2 .. head.len - 2];
+    const colon = std.mem.lastIndexOfScalar(u8, location, ':') orelse return null;
+    const file = std.mem.trim(u8, location[0..colon], " ");
+    const number = std.fmt.parseUnsigned(u32, location[colon + 1 ..], 10) catch return null;
+    if (file.len == 0 or name.len == 0) return null;
+    return .{ .name = name, .file = file, .line = number };
+}
+
 fn array_contains(haystack: []const []const u8, needle: []const u8) bool {
     assert(needle.len > 0);
     for (haystack) |item| {
@@ -476,11 +1004,34 @@ const go_rules =
     "pe loop_bound: for {\n" ++
     "ps json loop_bound\n";
 
+/// C-like loop bounds with no allocation rule: managed or optional-GC
+/// languages (D, C#, Kotlin, Swift) must not report static-allocation findings.
+const c_like_rules =
+    "# Zibra default review candidates (MCP built-in subset).\n" ++
+    "pe loop_bound: while ( [1 true] )\n" ++
+    "ps json loop_bound\n" ++
+    "pe loop_bound: for ( \\; \\; )\n" ++
+    "ps json loop_bound\n";
+
+const zig_rules =
+    "# Zibra default Zig review candidates (MCP built-in subset).\n" ++
+    "pe allocation: [alloc free] (\n" ++
+    "ps json allocation\n" ++
+    "pe loop_bound: while ( [true 1] )\n" ++
+    "ps json loop_bound\n";
+
+const odin_rules =
+    "# Zibra default Odin review candidates (MCP built-in subset).\n" ++
+    "pe allocation: [make delete] (\n" ++
+    "ps json allocation\n" ++
+    "pe loop_bound: for {\n" ++
+    "ps json loop_bound\n";
+
 const no_rules =
     "# This language has no code rules; line width is checked outside the engine.\n";
 
 test "the registry names the supported languages exactly once" {
-    try std.testing.expectEqual(@as(usize, 11), languages().len);
+    try std.testing.expectEqual(@as(usize, 18), languages().len);
     // Aliases reach the registry's canonical spelling, so `cpp` still selects
     // the C++ token map after the descriptor took its language's own name.
     const cpp = language_by_name("cpp") orelse return error.MissingCpp;
@@ -505,4 +1056,58 @@ test "paths select a language and scripts declare a JSON set name" {
     try std.testing.expectEqualStrings("python", language_by_path("a/b.py").?.name);
     try std.testing.expect(language_by_path("a/b.unknown") == null);
     try std.testing.expect(std.mem.indexOf(u8, c_rules, "ps json allocation") != null);
+}
+
+test "a declarations line becomes a typed symbol entry" {
+    const point = declaration_entry("a.c:4: struct point") orelse return error.Unparsed;
+    try std.testing.expectEqualStrings("point", point.name);
+    try std.testing.expectEqualStrings("struct", point.kind);
+    try std.testing.expectEqual(@as(u32, 4), point.line);
+    try std.testing.expect(point.type == null);
+    const counter = declaration_entry("a.c:8: int counter") orelse return error.Unparsed;
+    try std.testing.expectEqualStrings("variable", counter.kind);
+    try std.testing.expectEqualStrings("int", counter.type.?);
+    // Lines the engine prints for other commands are not declarations.
+    try std.testing.expect(declaration_entry("  1:       helper():\t    11 \thelper") == null);
+    try std.testing.expect(declaration_entry("11:") == null);
+}
+
+test "an fcts list line becomes a function entry" {
+    const entry = function_entry("  2:       caller():\t    13 \tcaller", "a.c") orelse
+        return error.Unparsed;
+    try std.testing.expectEqualStrings("caller", entry.name);
+    try std.testing.expectEqualStrings("function", entry.kind);
+    try std.testing.expectEqual(@as(u32, 13), entry.line);
+    try std.testing.expect(function_entry("13:", "a.c") == null);
+}
+
+test "fcg Graphviz text becomes caller and callee edges" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const dot = "digraph fcg {\n  xchange_ -> ctokens_;\t// :: \n  r_apply_ -> apply_;\n}\n";
+    const edges = try parse_dot(arena, dot);
+    try std.testing.expectEqual(@as(usize, 2), edges.len);
+    try std.testing.expectEqualStrings("xchange", edges[0].caller);
+    try std.testing.expectEqualStrings("ctokens", edges[0].callee);
+    try std.testing.expect(edges[0].file == null);
+    // The engine's `wrote:` line names the file; anything else is not ours.
+    const stdout = "wrote: /tmp/cobra_dot_bABjKk (197 nodes, 315 edges)\n";
+    try std.testing.expectEqualStrings("/tmp/cobra_dot_bABjKk", dot_path(stdout).?);
+    try std.testing.expect(dot_path("no graph here\n") == null);
+}
+
+test "context output becomes call sites for the asked function" {
+    var arena_state = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const text = "a.c:3-5\ncalls:\n\ta.c:4: helper()\nis called by:\n\ta.c:7: main()\n";
+    var edges: std.ArrayList(CallEdge) = .empty;
+    try parse_context(arena, text, &.{"caller"}, &edges);
+    try std.testing.expectEqual(@as(usize, 1), edges.items.len);
+    try std.testing.expectEqualStrings("caller", edges.items[0].caller);
+    try std.testing.expectEqualStrings("helper", edges.items[0].callee);
+    try std.testing.expectEqual(@as(u32, 4), edges.items[0].line.?);
+    try std.testing.expect(is_identifier("main_v2"));
+    try std.testing.expect(!is_identifier("operator+"));
 }

@@ -4,9 +4,11 @@
 //!
 //! `src/cobra_prep.c` defines `main`. The translated unit therefore emits
 //! `pub export fn main(argc, argv) c_int`, which occupies the process entry
-//! symbol. Zibra now needs its own entry (`main.zig`) to dispatch `zibra mcp`
-//! to the MCP server before Cobra sees the arguments, so the translated
-//! function is renamed to `cobra_main` and called from there.
+//! symbol. Zibra needs its own entry (`main.zig`) to dispatch `zibra mcp` to
+//! the MCP server before Cobra sees the arguments, so the translated function
+//! keeps its body, arguments and return value but is exported under
+//! `zibra_engine_entry`. The CLI calls it directly; the auxiliary applications
+//! that reuse Cobra's `main` resolve it by that name.
 //!
 //! The rename is call-graph neutral: the C body, its arguments and its return
 //! value are untouched, so Cobra's command line, diagnostics and exit status
@@ -19,7 +21,7 @@ pub const target_unit = "src/cobra_prep.c";
 
 /// The translated spelling before and after the rename.
 pub const before = "pub export fn main(";
-pub const after = "pub fn zibra_engine_main(";
+pub const after = "pub export fn zibra_engine_entry(";
 
 /// Renames the exported entry in the engine's root unit, and only there.
 /// Every other unit is returned byte-identical.
@@ -44,7 +46,7 @@ test "rename frees the process entry symbol in the root unit" {
     defer allocator.free(out);
     try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, out, after));
     try std.testing.expectEqual(@as(usize, 0), std.mem.count(u8, out, before));
-    try std.testing.expectEqual(@as(usize, 0), std.mem.count(u8, out, "pub export fn"));
+    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, out, "pub export fn"));
 }
 
 test "rename leaves other units byte-identical" {

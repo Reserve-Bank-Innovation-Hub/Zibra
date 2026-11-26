@@ -309,7 +309,13 @@ fn aggregate(
     assert(name.len <= 64 * 1024 * 1024);
     assert(parts.len <= 64 * 1024 * 1024);
     var source: std.Io.Writer.Allocating = .init(b.allocator);
-    const main_decl = "pub const main = @import(\"generated/src/cobra_prep.zig\").main;\n";
+    // The engine entry is exported as `zibra_engine_entry` (tools/entry_name.zig)
+    // so the real CLI can own `main` and dispatch `zibra mcp`. A probe that
+    // builds the engine itself forwards; an auxiliary application that reuses
+    // Cobra's entry through the frontend library calls it by that name.
+    const main_decl = "pub export fn main(argc: c_int, argv: [*c][*c]u8) c_int {\n" ++
+        "    return @import(\"generated/src/cobra_prep.zig\").zibra_engine_entry(argc, argv);\n" ++
+        "}\n";
     const extern_decl = "pub extern fn main(c_int, [*c][*c]u8) c_int;\n";
     source.writer.writeAll(if (is_main) main_decl else extern_decl) catch @panic("OOM");
     source.writer.writeAll("comptime {\n") catch @panic("OOM");

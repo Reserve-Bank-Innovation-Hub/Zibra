@@ -4374,7 +4374,7 @@ else => unreachable,
 }
 }
 
-pub fn zibra_engine_main(arg_argc: c_int, arg_argv: [*c][*c]u8) c_int {
+pub export fn zibra_engine_entry(arg_argc: c_int, arg_argv: [*c][*c]u8) c_int {
 var __zibra_v16165_argc: @TypeOf(arg_argc) = undefined;
 var __zibra_v16171_argv: @TypeOf(arg_argv) = undefined;
 var __zibra_v16178_i: c_int = undefined;

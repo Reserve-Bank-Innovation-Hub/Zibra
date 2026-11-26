@@ -36,11 +36,18 @@ const classFromText = token_class.fromText;
 
 pub const c = @import("c.zig").language;
 pub const cpp = @import("cpp.zig").language;
+pub const objective_c = @import("objc.zig").language;
 pub const ada = @import("ada.zig").language;
 pub const java = @import("java.zig").language;
 pub const python = @import("python.zig").language;
 pub const rust = @import("rust.zig").language;
 pub const go = @import("go.zig").language;
+pub const zig = @import("zig.zig").language;
+pub const odin = @import("odin.zig").language;
+pub const d = @import("d.zig").language;
+pub const csharp = @import("csharp.zig").language;
+pub const kotlin = @import("kotlin.zig").language;
+pub const swift = @import("swift.zig").language;
 pub const javascript = @import("javascript.zig").language;
 pub const typescript = @import("typescript.zig").language;
 pub const json = @import("json.zig").language;
@@ -48,10 +55,30 @@ pub const plain = @import("plain.zig").language;
 
 /// Every shipped language. Adding a language is one file plus one line here.
 pub const all = [_]Language{
-    c,     cpp, ada,        java,       python,
-    rust,  go,  javascript, typescript, json,
-    plain,
+    c,          cpp,    objective_c, ada,   java,
+    python,     rust,   go,          zig,   odin,
+    d,          csharp, kotlin,      swift, javascript,
+    typescript, json,   plain,
 };
+
+comptime {
+    @setEvalBranchQuota(100_000);
+    // Names and extensions are unique, so `byName` and `byExtension` have one
+    // answer each. This is the check that would catch, for example, giving
+    // Objective-C `.h`: C owns `.h`, `.m`/`.mm` belong to Objective-C.
+    for (&all, 0..) |*language, index| {
+        assert(language.name.len > 0);
+        assert(language.extensions.len > 0);
+        for (all[0..index]) |earlier| {
+            assert(!std.ascii.eqlIgnoreCase(earlier.name, language.name));
+            for (earlier.extensions) |taken| {
+                for (language.extensions) |claimed| {
+                    assert(!std.ascii.eqlIgnoreCase(taken, claimed));
+                }
+            }
+        }
+    }
+}
 
 /// The language with this name, compared case-insensitively; null if none.
 pub fn byName(name: []const u8) ?*const Language {
@@ -196,8 +223,11 @@ test "every class the C sources emit is modelled" {
 }
 
 test "registry: every language is reachable by name and by each extension" {
-    try std.testing.expectEqual(@as(usize, 11), all.len);
+    try std.testing.expectEqual(@as(usize, 18), all.len);
     for (&all, 0..) |*language, index| {
+        // Every descriptor is structurally sound, including the seven restored
+        // for the LSP (Zig, Odin, D, C#, Kotlin, Swift, Objective-C).
+        try lang.validate(language);
         try std.testing.expectEqual(language, byName(language.name).?);
         try std.testing.expect(byNameUpper(language.name));
         // Unique names: the first match must be this same descriptor.
@@ -219,6 +249,36 @@ test "registry: every language is reachable by name and by each extension" {
     }
     try std.testing.expectEqual(@as(?*const Language, null), byName("cobol"));
     try std.testing.expectEqual(@as(?*const Language, null), byExtension("cob"));
+}
+
+test "registry: the seven restored languages keep their extensions" {
+    const restored = [_]struct { name: []const u8, extensions: []const []const u8 }{
+        .{ .name = "objective-c", .extensions = &.{ "m", "mm" } },
+        .{ .name = "zig", .extensions = &.{"zig"} },
+        .{ .name = "odin", .extensions = &.{"odin"} },
+        .{ .name = "d", .extensions = &.{ "d", "di" } },
+        .{ .name = "csharp", .extensions = &.{"cs"} },
+        .{ .name = "kotlin", .extensions = &.{ "kt", "kts" } },
+        .{ .name = "swift", .extensions = &.{"swift"} },
+    };
+    for (restored) |expected| {
+        const descriptor = byName(expected.name) orelse return error.LanguageMissing;
+        try lang.validate(descriptor);
+        try std.testing.expectEqual(expected.extensions.len, descriptor.extensions.len);
+        for (expected.extensions) |extension| {
+            try std.testing.expectEqual(descriptor, byExtension(extension).?);
+            try std.testing.expect(descriptor.acceptsExtension(extension));
+        }
+        // Each caveat is presentable: a label and a sentence.
+        try std.testing.expect(descriptor.advisories.len > 0);
+        for (descriptor.advisories) |advisory| {
+            try std.testing.expect(advisory.label.len > 0);
+            try std.testing.expect(advisory.detail.len > 20);
+        }
+    }
+    // C keeps `.h`; Objective-C never claims it.
+    try std.testing.expectEqual(byName("c").?, byExtension("h").?);
+    try std.testing.expect(!byName("objective-c").?.acceptsExtension("h"));
 }
 
 fn byNameUpper(name: []const u8) bool {

@@ -21,9 +21,10 @@ const lexer_number = @import("lexer_number.zig");
 const lexer_name = @import("lexer_name.zig");
 const split_output = @import("split_output.zig");
 const thread_limit = @import("thread_limit.zig");
+const ruleset_extension = @import("ruleset_extension.zig");
 const entry_assertions = @import("generated_entry_assertions.zig");
-const return_assertions = @import("generated_return_assertions.zig");
 const entry_name = @import("entry_name.zig");
+const return_assertions = @import("generated_return_assertions.zig");
 
 /// The pinned Cobra distribution has exactly this many C translation units.
 pub const unit_count = 56;
@@ -92,14 +93,11 @@ pub fn main(init: std.process.Init) !void {
     const sources = try source_list(init.io, allocator);
     assert(sources.len == unit_count);
     var report = std.ArrayList(u8).empty;
-    // The report has a known upper bound; reserving it up front avoids the
-    // growth path entirely (56 units, ~1 KiB each).
-    try report.ensureTotalCapacity(allocator, unit_count * 2048);
     for (sources) |path| {
         // Each unit's intermediates are released before the next unit starts.
         var unit_arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
         defer unit_arena.deinit();
-        try translate_unit(unit_arena.allocator(), init.io, &config, path, &report);
+        try translate_unit(unit_arena.allocator(), allocator, init.io, &config, path, &report);
     }
     assert(std.mem.count(u8, report.items, "\tplain_char_signed=") == unit_count);
     // Validate every unit before replacing any production-generated file.
@@ -188,6 +186,7 @@ pub fn source_list(io: std.Io, allocator: std.mem.Allocator) ![]const []const u8
 /// Runs every stage for one upstream unit and stages its generated Zig file.
 fn translate_unit(
     allocator: std.mem.Allocator,
+    report_allocator: std.mem.Allocator,
     io: std.Io,
     config: *const Config,
     path: []const u8,
@@ -236,6 +235,7 @@ fn translate_unit(
     const variadic_bodies = prepared.functions.len;
     try write_report_line(
         allocator,
+        report_allocator,
         io,
         config,
         paths,
@@ -390,6 +390,41 @@ fn translate(
     return translated;
 }
 
+/// Pre-lowering splits, in a fixed order. Each pass count-checks its own source
+/// shape and returns its input unchanged for unrelated units.
+fn pre_lowering(
+    allocator: std.mem.Allocator,
+    translated: []const u8,
+    unit: Translation,
+) ![]const u8 {
+    const split_usage = try split_output.split(
+        allocator,
+        try allocator.dupeSentinel(u8, translated, 0),
+        unit.path,
+    );
+    assert(split_usage.helpers == 0 or
+        std.mem.eql(u8, unit.path, "src/cobra_prep.c") or
+        std.mem.eql(u8, unit.path, "src/cobra_lib.c"));
+    const bounded = try thread_limit.bound(allocator, split_usage.output, unit.path);
+    // `.zibra` is an accepted `-f` extension beside `.cobra` and `.def`.
+    const rulesets = try ruleset_extension.repair(allocator, bounded, unit.path);
+    const entry = try entry_assertions.apply(allocator, rulesets, unit.path);
+    const post = try return_assertions.apply(allocator, entry, unit.path);
+    // The engine entry becomes `zibra_engine_entry`, so the CLI owns `main`
+    // and can dispatch `zibra mcp` before Cobra sees the arguments.
+    const renamed = try entry_name.rename(allocator, post, unit.path);
+    const split_number = try lexer_number.repair(allocator, renamed, unit.path);
+    const platform: lexer_name.Platform = switch (unit.target) {
+        .linux => .linux,
+        .macos => .macos,
+        .windows => .windows,
+    };
+    const split_name = try lexer_name.repair(allocator, split_number, unit.path, platform);
+    assert(split_name.replacements ==
+        @intFromBool(std.mem.eql(u8, unit.path, "src/cobra_lex.c")));
+    return split_name.output;
+}
+
 /// The post-translation stages, in order: restore asm aliases, lower goto
 /// markers, target repairs, pinned common repairs, the Windows entry-point
 /// name, marker declaration removal and the Windows provenance banner.
@@ -403,30 +438,8 @@ pub fn finish_unit(allocator: std.mem.Allocator, unit: Translation) !Finished {
         .windows => try darwin.restore_coff_aliases(allocator, unit.prepared, translated_z),
         .linux => .{ .output = unit.translated, .declarations = 0, .renamed = 0 },
     };
-    // Pre-lowering splits, in a fixed order. Each pass count-checks its own
-    // source shape and returns its input unchanged for unrelated units.
-    const split_usage = try split_output.split(
-        allocator,
-        try allocator.dupeSentinel(u8, aliases.output, 0),
-        unit.path,
-    );
-    assert(split_usage.helpers == 0 or
-        std.mem.eql(u8, unit.path, "src/cobra_prep.c") or
-        std.mem.eql(u8, unit.path, "src/cobra_lib.c"));
-    const bounded = try thread_limit.bound(allocator, split_usage.output, unit.path);
-    const entry = try entry_assertions.apply(allocator, bounded, unit.path);
-    const post = try return_assertions.apply(allocator, entry, unit.path);
-    const renamed_entry = try entry_name.rename(allocator, post, unit.path);
-    const split_number = try lexer_number.repair(allocator, renamed_entry, unit.path);
-    const platform: lexer_name.Platform = switch (unit.target) {
-        .linux => .linux,
-        .macos => .macos,
-        .windows => .windows,
-    };
-    const split_name = try lexer_name.repair(allocator, split_number, unit.path, platform);
-    assert(split_name.replacements ==
-        @intFromBool(std.mem.eql(u8, unit.path, "src/cobra_lex.c")));
-    const lowered = try lower(allocator, try allocator.dupeSentinel(u8, split_name.output, 0));
+    const pre_lowered = try pre_lowering(allocator, aliases.output, unit);
+    const lowered = try lower(allocator, try allocator.dupeSentinel(u8, pre_lowered, 0));
     const repaired = switch (unit.target) {
         .macos => try darwin.fix(allocator, lowered, unit.path),
         .windows => try windows_tools.fix(
@@ -466,8 +479,11 @@ pub fn finish_unit(allocator: std.mem.Allocator, unit: Translation) !Finished {
     return .{ .output = output, .aliases = aliases };
 }
 
+/// `report_allocator` outlives every unit; the report must not grow in the
+/// per-unit arena that is released after the line is written.
 fn write_report_line(
     allocator: std.mem.Allocator,
+    report_allocator: std.mem.Allocator,
     io: std.Io,
     config: *const Config,
     paths: UnitPaths,
@@ -487,7 +503,7 @@ fn write_report_line(
     );
     std.crypto.hash.sha2.Sha256.hash(source_bytes, &source_hash, .{});
     std.crypto.hash.sha2.Sha256.hash(finished.output, &output_hash, .{});
-    try report.print(allocator, "translated\t{s}\t{s}\tbodies={d}\tfinal_bodies={d}" ++
+    try report.print(report_allocator, "translated\t{s}\t{s}\tbodies={d}\tfinal_bodies={d}" ++
         "\tsource_sha256={s}\toutput_sha256={s}", .{
         paths.source,
         paths.output,
@@ -498,18 +514,18 @@ fn write_report_line(
     });
     const aliases = finished.aliases;
     switch (config.target) {
-        .macos => try report.print(allocator, "\tasm_declarations={d}\tasm_renamed={d}" ++
+        .macos => try report.print(report_allocator, "\tasm_declarations={d}\tasm_renamed={d}" ++
             "\tunused_unavailable_header_prototypes={d}", .{
             aliases.declarations, aliases.renamed, aliases.unavailable_prototypes,
         }),
         .windows => try report.print(
-            allocator,
+            report_allocator,
             "\tasm_declarations={d}\tasm_renamed={d}\tvariadic_bodies={d}",
             .{ aliases.declarations, aliases.renamed, variadic_bodies },
         ),
         .linux => {},
     }
-    try report.print(allocator, "\tplain_char_signed={}\n", .{config.signed_char});
+    try report.print(report_allocator, "\tplain_char_signed={}\n", .{config.signed_char});
     assert(report.items.len > report_len);
     assert(report.items[report.items.len - 1] == '\n');
 }

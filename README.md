@@ -65,8 +65,15 @@ lettering. Alternate logo drafts have been removed.
 
 The [Tiger Style ruleset](TIGER_STYLE.md) applies to implementation work, including
 the translated engine. Run its C/C++ review patterns with
-`zig-out/bin/zibra -n -f rules/main/tiger_style.cobra file.c`.
+`zig-out/bin/zibra -n -f rules/main/tiger_style.zibra file.c`.
 These checks assist review; full Tiger Style conformance remains unfinished.
+
+Zibra's own rulesets use the `.zibra` extension (`rules/main/tiger_style.zibra`,
+`reference/rules/tiger/*.zibra`, and the editor server's language scripts). The
+pinned Cobra rules kept for provenance and reference parity stay `.cobra` under
+`upstream/rules/`. The resolver accepts both: a `-f` target that already ends in
+`.zibra`, `.cobra` or `.def` is used as written, and anything else gets `.cobra`
+appended exactly as before.
 
 The translated engine also carries opt-in Zibra extensions that the pinned Cobra
 lacks, applied by `tools/extend.zig` and off unless a rule script enables them.

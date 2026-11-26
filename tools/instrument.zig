@@ -22,6 +22,11 @@ pub fn main(init: std.process.Init) !void {
     const allocator = init.arena.allocator();
     try std.Io.Dir.cwd().createDirPath(io, root ++ "/generated/src");
     try instrument_generated(io, allocator);
+    // The CLI dispatches `zibra mcp` before Cobra runs, so the trace tree needs
+    // the same `src/` modules to link; copy them verbatim.
+    for ([_][]const u8{ "core", "lang", "mcp", "stdx" }) |dir| {
+        try copy_module_tree(io, allocator, dir);
+    }
     try instrument_main(io, allocator);
     const cwd = std.Io.Dir.cwd();
     try cwd.copyFile("tests/thread_trace.zig", cwd, root ++ "/thread_trace.zig", io, .{});
@@ -92,6 +97,35 @@ fn rewrite_generated(
     // Every replacement inserts a prefix, so the output never shrinks.
     assert(output.len >= source.len);
     return output;
+}
+
+/// True when `path` is `name/…` or `name` itself.
+fn is_under(path: []const u8, name: []const u8) bool {
+    assert(name.len > 0);
+    if (!std.mem.startsWith(u8, path, name)) return false;
+    return path.len == name.len or path[name.len] == '/';
+}
+
+/// Copies `src/<name>` into `<root>/src/<name>` so relative imports between
+/// the modules resolve exactly as they do in the production tree.
+fn copy_module_tree(io: std.Io, allocator: std.mem.Allocator, name: []const u8) !void {
+    assert(name.len > 0);
+    var dir = try std.Io.Dir.cwd().openDir(io, "src", .{ .iterate = true });
+    defer dir.close(io);
+    var walker = try dir.walk(allocator);
+    defer walker.deinit();
+    var copied: usize = 0;
+    while (try walker.next(io)) |entry| {
+        if (entry.kind != .file) continue;
+        if (!std.mem.endsWith(u8, entry.path, ".zig")) continue;
+        if (!is_under(entry.path, name)) continue;
+        const source = try dir.readFileAlloc(io, entry.path, allocator, .limited(generated_bytes_max));
+        const dest = try std.fmt.allocPrint(allocator, "{s}/src/{s}", .{ root, entry.path });
+        try std.Io.Dir.cwd().createDirPath(io, std.fs.path.dirname(dest).?);
+        try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = dest, .data = source });
+        copied += 1;
+    }
+    assert(copied > 0);
 }
 
 /// Copies main.zig into the trace tree with the tracing shims referenced.

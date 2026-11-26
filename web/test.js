@@ -429,7 +429,7 @@ test('web UI reaches parity with the Cobra Tk GUI', async t => {
         assert.equal(review.json.findings[0].category, 'memory');
 
         const human = await json('/api/review', {
-            language: 'zig', mode: 'human', source: 'pub fn f(){var a=1;}', path: null,
+            language: 'c', mode: 'human', source: 'int f(void){char *p=malloc(8);}', path: null,
         }, 'POST');
         assert.ok(human.json.findings.length >= 1 && human.json.findings.length <= 10);
 

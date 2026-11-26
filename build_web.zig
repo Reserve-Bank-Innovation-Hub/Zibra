@@ -15,6 +15,12 @@ pub fn add_web(b: *std.Build, engine: *std.Build.Step.Compile) *std.Build.Step {
         .root_source_file = b.path("integrations/server/backend.zig"),
         .target = b.graph.host,
         .optimize = .ReleaseSafe,
+        // The one language registry; `integrations/server` is outside `src/`.
+        .imports = &.{.{ .name = "lang", .module = b.createModule(.{
+            .root_source_file = b.path("src/lang/root.zig"),
+            .target = b.graph.host,
+            .optimize = .ReleaseSafe,
+        }) }},
     });
     const server = b.addExecutable(.{
         .name = "zibra-web",

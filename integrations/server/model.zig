@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 const std = @import("std");
 const assert = std.debug.assert;
+const lang = @import("lang");
 
 pub const document_max = 64;
 pub const source_bytes_max = 1024 * 1024;
@@ -9,158 +10,60 @@ pub const finding_max = 16384;
 pub const uri_bytes_max = 8192;
 pub const Mode = enum { human, agentic };
 
-/// How a language manages heap memory. The static-allocation rule (reserve memory
-/// during initialization) applies only to manual memory management; ownership-
-/// managed (Rust) and garbage-collected or reference-counted languages are exempt.
-pub const Memory = enum { manual, ownership, garbage_collected };
+/// A reviewed language is a descriptor from the one registry
+/// (`src/lang/registry.zig`): names, extensions and advisories have no second
+/// copy here, so a language added to the registry is reviewed by this server
+/// without a code change. `rules.zig` adds only the engine invocation facts.
+///
+/// Descriptors are compile-time constants, so each module may hold its own copy
+/// of one; they are compared by `name`, never by pointer.
+pub const Language = lang.Language;
+pub const Advisory = lang.Advisory;
 
-/// Reviewed languages. Every language is analyzed by the Cobra engine with
-/// per-language rules (see rules.zig); only line width is checked outside it.
-pub const Language = enum {
-    c,
-    cpp,
-    objective_c,
-    objective_cpp,
-    zig,
-    ada,
-    odin,
-    rust,
-    go,
-    d,
-    java,
-    csharp,
-    kotlin,
-    swift,
-    javascript,
-    typescript,
-    python,
+/// Most advisories one language may declare; the review output is sized by it.
+pub const advisories_max = lang.language.AdvisorySet.capacity;
 
-    /// LSP `languageId` spellings used by VS Code, Neovim (file types), Helix and Zed.
-    const ids = [_]struct { []const u8, Language }{
-        .{ "c", .c },
-        .{ "c++", .cpp },
-        .{ "cpp", .cpp },
-        .{ "cuda-cpp", .cpp },
-        .{ "cuda", .cpp },
-        .{ "objective-c", .objective_c },
-        .{ "objc", .objective_c },
-        .{ "objective-cpp", .objective_cpp },
-        .{ "objcpp", .objective_cpp },
-        .{ "zig", .zig },
-        .{ "ada", .ada },
-        .{ "odin", .odin },
-        .{ "rust", .rust },
-        .{ "go", .go },
-        .{ "d", .d },
-        .{ "java", .java },
-        .{ "csharp", .csharp },
-        .{ "cs", .csharp },
-        .{ "c-sharp", .csharp },
-        .{ "kotlin", .kotlin },
-        .{ "swift", .swift },
-        .{ "javascript", .javascript },
-        .{ "js", .javascript },
-        .{ "javascriptreact", .javascript },
-        .{ "jsx", .javascript },
-        .{ "typescript", .typescript },
-        .{ "typescriptreact", .typescript },
-        .{ "tsx", .typescript },
-        .{ "python", .python },
-    };
-
-    /// File extensions for the `--review` CLI.
-    const extensions = [_]struct { []const u8, Language }{
-        .{ ".zig", .zig },
-        .{ ".cpp", .cpp },
-        .{ ".cc", .cpp },
-        .{ ".cxx", .cpp },
-        .{ ".c++", .cpp },
-        .{ ".hpp", .cpp },
-        .{ ".hh", .cpp },
-        .{ ".hxx", .cpp },
-        .{ ".h++", .cpp },
-        .{ ".cu", .cpp },
-        .{ ".cuh", .cpp },
-        .{ ".m", .objective_c },
-        .{ ".mm", .objective_cpp },
-        .{ ".adb", .ada },
-        .{ ".ads", .ada },
-        .{ ".ada", .ada },
-        .{ ".odin", .odin },
-        .{ ".rs", .rust },
-        .{ ".go", .go },
-        .{ ".d", .d },
-        .{ ".di", .d },
-        .{ ".java", .java },
-        .{ ".cs", .csharp },
-        .{ ".kt", .kotlin },
-        .{ ".kts", .kotlin },
-        .{ ".swift", .swift },
-        .{ ".js", .javascript },
-        .{ ".mjs", .javascript },
-        .{ ".cjs", .javascript },
-        .{ ".jsx", .javascript },
-        .{ ".ts", .typescript },
-        .{ ".mts", .typescript },
-        .{ ".cts", .typescript },
-        .{ ".tsx", .typescript },
-        .{ ".py", .python },
-        .{ ".pyi", .python },
-    };
-
-    pub fn from_id(id: []const u8) ?Language {
-        for (ids) |entry| if (std.mem.eql(u8, id, entry[0])) return entry[1];
-        return null;
-    }
-
-    /// Unknown extensions are C, as before, so existing invocations keep their meaning.
-    pub fn from_path(path: []const u8) Language {
-        for (extensions) |entry| if (std.mem.endsWith(u8, path, entry[0])) return entry[1];
-        return .c;
-    }
-
-    pub fn memory(language: Language) Memory {
-        return switch (language) {
-            .c, .cpp, .objective_c, .objective_cpp, .zig, .ada, .odin => .manual,
-            .rust => .ownership,
-            .go,
-            .d,
-            .java,
-            .csharp,
-            .kotlin,
-            .swift,
-            .javascript,
-            .typescript,
-            .python,
-            => .garbage_collected,
-        };
-    }
-
-    /// The engine's token map for the language. Languages without their own map
-    /// use the default C map, whose tokens cover C-like syntax.
-    pub fn engine_flag(language: Language) ?[]const u8 {
-        return switch (language) {
-            .cpp, .objective_cpp => "-C++",
-            .ada => "-Ada",
-            .java => "-Java",
-            .python => "-Python",
-            else => null,
-        };
-    }
-
-    comptime {
-        @setEvalBranchQuota(10_000);
-        // Every language is reachable from an editor and from the CLI.
-        for (std.enums.values(Language)) |language| {
-            var by_id = false;
-            for (ids) |entry| by_id = by_id or entry[1] == language;
-            var by_extension = language == .c;
-            for (extensions) |entry| by_extension = by_extension or entry[1] == language;
-            assert(by_id);
-            assert(by_extension);
-        }
-    }
+/// One reviewed language as a client sees it: the registry's own fields, so
+/// `zibra/languages` and `tests.zig` cannot drift from the registry.
+pub const LanguageInfo = struct {
+    name: []const u8,
+    extensions: []const []const u8,
+    advisories: []const Advisory,
 };
+
+const language_table = table: {
+    var entries: [lang.registry.all.len]LanguageInfo = undefined;
+    for (&lang.registry.all, 0..) |*descriptor, index| entries[index] = .{
+        .name = descriptor.name,
+        .extensions = descriptor.extensions,
+        .advisories = descriptor.advisories,
+    };
+    break :table entries;
+};
+
+/// Every language this server reviews, in registry order.
+pub fn languages() []const LanguageInfo {
+    return &language_table;
+}
+
+/// The descriptor an editor's `languageId` names, through the registry's alias
+/// layer, so the wire spellings `cpp`, `cuda`, `jsx` and `tsx` reach `c++`,
+/// `javascript` and `typescript`. A spelling no descriptor answers is an error:
+/// reported to the client, never guessed and never a panic.
+pub fn language_from_id(id: []const u8) error{UnsupportedLanguage}!*const Language {
+    assert(id.len <= std.fs.max_path_bytes);
+    return lang.advisory.lookup(id) orelse error.UnsupportedLanguage;
+}
+
+/// The descriptor owning `path`'s extension, or C when the registry has none:
+/// unknown extensions are C, as before, so existing `--review` invocations keep
+/// their meaning.
+pub fn language_from_path(path: []const u8) *const Language {
+    assert(path.len > 0);
+    const extension = std.fs.path.extension(path);
+    return lang.registry.byExtension(extension) orelse &lang.registry.c;
+}
+
 pub const Category = enum { memory, assertions, loop_bounds, explicitness, other };
 pub const Rule = enum {
     allocation,
@@ -220,7 +123,10 @@ pub const Document = struct {
     version: i64 = 0,
     analyzed_version: i64 = 0,
     analysis_error: ?[]const u8 = null,
-    language: Language = .c,
+    language: *const Language = &lang.registry.c,
+    /// True once this document's advisories were reported to the client, so a
+    /// caveat is shown once per session rather than once per keystroke.
+    advisory_reported: bool = false,
 
     pub fn uri_slice(document: *const Document) []const u8 {
         return document.uri[0..document.uri_len];

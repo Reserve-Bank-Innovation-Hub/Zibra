@@ -4,6 +4,7 @@ const builtin = @import("builtin");
 const assert = std.debug.assert;
 const model = @import("model.zig");
 const rules = @import("rules.zig");
+const lang = @import("lang");
 
 /// Re-exported so that callers outside `integrations/server` (the web UI) can
 /// construct documents without adding a second, conflicting module for the
@@ -11,6 +12,8 @@ const rules = @import("rules.zig");
 pub const Model = model;
 pub const Rules = rules;
 
+/// Spawns the engine binary once per review: the LSP's only process seam (see
+/// the `TODO(core)` note in `review`).
 pub const Backend = struct {
     io: std.Io,
     engine: []const u8,
@@ -47,7 +50,7 @@ pub const Backend = struct {
             .directory_path = path,
             .environment = context.environ_map,
         };
-        try backend.write_private("review.cobra", rules.text(.c));
+        try backend.write_private("review.cobra", rules.text(&lang.registry.c));
         errdefer directory.deleteFile(context.io, "review.cobra") catch |err| {
             std.debug.print("cleanup rules: {s}\n", .{@errorName(err)});
         };
@@ -76,13 +79,14 @@ pub const Backend = struct {
         allocator: std.mem.Allocator,
     ) !void {
         const language = store.documents[index].language;
-        try backend.write_private("review.cobra", rules.text(language));
+        const selected = rules.invocation(language);
+        try backend.write_private("review.cobra", selected.script);
         try backend.write_private("input.c", store.documents[index].text());
         var arguments: [8][]const u8 = .{
             backend.engine, "-n", "-N1", "-json", "-f", "review.cobra", undefined, undefined,
         };
         var count: u8 = 6;
-        if (language.engine_flag()) |flag| {
+        if (selected.flag) |flag| {
             arguments[count] = flag;
             count += 1;
         }
@@ -94,6 +98,11 @@ pub const Backend = struct {
         const timeout: std.Io.Timeout = .{
             .duration = .{ .raw = .fromSeconds(10), .clock = .awake },
         };
+        // TODO(core): this is the one seam where the LSP starts a process.
+        // `src/core/core.zig` reviews in-process; when the swap lands, this
+        // call becomes `core.handle(review_request)` and spawning stays only
+        // for an explicit `--engine PATH`. Nothing else in the server knows
+        // that the engine is a binary.
         const result = try std.process.run(allocator, backend.io, .{
             .argv = arguments[0..count],
             .cwd = .{ .dir = backend.directory },

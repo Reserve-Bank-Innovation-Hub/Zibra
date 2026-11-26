@@ -79,8 +79,8 @@ fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, tool_zig: []const u
     var previous: ?*std.Build.Step = null;
     const tool_units = [_][]const u8{
         "prepare", "lower", "fix", "extend", //
-        "graph",        "lexer_number",               "lexer_name",                  "split_output", //
-        "thread_limit", "generated_entry_assertions", "generated_return_assertions",
+        "graph",        "lexer_number",      "lexer_name",                 "split_output", //
+        "thread_limit", "ruleset_extension", "generated_entry_assertions", "generated_return_assertions",
         "entry_name",
     };
     for (tool_units) |name| {
@@ -373,6 +373,14 @@ fn add_references(
 }
 
 /// Wires the auxiliary checkers, standalone utilities and their C references.
+/// The archive's `main`, forwarding to the translated engine entry.
+const frontend_entry =
+    "const entry = @extern(*const fn (c_int, [*c][*c]u8) callconv(.c) c_int, " ++
+    ".{ .name = \"zibra_engine_entry\" });\n" ++
+    "pub export fn main(argc: c_int, argv: [*c][*c]u8) c_int {\n" ++
+    "    return entry(argc, argv);\n" ++
+    "}\n";
+
 fn add_apps_step(
     b: *std.Build,
     target: std.Build.ResolvedTarget,
@@ -388,7 +396,12 @@ fn add_apps_step(
         .name = "zibra-frontend",
         .linkage = .static,
         .root_module = b.createModule(.{
-            .root_source_file = outputs.add("empty.zig", ""),
+            // Auxiliary applications that reuse Cobra's `main` resolve it from
+            // this archive. The engine entry is exported as
+            // `zibra_engine_entry` (tools/entry_name.zig) so the CLI can own
+            // `main` and dispatch `zibra mcp`, so the archive re-exports the
+            // C entry under the name those applications expect.
+            .root_source_file = outputs.add("empty.zig", frontend_entry),
             .target = target,
             .optimize = optimize,
             .link_libc = true,

@@ -16,7 +16,7 @@ const assert = std.debug.assert;
 
 /// The translated engine's entry point, renamed from `main` by
 /// `tools/entry_name.zig` so this file can own the process entry symbol.
-pub const engine_main = @import("generated/src/cobra_prep.zig").zibra_engine_main;
+pub const engine_main = @import("generated/src/cobra_prep.zig").zibra_engine_entry;
 
 comptime {
     _ = @import("generated/src/cobra_prim.zig");
@@ -35,6 +35,14 @@ comptime {
     _ = @import("generated/src/cobra_te.zig");
     _ = @import("generated/src/cobra_match.zig");
 }
+
+/// Cobra sometimes dies by signal on malformed input (a missing option value
+/// dereferences a null pointer, an integer division by zero traps). Zig's
+/// start-up code installs a segfault handler that prints a trace and then
+/// aborts, turning SIGSEGV into SIGABRT. Disabling it keeps the process's
+/// termination signal identical to the original binary, which the differential
+/// suite compares. Errors that Zig itself raises still panic as usual.
+pub const std_options: std.Options = .{ .enable_segfault_handler = false };
 
 /// The word that selects the MCP server instead of a source file.
 pub const mcp_command = "mcp";

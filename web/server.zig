@@ -40,6 +40,7 @@ const state = @import("state.zig");
 const App = state.App;
 const Backend = @import("backend").Backend;
 const model = @import("backend").Model;
+const Rules = @import("backend").Rules;
 
 const index_html = @embedFile("static/index.html");
 const style_css = @embedFile("static/style.css");
@@ -339,7 +340,7 @@ fn file_view(file: state.File, current: ?[]const u8) FileView {
     return .{
         .name = file.name,
         .path = file.path,
-        .language = @tagName(file.language),
+        .language = file.language.name,
         .lines = file.line_count(),
         .origin = @tagName(file.origin),
         .current = if (current) |name| std.mem.eql(u8, name, file.name) else false,
@@ -389,7 +390,7 @@ fn get_source(request: *http.Server.Request, app: *App, allocator: std.mem.Alloc
     try respond_value(request, allocator, .ok, .{
         .name = file.name,
         .path = file.path,
-        .language = @tagName(file.language),
+        .language = file.language.name,
         .lines = lines,
         .jump = jump,
     });
@@ -570,7 +571,7 @@ fn handle_load(
         return respond_error(request, .bad_request, message, allocator);
     };
     try respond_value(request, allocator, .ok, .{
-        .language = @tagName(model.Language.from_path(path)),
+        .language = model.language_from_path(path).name,
         .source = source,
     });
 }
@@ -718,7 +719,7 @@ fn run_engine(
         .file = name,
         .analysis = analysis,
         .view = view,
-        .language_flag = file.language.engine_flag(),
+        .language_flag = Rules.invocation(file.language).flag,
     });
 }
 
@@ -1046,7 +1047,7 @@ fn post_review(
 }
 
 const ReviewRequest = struct {
-    language: model.Language,
+    language: *const model.Language,
     source: []const u8,
     agentic: bool,
 };
@@ -1056,7 +1057,7 @@ fn parse_review(allocator: std.mem.Allocator, bytes: []const u8) !ReviewRequest 
     if (parsed.value != .object) return error.InvalidReviewBody;
     const language_name = parsed.value.object.get("language") orelse return error.MissingLanguage;
     if (language_name != .string) return error.InvalidLanguage;
-    const language = std.meta.stringToEnum(model.Language, language_name.string) orelse
+    const language = model.language_from_id(language_name.string) catch
         return error.InvalidLanguage;
     const source_value = parsed.value.object.get("source") orelse return error.MissingSource;
     if (source_value != .string) return error.InvalidSource;
@@ -1117,7 +1118,7 @@ fn run_review(
     var buffer: [json_bytes_max]u8 = undefined;
     var writer = std.Io.Writer.fixed(&buffer);
     const emitted = try write_findings(store, menu, parsed.agentic, &writer);
-    try notice(init, "reviewed {d} finding(s) for {s}\n", .{ emitted, @tagName(parsed.language) });
+    try notice(init, "reviewed {d} finding(s) for {s}\n", .{ emitted, parsed.language.name });
     try respond_text(request, .ok, "application/json", writer.buffered());
 }
 

@@ -6,7 +6,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 
 /// The pinned Cobra tree has 56 C units; Windows adds four musl/TRE regex units.
-const cobra_unit_count = 56;
+const source_unit_count = 56;
 const regex_units = [_][]const u8{ "regcomp", "regexec", "regerror", "tre-mem" };
 const dependency_bytes_max = 4 * 1024 * 1024;
 const header_bytes_max = 8 * 1024 * 1024;
@@ -83,7 +83,7 @@ pub fn main(init: std.process.Init) !void {
             try scan_dependencies(allocator, io, scan, source, &paths);
         }
     }
-    const units_expected: usize = cobra_unit_count + if (windows) regex_units.len else 0;
+    const units_expected: usize = source_unit_count + if (windows) regex_units.len else 0;
     if (units != units_expected) return error.SourceUnitSetChanged;
     const names = try sorted_keys(allocator, &paths);
     assert(names.len == paths.count());
@@ -118,14 +118,14 @@ fn collect_sources(
             .{entry.path},
         ));
     }
-    if (sources.items.len != cobra_unit_count) return error.SourceUnitSetChanged;
+    if (sources.items.len != source_unit_count) return error.SourceUnitSetChanged;
     if (windows) for (regex_units) |name| {
         const path = try std.fmt.allocPrint(allocator, "runtime/windows/reference/regex/{s}.c", .{
             name,
         });
         try sources.append(allocator, path);
     };
-    assert(sources.items.len == cobra_unit_count + if (windows) regex_units.len else 0);
+    assert(sources.items.len == source_unit_count + if (windows) regex_units.len else 0);
     for (sources.items) |source| assert(std.mem.endsWith(u8, source, ".c"));
     return sources.items;
 }

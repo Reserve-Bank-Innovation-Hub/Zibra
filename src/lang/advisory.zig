@@ -23,10 +23,27 @@ const Aliases = struct { alias: []const u8, name: []const u8 };
 
 const aliases = [_]Aliases{
     .{ .alias = "cpp", .name = "c++" },
+    // VS Code language ids for C++-syntaxed files and JSX/TSX documents: the
+    // editor spelling differs, the language the engine sees does not.
+    .{ .alias = "cuda", .name = "c++" },
+    .{ .alias = "cuda-cpp", .name = "c++" },
     .{ .alias = "py", .name = "python" },
     .{ .alias = "js", .name = "javascript" },
+    .{ .alias = "jsx", .name = "javascript" },
+    .{ .alias = "javascriptreact", .name = "javascript" },
     .{ .alias = "ts", .name = "typescript" },
     .{ .alias = "tsx", .name = "typescript" },
+    .{ .alias = "typescriptreact", .name = "typescript" },
+    // Objective-C: editors send `objective-c`; the short form and the
+    // Objective-C++ ids reach the same descriptor.
+    .{ .alias = "objc", .name = "objective-c" },
+    .{ .alias = "objective-cpp", .name = "objective-c" },
+    .{ .alias = "objcpp", .name = "objective-c" },
+    // C# and Kotlin spellings from VS Code, Neovim, Helix and Zed.
+    .{ .alias = "cs", .name = "csharp" },
+    .{ .alias = "c-sharp", .name = "csharp" },
+    .{ .alias = "kt", .name = "kotlin" },
+    .{ .alias = "kts", .name = "kotlin" },
 };
 
 /// The language named by `name`, accepting the descriptor's name and the
@@ -93,10 +110,15 @@ test "java reports its garbage-collection caveat under every spelling" {
 test "aliases reach the same descriptor as the canonical name" {
     const cases = [_][2][]const u8{
         .{ "cpp", "c++" },
+        .{ "cuda", "c++" },
+        .{ "cuda-cpp", "c++" },
         .{ "py", "python" },
         .{ "js", "javascript" },
+        .{ "jsx", "javascript" },
+        .{ "javascriptreact", "javascript" },
         .{ "ts", "typescript" },
         .{ "tsx", "typescript" },
+        .{ "typescriptreact", "typescript" },
     };
     for (cases) |case| {
         const alias = lookup(case[0]) orelse return error.MissingAlias;

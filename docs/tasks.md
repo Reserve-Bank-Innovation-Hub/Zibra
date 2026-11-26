@@ -13,16 +13,22 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
 - [x] **P4.5** Core contract `src/core/` (`Request`/`Response`/`Core.handle`) + `engine_backend` seam
       — gate: 11 tests, no leaks.
 - [x] **P4.9 (partial)** Language layer `src/lang/`: `token_class`, `language`, `registry`,
-      descriptors for c, c++, ada, java, python, rust, go, javascript, typescript, json, plain,
-      advisories on every descriptor — gate: 20 tests incl. C-table parity (35/99/64/27/22 keywords).
-- [x] **Language-agnostic root** `src/zibra.zig` + `build_src.zig` (`zig build test-src`, 53/53),
+      **18 descriptors** (c, c++, objective-c, ada, java, python, rust, go, zig, odin, d,
+      csharp, kotlin, swift, javascript, typescript, json, plain), advisories on every one
+      — gate: 32 tests incl. C-table parity (35/99/64/27/22 keywords) and the emitted-class audit.
+- [x] **Language-agnostic root** `src/zibra.zig` + `build_src.zig` (`zig build test-src`, 74/74),
       replacing the two symlink bridges the agents needed before this root existed.
 - [x] **P4.7 (partial)** `src/mcp/` + `src/stdx/jsonrpc.zig`, `zig build src` → `zig-out/bin/zibra-mcp`
+- [x] MCP `symbols` and `call_graph` implemented over the engine's own commands
+      (`declarations`, `fcts; l`, `fcg`, `context`) with explicit errors for the
+      engine's limits (no macros/typedefs, >32 functions without `fcg` edges)
 - [x] `zibra mcp` subcommand: `main.zig` dispatches on the bare word `mcp` only when no
       file of that name exists, then calls `zibra_engine_main` (renamed from `main` by
       `tools/entry_name.zig`, 1 anchor in the engine unit) — verified live
+- [x] **P4.6 (registry)** LSP reads `src/lang/registry.zig`; `zibra/languages` is the registry;
+      advisories surface as `window/showMessage` (info) and a `--review` field
 - [ ] **P4.6** `integrations/server` → `src/lsp/`, `Backend` defaults to in-process core
-- [ ] **P4.7** finish MCP: `symbols` and `call_graph` return engine-backed results (today staged errors)
+- [x] **P4.7** MCP tools all engine-backed (`symbols`, `call_graph` included)
 - [x] **P4.9 (adapters)** Web UI parity with the Tk GUI: 17 endpoint tests green
 - [ ] **P4.9** Web UI onto the core (today `web/engine.zig` still shells out to the engine)
 - [ ] **P1** `src/` layout: `token/ lex/ parse/ pattern/ te/ eval/ analysis/ output/ library/`
@@ -37,9 +43,11 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
 
 - [x] Tiger Style ruleset tree authored and validated against real fixtures
       (`reference/rules/tiger/`, 5 files, C/Java/Python/Rust variants)
-- [~] Rename our rulesets `.cobra` → `.zibra` + count-checked resolver repair
-      (`tools/ruleset_extension.zig`, 2 guards) — agent `r7-rulesets`
-- [ ] Per-language ruleset selection wired into the CLI (`-L <lang>` picks the caveat-aware set)
+- [x] Renamed our rulesets to `.zibra` (24 files) and taught the resolver `.zibra`
+      beside `.cobra`/`.def` (`tools/ruleset_extension.zig`, 2 guards, all four targets)
+- [x] MCP and LSP select the per-language script from the registry, so a new language
+      brings its caveat-aware ruleset with it
+- [ ] Per-language ruleset selection wired into the CLI flags (`-L <lang>`)
 
 ## C. Interfacing packages (all config + prompts, no executable logic)
 
@@ -51,7 +59,10 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
 - [x] MCP reads `src/lang/registry.zig`: names, extensions and advisories come from the descriptors,
       a comptime check fails the build if a language lacks engine metadata, and `cpp`/`py`/`js`/
       `ts`/`tsx` aliases resolve
-- [ ] LSP and web still keep their own language tables; move them onto the registry in P4.6/P4.9
+- [x] LSP moved onto the registry (18 languages, aliases for editor IDs)
+- [ ] Web keeps its own language table; move it onto the registry in P4.9
+- [ ] Objective-C++ files (`.mm`) use the Objective-C (C-token-map) script; the pre-refactor
+      LSP used `-C++` for them. Needs an extension-aware invocation row.
 - [x] `zibra mcp` subcommand in the CLI, so every package's declared command resolves
 
 ## D. Web UI parity with the Cobra Tk GUI
@@ -99,13 +110,23 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
 
 ## G. Known debts and traps
 
+- [x] Engine entry is `zibra_engine_entry` (`tools/entry_name.zig`), so `main.zig` owns
+      `main`, dispatches `zibra mcp`, and keeps the C argc/argv/exit contract. The
+      auxiliary apps resolve the entry from the frontend archive.
+- [x] Crash-signal parity: `std_options.enable_segfault_handler = false`, because Zig's
+      handler turns a deliberate SIGSEGV into SIGABRT and the differential suite compares
+      termination signals (`-stream` must exit 139, not 134).
+- [x] `tools/regenerate.zig` grew its report from the per-unit arena that is freed each
+      iteration, which made regeneration segfault on the third unit; the report now uses
+      a long-lived allocator. `tools/instrument.zig` also copies `src/{core,lang,mcp,stdx}`
+      so the thread-trace CLI links the MCP dispatch.
 - [ ] Generated engine still violates `over_len=438` and `low_assert=17,756`; needs the
       per-function rewrite (P6), not a formatter pass.
 - [ ] `src/lang/registry.zig` reads `upstream/src/cobra_lex.c` by relative path; the P2 move to
       `reference/upstream/` must update that one constant.
 - [ ] `zig build test-src` prints a spurious `failed command:` line from the Zig 0.17 build
       runner (it prints the step tree whenever a run step writes to stderr, success or not).
-      The build still exits 0 with `53/53 tests passed`; do not chase it as a failure.
+      The build still exits 0 with `74/74 tests passed`; do not chase it as a failure.
 - [ ] Ada is case-insensitive but Cobra matches keywords with `strcmp`; the lexer must keep
       `strcmp` for parity and the descriptor records the language truth. Open item for P1.
 - [ ] `-c++` and `-Java` do **not** disable the preprocessor (only `-ada`/`-python` do); the
