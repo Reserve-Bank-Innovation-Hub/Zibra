@@ -91,7 +91,9 @@ test "numeric-extension original array increments preserve signed integer bounda
     const type_end = std.mem.indexOf(u8, upstream, "static Arr_var **arr_vars;").?;
     const declarations = upstream[type_start..type_end];
     const source = try std.mem.concat(a, u8, &.{
-        "#include <limits.h>\n#include \"../../upstream/src/cobra.h\"\n#include \"../../upstream/src/cobra_prog.h\"\n",
+        "#include <limits.h>\n#include " ++
+            "\"../../upstream/src/cobra.h\"\n#include " ++
+            "\"../../upstream/src/cobra_prog.h\"\n",
         declarations,
         try extract_function(a, upstream, "static const char *\nlooktyp("),
         \\
@@ -213,7 +215,10 @@ test "actual upstream lexer promotes all 256 bytes and EOF with signed char sema
     const last = std.mem.indexOfPos(u8, upstream, first, "static void\nshow1(").?;
     // Execute the unchanged function text, with the real pinned Pre definition.
     const source = try std.mem.concat(a, u8, &.{
-        "#include <stdio.h>\n#include <string.h>\n#include <assert.h>\n#include <limits.h>\n#include \"../../upstream/src/cobra_pre.h\"\nint Ncore=1;\nstatic Pre storage;\nPre *pre=&storage;\n",
+        "#include <stdio.h>\n#include <string.h>\n#include " ++
+            "<assert.h>\n#include <limits.h>\n#include " ++
+            "\"../../upstream/src/cobra_pre.h\"\nint " ++
+            "Ncore=1;\nstatic Pre storage;\nPre *pre=&storage;\n",
         upstream[first..last],
         \\
         \\int main(void) {
@@ -297,9 +302,14 @@ test "upstream expression diagnostic prints all signed byte values" {
     const a = arena.allocator();
     const upstream = try std.fs.cwd().readFileAlloc(a, "upstream/src/cobra_eval.c", 1024 * 1024);
     const source = try std.mem.concat(a, u8, &.{
-        "#include <stdio.h>\n#include <limits.h>\n#include <assert.h>\nstatic char yytext[2];\nstatic int iscan, parse_error;\n",
+        "#include <stdio.h>\n#include <limits.h>\n#include " ++
+            "<assert.h>\nstatic char yytext[2];\nstatic int " ++
+            "iscan, parse_error;\n",
         try extract_function(a, upstream, "static void\nyyerror("),
-        "\nint main(void) { assert(CHAR_MIN == -128); for (int byte=0; byte<256; byte++) { yytext[0]=(char)byte; yyerror(\"fixture\"); } assert(parse_error==256); return 0; }\n",
+        "\nint main(void) { assert(CHAR_MIN == -128); for " ++
+            "(int byte=0; byte<256; byte++) { " ++
+            "yytext[0]=(char)byte; yyerror(\"fixture\"); } " ++
+            "assert(parse_error==256); return 0; }\n",
     });
     try run_fixture("evidence/diagnostic-char-boundaries", source, null);
     var expected = std.ArrayList(u8).init(a);
@@ -325,7 +335,8 @@ fn check_typedef_unsigned_control(a: std.mem.Allocator, actual: []const u8) !voi
     const compiler = try std.process.getEnvVarOwned(a, "ZIBRA_ZIG17");
     const build_args = &.{
         compiler, "build-exe", root ++ "/unsigned-control.zig", //
-        "-target",                                    "x86_64-linux-musl", "-static", "-lc", "-O", "ReleaseSafe", //
+        "-target", "x86_64-linux-musl", //
+        "-static",                                    "-lc", "-O", "ReleaseSafe", //
         "-femit-bin=" ++ root ++ "/unsigned-control",
     };
     _ = try command(a, build_args);

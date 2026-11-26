@@ -2,7 +2,13 @@
 
 //! The same executable driver links either the original regex C or translated
 //! Zig objects. Every observation is printed without normalizing match spans.
-const Regex = extern struct { re_nsub: usize = 0, opaque_data: ?*anyopaque = null, padding: [4]?*anyopaque = @splat(null), nsub2: usize = 0, padding2: u8 = 0 };
+const Regex = extern struct {
+    re_nsub: usize = 0,
+    opaque_data: ?*anyopaque = null,
+    padding: [4]?*anyopaque = @splat(null),
+    nsub2: usize = 0,
+    padding2: u8 = 0,
+};
 const Match = extern struct { start: isize = -99, end: isize = -99 };
 extern "c" fn printf([*:0]const u8, ...) c_int;
 extern "c" fn atoi([*:0]const u8) c_int;

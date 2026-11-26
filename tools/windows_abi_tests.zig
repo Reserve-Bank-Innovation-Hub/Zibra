@@ -29,7 +29,10 @@ test "actual generated Windows main-name helper recognizes installed exe paths" 
         "\n// Zibra extension (Apache-2.0)");
     // The relex extension is appended after the main-name helper; the fixture
     // compiles the helper standalone and must not include the extension code.
-    const helper = if (extension_marker) |at| source_bytes[start .. start + at] else source_bytes[start..];
+    const helper = if (extension_marker) |at|
+        source_bytes[start .. start + at]
+    else
+        source_bytes[start..];
     try std.testing.expect(std.mem.indexOf(u8, helper, "basenameWindows") != null);
     const fixture = try std.mem.concat(allocator, u8, &.{ helper, main_name_driver });
     try std.fs.cwd().makePath(root);

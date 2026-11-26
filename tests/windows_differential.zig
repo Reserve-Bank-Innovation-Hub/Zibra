@@ -194,7 +194,7 @@ fn prepare() !void {
     });
 }
 
-test "native original and translated main preserve raw queries CLI errors JSON and supplied programs" {
+test "native original and translated main preserve raw queries and programs" {
     try prepare();
     const Case = struct {
         name: []const u8,
@@ -242,7 +242,9 @@ test "native original and translated main preserve raw queries CLI errors JSON a
         .{
             .name = "gsub",
             .args = &.{
-                "-n",    "-c", "%{ s = gsub(\"p\", \"x\", \"appelbaum\"); print s \"\\n\"; Stop; %}", //
+                "-n", "-c",
+                "%{ s = gsub(\"p\", \"x\", \"appelbaum\"); print s " ++
+                    "\"\\n\"; Stop; %}", //
                 fixture,
             }, //
             .positive = "axxelbaum",
@@ -261,7 +263,7 @@ test "native original and translated main preserve raw queries CLI errors JSON a
     for (cases) |case| try check(case.name, "cobra", case.args, case.positive);
 }
 
-test "native CLI modes preserve case folding script substitution seed import and cross-file matching" {
+test "native CLI modes preserve substitution seed import and cross-file matching" {
     try prepare();
     try check("mode-insensitive", "cobra", &.{ "-n", "-i", "-pe", "COMPUTE", fixture }, "compute");
     try check("mode-scrub", "cobra", &.{ "-n", "-scrub", "-pe", "compute", fixture }, "cobra00001");
@@ -279,7 +281,10 @@ test "native CLI modes preserve case folding script substitution seed import and
         "compute");
 
     const seed_path = root ++ "/seed.json";
-    const seed = "[\n  { \"type\": \"Seed\",\n    \"file\": \"" ++ fixture ++ "\",\n    \"line\": 2,\n    \"cobra\": \"1 1 1\" }\n]\n";
+    const seed = "[\n  { \"type\": \"Seed\",\n" ++
+        "    \"file\": \"" ++ fixture ++ "\",\n" ++
+        "    \"line\": 2,\n" ++
+        "    \"cobra\": \"1 1 1\" }\n]\n";
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = seed_path, .data = seed });
     try check("mode-seed", "cobra", &.{
         "-n", //
@@ -320,7 +325,9 @@ test "native original and translated auxiliary tools compare with successful con
         "int compute ( int value ) {");
     try std.Io.Dir.cwd().writeFile(io, .{
         .sub_path = root ++ "/taint.c", //
-        .data = "int main(int argc, char **argv) {\nchar buffer[8];\ngets(buffer);\nstrcpy(buffer, argv[1]);\nfopen(argv[1], \"r\");\nreturn argc;\n}\n",
+        .data = "int main(int argc, char **argv) {\nchar " ++
+            "buffer[8];\ngets(buffer);\nstrcpy(buffer, " ++
+            "argv[1]);\nfopen(argv[1], \"r\");\nreturn argc;\n}\n",
     });
     try check("taint-positive", "find_taint", &.{ "-n", root ++ "/taint.c" }, "4 total warnings");
     try check("json-usage", "json_convert", &.{"-?"}, null);
@@ -329,7 +336,9 @@ test "native original and translated auxiliary tools compare with successful con
     try check("rand-usage", "rand", &.{}, null);
     try std.Io.Dir.cwd().writeFile(io, .{
         .sub_path = root ++ "/convert.json", //
-        .data = "[\n{\n \"type\": \"unsafe call\",\n \"message\": \"lines 12..15\",\n \"file\": \"sample.c\",\n \"line\": 12,\n \"cobra\": \"1 2 3\"\n}\n]\n",
+        .data = "[\n{\n \"type\": \"unsafe call\",\n \"message\": " ++
+            "\"lines 12..15\",\n \"file\": \"sample.c\",\n " ++
+            "\"line\": 12,\n \"cobra\": \"1 2 3\"\n}\n]\n",
     });
     const sarif_args = &.{ "-sarif", "-f", root ++ "/convert.json" };
     try check("json-sarif", "json_convert", sarif_args, "schema");

@@ -10,7 +10,7 @@ const print = std.fmt.allocPrint;
 const root = "evidence/platforms/regex-host";
 const units = [_][]const u8{ "regcomp", "regexec", "regerror", "tre-mem" };
 
-test "original and translated TRE agree on positive matches captures backreferences and rejected patterns" {
+test "original and translated TRE agree on matches captures and rejected patterns" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const allocator = arena.allocator();

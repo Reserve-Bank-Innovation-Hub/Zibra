@@ -375,7 +375,10 @@ fn is_ident_byte(byte: u8) bool {
 }
 
 /// Replaces whole identifiers only, never text inside string literals.
-pub fn replace_identifiers(allocator: std.mem.Allocator, source: []const u8) !struct { text: []const u8, count: usize } {
+pub fn replace_identifiers(
+    allocator: std.mem.Allocator,
+    source: []const u8,
+) !struct { text: []const u8, count: usize } {
     var out = std.ArrayList(u8).init(allocator);
     var count: usize = 0;
     var index: usize = 0;

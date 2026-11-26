@@ -732,11 +732,13 @@ const boundary_cli_cases = [_]struct { name: []const u8, args: []const []const u
     },
     .{
         .name = "boundary-negative-modulo", //
-        .args = &.{ "-n", "-solo", "-c", "%{ print (-7 % 3) \" \" (7 % -3) \" \" (-7 % -3) \"\\n\"; Stop; %}" },
+        .args = &.{ "-n", "-solo", "-c", "%{ print (-7 % 3) \" \" (7 % -3) \" \" (-7 % -3) " ++
+            "\"\\n\"; Stop; %}" },
     },
     .{
         .name = "boundary-integer-shifts", //
-        .args = &.{ "-n", "-solo", "-c", "%{ print (-128 >> 3) \" \" (1 << 30) \" \" (-1 & 127) \"\\n\"; Stop; %}" },
+        .args = &.{ "-n", "-solo", "-c", "%{ print (-128 >> 3) \" \" (1 << 30) \" \" (-1 & " ++
+            "127) \"\\n\"; Stop; %}" },
     },
     .{
         .name = "boundary-zero-divisor", //
@@ -748,11 +750,13 @@ const boundary_cli_cases = [_]struct { name: []const u8, args: []const []const u
     },
     .{
         .name = "boundary-short-circuit", //
-        .args = &.{ "-n", "-solo", "-c", "%{ print (0 && (7 / 0)) \" \" (1 || (7 / 0)) \"\\n\"; Stop; %}" },
+        .args = &.{ "-n", "-solo", "-c", "%{ print (0 && (7 / 0)) \" \" (1 || (7 / 0)) " ++
+            "\"\\n\"; Stop; %}" },
     },
     .{
         .name = "boundary-round-float", //
-        .args = &.{ "-n", "-solo", "-c", "%{ print (16777216 + 1) \" \" (16777216 + 2) \"\\n\"; Stop; %}" },
+        .args = &.{ "-n", "-solo", "-c", "%{ print (16777216 + 1) \" \" (16777216 + 2) " ++
+            "\"\\n\"; Stop; %}" },
     },
 };
 
@@ -792,18 +796,44 @@ test "boundary CLI numeric and expression probes" {
 }
 
 const boundary_cases = [_]struct { name: []const u8, program: []const u8 }{
-    .{ .name = "substring", .program = "print substr(\"abcdef\", 0, 0) \"|\" substr(\"abcdef\", 2, 99) \"|\" substr(\"abcdef\", 6, 2) \"\\n\";" },
-    .{ .name = "gsub-shrink", .program = "print gsub(\"aa\", \"\", \"aaaaab\") \"|\" gsub(\"x\", \"z\", \"abc\") \"\\n\";" },
+    .{ .name = "substring", .program = "print substr(\"abcdef\", 0, 0) \"|\" " ++
+        "substr(\"abcdef\", 2, 99) \"|\" substr(\"abcdef\", " ++
+        "6, 2) \"\\n\";" },
+    .{ .name = "gsub-shrink", .program = "print gsub(\"aa\", \"\", \"aaaaab\") \"|\" " ++
+        "gsub(\"x\", \"z\", \"abc\") \"\\n\";" },
     .{ .name = "gsub-grow", .program = "print gsub(\"a\", \"xyz\", \"aaba\") \"\\n\";" },
-    .{ .name = "split-empty-fields", .program = "n = split(\",a,,b,\", fields); print n \"|\" fields[0] \"|\" fields[1] \"|\" fields[2] \"|\" fields[3] \"\\n\";" },
-    .{ .name = "split-reset", .program = "n = split(\"a:b:c\", \":\", fields); print n \"|\" fields[2] \"|\"; n = split(\"\", fields); print n \"\\n\";" },
-    .{ .name = "array-unset", .program = "values[\"a\"] = 3; values[\"b\"] = 7; total = 0; for (value in values) { total = total + values[value]; } print total \"|\"; unset values[\"a\"]; print values[\"b\"] \"|\"; unset values; values[2] = 11; print values[2] \"\\n\";" },
-    .{ .name = "recursion", .program = "function fib(n) { if (n < 2) { return n; } return fib(n - 1) + fib(n - 2); } print fib(12) \"\\n\";" },
-    .{ .name = "loops-goto", .program = "i = 0; total = 0; while (i < 10) { i++; if (i % 2) { continue; } if (i == 8) { break; } total = total + i; } goto finish; total = 999; finish: print total \"\\n\";" },
-    .{ .name = "conversion", .program = "print toint(\"-3.9\") \"|\" toint(\"3.9\") \"|\" atoi(\"-17.5\") \"|\" itostr(42) \"|\" strlen(\"a\\tb\") \"\\n\";" },
-    .{ .name = "integer-cast-edge", .program = "print (2147483520 & 255) \"|\" (-2147483648 >> 30) \"|\" (-2147483648 % 127) \"\\n\";" },
+    .{ .name = "split-empty-fields", .program = "n = split(\",a,,b,\", fields); print n \"|\" " ++
+        "fields[0] \"|\" fields[1] \"|\" fields[2] \"|\" " ++
+        "fields[3] \"\\n\";" },
+    .{ .name = "split-reset", .program = "n = split(\"a:b:c\", \":\", fields); print n \"|\" " ++
+        "fields[2] \"|\"; n = split(\"\", fields); print n " ++
+        "\"\\n\";" },
+    .{ .name = "array-unset", .program = "values[\"a\"] = 3; values[\"b\"] = 7; total = 0; for " ++
+        "(value in values) { total = total + values[value]; } " ++
+        "print total \"|\"; unset values[\"a\"]; print " ++
+        "values[\"b\"] \"|\"; unset values; values[2] = 11; " ++
+        "print values[2] \"\\n\";" },
+    .{ .name = "recursion", .program = "function fib(n) { if (n < 2) { return n; } return " ++
+        "fib(n - 1) + fib(n - 2); } print fib(12) \"\\n\";" },
+    .{ .name = "loops-goto", .program = "i = 0; total = 0; while (i < 10) { i++; if (i % 2) { " ++
+        "continue; } if (i == 8) { break; } total = total + " ++
+        "i; } goto finish; total = 999; finish: print total " ++
+        "\"\\n\";" },
+    .{ .name = "conversion", .program = "print toint(\"-3.9\") \"|\" toint(\"3.9\") \"|\" " ++
+        "atoi(\"-17.5\") \"|\" itostr(42) \"|\" " ++
+        "strlen(\"a\\tb\") \"\\n\";" },
+    .{ .name = "integer-cast-edge", .program = "print (2147483520 & 255) \"|\" " ++
+        "(-2147483648 >> 30) " ++
+        "\"|\" (-2147483648 % 127) \"\\n\";" },
     .{ .name = "hash-utf8", .program = "print \"%f\\n\" hash(\"é\");" },
-    .{ .name = "list", .program = "p = newtok(); p.txt = \"first\"; q = newtok(); q.txt = \"last\"; list_add_top(items, p); list_add_bot(items, q); top = list_top(items); bottom = list_bot(items); print list_len(items) \"|\" top.txt \"|\" bottom.txt \"|\"; list_pop(items); top = list_top(items); print top.txt \"|\"; list_rel(items); print list_len(items) \"\\n\";" },
+    .{ .name = "list", .program = "p = newtok(); p.txt = \"first\"; q = newtok(); q.txt " ++
+        "= \"last\"; list_add_top(items, p); " ++
+        "list_add_bot(items, q); top = list_top(items); " ++
+        "bottom = list_bot(items); print list_len(items) " ++
+        "\"|\" top.txt \"|\" bottom.txt \"|\"; " ++
+        "list_pop(items); top = list_top(items); print " ++
+        "top.txt \"|\"; list_rel(items); print " ++
+        "list_len(items) \"\\n\";" },
     .{ .name = "substring-type-error", .program = "print substr(7, 0, 1);" },
     .{ .name = "substring-index-error", .program = "print substr(\"abc\", \"x\", 1);" },
     .{ .name = "split-type-error", .program = "print split(7, fields);" },
@@ -886,7 +916,8 @@ test "boundary source lexing language selection and token classification" {
         .{
             .name = "java",
             .mode = "-Java", //
-            .bytes = "public class Demo { private final int value = 1; synchronized int get() { return value; } }\n",
+            .bytes = "public class Demo { private final int value = 1; " ++
+                "synchronized int get() { return value; } }\n",
         },
         .{
             .name = "ada",
@@ -896,25 +927,29 @@ test "boundary source lexing language selection and token classification" {
         .{
             .name = "python",
             .mode = "-Python", //
-            .bytes = "def answer(value):\n    # comment\n    if value is None:\n        return 0\n    return value\n",
+            .bytes = "def answer(value):\n    # comment\n    if value is " ++
+                "None:\n        return 0\n    return value\n",
         },
         .{
             .name = "html",
             .mode = "-html", //
-            .bytes = "<html><body><a href=\"index.html\">Hello &amp; world</a><!-- comment --></body></html>\n",
+            .bytes = "<html><body><a href=\"index.html\">Hello &amp; " ++
+                "world</a><!-- comment --></body></html>\n",
         },
         .{ .name = "text", .mode = "-text", .bytes = "alpha,beta... 42 \"quoted\" café\nlast\n" },
         .{ .name = "crlf", .mode = "-n", .bytes = "int alpha;\r\nint beta;\r\n" },
         .{ .name = "no-newline", .mode = "-n", .bytes = "int last_token;" },
         .{ .name = "nul", .mode = "-n", .bytes = "int before;\x00int after;\n" },
-        .{ .name = "utf8", .mode = "-n", .bytes = "\xef\xbb\xbfint value; // café\nchar *s = \"café\";\n" },
+        .{ .name = "utf8", .mode = "-n", .bytes = "\xef\xbb\xbfint value; // café\nchar *s = " ++
+            "\"café\";\n" },
         .{ .name = "unterminated-string", .mode = "-n", .bytes = "char *s = \"unterminated\n" },
         .{ .name = "unterminated-comment", .mode = "-n", .bytes = "int value; /* unterminated\n" },
         .{ .name = "unbalanced", .mode = "-n", .bytes = "int f( { return value; ]\n" },
         .{
             .name = "macro",
             .mode = "-macros", //
-            .bytes = "#define SUM(a,b) ((a)+(b))\n#if 0\nint hidden;\n#endif\nint visible = SUM(1, 2);\n",
+            .bytes = "#define SUM(a,b) ((a)+(b))\n#if 0\nint " ++
+                "hidden;\n#endif\nint visible = SUM(1, 2);\n",
         },
     };
     var failures: usize = 0;
@@ -961,7 +996,8 @@ test "boundary lexer EOF pushback signed bytes and read-buffer edges" {
         defer a.free(name);
         try check(name, &.{ "-n", "-Python", "-tok", path });
         const warning: ?[]const u8 = if (std.mem.startsWith(u8, //
-            case.name, "boundary-")) "warning: truncating comment longer than 2048 chars\n" else null;
+            case.name, "boundary-")) "warning: truncating comment " ++
+            "longer than 2048 chars\n" else null;
         try require_outcome(name, .{ .exited = 0 }, null, warning);
         try require_observation(name, &.{ "cpp\t3\tEOL", "cpp\t3\tEOF\n" }, &.{});
         const retained = try std.Io.Dir.cwd().readFileAlloc(io, path, a, .limited(16384));
@@ -1084,14 +1120,37 @@ const numeric_cases = [_]struct { name: []const u8, expression: []const u8 }{
 };
 
 const numeric_outputs = [_][]const u8{
-    "2147483520\n",    "2147483648.00\n",          "-2147483648\n",                                "-2147483904.00\n",
-    "4294967296.00\n", "9223372036854775808.00\n", "340282346638528859811704183484516925440.00\n", "inf\n",
-    "0\n",             "0.00\n",                   "inf\n",                                        "-inf\n",
-    "nan\n",           "0\n",                      "-0.25\n",                                      "3\n",
-    "-3\n",            "-2147483648\n",            "-2147483648\n",                                "-2147483648\n",
-    "-2147483648",     "-2147483648",              "2147483648.000000",                            "2147483648.000000\n",
-    "nan\n",           "inf\n",                    "-nan\n",                                       "",
-    "3\n",             "0\n",                      "2147483648.00\n",
+    "2147483520\n",
+    "2147483648.00\n",
+    "-2147483648\n",
+    "-2147483904.00\n",
+    "4294967296.00\n",
+    "9223372036854775808.00\n",
+    "340282346638528859811704183484516925440.00\n",
+    "inf\n",
+    "0\n",
+    "0.00\n",
+    "inf\n",
+    "-inf\n",
+    "nan\n",
+    "0\n",
+    "-0.25\n",
+    "3\n",
+    "-3\n",
+    "-2147483648\n",
+    "-2147483648\n",
+    "-2147483648\n",
+    "-2147483648",
+    "-2147483648",
+    "2147483648.000000",
+    "2147483648.000000\n",
+    "nan\n",
+    "inf\n",
+    "-nan\n",
+    "",
+    "3\n",
+    "0\n",
+    "2147483648.00\n",
 };
 
 test "numeric-extension conversions formatting and shift limits" {
@@ -1145,39 +1204,90 @@ test "numeric-extension conversions formatting and shift limits" {
     }
 }
 
+const numeric_state_cases = [_]struct { name: []const u8, program: []const u8 }{
+    .{ .name = "globals", .program = "global counter; counter=2; function bump(n) { " ++
+        "counter=counter+n; return counter; } print bump(3) " ++
+        "\"|\" bump(4) \"|\" counter \"\\n\";" },
+    .{ .name = "parameters", .program = "value=5; function modify(parameter) { " ++
+        "parameter=parameter+7; return parameter; } print " ++
+        "modify(value) \"|\" value \"|\" modify(10) \"\\n\";" },
+    .{ .name = "early-return", .program = "function find(n) { total=0; while(n>0) { n--; " ++
+        "if(n==3) { return total; } total++; } return -1; } " ++
+        "print find(8) \"|\" find(2) \"\\n\";" },
+    .{ .name = "array-types", .program = "x[\"one\"]=1; x[\"two\"]=\"2.5\"; x[3]=7; print " ++
+        "sum(x) \"|\" size(x) \"|\" x[\"two\"] \"\\n\";" },
+    .{
+        .name = "array-fraction-keys", //
+        .program = "x[1]=2; x[atoi(\"1.5\")]=3; x[-1]=4; print x[1] " ++
+            "\"|\" x[atoi(\"1.5\")] \"|\" x[-1] \"|\" size(x) " ++
+            "\"\\n\";",
+    },
+    .{ .name = "array-large-key", .program = "x[atoi(\"2147483648\")]=7; print " ++
+        "x[atoi(\"2147483648\")] \"|\" size(x) \"\\n\";" },
+    .{ .name = "array-increments", .program = "x[\"count\"]=9; " ++
+        "x[\"count\"]++; " ++
+        "x[\"count\"]--; " ++
+        "x[\"count\"]++; print x[\"count\"] \"\\n\";" },
+    .{ .name = "array-large-value", .program = "x[\"big\"]=atoi(\"2147483648\"" ++
+        "); print x[\"big\"] " ++
+        "\"|\" sum(x[\"big\"]) \"\\n\";" },
+    .{
+        .name = "array-increment-overflow", //
+        .program = "x[\"big\"]=2147483520; i=0; while(i<256) { " ++
+            "x[\"big\"]++; i++; } print x[\"big\"] \"\\n\";",
+    },
+    .{
+        .name = "array-decrement-underflow", //
+        .program = "x[\"big\"]=-2147483647-1; x[\"big\"]--; print x[\"big\"] \"\\n\";",
+    },
+    .{ .name = "string-search", .program = "print strstr(\"abcabc\",\"bc\") \"|\" " ++
+        "strstr(\"abc\",\"x\") \"|\" strrstr(\"abc\",\"x\") " ++
+        "\"|\" strcmp(\"abc\",\"abc\") \"\\n\";" },
+    .{ .name = "string-utf8", .program = "print strlen(\"café\") \"|\" " ++
+        "gsub(\"é\",\"E\",\"café " ++
+        "café\") \"\\n\";" },
+    .{ .name = "string-format", .program = "print \"%08d|%.3f|%s\\n\" 17 atoi(\"1.23456\") " ++
+        "\"ab\";" },
+    .{ .name = "regex-anchor", .program = "s=\"aaab42\"; print " ++
+        "match(s,\"/^a+b[0-9]+$\") " ++
+        "\"|\" " ++
+        "match(s,\"/^b\") \"\\n\";" },
+    .{ .name = "regex-empty", .program = "s=\"\"; print match(s,\"/^$\") \"|\" " ++
+        "match(s,\"/a+\") \"\\n\";" },
+    .{ .name = "regex-repeat", .program = "s=\"abcabc\"; print match(s,\"/(abc){2}\") \"|\" " ++
+        "match(s,\"/[[:digit:]]\") \"\\n\";" },
+    .{ .name = "regex-cache", .program = "s=\"abc123\"; total=0; i=0; while(i<20) { " ++
+        "total=total+match(s,\"/[0-9]+\"); i++; } print total " ++
+        "\"|\" match(s,\"/^abc\") \"\\n\";" },
+    .{ .name = "regex-invalid", .program = "s=\"abc\"; print match(s,\"/[\") \"\\n\";" },
+    .{ .name = "regex-type-error", .program = "s=3; print match(s,\"abc\") \"\\n\";" },
+};
+
+const numeric_state_outputs = [_][]const u8{
+    "5|9|9\n",
+    "12|5|17\n",
+    "4|-1\n",
+    "0|3|2\n",
+    "2|3|4|3\n",
+    "7|1\n",
+    "10\n",
+    "-2147483648|-2147483648\n",
+    "-2147483520\n",
+    "2147483648.00\n",
+    "2|0|0|0\n",
+    "5|cafE cafE\n",
+    "      17|1.235|ab\n",
+    "1|0\n",
+    "1|0\n",
+    "1|0\n",
+    "20|1\n",
+    "Missing ']'\n0\n",
+    "",
+};
+
 test "numeric-extension interpreter state and string regex operations" {
-    const cases = [_]struct { name: []const u8, program: []const u8 }{
-        .{ .name = "globals", .program = "global counter; counter=2; function bump(n) { counter=counter+n; return counter; } print bump(3) \"|\" bump(4) \"|\" counter \"\\n\";" },
-        .{ .name = "parameters", .program = "value=5; function modify(parameter) { parameter=parameter+7; return parameter; } print modify(value) \"|\" value \"|\" modify(10) \"\\n\";" },
-        .{ .name = "early-return", .program = "function find(n) { total=0; while(n>0) { n--; if(n==3) { return total; } total++; } return -1; } print find(8) \"|\" find(2) \"\\n\";" },
-        .{ .name = "array-types", .program = "x[\"one\"]=1; x[\"two\"]=\"2.5\"; x[3]=7; print sum(x) \"|\" size(x) \"|\" x[\"two\"] \"\\n\";" },
-        .{
-            .name = "array-fraction-keys", //
-            .program = "x[1]=2; x[atoi(\"1.5\")]=3; x[-1]=4; print x[1] \"|\" x[atoi(\"1.5\")] \"|\" x[-1] \"|\" size(x) \"\\n\";",
-        },
-        .{ .name = "array-large-key", .program = "x[atoi(\"2147483648\")]=7; print x[atoi(\"2147483648\")] \"|\" size(x) \"\\n\";" },
-        .{ .name = "array-increments", .program = "x[\"count\"]=9; x[\"count\"]++; x[\"count\"]--; x[\"count\"]++; print x[\"count\"] \"\\n\";" },
-        .{ .name = "array-large-value", .program = "x[\"big\"]=atoi(\"2147483648\"); print x[\"big\"] \"|\" sum(x[\"big\"]) \"\\n\";" },
-        .{
-            .name = "array-increment-overflow", //
-            .program = "x[\"big\"]=2147483520; i=0; while(i<256) { x[\"big\"]++; i++; } print x[\"big\"] \"\\n\";",
-        },
-        .{
-            .name = "array-decrement-underflow", //
-            .program = "x[\"big\"]=-2147483647-1; x[\"big\"]--; print x[\"big\"] \"\\n\";",
-        },
-        .{ .name = "string-search", .program = "print strstr(\"abcabc\",\"bc\") \"|\" strstr(\"abc\",\"x\") \"|\" strrstr(\"abc\",\"x\") \"|\" strcmp(\"abc\",\"abc\") \"\\n\";" },
-        .{ .name = "string-utf8", .program = "print strlen(\"café\") \"|\" gsub(\"é\",\"E\",\"café café\") \"\\n\";" },
-        .{ .name = "string-format", .program = "print \"%08d|%.3f|%s\\n\" 17 atoi(\"1.23456\") \"ab\";" },
-        .{ .name = "regex-anchor", .program = "s=\"aaab42\"; print match(s,\"/^a+b[0-9]+$\") \"|\" match(s,\"/^b\") \"\\n\";" },
-        .{ .name = "regex-empty", .program = "s=\"\"; print match(s,\"/^$\") \"|\" match(s,\"/a+\") \"\\n\";" },
-        .{ .name = "regex-repeat", .program = "s=\"abcabc\"; print match(s,\"/(abc){2}\") \"|\" match(s,\"/[[:digit:]]\") \"\\n\";" },
-        .{ .name = "regex-cache", .program = "s=\"abc123\"; total=0; i=0; while(i<20) { total=total+match(s,\"/[0-9]+\"); i++; } print total \"|\" match(s,\"/^abc\") \"\\n\";" },
-        .{ .name = "regex-invalid", .program = "s=\"abc\"; print match(s,\"/[\") \"\\n\";" },
-        .{ .name = "regex-type-error", .program = "s=3; print match(s,\"abc\") \"\\n\";" },
-    };
     var failures: usize = 0;
-    for (cases) |case| {
+    for (numeric_state_cases) |case| {
         const name = try std.fmt.allocPrint(a, "numeric-{s}", .{case.name});
         defer a.free(name);
         const program = try std.fmt.allocPrint(a, "%{{ {s} Stop; %}}", .{case.program});
@@ -1187,12 +1297,8 @@ test "numeric-extension interpreter state and string regex operations" {
         };
     }
     try std.testing.expectEqual(@as(usize, 0), failures);
-    const outputs = [_][]const u8{
-        "5|9|9\n",                   "12|5|17\n",     "4|-1\n",          "0|3|2\n",          "2|3|4|3\n",     "7|1\n",               "10\n",
-        "-2147483648|-2147483648\n", "-2147483520\n", "2147483648.00\n", "2|0|0|0\n",        "5|cafE cafE\n", "      17|1.235|ab\n", "1|0\n",
-        "1|0\n",                     "1|0\n",         "20|1\n",          "Missing ']'\n0\n", "",
-    };
-    for (cases, outputs) |case, output| {
+
+    for (numeric_state_cases, numeric_state_outputs) |case, output| {
         const name = try std.fmt.allocPrint(a, "numeric-{s}", .{case.name});
         defer a.free(name);
         const assertion = std.mem.eql(u8, case.name, "regex-type-error");
@@ -1368,7 +1474,8 @@ const mode_cases = [_]struct {
 };
 
 test "mode-extension option combinations preserve parser substitution and grep status" {
-    const source = "int alpha = 1;\nint ALPHA = 2;\nint beta = 3;\nint main(void) { return alpha + ALPHA; }\n";
+    const source = "int alpha = 1;\nint ALPHA = 2;\nint beta = 3;\nint " ++
+        "main(void) { return alpha + ALPHA; }\n";
     const rule = "requires 5.0\n\ndef ShowToken()\n  m TARGET;\n  p;\nend\n\nShowToken()\n";
     const source_path = "evidence/cli-mode-source.c";
     const rule_path = "evidence/cli-var.cobra";
@@ -1444,7 +1551,10 @@ test "mode-extension cross-block and cross-global preserve exact observations" {
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = right_path, .data = right_source });
     try check("mode-cross-blocked", &.{ "-n", "-eof", "-pe", "alpha beta", left_path, right_path });
     try require_outcome("mode-cross-blocked", .{ .exited = 0 }, "0 patterns matched\n", null);
-    const crossing = "1 pattern matched\nevidence/cli-cross-left.c:1..evidence/cli-cross-right.c:1\n     1  int alpha\n1 of 1 patterns printed\n";
+    const crossing = "1 pattern " ++
+        "matched\nevidence/cli-cross-left.c:1..evidence/cli-c" ++
+        "ross-right.c:1\n     1  int alpha\n1 of 1 patterns " ++
+        "printed\n";
     try check("mode-cross-global", &.{
         "-n", //
         "-eof",     "-global", "-pe", "alpha beta", left_path, //
@@ -1468,7 +1578,9 @@ test "mode-extension cross-block and cross-global preserve exact observations" {
 test "mode-extension seed files preserve exact import and absence behavior" {
     const source_path = "evidence/cli-mode-source.c";
     const seed_path = "evidence/cli-seed.json";
-    const seed = "[\n  { \"type\": \"Seed\",\n    \"file\": \"evidence/cli-mode-source.c\",\n    \"line\": 1,\n    \"cobra\": \"1 1 1\" }\n]\n";
+    const seed = "[\n  { \"type\": \"Seed\",\n    \"file\": " ++
+        "\"evidence/cli-mode-source.c\",\n    \"line\": 1,\n  " ++
+        "  \"cobra\": \"1 1 1\" }\n]\n";
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = seed_path, .data = seed });
     try check("mode-seed-absent", &.{ "-n", "-c", "ps list Seed", source_path });
     try require_outcome("mode-seed-absent", .{ .exited = 0 }, "", null);
@@ -1488,7 +1600,8 @@ test "mode-extension seed files preserve exact import and absence behavior" {
     const include_dir = "evidence/cli-includes";
     const header_path = include_dir ++ "/selected.h";
     const preproc_path = "evidence/cli-preproc.c";
-    const header = "#if FEATURE\n#define SELECTED enabled\n#else\n#define SELECTED disabled\n#endif\n";
+    const header = "#if FEATURE\n#define SELECTED " ++
+        "enabled\n#else\n#define SELECTED disabled\n#endif\n";
     const preproc_source = "#include \"selected.h\"\nint SELECTED(void) { return 7; }\n";
     try std.Io.Dir.cwd().createDirPath(io, include_dir);
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = header_path, .data = header });
@@ -1532,7 +1645,8 @@ test "mode-extension seed files preserve exact import and absence behavior" {
 test "mode-extension recursive matching and sources remain unchanged" {
     const source_path = "evidence/cli-mode-source.c";
     const rule_path = "evidence/cli-var.cobra";
-    const source = "int alpha = 1;\nint ALPHA = 2;\nint beta = 3;\nint main(void) { return alpha + ALPHA; }\n";
+    const source = "int alpha = 1;\nint ALPHA = 2;\nint beta = 3;\nint " ++
+        "main(void) { return alpha + ALPHA; }\n";
     const rule = "requires 5.0\n\ndef ShowToken()\n  m TARGET;\n  p;\nend\n\nShowToken()\n";
     const recursive_path = "evidence/cli-recursive-fixture.c";
     const recursive_source = "int recurse_fixture(void) { return 7; }\n";
@@ -1540,7 +1654,10 @@ test "mode-extension recursive matching and sources remain unchanged" {
     const wide_args_29 = &.{ "-n", "-recursive", "cli-recursive-fixture.c", "-pe", "return" };
     try check("mode-recursive", wide_args_29);
     try require_outcome("mode-recursive", .{ .exited = 0 }, //
-        "1 pattern matched\n./evidence/cli-recursive-fixture.c:1..1\n     1  int recurse_fixture(void) { return 7; }\n1 of 1 patterns printed\n", //
+        "1 pattern " ++
+            "matched\n./evidence/cli-recursive-fixture.c:1..1\n   " ++
+            "  1  int recurse_fixture(void) { return 7; }\n1 of 1 " ++
+            "patterns printed\n", //
         null);
     const recursive_after = try std.Io.Dir.cwd().readFileAlloc(io, //
         recursive_path, a, .limited(4096));
@@ -1638,7 +1755,8 @@ test "zibra-extension ticks on reads Rust lifetimes and Ada attributes as tick t
     defer a.free(rust.stdout);
     defer a.free(rust.stderr);
     try std.testing.expectEqualStrings("", rust.stderr);
-    try std.testing.expectEqualStrings("1:ident=fn 1:ident=f 1:oper=< 1:oper=' 1:ident=a 1:oper=> " ++
+    try std.testing.expectEqualStrings("1:ident=fn 1:ident=f 1:oper=< 1:oper=' 1:ident=a " ++
+        "1:oper=> " ++
         "1:=( 1:ident=x 1:oper=: 1:oper=& 1:oper=' 1:ident=a 1:ident=str 1:=) 1:oper=-> " ++
         "1:type=char 1:={ 1:oper=' 1:ident=outer 1:oper=: 1:ident=loop 1:={ 1:key=break " ++
         "1:oper=' 1:ident=outer 1:=; 1:=} 1:chr='x' 1:=} 2:cpp=EOF ", rust.stdout);
@@ -1666,7 +1784,8 @@ test "zibra-extension ticks on reads Rust lifetimes and Ada attributes as tick t
 test "zibra-extension ticks reports missing and unrecognized flags" {
     const cases = [_]struct { script: []const u8, stdout: []const u8 }{
         .{ .script = "ticks\n", .stdout = "missing flag '' (expecting on or off)\n" },
-        .{ .script = "ticks maybe\n", .stdout = "unrecognized flag 'maybe' (expecting on or off)\n" },
+        .{ .script = "ticks maybe\n", .stdout = "unrecognized flag 'maybe' " ++
+            "(expecting on or off)\n" },
         .{
             .script = "quiet off\nticks on\nticks on\nticks off\n", //
             .stdout = "ticks: on\nticks: off\n",

@@ -427,3 +427,15 @@ breaks, and hoisted JSON and boundary case tables out of two test blocks that
 would otherwise exceed 70 lines. Current authored scan:
 `over_len=0 uppercase=0 over_cols=19 lines_over_cols=70`.
 `zig build test` passes.
+
+### Authored width conformance complete
+
+Split long string literals with `++`, shortened overlong test names without
+changing filter prefixes, hoisted numeric state case/output tables, and
+reformatted file-scope expected-output arrays. Final authored scan:
+```
+funcs=538 over_len=0 over_cols=0 uppercase=0 lines_over_cols=0
+assert avg=2.017
+```
+`zig build test` passes on this exact tree. Remaining low_assert=169 is the
+per-function count only; the Tiger Style average-of-two requirement is met.
