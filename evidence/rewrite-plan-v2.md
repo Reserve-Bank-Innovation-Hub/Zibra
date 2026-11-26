@@ -1,0 +1,249 @@
+# Zibra rewrite plan, modelled on TigerBeetle
+
+Status: **plan only — no agents launched, awaiting approval.**
+
+Derived from reading the TigerBeetle tree (`git clone --depth 1`,
+`/tmp/opencode/tigerbeetle`) and its `docs/TIGER_STYLE.md`, plus measurements
+taken on our own sources.
+
+## Conventions adopted from TigerBeetle (with the evidence)
+
+| Convention | TigerBeetle evidence | What Zibra does |
+|---|---|---|
+| One concept per file, small files are normal | 254 modules, median **332** lines, min 3, 50 modules use a `FooType()` factory | every module ≤ ~400 lines, split further by concept |
+| Companion files beside the module | `forest.zig` + `forest_fuzz.zig`, `tree.zig` + `tree_tests.zig` | `foo.zig`, `foo_tests.zig`, `foo_fuzz.zig` |
+| Types live in a single root file | `src/tigerbeetle.zig` holds `Account`, `Transfer`, … | `zibra.zig` holds `Token`, `Pattern`, `Value`, `Rtype`, … |
+| Entry point in a subdirectory | `src/tigerbeetle/main.zig` | `zibra/main.zig` |
+| All limits in one place | `src/constants.zig` | `constants.zig`: every capacity and bound |
+| Runtime knobs in one struct | `src/config.zig` | `config.zig`: `Config` from CLI |
+| Allocation disabled after startup | `src/static_allocator.zig`: `init` → `static`, "disable it to prevent accidental dynamic allocation at runtime" | same wrapper, mandatory |
+| Prose comments that explain *why* | `direction.zig` opens with a multi-paragraph rationale | every module opens with the reason it exists |
+| Generic instantiation over runtime config | 50 modules use `pub fn FooType(comptime …) type` | pools, maps and the machine are parameterised at comptime by capacity |
+| Names: `snake_case` files, no abbreviations, significant word first | `TIGER_STYLE.md`, "latency_ms_max not max_latency_ms" | `token_count_max`, `depth_max`, `range_first` |
+
+Deviation: TigerBeetle needs no CLI compatibility layer, so `zibra/main.zig`
+carries the flag table; that is the only place Cobra's option spelling survives.
+
+## Module tree
+
+```
+zibra.zig                     root: shared types only, no logic
+constants.zig                 every limit and capacity, with a comptime assert each
+config.zig                    Config struct built from the command line
+static_allocator.zig          allocator locked to .static after startup
+main.zig                      entry: parse flags, build Config, wire, run
+
+memory/
+  pool.zig                    fixed-capacity object pool (Token, Pattern, Match, Bound, …)
+  arena.zig                   bump region, reset between phases, no per-object free
+  limits.zig                  comptime capacity assertions
+
+stdx/
+  string_map.zig              interned-name table with fixed capacity
+  queue.zig                   bounded FIFO, claimed push/pop, no allocation
+  bit_set.zig                 thin wrapper over std.bit_set with named masks
+
+token/
+  token.zig                   Token and its kinds
+  token_pool.zig              pool of Token
+  token_list.zig              intrusive doubly linked list
+  token_range.zig             per-worker token range
+
+lex/
+  lex.zig                     public entry: tokenize(worker)
+  source.zig                  source buffer, line tracking, pushback
+  character.zig               classification, signed-char semantics
+  number.zig                  numeric literals (split from 100-line C body)
+  name.zig                    identifiers and keywords
+  string_literal.zig          quoted and triple-quoted strings
+  comment.zig                 line and block comments
+  directive.zig               #-directives and recall stack
+
+parse/
+  expression.zig              precedence climbing (replaces Bison parser)
+  statement.zig               statements, blocks, labels
+  declaration.zig             functions, globals, typedefs
+
+pattern/
+  pattern.zig                 Pattern, operators, tree building
+  pattern_pool.zig            pool of Pattern
+  variable.zig                variables and scopes
+  array.zig                   per-worker arrays
+  list.zig                    per-worker named lists
+  match.zig                   match/bound records
+
+te/
+  state.zig                   automaton states
+  transition.zig              transitions and primitive stacks
+  active.zig                  active-state sets
+  regex.zig                   regex compilation and matching
+  search.zig                  pattern search over tokens
+
+eval/
+  value.zig                   Value and Rtype
+  evaluate.zig                expression evaluation
+  operator.zig                arithmetic, comparison, string ops
+  command.zig                 inline command programs
+
+analysis/
+  links.zig                   control-flow links
+  cfg.zig                     control-flow graph
+  fcg.zig                     function call graph
+  symbol.zig                  symbol table
+
+output/
+  print.zig                   formatted output
+  json.zig                    JSON, SARIF, JUnit writers
+
+library/
+  command.zig                 interactive command dispatch
+  command_table.zig           name → handler table
+  help.zig                    help text
+  script.zig                  script loading and execution
+  ordering.zig                mode/format selection
+
+workers/
+  workers.zig                 run/test/workers: fan out, join, aggregate counts
+  worker_mutex.zig            per-worker exclusion
+  worker_queue.zig            handoff queues between workers
+```
+
+## How the C maps onto this
+
+| C unit | C lines | Zibra modules |
+|---|---:|---|
+| `cobra_lex.c` | 1,300 | `lex/*` (8 files) |
+| `cobra_prog.y` | 8,685 | `parse/*`, `pattern/*`, `eval/*` |
+| `cobra_te.c` | 4,471 | `te/*` |
+| `cobra_lib.c` | 4,152 | `library/*`, `workers/*` |
+| `cobra_prep.c` | 2,912 | `main.zig`, `config.zig`, `lex/directive.zig` |
+| `cobra_eval.c` | 2,251 | `eval/*`, `parse/expression.zig` |
+| `cobra_links.c` | 1,204 | `analysis/links.zig` |
+| `cobra_prim.c` | 1,012 | `pattern/pattern.zig`, `pattern/prim.zig` |
+| `cobra_heap.c` | ~1,000 | `memory/*`, `static_allocator.zig` |
+| `cobra_array.c` | 874 | `pattern/array.zig` |
+| `cobra_json.c` | 783 | `output/json.zig` |
+| `cobra_fcg.c` | 764 | `analysis/fcg.zig` |
+| `cobra_cfg.c` | 283 | `analysis/cfg.zig` |
+| `cobra_list.c` | 226 | `pattern/list.zig` |
+| `cobra_match.c` | 174 | `pattern/match.zig` |
+| `cobra_sym.c` | 119 | `analysis/symbol.zig` |
+| `cobra_stub.c` | 24 | deleted; its `extern` declarations live in `c.zig` |
+
+## Static allocation: the design that replaces `emalloc`
+
+Cobra's 241 allocation sites become pools created once at startup:
+
+```zig
+// memory/pool.zig — no allocation after init, capacity fixed at comptime.
+pub fn PoolType(comptime T: type, comptime count_max: usize) type {
+    return struct {
+        storage: [count_max]T = @splat(undefined),
+        free: std.bit_set.Integer(count_max) = .full,
+
+        pub fn acquire(pool: *@This()) ?*T {
+            const index = pool.free.findFirstSet() orelse return null; // exhaustion
+            pool.free.unset(index);
+            return &pool.storage[index];
+        }
+
+        pub fn release(pool: *@This(), item: *T) void {
+            assert(@intFromPtr(item) >= @intFromPtr(&pool.storage[0]));
+            assert(@intFromPtr(item) <= @intFromPtr(&pool.storage[count_max - 1]));
+            pool.free.set((@intFromPtr(item) - @intFromPtr(&pool.storage[0])) / @sizeOf(T));
+        }
+    };
+}
+```
+
+Every former `emalloc` becomes `pool.acquire() orelse return error.OutOfTokens`, a
+handled error rather than a crash, and every `free` becomes `pool.release`,
+which also removes the use-after-free class entirely.
+
+## Workstreams for agents
+
+Ordered by dependency. Each owns disjoint files, so no two agents touch a file.
+
+| # | Stream | Files | Depends on | Reference |
+|---|---|---|---|---|
+| 0 | **Foundation** (me) | `constants.zig`, `config.zig`, `static_allocator.zig`, `memory/*`, `stdx/*`, `zibra.zig`, `main.zig` stub | — | — |
+| 1 | Tokens and patterns | `token/*`, `pattern/pattern.zig`, `pattern/pattern_pool.zig`, `pattern/list.zig`, `pattern/match.zig` | 0 | `cobra_prim.c`, `cobra_list.c`, `cobra_match.c` |
+| 2 | Lexer | `lex/*` | 0, 1 | `cobra_lex.c` |
+| 3 | Arrays and variables | `pattern/array.zig`, `pattern/variable.zig` | 0, 1 | `cobra_array.c` |
+| 4 | Parser | `parse/*` | 0, 1, 2 | `cobra_prog.y` grammar |
+| 5 | Evaluation | `eval/*` | 0, 1, 3, 4 | `cobra_eval.c`, `cobra_prog.y` actions |
+| 6 | Regex engine | `te/*` | 0, 1 | `cobra_te.c` |
+| 7 | Analyses | `analysis/*` | 0, 1, 4 | `cobra_links.c`, `cobra_cfg.c`, `cobra_fcg.c`, `cobra_sym.c` |
+| 8 | Output | `output/*` | 0, 1 | `cobra_json.c` |
+| 9 | Workers | `workers/*` | 0, 1 | `cobra_lib.c` threading |
+| 10 | Library and CLI | `library/*`, `main.zig` | 0, 2–9 | `cobra_lib.c`, `cobra_prep.c` |
+
+Streams 1–3 and 6 can run concurrently once 0 lands. 4 needs the lexer. 5 needs
+the parser. 10 is last.
+
+## Gates
+
+Each stream must satisfy, in order:
+
+1. `zig build-obj` of every new module with **0.17.1**.
+2. `zig fmt --check` and the style scanner: ≤70 lines/function, ≤100 columns,
+   `snake_case`, two assertions per function average, no `goto`, no recursion.
+3. No `allocator.alloc/create/realloc` reachable after `StaticAllocator`
+   enters `.static`; verified by a test that calls the allocator after locking
+   and expects the panic.
+4. Behaviour: the full differential suite against the C reference, with the
+   new module wired in place of the generated unit.
+5. Replay stays green for the generator, which remains the fallback engine.
+
+## Honest size expectation
+
+Measured: 0.70× on plain functions, 1.08× on the 23 `goto` functions.
+Required Tiger Style additions measured from our C: +1,324 assertions,
++800 compound-condition splits, +200 `else if` trees, +700 for 70-line splits,
++400 for static allocation, +1,700 for descriptive names under 100 columns,
++2,500 for rationale comments.
+
+**≈25,800 lines (0.87× of C, ±20 %), 70 % below the current 86,958.**
+
+Calibration warning from the two draft units already written: without shared
+`c.zig`-style type ownership the ratios ballooned to 1.55× and 2.45× purely from
+duplicated `extern` prelude. That is why stream 0 is mine and lands first.
+
+## Operational prerequisite for agent worktrees
+
+A fresh `git worktree` cannot run the gate. Two rounds of agents proved it: the
+`rw2-sym` agent's baseline `zig build test` failed after 7 minutes with
+`compile exe cobra-reference ... 1 errors` and `compile exe cobra-thread-trace ...
+1 errors`, while the same commit builds cleanly in the main tree
+(`zig build --release=safe` → exit 0). The difference is gitignored build state:
+the translation caches under `tooling/cache*`, the translator binary under
+`tooling/packages/translate-c/zig-out/`, and the retained intermediates in
+`intermediate/`.
+
+Therefore every agent worktree must first be staged with:
+
+```sh
+rsync -a --exclude '.git' --exclude '.zig-cache' --exclude 'zig-out' \
+  /home/a/research/zibra/intermediate/ "$WT/intermediate/"
+rsync -a /home/a/research/zibra/tooling/cache14/ "$WT/tooling/cache14/"
+cp -a /home/a/research/zibra/tooling/packages/translate-c/zig-out "$WT/tooling/packages/translate-c/"
+```
+
+and only then run `zig build test --release=safe -Dzig14=… -j1`. Without this
+step a stream will report a false regression, which is worse than no report.
+
+## Salvageable drafts from the stopped agents
+
+The halted agents left compiling but unvalidated drafts:
+
+| File | Lines | C reference | Ratio |
+|---|---:|---:|---:|
+| `engine/sym.zig` | 272 | 119 | 2.29× |
+| `engine/list.zig` | 351 | 226 | 1.55× |
+| `engine/match.zig` | 427 | 174 | 2.45× |
+
+`list` and `match` were symbol-verified (`nm -g --defined-only` matched the
+generated objects exactly). None has behavioural parity. Their ratios are far
+above the 0.87 target **precisely because each re-declares the shared `extern`
+prelude** — about 70 and 130 lines respectively. Stream 0 exists to remove that,
+and these drafts are the argument for landing it first.
