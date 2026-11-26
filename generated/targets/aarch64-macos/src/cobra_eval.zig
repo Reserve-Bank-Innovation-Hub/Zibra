@@ -12,20 +12,30 @@ inline fn __zibra_object_size(pointer: anytype, comptime mode: c_int) c_ulong {
     }
     return @"llvm.objectsize.i64.p0"(@ptrCast(pointer), (mode & 2) != 0, true, false);
 }
-inline fn __zibra_object_size_offset(pointer: anytype,
-comptime offset: usize, comptime mode: c_int) c_ulong {
+inline fn __zibra_object_size_offset(pointer:
+anytype, comptime offset: usize,
+comptime mode: c_int) c_ulong {
     const info = @typeInfo(@TypeOf(pointer)).pointer;
     const child = @typeInfo(info.child);
-    const stride = if (info.size == .one and child == .array) @sizeOf(child.array.child) else @sizeOf(info.child);
+    const stride =
+    if (info.size == .one and child ==
+    .array) @sizeOf(child.array.child)
+    else @sizeOf(info.child);
     const bytes = offset * stride;
-    if ((mode & 1) != 0 and info.size == .one and child == .array) return @sizeOf(info.child) -| bytes;
-    return @"llvm.objectsize.i64.p0"(@as([*]const u8, @ptrCast(pointer)) + bytes,
-    (mode & 2) != 0, true, false);
+    if ((mode & 1) != 0 and info.size
+    == .one and child == .array) return
+    @sizeOf(info.child) -| bytes;
+    return @"llvm.objectsize.i64.p0"(@as(
+    [*]const u8, @ptrCast(pointer)) +
+    bytes, (mode & 2) != 0, true, false);
 }
-inline fn __zibra_object_size_index(container: anytype,
-comptime __zibra_element_index: usize, comptime mode: c_int) c_ulong {
+inline fn __zibra_object_size_index(container:
+anytype, comptime __zibra_element_index:
+usize, comptime mode: c_int) c_ulong
+{
     const child = @typeInfo(@typeInfo(@TypeOf(container)).pointer.child);
-    if (child == .pointer) return __zibra_object_size_offset(container.*,
+    if (child == .pointer) return
+    __zibra_object_size_offset(container.*,
     __zibra_element_index, mode);
     return __zibra_object_size_offset(container, __zibra_element_index, mode);
 }
@@ -385,15 +395,19 @@ pub extern fn fopen(noalias __filename: [*c]const u8, noalias __mode: [*c]const 
 pub extern fn fprintf(noalias [*c]FILE, noalias [*c]const u8, ...) c_int;
 pub extern fn fputc(c_int, [*c]FILE) c_int;
 pub extern fn fputs(noalias [*c]const u8, noalias [*c]FILE) c_int;
-pub extern fn fread(noalias __ptr: ?*anyopaque, __size: usize,
-__nitems: usize, noalias __stream: [*c]FILE) usize;
+pub extern fn fread(noalias __ptr:
+?*anyopaque, __size: usize, __nitems:
+usize, noalias __stream: [*c]FILE)
+usize;
 pub extern fn freopen(noalias [*c]const u8, noalias [*c]const u8, noalias [*c]FILE) [*c]FILE;
 pub extern fn fscanf(noalias [*c]FILE, noalias [*c]const u8, ...) c_int;
 pub extern fn fseek([*c]FILE, c_long, c_int) c_int;
 pub extern fn fsetpos([*c]FILE, [*c]const fpos_t) c_int;
 pub extern fn ftell([*c]FILE) c_long;
-pub extern fn fwrite(noalias __ptr: ?*const anyopaque,
-__size: usize, __nitems: usize, noalias __stream: [*c]FILE) usize;
+pub extern fn fwrite(noalias __ptr:
+?*const anyopaque, __size: usize,
+__nitems: usize, noalias __stream:
+[*c]FILE) usize;
 pub extern fn getc([*c]FILE) c_int;
 pub extern fn getchar() c_int;
 pub extern fn gets([*c]u8) [*c]u8;
@@ -432,7 +446,11 @@ pub inline fn __sputc(arg__c: c_int, arg__p: [*c]FILE) c_int {
         const ref = &_p.*._w;
         ref.* -= 1;
         break :blk ref.*;
-    }) >= @as(c_int, 0)) or ((_p.*._w >= _p.*._lbfsize) and (@as(c_int, @as(u8, @bitCast(@as(i8, @truncate(_c))))) != @as(c_int, '\n')))) return blk: {
+    }) >= @as(c_int, 0)) or ((_p.*._w
+    >= _p.*._lbfsize) and (@as(c_int,
+    @as(u8, @bitCast(@as(i8, @truncate(_c)))))
+    != @as(c_int, '\n')))) return blk:
+    {
         const tmp = @as(u8, @bitCast(@as(i8, @truncate(_c))));
         (blk_1: {
             const ref = &_p.*._p;
@@ -456,21 +474,27 @@ pub extern fn tempnam(__dir: [*c]const u8, __prefix: [*c]const u8) [*c]u8;
 pub const off_t = __darwin_off_t;
 pub extern fn fseeko(__stream: [*c]FILE, __offset: off_t, __whence: c_int) c_int;
 pub extern fn ftello(__stream: [*c]FILE) off_t;
-pub extern fn snprintf(noalias __str: [*c]u8, __size: usize,
-noalias __format: [*c]const u8, ...) c_int;
+pub extern fn snprintf(noalias __str:
+[*c]u8, __size: usize, noalias __format:
+[*c]const u8, ...) c_int;
 pub extern fn vfscanf(noalias __stream: [*c]FILE, noalias __format: [*c]const u8, va_list) c_int;
 pub extern fn vscanf(noalias __format: [*c]const u8, va_list) c_int;
-pub extern fn vsnprintf(noalias __str: [*c]u8, __size: usize,
-noalias __format: [*c]const u8, va_list) c_int;
+pub extern fn vsnprintf(noalias __str:
+[*c]u8, __size: usize, noalias __format:
+[*c]const u8, va_list) c_int;
 pub extern fn vsscanf(noalias __str: [*c]const u8, noalias __format: [*c]const u8, va_list) c_int;
 pub extern fn dprintf(c_int, noalias [*c]const u8, ...) c_int;
 pub extern fn vdprintf(c_int, noalias [*c]const u8, va_list) c_int;
-pub extern fn getdelim(noalias __linep: [*c][*c]u8,
-noalias __linecapp: [*c]usize, __delimiter: c_int, noalias __stream: [*c]FILE) isize;
-pub extern fn getline(noalias __linep: [*c][*c]u8, noalias __linecapp: [*c]usize,
+pub extern fn getdelim(noalias __linep:
+[*c][*c]u8, noalias __linecapp: [*c]usize,
+__delimiter: c_int, noalias __stream:
+[*c]FILE) isize;
+pub extern fn getline(noalias __linep:
+[*c][*c]u8, noalias __linecapp: [*c]usize,
 noalias __stream: [*c]FILE) isize;
-pub extern fn fmemopen(noalias __buf: ?*anyopaque, __size: usize,
-noalias __mode: [*c]const u8) [*c]FILE;
+pub extern fn fmemopen(noalias __buf:
+?*anyopaque, __size: usize, noalias
+__mode: [*c]const u8) [*c]FILE;
 pub extern fn open_memstream(__bufp: [*c][*c]u8, __sizep: [*c]usize) [*c]FILE;
 pub extern const sys_nerr: c_int;
 pub const sys_errlist: [*c]const [*c]const u8 = @extern([*c]const [*c]const u8, .{
@@ -484,12 +508,17 @@ pub extern fn fpurge([*c]FILE) c_int;
 pub extern fn setbuffer([*c]FILE, [*c]u8, __size: c_int) void;
 pub extern fn setlinebuf([*c]FILE) c_int;
 pub extern fn vasprintf(noalias [*c][*c]u8, noalias [*c]const u8, va_list) c_int;
-pub extern fn funopen(?*const anyopaque, ?*const fn (?*anyopaque, [*c]u8, __n: c_int) callconv(.c) c_int,
-?*const fn (?*anyopaque, [*c]const u8, __n: c_int) callconv(.c) c_int,
-?*const fn (?*anyopaque, fpos_t, c_int) callconv(.c) fpos_t,
-?*const fn (?*anyopaque) callconv(.c) c_int) [*c]FILE;
-pub extern fn __vsnprintf_chk(noalias [*c]u8, __maxlen: usize,
-c_int, usize, noalias [*c]const u8, va_list) c_int;
+pub extern fn funopen(?*const anyopaque,
+?*const fn (?*anyopaque, [*c]u8,
+__n: c_int) callconv(.c) c_int, ?*const
+fn (?*anyopaque, [*c]const u8, __n:
+c_int) callconv(.c) c_int, ?*const
+fn (?*anyopaque, fpos_t, c_int) callconv(.c)
+fpos_t, ?*const fn (?*anyopaque)
+callconv(.c) c_int) [*c]FILE;
+pub extern fn __vsnprintf_chk(noalias
+[*c]u8, __maxlen: usize, c_int, usize,
+noalias [*c]const u8, va_list) c_int;
 pub extern fn __sprintf_chk(noalias [*c]u8, c_int, usize, noalias [*c]const u8, ...) c_int;
 pub extern fn __vsprintf_chk(noalias [*c]u8, c_int, usize, noalias [*c]const u8, va_list) c_int;
 pub const P_ALL: c_int = 0;
@@ -666,7 +695,10 @@ pub const struct_sigstack = extern struct {
     ss_sp: [*c]u8,
     ss_onstack: c_int,
 };
-pub extern fn signal(c_int, ?*align(1) const fn (c_int) callconv(.c) void) ?*align(1) const fn (c_int) callconv(.c) void;
+pub extern fn signal(c_int, ?*align(1)
+const fn (c_int) callconv(.c) void)
+?*align(1) const fn (c_int) callconv(.c)
+void;
 pub const int_least8_t = i8;
 pub const int_least16_t = i16;
 pub const int_least32_t = i32;
@@ -942,7 +974,10 @@ pub extern fn setrlimit(c_int, [*c]const struct_rlimit) c_int;
 pub fn _OSSwapInt16(arg__data: __uint16_t) callconv(.c) __uint16_t {
     var _data = arg__data;
     _ = &_data;
-    return @bitCast(@as(c_short, @truncate((@as(c_int, _data) << @intCast(@as(c_int, 8))) | (@as(c_int, _data) >> @intCast(@as(c_int, 8))))));
+    return @bitCast(@as(c_short,
+    @truncate((@as(c_int, _data) << @intCast(@as(c_int,
+    8))) | (@as(c_int, _data) >> @intCast(@as(c_int,
+    8))))));
 }
 pub fn _OSSwapInt32(arg__data: __uint32_t) callconv(.c) __uint32_t {
     var _data = arg__data;
@@ -955,9 +990,11 @@ pub fn _OSSwapInt64(arg__data: __uint64_t) callconv(.c) __uint64_t {
     _ = &_data;
     return @byteSwap(@as(c_ulong, @truncate(_data)));
 }
-// intermediate/targets/aarch64-macos/src/cobra_eval.c:785:16: warning: struct demoted to opaque type - has bitfield
+// intermediate/targets/aarch64-macos/src/cobra_eval.c:785:16: warning:
+// struct demoted to opaque type - has bitfield
 const struct_unnamed_1 = opaque {};
-// intermediate/targets/aarch64-macos/src/cobra_eval.c:789:4: warning: union demoted to opaque type - has opaque field
+// intermediate/targets/aarch64-macos/src/cobra_eval.c:789:4: warning:
+// union demoted to opaque type - has opaque field
 pub const union_wait = opaque {};
 pub extern fn wait([*c]c_int) pid_t;
 pub extern fn waitpid(pid_t, [*c]c_int, c_int) pid_t;
@@ -985,13 +1022,17 @@ pub const malloc_type_id_t = c_ulonglong;
 pub extern fn malloc_type_malloc(size: usize, type_id: malloc_type_id_t) ?*anyopaque;
 pub extern fn malloc_type_calloc(count: usize, size: usize, type_id: malloc_type_id_t) ?*anyopaque;
 pub extern fn malloc_type_free(ptr: ?*anyopaque, type_id: malloc_type_id_t) void;
-pub extern fn malloc_type_realloc(ptr: ?*anyopaque,
-size: usize, type_id: malloc_type_id_t) ?*anyopaque;
+pub extern fn malloc_type_realloc(ptr:
+?*anyopaque, size: usize, type_id:
+malloc_type_id_t) ?*anyopaque;
 pub extern fn malloc_type_valloc(size: usize, type_id: malloc_type_id_t) ?*anyopaque;
-pub extern fn malloc_type_aligned_alloc(alignment: usize,
-size: usize, type_id: malloc_type_id_t) ?*anyopaque;
-pub extern fn malloc_type_posix_memalign(memptr: [*c]?*anyopaque,
-alignment: usize, size: usize, type_id: malloc_type_id_t) c_int;
+pub extern fn malloc_type_aligned_alloc(alignment:
+usize, size: usize, type_id: malloc_type_id_t)
+?*anyopaque;
+pub extern fn malloc_type_posix_memalign(memptr:
+[*c]?*anyopaque, alignment: usize,
+size: usize, type_id: malloc_type_id_t)
+c_int;
 pub const struct__malloc_zone_t = opaque {
     pub const malloc_type_zone_malloc = __root.malloc_type_zone_malloc;
     pub const malloc_type_zone_calloc = __root.malloc_type_zone_calloc;
@@ -1002,18 +1043,27 @@ pub const struct__malloc_zone_t = opaque {
     pub const memalign = __root.malloc_type_zone_memalign;
 };
 pub const malloc_zone_t = struct__malloc_zone_t;
-pub extern fn malloc_type_zone_malloc(zone: ?*malloc_zone_t,
-size: usize, type_id: malloc_type_id_t) ?*anyopaque;
-pub extern fn malloc_type_zone_calloc(zone: ?*malloc_zone_t,
-count: usize, size: usize, type_id: malloc_type_id_t) ?*anyopaque;
-pub extern fn malloc_type_zone_free(zone: ?*malloc_zone_t,
-ptr: ?*anyopaque, type_id: malloc_type_id_t) void;
-pub extern fn malloc_type_zone_realloc(zone: ?*malloc_zone_t,
-ptr: ?*anyopaque, size: usize, type_id: malloc_type_id_t) ?*anyopaque;
-pub extern fn malloc_type_zone_valloc(zone: ?*malloc_zone_t,
-size: usize, type_id: malloc_type_id_t) ?*anyopaque;
-pub extern fn malloc_type_zone_memalign(zone: ?*malloc_zone_t,
-alignment: usize, size: usize, type_id: malloc_type_id_t) ?*anyopaque;
+pub extern fn malloc_type_zone_malloc(zone:
+?*malloc_zone_t, size: usize, type_id:
+malloc_type_id_t) ?*anyopaque;
+pub extern fn malloc_type_zone_calloc(zone:
+?*malloc_zone_t, count: usize, size:
+usize, type_id: malloc_type_id_t)
+?*anyopaque;
+pub extern fn malloc_type_zone_free(zone:
+?*malloc_zone_t, ptr: ?*anyopaque,
+type_id: malloc_type_id_t) void;
+pub extern fn malloc_type_zone_realloc(zone:
+?*malloc_zone_t, ptr: ?*anyopaque,
+size: usize, type_id: malloc_type_id_t)
+?*anyopaque;
+pub extern fn malloc_type_zone_valloc(zone:
+?*malloc_zone_t, size: usize, type_id:
+malloc_type_id_t) ?*anyopaque;
+pub extern fn malloc_type_zone_memalign(zone:
+?*malloc_zone_t, alignment: usize,
+size: usize, type_id: malloc_type_id_t)
+?*anyopaque;
 pub extern fn malloc(__size: usize) ?*anyopaque;
 pub extern fn calloc(__count: usize, __size: usize) ?*anyopaque;
 pub extern fn free(?*anyopaque) void;
@@ -1030,8 +1080,11 @@ pub extern fn atof([*c]const u8) f64;
 pub extern fn atoi([*c]const u8) c_int;
 pub extern fn atol([*c]const u8) c_long;
 pub extern fn atoll([*c]const u8) c_longlong;
-pub extern fn bsearch(__key: ?*const anyopaque, __base: ?*const anyopaque,
-__nel: usize, __width: usize, __compar: ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) ?*anyopaque;
+pub extern fn bsearch(__key: ?*const
+anyopaque, __base: ?*const anyopaque,
+__nel: usize, __width: usize, __compar:
+?*const fn (?*const anyopaque, ?*const
+anyopaque) callconv(.c) c_int) ?*anyopaque;
 pub extern fn div(c_int, c_int) div_t;
 pub extern fn exit(c_int) noreturn;
 pub extern fn getenv([*c]const u8) [*c]u8;
@@ -1042,8 +1095,10 @@ pub extern fn lldiv(c_longlong, c_longlong) lldiv_t;
 pub extern fn mblen(__s: [*c]const u8, __n: usize) c_int;
 pub extern fn mbstowcs(noalias [*c]wchar_t, noalias [*c]const u8, __n: usize) usize;
 pub extern fn mbtowc(noalias [*c]wchar_t, noalias [*c]const u8, __n: usize) c_int;
-pub extern fn qsort(__base: ?*anyopaque, __nel: usize,
-__width: usize, __compar: ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) void;
+pub extern fn qsort(__base: ?*anyopaque,
+__nel: usize, __width: usize, __compar:
+?*const fn (?*const anyopaque, ?*const
+anyopaque) callconv(.c) c_int) void;
 pub extern fn quick_exit(c_int) noreturn;
 pub extern fn rand() c_int;
 pub extern fn srand(c_uint) void;
@@ -1097,11 +1152,13 @@ pub extern fn arc4random_addrandom([*c]u8, __datlen: c_int) void;
 pub extern fn arc4random_buf(__buf: ?*anyopaque, __nbytes: usize) void;
 pub extern fn arc4random_stir() void;
 pub extern fn arc4random_uniform(__upper_bound: u32) u32;
-// intermediate/targets/aarch64-macos/src/cobra_eval.c:946:14: warning: unsupported type: 'void (^)(void)'
+// intermediate/targets/aarch64-macos/src/cobra_eval.c:946:14: warning:
+// unsupported type: 'void (^)(void)'
 pub const atexit_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_eval.c:946:5
 
-// intermediate/targets/aarch64-macos/src/cobra_eval.c:948:38: warning: unsupported type: 'int (^)(const void *, const void *)'
+// intermediate/targets/aarch64-macos/src/cobra_eval.c:948:38: warning:
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const bsearch_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_eval.c:947:7
 pub extern fn cgetcap([*c]u8, [*c]const u8, c_int) [*c]u8;
@@ -1121,37 +1178,59 @@ pub extern fn getbsize([*c]c_int, [*c]c_long) [*c]u8;
 pub extern fn getloadavg([*c]f64, __nelem: c_int) c_int;
 pub extern fn getprogname() [*c]const u8;
 pub extern fn setprogname([*c]const u8) void;
-pub extern fn heapsort(__base: ?*anyopaque, __nel: usize,
-__width: usize, __compar: ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) c_int;
-// intermediate/targets/aarch64-macos/src/cobra_eval.c:971:22: warning: unsupported type: 'int (^)(const void *, const void *)'
+pub extern fn heapsort(__base: ?*anyopaque,
+__nel: usize, __width: usize, __compar:
+?*const fn (?*const anyopaque, ?*const
+anyopaque) callconv(.c) c_int) c_int;
+// intermediate/targets/aarch64-macos/src/cobra_eval.c:971:22: warning:
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const heapsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_eval.c:970:5
-pub extern fn mergesort(__base: ?*anyopaque, __nel: usize,
-__width: usize, __compar: ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) c_int;
-// intermediate/targets/aarch64-macos/src/cobra_eval.c:976:22: warning: unsupported type: 'int (^)(const void *, const void *)'
+pub extern fn mergesort(__base: ?*anyopaque,
+__nel: usize, __width: usize, __compar:
+?*const fn (?*const anyopaque, ?*const
+anyopaque) callconv(.c) c_int) c_int;
+// intermediate/targets/aarch64-macos/src/cobra_eval.c:976:22: warning:
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const mergesort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_eval.c:975:5
-pub extern fn psort(__base: ?*anyopaque, __nel: usize,
-__width: usize, __compar: ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) void;
-// intermediate/targets/aarch64-macos/src/cobra_eval.c:982:22: warning: unsupported type: 'int (^)(const void *, const void *)'
+pub extern fn psort(__base: ?*anyopaque,
+__nel: usize, __width: usize, __compar:
+?*const fn (?*const anyopaque, ?*const
+anyopaque) callconv(.c) c_int) void;
+// intermediate/targets/aarch64-macos/src/cobra_eval.c:982:22: warning:
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const psort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_eval.c:981:6
-pub extern fn psort_r(__base: ?*anyopaque, __nel: usize,
-__width: usize, ?*anyopaque, __compar: ?*const fn (?*anyopaque, ?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) void;
-// intermediate/targets/aarch64-macos/src/cobra_eval.c:988:22: warning: unsupported type: 'int (^)(const void *, const void *)'
+pub extern fn psort_r(__base: ?*anyopaque,
+__nel: usize, __width: usize, ?*anyopaque,
+__compar: ?*const fn (?*anyopaque,
+?*const anyopaque, ?*const anyopaque)
+callconv(.c) c_int) void;
+// intermediate/targets/aarch64-macos/src/cobra_eval.c:988:22: warning:
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const qsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_eval.c:987:6
-pub extern fn qsort_r(__base: ?*anyopaque, __nel: usize,
-__width: usize, ?*anyopaque, __compar: ?*const fn (?*anyopaque, ?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) void;
-pub extern fn radixsort(__base: [*c][*c]const u8, __nel: c_int,
-__table: [*c]const u8, __endbyte: c_uint) c_int;
+pub extern fn qsort_r(__base: ?*anyopaque,
+__nel: usize, __width: usize, ?*anyopaque,
+__compar: ?*const fn (?*anyopaque,
+?*const anyopaque, ?*const anyopaque)
+callconv(.c) c_int) void;
+pub extern fn radixsort(__base: [*c]
+[*c]const u8, __nel: c_int, __table:
+[*c]const u8, __endbyte: c_uint)
+c_int;
 pub extern fn rpmatch([*c]const u8) c_int;
-pub extern fn sradixsort(__base: [*c][*c]const u8, __nel: c_int,
-__table: [*c]const u8, __endbyte: c_uint) c_int;
+pub extern fn sradixsort(__base:
+[*c][*c]const u8, __nel: c_int, __table:
+[*c]const u8, __endbyte: c_uint)
+c_int;
 pub extern fn sranddev() void;
 pub extern fn srandomdev() void;
-pub extern fn strtonum(__numstr: [*c]const u8, __minval: c_longlong,
-__maxval: c_longlong, __errstrp: [*c][*c]const u8) c_longlong;
+pub extern fn strtonum(__numstr:
+[*c]const u8, __minval: c_longlong,
+__maxval: c_longlong, __errstrp:
+[*c][*c]const u8) c_longlong;
 pub extern fn strtoq(__str: [*c]const u8, __endptr: [*c][*c]u8, __base: c_int) c_longlong;
 pub extern fn strtouq(__str: [*c]const u8, __endptr: [*c][*c]u8, __base: c_int) c_ulonglong;
 pub extern var suboptarg: [*c]u8;
@@ -1180,15 +1259,18 @@ pub extern fn strxfrm(__s1: [*c]u8, __s2: [*c]const u8, __n: usize) usize;
 pub extern fn strtok_r(__str: [*c]u8, __sep: [*c]const u8, __lasts: [*c][*c]u8) [*c]u8;
 pub extern fn strerror_r(__errnum: c_int, __strerrbuf: [*c]u8, __buflen: usize) c_int;
 pub extern fn strdup(__s1: [*c]const u8) [*c]u8;
-pub extern fn memccpy(__dst: ?*anyopaque, __src: ?*const anyopaque,
-__c: c_int, __n: usize) ?*anyopaque;
+pub extern fn memccpy(__dst: ?*anyopaque,
+__src: ?*const anyopaque, __c: c_int,
+__n: usize) ?*anyopaque;
 pub extern fn stpcpy(__dst: [*c]u8, __src: [*c]const u8) [*c]u8;
 pub extern fn stpncpy(__dst: [*c]u8, __src: [*c]const u8, __n: usize) [*c]u8;
 pub extern fn strndup(__s1: [*c]const u8, __n: usize) [*c]u8;
 pub extern fn strnlen(__s1: [*c]const u8, __n: usize) usize;
 pub extern fn strsignal(__sig: c_int) [*c]u8;
-pub extern fn memmem(__big: ?*const anyopaque, __big_len: usize,
-__little: ?*const anyopaque, __little_len: usize) ?*anyopaque;
+pub extern fn memmem(__big: ?*const
+anyopaque, __big_len: usize, __little:
+?*const anyopaque, __little_len:
+usize) ?*anyopaque;
 pub extern fn memset_pattern4(__b: ?*anyopaque, __pattern4: ?*const anyopaque, __len: usize) void;
 pub extern fn memset_pattern8(__b: ?*anyopaque, __pattern8: ?*const anyopaque, __len: usize) void;
 pub extern fn memset_pattern16(__b: ?*anyopaque, __pattern16: ?*const anyopaque, __len: usize) void;
@@ -1219,13 +1301,16 @@ pub const pthread_t = __darwin_pthread_t;
 pub extern const sys_signame: [32][*c]const u8;
 pub extern const sys_siglist: [32][*c]const u8;
 pub extern fn raise(c_int) c_int;
-pub extern fn bsd_signal(c_int, ?*const fn (c_int) callconv(.c) void) ?*const fn (c_int) callconv(.c) void;
+pub extern fn bsd_signal(c_int, ?*const
+fn (c_int) callconv(.c) void) ?*const
+fn (c_int) callconv(.c) void;
 pub extern fn kill(pid_t, c_int) c_int;
 pub extern fn killpg(pid_t, c_int) c_int;
 pub extern fn pthread_kill(pthread_t, c_int) c_int;
 pub extern fn pthread_sigmask(c_int, [*c]const sigset_t, [*c]sigset_t) c_int;
-pub extern fn sigaction(c_int, noalias [*c]const struct_sigaction,
-noalias [*c]struct_sigaction) c_int;
+pub extern fn sigaction(c_int, noalias
+[*c]const struct_sigaction, noalias
+[*c]struct_sigaction) c_int;
 pub extern fn sigaddset([*c]sigset_t, c_int) c_int;
 pub extern fn sigaltstack(noalias [*c]const stack_t, noalias [*c]stack_t) c_int;
 pub extern fn sigdelset([*c]sigset_t, c_int) c_int;
@@ -1239,7 +1324,9 @@ pub extern fn sigpause(c_int) c_int;
 pub extern fn sigpending([*c]sigset_t) c_int;
 pub extern fn sigprocmask(c_int, noalias [*c]const sigset_t, noalias [*c]sigset_t) c_int;
 pub extern fn sigrelse(c_int) c_int;
-pub extern fn sigset(c_int, ?*const fn (c_int) callconv(.c) void) ?*const fn (c_int) callconv(.c) void;
+pub extern fn sigset(c_int, ?*const
+fn (c_int) callconv(.c) void) ?*const
+fn (c_int) callconv(.c) void;
 pub extern fn sigsuspend([*c]const sigset_t) c_int;
 pub extern fn sigwait(noalias [*c]const sigset_t, noalias [*c]c_int) c_int;
 pub extern fn psignal(c_int, [*c]const u8) void;
@@ -1249,7 +1336,9 @@ pub extern fn sigvec(c_int, [*c]struct_sigvec, [*c]struct_sigvec) c_int;
 pub inline fn __sigbits(arg___signo: c_int) c_uint {
     var __signo = arg___signo;
     _ = &__signo;
-    if ((__signo == @as(c_int, 0)) or (__signo > @as(c_int, 32))) return @bitCast(@as(c_int, @as(c_int, 0)));
+    if ((__signo == @as(c_int, 0))
+    or (__signo > @as(c_int, 32))) return
+    @bitCast(@as(c_int, @as(c_int, 0)));
     return @as(c_uint, 1) << @intCast(@as(c_uint, @bitCast(@as(c_int, __signo - @as(c_int, 1)))));
 }
 pub const wint_t = __darwin_wint_t;
@@ -1270,10 +1359,12 @@ pub const _RuneCharClass = extern struct {
 pub const _RuneLocale = extern struct {
     __magic: [8]u8,
     __encoding: [32]u8,
-    __sgetrune: ?*const fn (__string: [*c]const u8,
-    __n: __darwin_size_t, [*c][*c]const u8) callconv(.c) __darwin_rune_t,
-    __sputrune: ?*const fn (__darwin_rune_t, __string: [*c]u8,
-    __n: __darwin_size_t, [*c][*c]u8) callconv(.c) c_int,
+    __sgetrune: ?*const fn (__string:
+    [*c]const u8, __n: __darwin_size_t,
+    [*c][*c]const u8) callconv(.c) __darwin_rune_t,
+    __sputrune: ?*const fn (__darwin_rune_t,
+    __string: [*c]u8, __n: __darwin_size_t,
+    [*c][*c]u8) callconv(.c) c_int,
     __invalid_rune: __darwin_rune_t,
     __runetype: [256]__uint32_t,
     __maplower: [256]__darwin_rune_t,
@@ -1302,15 +1393,22 @@ pub fn __istype(arg__c: __darwin_ct_rune_t, arg__f: c_ulong) callconv(.c) c_int 
     _ = &_c;
     var _f = arg__f;
     _ = &_f;
-    return if (isascii(_c) != 0) @intFromBool(!!((@as(c_ulong, _DefaultRuneLocale.__runetype[@bitCast(@as(isize, @intCast(_c)))]) & _f) != 0)) else @intFromBool(!!(__maskrune(_c, _f) != 0));
+    return if (isascii(_c) != 0)
+    @intFromBool(!!((@as(c_ulong, _DefaultRuneLocale.__runetype
+    [@bitCast(@as(isize, @intCast(_c)))])
+    & _f) != 0)) else @intFromBool(!!(__maskrune(_c,
+    _f) != 0));
 }
 pub fn __isctype(arg__c: __darwin_ct_rune_t, arg__f: c_ulong) callconv(.c) __darwin_ct_rune_t {
     var _c = arg__c;
     _ = &_c;
     var _f = arg__f;
     _ = &_f;
-    return if ((_c < @as(c_int, 0)) or (_c >= (@as(c_int, 1) << @intCast(@as(c_int, 8))))) @as(c_int,
-    0) else @intFromBool(!!((@as(c_ulong, _DefaultRuneLocale.__runetype[@bitCast(@as(isize, @intCast(_c)))]) & _f) != 0));
+    return if ((_c < @as(c_int, 0))
+    or (_c >= (@as(c_int, 1) << @intCast(@as(c_int,
+    8))))) @as(c_int, 0) else @intFromBool(!!((@as(c_ulong,
+    _DefaultRuneLocale.__runetype[@bitCast(@as(isize,
+    @intCast(_c)))]) & _f) != 0));
 }
 pub extern fn __toupper(__darwin_ct_rune_t) __darwin_ct_rune_t;
 pub extern fn __tolower(__darwin_ct_rune_t) __darwin_ct_rune_t;
@@ -1320,10 +1418,18 @@ pub fn __wcwidth(arg__c: __darwin_ct_rune_t) callconv(.c) c_int {
     var _x: c_uint = undefined;
     _ = &_x;
     if (_c == @as(c_int, 0)) return @as(c_int, 0);
-    _x = @bitCast(@as(c_int, __maskrune(_c, @bitCast(@as(c_long, @as(c_long, 3758096384) | @as(c_long, 262144))))));
-    if ((@as(c_long, _x) & @as(c_long, 3758096384)) != @as(c_long, 0)) return @truncate((@as(c_long, _x) & @as(c_long, 3758096384)) >> @intCast(@as(c_long, 30)));
-    return if ((@as(c_long, _x) & @as(c_long, 262144)) != @as(c_long, 0)) @as(c_int,
-    1) else -@as(c_int, 1);
+    _x = @bitCast(@as(c_int, __maskrune(_c,
+    @bitCast(@as(c_long, @as(c_long,
+    3758096384) | @as(c_long, 262144))))));
+    if ((@as(c_long, _x) & @as(c_long,
+    3758096384)) != @as(c_long, 0)) return
+    @truncate((@as(c_long, _x) & @as(c_long,
+    3758096384)) >> @intCast(@as(c_long,
+    30)));
+    return if ((@as(c_long, _x) &
+    @as(c_long, 262144)) != @as(c_long,
+    0)) @as(c_int, 1) else -@as(c_int,
+    1);
 }
 pub fn isalnum(arg__c: c_int) callconv(.c) c_int {
     var _c = arg__c;
@@ -1468,8 +1574,9 @@ pub extern fn execl(__path: [*c]const u8, __arg0: [*c]const u8, ...) c_int;
 pub extern fn execle(__path: [*c]const u8, __arg0: [*c]const u8, ...) c_int;
 pub extern fn execlp(__file: [*c]const u8, __arg0: [*c]const u8, ...) c_int;
 pub extern fn execv(__path: [*c]const u8, __argv: [*c]const [*c]u8) c_int;
-pub extern fn execve(__file: [*c]const u8, __argv: [*c]const [*c]u8,
-__envp: [*c]const [*c]u8) c_int;
+pub extern fn execve(__file: [*c]const
+u8, __argv: [*c]const [*c]u8, __envp:
+[*c]const [*c]u8) c_int;
 pub extern fn execvp(__file: [*c]const u8, __argv: [*c]const [*c]u8) c_int;
 pub extern fn fork() pid_t;
 pub extern fn fpathconf(c_int, c_int) c_long;
@@ -1554,7 +1661,9 @@ pub inline fn __darwin_check_fd_set(arg__a: c_int, arg__b: ?*const anyopaque) c_
     _ = &_a;
     var _b = arg__b;
     _ = &_b;
-    if (@as(usize, @intCast(@intFromPtr(&__darwin_check_fd_set_overflow))) != @as(usize, @bitCast(@as(c_long, @as(c_int, 0))))) {
+    if (@as(usize, @intCast(@intFromPtr(&__darwin_check_fd_set_overflow)))
+    != @as(usize, @bitCast(@as(c_long,
+    @as(c_int, 0))))) {
         return __darwin_check_fd_set_overflow(_a, _b, 0);
     } else {
         return 1;
@@ -1566,8 +1675,14 @@ pub inline fn __darwin_fd_isset(arg__fd: c_int, arg__p: [*c]const struct_fd_set)
     var _p = arg__p;
     _ = &_p;
     if (__darwin_check_fd_set(_fd, @ptrCast(@alignCast(_p))) != 0) {
-        return _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] & @as(__int32_t,
-        @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
+        return _p.*.fds_bits[@as(c_ulong,
+        @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t)
+        *% @as(c_ulong, 8))] & @as(__int32_t,
+        @bitCast(@as(c_uint, @truncate(@as(c_ulong,
+        @bitCast(@as(c_long, @as(c_int, 1))))
+        << @intCast(@as(c_ulong, @bitCast(@as(c_long,
+        _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong,
+        8)))))));
     }
     return 0;
 }
@@ -1576,8 +1691,14 @@ pub inline fn __darwin_fd_set(arg__fd: c_int, _p: [*c]struct_fd_set) void {
     _ = &_fd;
     _ = &_p;
     if (__darwin_check_fd_set(_fd, @ptrCast(@alignCast(_p))) != 0) {
-        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] |=
-        @as(__int32_t, @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
+        _p.*.fds_bits[@as(c_ulong,
+        @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t)
+        *% @as(c_ulong, 8))] |= @as(__int32_t,
+        @bitCast(@as(c_uint, @truncate(@as(c_ulong,
+        @bitCast(@as(c_long, @as(c_int, 1))))
+        << @intCast(@as(c_ulong, @bitCast(@as(c_long,
+        _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong,
+        8)))))));
     }
 }
 pub inline fn __darwin_fd_clr(arg__fd: c_int, _p: [*c]struct_fd_set) void {
@@ -1585,8 +1706,14 @@ pub inline fn __darwin_fd_clr(arg__fd: c_int, _p: [*c]struct_fd_set) void {
     _ = &_fd;
     _ = &_p;
     if (__darwin_check_fd_set(_fd, @ptrCast(@alignCast(_p))) != 0) {
-        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] &=
-        ~@as(__int32_t, @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
+        _p.*.fds_bits[@as(c_ulong,
+        @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t)
+        *% @as(c_ulong, 8))] &= ~@as(__int32_t,
+        @bitCast(@as(c_uint, @truncate(@as(c_ulong,
+        @bitCast(@as(c_long, @as(c_int, 1))))
+        << @intCast(@as(c_ulong, @bitCast(@as(c_long,
+        _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong,
+        8)))))));
     }
 }
 pub const struct_timespec = extern struct {
@@ -1598,18 +1725,22 @@ pub const struct_timespec = extern struct {
 };
 pub const time_t = __darwin_time_t;
 pub const suseconds_t = __darwin_suseconds_t;
-pub extern fn pselect(c_int, noalias [*c]fd_set, noalias [*c]fd_set,
-noalias [*c]fd_set, noalias [*c]const struct_timespec,
+pub extern fn pselect(c_int, noalias
+[*c]fd_set, noalias [*c]fd_set, noalias
+[*c]fd_set, noalias [*c]const struct_timespec,
 noalias [*c]const sigset_t) c_int;
-pub extern fn select(c_int, noalias [*c]fd_set, noalias [*c]fd_set,
-noalias [*c]fd_set, noalias [*c]struct_timeval) c_int;
+pub extern fn select(c_int, noalias
+[*c]fd_set, noalias [*c]fd_set, noalias
+[*c]fd_set, noalias [*c]struct_timeval)
+c_int;
 pub const uuid_t = __darwin_uuid_t;
 pub extern fn accessx_np([*c]const struct_accessx_descriptor, __sz: usize, [*c]c_int, uid_t) c_int;
 pub extern fn acct([*c]const u8) c_int;
 pub extern fn add_profil([*c]u8, __bufsiz: usize, c_ulong, c_uint) c_int;
 pub extern fn endusershell() void;
-pub extern fn execvP(__file: [*c]const u8, __searchpath: [*c]const u8,
-__argv: [*c]const [*c]u8) c_int;
+pub extern fn execvP(__file: [*c]const
+u8, __searchpath: [*c]const u8, __argv:
+[*c]const [*c]u8) c_int;
 pub extern fn fflagstostr(c_ulong) [*c]u8;
 pub extern fn getdomainname([*c]u8, __namelen: c_int) c_int;
 pub extern fn getgrouplist([*c]const u8, c_int, [*c]c_int, __ngroups: [*c]c_int) c_int;
@@ -1639,8 +1770,9 @@ pub extern fn pthread_getugid_np([*c]uid_t, [*c]gid_t) c_int;
 pub extern fn reboot(c_int) c_int;
 pub extern fn revoke([*c]const u8) c_int;
 pub extern fn rcmd([*c][*c]u8, c_int, [*c]const u8, [*c]const u8, [*c]const u8, [*c]c_int) c_int;
-pub extern fn rcmd_af([*c][*c]u8, c_int, [*c]const u8,
-[*c]const u8, [*c]const u8, [*c]c_int, c_int) c_int;
+pub extern fn rcmd_af([*c][*c]u8,
+c_int, [*c]const u8, [*c]const u8,
+[*c]const u8, [*c]c_int, c_int) c_int;
 pub extern fn rresvport([*c]c_int) c_int;
 pub extern fn rresvport_af([*c]c_int, c_int) c_int;
 pub extern fn iruserok(c_ulong, c_int, [*c]const u8, [*c]const u8) c_int;
@@ -1665,18 +1797,23 @@ pub extern fn unwhiteout([*c]const u8) c_int;
 pub extern fn syscall(c_int, ...) c_int;
 pub extern fn fgetattrlist(c_int, ?*anyopaque, ?*anyopaque, __attrBufSize: usize, c_uint) c_int;
 pub extern fn fsetattrlist(c_int, ?*anyopaque, ?*anyopaque, __attrBufSize: usize, c_uint) c_int;
-pub extern fn getattrlist([*c]const u8, ?*anyopaque,
-?*anyopaque, __attrBufSize: usize, c_uint) c_int;
-pub extern fn setattrlist([*c]const u8, ?*anyopaque,
-?*anyopaque, __attrBufSize: usize, c_uint) c_int;
+pub extern fn getattrlist([*c]const
+u8, ?*anyopaque, ?*anyopaque, __attrBufSize:
+usize, c_uint) c_int;
+pub extern fn setattrlist([*c]const
+u8, ?*anyopaque, ?*anyopaque, __attrBufSize:
+usize, c_uint) c_int;
 pub extern fn exchangedata([*c]const u8, [*c]const u8, c_uint) c_int;
-pub extern fn getdirentriesattr(c_int, ?*anyopaque,
-?*anyopaque, __attrBufSize: usize, [*c]c_uint, [*c]c_uint,
-[*c]c_uint, c_uint) c_int;
+pub extern fn getdirentriesattr(c_int,
+?*anyopaque, ?*anyopaque, __attrBufSize:
+usize, [*c]c_uint, [*c]c_uint, [*c]c_uint,
+c_uint) c_int;
 pub const struct_fssearchblock = opaque {};
 pub const struct_searchstate = opaque {};
-pub extern fn searchfs([*c]const u8, ?*struct_fssearchblock,
-[*c]c_ulong, c_uint, c_uint, ?*struct_searchstate) c_int;
+pub extern fn searchfs([*c]const
+u8, ?*struct_fssearchblock, [*c]c_ulong,
+c_uint, c_uint, ?*struct_searchstate)
+c_int;
 pub extern fn fsctl([*c]const u8, c_ulong, ?*anyopaque, c_uint) c_int;
 pub extern fn ffsctl(c_int, c_ulong, ?*anyopaque, c_uint) c_int;
 pub extern fn fsync_volume_np(c_int, c_int) c_int;
@@ -1724,8 +1861,10 @@ pub extern fn getdate([*c]const u8) [*c]struct_tm;
 pub extern fn gmtime([*c]const time_t) [*c]struct_tm;
 pub extern fn localtime([*c]const time_t) [*c]struct_tm;
 pub extern fn mktime([*c]struct_tm) time_t;
-pub extern fn strftime(noalias [*c]u8, __maxsize: usize,
-noalias [*c]const u8, noalias [*c]const struct_tm) usize;
+pub extern fn strftime(noalias [*c]u8,
+__maxsize: usize, noalias [*c]const
+u8, noalias [*c]const struct_tm)
+usize;
 pub extern fn strptime(noalias [*c]const u8, noalias [*c]const u8, noalias [*c]struct_tm) [*c]u8;
 pub extern fn time([*c]time_t) time_t;
 pub extern fn tzset() void;
@@ -1771,45 +1910,59 @@ const enum_unnamed_2 = c_uint;
 pub const qos_class_t = c_uint;
 pub extern fn qos_class_self() qos_class_t;
 pub extern fn qos_class_main() qos_class_t;
-pub extern fn pthread_attr_set_qos_class_np(__attr: [*c]pthread_attr_t,
-__qos_class: qos_class_t, __relative_priority: c_int) c_int;
-pub extern fn pthread_attr_get_qos_class_np(noalias __attr: [*c]pthread_attr_t,
-__qos_class: [*c]qos_class_t, __relative_priority: [*c]c_int) c_int;
-pub extern fn pthread_set_qos_class_self_np(__qos_class: qos_class_t,
-__relative_priority: c_int) c_int;
-pub extern fn pthread_get_qos_class_np(__pthread: pthread_t,
-__qos_class: [*c]qos_class_t, __relative_priority: [*c]c_int) c_int;
+pub extern fn pthread_attr_set_qos_class_np(__attr:
+[*c]pthread_attr_t, __qos_class:
+qos_class_t, __relative_priority:
+c_int) c_int;
+pub extern fn pthread_attr_get_qos_class_np(noalias
+__attr: [*c]pthread_attr_t, __qos_class:
+[*c]qos_class_t, __relative_priority:
+[*c]c_int) c_int;
+pub extern fn pthread_set_qos_class_self_np(__qos_class:
+qos_class_t, __relative_priority:
+c_int) c_int;
+pub extern fn pthread_get_qos_class_np(__pthread:
+pthread_t, __qos_class: [*c]qos_class_t,
+__relative_priority: [*c]c_int) c_int;
 pub const struct_pthread_override_s = opaque {
     pub const pthread_override_qos_class_end_np = __root.pthread_override_qos_class_end_np;
     pub const np = __root.pthread_override_qos_class_end_np;
 };
 pub const pthread_override_t = ?*struct_pthread_override_s;
-pub extern fn pthread_override_qos_class_start_np(__pthread: pthread_t,
-__qos_class: qos_class_t, __relative_priority: c_int) pthread_override_t;
+pub extern fn pthread_override_qos_class_start_np(__pthread:
+pthread_t, __qos_class: qos_class_t,
+__relative_priority: c_int) pthread_override_t;
 pub extern fn pthread_override_qos_class_end_np(__override: pthread_override_t) c_int;
 pub const mach_port_t = __darwin_mach_port_t;
-pub extern fn pthread_atfork(?*const fn () callconv(.c) void,
-?*const fn () callconv(.c) void, ?*const fn () callconv(.c) void) c_int;
+pub extern fn pthread_atfork(?*const
+fn () callconv(.c) void, ?*const
+fn () callconv(.c) void, ?*const
+fn () callconv(.c) void) c_int;
 pub extern fn pthread_attr_destroy([*c]pthread_attr_t) c_int;
 pub extern fn pthread_attr_getdetachstate([*c]const pthread_attr_t, [*c]c_int) c_int;
 pub extern fn pthread_attr_getguardsize(noalias [*c]const pthread_attr_t, noalias [*c]usize) c_int;
-pub extern fn pthread_attr_getinheritsched(noalias [*c]const pthread_attr_t,
-noalias [*c]c_int) c_int;
-pub extern fn pthread_attr_getschedparam(noalias [*c]const pthread_attr_t,
-noalias [*c]struct_sched_param) c_int;
-pub extern fn pthread_attr_getschedpolicy(noalias [*c]const pthread_attr_t,
-noalias [*c]c_int) c_int;
+pub extern fn pthread_attr_getinheritsched(noalias
+[*c]const pthread_attr_t, noalias
+[*c]c_int) c_int;
+pub extern fn pthread_attr_getschedparam(noalias
+[*c]const pthread_attr_t, noalias
+[*c]struct_sched_param) c_int;
+pub extern fn pthread_attr_getschedpolicy(noalias
+[*c]const pthread_attr_t, noalias
+[*c]c_int) c_int;
 pub extern fn pthread_attr_getscope(noalias [*c]const pthread_attr_t, noalias [*c]c_int) c_int;
-pub extern fn pthread_attr_getstack(noalias [*c]const pthread_attr_t,
-[*c]?*anyopaque, noalias [*c]usize) c_int;
+pub extern fn pthread_attr_getstack(noalias
+[*c]const pthread_attr_t, [*c]?*anyopaque,
+noalias [*c]usize) c_int;
 pub extern fn pthread_attr_getstackaddr(noalias [*c]const pthread_attr_t, [*c]?*anyopaque) c_int;
 pub extern fn pthread_attr_getstacksize(noalias [*c]const pthread_attr_t, noalias [*c]usize) c_int;
 pub extern fn pthread_attr_init([*c]pthread_attr_t) c_int;
 pub extern fn pthread_attr_setdetachstate([*c]pthread_attr_t, c_int) c_int;
 pub extern fn pthread_attr_setguardsize([*c]pthread_attr_t, usize) c_int;
 pub extern fn pthread_attr_setinheritsched([*c]pthread_attr_t, c_int) c_int;
-pub extern fn pthread_attr_setschedparam(noalias [*c]pthread_attr_t,
-noalias [*c]const struct_sched_param) c_int;
+pub extern fn pthread_attr_setschedparam(noalias
+[*c]pthread_attr_t, noalias [*c]const
+struct_sched_param) c_int;
 pub extern fn pthread_attr_setschedpolicy([*c]pthread_attr_t, c_int) c_int;
 pub extern fn pthread_attr_setscope([*c]pthread_attr_t, c_int) c_int;
 pub extern fn pthread_attr_setstack([*c]pthread_attr_t, ?*anyopaque, usize) c_int;
@@ -1820,16 +1973,19 @@ pub extern fn pthread_cond_broadcast([*c]pthread_cond_t) c_int;
 pub extern fn pthread_cond_destroy([*c]pthread_cond_t) c_int;
 pub extern fn pthread_cond_init(noalias [*c]pthread_cond_t, [*c]const pthread_condattr_t) c_int;
 pub extern fn pthread_cond_signal([*c]pthread_cond_t) c_int;
-pub extern fn pthread_cond_timedwait(noalias [*c]pthread_cond_t,
-noalias [*c]pthread_mutex_t, [*c]const struct_timespec) c_int;
+pub extern fn pthread_cond_timedwait(noalias
+[*c]pthread_cond_t, noalias [*c]pthread_mutex_t,
+[*c]const struct_timespec) c_int;
 pub extern fn pthread_cond_wait(noalias [*c]pthread_cond_t, noalias [*c]pthread_mutex_t) c_int;
 pub extern fn pthread_condattr_destroy([*c]pthread_condattr_t) c_int;
 pub extern fn pthread_condattr_init([*c]pthread_condattr_t) c_int;
-pub extern fn pthread_condattr_getpshared(noalias [*c]const pthread_condattr_t,
-noalias [*c]c_int) c_int;
+pub extern fn pthread_condattr_getpshared(noalias
+[*c]const pthread_condattr_t, noalias
+[*c]c_int) c_int;
 pub extern fn pthread_condattr_setpshared([*c]pthread_condattr_t, c_int) c_int;
 pub extern fn pthread_create([*c][*c]struct__opaque_pthread_t,
-[*c]const pthread_attr_t, ?*const fn (?*anyopaque) callconv(.c) ?*anyopaque,
+[*c]const pthread_attr_t, ?*const
+fn (?*anyopaque) callconv(.c) ?*anyopaque,
 ?*anyopaque) c_int;
 pub extern fn pthread_detach(pthread_t) c_int;
 pub extern fn pthread_equal([*c]struct__opaque_pthread_t, [*c]struct__opaque_pthread_t) c_int;
@@ -1839,28 +1995,36 @@ pub extern fn pthread_getschedparam(pthread_t, [*c]c_int, [*c]struct_sched_param
 pub extern fn pthread_getspecific(pthread_key_t) ?*anyopaque;
 pub extern fn pthread_join(pthread_t, [*c]?*anyopaque) c_int;
 pub extern fn pthread_key_create([*c]pthread_key_t,
-?*const fn (?*anyopaque) callconv(.c) void) c_int;
+?*const fn (?*anyopaque) callconv(.c)
+void) c_int;
 pub extern fn pthread_key_delete(pthread_key_t) c_int;
 pub extern fn pthread_mutex_destroy([*c]pthread_mutex_t) c_int;
-pub extern fn pthread_mutex_getprioceiling(noalias [*c]const pthread_mutex_t,
-noalias [*c]c_int) c_int;
+pub extern fn pthread_mutex_getprioceiling(noalias
+[*c]const pthread_mutex_t, noalias
+[*c]c_int) c_int;
 pub extern fn pthread_mutex_init(noalias [*c]pthread_mutex_t, [*c]const pthread_mutexattr_t) c_int;
 pub extern fn pthread_mutex_lock([*c]pthread_mutex_t) c_int;
-pub extern fn pthread_mutex_setprioceiling(noalias [*c]pthread_mutex_t,
-c_int, noalias [*c]c_int) c_int;
+pub extern fn pthread_mutex_setprioceiling(noalias
+[*c]pthread_mutex_t, c_int, noalias
+[*c]c_int) c_int;
 pub extern fn pthread_mutex_trylock([*c]pthread_mutex_t) c_int;
 pub extern fn pthread_mutex_unlock([*c]pthread_mutex_t) c_int;
 pub extern fn pthread_mutexattr_destroy([*c]pthread_mutexattr_t) c_int;
-pub extern fn pthread_mutexattr_getprioceiling(noalias [*c]const pthread_mutexattr_t,
-noalias [*c]c_int) c_int;
-pub extern fn pthread_mutexattr_getprotocol(noalias [*c]const pthread_mutexattr_t,
-noalias [*c]c_int) c_int;
-pub extern fn pthread_mutexattr_getpshared(noalias [*c]const pthread_mutexattr_t,
-noalias [*c]c_int) c_int;
-pub extern fn pthread_mutexattr_gettype(noalias [*c]const pthread_mutexattr_t,
-noalias [*c]c_int) c_int;
-pub extern fn pthread_mutexattr_getpolicy_np(noalias [*c]const pthread_mutexattr_t,
-noalias [*c]c_int) c_int;
+pub extern fn pthread_mutexattr_getprioceiling(noalias
+[*c]const pthread_mutexattr_t, noalias
+[*c]c_int) c_int;
+pub extern fn pthread_mutexattr_getprotocol(noalias
+[*c]const pthread_mutexattr_t, noalias
+[*c]c_int) c_int;
+pub extern fn pthread_mutexattr_getpshared(noalias
+[*c]const pthread_mutexattr_t, noalias
+[*c]c_int) c_int;
+pub extern fn pthread_mutexattr_gettype(noalias
+[*c]const pthread_mutexattr_t, noalias
+[*c]c_int) c_int;
+pub extern fn pthread_mutexattr_getpolicy_np(noalias
+[*c]const pthread_mutexattr_t, noalias
+[*c]c_int) c_int;
 pub extern fn pthread_mutexattr_init([*c]pthread_mutexattr_t) c_int;
 pub extern fn pthread_mutexattr_setprioceiling([*c]pthread_mutexattr_t, c_int) c_int;
 pub extern fn pthread_mutexattr_setprotocol([*c]pthread_mutexattr_t, c_int) c_int;
@@ -1869,16 +2033,18 @@ pub extern fn pthread_mutexattr_settype([*c]pthread_mutexattr_t, c_int) c_int;
 pub extern fn pthread_mutexattr_setpolicy_np([*c]pthread_mutexattr_t, c_int) c_int;
 pub extern fn pthread_once([*c]pthread_once_t, ?*const fn () callconv(.c) void) c_int;
 pub extern fn pthread_rwlock_destroy([*c]pthread_rwlock_t) c_int;
-pub extern fn pthread_rwlock_init(noalias [*c]pthread_rwlock_t,
-[*c]const pthread_rwlockattr_t) c_int;
+pub extern fn pthread_rwlock_init(noalias
+[*c]pthread_rwlock_t, [*c]const pthread_rwlockattr_t)
+c_int;
 pub extern fn pthread_rwlock_rdlock([*c]pthread_rwlock_t) c_int;
 pub extern fn pthread_rwlock_tryrdlock([*c]pthread_rwlock_t) c_int;
 pub extern fn pthread_rwlock_trywrlock([*c]pthread_rwlock_t) c_int;
 pub extern fn pthread_rwlock_wrlock([*c]pthread_rwlock_t) c_int;
 pub extern fn pthread_rwlock_unlock([*c]pthread_rwlock_t) c_int;
 pub extern fn pthread_rwlockattr_destroy([*c]pthread_rwlockattr_t) c_int;
-pub extern fn pthread_rwlockattr_getpshared(noalias [*c]const pthread_rwlockattr_t,
-noalias [*c]c_int) c_int;
+pub extern fn pthread_rwlockattr_getpshared(noalias
+[*c]const pthread_rwlockattr_t, noalias
+[*c]c_int) c_int;
 pub extern fn pthread_rwlockattr_init([*c]pthread_rwlockattr_t) c_int;
 pub extern fn pthread_rwlockattr_setpshared([*c]pthread_rwlockattr_t, c_int) c_int;
 pub extern fn pthread_self() pthread_t;
@@ -1897,18 +2063,22 @@ pub extern fn pthread_mach_thread_np(pthread_t) mach_port_t;
 pub extern fn pthread_get_stacksize_np(pthread_t) usize;
 pub extern fn pthread_get_stackaddr_np(pthread_t) ?*anyopaque;
 pub extern fn pthread_cond_signal_thread_np([*c]pthread_cond_t, [*c]struct__opaque_pthread_t) c_int;
-pub extern fn pthread_cond_timedwait_relative_np([*c]pthread_cond_t,
-[*c]pthread_mutex_t, [*c]const struct_timespec) c_int;
-pub extern fn pthread_create_suspended_np([*c][*c]struct__opaque_pthread_t,
-[*c]const pthread_attr_t, ?*const fn (?*anyopaque) callconv(.c) ?*anyopaque,
+pub extern fn pthread_cond_timedwait_relative_np(
+[*c]pthread_cond_t, [*c]pthread_mutex_t,
+[*c]const struct_timespec) c_int;
+pub extern fn pthread_create_suspended_np(
+[*c][*c]struct__opaque_pthread_t,
+[*c]const pthread_attr_t, ?*const
+fn (?*anyopaque) callconv(.c) ?*anyopaque,
 ?*anyopaque) c_int;
 pub extern fn pthread_from_mach_thread_np(mach_port_t) [*c]struct__opaque_pthread_t;
 pub extern fn pthread_yield_np() void;
 pub extern fn pthread_jit_write_protect_np(enabled: c_int) void;
 pub extern fn pthread_jit_write_protect_supported_np() c_int;
 pub const pthread_jit_write_callback_t = ?*const fn (ctx: ?*anyopaque) callconv(.c) c_int;
-pub extern fn pthread_jit_write_with_callback_np(callback: ?*const fn (ctx: ?*anyopaque) callconv(.c) c_int,
-ctx: ?*anyopaque) c_int;
+pub extern fn pthread_jit_write_with_callback_np(callback:
+?*const fn (ctx: ?*anyopaque) callconv(.c)
+c_int, ctx: ?*anyopaque) c_int;
 pub extern fn pthread_jit_write_freeze_callbacks_np() void;
 pub extern fn pthread_cpu_number_np(cpu_number_out: [*c]usize) c_int;
 pub const Prim = struct_Prim;
@@ -1970,8 +2140,9 @@ pub extern var cobra_texpr: [*c]u8;
 pub extern var json_msg: [1024]u8;
 pub extern fn json_convert([*c]const u8) c_int;
 pub extern fn json([*c]const u8) void;
-pub extern fn json_match([*c]const u8, [*c]const u8,
-[*c]const u8, [*c]const Prim, [*c]const Prim, c_int) void;
+pub extern fn json_match([*c]const
+u8, [*c]const u8, [*c]const u8, [*c]const
+Prim, [*c]const Prim, c_int) void;
 pub extern fn add_pattern([*c]const u8, [*c]const u8, [*c]Prim, [*c]Prim, c_int) void;
 pub extern fn del_pattern([*c]const u8, [*c]Prim, [*c]Prim, c_int) void;
 pub extern fn cobra_bfnm() [*c]u8;
@@ -3150,8 +3321,10 @@ pub const yyr2: [27]yytype_int8 = [27]yytype_int8{
 };
 pub const YYENOMEM: c_int = -2;
 const enum_unnamed_3 = c_int;
-pub fn yydestruct(arg_yymsg: [*c]const u8, arg_yykind: yysymbol_kind_t,
-arg_yyvaluep: [*c]Lexptr) callconv(.c) void {
+pub fn yydestruct(arg_yymsg: [*c]const
+u8, arg_yykind: yysymbol_kind_t,
+arg_yyvaluep: [*c]Lexptr) callconv(.c)
+void {
     var yymsg = arg_yymsg;
     _ = &yymsg;
     var yykind = arg_yykind;
@@ -3203,7 +3376,10 @@ efree(@ptrCast(@alignCast(__zibra_v9614_yyss)));
 __zibra_pc = 1; continue :__zibra_machine;
 },
 3 => {
-__zibra_pc = if (__zibra_v9614_yyss != @as([*c]yy_state_t, @ptrCast(@alignCast(&__zibra_v9606_yyssa)))) 2 else 1; continue :__zibra_machine;
+__zibra_pc =
+if (__zibra_v9614_yyss != @as([*c]yy_state_t,
+@ptrCast(@alignCast(&__zibra_v9606_yyssa))))
+2 else 1; continue :__zibra_machine;
 },
 4 => {
 __zibra_pc = if (__zibra_v9625_yyssp != __zibra_v9614_yyss) 7 else 3; continue :__zibra_machine;
@@ -3217,8 +3393,9 @@ __zibra_v9653_yyvsp -= @as(usize, @bitCast(@as(isize, @intCast(@as(c_int, 1)))))
 __zibra_pc = 5; continue :__zibra_machine;
 },
 7 => {
-yydestruct("Cleanup: popping", @as(yysymbol_kind_t, yystos[@bitCast(@as(isize, @intCast(@as(c_int, __zibra_v9625_yyssp.*))))]),
-__zibra_v9653_yyvsp);
+yydestruct("Cleanup: popping", @as(yysymbol_kind_t,
+yystos[@bitCast(@as(isize, @intCast(@as(c_int,
+__zibra_v9625_yyssp.*))))]), __zibra_v9653_yyvsp);
 __zibra_pc = 6; continue :__zibra_machine;
 },
 8 => {
@@ -3234,8 +3411,11 @@ yydestruct("Cleanup: discarding lookahead", __zibra_v9674_yytoken, &yylval);
 __zibra_pc = 9; continue :__zibra_machine;
 },
 11 => {
-__zibra_v9674_yytoken = if ((@as(c_int, 0) <= yychar) and (yychar <= @as(c_int, 271))) @as(yysymbol_kind_t,
-yytranslate[@bitCast(@as(isize, @intCast(yychar)))]) else YYSYMBOL_YYUNDEF;
+__zibra_v9674_yytoken =
+if ((@as(c_int, 0) <= yychar) and
+(yychar <= @as(c_int, 271))) @as(yysymbol_kind_t,
+yytranslate[@bitCast(@as(isize, @intCast(yychar)))])
+else YYSYMBOL_YYUNDEF;
 __zibra_pc = 10; continue :__zibra_machine;
 },
 12 => {
@@ -3301,7 +3481,8 @@ __zibra_v9653_yyvsp -= @as(usize, @bitCast(@as(isize, @intCast(@as(c_int, 1)))))
 __zibra_pc = 25; continue :__zibra_machine;
 },
 27 => {
-yydestruct("Error: popping", @as(yysymbol_kind_t, yystos[@bitCast(@as(isize, @intCast(__zibra_v9583_yystate)))]),
+yydestruct("Error: popping", @as(yysymbol_kind_t,
+yystos[@bitCast(@as(isize, @intCast(__zibra_v9583_yystate)))]),
 __zibra_v9653_yyvsp);
 __zibra_pc = 26; continue :__zibra_machine;
 },
@@ -3320,7 +3501,13 @@ __zibra_v9660_yyn = yytable[@bitCast(@as(isize, @intCast(__zibra_v9660_yyn)))];
 __zibra_pc = 30; continue :__zibra_machine;
 },
 32 => {
-__zibra_pc = if (((@as(c_int, 0) <= __zibra_v9660_yyn) and (__zibra_v9660_yyn <= @as(c_int, 110))) and (@as(c_int, yycheck[@bitCast(@as(isize, @intCast(__zibra_v9660_yyn)))]) == YYSYMBOL_YYerror)) 31 else 29; continue :__zibra_machine;
+__zibra_pc =
+if (((@as(c_int, 0) <= __zibra_v9660_yyn)
+and (__zibra_v9660_yyn <= @as(c_int,
+110))) and (@as(c_int, yycheck[@bitCast(@as(isize,
+@intCast(__zibra_v9660_yyn)))]) ==
+YYSYMBOL_YYerror)) 31 else 29; continue
+:__zibra_machine;
 },
 33 => {
 __zibra_v9660_yyn += YYSYMBOL_YYerror;
@@ -3405,8 +3592,12 @@ __zibra_pc = 52; continue :__zibra_machine;
 __zibra_pc = if (!(__zibra_v9590_yyerrstatus != 0)) 53 else 51; continue :__zibra_machine;
 },
 55 => {
-__zibra_v9674_yytoken = if (yychar == -@as(c_int, 2)) YYSYMBOL_YYEMPTY else if ((@as(c_int, 0) <= yychar) and (yychar <= @as(c_int, 271))) @as(yysymbol_kind_t,
-yytranslate[@bitCast(@as(isize, @intCast(yychar)))]) else YYSYMBOL_YYUNDEF;
+__zibra_v9674_yytoken =
+if (yychar == -@as(c_int, 2)) YYSYMBOL_YYEMPTY
+else if ((@as(c_int, 0) <= yychar)
+and (yychar <= @as(c_int, 271)))
+@as(yysymbol_kind_t, yytranslate[@bitCast(@as(isize,
+@intCast(yychar)))]) else YYSYMBOL_YYUNDEF;
 __zibra_pc = 54; continue :__zibra_machine;
 },
 56 => {
@@ -3414,9 +3605,16 @@ __zibra_pc = 206; continue :__zibra_machine;
 
 },
 57 => {
-__zibra_v9583_yystate = if (((@as(c_int, 0) <= __zibra_v11657_yyi) and (__zibra_v11657_yyi <= @as(c_int, 110))) and (@as(c_int, yycheck[@bitCast(@as(isize, @intCast(__zibra_v11657_yyi)))]) == @as(c_int, __zibra_v9625_yyssp.*))) @as(c_int,
-yytable[@bitCast(@as(isize, @intCast(__zibra_v11657_yyi)))]) else @as(c_int,
-yydefgoto[@bitCast(@as(isize, @intCast(__zibra_v11638_yylhs)))]);
+__zibra_v9583_yystate =
+if (((@as(c_int, 0) <= __zibra_v11657_yyi)
+and (__zibra_v11657_yyi <= @as(c_int,
+110))) and (@as(c_int, yycheck[@bitCast(@as(isize,
+@intCast(__zibra_v11657_yyi)))])
+== @as(c_int, __zibra_v9625_yyssp.*)))
+@as(c_int, yytable[@bitCast(@as(isize,
+@intCast(__zibra_v11657_yyi)))])
+else @as(c_int, yydefgoto[@bitCast(@as(isize,
+@intCast(__zibra_v11638_yylhs)))]);
 __zibra_pc = 56; continue :__zibra_machine;
 },
 58 => {
@@ -3424,8 +3622,10 @@ _ = &__zibra_v11657_yyi;
 __zibra_pc = 57; continue :__zibra_machine;
 },
 59 => {
-__zibra_v11657_yyi = @as(c_int, yypgoto[@bitCast(@as(isize, @intCast(__zibra_v11638_yylhs)))]) + @as(c_int,
-__zibra_v9625_yyssp.*);
+__zibra_v11657_yyi =
+@as(c_int, yypgoto[@bitCast(@as(isize,
+@intCast(__zibra_v11638_yylhs)))])
++ @as(c_int, __zibra_v9625_yyssp.*);
 __zibra_pc = 58; continue :__zibra_machine;
 },
 60 => {
@@ -3433,8 +3633,10 @@ _ = &__zibra_v11638_yylhs;
 __zibra_pc = 59; continue :__zibra_machine;
 },
 61 => {
-__zibra_v11638_yylhs = @as(c_int, yyr1[@bitCast(@as(isize, @intCast(__zibra_v9660_yyn)))]) - @as(c_int,
-28);
+__zibra_v11638_yylhs =
+@as(c_int, yyr1[@bitCast(@as(isize,
+@intCast(__zibra_v9660_yyn)))]) -
+@as(c_int, 28);
 __zibra_pc = 60; continue :__zibra_machine;
 },
 62 => {
@@ -3473,13 +3675,17 @@ __zibra_v9681_yyval = __zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_in
 __zibra_pc = 65; continue :__zibra_machine;
 },
 70 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
-__zibra_v9653_yyvsp[@as(c_int, 0)];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.rgt
+= __zibra_v9653_yyvsp[@as(c_int,
+0)];
 __zibra_pc = 69; continue :__zibra_machine;
 },
 71 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.lft
+= __zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 2))))];
 __zibra_pc = 70; continue :__zibra_machine;
 },
 72 => {
@@ -3487,13 +3693,17 @@ __zibra_v9681_yyval = __zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_in
 __zibra_pc = 65; continue :__zibra_machine;
 },
 73 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
-__zibra_v9653_yyvsp[@as(c_int, 0)];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.rgt
+= __zibra_v9653_yyvsp[@as(c_int,
+0)];
 __zibra_pc = 72; continue :__zibra_machine;
 },
 74 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.lft
+= __zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 2))))];
 __zibra_pc = 73; continue :__zibra_machine;
 },
 75 => {
@@ -3501,13 +3711,17 @@ __zibra_v9681_yyval = __zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_in
 __zibra_pc = 65; continue :__zibra_machine;
 },
 76 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
-__zibra_v9653_yyvsp[@as(c_int, 0)];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.rgt
+= __zibra_v9653_yyvsp[@as(c_int,
+0)];
 __zibra_pc = 75; continue :__zibra_machine;
 },
 77 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.lft
+= __zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 2))))];
 __zibra_pc = 76; continue :__zibra_machine;
 },
 78 => {
@@ -3515,13 +3729,17 @@ __zibra_v9681_yyval = __zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_in
 __zibra_pc = 65; continue :__zibra_machine;
 },
 79 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
-__zibra_v9653_yyvsp[@as(c_int, 0)];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.rgt
+= __zibra_v9653_yyvsp[@as(c_int,
+0)];
 __zibra_pc = 78; continue :__zibra_machine;
 },
 80 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.lft
+= __zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 2))))];
 __zibra_pc = 79; continue :__zibra_machine;
 },
 81 => {
@@ -3529,13 +3747,17 @@ __zibra_v9681_yyval = __zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_in
 __zibra_pc = 65; continue :__zibra_machine;
 },
 82 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
-__zibra_v9653_yyvsp[@as(c_int, 0)];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.rgt
+= __zibra_v9653_yyvsp[@as(c_int,
+0)];
 __zibra_pc = 81; continue :__zibra_machine;
 },
 83 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.lft
+= __zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 2))))];
 __zibra_pc = 82; continue :__zibra_machine;
 },
 84 => {
@@ -3543,13 +3765,17 @@ __zibra_v9681_yyval = __zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_in
 __zibra_pc = 65; continue :__zibra_machine;
 },
 85 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
-__zibra_v9653_yyvsp[@as(c_int, 0)];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.rgt
+= __zibra_v9653_yyvsp[@as(c_int,
+0)];
 __zibra_pc = 84; continue :__zibra_machine;
 },
 86 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.lft
+= __zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 2))))];
 __zibra_pc = 85; continue :__zibra_machine;
 },
 87 => {
@@ -3557,13 +3783,17 @@ __zibra_v9681_yyval = __zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_in
 __zibra_pc = 65; continue :__zibra_machine;
 },
 88 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
-__zibra_v9653_yyvsp[@as(c_int, 0)];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.rgt
+= __zibra_v9653_yyvsp[@as(c_int,
+0)];
 __zibra_pc = 87; continue :__zibra_machine;
 },
 89 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.lft
+= __zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 2))))];
 __zibra_pc = 88; continue :__zibra_machine;
 },
 90 => {
@@ -3571,13 +3801,17 @@ __zibra_v9681_yyval = __zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_in
 __zibra_pc = 65; continue :__zibra_machine;
 },
 91 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
-__zibra_v9653_yyvsp[@as(c_int, 0)];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.rgt
+= __zibra_v9653_yyvsp[@as(c_int,
+0)];
 __zibra_pc = 90; continue :__zibra_machine;
 },
 92 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.lft
+= __zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 2))))];
 __zibra_pc = 91; continue :__zibra_machine;
 },
 93 => {
@@ -3585,13 +3819,17 @@ __zibra_v9681_yyval = __zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_in
 __zibra_pc = 65; continue :__zibra_machine;
 },
 94 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
-__zibra_v9653_yyvsp[@as(c_int, 0)];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.rgt
+= __zibra_v9653_yyvsp[@as(c_int,
+0)];
 __zibra_pc = 93; continue :__zibra_machine;
 },
 95 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.lft
+= __zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 2))))];
 __zibra_pc = 94; continue :__zibra_machine;
 },
 96 => {
@@ -3599,13 +3837,17 @@ __zibra_v9681_yyval = __zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_in
 __zibra_pc = 65; continue :__zibra_machine;
 },
 97 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
-__zibra_v9653_yyvsp[@as(c_int, 0)];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.rgt
+= __zibra_v9653_yyvsp[@as(c_int,
+0)];
 __zibra_pc = 96; continue :__zibra_machine;
 },
 98 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.lft
+= __zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 2))))];
 __zibra_pc = 97; continue :__zibra_machine;
 },
 99 => {
@@ -3613,13 +3855,17 @@ __zibra_v9681_yyval = __zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_in
 __zibra_pc = 65; continue :__zibra_machine;
 },
 100 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
-__zibra_v9653_yyvsp[@as(c_int, 0)];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.rgt
+= __zibra_v9653_yyvsp[@as(c_int,
+0)];
 __zibra_pc = 99; continue :__zibra_machine;
 },
 101 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.lft
+= __zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 2))))];
 __zibra_pc = 100; continue :__zibra_machine;
 },
 102 => {
@@ -3627,13 +3873,17 @@ __zibra_v9681_yyval = __zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_in
 __zibra_pc = 65; continue :__zibra_machine;
 },
 103 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
-__zibra_v9653_yyvsp[@as(c_int, 0)];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.rgt
+= __zibra_v9653_yyvsp[@as(c_int,
+0)];
 __zibra_pc = 102; continue :__zibra_machine;
 },
 104 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.lft
+= __zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 2))))];
 __zibra_pc = 103; continue :__zibra_machine;
 },
 105 => {
@@ -3641,13 +3891,17 @@ __zibra_v9681_yyval = __zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_in
 __zibra_pc = 65; continue :__zibra_machine;
 },
 106 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
-__zibra_v9653_yyvsp[@as(c_int, 0)];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.rgt
+= __zibra_v9653_yyvsp[@as(c_int,
+0)];
 __zibra_pc = 105; continue :__zibra_machine;
 },
 107 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.lft
+= __zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 2))))];
 __zibra_pc = 106; continue :__zibra_machine;
 },
 108 => {
@@ -3655,7 +3909,9 @@ __zibra_v9681_yyval = __zibra_v9653_yyvsp[@as(c_int, 0)];
 __zibra_pc = 65; continue :__zibra_machine;
 },
 109 => {
-set_regex(__zibra_v9653_yyvsp[@as(c_int, 0)].*.s + @as(usize, @bitCast(@as(isize, @intCast(@as(c_int, 1))))));
+set_regex(__zibra_v9653_yyvsp[@as(c_int,
+0)].*.s + @as(usize, @bitCast(@as(isize,
+@intCast(@as(c_int, 1))))));
 __zibra_pc = 65; continue :__zibra_machine;
 },
 110 => {
@@ -3671,8 +3927,10 @@ __zibra_v9681_yyval = __zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_in
 __zibra_pc = 65; continue :__zibra_machine;
 },
 113 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
-__zibra_v9653_yyvsp[@as(c_int, 0)];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.rgt
+= __zibra_v9653_yyvsp[@as(c_int,
+0)];
 __zibra_pc = 112; continue :__zibra_machine;
 },
 114 => {
@@ -3680,8 +3938,10 @@ __zibra_v9681_yyval = __zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_in
 __zibra_pc = 65; continue :__zibra_machine;
 },
 115 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.rgt =
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 3))))].*.rgt
+= __zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))];
 __zibra_pc = 114; continue :__zibra_machine;
 },
 116 => {
@@ -3689,8 +3949,10 @@ __zibra_v9681_yyval = __zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_in
 __zibra_pc = 65; continue :__zibra_machine;
 },
 117 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
-__zibra_v9653_yyvsp[@as(c_int, 0)];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.rgt
+= __zibra_v9653_yyvsp[@as(c_int,
+0)];
 __zibra_pc = 116; continue :__zibra_machine;
 },
 118 => {
@@ -3698,8 +3960,10 @@ __zibra_v9681_yyval = __zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_in
 __zibra_pc = 65; continue :__zibra_machine;
 },
 119 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
-__zibra_v9653_yyvsp[@as(c_int, 0)];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.rgt
+= __zibra_v9653_yyvsp[@as(c_int,
+0)];
 __zibra_pc = 118; continue :__zibra_machine;
 },
 120 => {
@@ -3707,8 +3971,10 @@ __zibra_v9681_yyval = __zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_in
 __zibra_pc = 65; continue :__zibra_machine;
 },
 121 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
-__zibra_v9653_yyvsp[@as(c_int, 0)];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.rgt
+= __zibra_v9653_yyvsp[@as(c_int,
+0)];
 __zibra_pc = 120; continue :__zibra_machine;
 },
 122 => {
@@ -3716,7 +3982,8 @@ __zibra_v9681_yyval = __zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_in
 __zibra_pc = 65; continue :__zibra_machine;
 },
 123 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.s =
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.s =
 __zibra_v9653_yyvsp[@as(c_int, 0)].*.s;
 __zibra_pc = 122; continue :__zibra_machine;
 },
@@ -3725,8 +3992,10 @@ __zibra_v9681_yyval = __zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_in
 __zibra_pc = 65; continue :__zibra_machine;
 },
 125 => {
-__zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
-__zibra_v9653_yyvsp[@as(c_int, 0)];
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(-@as(c_int, 1))))].*.rgt
+= __zibra_v9653_yyvsp[@as(c_int,
+0)];
 __zibra_pc = 124; continue :__zibra_machine;
 },
 126 => {
@@ -3760,7 +4029,9 @@ else => 65,
 }; continue :__zibra_machine;
 },
 127 => {
-__zibra_v9681_yyval = __zibra_v9653_yyvsp[@bitCast(@as(isize, @intCast(@as(c_int, 1) - __zibra_v9688_yylen)))];
+__zibra_v9681_yyval =
+__zibra_v9653_yyvsp[@bitCast(@as(isize,
+@intCast(@as(c_int, 1) - __zibra_v9688_yylen)))];
 __zibra_pc = 126; continue :__zibra_machine;
 },
 128 => {
@@ -3836,7 +4107,13 @@ __zibra_pc = 132; continue :__zibra_machine;
 
 },
 146 => {
-__zibra_pc = if (((__zibra_v9660_yyn < @as(c_int, 0)) or (@as(c_int, 110) < __zibra_v9660_yyn)) or (@as(c_int, yycheck[@bitCast(@as(isize, @intCast(__zibra_v9660_yyn)))]) != __zibra_v9674_yytoken)) 145 else 144; continue :__zibra_machine;
+__zibra_pc =
+if (((__zibra_v9660_yyn < @as(c_int,
+0)) or (@as(c_int, 110) < __zibra_v9660_yyn))
+or (@as(c_int, yycheck[@bitCast(@as(isize,
+@intCast(__zibra_v9660_yyn)))]) !=
+__zibra_v9674_yytoken)) 145 else
+144; continue :__zibra_machine;
 },
 147 => {
 __zibra_v9660_yyn += __zibra_v9674_yytoken;
@@ -3867,8 +4144,11 @@ yychar = 257;
 __zibra_pc = 152; continue :__zibra_machine;
 },
 154 => {
-__zibra_v9674_yytoken = if ((@as(c_int, 0) <= yychar) and (yychar <= @as(c_int, 271))) @as(yysymbol_kind_t,
-yytranslate[@bitCast(@as(isize, @intCast(yychar)))]) else YYSYMBOL_YYUNDEF;
+__zibra_v9674_yytoken =
+if ((@as(c_int, 0) <= yychar) and
+(yychar <= @as(c_int, 271))) @as(yysymbol_kind_t,
+yytranslate[@bitCast(@as(isize, @intCast(yychar)))])
+else YYSYMBOL_YYUNDEF;
 __zibra_pc = 147; continue :__zibra_machine;
 },
 155 => {
@@ -3915,20 +4195,31 @@ __zibra_pc = 17; continue :__zibra_machine;
 
 },
 167 => {
-__zibra_pc = if (((__zibra_v9614_yyss + @as(usize, @bitCast(@as(isize, @intCast(__zibra_v9597_yystacksize))))) - @as(usize, @bitCast(@as(isize, @intCast(@as(c_int, 1)))))) <= __zibra_v9625_yyssp) 166 else 165; continue :__zibra_machine;
+__zibra_pc =
+if (((__zibra_v9614_yyss + @as(usize,
+@bitCast(@as(isize, @intCast(__zibra_v9597_yystacksize)))))
+- @as(usize, @bitCast(@as(isize,
+@intCast(@as(c_int, 1)))))) <= __zibra_v9625_yyssp)
+166 else 165; continue :__zibra_machine;
 },
 168 => {
 _ = @as(c_int, 0);
 __zibra_pc = 167; continue :__zibra_machine;
 },
 169 => {
-__zibra_v9653_yyvsp = (__zibra_v9642_yyvs + @as(usize, @bitCast(@as(isize, @intCast(__zibra_v9771_yysize))))) - @as(usize,
-@bitCast(@as(isize, @intCast(@as(c_int, 1)))));
+__zibra_v9653_yyvsp =
+(__zibra_v9642_yyvs + @as(usize,
+@bitCast(@as(isize, @intCast(__zibra_v9771_yysize)))))
+- @as(usize, @bitCast(@as(isize,
+@intCast(@as(c_int, 1)))));
 __zibra_pc = 168; continue :__zibra_machine;
 },
 170 => {
-__zibra_v9625_yyssp = (__zibra_v9614_yyss + @as(usize, @bitCast(@as(isize, @intCast(__zibra_v9771_yysize))))) - @as(usize,
-@bitCast(@as(isize, @intCast(@as(c_int, 1)))));
+__zibra_v9625_yyssp =
+(__zibra_v9614_yyss + @as(usize,
+@bitCast(@as(isize, @intCast(__zibra_v9771_yysize)))))
+- @as(usize, @bitCast(@as(isize,
+@intCast(@as(c_int, 1)))));
 __zibra_pc = 169; continue :__zibra_machine;
 },
 171 => {
@@ -3936,7 +4227,10 @@ efree(@ptrCast(@alignCast(__zibra_v9816_yyss1)));
 __zibra_pc = 170; continue :__zibra_machine;
 },
 172 => {
-__zibra_pc = if (__zibra_v9816_yyss1 != @as([*c]yy_state_t, @ptrCast(@alignCast(&__zibra_v9606_yyssa)))) 171 else 170; continue :__zibra_machine;
+__zibra_pc =
+if (__zibra_v9816_yyss1 != @as([*c]yy_state_t,
+@ptrCast(@alignCast(&__zibra_v9606_yyssa))))
+171 else 170; continue :__zibra_machine;
 },
 173 => {
 __zibra_pc = if (true) 180 else 172; continue :__zibra_machine;
@@ -3945,11 +4239,19 @@ __zibra_pc = if (true) 180 else 172; continue :__zibra_machine;
 __zibra_pc = if (!false) 172 else 173; continue :__zibra_machine;
 },
 175 => {
-__zibra_v9824_yyptr += @as(usize, @bitCast(@as(isize, @intCast(@divTrunc(__zibra_v9990_yynewbytes, @as(c_long, @bitCast(@as(c_ulong, @truncate(@sizeOf(@TypeOf(__zibra_v9824_yyptr.*)))))))))));
+__zibra_v9824_yyptr += @as(usize,
+@bitCast(@as(isize, @intCast(@divTrunc(__zibra_v9990_yynewbytes,
+@as(c_long, @bitCast(@as(c_ulong,
+@truncate(@sizeOf(@TypeOf(__zibra_v9824_yyptr.*)))))))))));
 __zibra_pc = 174; continue :__zibra_machine;
 },
 176 => {
-__zibra_v9990_yynewbytes = (__zibra_v9597_yystacksize * @as(c_long, @bitCast(@as(c_ulong, @truncate(@sizeOf(@TypeOf(__zibra_v9642_yyvs.*))))))) + (@as(c_long, @bitCast(@as(c_ulong, @truncate(@sizeOf(union_yyalloc))))) - @as(c_long, 1));
+__zibra_v9990_yynewbytes =
+(__zibra_v9597_yystacksize * @as(c_long,
+@bitCast(@as(c_ulong, @truncate(@sizeOf(@TypeOf(__zibra_v9642_yyvs.*)))))))
++ (@as(c_long, @bitCast(@as(c_ulong,
+@truncate(@sizeOf(union_yyalloc)))))
+- @as(c_long, 1));
 __zibra_pc = 175; continue :__zibra_machine;
 },
 177 => {
@@ -3957,9 +4259,11 @@ __zibra_v9642_yyvs = &__zibra_v9824_yyptr.*.yyvs_alloc;
 __zibra_pc = 176; continue :__zibra_machine;
 },
 178 => {
-_ = __builtin.memcpy(@as(?*anyopaque, @ptrCast(@alignCast(&__zibra_v9824_yyptr.*.yyvs_alloc))),
+_ = __builtin.memcpy(@as(?*anyopaque,
+@ptrCast(@alignCast(&__zibra_v9824_yyptr.*.yyvs_alloc))),
 @as(?*const anyopaque, @ptrCast(@alignCast(__zibra_v9642_yyvs))),
-@as(c_ulong, @bitCast(@as(c_long, __zibra_v9771_yysize))) *% @sizeOf(@TypeOf(__zibra_v9642_yyvs.*)));
+@as(c_ulong, @bitCast(@as(c_long,
+__zibra_v9771_yysize))) *% @sizeOf(@TypeOf(__zibra_v9642_yyvs.*)));
 __zibra_pc = 177; continue :__zibra_machine;
 },
 179 => {
@@ -3977,11 +4281,19 @@ __zibra_pc = if (true) 188 else 173; continue :__zibra_machine;
 __zibra_pc = if (!false) 173 else 181; continue :__zibra_machine;
 },
 183 => {
-__zibra_v9824_yyptr += @as(usize, @bitCast(@as(isize, @intCast(@divTrunc(__zibra_v9888_yynewbytes, @as(c_long, @bitCast(@as(c_ulong, @truncate(@sizeOf(@TypeOf(__zibra_v9824_yyptr.*)))))))))));
+__zibra_v9824_yyptr += @as(usize,
+@bitCast(@as(isize, @intCast(@divTrunc(__zibra_v9888_yynewbytes,
+@as(c_long, @bitCast(@as(c_ulong,
+@truncate(@sizeOf(@TypeOf(__zibra_v9824_yyptr.*)))))))))));
 __zibra_pc = 182; continue :__zibra_machine;
 },
 184 => {
-__zibra_v9888_yynewbytes = (__zibra_v9597_yystacksize * @as(c_long, @bitCast(@as(c_ulong, @truncate(@sizeOf(@TypeOf(__zibra_v9614_yyss.*))))))) + (@as(c_long, @bitCast(@as(c_ulong, @truncate(@sizeOf(union_yyalloc))))) - @as(c_long, 1));
+__zibra_v9888_yynewbytes =
+(__zibra_v9597_yystacksize * @as(c_long,
+@bitCast(@as(c_ulong, @truncate(@sizeOf(@TypeOf(__zibra_v9614_yyss.*)))))))
++ (@as(c_long, @bitCast(@as(c_ulong,
+@truncate(@sizeOf(union_yyalloc)))))
+- @as(c_long, 1));
 __zibra_pc = 183; continue :__zibra_machine;
 },
 185 => {
@@ -3989,9 +4301,11 @@ __zibra_v9614_yyss = &__zibra_v9824_yyptr.*.yyss_alloc;
 __zibra_pc = 184; continue :__zibra_machine;
 },
 186 => {
-_ = __builtin.memcpy(@as(?*anyopaque, @ptrCast(@alignCast(&__zibra_v9824_yyptr.*.yyss_alloc))),
+_ = __builtin.memcpy(@as(?*anyopaque,
+@ptrCast(@alignCast(&__zibra_v9824_yyptr.*.yyss_alloc))),
 @as(?*const anyopaque, @ptrCast(@alignCast(__zibra_v9614_yyss))),
-@as(c_ulong, @bitCast(@as(c_long, __zibra_v9771_yysize))) *% @sizeOf(@TypeOf(__zibra_v9614_yyss.*)));
+@as(c_ulong, @bitCast(@as(c_long,
+__zibra_v9771_yysize))) *% @sizeOf(@TypeOf(__zibra_v9614_yyss.*)));
 __zibra_pc = 185; continue :__zibra_machine;
 },
 187 => {
@@ -4014,7 +4328,16 @@ _ = &__zibra_v9824_yyptr;
 __zibra_pc = 190; continue :__zibra_machine;
 },
 192 => {
-__zibra_v9824_yyptr = @as([*c]union_yyalloc, @ptrCast(@alignCast(malloc(@as(c_ulong, @bitCast(@as(c_long, (__zibra_v9597_yystacksize * (@as(c_long, @bitCast(@as(c_ulong, @truncate(@sizeOf(yy_state_t))))) + @as(c_long, @bitCast(@as(c_ulong, @truncate(@sizeOf(Lexptr))))))) + (@as(c_long, @bitCast(@as(c_ulong, @truncate(@sizeOf(union_yyalloc))))) - @as(c_long, 1)))))))));
+__zibra_v9824_yyptr =
+@as([*c]union_yyalloc, @ptrCast(@alignCast(malloc(@as(c_ulong,
+@bitCast(@as(c_long, (__zibra_v9597_yystacksize
+* (@as(c_long, @bitCast(@as(c_ulong,
+@truncate(@sizeOf(yy_state_t)))))
++ @as(c_long, @bitCast(@as(c_ulong,
+@truncate(@sizeOf(Lexptr))))))) +
+(@as(c_long, @bitCast(@as(c_ulong,
+@truncate(@sizeOf(union_yyalloc)))))
+- @as(c_long, 1)))))))));
 __zibra_pc = 191; continue :__zibra_machine;
 },
 193 => {
@@ -4030,7 +4353,9 @@ __zibra_v9597_yystacksize = 32000;
 __zibra_pc = 194; continue :__zibra_machine;
 },
 196 => {
-__zibra_pc = if (@as(c_long, 32000) < __zibra_v9597_yystacksize) 195 else 194; continue :__zibra_machine;
+__zibra_pc =
+if (@as(c_long, 32000) < __zibra_v9597_yystacksize)
+195 else 194; continue :__zibra_machine;
 },
 197 => {
 __zibra_v9597_yystacksize *= 2;
@@ -4041,26 +4366,38 @@ __zibra_pc = 15; continue :__zibra_machine;
 
 },
 199 => {
-__zibra_pc = if (@as(c_long, 32000) <= __zibra_v9597_yystacksize) 198 else 197; continue :__zibra_machine;
+__zibra_pc =
+if (@as(c_long, 32000) <= __zibra_v9597_yystacksize)
+198 else 197; continue :__zibra_machine;
 },
 200 => {
 _ = &__zibra_v9771_yysize;
 __zibra_pc = 199; continue :__zibra_machine;
 },
 201 => {
-__zibra_v9771_yysize = @divExact(@as(c_long, @bitCast(@intFromPtr(__zibra_v9625_yyssp) -% @intFromPtr(__zibra_v9614_yyss))),
-@sizeOf(yy_state_t)) + @as(c_long, 1);
+__zibra_v9771_yysize =
+@divExact(@as(c_long, @bitCast(@intFromPtr(__zibra_v9625_yyssp)
+-% @intFromPtr(__zibra_v9614_yyss))),
+@sizeOf(yy_state_t)) + @as(c_long,
+1);
 __zibra_pc = 200; continue :__zibra_machine;
 },
 202 => {
-__zibra_pc = if (((__zibra_v9614_yyss + @as(usize, @bitCast(@as(isize, @intCast(__zibra_v9597_yystacksize))))) - @as(usize, @bitCast(@as(isize, @intCast(@as(c_int, 1)))))) <= __zibra_v9625_yyssp) 201 else 165; continue :__zibra_machine;
+__zibra_pc =
+if (((__zibra_v9614_yyss + @as(usize,
+@bitCast(@as(isize, @intCast(__zibra_v9597_yystacksize)))))
+- @as(usize, @bitCast(@as(isize,
+@intCast(@as(c_int, 1)))))) <= __zibra_v9625_yyssp)
+201 else 165; continue :__zibra_machine;
 },
 203 => {
 __zibra_v9625_yyssp.* = @as(yy_state_t, @truncate(__zibra_v9583_yystate));
 __zibra_pc = 202; continue :__zibra_machine;
 },
 204 => {
-_ = false and ((@as(c_int, 0) <= __zibra_v9583_yystate) and (__zibra_v9583_yystate < @as(c_int, 52)));
+_ = false and ((@as(c_int, 0) <=
+__zibra_v9583_yystate) and (__zibra_v9583_yystate
+< @as(c_int, 52)));
 __zibra_pc = 203; continue :__zibra_machine;
 },
 205 => {
@@ -4209,7 +4546,9 @@ pub fn isregexp(arg_s: [*c]const u8) callconv(.c) c_int {
     while ((@as(c_int, s.*) != @as(c_int, '\x00')) and !(isspace(@as(uchar, s.*)) != 0)) {
         s += 1;
     }
-    return @truncate(@divExact(@as(c_long, @bitCast(@intFromPtr(s) -% @intFromPtr(t))), @sizeOf(u8)));
+    return @truncate(@divExact(@as(c_long,
+    @bitCast(@intFromPtr(s) -% @intFromPtr(t))),
+    @sizeOf(u8)));
 }
 pub fn eval_lex() callconv(.c) c_int {
     var p: c_int = undefined;
@@ -4228,9 +4567,16 @@ pub fn eval_lex() callconv(.c) c_int {
                     p = tmp;
                     break :blk_1 tmp;
                 }) > @as(c_int, 0))) {
-                    yylval.*.s = @ptrCast(@alignCast(emalloc(@as(c_ulong, @bitCast(@as(c_long, p + @as(c_int, 1)))) *% @sizeOf(u8), 11)));
-                    _ = __strncpy_chk(yylval.*.s, &b_cmd[@bitCast(@as(isize, @intCast(iscan)))],
-                    @bitCast(@as(c_long, p + @as(c_int, 1))), __zibra_object_size(yylval.*.s, if (@as(c_int, 2) > @as(c_int, 1)) @as(c_int, 1) else @as(c_int, 0)));
+                    yylval.*.s =
+        @ptrCast(@alignCast(emalloc(@as(c_ulong,
+        @bitCast(@as(c_long, p + @as(c_int,
+        1)))) *% @sizeOf(u8), 11)));
+                    _ =
+        __strncpy_chk(yylval.*.s, &b_cmd[@bitCast(@as(isize,
+        @intCast(iscan)))], @bitCast(@as(c_long,
+        p + @as(c_int, 1))), __zibra_object_size(yylval.*.s,
+        if (@as(c_int, 2) > @as(c_int, 1))
+        @as(c_int, 1) else @as(c_int, 0)));
                     yylval.*.typ = 262;
                     iscan += p;
                     return 262;
@@ -4244,9 +4590,11 @@ pub fn eval_lex() callconv(.c) c_int {
                     })))
                 ];
             },
-            @as(c_int, '*'), @as(c_int, '+'), @as(c_int,
-            '-'), @as(c_int, '%'), @as(c_int, '.'), @as(c_int, '('),
-            @as(c_int, ')'), @as(c_int, ':') => {
+            @as(c_int, '*'), @as(c_int,
+        '+'), @as(c_int, '-'), @as(c_int,
+        '%'), @as(c_int, '.'), @as(c_int,
+        '('), @as(c_int, ')'), @as(c_int,
+        ':') => {
                 return b_cmd[
                     @bitCast(@as(isize, @intCast(blk_1: {
                         const ref = &iscan;
@@ -4259,7 +4607,12 @@ pub fn eval_lex() callconv(.c) c_int {
             @as(c_int, '\\') => {
                 iscan += 1;
                 if (@as(c_int, b_cmd[@bitCast(@as(isize, @intCast(iscan)))]) == @as(c_int, '|')) {
-                    if ((@as(c_int, b_cmd[@bitCast(@as(isize, @intCast(iscan + @as(c_int, 1))))]) == @as(c_int, '\\')) and (@as(c_int, b_cmd[@bitCast(@as(isize, @intCast(iscan + @as(c_int, 2))))]) == @as(c_int, '|'))) {
+                    if ((@as(c_int,
+        b_cmd[@bitCast(@as(isize, @intCast(iscan
+        + @as(c_int, 1))))]) == @as(c_int,
+        '\\')) and (@as(c_int, b_cmd[@bitCast(@as(isize,
+        @intCast(iscan + @as(c_int, 2))))])
+        == @as(c_int, '|'))) {
                         iscan += 3;
                         yylval.*.typ = 263;
                         return 263;
@@ -4296,20 +4649,38 @@ pub fn eval_lex() callconv(.c) c_int {
                     ref.* += 1;
                     break :blk_1 ref.*;
                 };
-                while (((@as(c_int, b_cmd[@bitCast(@as(isize, @intCast(iscan)))]) != @as(c_int, '"')) and (@as(c_int, b_cmd[@bitCast(@as(isize, @intCast(iscan)))]) != @as(c_int, '\x00'))) and (@as(c_int, b_cmd[@bitCast(@as(isize, @intCast(iscan)))]) != @as(c_int, '\n'))) {
-                    if (@as(c_int, b_cmd[@bitCast(@as(isize, @intCast(iscan)))]) == @as(c_int, '\\')) {
+                while (((@as(c_int,
+        b_cmd[@bitCast(@as(isize, @intCast(iscan)))])
+        != @as(c_int, '"')) and (@as(c_int,
+        b_cmd[@bitCast(@as(isize, @intCast(iscan)))])
+        != @as(c_int, '\x00'))) and (@as(c_int,
+        b_cmd[@bitCast(@as(isize, @intCast(iscan)))])
+        != @as(c_int, '\n'))) {
+                    if (@as(c_int,
+        b_cmd[@bitCast(@as(isize, @intCast(iscan)))])
+        == @as(c_int, '\\')) {
                         iscan += 1;
                     }
                     iscan += 1;
                 }
-                if ((@as(c_int, b_cmd[@bitCast(@as(isize, @intCast(iscan)))]) == @as(c_int, '\x00')) or (@as(c_int, b_cmd[@bitCast(@as(isize, @intCast(iscan)))]) == @as(c_int, '\n'))) {
+                if ((@as(c_int, b_cmd
+        [@bitCast(@as(isize, @intCast(iscan)))])
+        == @as(c_int, '\x00')) or (@as(c_int,
+        b_cmd[@bitCast(@as(isize, @intCast(iscan)))])
+        == @as(c_int, '\n'))) {
                     yylval.*.typ = 261;
                     return 261;
                 }
                 b_cmd[@bitCast(@as(isize, @intCast(iscan)))] = '\x00';
-                yylval.*.s = @ptrCast(@alignCast(emalloc(strlen(&b_cmd[@bitCast(@as(isize, @intCast(p)))]) +% @as(usize, 1), 13)));
-                _ = __strcpy_chk(yylval.*.s, &b_cmd[@bitCast(@as(isize, @intCast(p)))],
-                __zibra_object_size(yylval.*.s, if (@as(c_int, 2) > @as(c_int, 1)) @as(c_int, 1) else @as(c_int, 0)));
+                yylval.*.s =
+        @ptrCast(@alignCast(emalloc(strlen(&b_cmd
+        [@bitCast(@as(isize, @intCast(p)))])
+        +% @as(usize, 1), 13)));
+                _ =
+        __strcpy_chk(yylval.*.s, &b_cmd[@bitCast(@as(isize,
+        @intCast(p)))], __zibra_object_size(yylval.*.s,
+        if (@as(c_int, 2) > @as(c_int, 1))
+        @as(c_int, 1) else @as(c_int, 0)));
                 b_cmd[
                     @bitCast(@as(isize, @intCast(blk_1: {
                         const ref = &iscan;
@@ -4326,7 +4697,10 @@ pub fn eval_lex() callconv(.c) c_int {
                 return 261;
             },
             @as(c_int, '|') => {
-                if (@as(c_int, b_cmd[@bitCast(@as(isize, @intCast(iscan + @as(c_int, 1))))]) == @as(c_int, '|')) {
+                if (@as(c_int, b_cmd
+        [@bitCast(@as(isize, @intCast(iscan
+        + @as(c_int, 1))))]) == @as(c_int,
+        '|')) {
                     iscan += 2;
                     yylval.*.typ = 263;
                     return 263;
@@ -4338,7 +4712,10 @@ pub fn eval_lex() callconv(.c) c_int {
                 break :blk;
             },
             @as(c_int, '&') => {
-                if (@as(c_int, b_cmd[@bitCast(@as(isize, @intCast(iscan + @as(c_int, 1))))]) == @as(c_int, '&')) {
+                if (@as(c_int, b_cmd
+        [@bitCast(@as(isize, @intCast(iscan
+        + @as(c_int, 1))))]) == @as(c_int,
+        '&')) {
                     iscan += 2;
                     yylval.*.typ = 264;
                     return 264;
@@ -4350,7 +4727,10 @@ pub fn eval_lex() callconv(.c) c_int {
                 break :blk;
             },
             @as(c_int, '=') => {
-                if (@as(c_int, b_cmd[@bitCast(@as(isize, @intCast(iscan + @as(c_int, 1))))]) == @as(c_int, '=')) {
+                if (@as(c_int, b_cmd
+        [@bitCast(@as(isize, @intCast(iscan
+        + @as(c_int, 1))))]) == @as(c_int,
+        '=')) {
                     iscan += 2;
                     yylval.*.typ = 265;
                     return 265;
@@ -4362,7 +4742,10 @@ pub fn eval_lex() callconv(.c) c_int {
                 break :blk;
             },
             @as(c_int, '!') => {
-                if (@as(c_int, b_cmd[@bitCast(@as(isize, @intCast(iscan + @as(c_int, 1))))]) == @as(c_int, '=')) {
+                if (@as(c_int, b_cmd
+        [@bitCast(@as(isize, @intCast(iscan
+        + @as(c_int, 1))))]) == @as(c_int,
+        '=')) {
                     iscan += 2;
                     yylval.*.typ = 266;
                     return 266;
@@ -4374,7 +4757,10 @@ pub fn eval_lex() callconv(.c) c_int {
                 break :blk;
             },
             @as(c_int, '>') => {
-                if (@as(c_int, b_cmd[@bitCast(@as(isize, @intCast(iscan + @as(c_int, 1))))]) == @as(c_int, '=')) {
+                if (@as(c_int, b_cmd
+        [@bitCast(@as(isize, @intCast(iscan
+        + @as(c_int, 1))))]) == @as(c_int,
+        '=')) {
                     iscan += 2;
                     yylval.*.typ = 269;
                     return 269;
@@ -4386,7 +4772,10 @@ pub fn eval_lex() callconv(.c) c_int {
                 break :blk;
             },
             @as(c_int, '<') => {
-                if (@as(c_int, b_cmd[@bitCast(@as(isize, @intCast(iscan + @as(c_int, 1))))]) == @as(c_int, '=')) {
+                if (@as(c_int, b_cmd
+        [@bitCast(@as(isize, @intCast(iscan
+        + @as(c_int, 1))))]) == @as(c_int,
+        '=')) {
                     iscan += 2;
                     yylval.*.typ = 270;
                     return 270;
@@ -4417,19 +4806,42 @@ pub fn eval_lex() callconv(.c) c_int {
         yylval.*.typ = 259;
         return 259;
     }
-    if (strncmp(&b_cmd[@bitCast(@as(isize, @intCast(iscan)))], "size", strlen("size")) == @as(c_int, 0)) {
+    if (strncmp(&b_cmd[@bitCast(@as(isize,
+    @intCast(iscan)))], "size", strlen("size"))
+    == @as(c_int, 0)) {
         iscan += @bitCast(@as(c_uint, @truncate(strlen("size"))));
         yylval.*.typ = 258;
         return 258;
     }
-    if ((isalpha(@as(uchar, b_cmd[@bitCast(@as(isize, @intCast(iscan)))])) != 0) or (@as(c_int, b_cmd[@bitCast(@as(isize, @intCast(iscan)))]) == @as(c_int, '_'))) {
+    if ((isalpha(@as(uchar, b_cmd[@bitCast(@as(isize,
+    @intCast(iscan)))])) != 0) or (@as(c_int,
+    b_cmd[@bitCast(@as(isize, @intCast(iscan)))])
+    == @as(c_int, '_'))) {
         p = iscan;
-        while (((((isalpha(@as(uchar, b_cmd[@bitCast(@as(isize, @intCast(iscan)))])) != 0) and !(isspace(@as(uchar, b_cmd[@bitCast(@as(isize, @intCast(iscan)))])) != 0)) or (isdigit(@as(uchar, b_cmd[@bitCast(@as(isize, @intCast(iscan)))])) != 0)) or (@as(c_int, b_cmd[@bitCast(@as(isize, @intCast(iscan)))]) == @as(c_int, '_'))) or (@as(c_int, b_cmd[@bitCast(@as(isize, @intCast(iscan)))]) == @as(c_int, '.'))) {
+        while (((((isalpha(@as(uchar,
+        b_cmd[@bitCast(@as(isize, @intCast(iscan)))]))
+        != 0) and !(isspace(@as(uchar, b_cmd
+        [@bitCast(@as(isize, @intCast(iscan)))]))
+        != 0)) or (isdigit(@as(uchar, b_cmd
+        [@bitCast(@as(isize, @intCast(iscan)))]))
+        != 0)) or (@as(c_int, b_cmd[@bitCast(@as(isize,
+        @intCast(iscan)))]) == @as(c_int,
+        '_'))) or (@as(c_int, b_cmd[@bitCast(@as(isize,
+        @intCast(iscan)))]) == @as(c_int,
+        '.'))) {
             iscan += 1;
         }
-        yylval.*.s = @ptrCast(@alignCast(emalloc(@as(c_ulong, @bitCast(@as(c_long, (iscan - p) + @as(c_int, 1)))) *% @sizeOf(u8), 14)));
-        _ = __strncpy_chk(yylval.*.s, &b_cmd[@bitCast(@as(isize, @intCast(p)))],
-        @bitCast(@as(c_long, iscan - p)), __zibra_object_size(yylval.*.s, if (@as(c_int, 2) > @as(c_int, 1)) @as(c_int, 1) else @as(c_int, 0)));
+        yylval.*.s =
+        @ptrCast(@alignCast(emalloc(@as(c_ulong,
+        @bitCast(@as(c_long, (iscan - p)
+        + @as(c_int, 1)))) *% @sizeOf(u8),
+        14)));
+        _ =
+        __strncpy_chk(yylval.*.s, &b_cmd[@bitCast(@as(isize,
+        @intCast(p)))], @bitCast(@as(c_long,
+        iscan - p)), __zibra_object_size(yylval.*.s,
+        if (@as(c_int, 2) > @as(c_int, 1))
+        @as(c_int, 1) else @as(c_int, 0)));
         yylval.*.typ = 260;
         return 260;
     }
@@ -4448,7 +4860,9 @@ pub fn yyerror(arg_s: [*c]const u8) callconv(.c) void {
             _ = printf(" ");
         }
     }
-    _ = printf("^\n<%d>", @as(c_int, @as(i8, @bitCast(yytext[@bitCast(@as(isize, @intCast(iscan)))]))));
+    _ = printf("^\n<%d>", @as(c_int,
+    @as(i8, @bitCast(yytext[@bitCast(@as(isize,
+    @intCast(iscan)))]))));
     iscan = 0;
     parse_error += 1;
 }
@@ -4461,7 +4875,10 @@ pub fn lookup(arg_q: [*c]const Prim, arg_s: [*c]const u8) callconv(.c) c_int {
         const __func__: [6:0]u8 = "lookup".*;
     };
     _ = &static_local___func__;
-    if (__builtin.expect(@as(c_long, @intFromBool(!((q != null) and (s != null)))), @as(c_long, 0)) != 0) {
+    if (__builtin.expect(@as(c_long,
+    @intFromBool(!((q != null) and (s
+    != null)))), @as(c_long, 0)) != 0)
+    {
         __assert_rtn(@ptrCast(@alignCast(&static_local___func__.__func__)),
         "cobra_eval.y", 238, "q && s");
     } else _ = @as(c_int, 0);
@@ -4554,7 +4971,10 @@ pub fn tokenname(arg_n: c_int) callconv(.c) [*c]const u8 {
         }
     }
     _ = __snprintf_chk(@ptrCast(@alignCast(&static_local_c_tmp.c_tmp)),
-    @sizeOf(@TypeOf(static_local_c_tmp.c_tmp)), 0, __zibra_object_size(&static_local_c_tmp.c_tmp, if (@as(c_int, 2) > @as(c_int, 1)) @as(c_int, 1) else @as(c_int, 0)),
+    @sizeOf(@TypeOf(static_local_c_tmp.c_tmp)),
+    0, __zibra_object_size(&static_local_c_tmp.c_tmp,
+    if (@as(c_int, 2) > @as(c_int, 1))
+    @as(c_int, 1) else @as(c_int, 0)),
     "%c", n);
     return @ptrCast(@alignCast(&static_local_c_tmp.c_tmp));
 }
@@ -4600,8 +5020,10 @@ pub fn dot_derive(arg_q: [*c]const Prim, arg_e: c_int) callconv(.c) [*c]u8 {
     }
     return q.*.txt;
 }
-pub fn field_cmp(op: c_int, arg_q: [*c]const Prim, arg_r: [*c]const Prim,
-arg_e: c_int) callconv(.c) c_int {
+pub fn field_cmp(op: c_int, arg_q:
+[*c]const Prim, arg_r: [*c]const
+Prim, arg_e: c_int) callconv(.c)
+c_int {
     _ = &op;
     var q = arg_q;
     _ = &q;
@@ -4646,40 +5068,58 @@ arg_e: c_int) callconv(.c) c_int {
                                 blk_2: {
                                     switch (e) {
                                         lnr_t => {
-                                            return if (q.*.lnr == r.*.lnr) @as(c_int,
-                                            0) else @as(c_int, 1);
+                                
+                   return if (q.*.lnr ==
+        r.*.lnr) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         seq_t => {
-                                            return if (q.*.seq == r.*.seq) @as(c_int,
-                                            0) else @as(c_int, 1);
+                                
+                   return if (q.*.seq ==
+        r.*.seq) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         mark_t => {
-                                            return if (q.*.mark == r.*.mark) @as(c_int,
-                                            0) else @as(c_int, 1);
+                                
+                   return if (q.*.mark ==
+        r.*.mark) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         curly_t => {
-                                            return if (@as(c_int, q.*.curly) == @as(c_int, r.*.curly)) @as(c_int,
-                                            0) else @as(c_int, 1);
+                                
+                   return if (@as(c_int,
+        q.*.curly) == @as(c_int, r.*.curly))
+        @as(c_int, 0) else @as(c_int, 1);
                                         },
                                         round_t => {
-                                            return if (@as(c_int, q.*.round) == @as(c_int, r.*.round)) @as(c_int,
-                                            0) else @as(c_int, 1);
+                                
+                   return if (@as(c_int,
+        q.*.round) == @as(c_int, r.*.round))
+        @as(c_int, 0) else @as(c_int, 1);
                                         },
                                         bracket_t => {
-                                            return if (@as(c_int, q.*.bracket) == @as(c_int, r.*.bracket)) @as(c_int,
-                                            0) else @as(c_int, 1);
+                                
+                   return if (@as(c_int,
+        q.*.bracket) == @as(c_int, r.*.bracket))
+        @as(c_int, 0) else @as(c_int, 1);
                                         },
                                         len_t => {
-                                            return if (@as(c_int, q.*.len) == @as(c_int, r.*.len)) @as(c_int,
-                                            0) else @as(c_int, 1);
+                                
+                   return if (@as(c_int,
+        q.*.len) == @as(c_int, r.*.len))
+        @as(c_int, 0) else @as(c_int, 1);
                                         },
                                         txt_t => {
-                                            return if (atoi(q.*.txt) == atoi(r.*.txt)) @as(c_int,
-                                            0) else @as(c_int, 1);
+                                
+                   return if (atoi(q.*.txt)
+        == atoi(r.*.txt)) @as(c_int, 0) else
+        @as(c_int, 1);
                                         },
                                         else => {
-                                            _ = fprintf(__stderrp,
-                                            "error: invalid use of %s in constraint\n", @as([*c]u8, @constCast("==")));
+                                
+                   _ = fprintf(__stderrp,
+        "error: invalid use of %s in constraint\n",
+        @as([*c]u8, @constCast("==")));
                                             break :blk_2;
                                         },
                                     }
@@ -4688,40 +5128,58 @@ arg_e: c_int) callconv(.c) c_int {
                                 blk_2: {
                                     switch (e) {
                                         lnr_t => {
-                                            return if (q.*.lnr != r.*.lnr) @as(c_int,
-                                            0) else @as(c_int, 1);
+                                
+                   return if (q.*.lnr !=
+        r.*.lnr) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         seq_t => {
-                                            return if (q.*.seq != r.*.seq) @as(c_int,
-                                            0) else @as(c_int, 1);
+                                
+                   return if (q.*.seq !=
+        r.*.seq) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         mark_t => {
-                                            return if (q.*.mark != r.*.mark) @as(c_int,
-                                            0) else @as(c_int, 1);
+                                
+                   return if (q.*.mark !=
+        r.*.mark) @as(c_int, 0) else @as(c_int,
+        1);
                                         },
                                         curly_t => {
-                                            return if (@as(c_int, q.*.curly) != @as(c_int, r.*.curly)) @as(c_int,
-                                            0) else @as(c_int, 1);
+                                
+                   return if (@as(c_int,
+        q.*.curly) != @as(c_int, r.*.curly))
+        @as(c_int, 0) else @as(c_int, 1);
                                         },
                                         round_t => {
-                                            return if (@as(c_int, q.*.round) != @as(c_int, r.*.round)) @as(c_int,
-                                            0) else @as(c_int, 1);
+                                
+                   return if (@as(c_int,
+        q.*.round) != @as(c_int, r.*.round))
+        @as(c_int, 0) else @as(c_int, 1);
                                         },
                                         bracket_t => {
-                                            return if (@as(c_int, q.*.bracket) != @as(c_int, r.*.bracket)) @as(c_int,
-                                            0) else @as(c_int, 1);
+                                
+                   return if (@as(c_int,
+        q.*.bracket) != @as(c_int, r.*.bracket))
+        @as(c_int, 0) else @as(c_int, 1);
                                         },
                                         len_t => {
-                                            return if (@as(c_int, q.*.len) != @as(c_int, r.*.len)) @as(c_int,
-                                            0) else @as(c_int, 1);
+                                
+                   return if (@as(c_int,
+        q.*.len) != @as(c_int, r.*.len))
+        @as(c_int, 0) else @as(c_int, 1);
                                         },
                                         txt_t => {
-                                            return if (atoi(q.*.txt) != atoi(r.*.txt)) @as(c_int,
-                                            0) else @as(c_int, 1);
+                                
+                   return if (atoi(q.*.txt)
+        != atoi(r.*.txt)) @as(c_int, 0) else
+        @as(c_int, 1);
                                         },
                                         else => {
-                                            _ = fprintf(__stderrp,
-                                            "error: invalid use of %s in constraint\n", @as([*c]u8, @constCast("!=")));
+                                
+                   _ = fprintf(__stderrp,
+        "error: invalid use of %s in constraint\n",
+        @as([*c]u8, @constCast("!=")));
                                             break :blk_2;
                                         },
                                     }
@@ -4749,28 +5207,38 @@ arg_e: c_int) callconv(.c) c_int {
                             return if (q.*.mark > r.*.mark) @as(c_int, 0) else @as(c_int, 1);
                         },
                         curly_t => {
-                            return if (@as(c_int, q.*.curly) > @as(c_int, r.*.curly)) @as(c_int,
-                            0) else @as(c_int, 1);
+                            return
+        if (@as(c_int, q.*.curly) > @as(c_int,
+        r.*.curly)) @as(c_int, 0) else @as(c_int,
+        1);
                         },
                         round_t => {
-                            return if (@as(c_int, q.*.round) > @as(c_int, r.*.round)) @as(c_int,
-                            0) else @as(c_int, 1);
+                            return
+        if (@as(c_int, q.*.round) > @as(c_int,
+        r.*.round)) @as(c_int, 0) else @as(c_int,
+        1);
                         },
                         bracket_t => {
-                            return if (@as(c_int, q.*.bracket) > @as(c_int, r.*.bracket)) @as(c_int,
-                            0) else @as(c_int, 1);
+                            return
+        if (@as(c_int, q.*.bracket) > @as(c_int,
+        r.*.bracket)) @as(c_int, 0) else
+        @as(c_int, 1);
                         },
                         len_t => {
-                            return if (@as(c_int, q.*.len) > @as(c_int, r.*.len)) @as(c_int,
-                            0) else @as(c_int, 1);
+                            return
+        if (@as(c_int, q.*.len) > @as(c_int,
+        r.*.len)) @as(c_int, 0) else @as(c_int,
+        1);
                         },
                         txt_t => {
-                            return if (atoi(q.*.txt) > atoi(r.*.txt)) @as(c_int,
-                            0) else @as(c_int, 1);
+                            return
+        if (atoi(q.*.txt) > atoi(r.*.txt))
+        @as(c_int, 0) else @as(c_int, 1);
                         },
                         else => {
-                            _ = fprintf(__stderrp, "error: invalid use of %s in constraint\n",
-                            @as([*c]u8, @constCast(">")));
+                            _ =
+        fprintf(__stderrp, "error: invalid use of %s in constraint\n",
+        @as([*c]u8, @constCast(">")));
                             break :blk_1;
                         },
                     }
@@ -4790,28 +5258,38 @@ arg_e: c_int) callconv(.c) c_int {
                             return if (q.*.mark < r.*.mark) @as(c_int, 0) else @as(c_int, 1);
                         },
                         curly_t => {
-                            return if (@as(c_int, q.*.curly) < @as(c_int, r.*.curly)) @as(c_int,
-                            0) else @as(c_int, 1);
+                            return
+        if (@as(c_int, q.*.curly) < @as(c_int,
+        r.*.curly)) @as(c_int, 0) else @as(c_int,
+        1);
                         },
                         round_t => {
-                            return if (@as(c_int, q.*.round) < @as(c_int, r.*.round)) @as(c_int,
-                            0) else @as(c_int, 1);
+                            return
+        if (@as(c_int, q.*.round) < @as(c_int,
+        r.*.round)) @as(c_int, 0) else @as(c_int,
+        1);
                         },
                         bracket_t => {
-                            return if (@as(c_int, q.*.bracket) < @as(c_int, r.*.bracket)) @as(c_int,
-                            0) else @as(c_int, 1);
+                            return
+        if (@as(c_int, q.*.bracket) < @as(c_int,
+        r.*.bracket)) @as(c_int, 0) else
+        @as(c_int, 1);
                         },
                         len_t => {
-                            return if (@as(c_int, q.*.len) < @as(c_int, r.*.len)) @as(c_int,
-                            0) else @as(c_int, 1);
+                            return
+        if (@as(c_int, q.*.len) < @as(c_int,
+        r.*.len)) @as(c_int, 0) else @as(c_int,
+        1);
                         },
                         txt_t => {
-                            return if (atoi(q.*.txt) < atoi(r.*.txt)) @as(c_int,
-                            0) else @as(c_int, 1);
+                            return
+        if (atoi(q.*.txt) < atoi(r.*.txt))
+        @as(c_int, 0) else @as(c_int, 1);
                         },
                         else => {
-                            _ = fprintf(__stderrp, "error: invalid use of %s in constraint\n",
-                            @as([*c]u8, @constCast("<")));
+                            _ =
+        fprintf(__stderrp, "error: invalid use of %s in constraint\n",
+        @as([*c]u8, @constCast("<")));
                             break :blk_1;
                         },
                     }
@@ -4831,28 +5309,38 @@ arg_e: c_int) callconv(.c) c_int {
                             return if (q.*.mark >= r.*.mark) @as(c_int, 0) else @as(c_int, 1);
                         },
                         curly_t => {
-                            return if (@as(c_int, q.*.curly) >= @as(c_int, r.*.curly)) @as(c_int,
-                            0) else @as(c_int, 1);
+                            return
+        if (@as(c_int, q.*.curly) >= @as(c_int,
+        r.*.curly)) @as(c_int, 0) else @as(c_int,
+        1);
                         },
                         round_t => {
-                            return if (@as(c_int, q.*.round) >= @as(c_int, r.*.round)) @as(c_int,
-                            0) else @as(c_int, 1);
+                            return
+        if (@as(c_int, q.*.round) >= @as(c_int,
+        r.*.round)) @as(c_int, 0) else @as(c_int,
+        1);
                         },
                         bracket_t => {
-                            return if (@as(c_int, q.*.bracket) >= @as(c_int, r.*.bracket)) @as(c_int,
-                            0) else @as(c_int, 1);
+                            return
+        if (@as(c_int, q.*.bracket) >= @as(c_int,
+        r.*.bracket)) @as(c_int, 0) else
+        @as(c_int, 1);
                         },
                         len_t => {
-                            return if (@as(c_int, q.*.len) >= @as(c_int, r.*.len)) @as(c_int,
-                            0) else @as(c_int, 1);
+                            return
+        if (@as(c_int, q.*.len) >= @as(c_int,
+        r.*.len)) @as(c_int, 0) else @as(c_int,
+        1);
                         },
                         txt_t => {
-                            return if (atoi(q.*.txt) >= atoi(r.*.txt)) @as(c_int,
-                            0) else @as(c_int, 1);
+                            return
+        if (atoi(q.*.txt) >= atoi(r.*.txt))
+        @as(c_int, 0) else @as(c_int, 1);
                         },
                         else => {
-                            _ = fprintf(__stderrp, "error: invalid use of %s in constraint\n",
-                            @as([*c]u8, @constCast(">=")));
+                            _ =
+        fprintf(__stderrp, "error: invalid use of %s in constraint\n",
+        @as([*c]u8, @constCast(">=")));
                             break :blk_1;
                         },
                     }
@@ -4872,28 +5360,38 @@ arg_e: c_int) callconv(.c) c_int {
                             return if (q.*.mark <= r.*.mark) @as(c_int, 0) else @as(c_int, 1);
                         },
                         curly_t => {
-                            return if (@as(c_int, q.*.curly) <= @as(c_int, r.*.curly)) @as(c_int,
-                            0) else @as(c_int, 1);
+                            return
+        if (@as(c_int, q.*.curly) <= @as(c_int,
+        r.*.curly)) @as(c_int, 0) else @as(c_int,
+        1);
                         },
                         round_t => {
-                            return if (@as(c_int, q.*.round) <= @as(c_int, r.*.round)) @as(c_int,
-                            0) else @as(c_int, 1);
+                            return
+        if (@as(c_int, q.*.round) <= @as(c_int,
+        r.*.round)) @as(c_int, 0) else @as(c_int,
+        1);
                         },
                         bracket_t => {
-                            return if (@as(c_int, q.*.bracket) <= @as(c_int, r.*.bracket)) @as(c_int,
-                            0) else @as(c_int, 1);
+                            return
+        if (@as(c_int, q.*.bracket) <= @as(c_int,
+        r.*.bracket)) @as(c_int, 0) else
+        @as(c_int, 1);
                         },
                         len_t => {
-                            return if (@as(c_int, q.*.len) <= @as(c_int, r.*.len)) @as(c_int,
-                            0) else @as(c_int, 1);
+                            return
+        if (@as(c_int, q.*.len) <= @as(c_int,
+        r.*.len)) @as(c_int, 0) else @as(c_int,
+        1);
                         },
                         txt_t => {
-                            return if (atoi(q.*.txt) <= atoi(r.*.txt)) @as(c_int,
-                            0) else @as(c_int, 1);
+                            return
+        if (atoi(q.*.txt) <= atoi(r.*.txt))
+        @as(c_int, 0) else @as(c_int, 1);
                         },
                         else => {
-                            _ = fprintf(__stderrp, "error: invalid use of %s in constraint\n",
-                            @as([*c]u8, @constCast("<=")));
+                            _ =
+        fprintf(__stderrp, "error: invalid use of %s in constraint\n",
+        @as([*c]u8, @constCast("<=")));
                             break :blk_1;
                         },
                     }
@@ -4965,8 +5463,10 @@ pub fn field_type(arg_s: [*c]const u8) callconv(.c) c_int {
     }
     return 0;
 }
-pub fn dot_match(arg_q: [*c]const Prim, op: c_int, arg_lft: [*c]Lextok,
-arg_rgt: [*c]Lextok, arg_ix: c_int) callconv(.c) c_int {
+pub fn dot_match(arg_q: [*c]const
+Prim, op: c_int, arg_lft: [*c]Lextok,
+arg_rgt: [*c]Lextok, arg_ix: c_int)
+callconv(.c) c_int {
     var q = arg_q;
     _ = &q;
     _ = &op;
@@ -5105,8 +5605,10 @@ pub fn yylex() callconv(.c) c_int {
     last_tok = n;
     return n;
 }
-pub fn do_bound(arg_q: [*c]const Prim, arg_n: [*c]const Lextok,
-op: c_int, te_call: c_int, arg_ix: c_int) callconv(.c) c_int {
+pub fn do_bound(arg_q: [*c]const
+Prim, arg_n: [*c]const Lextok, op:
+c_int, te_call: c_int, arg_ix: c_int)
+callconv(.c) c_int {
     var q = arg_q;
     _ = &q;
     var n = arg_n;
@@ -5154,8 +5656,8 @@ pub fn bound_reference(arg_s: [*c]u8, arg_ix: c_int) callconv(.c) c_int {
         if (r != null) {
             e = field_type(p);
             if (false) {
-                _ = printf("%s:%d: '%s' Bound variable reference :%s . %s -- type %d --> %d\n",
-                r.*.fnm, r.*.lnr, r.*.txt, s, p, e, r.*.curly);
+                _ = printf("%s:%d: '%s' Bound variable reference " ++
+        ":%s . %s -- type %d --> %d\n", r.*.fnm, r.*.lnr, r.*.txt, s, p, e, r.*.curly);
             }
             p -= 1;
             p.* = '.';
@@ -5183,8 +5685,8 @@ pub fn bound_reference(arg_s: [*c]u8, arg_ix: c_int) callconv(.c) c_int {
                         return r.*.curly;
                     },
                     else => {
-                        _ = fprintf(__stderrp, "error: bad field (non-int) of bound var in constraint (%s)\n",
-                        s);
+                        _ = fprintf(__stderrp, "error: bad field (non-int) of bound var " ++
+        "in constraint (%s)\n", s);
                         return -@as(c_int, 1);
                     },
                 }
@@ -5195,8 +5697,9 @@ pub fn bound_reference(arg_s: [*c]u8, arg_ix: c_int) callconv(.c) c_int {
     }
     return 0;
 }
-pub export fn evaluate(arg_q: [*c]const Prim, arg_n: [*c]const Lextok,
-arg_te_call: c_int, arg_ix: c_int) c_int {
+pub export fn evaluate(arg_q: [*c]const
+Prim, arg_n: [*c]const Lextok, arg_te_call:
+c_int, arg_ix: c_int) c_int {
     var q = arg_q;
     _ = &q;
     var n = arg_n;
@@ -5220,8 +5723,9 @@ arg_te_call: c_int, arg_ix: c_int) c_int {
                 },
                 @as(c_int, '-') => {
                     if (n.*.lft != null) {
-                        rval = evaluate(q, n.*.lft,
-                        te_call, ix) - evaluate(q, n.*.rgt, te_call, ix);
+                        rval =
+        evaluate(q, n.*.lft, te_call, ix)
+        - evaluate(q, n.*.rgt, te_call, ix);
                     } else {
                         rval = -evaluate(q, n.*.rgt, te_call, ix);
                     }
@@ -5250,11 +5754,17 @@ arg_te_call: c_int, arg_ix: c_int) c_int {
                     break :blk;
                 },
                 @as(c_int, 263) => {
-                    rval = @intFromBool((evaluate(q, n.*.lft, te_call, ix) != 0) or (evaluate(q, n.*.rgt, te_call, ix) != 0));
+                    rval =
+        @intFromBool((evaluate(q, n.*.lft,
+        te_call, ix) != 0) or (evaluate(q,
+        n.*.rgt, te_call, ix) != 0));
                     break :blk;
                 },
                 @as(c_int, 264) => {
-                    rval = @intFromBool((evaluate(q, n.*.lft, te_call, ix) != 0) and (evaluate(q, n.*.rgt, te_call, ix) != 0));
+                    rval =
+        @intFromBool((evaluate(q, n.*.lft,
+        te_call, ix) != 0) and (evaluate(q,
+        n.*.rgt, te_call, ix) != 0));
                     break :blk;
                 },
                 @as(c_int, 265) => {
@@ -5262,10 +5772,19 @@ arg_te_call: c_int, arg_ix: c_int) c_int {
                         rval = do_bound(q, n, 265, te_call, ix);
                         break :blk;
                     }
-                    if ((((n.*.rgt.*.typ == @as(c_int, 260)) or (n.*.rgt.*.typ == @as(c_int, 262))) or (n.*.lft.*.typ == @as(c_int, 260))) or (n.*.lft.*.typ == @as(c_int, 262))) {
-                        rval = @intFromBool(dot_match(q, 265, n.*.lft, n.*.rgt, ix) == @as(c_int, 0));
+                    if ((((n.*.rgt.*.typ
+        == @as(c_int, 260)) or (n.*.rgt.*.typ
+        == @as(c_int, 262))) or (n.*.lft.*.typ
+        == @as(c_int, 260))) or (n.*.lft.*.typ
+        == @as(c_int, 262))) {
+                        rval =
+        @intFromBool(dot_match(q, 265, n.*.lft,
+        n.*.rgt, ix) == @as(c_int, 0));
                     } else {
-                        rval = @intFromBool(evaluate(q, n.*.lft, te_call, ix) == evaluate(q, n.*.rgt, te_call, ix));
+                        rval =
+        @intFromBool(evaluate(q, n.*.lft,
+        te_call, ix) == evaluate(q, n.*.rgt,
+        te_call, ix));
                     }
                     break :blk;
                 },
@@ -5274,42 +5793,75 @@ arg_te_call: c_int, arg_ix: c_int) c_int {
                         rval = do_bound(q, n, 266, te_call, ix);
                         break :blk;
                     }
-                    if ((((n.*.rgt.*.typ == @as(c_int, 260)) or (n.*.rgt.*.typ == @as(c_int, 262))) or (n.*.lft.*.typ == @as(c_int, 260))) or (n.*.lft.*.typ == @as(c_int, 262))) {
-                        rval = @intFromBool(dot_match(q, 266, n.*.lft, n.*.rgt, ix) != @as(c_int, 0));
+                    if ((((n.*.rgt.*.typ
+        == @as(c_int, 260)) or (n.*.rgt.*.typ
+        == @as(c_int, 262))) or (n.*.lft.*.typ
+        == @as(c_int, 260))) or (n.*.lft.*.typ
+        == @as(c_int, 262))) {
+                        rval =
+        @intFromBool(dot_match(q, 266, n.*.lft,
+        n.*.rgt, ix) != @as(c_int, 0));
                     } else {
-                        rval = @intFromBool(evaluate(q, n.*.lft, te_call, ix) != evaluate(q, n.*.rgt, te_call, ix));
+                        rval =
+        @intFromBool(evaluate(q, n.*.lft,
+        te_call, ix) != evaluate(q, n.*.rgt,
+        te_call, ix));
                     }
                     break :blk;
                 },
                 @as(c_int, 267) => {
                     if ((n.*.rgt.*.typ == @as(c_int, ':')) or (n.*.lft.*.typ == @as(c_int, ':'))) {
-                        rval = @intFromBool(dot_match(q, n.*.typ, n.*.lft, n.*.rgt, ix) == @as(c_int, 0));
+                        rval =
+        @intFromBool(dot_match(q, n.*.typ,
+        n.*.lft, n.*.rgt, ix) == @as(c_int,
+        0));
                     } else {
-                        rval = @intFromBool(evaluate(q, n.*.lft, te_call, ix) > evaluate(q, n.*.rgt, te_call, ix));
+                        rval =
+        @intFromBool(evaluate(q, n.*.lft,
+        te_call, ix) > evaluate(q, n.*.rgt,
+        te_call, ix));
                     }
                     break :blk;
                 },
                 @as(c_int, 268) => {
                     if ((n.*.rgt.*.typ == @as(c_int, ':')) or (n.*.lft.*.typ == @as(c_int, ':'))) {
-                        rval = @intFromBool(dot_match(q, n.*.typ, n.*.lft, n.*.rgt, ix) == @as(c_int, 0));
+                        rval =
+        @intFromBool(dot_match(q, n.*.typ,
+        n.*.lft, n.*.rgt, ix) == @as(c_int,
+        0));
                     } else {
-                        rval = @intFromBool(evaluate(q, n.*.lft, te_call, ix) < evaluate(q, n.*.rgt, te_call, ix));
+                        rval =
+        @intFromBool(evaluate(q, n.*.lft,
+        te_call, ix) < evaluate(q, n.*.rgt,
+        te_call, ix));
                     }
                     break :blk;
                 },
                 @as(c_int, 269) => {
                     if ((n.*.rgt.*.typ == @as(c_int, ':')) or (n.*.lft.*.typ == @as(c_int, ':'))) {
-                        rval = @intFromBool(dot_match(q, n.*.typ, n.*.lft, n.*.rgt, ix) == @as(c_int, 0));
+                        rval =
+        @intFromBool(dot_match(q, n.*.typ,
+        n.*.lft, n.*.rgt, ix) == @as(c_int,
+        0));
                     } else {
-                        rval = @intFromBool(evaluate(q, n.*.lft, te_call, ix) >= evaluate(q, n.*.rgt, te_call, ix));
+                        rval =
+        @intFromBool(evaluate(q, n.*.lft,
+        te_call, ix) >= evaluate(q, n.*.rgt,
+        te_call, ix));
                     }
                     break :blk;
                 },
                 @as(c_int, 270) => {
                     if ((n.*.rgt.*.typ == @as(c_int, ':')) or (n.*.lft.*.typ == @as(c_int, ':'))) {
-                        rval = @intFromBool(dot_match(q, n.*.typ, n.*.lft, n.*.rgt, ix) == @as(c_int, 0));
+                        rval =
+        @intFromBool(dot_match(q, n.*.typ,
+        n.*.lft, n.*.rgt, ix) == @as(c_int,
+        0));
                     } else {
-                        rval = @intFromBool(evaluate(q, n.*.lft, te_call, ix) <= evaluate(q, n.*.rgt, te_call, ix));
+                        rval =
+        @intFromBool(evaluate(q, n.*.lft,
+        te_call, ix) <= evaluate(q, n.*.rgt,
+        te_call, ix));
                     }
                     break :blk;
                 },
@@ -5330,12 +5882,19 @@ arg_te_call: c_int, arg_ix: c_int) c_int {
                     break :blk;
                 },
                 @as(c_int, ':') => {
-                    if (((n.*.rgt != null) and (n.*.rgt.*.s != null)) and (@as(?*anyopaque, @ptrCast(@alignCast(strchr(n.*.rgt.*.s, '.')))) != @as(?*anyopaque, null))) {
+                    if (((n.*.rgt
+        != null) and (n.*.rgt.*.s != null))
+        and (@as(?*anyopaque, @ptrCast(@alignCast(strchr(n.*.rgt.*.s,
+        '.')))) != @as(?*anyopaque, null)))
+        {
                         rval = bound_reference(n.*.rgt.*.s, ix);
                     } else {
-                        _ = fprintf(__stderrp, "%s:%d (%s) invalid use of ':', expect int, saw string (%s %s)\n",
-                        q.*.fnm, q.*.lnr, q.*.txt, if (n.*.lft != null) n.*.lft.*.s else @as([*c]u8, @constCast("")),
-                        if (n.*.rgt != null) n.*.rgt.*.s else @as([*c]u8, @constCast("")));
+                        _ = fprintf(__stderrp, "%s:%d (%s) invalid use of ':', expect " ++
+        "int, saw string (%s %s)\n",
+        q.*.fnm, q.*.lnr, q.*.txt, if (n.*.lft
+        != null) n.*.lft.*.s else @as([*c]u8,
+        @constCast("")), if (n.*.rgt != null)
+        n.*.rgt.*.s else @as([*c]u8, @constCast("")));
                     }
                     break :blk;
                 },
@@ -5413,10 +5972,12 @@ pub const TARGET_OS_UIKITFORMAC = @as(c_int, 0);
 pub const TARGET_OS_UEFI = @as(c_int, 0);
 pub const __APPLE__ = @as(c_int, 1);
 pub const __APPLE_CC__ = @as(c_int, 6000);
-pub const __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ =
-__helpers.promote_int_literal(c_int, 150000, .decimal);
-pub const __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__ =
-__helpers.promote_int_literal(c_int, 150000, .decimal);
+pub const __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__
+= __helpers.promote_int_literal(c_int,
+150000, .decimal);
+pub const __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__
+= __helpers.promote_int_literal(c_int,
+150000, .decimal);
 pub const __aarch64__ = @as(c_int, 1);
 pub const __ARM_64BIT_STATE = @as(c_int, 1);
 pub const __ARM_ARCH_ISA_A64 = @as(c_int, 1);
@@ -5430,8 +5991,11 @@ pub const __ARM_STATE_ZT0 = @as(c_int, 1);
 pub const __ARM_ALIGN_MAX_STACK_PWR = @as(c_int, 4);
 pub const __ARM_FEATURE_NUMERIC_MAXMIN = @as(c_int, 1);
 pub const __ARM_FEATURE_DIRECTED_ROUNDING = @as(c_int, 1);
-pub inline fn __ARM_ACLE_VERSION(year: anytype, quarter: anytype,
-patch: anytype) @TypeOf(((@as(c_int, 100) * year) + (@as(c_int, 10) * quarter)) + patch) {
+pub inline fn __ARM_ACLE_VERSION(year:
+anytype, quarter: anytype, patch:
+anytype) @TypeOf(((@as(c_int, 100)
+* year) + (@as(c_int, 10) * quarter))
++ patch) {
     _ = &year;
     _ = &quarter;
     _ = &patch;
@@ -5477,7 +6041,8 @@ pub const __LITTLE_ENDIAN__ = @as(c_int, 1);
 pub const __MACH__ = @as(c_int, 1);
 pub const __nonnull = @compileError("unable to translate C expr: unexpected token '_Nonnull'");
 // <builtin>:96:9
-pub const __null_unspecified = @compileError("unable to translate C expr: unexpected token '_Null_unspecified'");
+pub const __null_unspecified = @compileError("unable to translate C expr: unexpected " ++
+"token '_Null_unspecified'");
 // <builtin>:97:9
 pub const __nullable = @compileError("unable to translate C expr: unexpected token '_Nullable'");
 // <builtin>:98:9
@@ -5545,11 +6110,13 @@ pub const __SIZEOF_INT128__ = @as(c_int, 16);
 pub const __INTPTR_TYPE__ = c_long;
 pub const __UINTPTR_TYPE__ = c_ulong;
 pub const __INTMAX_TYPE__ = c_long;
-pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `L`");
+pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
+"identifier `L`");
 // <builtin>:163:9
 pub const __INTMAX_C = __helpers.l_suffix;
 pub const __UINTMAX_TYPE__ = c_ulong;
-pub const __UINTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `UL`");
+pub const __UINTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
+"identifier `UL`");
 // <builtin>:166:9
 pub const __UINTMAX_C = __helpers.ul_suffix;
 pub const __PTRDIFF_TYPE__ = c_long;
@@ -5585,7 +6152,8 @@ pub inline fn int32_c(c: anytype) @TypeOf(c) {
 pub const __INT64_TYPE__ = c_longlong;
 pub const __INT64_FMTd__ = "lld";
 pub const __INT64_FMTi__ = "lli";
-pub const __INT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `LL`");
+pub const __INT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
+"identifier `LL`");
 // <builtin>:192:9
 pub const __INT64_C = __helpers.ll_suffix;
 pub const __UINT8_TYPE__ = u8;
@@ -5617,7 +6185,8 @@ pub const __UINT32_FMTo__ = "o";
 pub const __UINT32_FMTu__ = "u";
 pub const __UINT32_FMTx__ = "x";
 pub const __UINT32_FMTX__ = "X";
-pub const __UINT32_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `U`");
+pub const __UINT32_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
+"identifier `U`");
 // <builtin>:217:9
 pub const __UINT32_C = __helpers.u_suffix;
 pub const __UINT32_MAX__ = __helpers.promote_int_literal(c_uint, 4294967295, .decimal);
@@ -5627,7 +6196,8 @@ pub const __UINT64_FMTo__ = "llo";
 pub const __UINT64_FMTu__ = "llu";
 pub const __UINT64_FMTx__ = "llx";
 pub const __UINT64_FMTX__ = "llX";
-pub const __UINT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `ULL`");
+pub const __UINT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
+"identifier `ULL`");
 // <builtin>:226:9
 pub const __UINT64_C = __helpers.ull_suffix;
 pub const __UINT64_MAX__ = @as(c_ulonglong, 18446744073709551615);

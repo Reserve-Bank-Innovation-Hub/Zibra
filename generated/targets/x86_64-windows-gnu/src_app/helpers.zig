@@ -40,7 +40,8 @@ fn promoted_int_type(comptime T: type) type {
         c_ushort => if (@sizeOf(c_ushort) == @sizeOf(c_int)) c_uint else c_int,
         c_int, c_uint, c_long, c_ulong, c_longlong, c_ulonglong => T,
         else => switch (@typeInfo(T)) {
-            .comptime_int => @compileError("Cannot promote `" ++ @typeName(T) ++ "`; a fixed-size number type is required"),
+            .comptime_int => @compileError("Cannot promote `"
+        ++ @typeName(T) ++ "`; a fixed-size number type is required"),
             // promote to c_int if it can represent all values of T
             .int => |int_info| if (int_info.bits < @bitSizeOf(c_int))
                 c_int
@@ -93,7 +94,9 @@ pub fn flexible_array_type(comptime SelfType: type, comptime ElementType: type) 
                 .@"align" = null,
             }, ElementType, null);
         },
-        else => |info| @compileError("Invalid self type \"" ++ @tagName(info) ++ "\" for flexible array getter: " ++ @typeName(SelfType)),
+        else => |info| @compileError("Invalid self type \""
+        ++ @tagName(info) ++ "\" for flexible array getter: "
+        ++ @typeName(SelfType)),
     }
 }
 
@@ -108,7 +111,10 @@ pub inline fn promote_int_literal(
 
 const CIntLiteralBase = enum { decimal, octal, hex };
 
-fn promote_int_literal_return_type(comptime SuffixType: type, comptime number: comptime_int, comptime base: CIntLiteralBase) type {
+fn promote_int_literal_return_type(comptime
+SuffixType: type, comptime number:
+comptime_int, comptime base: CIntLiteralBase)
+type {
     const signed_decimal = [_]type{ c_int, c_long, c_longlong, c_ulonglong };
     const signed_oct_hex = [_]type{ c_int, c_uint, c_long, c_ulong, c_longlong, c_ulonglong };
     const unsigned = [_]type{ c_uint, c_ulong, c_ulonglong };
@@ -144,9 +150,12 @@ pub fn shuffle_vector_index(comptime this_index: c_int, comptime source_vector_l
 }
 
 /// C `%` operator for signed integers
-/// C standard states: "If the quotient a/b is representable, the expression (a/b)*b + a%b shall equal a"
-/// The quotient is not representable if denominator is zero, or if numerator is the minimum integer for
-/// the type and denominator is -1. C has undefined behavior for those two cases; this function has safety
+/// C standard states: "If the quotient a/b is representable, the
+/// expression (a/b)*b + a%b shall equal a"
+/// The quotient is not representable if denominator is zero, or if
+/// numerator is the minimum integer for
+/// the type and denominator is -1. C has undefined behavior for those
+/// two cases; this function has safety
 /// checked undefined behavior
 pub fn signed_remainder(numerator: anytype, denominator: anytype) @TypeOf(numerator, denominator) {
     std.debug.assert(@typeInfo(@TypeOf(numerator, denominator)).int.signedness == .signed);
@@ -203,7 +212,9 @@ pub fn cast(comptime DestType: type, target: anytype) DestType {
                 if (field_type == SourceType) return @unionInit(DestType, field_name, target);
             }
 
-            @compileError("cast to union type '" ++ @typeName(DestType) ++ "' from type '" ++ @typeName(SourceType) ++ "' which is not present in union");
+            @compileError("cast to union type '"
+        ++ @typeName(DestType) ++ "' from type '"
+        ++ @typeName(SourceType) ++ "' which is not present in union");
         },
         .bool => return cast(usize, target) != 0,
         else => {},
@@ -235,7 +246,9 @@ fn cast_to_ptr(comptime DestType: type, comptime SourceType: type, target: anyty
         },
         .comptime_int => {
             if (target < 0)
-                return @as(DestType, @ptrFromInt(@as(usize, @bitCast(@as(isize, @intCast(target))))))
+                return @as(DestType,
+        @ptrFromInt(@as(usize, @bitCast(@as(isize,
+        @intCast(target))))))
             else
                 return @as(DestType, @ptrFromInt(@as(usize, @intCast(target))));
         },
@@ -297,7 +310,9 @@ pub fn sizeof(target: anytype) usize {
             // specially handled here.
             if (ptr.size == .one and ptr.attrs.@"const" and @typeInfo(ptr.child) == .array) {
                 const array_info = @typeInfo(ptr.child).array;
-                if ((array_info.child == u8 or array_info.child == u16) and array_info.sentinel() == 0) {
+                if ((array_info.child
+        == u8 or array_info.child == u16)
+        and array_info.sentinel() == 0) {
                     // length of the string plus one for the null terminator.
                     return (array_info.len + 1) * @sizeOf(array_info.child);
                 }
@@ -384,12 +399,15 @@ fn l_suffix_return_type(comptime number: anytype) type {
 pub inline fn l_suffix(comptime number: anytype) l_suffix_return_type(number) {
     switch (@typeInfo(@TypeOf(number))) {
         .int, .comptime_int => return promote_int_literal(c_long, number, .decimal),
-        .float, .comptime_float => @compileError("TODO: c_longdouble initialization from comptime_float not supported"),
+        .float, .comptime_float => @compileError("TODO: c_longdouble initialization from " ++
+        "comptime_float not supported"),
         else => @compileError("Invalid value for L suffix"),
     }
 }
 
-pub inline fn ll_suffix(comptime n: comptime_int) @TypeOf(promote_int_literal(c_longlong, n, .decimal)) {
+pub inline fn ll_suffix(comptime
+n: comptime_int) @TypeOf(promote_int_literal(c_longlong,
+n, .decimal)) {
     return promote_int_literal(c_longlong, n, .decimal);
 }
 
@@ -397,11 +415,15 @@ pub inline fn u_suffix(comptime n: comptime_int) @TypeOf(promote_int_literal(c_u
     return promote_int_literal(c_uint, n, .decimal);
 }
 
-pub inline fn ul_suffix(comptime n: comptime_int) @TypeOf(promote_int_literal(c_ulong, n, .decimal)) {
+pub inline fn ul_suffix(comptime
+n: comptime_int) @TypeOf(promote_int_literal(c_ulong,
+n, .decimal)) {
     return promote_int_literal(c_ulong, n, .decimal);
 }
 
-pub inline fn ull_suffix(comptime n: comptime_int) @TypeOf(promote_int_literal(c_ulonglong, n, .decimal)) {
+pub inline fn ull_suffix(comptime
+n: comptime_int) @TypeOf(promote_int_literal(c_ulonglong,
+n, .decimal)) {
     return promote_int_literal(c_ulonglong, n, .decimal);
 }
 

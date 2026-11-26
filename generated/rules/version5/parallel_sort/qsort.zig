@@ -75,8 +75,9 @@ pub extern fn snprintf(noalias [*c]u8, usize, noalias [*c]const u8, ...) c_int;
 pub extern fn vprintf(noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
 pub extern fn vfprintf(noalias [*c]FILE, noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
 pub extern fn vsprintf(noalias [*c]u8, noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
-pub extern fn vsnprintf(noalias [*c]u8, usize, noalias [*c]const u8,
-[*c]struct___va_list_tag_1) c_int;
+pub extern fn vsnprintf(noalias [*c]u8,
+usize, noalias [*c]const u8, [*c]struct___va_list_tag_1)
+c_int;
 pub extern fn scanf(noalias [*c]const u8, ...) c_int;
 pub extern fn fscanf(noalias [*c]FILE, noalias [*c]const u8, ...) c_int;
 pub extern fn sscanf(noalias [*c]const u8, noalias [*c]const u8, ...) c_int;
@@ -115,9 +116,14 @@ pub extern fn at_quick_exit(?*const fn () callconv(.c) void) c_int;
 pub extern fn quick_exit(c_int) noreturn;
 pub extern fn getenv([*c]const u8) [*c]u8;
 pub extern fn system([*c]const u8) c_int;
-pub extern fn bsearch(?*const anyopaque, ?*const anyopaque,
-usize, usize, ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) ?*anyopaque;
-pub extern fn qsort(?*anyopaque, usize, usize, ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) void;
+pub extern fn bsearch(?*const anyopaque,
+?*const anyopaque, usize, usize,
+?*const fn (?*const anyopaque, ?*const
+anyopaque) callconv(.c) c_int) ?*anyopaque;
+pub extern fn qsort(?*anyopaque,
+usize, usize, ?*const fn (?*const
+anyopaque, ?*const anyopaque) callconv(.c)
+c_int) void;
 pub extern fn abs(c_int) c_int;
 pub extern fn labs(c_long) c_long;
 pub extern fn llabs(c_longlong) c_longlong;
@@ -172,13 +178,15 @@ pub export fn partition(arg_array: [*c]c_int, arg_low: c_int, arg_high: c_int) c
         while (j < high) : (j += 1) {
             if (array[@bitCast(@as(isize, @intCast(j)))] <= pivot) {
                 i += 1;
-                swap('I', &array[@bitCast(@as(isize, @intCast(i)))],
-                &array[@bitCast(@as(isize, @intCast(j)))]);
+                swap('I', &array[@bitCast(@as(isize,
+        @intCast(i)))], &array[@bitCast(@as(isize,
+        @intCast(j)))]);
             }
         }
     }
-    swap('A', &array[@bitCast(@as(isize, @intCast(i + @as(c_int, 1))))],
-    &array[@bitCast(@as(isize, @intCast(high)))]);
+    swap('A', &array[@bitCast(@as(isize,
+    @intCast(i + @as(c_int, 1))))], &array
+    [@bitCast(@as(isize, @intCast(high)))]);
     return i + @as(c_int, 1);
 }
 pub export fn quickSort(arg_array: [*c]c_int, arg_low: c_int, arg_high: c_int) void {
@@ -222,7 +230,9 @@ pub export fn main() c_int {
             data[@bitCast(@as(isize, @intCast(i)))] = @as(c_int, 100) - i;
         }
     }
-    n = @bitCast(@as(c_uint, @truncate(@sizeOf(@TypeOf(data)) / @sizeOf(@TypeOf(data[@as(c_int, 0)])))));
+    n = @bitCast(@as(c_uint, @truncate(@sizeOf(@TypeOf(data))
+    / @sizeOf(@TypeOf(data[@as(c_int,
+    0)])))));
     quickSort(@ptrCast(@alignCast(&data)), 0, n - @as(c_int, 1));
     _ = printf("Sorted array in ascending order: \n");
     printArray(@ptrCast(@alignCast(&data)), n);
@@ -264,9 +274,11 @@ pub const __x86_64__ = @as(c_int, 1);
 pub const __x86_64 = @as(c_int, 1);
 pub const __SEG_GS = @as(c_int, 1);
 pub const __SEG_FS = @as(c_int, 1);
-pub const __seg_gs = @compileError("unable to translate macro: undefined identifier `address_space`");
+pub const __seg_gs = @compileError("unable to translate macro: undefined " ++
+"identifier `address_space`");
 // <builtin>:33:9
-pub const __seg_fs = @compileError("unable to translate macro: undefined identifier `address_space`");
+pub const __seg_fs = @compileError("unable to translate macro: undefined " ++
+"identifier `address_space`");
 // <builtin>:34:9
 pub const __FXSR__ = @as(c_int, 1);
 pub const __SSE2__ = @as(c_int, 1);
@@ -349,11 +361,13 @@ pub const __SIZEOF_INT128__ = @as(c_int, 16);
 pub const __INTPTR_TYPE__ = c_long;
 pub const __UINTPTR_TYPE__ = c_ulong;
 pub const __INTMAX_TYPE__ = c_long;
-pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `L`");
+pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
+"identifier `L`");
 // <builtin>:116:9
 pub const __INTMAX_C = __helpers.l_suffix;
 pub const __UINTMAX_TYPE__ = c_ulong;
-pub const __UINTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `UL`");
+pub const __UINTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
+"identifier `UL`");
 // <builtin>:119:9
 pub const __UINTMAX_C = __helpers.ul_suffix;
 pub const __PTRDIFF_TYPE__ = c_long;
@@ -421,7 +435,8 @@ pub const __UINT32_FMTo__ = "o";
 pub const __UINT32_FMTu__ = "u";
 pub const __UINT32_FMTx__ = "x";
 pub const __UINT32_FMTX__ = "X";
-pub const __UINT32_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `U`");
+pub const __UINT32_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
+"identifier `U`");
 // <builtin>:170:9
 pub const __UINT32_C = __helpers.u_suffix;
 pub const __UINT32_MAX__ = __helpers.promote_int_literal(c_uint, 4294967295, .decimal);
@@ -431,7 +446,8 @@ pub const __UINT64_FMTo__ = "lo";
 pub const __UINT64_FMTu__ = "lu";
 pub const __UINT64_FMTx__ = "lx";
 pub const __UINT64_FMTX__ = "lX";
-pub const __UINT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `UL`");
+pub const __UINT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
+"identifier `UL`");
 // <builtin>:179:9
 pub const __UINT64_C = __helpers.ul_suffix;
 pub const __UINT64_MAX__ = __helpers.promote_int_literal(c_ulong, 18446744073709551615, .decimal);
@@ -503,13 +519,15 @@ pub const UINT_FAST32_FMTu__ = "u";
 pub const UINT_FAST32_FMTx__ = "x";
 pub const UINT_FAST32_FMTX__ = "X";
 pub const __INT_LEAST64_TYPE__ = c_long;
-pub const __INT_LEAST64_MAX__ = __helpers.promote_int_literal(c_long,
+pub const __INT_LEAST64_MAX__ =
+__helpers.promote_int_literal(c_long,
 9223372036854775807, .decimal);
 pub const __INT_LEAST64_WIDTH__ = @as(c_int, 64);
 pub const INT_LEAST64_FMTd__ = "ld";
 pub const INT_LEAST64_FMTi__ = "li";
 pub const __UINT_LEAST64_TYPE__ = c_ulong;
-pub const __UINT_LEAST64_MAX__ = __helpers.promote_int_literal(c_ulong,
+pub const __UINT_LEAST64_MAX__ =
+__helpers.promote_int_literal(c_ulong,
 18446744073709551615, .decimal);
 pub const UINT_LEAST64_FMTo__ = "lo";
 pub const UINT_LEAST64_FMTu__ = "lu";
@@ -521,7 +539,8 @@ pub const __INT_FAST64_WIDTH__ = @as(c_int, 64);
 pub const INT_FAST64_FMTd__ = "ld";
 pub const INT_FAST64_FMTi__ = "li";
 pub const __UINT_FAST64_TYPE__ = c_ulong;
-pub const __UINT_FAST64_MAX__ = __helpers.promote_int_literal(c_ulong,
+pub const __UINT_FAST64_MAX__ =
+__helpers.promote_int_literal(c_ulong,
 18446744073709551615, .decimal);
 pub const UINT_FAST64_FMTo__ = "lo";
 pub const UINT_FAST64_FMTu__ = "lu";

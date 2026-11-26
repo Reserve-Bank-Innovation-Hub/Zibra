@@ -75,8 +75,9 @@ pub extern fn snprintf(noalias [*c]u8, usize, noalias [*c]const u8, ...) c_int;
 pub extern fn vprintf(noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
 pub extern fn vfprintf(noalias [*c]FILE, noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
 pub extern fn vsprintf(noalias [*c]u8, noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
-pub extern fn vsnprintf(noalias [*c]u8, usize, noalias [*c]const u8,
-[*c]struct___va_list_tag_1) c_int;
+pub extern fn vsnprintf(noalias [*c]u8,
+usize, noalias [*c]const u8, [*c]struct___va_list_tag_1)
+c_int;
 pub extern fn scanf(noalias [*c]const u8, ...) c_int;
 pub extern fn fscanf(noalias [*c]FILE, noalias [*c]const u8, ...) c_int;
 pub extern fn sscanf(noalias [*c]const u8, noalias [*c]const u8, ...) c_int;
@@ -137,9 +138,14 @@ pub extern fn at_quick_exit(?*const fn () callconv(.c) void) c_int;
 pub extern fn quick_exit(c_int) noreturn;
 pub extern fn getenv([*c]const u8) [*c]u8;
 pub extern fn system([*c]const u8) c_int;
-pub extern fn bsearch(?*const anyopaque, ?*const anyopaque,
-usize, usize, ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) ?*anyopaque;
-pub extern fn qsort(?*anyopaque, usize, usize, ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) void;
+pub extern fn bsearch(?*const anyopaque,
+?*const anyopaque, usize, usize,
+?*const fn (?*const anyopaque, ?*const
+anyopaque) callconv(.c) c_int) ?*anyopaque;
+pub extern fn qsort(?*anyopaque,
+usize, usize, ?*const fn (?*const
+anyopaque, ?*const anyopaque) callconv(.c)
+c_int) void;
 pub extern fn abs(c_int) c_int;
 pub extern fn labs(c_long) c_long;
 pub extern fn llabs(c_longlong) c_longlong;
@@ -181,7 +187,10 @@ pub extern fn toupper(c_int) c_int;
 pub fn __isspace(arg__c: c_int) callconv(.c) c_int {
     var _c = arg__c;
     _ = &_c;
-    return @intFromBool((_c == @as(c_int, ' ')) or ((@as(c_uint, @bitCast(@as(c_int, _c))) -% @as(c_uint, '\t')) < @as(c_uint, 5)));
+    return @intFromBool((_c == @as(c_int,
+    ' ')) or ((@as(c_uint, @bitCast(@as(c_int,
+    _c))) -% @as(c_uint, '\t')) < @as(c_uint,
+    5)));
 }
 pub const Report = struct_Report;
 pub const struct_Report = extern struct {
@@ -216,7 +225,9 @@ pub fn sarif_rules() callconv(.c) void {
         while (w != null) : (w = w.*.nxt) {
             m = w.*.r;
             while (m != null) : (m = m.*.nxt) {
-                if ((strcmp(w.*.nm, lastnm) == @as(c_int, 0)) and (strcmp(m.*.msg, lastmsg) == @as(c_int, 0))) {
+                if ((strcmp(w.*.nm,
+        lastnm) == @as(c_int, 0)) and (strcmp(m.*.msg,
+        lastmsg) == @as(c_int, 0))) {
                     continue;
                 }
                 lastnm = w.*.nm;
@@ -240,7 +251,11 @@ pub fn sarif_rules() callconv(.c) void {
                     _ = printf("                \"text\": \"%s\"\n", w.*.nm);
                 }
                 _ = printf("              }\n");
-                _ = printf("            }%s\n", if ((w.*.nxt != null) or (m.*.nxt != null)) @as([*c]u8, @constCast(",")) else @as([*c]u8, @constCast("")));
+                _ =
+        printf("            }%s\n", if ((w.*.nxt
+        != null) or (m.*.nxt != null)) @as(
+        [*c]u8, @constCast(",")) else @as(
+        [*c]u8, @constCast("")));
             }
         }
     }
@@ -265,7 +280,9 @@ pub fn sarif_results() callconv(.c) void {
             m = w.*.r;
             while (m != null) : (m = m.*.nxt) {
                 if (alternate != 0) {
-                    if ((strcmp(w.*.nm, lastnm) != @as(c_int, 0)) or (strcmp(m.*.msg, lastmsg) != @as(c_int, 0))) {
+                    if ((strcmp(w.*.nm,
+        lastnm) != @as(c_int, 0)) or (strcmp(m.*.msg,
+        lastmsg) != @as(c_int, 0))) {
                         cnt += 1;
                     }
                     lastnm = w.*.nm;
@@ -317,7 +334,11 @@ pub fn sarif_results() callconv(.c) void {
                 _ = printf("              }\n");
                 _ = printf("            }\n");
                 _ = printf("          ]\n");
-                _ = printf("        }%s\n", if ((w.*.nxt != null) or (m.*.nxt != null)) @as([*c]u8, @constCast(",")) else @as([*c]u8, @constCast("")));
+                _ =
+        printf("        }%s\n", if ((w.*.nxt
+        != null) or (m.*.nxt != null)) @as(
+        [*c]u8, @constCast(",")) else @as(
+        [*c]u8, @constCast("")));
                 if (!(alternate != 0)) {
                     cnt += 1;
                 }
@@ -397,7 +418,8 @@ pub fn emalloc(arg_size: usize, who: c_int) callconv(.c) ?*anyopaque {
     }
     n = malloc(size *% @sizeOf(u8));
     if (!(n != null)) {
-        _ = fprintf(stderr, "%d: out of memory (%lu bytes - wanted %lu more)\n",
+        _ =
+        fprintf(stderr, "%d: out of memory (%lu bytes - wanted %lu more)\n",
         who, total_used, size);
         exit(1);
     }
@@ -427,8 +449,10 @@ pub fn new_named_set(arg_s: [*c]const u8) callconv(.c) [*c]Reports {
     reports = q;
     return q;
 }
-pub fn add_report(arg_Type: [*c]const u8, arg_msg: [*c]const u8,
-arg_fnm: [*c]const u8, lnr: c_int) callconv(.c) void {
+pub fn add_report(arg_Type: [*c]const
+u8, arg_msg: [*c]const u8, arg_fnm:
+[*c]const u8, lnr: c_int) callconv(.c)
+void {
     var Type = arg_Type;
     _ = &Type;
     var msg = arg_msg;
@@ -511,17 +535,27 @@ _ = fprintf(stderr, "warning: not all records have type, file and line fields\n"
 __zibra_pc = 4; continue :__zibra_machine;
 },
 6 => {
-__zibra_pc = if ((__zibra_v2246_nfl != __zibra_v2239_nln) or (__zibra_v2232_ntp != __zibra_v2246_nfl)) 5 else 4; continue :__zibra_machine;
+__zibra_pc =
+if ((__zibra_v2246_nfl != __zibra_v2239_nln)
+or (__zibra_v2232_ntp != __zibra_v2246_nfl))
+5 else 4; continue :__zibra_machine;
 },
 7 => {
-__zibra_pc = if (((__zibra_v2232_ntp == @as(c_int, 0)) or (__zibra_v2246_nfl == @as(c_int, 0))) or (__zibra_v2239_nln == @as(c_int, 0))) 2 else 6; continue :__zibra_machine;
+__zibra_pc =
+if (((__zibra_v2232_ntp == @as(c_int,
+0)) or (__zibra_v2246_nfl == @as(c_int,
+0))) or (__zibra_v2239_nln == @as(c_int,
+0))) 2 else 6; continue :__zibra_machine;
 },
 8 => {
 __zibra_v2260_phase = 1;
 __zibra_pc = 7; continue :__zibra_machine;
 },
 9 => {
-__zibra_pc = if ((__zibra_v2260_phase == @as(c_int, 0)) and (__zibra_v2253_ncb == @as(c_int, 0))) 8 else 1; continue :__zibra_machine;
+__zibra_pc =
+if ((__zibra_v2260_phase == @as(c_int,
+0)) and (__zibra_v2253_ncb == @as(c_int,
+0))) 8 else 1; continue :__zibra_machine;
 },
 10 => {
 _ = fclose(__zibra_v2150_fd);
@@ -529,15 +563,26 @@ __zibra_pc = 9; continue :__zibra_machine;
 },
 11 => {
 add_report(@ptrCast(@alignCast(&__zibra_v2185_Type)),
-@ptrCast(@alignCast(&__zibra_v2194_Msg)), @ptrCast(@alignCast(&__zibra_v2176_fnm)),
+@ptrCast(@alignCast(&__zibra_v2194_Msg)),
+@ptrCast(@alignCast(&__zibra_v2176_fnm)),
 __zibra_v2222_lnr);
 __zibra_pc = 10; continue :__zibra_machine;
 },
 12 => {
-__zibra_pc = if ((((__zibra_v2260_phase == @as(c_int, 1)) and (strlen(@ptrCast(@alignCast(&__zibra_v2185_Type))) > @as(usize, 0))) and (strlen(@ptrCast(@alignCast(&__zibra_v2176_fnm))) > @as(usize, 0))) and (__zibra_v2222_lnr >= @as(c_int, 0))) 11 else 10; continue :__zibra_machine;
+__zibra_pc =
+if ((((__zibra_v2260_phase == @as(c_int,
+1)) and (strlen(@ptrCast(@alignCast(&__zibra_v2185_Type)))
+> @as(usize, 0))) and (strlen(@ptrCast(@alignCast(&__zibra_v2176_fnm)))
+> @as(usize, 0))) and (__zibra_v2222_lnr
+>= @as(c_int, 0))) 11 else 10; continue
+:__zibra_machine;
 },
 13 => {
-__zibra_pc = if (@as(?*anyopaque, @ptrCast(@alignCast(fgets(@ptrCast(@alignCast(&__zibra_v2167_buf)), @bitCast(@as(c_uint, @truncate(@sizeOf(@TypeOf(__zibra_v2167_buf))))), __zibra_v2150_fd)))) != @as(?*anyopaque, null)) 76 else 12; continue :__zibra_machine;
+__zibra_pc =
+if (@as(?*anyopaque, @ptrCast(@alignCast(fgets(@ptrCast(@alignCast(&__zibra_v2167_buf)),
+@bitCast(@as(c_uint, @truncate(@sizeOf(@TypeOf(__zibra_v2167_buf))))),
+__zibra_v2150_fd)))) != @as(?*anyopaque,
+null)) 76 else 12; continue :__zibra_machine;
 },
 14 => {
 __zibra_v2222_lnr = -@as(c_int, 1);
@@ -553,12 +598,22 @@ __zibra_pc = 15; continue :__zibra_machine;
 },
 17 => {
 add_report(@ptrCast(@alignCast(&__zibra_v2185_Type)),
-@ptrCast(@alignCast(&__zibra_v2194_Msg)), @ptrCast(@alignCast(&__zibra_v2176_fnm)),
+@ptrCast(@alignCast(&__zibra_v2194_Msg)),
+@ptrCast(@alignCast(&__zibra_v2176_fnm)),
 __zibra_v2222_lnr);
 __zibra_pc = 16; continue :__zibra_machine;
 },
 18 => {
-__zibra_pc = if (((((__zibra_v2158_q != null) and (strlen(@ptrCast(@alignCast(&__zibra_v2185_Type))) > @as(usize, 0))) and (strlen(@ptrCast(@alignCast(&__zibra_v2176_fnm))) > @as(usize, 0))) and (__zibra_v2222_lnr >= @as(c_int, 0))) and (sscanf(__zibra_v2158_q, "\"%d %d %d\"", &__zibra_v2201_a, &__zibra_v2208_b, &__zibra_v2215_c) == @as(c_int, 3))) 17 else 13; continue :__zibra_machine;
+__zibra_pc =
+if (((((__zibra_v2158_q != null)
+and (strlen(@ptrCast(@alignCast(&__zibra_v2185_Type)))
+> @as(usize, 0))) and (strlen(@ptrCast(@alignCast(&__zibra_v2176_fnm)))
+> @as(usize, 0))) and (__zibra_v2222_lnr
+>= @as(c_int, 0))) and (sscanf(__zibra_v2158_q,
+"\"%d %d %d\"", &__zibra_v2201_a,
+&__zibra_v2208_b, &__zibra_v2215_c)
+== @as(c_int, 3))) 17 else 13; continue
+:__zibra_machine;
 },
 19 => {
 __zibra_v2158_q = strchr(__zibra_v2158_q, '"');
@@ -569,7 +624,10 @@ __zibra_v2158_q += strlen("\"cobra\"");
 __zibra_pc = 19; continue :__zibra_machine;
 },
 21 => {
-__zibra_pc = if ((__zibra_v2260_phase == @as(c_int, 0)) and (@as(?*anyopaque, @ptrCast(@alignCast(blk: {
+__zibra_pc =
+if ((__zibra_v2260_phase == @as(c_int,
+0)) and (@as(?*anyopaque, @ptrCast(@alignCast(blk:
+{
             const tmp = strstr(__zibra_v2158_q, "\"cobra\"");
             __zibra_v2158_q = tmp;
             break :blk tmp;
@@ -581,8 +639,9 @@ __zibra_pc = 21; continue :__zibra_machine;
 },
 23 => {
 _ = strncpy(@ptrCast(@alignCast(&__zibra_v2194_Msg)),
-__zibra_v2158_q + @as(usize, @bitCast(@as(isize, @intCast(@as(c_int, 1))))),
-@sizeOf(@TypeOf(__zibra_v2194_Msg)) -% @as(c_ulong, 1));
+__zibra_v2158_q + @as(usize, @bitCast(@as(isize,
+@intCast(@as(c_int, 1))))), @sizeOf(@TypeOf(__zibra_v2194_Msg))
+-% @as(c_ulong, 1));
 __zibra_pc = 13; continue :__zibra_machine;
 },
 24 => {
@@ -590,7 +649,11 @@ __zibra_v3003_r.* = '\x00';
 __zibra_pc = 23; continue :__zibra_machine;
 },
 25 => {
-__zibra_pc = if ((@as(c_int, __zibra_v3003_r.*) != @as(c_int, '\x00')) and (@as(c_int, __zibra_v3003_r.*) != @as(c_int, '"'))) 26 else 24; continue :__zibra_machine;
+__zibra_pc =
+if ((@as(c_int, __zibra_v3003_r.*)
+!= @as(c_int, '\x00')) and (@as(c_int,
+__zibra_v3003_r.*) != @as(c_int,
+'"'))) 26 else 24; continue :__zibra_machine;
 },
 26 => {
 __zibra_v3003_r += 1;
@@ -605,10 +668,17 @@ __zibra_v3003_r = __zibra_v2158_q + @as(usize, @bitCast(@as(isize, @intCast(@as(
 __zibra_pc = 27; continue :__zibra_machine;
 },
 29 => {
-__zibra_pc = if (@as(c_int, __zibra_v2158_q.*) == @as(c_int, '"')) 28 else 13; continue :__zibra_machine;
+__zibra_pc =
+if (@as(c_int, __zibra_v2158_q.*)
+== @as(c_int, '"')) 28 else 13; continue
+:__zibra_machine;
 },
 30 => {
-__zibra_pc = if ((@as(c_int, __zibra_v2158_q.*) != @as(c_int, '\x00')) and (@as(c_int, __zibra_v2158_q.*) != @as(c_int, '"'))) 31 else 29; continue :__zibra_machine;
+__zibra_pc =
+if ((@as(c_int, __zibra_v2158_q.*)
+!= @as(c_int, '\x00')) and (@as(c_int,
+__zibra_v2158_q.*) != @as(c_int,
+'"'))) 31 else 29; continue :__zibra_machine;
 },
 31 => {
 __zibra_v2158_q += 1;
@@ -635,12 +705,18 @@ __zibra_pc = 34; continue :__zibra_machine;
 },
 36 => {
 add_report(@ptrCast(@alignCast(&__zibra_v2185_Type)),
-@ptrCast(@alignCast(&__zibra_v2194_Msg)), @ptrCast(@alignCast(&__zibra_v2176_fnm)),
+@ptrCast(@alignCast(&__zibra_v2194_Msg)),
+@ptrCast(@alignCast(&__zibra_v2176_fnm)),
 __zibra_v2222_lnr);
 __zibra_pc = 35; continue :__zibra_machine;
 },
 37 => {
-__zibra_pc = if (((__zibra_v2260_phase == @as(c_int, 1)) and (strlen(@ptrCast(@alignCast(&__zibra_v2185_Type))) > @as(usize, 0))) and (__zibra_v2222_lnr >= @as(c_int, 0))) 36 else 13; continue :__zibra_machine;
+__zibra_pc =
+if (((__zibra_v2260_phase == @as(c_int,
+1)) and (strlen(@ptrCast(@alignCast(&__zibra_v2185_Type)))
+> @as(usize, 0))) and (__zibra_v2222_lnr
+>= @as(c_int, 0))) 36 else 13; continue
+:__zibra_machine;
 },
 38 => {
 __zibra_v2246_nfl += 1;
@@ -648,8 +724,9 @@ __zibra_pc = 37; continue :__zibra_machine;
 },
 39 => {
 _ = strncpy(@ptrCast(@alignCast(&__zibra_v2176_fnm)),
-__zibra_v2158_q + @as(usize, @bitCast(@as(isize, @intCast(@as(c_int, 1))))),
-@sizeOf(@TypeOf(__zibra_v2176_fnm)) -% @as(c_ulong, 1));
+__zibra_v2158_q + @as(usize, @bitCast(@as(isize,
+@intCast(@as(c_int, 1))))), @sizeOf(@TypeOf(__zibra_v2176_fnm))
+-% @as(c_ulong, 1));
 __zibra_pc = 38; continue :__zibra_machine;
 },
 40 => {
@@ -657,7 +734,11 @@ __zibra_v2802_r.* = '\x00';
 __zibra_pc = 39; continue :__zibra_machine;
 },
 41 => {
-__zibra_pc = if ((@as(c_int, __zibra_v2802_r.*) != @as(c_int, '\x00')) and (@as(c_int, __zibra_v2802_r.*) != @as(c_int, '"'))) 42 else 40; continue :__zibra_machine;
+__zibra_pc =
+if ((@as(c_int, __zibra_v2802_r.*)
+!= @as(c_int, '\x00')) and (@as(c_int,
+__zibra_v2802_r.*) != @as(c_int,
+'"'))) 42 else 40; continue :__zibra_machine;
 },
 42 => {
 __zibra_v2802_r += 1;
@@ -672,10 +753,17 @@ __zibra_v2802_r = __zibra_v2158_q + @as(usize, @bitCast(@as(isize, @intCast(@as(
 __zibra_pc = 43; continue :__zibra_machine;
 },
 45 => {
-__zibra_pc = if (@as(c_int, __zibra_v2158_q.*) == @as(c_int, '"')) 44 else 13; continue :__zibra_machine;
+__zibra_pc =
+if (@as(c_int, __zibra_v2158_q.*)
+== @as(c_int, '"')) 44 else 13; continue
+:__zibra_machine;
 },
 46 => {
-__zibra_pc = if ((@as(c_int, __zibra_v2158_q.*) != @as(c_int, '\x00')) and (@as(c_int, __zibra_v2158_q.*) != @as(c_int, '"'))) 47 else 45; continue :__zibra_machine;
+__zibra_pc =
+if ((@as(c_int, __zibra_v2158_q.*)
+!= @as(c_int, '\x00')) and (@as(c_int,
+__zibra_v2158_q.*) != @as(c_int,
+'"'))) 47 else 45; continue :__zibra_machine;
 },
 47 => {
 __zibra_v2158_q += 1;
@@ -702,12 +790,18 @@ __zibra_pc = 50; continue :__zibra_machine;
 },
 52 => {
 add_report(@ptrCast(@alignCast(&__zibra_v2185_Type)),
-@ptrCast(@alignCast(&__zibra_v2194_Msg)), @ptrCast(@alignCast(&__zibra_v2176_fnm)),
+@ptrCast(@alignCast(&__zibra_v2194_Msg)),
+@ptrCast(@alignCast(&__zibra_v2176_fnm)),
 __zibra_v2222_lnr);
 __zibra_pc = 51; continue :__zibra_machine;
 },
 53 => {
-__zibra_pc = if (((__zibra_v2260_phase == @as(c_int, 1)) and (strlen(@ptrCast(@alignCast(&__zibra_v2185_Type))) > @as(usize, 0))) and (strlen(@ptrCast(@alignCast(&__zibra_v2176_fnm))) > @as(usize, 0))) 52 else 13; continue :__zibra_machine;
+__zibra_pc =
+if (((__zibra_v2260_phase == @as(c_int,
+1)) and (strlen(@ptrCast(@alignCast(&__zibra_v2185_Type)))
+> @as(usize, 0))) and (strlen(@ptrCast(@alignCast(&__zibra_v2176_fnm)))
+> @as(usize, 0))) 52 else 13; continue
+:__zibra_machine;
 },
 54 => {
 __zibra_v2239_nln += 1;
@@ -718,10 +812,24 @@ __zibra_v2222_lnr = atoi(__zibra_v2158_q);
 __zibra_pc = 54; continue :__zibra_machine;
 },
 56 => {
-__zibra_pc = if ((if (false) isdigit(__zibra_v2158_q.*) else @intFromBool((@as(c_uint, @bitCast(@as(c_int, @as(c_int, __zibra_v2158_q.*)))) -% @as(c_uint, '0')) < @as(c_uint, 10))) != 0) 55 else 13; continue :__zibra_machine;
+__zibra_pc =
+if ((if (false) isdigit(__zibra_v2158_q.*)
+else @intFromBool((@as(c_uint, @bitCast(@as(c_int,
+@as(c_int, __zibra_v2158_q.*))))
+-% @as(c_uint, '0')) < @as(c_uint,
+10))) != 0) 55 else 13; continue
+:__zibra_machine;
 },
 57 => {
-__zibra_pc = if ((@as(c_int, __zibra_v2158_q.*) != @as(c_int, '\x00')) and !((if (false) isdigit(__zibra_v2158_q.*) else @intFromBool((@as(c_uint, @bitCast(@as(c_int, @as(c_int, __zibra_v2158_q.*)))) -% @as(c_uint, '0')) < @as(c_uint, 10))) != 0)) 58 else 56; continue :__zibra_machine;
+__zibra_pc =
+if ((@as(c_int, __zibra_v2158_q.*)
+!= @as(c_int, '\x00')) and !((if
+(false) isdigit(__zibra_v2158_q.*)
+else @intFromBool((@as(c_uint, @bitCast(@as(c_int,
+@as(c_int, __zibra_v2158_q.*))))
+-% @as(c_uint, '0')) < @as(c_uint,
+10))) != 0)) 58 else 56; continue
+:__zibra_machine;
 },
 58 => {
 __zibra_v2158_q += 1;
@@ -748,12 +856,18 @@ __zibra_pc = 61; continue :__zibra_machine;
 },
 63 => {
 add_report(@ptrCast(@alignCast(&__zibra_v2185_Type)),
-@ptrCast(@alignCast(&__zibra_v2194_Msg)), @ptrCast(@alignCast(&__zibra_v2176_fnm)),
+@ptrCast(@alignCast(&__zibra_v2194_Msg)),
+@ptrCast(@alignCast(&__zibra_v2176_fnm)),
 __zibra_v2222_lnr);
 __zibra_pc = 62; continue :__zibra_machine;
 },
 64 => {
-__zibra_pc = if (((__zibra_v2260_phase == @as(c_int, 1)) and (strlen(@ptrCast(@alignCast(&__zibra_v2176_fnm))) > @as(usize, 0))) and (__zibra_v2222_lnr >= @as(c_int, 0))) 63 else 13; continue :__zibra_machine;
+__zibra_pc =
+if (((__zibra_v2260_phase == @as(c_int,
+1)) and (strlen(@ptrCast(@alignCast(&__zibra_v2176_fnm)))
+> @as(usize, 0))) and (__zibra_v2222_lnr
+>= @as(c_int, 0))) 63 else 13; continue
+:__zibra_machine;
 },
 65 => {
 __zibra_v2232_ntp += 1;
@@ -761,8 +875,9 @@ __zibra_pc = 64; continue :__zibra_machine;
 },
 66 => {
 _ = strncpy(@ptrCast(@alignCast(&__zibra_v2185_Type)),
-__zibra_v2158_q + @as(usize, @bitCast(@as(isize, @intCast(@as(c_int, 1))))),
-@sizeOf(@TypeOf(__zibra_v2185_Type)) -% @as(c_ulong, 1));
+__zibra_v2158_q + @as(usize, @bitCast(@as(isize,
+@intCast(@as(c_int, 1))))), @sizeOf(@TypeOf(__zibra_v2185_Type))
+-% @as(c_ulong, 1));
 __zibra_pc = 65; continue :__zibra_machine;
 },
 67 => {
@@ -770,7 +885,11 @@ __zibra_v2421_r.* = '\x00';
 __zibra_pc = 66; continue :__zibra_machine;
 },
 68 => {
-__zibra_pc = if ((@as(c_int, __zibra_v2421_r.*) != @as(c_int, '\x00')) and (@as(c_int, __zibra_v2421_r.*) != @as(c_int, '"'))) 69 else 67; continue :__zibra_machine;
+__zibra_pc =
+if ((@as(c_int, __zibra_v2421_r.*)
+!= @as(c_int, '\x00')) and (@as(c_int,
+__zibra_v2421_r.*) != @as(c_int,
+'"'))) 69 else 67; continue :__zibra_machine;
 },
 69 => {
 __zibra_v2421_r += 1;
@@ -785,10 +904,17 @@ __zibra_v2421_r = __zibra_v2158_q + @as(usize, @bitCast(@as(isize, @intCast(@as(
 __zibra_pc = 70; continue :__zibra_machine;
 },
 72 => {
-__zibra_pc = if (@as(c_int, __zibra_v2158_q.*) == @as(c_int, '"')) 71 else 13; continue :__zibra_machine;
+__zibra_pc =
+if (@as(c_int, __zibra_v2158_q.*)
+== @as(c_int, '"')) 71 else 13; continue
+:__zibra_machine;
 },
 73 => {
-__zibra_pc = if ((@as(c_int, __zibra_v2158_q.*) != @as(c_int, '\x00')) and (@as(c_int, __zibra_v2158_q.*) != @as(c_int, '"'))) 74 else 72; continue :__zibra_machine;
+__zibra_pc =
+if ((@as(c_int, __zibra_v2158_q.*)
+!= @as(c_int, '\x00')) and (@as(c_int,
+__zibra_v2158_q.*) != @as(c_int,
+'"'))) 74 else 72; continue :__zibra_machine;
 },
 74 => {
 __zibra_v2158_q += 1;
@@ -971,7 +1097,8 @@ pub fn usage() callconv(.c) void {
     _ = fprintf(stderr, "  -a -- use an alternate output format for SARIF\n");
     _ = fprintf(stderr, "  -junit -- produce output in JUNIT format (default)\n");
     _ = fprintf(stderr, "  -sarif -- produce output in SARIF format\n");
-    _ = fprintf(stderr, "  -base=pathname -- add a uriBaseId field set to pathname (SARIF format)\n");
+    _ = fprintf(stderr, "  -base=pathname -- add a uriBaseId " ++
+    "field set to pathname (SARIF format)\n");
     _ = fprintf(stderr, "   pathname must contain at least one / and no \" characters\n");
     _ = fprintf(stderr, "  -f filename -- read JSON input from filename\n");
     exit(1);
@@ -987,7 +1114,10 @@ pub export fn main(arg_argc: c_int, arg_argv: [*c][*c]u8) c_int {
     _ = &mode;
     var verbose: c_int = 0;
     _ = &verbose;
-    while ((argc > @as(c_int, 1)) and (@as(c_int, argv[@as(c_int, 1)][@as(c_int, 0)]) == @as(c_int, '-'))) {
+    while ((argc > @as(c_int, 1))
+    and (@as(c_int, argv[@as(c_int, 1)]
+    [@as(c_int, 0)]) == @as(c_int, '-')))
+    {
         blk: {
             switch (@as(c_int, argv[@as(c_int, 1)][@as(c_int, 1)])) {
                 @as(c_int, 'a') => {
@@ -1003,7 +1133,15 @@ pub export fn main(arg_argc: c_int, arg_argv: [*c][*c]u8) c_int {
                     break :blk;
                 },
                 @as(c_int, 'b') => {
-                    if ((((strncmp(argv[@as(c_int, 1)], "-base=", 6) == @as(c_int, 0)) and (strlen(argv[@as(c_int, 1)]) > @as(usize, 6))) and (@as(?*anyopaque, @ptrCast(@alignCast(strchr(argv[@as(c_int, 1)], '/')))) != @as(?*anyopaque, null))) and (@as(?*anyopaque, @ptrCast(@alignCast(strchr(argv[@as(c_int, 1)], '"')))) == @as(?*anyopaque, null))) {
+                    if ((((strncmp(argv
+        [@as(c_int, 1)], "-base=", 6) ==
+        @as(c_int, 0)) and (strlen(argv[@as(c_int,
+        1)]) > @as(usize, 6))) and (@as(?*anyopaque,
+        @ptrCast(@alignCast(strchr(argv[@as(c_int,
+        1)], '/')))) != @as(?*anyopaque,
+        null))) and (@as(?*anyopaque, @ptrCast(@alignCast(strchr(argv
+        [@as(c_int, 1)], '"')))) == @as(?*anyopaque,
+        null))) {
                         BaseId = &argv[@as(c_int, 1)][@as(c_int, 6)];
                     } else {
                         usage();
@@ -1029,8 +1167,9 @@ pub export fn main(arg_argc: c_int, arg_argv: [*c][*c]u8) c_int {
                     break :blk;
                 },
                 @as(c_int, 'V') => {
-                    _ = printf("%s %s\n", argv[@as(c_int, 0)],
-                    @as([*c]u8, @constCast("Version 1.4 - 23 December 2022")));
+                    _ =
+        printf("%s %s\n", argv[@as(c_int,
+        0)], @as([*c]u8, @constCast("Version 1.4 - 23 December 2022")));
                     exit(0);
                     break :blk;
                 },
@@ -1088,9 +1227,11 @@ pub const __x86_64__ = @as(c_int, 1);
 pub const __x86_64 = @as(c_int, 1);
 pub const __SEG_GS = @as(c_int, 1);
 pub const __SEG_FS = @as(c_int, 1);
-pub const __seg_gs = @compileError("unable to translate macro: undefined identifier `address_space`");
+pub const __seg_gs = @compileError("unable to translate macro: undefined " ++
+"identifier `address_space`");
 // <builtin>:33:9
-pub const __seg_fs = @compileError("unable to translate macro: undefined identifier `address_space`");
+pub const __seg_fs = @compileError("unable to translate macro: undefined " ++
+"identifier `address_space`");
 // <builtin>:34:9
 pub const __FXSR__ = @as(c_int, 1);
 pub const __SSE2__ = @as(c_int, 1);
@@ -1173,11 +1314,13 @@ pub const __SIZEOF_INT128__ = @as(c_int, 16);
 pub const __INTPTR_TYPE__ = c_long;
 pub const __UINTPTR_TYPE__ = c_ulong;
 pub const __INTMAX_TYPE__ = c_long;
-pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `L`");
+pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
+"identifier `L`");
 // <builtin>:116:9
 pub const __INTMAX_C = __helpers.l_suffix;
 pub const __UINTMAX_TYPE__ = c_ulong;
-pub const __UINTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `UL`");
+pub const __UINTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
+"identifier `UL`");
 // <builtin>:119:9
 pub const __UINTMAX_C = __helpers.ul_suffix;
 pub const __PTRDIFF_TYPE__ = c_long;
@@ -1245,7 +1388,8 @@ pub const __UINT32_FMTo__ = "o";
 pub const __UINT32_FMTu__ = "u";
 pub const __UINT32_FMTx__ = "x";
 pub const __UINT32_FMTX__ = "X";
-pub const __UINT32_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `U`");
+pub const __UINT32_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
+"identifier `U`");
 // <builtin>:170:9
 pub const __UINT32_C = __helpers.u_suffix;
 pub const __UINT32_MAX__ = __helpers.promote_int_literal(c_uint, 4294967295, .decimal);
@@ -1255,7 +1399,8 @@ pub const __UINT64_FMTo__ = "lo";
 pub const __UINT64_FMTu__ = "lu";
 pub const __UINT64_FMTx__ = "lx";
 pub const __UINT64_FMTX__ = "lX";
-pub const __UINT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `UL`");
+pub const __UINT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
+"identifier `UL`");
 // <builtin>:179:9
 pub const __UINT64_C = __helpers.ul_suffix;
 pub const __UINT64_MAX__ = __helpers.promote_int_literal(c_ulong, 18446744073709551615, .decimal);
@@ -1327,13 +1472,15 @@ pub const UINT_FAST32_FMTu__ = "u";
 pub const UINT_FAST32_FMTx__ = "x";
 pub const UINT_FAST32_FMTX__ = "X";
 pub const __INT_LEAST64_TYPE__ = c_long;
-pub const __INT_LEAST64_MAX__ = __helpers.promote_int_literal(c_long,
+pub const __INT_LEAST64_MAX__ =
+__helpers.promote_int_literal(c_long,
 9223372036854775807, .decimal);
 pub const __INT_LEAST64_WIDTH__ = @as(c_int, 64);
 pub const INT_LEAST64_FMTd__ = "ld";
 pub const INT_LEAST64_FMTi__ = "li";
 pub const __UINT_LEAST64_TYPE__ = c_ulong;
-pub const __UINT_LEAST64_MAX__ = __helpers.promote_int_literal(c_ulong,
+pub const __UINT_LEAST64_MAX__ =
+__helpers.promote_int_literal(c_ulong,
 18446744073709551615, .decimal);
 pub const UINT_LEAST64_FMTo__ = "lo";
 pub const UINT_LEAST64_FMTu__ = "lu";
@@ -1345,7 +1492,8 @@ pub const __INT_FAST64_WIDTH__ = @as(c_int, 64);
 pub const INT_FAST64_FMTd__ = "ld";
 pub const INT_FAST64_FMTi__ = "li";
 pub const __UINT_FAST64_TYPE__ = c_ulong;
-pub const __UINT_FAST64_MAX__ = __helpers.promote_int_literal(c_ulong,
+pub const __UINT_FAST64_MAX__ =
+__helpers.promote_int_literal(c_ulong,
 18446744073709551615, .decimal);
 pub const UINT_FAST64_FMTo__ = "lo";
 pub const UINT_FAST64_FMTu__ = "lu";

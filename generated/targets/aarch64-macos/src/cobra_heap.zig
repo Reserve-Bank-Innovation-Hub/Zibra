@@ -12,20 +12,30 @@ inline fn __zibra_object_size(pointer: anytype, comptime mode: c_int) c_ulong {
     }
     return @"llvm.objectsize.i64.p0"(@ptrCast(pointer), (mode & 2) != 0, true, false);
 }
-inline fn __zibra_object_size_offset(pointer: anytype,
-comptime offset: usize, comptime mode: c_int) c_ulong {
+inline fn __zibra_object_size_offset(pointer:
+anytype, comptime offset: usize,
+comptime mode: c_int) c_ulong {
     const info = @typeInfo(@TypeOf(pointer)).pointer;
     const child = @typeInfo(info.child);
-    const stride = if (info.size == .one and child == .array) @sizeOf(child.array.child) else @sizeOf(info.child);
+    const stride =
+    if (info.size == .one and child ==
+    .array) @sizeOf(child.array.child)
+    else @sizeOf(info.child);
     const bytes = offset * stride;
-    if ((mode & 1) != 0 and info.size == .one and child == .array) return @sizeOf(info.child) -| bytes;
-    return @"llvm.objectsize.i64.p0"(@as([*]const u8, @ptrCast(pointer)) + bytes,
-    (mode & 2) != 0, true, false);
+    if ((mode & 1) != 0 and info.size
+    == .one and child == .array) return
+    @sizeOf(info.child) -| bytes;
+    return @"llvm.objectsize.i64.p0"(@as(
+    [*]const u8, @ptrCast(pointer)) +
+    bytes, (mode & 2) != 0, true, false);
 }
-inline fn __zibra_object_size_index(container: anytype,
-comptime __zibra_element_index: usize, comptime mode: c_int) c_ulong {
+inline fn __zibra_object_size_index(container:
+anytype, comptime __zibra_element_index:
+usize, comptime mode: c_int) c_ulong
+{
     const child = @typeInfo(@typeInfo(@TypeOf(container)).pointer.child);
-    if (child == .pointer) return __zibra_object_size_offset(container.*,
+    if (child == .pointer) return
+    __zibra_object_size_offset(container.*,
     __zibra_element_index, mode);
     return __zibra_object_size_offset(container, __zibra_element_index, mode);
 }
@@ -230,15 +240,19 @@ pub extern fn fopen(noalias __filename: [*c]const u8, noalias __mode: [*c]const 
 pub extern fn fprintf(noalias [*c]FILE, noalias [*c]const u8, ...) c_int;
 pub extern fn fputc(c_int, [*c]FILE) c_int;
 pub extern fn fputs(noalias [*c]const u8, noalias [*c]FILE) c_int;
-pub extern fn fread(noalias __ptr: ?*anyopaque, __size: usize,
-__nitems: usize, noalias __stream: [*c]FILE) usize;
+pub extern fn fread(noalias __ptr:
+?*anyopaque, __size: usize, __nitems:
+usize, noalias __stream: [*c]FILE)
+usize;
 pub extern fn freopen(noalias [*c]const u8, noalias [*c]const u8, noalias [*c]FILE) [*c]FILE;
 pub extern fn fscanf(noalias [*c]FILE, noalias [*c]const u8, ...) c_int;
 pub extern fn fseek([*c]FILE, c_long, c_int) c_int;
 pub extern fn fsetpos([*c]FILE, [*c]const fpos_t) c_int;
 pub extern fn ftell([*c]FILE) c_long;
-pub extern fn fwrite(noalias __ptr: ?*const anyopaque,
-__size: usize, __nitems: usize, noalias __stream: [*c]FILE) usize;
+pub extern fn fwrite(noalias __ptr:
+?*const anyopaque, __size: usize,
+__nitems: usize, noalias __stream:
+[*c]FILE) usize;
 pub extern fn getc([*c]FILE) c_int;
 pub extern fn getchar() c_int;
 pub extern fn gets([*c]u8) [*c]u8;
@@ -277,7 +291,11 @@ pub inline fn __sputc(arg__c: c_int, arg__p: [*c]FILE) c_int {
         const ref = &_p.*._w;
         ref.* -= 1;
         break :blk ref.*;
-    }) >= @as(c_int, 0)) or ((_p.*._w >= _p.*._lbfsize) and (@as(c_int, @as(u8, @bitCast(@as(i8, @truncate(_c))))) != @as(c_int, '\n')))) return blk: {
+    }) >= @as(c_int, 0)) or ((_p.*._w
+    >= _p.*._lbfsize) and (@as(c_int,
+    @as(u8, @bitCast(@as(i8, @truncate(_c)))))
+    != @as(c_int, '\n')))) return blk:
+    {
         const tmp = @as(u8, @bitCast(@as(i8, @truncate(_c))));
         (blk_1: {
             const ref = &_p.*._p;
@@ -301,21 +319,27 @@ pub extern fn tempnam(__dir: [*c]const u8, __prefix: [*c]const u8) [*c]u8;
 pub const off_t = __darwin_off_t;
 pub extern fn fseeko(__stream: [*c]FILE, __offset: off_t, __whence: c_int) c_int;
 pub extern fn ftello(__stream: [*c]FILE) off_t;
-pub extern fn snprintf(noalias __str: [*c]u8, __size: usize,
-noalias __format: [*c]const u8, ...) c_int;
+pub extern fn snprintf(noalias __str:
+[*c]u8, __size: usize, noalias __format:
+[*c]const u8, ...) c_int;
 pub extern fn vfscanf(noalias __stream: [*c]FILE, noalias __format: [*c]const u8, va_list) c_int;
 pub extern fn vscanf(noalias __format: [*c]const u8, va_list) c_int;
-pub extern fn vsnprintf(noalias __str: [*c]u8, __size: usize,
-noalias __format: [*c]const u8, va_list) c_int;
+pub extern fn vsnprintf(noalias __str:
+[*c]u8, __size: usize, noalias __format:
+[*c]const u8, va_list) c_int;
 pub extern fn vsscanf(noalias __str: [*c]const u8, noalias __format: [*c]const u8, va_list) c_int;
 pub extern fn dprintf(c_int, noalias [*c]const u8, ...) c_int;
 pub extern fn vdprintf(c_int, noalias [*c]const u8, va_list) c_int;
-pub extern fn getdelim(noalias __linep: [*c][*c]u8,
-noalias __linecapp: [*c]usize, __delimiter: c_int, noalias __stream: [*c]FILE) isize;
-pub extern fn getline(noalias __linep: [*c][*c]u8, noalias __linecapp: [*c]usize,
+pub extern fn getdelim(noalias __linep:
+[*c][*c]u8, noalias __linecapp: [*c]usize,
+__delimiter: c_int, noalias __stream:
+[*c]FILE) isize;
+pub extern fn getline(noalias __linep:
+[*c][*c]u8, noalias __linecapp: [*c]usize,
 noalias __stream: [*c]FILE) isize;
-pub extern fn fmemopen(noalias __buf: ?*anyopaque, __size: usize,
-noalias __mode: [*c]const u8) [*c]FILE;
+pub extern fn fmemopen(noalias __buf:
+?*anyopaque, __size: usize, noalias
+__mode: [*c]const u8) [*c]FILE;
 pub extern fn open_memstream(__bufp: [*c][*c]u8, __sizep: [*c]usize) [*c]FILE;
 pub extern const sys_nerr: c_int;
 pub const sys_errlist: [*c]const [*c]const u8 = @extern([*c]const [*c]const u8, .{
@@ -329,14 +353,20 @@ pub extern fn fpurge([*c]FILE) c_int;
 pub extern fn setbuffer([*c]FILE, [*c]u8, __size: c_int) void;
 pub extern fn setlinebuf([*c]FILE) c_int;
 pub extern fn vasprintf(noalias [*c][*c]u8, noalias [*c]const u8, va_list) c_int;
-pub extern fn funopen(?*const anyopaque, ?*const fn (?*anyopaque, [*c]u8, __n: c_int) callconv(.c) c_int,
-?*const fn (?*anyopaque, [*c]const u8, __n: c_int) callconv(.c) c_int,
-?*const fn (?*anyopaque, fpos_t, c_int) callconv(.c) fpos_t,
-?*const fn (?*anyopaque) callconv(.c) c_int) [*c]FILE;
-pub extern fn __snprintf_chk(noalias [*c]u8, __maxlen: usize,
-c_int, usize, noalias [*c]const u8, ...) c_int;
-pub extern fn __vsnprintf_chk(noalias [*c]u8, __maxlen: usize,
-c_int, usize, noalias [*c]const u8, va_list) c_int;
+pub extern fn funopen(?*const anyopaque,
+?*const fn (?*anyopaque, [*c]u8,
+__n: c_int) callconv(.c) c_int, ?*const
+fn (?*anyopaque, [*c]const u8, __n:
+c_int) callconv(.c) c_int, ?*const
+fn (?*anyopaque, fpos_t, c_int) callconv(.c)
+fpos_t, ?*const fn (?*anyopaque)
+callconv(.c) c_int) [*c]FILE;
+pub extern fn __snprintf_chk(noalias
+[*c]u8, __maxlen: usize, c_int, usize,
+noalias [*c]const u8, ...) c_int;
+pub extern fn __vsnprintf_chk(noalias
+[*c]u8, __maxlen: usize, c_int, usize,
+noalias [*c]const u8, va_list) c_int;
 pub extern fn __vsprintf_chk(noalias [*c]u8, c_int, usize, noalias [*c]const u8, va_list) c_int;
 pub const P_ALL: c_int = 0;
 pub const P_PID: c_int = 1;
@@ -511,7 +541,10 @@ pub const struct_sigstack = extern struct {
     ss_sp: [*c]u8,
     ss_onstack: c_int,
 };
-pub extern fn signal(c_int, ?*align(1) const fn (c_int) callconv(.c) void) ?*align(1) const fn (c_int) callconv(.c) void;
+pub extern fn signal(c_int, ?*align(1)
+const fn (c_int) callconv(.c) void)
+?*align(1) const fn (c_int) callconv(.c)
+void;
 pub const int_least8_t = i8;
 pub const int_least16_t = i16;
 pub const int_least32_t = i32;
@@ -790,7 +823,10 @@ pub extern fn setrlimit(c_int, [*c]const struct_rlimit) c_int;
 pub fn _OSSwapInt16(arg__data: __uint16_t) callconv(.c) __uint16_t {
     var _data = arg__data;
     _ = &_data;
-    return @bitCast(@as(c_short, @truncate((@as(c_int, _data) << @intCast(@as(c_int, 8))) | (@as(c_int, _data) >> @intCast(@as(c_int, 8))))));
+    return @bitCast(@as(c_short,
+    @truncate((@as(c_int, _data) << @intCast(@as(c_int,
+    8))) | (@as(c_int, _data) >> @intCast(@as(c_int,
+    8))))));
 }
 pub fn _OSSwapInt32(arg__data: __uint32_t) callconv(.c) __uint32_t {
     var _data = arg__data;
@@ -803,9 +839,11 @@ pub fn _OSSwapInt64(arg__data: __uint64_t) callconv(.c) __uint64_t {
     _ = &_data;
     return @byteSwap(@as(c_ulong, @truncate(_data)));
 }
-// intermediate/targets/aarch64-macos/src/cobra_heap.c:783:16: warning: struct demoted to opaque type - has bitfield
+// intermediate/targets/aarch64-macos/src/cobra_heap.c:783:16: warning:
+// struct demoted to opaque type - has bitfield
 const struct_unnamed_1 = opaque {};
-// intermediate/targets/aarch64-macos/src/cobra_heap.c:787:4: warning: union demoted to opaque type - has opaque field
+// intermediate/targets/aarch64-macos/src/cobra_heap.c:787:4: warning:
+// union demoted to opaque type - has opaque field
 pub const union_wait = opaque {};
 pub extern fn wait([*c]c_int) pid_t;
 pub extern fn waitpid(pid_t, [*c]c_int, c_int) pid_t;
@@ -833,13 +871,17 @@ pub const malloc_type_id_t = c_ulonglong;
 pub extern fn malloc_type_malloc(size: usize, type_id: malloc_type_id_t) ?*anyopaque;
 pub extern fn malloc_type_calloc(count: usize, size: usize, type_id: malloc_type_id_t) ?*anyopaque;
 pub extern fn malloc_type_free(ptr: ?*anyopaque, type_id: malloc_type_id_t) void;
-pub extern fn malloc_type_realloc(ptr: ?*anyopaque,
-size: usize, type_id: malloc_type_id_t) ?*anyopaque;
+pub extern fn malloc_type_realloc(ptr:
+?*anyopaque, size: usize, type_id:
+malloc_type_id_t) ?*anyopaque;
 pub extern fn malloc_type_valloc(size: usize, type_id: malloc_type_id_t) ?*anyopaque;
-pub extern fn malloc_type_aligned_alloc(alignment: usize,
-size: usize, type_id: malloc_type_id_t) ?*anyopaque;
-pub extern fn malloc_type_posix_memalign(memptr: [*c]?*anyopaque,
-alignment: usize, size: usize, type_id: malloc_type_id_t) c_int;
+pub extern fn malloc_type_aligned_alloc(alignment:
+usize, size: usize, type_id: malloc_type_id_t)
+?*anyopaque;
+pub extern fn malloc_type_posix_memalign(memptr:
+[*c]?*anyopaque, alignment: usize,
+size: usize, type_id: malloc_type_id_t)
+c_int;
 pub const struct__malloc_zone_t = opaque {
     pub const malloc_type_zone_malloc = __root.malloc_type_zone_malloc;
     pub const malloc_type_zone_calloc = __root.malloc_type_zone_calloc;
@@ -850,18 +892,27 @@ pub const struct__malloc_zone_t = opaque {
     pub const memalign = __root.malloc_type_zone_memalign;
 };
 pub const malloc_zone_t = struct__malloc_zone_t;
-pub extern fn malloc_type_zone_malloc(zone: ?*malloc_zone_t,
-size: usize, type_id: malloc_type_id_t) ?*anyopaque;
-pub extern fn malloc_type_zone_calloc(zone: ?*malloc_zone_t,
-count: usize, size: usize, type_id: malloc_type_id_t) ?*anyopaque;
-pub extern fn malloc_type_zone_free(zone: ?*malloc_zone_t,
-ptr: ?*anyopaque, type_id: malloc_type_id_t) void;
-pub extern fn malloc_type_zone_realloc(zone: ?*malloc_zone_t,
-ptr: ?*anyopaque, size: usize, type_id: malloc_type_id_t) ?*anyopaque;
-pub extern fn malloc_type_zone_valloc(zone: ?*malloc_zone_t,
-size: usize, type_id: malloc_type_id_t) ?*anyopaque;
-pub extern fn malloc_type_zone_memalign(zone: ?*malloc_zone_t,
-alignment: usize, size: usize, type_id: malloc_type_id_t) ?*anyopaque;
+pub extern fn malloc_type_zone_malloc(zone:
+?*malloc_zone_t, size: usize, type_id:
+malloc_type_id_t) ?*anyopaque;
+pub extern fn malloc_type_zone_calloc(zone:
+?*malloc_zone_t, count: usize, size:
+usize, type_id: malloc_type_id_t)
+?*anyopaque;
+pub extern fn malloc_type_zone_free(zone:
+?*malloc_zone_t, ptr: ?*anyopaque,
+type_id: malloc_type_id_t) void;
+pub extern fn malloc_type_zone_realloc(zone:
+?*malloc_zone_t, ptr: ?*anyopaque,
+size: usize, type_id: malloc_type_id_t)
+?*anyopaque;
+pub extern fn malloc_type_zone_valloc(zone:
+?*malloc_zone_t, size: usize, type_id:
+malloc_type_id_t) ?*anyopaque;
+pub extern fn malloc_type_zone_memalign(zone:
+?*malloc_zone_t, alignment: usize,
+size: usize, type_id: malloc_type_id_t)
+?*anyopaque;
 pub extern fn malloc(__size: usize) ?*anyopaque;
 pub extern fn calloc(__count: usize, __size: usize) ?*anyopaque;
 pub extern fn free(?*anyopaque) void;
@@ -878,8 +929,11 @@ pub extern fn atof([*c]const u8) f64;
 pub extern fn atoi([*c]const u8) c_int;
 pub extern fn atol([*c]const u8) c_long;
 pub extern fn atoll([*c]const u8) c_longlong;
-pub extern fn bsearch(__key: ?*const anyopaque, __base: ?*const anyopaque,
-__nel: usize, __width: usize, __compar: ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) ?*anyopaque;
+pub extern fn bsearch(__key: ?*const
+anyopaque, __base: ?*const anyopaque,
+__nel: usize, __width: usize, __compar:
+?*const fn (?*const anyopaque, ?*const
+anyopaque) callconv(.c) c_int) ?*anyopaque;
 pub extern fn div(c_int, c_int) div_t;
 pub extern fn exit(c_int) noreturn;
 pub extern fn getenv([*c]const u8) [*c]u8;
@@ -890,8 +944,10 @@ pub extern fn lldiv(c_longlong, c_longlong) lldiv_t;
 pub extern fn mblen(__s: [*c]const u8, __n: usize) c_int;
 pub extern fn mbstowcs(noalias [*c]wchar_t, noalias [*c]const u8, __n: usize) usize;
 pub extern fn mbtowc(noalias [*c]wchar_t, noalias [*c]const u8, __n: usize) c_int;
-pub extern fn qsort(__base: ?*anyopaque, __nel: usize,
-__width: usize, __compar: ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) void;
+pub extern fn qsort(__base: ?*anyopaque,
+__nel: usize, __width: usize, __compar:
+?*const fn (?*const anyopaque, ?*const
+anyopaque) callconv(.c) c_int) void;
 pub extern fn quick_exit(c_int) noreturn;
 pub extern fn rand() c_int;
 pub extern fn srand(c_uint) void;
@@ -945,11 +1001,13 @@ pub extern fn arc4random_addrandom([*c]u8, __datlen: c_int) void;
 pub extern fn arc4random_buf(__buf: ?*anyopaque, __nbytes: usize) void;
 pub extern fn arc4random_stir() void;
 pub extern fn arc4random_uniform(__upper_bound: u32) u32;
-// intermediate/targets/aarch64-macos/src/cobra_heap.c:944:14: warning: unsupported type: 'void (^)(void)'
+// intermediate/targets/aarch64-macos/src/cobra_heap.c:944:14: warning:
+// unsupported type: 'void (^)(void)'
 pub const atexit_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_heap.c:944:5
 
-// intermediate/targets/aarch64-macos/src/cobra_heap.c:946:38: warning: unsupported type: 'int (^)(const void *, const void *)'
+// intermediate/targets/aarch64-macos/src/cobra_heap.c:946:38: warning:
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const bsearch_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_heap.c:945:7
 pub extern fn cgetcap([*c]u8, [*c]const u8, c_int) [*c]u8;
@@ -969,37 +1027,59 @@ pub extern fn getbsize([*c]c_int, [*c]c_long) [*c]u8;
 pub extern fn getloadavg([*c]f64, __nelem: c_int) c_int;
 pub extern fn getprogname() [*c]const u8;
 pub extern fn setprogname([*c]const u8) void;
-pub extern fn heapsort(__base: ?*anyopaque, __nel: usize,
-__width: usize, __compar: ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) c_int;
-// intermediate/targets/aarch64-macos/src/cobra_heap.c:969:22: warning: unsupported type: 'int (^)(const void *, const void *)'
+pub extern fn heapsort(__base: ?*anyopaque,
+__nel: usize, __width: usize, __compar:
+?*const fn (?*const anyopaque, ?*const
+anyopaque) callconv(.c) c_int) c_int;
+// intermediate/targets/aarch64-macos/src/cobra_heap.c:969:22: warning:
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const heapsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_heap.c:968:5
-pub extern fn mergesort(__base: ?*anyopaque, __nel: usize,
-__width: usize, __compar: ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) c_int;
-// intermediate/targets/aarch64-macos/src/cobra_heap.c:974:22: warning: unsupported type: 'int (^)(const void *, const void *)'
+pub extern fn mergesort(__base: ?*anyopaque,
+__nel: usize, __width: usize, __compar:
+?*const fn (?*const anyopaque, ?*const
+anyopaque) callconv(.c) c_int) c_int;
+// intermediate/targets/aarch64-macos/src/cobra_heap.c:974:22: warning:
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const mergesort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_heap.c:973:5
-pub extern fn psort(__base: ?*anyopaque, __nel: usize,
-__width: usize, __compar: ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) void;
-// intermediate/targets/aarch64-macos/src/cobra_heap.c:980:22: warning: unsupported type: 'int (^)(const void *, const void *)'
+pub extern fn psort(__base: ?*anyopaque,
+__nel: usize, __width: usize, __compar:
+?*const fn (?*const anyopaque, ?*const
+anyopaque) callconv(.c) c_int) void;
+// intermediate/targets/aarch64-macos/src/cobra_heap.c:980:22: warning:
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const psort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_heap.c:979:6
-pub extern fn psort_r(__base: ?*anyopaque, __nel: usize,
-__width: usize, ?*anyopaque, __compar: ?*const fn (?*anyopaque, ?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) void;
-// intermediate/targets/aarch64-macos/src/cobra_heap.c:986:22: warning: unsupported type: 'int (^)(const void *, const void *)'
+pub extern fn psort_r(__base: ?*anyopaque,
+__nel: usize, __width: usize, ?*anyopaque,
+__compar: ?*const fn (?*anyopaque,
+?*const anyopaque, ?*const anyopaque)
+callconv(.c) c_int) void;
+// intermediate/targets/aarch64-macos/src/cobra_heap.c:986:22: warning:
+// unsupported type: 'int (^)(const void *, const void *)'
 pub const qsort_b = @compileError("unable to resolve prototype of function");
 // intermediate/targets/aarch64-macos/src/cobra_heap.c:985:6
-pub extern fn qsort_r(__base: ?*anyopaque, __nel: usize,
-__width: usize, ?*anyopaque, __compar: ?*const fn (?*anyopaque, ?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) void;
-pub extern fn radixsort(__base: [*c][*c]const u8, __nel: c_int,
-__table: [*c]const u8, __endbyte: c_uint) c_int;
+pub extern fn qsort_r(__base: ?*anyopaque,
+__nel: usize, __width: usize, ?*anyopaque,
+__compar: ?*const fn (?*anyopaque,
+?*const anyopaque, ?*const anyopaque)
+callconv(.c) c_int) void;
+pub extern fn radixsort(__base: [*c]
+[*c]const u8, __nel: c_int, __table:
+[*c]const u8, __endbyte: c_uint)
+c_int;
 pub extern fn rpmatch([*c]const u8) c_int;
-pub extern fn sradixsort(__base: [*c][*c]const u8, __nel: c_int,
-__table: [*c]const u8, __endbyte: c_uint) c_int;
+pub extern fn sradixsort(__base:
+[*c][*c]const u8, __nel: c_int, __table:
+[*c]const u8, __endbyte: c_uint)
+c_int;
 pub extern fn sranddev() void;
 pub extern fn srandomdev() void;
-pub extern fn strtonum(__numstr: [*c]const u8, __minval: c_longlong,
-__maxval: c_longlong, __errstrp: [*c][*c]const u8) c_longlong;
+pub extern fn strtonum(__numstr:
+[*c]const u8, __minval: c_longlong,
+__maxval: c_longlong, __errstrp:
+[*c][*c]const u8) c_longlong;
 pub extern fn strtoq(__str: [*c]const u8, __endptr: [*c][*c]u8, __base: c_int) c_longlong;
 pub extern fn strtouq(__str: [*c]const u8, __endptr: [*c][*c]u8, __base: c_int) c_ulonglong;
 pub extern var suboptarg: [*c]u8;
@@ -1028,15 +1108,18 @@ pub extern fn strxfrm(__s1: [*c]u8, __s2: [*c]const u8, __n: usize) usize;
 pub extern fn strtok_r(__str: [*c]u8, __sep: [*c]const u8, __lasts: [*c][*c]u8) [*c]u8;
 pub extern fn strerror_r(__errnum: c_int, __strerrbuf: [*c]u8, __buflen: usize) c_int;
 pub extern fn strdup(__s1: [*c]const u8) [*c]u8;
-pub extern fn memccpy(__dst: ?*anyopaque, __src: ?*const anyopaque,
-__c: c_int, __n: usize) ?*anyopaque;
+pub extern fn memccpy(__dst: ?*anyopaque,
+__src: ?*const anyopaque, __c: c_int,
+__n: usize) ?*anyopaque;
 pub extern fn stpcpy(__dst: [*c]u8, __src: [*c]const u8) [*c]u8;
 pub extern fn stpncpy(__dst: [*c]u8, __src: [*c]const u8, __n: usize) [*c]u8;
 pub extern fn strndup(__s1: [*c]const u8, __n: usize) [*c]u8;
 pub extern fn strnlen(__s1: [*c]const u8, __n: usize) usize;
 pub extern fn strsignal(__sig: c_int) [*c]u8;
-pub extern fn memmem(__big: ?*const anyopaque, __big_len: usize,
-__little: ?*const anyopaque, __little_len: usize) ?*anyopaque;
+pub extern fn memmem(__big: ?*const
+anyopaque, __big_len: usize, __little:
+?*const anyopaque, __little_len:
+usize) ?*anyopaque;
 pub extern fn memset_pattern4(__b: ?*anyopaque, __pattern4: ?*const anyopaque, __len: usize) void;
 pub extern fn memset_pattern8(__b: ?*anyopaque, __pattern8: ?*const anyopaque, __len: usize) void;
 pub extern fn memset_pattern16(__b: ?*anyopaque, __pattern16: ?*const anyopaque, __len: usize) void;
@@ -1096,8 +1179,9 @@ pub extern fn execl(__path: [*c]const u8, __arg0: [*c]const u8, ...) c_int;
 pub extern fn execle(__path: [*c]const u8, __arg0: [*c]const u8, ...) c_int;
 pub extern fn execlp(__file: [*c]const u8, __arg0: [*c]const u8, ...) c_int;
 pub extern fn execv(__path: [*c]const u8, __argv: [*c]const [*c]u8) c_int;
-pub extern fn execve(__file: [*c]const u8, __argv: [*c]const [*c]u8,
-__envp: [*c]const [*c]u8) c_int;
+pub extern fn execve(__file: [*c]const
+u8, __argv: [*c]const [*c]u8, __envp:
+[*c]const [*c]u8) c_int;
 pub extern fn execvp(__file: [*c]const u8, __argv: [*c]const [*c]u8) c_int;
 pub extern fn fork() pid_t;
 pub extern fn fpathconf(c_int, c_int) c_long;
@@ -1182,7 +1266,9 @@ pub inline fn __darwin_check_fd_set(arg__a: c_int, arg__b: ?*const anyopaque) c_
     _ = &_a;
     var _b = arg__b;
     _ = &_b;
-    if (@as(usize, @intCast(@intFromPtr(&__darwin_check_fd_set_overflow))) != @as(usize, @bitCast(@as(c_long, @as(c_int, 0))))) {
+    if (@as(usize, @intCast(@intFromPtr(&__darwin_check_fd_set_overflow)))
+    != @as(usize, @bitCast(@as(c_long,
+    @as(c_int, 0))))) {
         return __darwin_check_fd_set_overflow(_a, _b, 0);
     } else {
         return 1;
@@ -1194,8 +1280,14 @@ pub inline fn __darwin_fd_isset(arg__fd: c_int, arg__p: [*c]const struct_fd_set)
     var _p = arg__p;
     _ = &_p;
     if (__darwin_check_fd_set(_fd, @ptrCast(@alignCast(_p))) != 0) {
-        return _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] & @as(__int32_t,
-        @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
+        return _p.*.fds_bits[@as(c_ulong,
+        @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t)
+        *% @as(c_ulong, 8))] & @as(__int32_t,
+        @bitCast(@as(c_uint, @truncate(@as(c_ulong,
+        @bitCast(@as(c_long, @as(c_int, 1))))
+        << @intCast(@as(c_ulong, @bitCast(@as(c_long,
+        _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong,
+        8)))))));
     }
     return 0;
 }
@@ -1204,8 +1296,14 @@ pub inline fn __darwin_fd_set(arg__fd: c_int, _p: [*c]struct_fd_set) void {
     _ = &_fd;
     _ = &_p;
     if (__darwin_check_fd_set(_fd, @ptrCast(@alignCast(_p))) != 0) {
-        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] |=
-        @as(__int32_t, @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
+        _p.*.fds_bits[@as(c_ulong,
+        @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t)
+        *% @as(c_ulong, 8))] |= @as(__int32_t,
+        @bitCast(@as(c_uint, @truncate(@as(c_ulong,
+        @bitCast(@as(c_long, @as(c_int, 1))))
+        << @intCast(@as(c_ulong, @bitCast(@as(c_long,
+        _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong,
+        8)))))));
     }
 }
 pub inline fn __darwin_fd_clr(arg__fd: c_int, _p: [*c]struct_fd_set) void {
@@ -1213,8 +1311,14 @@ pub inline fn __darwin_fd_clr(arg__fd: c_int, _p: [*c]struct_fd_set) void {
     _ = &_fd;
     _ = &_p;
     if (__darwin_check_fd_set(_fd, @ptrCast(@alignCast(_p))) != 0) {
-        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] &=
-        ~@as(__int32_t, @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
+        _p.*.fds_bits[@as(c_ulong,
+        @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t)
+        *% @as(c_ulong, 8))] &= ~@as(__int32_t,
+        @bitCast(@as(c_uint, @truncate(@as(c_ulong,
+        @bitCast(@as(c_long, @as(c_int, 1))))
+        << @intCast(@as(c_ulong, @bitCast(@as(c_long,
+        _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong,
+        8)))))));
     }
 }
 pub const struct_timespec = extern struct {
@@ -1226,18 +1330,22 @@ pub const struct_timespec = extern struct {
 };
 pub const time_t = __darwin_time_t;
 pub const suseconds_t = __darwin_suseconds_t;
-pub extern fn pselect(c_int, noalias [*c]fd_set, noalias [*c]fd_set,
-noalias [*c]fd_set, noalias [*c]const struct_timespec,
+pub extern fn pselect(c_int, noalias
+[*c]fd_set, noalias [*c]fd_set, noalias
+[*c]fd_set, noalias [*c]const struct_timespec,
 noalias [*c]const sigset_t) c_int;
-pub extern fn select(c_int, noalias [*c]fd_set, noalias [*c]fd_set,
-noalias [*c]fd_set, noalias [*c]struct_timeval) c_int;
+pub extern fn select(c_int, noalias
+[*c]fd_set, noalias [*c]fd_set, noalias
+[*c]fd_set, noalias [*c]struct_timeval)
+c_int;
 pub const uuid_t = __darwin_uuid_t;
 pub extern fn accessx_np([*c]const struct_accessx_descriptor, __sz: usize, [*c]c_int, uid_t) c_int;
 pub extern fn acct([*c]const u8) c_int;
 pub extern fn add_profil([*c]u8, __bufsiz: usize, c_ulong, c_uint) c_int;
 pub extern fn endusershell() void;
-pub extern fn execvP(__file: [*c]const u8, __searchpath: [*c]const u8,
-__argv: [*c]const [*c]u8) c_int;
+pub extern fn execvP(__file: [*c]const
+u8, __searchpath: [*c]const u8, __argv:
+[*c]const [*c]u8) c_int;
 pub extern fn fflagstostr(c_ulong) [*c]u8;
 pub extern fn getdomainname([*c]u8, __namelen: c_int) c_int;
 pub extern fn getgrouplist([*c]const u8, c_int, [*c]c_int, __ngroups: [*c]c_int) c_int;
@@ -1267,8 +1375,9 @@ pub extern fn pthread_getugid_np([*c]uid_t, [*c]gid_t) c_int;
 pub extern fn reboot(c_int) c_int;
 pub extern fn revoke([*c]const u8) c_int;
 pub extern fn rcmd([*c][*c]u8, c_int, [*c]const u8, [*c]const u8, [*c]const u8, [*c]c_int) c_int;
-pub extern fn rcmd_af([*c][*c]u8, c_int, [*c]const u8,
-[*c]const u8, [*c]const u8, [*c]c_int, c_int) c_int;
+pub extern fn rcmd_af([*c][*c]u8,
+c_int, [*c]const u8, [*c]const u8,
+[*c]const u8, [*c]c_int, c_int) c_int;
 pub extern fn rresvport([*c]c_int) c_int;
 pub extern fn rresvport_af([*c]c_int, c_int) c_int;
 pub extern fn iruserok(c_ulong, c_int, [*c]const u8, [*c]const u8) c_int;
@@ -1293,18 +1402,23 @@ pub extern fn unwhiteout([*c]const u8) c_int;
 pub extern fn syscall(c_int, ...) c_int;
 pub extern fn fgetattrlist(c_int, ?*anyopaque, ?*anyopaque, __attrBufSize: usize, c_uint) c_int;
 pub extern fn fsetattrlist(c_int, ?*anyopaque, ?*anyopaque, __attrBufSize: usize, c_uint) c_int;
-pub extern fn getattrlist([*c]const u8, ?*anyopaque,
-?*anyopaque, __attrBufSize: usize, c_uint) c_int;
-pub extern fn setattrlist([*c]const u8, ?*anyopaque,
-?*anyopaque, __attrBufSize: usize, c_uint) c_int;
+pub extern fn getattrlist([*c]const
+u8, ?*anyopaque, ?*anyopaque, __attrBufSize:
+usize, c_uint) c_int;
+pub extern fn setattrlist([*c]const
+u8, ?*anyopaque, ?*anyopaque, __attrBufSize:
+usize, c_uint) c_int;
 pub extern fn exchangedata([*c]const u8, [*c]const u8, c_uint) c_int;
-pub extern fn getdirentriesattr(c_int, ?*anyopaque,
-?*anyopaque, __attrBufSize: usize, [*c]c_uint, [*c]c_uint,
-[*c]c_uint, c_uint) c_int;
+pub extern fn getdirentriesattr(c_int,
+?*anyopaque, ?*anyopaque, __attrBufSize:
+usize, [*c]c_uint, [*c]c_uint, [*c]c_uint,
+c_uint) c_int;
 pub const struct_fssearchblock = opaque {};
 pub const struct_searchstate = opaque {};
-pub extern fn searchfs([*c]const u8, ?*struct_fssearchblock,
-[*c]c_ulong, c_uint, c_uint, ?*struct_searchstate) c_int;
+pub extern fn searchfs([*c]const
+u8, ?*struct_fssearchblock, [*c]c_ulong,
+c_uint, c_uint, ?*struct_searchstate)
+c_int;
 pub extern fn fsctl([*c]const u8, c_ulong, ?*anyopaque, c_uint) c_int;
 pub extern fn ffsctl(c_int, c_ulong, ?*anyopaque, c_uint) c_int;
 pub extern fn fsync_volume_np(c_int, c_int) c_int;
@@ -1344,8 +1458,10 @@ pub extern fn getdate([*c]const u8) [*c]struct_tm;
 pub extern fn gmtime([*c]const time_t) [*c]struct_tm;
 pub extern fn localtime([*c]const time_t) [*c]struct_tm;
 pub extern fn mktime([*c]struct_tm) time_t;
-pub extern fn strftime(noalias [*c]u8, __maxsize: usize,
-noalias [*c]const u8, noalias [*c]const struct_tm) usize;
+pub extern fn strftime(noalias [*c]u8,
+__maxsize: usize, noalias [*c]const
+u8, noalias [*c]const struct_tm)
+usize;
 pub extern fn strptime(noalias [*c]const u8, noalias [*c]const u8, noalias [*c]struct_tm) [*c]u8;
 pub extern fn time([*c]time_t) time_t;
 pub extern fn tzset() void;
@@ -1398,8 +1514,9 @@ pub extern fn lutimes([*c]const u8, [*c]const struct_timeval) c_int;
 pub extern fn settimeofday([*c]const struct_timeval, [*c]const struct_timezone) c_int;
 pub extern fn getitimer(c_int, [*c]struct_itimerval) c_int;
 pub extern fn gettimeofday(noalias [*c]struct_timeval, noalias ?*anyopaque) c_int;
-pub extern fn setitimer(c_int, noalias [*c]const struct_itimerval,
-noalias [*c]struct_itimerval) c_int;
+pub extern fn setitimer(c_int, noalias
+[*c]const struct_itimerval, noalias
+[*c]struct_itimerval) c_int;
 pub extern fn utimes([*c]const u8, [*c]const struct_timeval) c_int;
 pub extern fn __assert_rtn([*c]const u8, [*c]const u8, c_int, [*c]const u8) noreturn;
 pub const struct_flock = extern struct {
@@ -1584,8 +1701,9 @@ pub extern fn mkdirat(c_int, [*c]const u8, mode_t) c_int;
 pub extern fn mkfifoat(c_int, [*c]const u8, mode_t) c_int;
 pub extern fn mknodat(c_int, [*c]const u8, mode_t, dev_t) c_int;
 pub extern fn futimens(__fd: c_int, __times: [*c]const struct_timespec) c_int;
-pub extern fn utimensat(__fd: c_int, __path: [*c]const u8,
-__times: [*c]const struct_timespec, __flag: c_int) c_int;
+pub extern fn utimensat(__fd: c_int,
+__path: [*c]const u8, __times: [*c]const
+struct_timespec, __flag: c_int) c_int;
 pub extern fn fchflagsat(c_int, [*c]const u8, __uint32_t, c_int) c_int;
 pub extern fn getumask() mode_t;
 pub extern fn chflags([*c]const u8, __uint32_t) c_int;
@@ -1654,8 +1772,14 @@ pub var heap: [*c][*c]usize = null;
 pub var heapsz: [*c]c_int = null;
 pub var total_used: ulong = 0;
 pub var total_allocated: ulong = 0;
-pub var Chunk: ulong = @bitCast(@as(c_long, (@as(c_int, 32) * @as(c_int, 1024)) * @as(c_int, 1024)));
-pub var HeapSz: ulong = @bitCast(@as(c_long, (@as(c_int, 32) * @as(c_int, 1024)) * @as(c_int, 1024)));
+pub var Chunk: ulong =
+@bitCast(@as(c_long, (@as(c_int,
+32) * @as(c_int, 1024)) * @as(c_int,
+1024)));
+pub var HeapSz: ulong =
+@bitCast(@as(c_long, (@as(c_int,
+32) * @as(c_int, 1024)) * @as(c_int,
+1024)));
 pub var start_time: [*c]struct_timeval = null;
 pub var stop_time: [*c]struct_timeval = null;
 pub var delta_time: [*c]f64 = null;
@@ -1668,8 +1792,14 @@ pub extern var tnew: c_int;
 pub export fn memusage() void {
     zap_sem();
     if ((verbose == @as(c_int, 1)) or (MaxMemory != @as(ulong, 24000))) {
-        _ = printf("Memory used     : %4lu MB\n", total_used / @as(ulong, @bitCast(@as(c_long, @as(c_int, 1024) * @as(c_int, 1024)))));
-        _ = printf("Memory allocated: %4lu MB\n", total_allocated / @as(ulong, @bitCast(@as(c_long, @as(c_int, 1024) * @as(c_int, 1024)))));
+        _ =
+        printf("Memory used     : %4lu MB\n",
+        total_used / @as(ulong, @bitCast(@as(c_long,
+        @as(c_int, 1024) * @as(c_int, 1024)))));
+        _ =
+        printf("Memory allocated: %4lu MB\n",
+        total_allocated / @as(ulong, @bitCast(@as(c_long,
+        @as(c_int, 1024) * @as(c_int, 1024)))));
     }
 }
 pub export fn efree(arg_unused_ptr: ?*anyopaque) void {
@@ -1697,15 +1827,21 @@ pub fn e_malloc(arg_size: usize) callconv(.c) ?*anyopaque {
         if (Chunk < size) {
             Chunk = size;
         }
-        if ((MaxMemory != @as(ulong, 0)) and (((total_allocated +% Chunk) / @as(ulong, @bitCast(@as(c_long, @as(c_int, 1024) * @as(c_int, 1024))))) > MaxMemory)) {
-            _ = fprintf(__stderrp, "cobra: exceeding max memory of %4lu MB (change limit with -MaxMem N)\n",
-            MaxMemory);
+        if ((MaxMemory != @as(ulong,
+        0)) and (((total_allocated +% Chunk)
+        / @as(ulong, @bitCast(@as(c_long,
+        @as(c_int, 1024) * @as(c_int, 1024)))))
+        > MaxMemory)) {
+            _ = fprintf(__stderrp, "cobra: exceeding max memory of %4lu MB " ++
+        "(change limit with -MaxMem N)\n", MaxMemory);
             return null;
         }
         while (true) {
             static_local_have_mem.have_mem = @ptrCast(@alignCast(malloc(Chunk)));
             Chunk /= 2;
-            if (!((@intFromPtr(static_local_have_mem.have_mem) == ~@as(usize, 0)) and (Chunk > @as(ulong, 0)))) break;
+            if (!((@intFromPtr(static_local_have_mem.have_mem)
+        == ~@as(usize, 0)) and (Chunk > @as(ulong,
+        0)))) break;
         }
         Chunk *%= 2;
         total_allocated +%= Chunk;
@@ -1737,7 +1873,8 @@ pub export fn emalloc(arg_size: usize, caller: c_int) ?*anyopaque {
     }
     n = e_malloc(size *% @sizeOf(u8));
     if (!(n != null)) {
-        _ = fprintf(__stderrp, "%d: out of memory (%lu bytes - wanted %lu more)\n",
+        _ =
+        fprintf(__stderrp, "%d: out of memory (%lu bytes - wanted %lu more)\n",
         caller, total_used, size);
         verbose += 1;
         memusage();
@@ -1755,15 +1892,23 @@ pub export fn ini_heap() void {
     var i: c_int = undefined;
     _ = &i;
     if (!(heap != null) or (Ncore > static_local_maxn.maxn)) {
-        heap = @ptrCast(@alignCast(emalloc(@as(c_ulong, @bitCast(@as(c_long, Ncore))) *% @sizeOf([*c]usize), 37)));
-        heapsz = @ptrCast(@alignCast(emalloc(@as(c_ulong, @bitCast(@as(c_long, Ncore))) *% @sizeOf(c_int), 38)));
+        heap =
+        @ptrCast(@alignCast(emalloc(@as(c_ulong,
+        @bitCast(@as(c_long, Ncore))) *%
+        @sizeOf([*c]usize), 37)));
+        heapsz =
+        @ptrCast(@alignCast(emalloc(@as(c_ulong,
+        @bitCast(@as(c_long, Ncore))) *%
+        @sizeOf(c_int), 38)));
         {
             i = 0;
             while (i < Ncore) : (i += 1) {
-                heap[@bitCast(@as(isize, @intCast(i)))] =
-                @ptrCast(@alignCast(emalloc(HeapSz *% @sizeOf(u8), 39)));
-                heapsz[@bitCast(@as(isize, @intCast(i)))] =
-                @bitCast(@as(c_uint, @truncate(HeapSz / @sizeOf(usize))));
+                heap[@bitCast(@as(isize,
+        @intCast(i)))] = @ptrCast(@alignCast(emalloc(HeapSz
+        *% @sizeOf(u8), 39)));
+                heapsz[@bitCast(@as(isize,
+        @intCast(i)))] = @bitCast(@as(c_uint,
+        @truncate(HeapSz / @sizeOf(usize))));
             }
         }
         if (Ncore > static_local_maxn.maxn) {
@@ -1784,22 +1929,37 @@ pub export fn hmalloc(arg_size: usize, ix: c_int, caller: c_int) [*c]usize {
     _ = &m;
     size +%= @sizeOf(usize) -% @as(c_ulong, 1);
     size /= @sizeOf(usize);
-    if (__builtin.expect(@as(c_long, @intFromBool(!(@as(?*anyopaque, @ptrCast(@alignCast(heap))) != @as(?*anyopaque, null)))), @as(c_long, 0)) != 0) {
+    if (__builtin.expect(@as(c_long,
+    @intFromBool(!(@as(?*anyopaque, @ptrCast(@alignCast(heap)))
+    != @as(?*anyopaque, null)))), @as(c_long,
+    0)) != 0) {
         __assert_rtn(@ptrCast(@alignCast(&static_local___func__.__func__)),
         "cobra_heap.c", 209, "heap != NULL");
     } else _ = @as(c_int, 0);
-    if (__builtin.expect(@as(c_long, @intFromBool(!((ix >= @as(c_int, 0)) and (ix < Ncore)))), @as(c_long, 0)) != 0) {
+    if (__builtin.expect(@as(c_long,
+    @intFromBool(!((ix >= @as(c_int,
+    0)) and (ix < Ncore)))), @as(c_long,
+    0)) != 0) {
         __assert_rtn(@ptrCast(@alignCast(&static_local___func__.__func__)),
         "cobra_heap.c", 210, "ix >= 0 && ix < Ncore");
     } else _ = @as(c_int, 0);
-    if (!(heap[@bitCast(@as(isize, @intCast(ix)))] != null) or (@as(ulong, @bitCast(@as(c_long, heapsz[@bitCast(@as(isize, @intCast(ix)))]))) <= size)) {
+    if (!(heap[@bitCast(@as(isize,
+    @intCast(ix)))] != null) or (@as(ulong,
+    @bitCast(@as(c_long, heapsz[@bitCast(@as(isize,
+    @intCast(ix)))]))) <= size)) {
         lock_other(ix);
         if (HeapSz < (size *% @sizeOf(usize))) {
-            HeapSz = @as(c_ulong, @bitCast(@as(c_long, @as(c_int, @bitCast(@as(c_uint, @truncate(size))))))) *% @sizeOf(usize);
+            HeapSz =
+        @as(c_ulong, @bitCast(@as(c_long,
+        @as(c_int, @bitCast(@as(c_uint, @truncate(size)))))))
+        *% @sizeOf(usize);
         }
-        heap[@bitCast(@as(isize, @intCast(ix)))] = @ptrCast(@alignCast(emalloc(HeapSz *% @sizeOf(u8), caller)));
-        heapsz[@bitCast(@as(isize, @intCast(ix)))] =
-        @bitCast(@as(c_uint, @truncate(HeapSz / @sizeOf(usize))));
+        heap[@bitCast(@as(isize,
+        @intCast(ix)))] = @ptrCast(@alignCast(emalloc(HeapSz
+        *% @sizeOf(u8), caller)));
+        heapsz[@bitCast(@as(isize,
+        @intCast(ix)))] = @bitCast(@as(c_uint,
+        @truncate(HeapSz / @sizeOf(usize))));
         unlock_other(ix);
     }
     m = heap[@bitCast(@as(isize, @intCast(ix)))];
@@ -1820,17 +1980,29 @@ pub fn zap_sem() callconv(.c) void {
 pub export fn ini_lock() void {
     if ((Ncore > @as(c_int, 1)) and !(sem_created != 0)) {
         srand(@bitCast(@as(c_int, @truncate(time(null)))));
-        _ = __sprintf_chk(@ptrCast(@alignCast(&sem_name1)),
-        0, __zibra_object_size(&sem_name1, if (@as(c_int, 2) > @as(c_int, 1)) @as(c_int, 1) else @as(c_int, 0)),
-        "/C1_%d", @as(u8, @bitCast(@as(i8, @truncate(rand())))));
+        _ =
+        __sprintf_chk(@ptrCast(@alignCast(&sem_name1)),
+        0, __zibra_object_size(&sem_name1,
+        if (@as(c_int, 2) > @as(c_int, 1))
+        @as(c_int, 1) else @as(c_int, 0)),
+        "/C1_%d", @as(u8, @bitCast(@as(i8,
+        @truncate(rand())))));
         _ = sem_unlink(@ptrCast(@alignCast(&sem_name1)));
-        _ = __sprintf_chk(@ptrCast(@alignCast(&sem_name2)),
-        0, __zibra_object_size(&sem_name2, if (@as(c_int, 2) > @as(c_int, 1)) @as(c_int, 1) else @as(c_int, 0)),
-        "/C2_%d", @as(u8, @bitCast(@as(i8, @truncate(rand())))));
+        _ =
+        __sprintf_chk(@ptrCast(@alignCast(&sem_name2)),
+        0, __zibra_object_size(&sem_name2,
+        if (@as(c_int, 2) > @as(c_int, 1))
+        @as(c_int, 1) else @as(c_int, 0)),
+        "/C2_%d", @as(u8, @bitCast(@as(i8,
+        @truncate(rand())))));
         _ = sem_unlink(@ptrCast(@alignCast(&sem_name2)));
-        _ = __sprintf_chk(@ptrCast(@alignCast(&sem_name3)),
-        0, __zibra_object_size(&sem_name3, if (@as(c_int, 2) > @as(c_int, 1)) @as(c_int, 1) else @as(c_int, 0)),
-        "/C3_%d", @as(u8, @bitCast(@as(i8, @truncate(rand())))));
+        _ =
+        __sprintf_chk(@ptrCast(@alignCast(&sem_name3)),
+        0, __zibra_object_size(&sem_name3,
+        if (@as(c_int, 2) > @as(c_int, 1))
+        @as(c_int, 1) else @as(c_int, 0)),
+        "/C3_%d", @as(u8, @bitCast(@as(i8,
+        @truncate(rand())))));
         _ = sem_unlink(@ptrCast(@alignCast(&sem_name3)));
         sem = sem_open(@ptrCast(@alignCast(&sem_name1)), 512, @as(c_int, 438), @as(c_int, 1));
         psem = sem_open(@ptrCast(@alignCast(&sem_name2)), 512, @as(c_int, 438), @as(c_int, 1));
@@ -1874,8 +2046,8 @@ pub export fn do_unlock(ix: c_int, caller: c_int) void {
         return;
     }
     if (lock_held != ix) {
-        _ = fprintf(__stderrp, "error: lock violation: held by %d, unlock by %d, caller %d\n",
-        lock_held, ix, caller);
+        _ = fprintf(__stderrp, "error: lock violation: held by %d, " ++
+        "unlock by %d, caller %d\n", lock_held, ix, caller);
     }
     lock_held = -@as(c_int, 1);
     if (sem_post(psem) != @as(c_int, 0)) {
@@ -1928,9 +2100,21 @@ pub export fn ini_timers() void {
     };
     _ = &static_local_maxn;
     if (!(start_time != null) or (Ncore > static_local_maxn.maxn)) {
-        start_time = @ptrCast(@alignCast(emalloc(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 2) * (Ncore + @as(c_int, 1))))) *% @sizeOf(struct_timeval), 41)));
-        stop_time = @ptrCast(@alignCast(emalloc(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 2) * (Ncore + @as(c_int, 1))))) *% @sizeOf(struct_timeval), 42)));
-        delta_time = @ptrCast(@alignCast(emalloc(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 2) * (Ncore + @as(c_int, 1))))) *% @sizeOf(f64), 43)));
+        start_time =
+        @ptrCast(@alignCast(emalloc(@as(c_ulong,
+        @bitCast(@as(c_long, @as(c_int, 2)
+        * (Ncore + @as(c_int, 1))))) *% @sizeOf(struct_timeval),
+        41)));
+        stop_time =
+        @ptrCast(@alignCast(emalloc(@as(c_ulong,
+        @bitCast(@as(c_long, @as(c_int, 2)
+        * (Ncore + @as(c_int, 1))))) *% @sizeOf(struct_timeval),
+        42)));
+        delta_time =
+        @ptrCast(@alignCast(emalloc(@as(c_ulong,
+        @bitCast(@as(c_long, @as(c_int, 2)
+        * (Ncore + @as(c_int, 1))))) *% @sizeOf(f64),
+        43)));
         if (Ncore > static_local_maxn.maxn) {
             static_local_maxn.maxn = Ncore;
         }
@@ -1943,14 +2127,20 @@ pub export fn start_timer(arg_ix: c_int) void {
         const __func__: [11:0]u8 = "start_timer".*;
     };
     _ = &static_local___func__;
-    if (__builtin.expect(@as(c_long, @intFromBool(!((ix >= @as(c_int, 0)) and (ix < (@as(c_int, 2) * (Ncore + @as(c_int, 1))))))), @as(c_long, 0)) != 0) {
+    if (__builtin.expect(@as(c_long,
+    @intFromBool(!((ix >= @as(c_int,
+    0)) and (ix < (@as(c_int, 2) * (Ncore
+    + @as(c_int, 1))))))), @as(c_long,
+    0)) != 0) {
         __assert_rtn(@ptrCast(@alignCast(&static_local___func__.__func__)),
         "cobra_heap.c", 382, "ix >= 0 && ix < 2*(Ncore+1)");
     } else _ = @as(c_int, 0);
     _ = gettimeofday(&start_time[@bitCast(@as(isize, @intCast(ix)))], null);
 }
-pub export fn stop_timer(arg_cid: c_int, arg_unused_always: c_int,
-arg_unused_s: [*c]const u8) void {
+pub export fn stop_timer(arg_cid:
+c_int, arg_unused_always: c_int,
+arg_unused_s: [*c]const u8) void
+{
     var cid = arg_cid;
     _ = &cid;
     var unused_always = arg_unused_always;
@@ -1962,16 +2152,26 @@ arg_unused_s: [*c]const u8) void {
     };
     _ = &static_local___func__;
     if (runtimes != 0) {
-        if (__builtin.expect(@as(c_long, @intFromBool(!((cid >= @as(c_int, 0)) and (cid < (@as(c_int, 2) * (Ncore + @as(c_int, 1))))))), @as(c_long, 0)) != 0) {
+        if (__builtin.expect(@as(c_long,
+        @intFromBool(!((cid >= @as(c_int,
+        0)) and (cid < (@as(c_int, 2) * (Ncore
+        + @as(c_int, 1))))))), @as(c_long,
+        0)) != 0) {
             __assert_rtn(@ptrCast(@alignCast(&static_local___func__.__func__)),
-            "cobra_heap.c", 394, "cid >= 0 && cid < 2*(Ncore+1)");
+        "cobra_heap.c", 394, "cid >= 0 && cid < 2*(Ncore+1)");
         } else _ = @as(c_int, 0);
         do_lock(cid, 1);
         _ = gettimeofday(&stop_time[@bitCast(@as(isize, @intCast(cid)))], null);
-        delta_time[@bitCast(@as(isize, @intCast(cid)))] =
-        @floatFromInt(stop_time[@bitCast(@as(isize, @intCast(cid)))].tv_sec - start_time[@bitCast(@as(isize, @intCast(cid)))].tv_sec);
-        delta_time[@bitCast(@as(isize, @intCast(cid)))] +=
-        @as(f64, @floatFromInt(stop_time[@bitCast(@as(isize, @intCast(cid)))].tv_usec - start_time[@bitCast(@as(isize, @intCast(cid)))].tv_usec)) / @as(f64,
+        delta_time[@bitCast(@as(isize,
+        @intCast(cid)))] = @floatFromInt(stop_time
+        [@bitCast(@as(isize, @intCast(cid)))].tv_sec
+        - start_time[@bitCast(@as(isize,
+        @intCast(cid)))].tv_sec);
+        delta_time[@bitCast(@as(isize,
+        @intCast(cid)))] += @as(f64, @floatFromInt(stop_time
+        [@bitCast(@as(isize, @intCast(cid)))].tv_usec
+        - start_time[@bitCast(@as(isize,
+        @intCast(cid)))].tv_usec)) / @as(f64,
         1000000.0);
         {
             if (Ncore > @as(c_int, 1)) {
@@ -2027,10 +2227,12 @@ pub const TARGET_OS_UIKITFORMAC = @as(c_int, 0);
 pub const TARGET_OS_UEFI = @as(c_int, 0);
 pub const __APPLE__ = @as(c_int, 1);
 pub const __APPLE_CC__ = @as(c_int, 6000);
-pub const __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ =
-__helpers.promote_int_literal(c_int, 150000, .decimal);
-pub const __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__ =
-__helpers.promote_int_literal(c_int, 150000, .decimal);
+pub const __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__
+= __helpers.promote_int_literal(c_int,
+150000, .decimal);
+pub const __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__
+= __helpers.promote_int_literal(c_int,
+150000, .decimal);
 pub const __aarch64__ = @as(c_int, 1);
 pub const __ARM_64BIT_STATE = @as(c_int, 1);
 pub const __ARM_ARCH_ISA_A64 = @as(c_int, 1);
@@ -2044,8 +2246,11 @@ pub const __ARM_STATE_ZT0 = @as(c_int, 1);
 pub const __ARM_ALIGN_MAX_STACK_PWR = @as(c_int, 4);
 pub const __ARM_FEATURE_NUMERIC_MAXMIN = @as(c_int, 1);
 pub const __ARM_FEATURE_DIRECTED_ROUNDING = @as(c_int, 1);
-pub inline fn __ARM_ACLE_VERSION(year: anytype, quarter: anytype,
-patch: anytype) @TypeOf(((@as(c_int, 100) * year) + (@as(c_int, 10) * quarter)) + patch) {
+pub inline fn __ARM_ACLE_VERSION(year:
+anytype, quarter: anytype, patch:
+anytype) @TypeOf(((@as(c_int, 100)
+* year) + (@as(c_int, 10) * quarter))
++ patch) {
     _ = &year;
     _ = &quarter;
     _ = &patch;
@@ -2091,7 +2296,8 @@ pub const __LITTLE_ENDIAN__ = @as(c_int, 1);
 pub const __MACH__ = @as(c_int, 1);
 pub const __nonnull = @compileError("unable to translate C expr: unexpected token '_Nonnull'");
 // <builtin>:96:9
-pub const __null_unspecified = @compileError("unable to translate C expr: unexpected token '_Null_unspecified'");
+pub const __null_unspecified = @compileError("unable to translate C expr: unexpected " ++
+"token '_Null_unspecified'");
 // <builtin>:97:9
 pub const __nullable = @compileError("unable to translate C expr: unexpected token '_Nullable'");
 // <builtin>:98:9
@@ -2159,11 +2365,13 @@ pub const __SIZEOF_INT128__ = @as(c_int, 16);
 pub const __INTPTR_TYPE__ = c_long;
 pub const __UINTPTR_TYPE__ = c_ulong;
 pub const __INTMAX_TYPE__ = c_long;
-pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `L`");
+pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
+"identifier `L`");
 // <builtin>:163:9
 pub const __INTMAX_C = __helpers.l_suffix;
 pub const __UINTMAX_TYPE__ = c_ulong;
-pub const __UINTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `UL`");
+pub const __UINTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
+"identifier `UL`");
 // <builtin>:166:9
 pub const __UINTMAX_C = __helpers.ul_suffix;
 pub const __PTRDIFF_TYPE__ = c_long;
@@ -2199,7 +2407,8 @@ pub inline fn int32_c(c: anytype) @TypeOf(c) {
 pub const __INT64_TYPE__ = c_longlong;
 pub const __INT64_FMTd__ = "lld";
 pub const __INT64_FMTi__ = "lli";
-pub const __INT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `LL`");
+pub const __INT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
+"identifier `LL`");
 // <builtin>:192:9
 pub const __INT64_C = __helpers.ll_suffix;
 pub const __UINT8_TYPE__ = u8;
@@ -2231,7 +2440,8 @@ pub const __UINT32_FMTo__ = "o";
 pub const __UINT32_FMTu__ = "u";
 pub const __UINT32_FMTx__ = "x";
 pub const __UINT32_FMTX__ = "X";
-pub const __UINT32_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `U`");
+pub const __UINT32_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
+"identifier `U`");
 // <builtin>:217:9
 pub const __UINT32_C = __helpers.u_suffix;
 pub const __UINT32_MAX__ = __helpers.promote_int_literal(c_uint, 4294967295, .decimal);
@@ -2241,7 +2451,8 @@ pub const __UINT64_FMTo__ = "llo";
 pub const __UINT64_FMTu__ = "llu";
 pub const __UINT64_FMTx__ = "llx";
 pub const __UINT64_FMTX__ = "llX";
-pub const __UINT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `ULL`");
+pub const __UINT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
+"identifier `ULL`");
 // <builtin>:226:9
 pub const __UINT64_C = __helpers.ull_suffix;
 pub const __UINT64_MAX__ = @as(c_ulonglong, 18446744073709551615);

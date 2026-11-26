@@ -492,7 +492,9 @@ fn copy_helpers(allocator: std.mem.Allocator, config: *const Config) !void {
                 "{s}/{s}/{s}",
                 .{ config.generated_root, dir, name },
             );
-            try std.fs.cwd().copyFile(source, std.fs.cwd(), destination, .{});
+            const bytes = try std.fs.cwd().readFileAlloc(allocator, source, 1024 * 1024);
+            const repaired = try tiger_generated.repair(allocator, bytes, name);
+            try std.fs.cwd().writeFile(.{ .sub_path = destination, .data = repaired.output });
         }
     }
 }

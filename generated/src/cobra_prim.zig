@@ -76,8 +76,9 @@ pub extern fn snprintf(noalias [*c]u8, usize, noalias [*c]const u8, ...) c_int;
 pub extern fn vprintf(noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
 pub extern fn vfprintf(noalias [*c]FILE, noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
 pub extern fn vsprintf(noalias [*c]u8, noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
-pub extern fn vsnprintf(noalias [*c]u8, usize, noalias [*c]const u8,
-[*c]struct___va_list_tag_1) c_int;
+pub extern fn vsnprintf(noalias [*c]u8,
+usize, noalias [*c]const u8, [*c]struct___va_list_tag_1)
+c_int;
 pub extern fn scanf(noalias [*c]const u8, ...) c_int;
 pub extern fn fscanf(noalias [*c]FILE, noalias [*c]const u8, ...) c_int;
 pub extern fn sscanf(noalias [*c]const u8, noalias [*c]const u8, ...) c_int;
@@ -116,9 +117,14 @@ pub extern fn at_quick_exit(?*const fn () callconv(.c) void) c_int;
 pub extern fn quick_exit(c_int) noreturn;
 pub extern fn getenv([*c]const u8) [*c]u8;
 pub extern fn system([*c]const u8) c_int;
-pub extern fn bsearch(?*const anyopaque, ?*const anyopaque,
-usize, usize, ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) ?*anyopaque;
-pub extern fn qsort(?*anyopaque, usize, usize, ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) void;
+pub extern fn bsearch(?*const anyopaque,
+?*const anyopaque, usize, usize,
+?*const fn (?*const anyopaque, ?*const
+anyopaque) callconv(.c) c_int) ?*anyopaque;
+pub extern fn qsort(?*anyopaque,
+usize, usize, ?*const fn (?*const
+anyopaque, ?*const anyopaque) callconv(.c)
+c_int) void;
 pub extern fn abs(c_int) c_int;
 pub extern fn labs(c_long) c_long;
 pub extern fn llabs(c_longlong) c_longlong;
@@ -184,7 +190,9 @@ pub extern fn strtok(noalias [*c]u8, noalias [*c]const u8) [*c]u8;
 pub extern fn strlen([*c]const u8) usize;
 pub extern fn strerror(c_int) [*c]u8;
 pub const sig_atomic_t = c_int;
-pub extern fn signal(c_int, ?*const fn (c_int) callconv(.c) void) ?*const fn (c_int) callconv(.c) void;
+pub extern fn signal(c_int, ?*const
+fn (c_int) callconv(.c) void) ?*const
+fn (c_int) callconv(.c) void;
 pub extern fn raise(c_int) c_int;
 pub extern fn isalnum(c_int) c_int;
 pub extern fn isalpha(c_int) c_int;
@@ -203,7 +211,10 @@ pub extern fn toupper(c_int) c_int;
 pub fn __isspace(arg__c: c_int) callconv(.c) c_int {
     var _c = arg__c;
     _ = &_c;
-    return @intFromBool((_c == @as(c_int, ' ')) or ((@as(c_uint, @bitCast(@as(c_int, _c))) -% @as(c_uint, '\t')) < @as(c_uint, 5)));
+    return @intFromBool((_c == @as(c_int,
+    ' ')) or ((@as(c_uint, @bitCast(@as(c_int,
+    _c))) -% @as(c_uint, '\t')) < @as(c_uint,
+    5)));
 }
 pub const off_t = c_long;
 pub const pid_t = c_int;
@@ -556,16 +567,19 @@ pub extern fn clock() clock_t;
 pub extern fn time([*c]time_t) time_t;
 pub extern fn difftime(time_t, time_t) f64;
 pub extern fn mktime([*c]struct_tm) time_t;
-pub extern fn strftime(noalias [*c]u8, usize, noalias [*c]const u8,
-noalias [*c]const struct_tm) usize;
+pub extern fn strftime(noalias [*c]u8,
+usize, noalias [*c]const u8, noalias
+[*c]const struct_tm) usize;
 pub extern fn gmtime([*c]const time_t) [*c]struct_tm;
 pub extern fn localtime([*c]const time_t) [*c]struct_tm;
 pub extern fn asctime([*c]const struct_tm) [*c]u8;
 pub extern fn ctime([*c]const time_t) [*c]u8;
 pub extern fn timespec_get(?*struct_timespec, c_int) c_int;
-pub extern fn pthread_create(noalias [*c]pthread_t,
-noalias [*c]const pthread_attr_t, ?*const fn (?*anyopaque) callconv(.c) ?*anyopaque,
-noalias ?*anyopaque) c_int;
+pub extern fn pthread_create(noalias
+[*c]pthread_t, noalias [*c]const
+pthread_attr_t, ?*const fn (?*anyopaque)
+callconv(.c) ?*anyopaque, noalias
+?*anyopaque) c_int;
 pub extern fn pthread_detach(pthread_t) c_int;
 pub extern fn pthread_exit(?*anyopaque) noreturn;
 pub extern fn pthread_join(pthread_t, [*c]?*anyopaque) c_int;
@@ -575,55 +589,68 @@ pub extern fn pthread_setcancelstate(c_int, [*c]c_int) c_int;
 pub extern fn pthread_setcanceltype(c_int, [*c]c_int) c_int;
 pub extern fn pthread_testcancel() void;
 pub extern fn pthread_cancel(pthread_t) c_int;
-pub extern fn pthread_getschedparam(pthread_t, noalias [*c]c_int,
-noalias [*c]struct_sched_param) c_int;
+pub extern fn pthread_getschedparam(pthread_t,
+noalias [*c]c_int, noalias [*c]struct_sched_param)
+c_int;
 pub extern fn pthread_setschedparam(pthread_t, c_int, [*c]const struct_sched_param) c_int;
 pub extern fn pthread_setschedprio(pthread_t, c_int) c_int;
 pub extern fn pthread_once([*c]pthread_once_t, ?*const fn () callconv(.c) void) c_int;
-pub extern fn pthread_mutex_init(noalias [*c]pthread_mutex_t,
-noalias [*c]const pthread_mutexattr_t) c_int;
+pub extern fn pthread_mutex_init(noalias
+[*c]pthread_mutex_t, noalias [*c]const
+pthread_mutexattr_t) c_int;
 pub extern fn pthread_mutex_lock([*c]pthread_mutex_t) c_int;
 pub extern fn pthread_mutex_unlock([*c]pthread_mutex_t) c_int;
 pub extern fn pthread_mutex_trylock([*c]pthread_mutex_t) c_int;
-pub extern fn pthread_mutex_timedlock(noalias [*c]pthread_mutex_t,
-noalias ?*const struct_timespec) c_int;
+pub extern fn pthread_mutex_timedlock(noalias
+[*c]pthread_mutex_t, noalias ?*const
+struct_timespec) c_int;
 pub extern fn pthread_mutex_destroy([*c]pthread_mutex_t) c_int;
 pub extern fn pthread_mutex_consistent([*c]pthread_mutex_t) c_int;
-pub extern fn pthread_mutex_getprioceiling(noalias [*c]const pthread_mutex_t,
-noalias [*c]c_int) c_int;
-pub extern fn pthread_mutex_setprioceiling(noalias [*c]pthread_mutex_t,
-c_int, noalias [*c]c_int) c_int;
-pub extern fn pthread_cond_init(noalias [*c]pthread_cond_t,
-noalias [*c]const pthread_condattr_t) c_int;
+pub extern fn pthread_mutex_getprioceiling(noalias
+[*c]const pthread_mutex_t, noalias
+[*c]c_int) c_int;
+pub extern fn pthread_mutex_setprioceiling(noalias
+[*c]pthread_mutex_t, c_int, noalias
+[*c]c_int) c_int;
+pub extern fn pthread_cond_init(noalias
+[*c]pthread_cond_t, noalias [*c]const
+pthread_condattr_t) c_int;
 pub extern fn pthread_cond_destroy([*c]pthread_cond_t) c_int;
 pub extern fn pthread_cond_wait(noalias [*c]pthread_cond_t, noalias [*c]pthread_mutex_t) c_int;
-pub extern fn pthread_cond_timedwait(noalias [*c]pthread_cond_t,
-noalias [*c]pthread_mutex_t, noalias ?*const struct_timespec) c_int;
+pub extern fn pthread_cond_timedwait(noalias
+[*c]pthread_cond_t, noalias [*c]pthread_mutex_t,
+noalias ?*const struct_timespec)
+c_int;
 pub extern fn pthread_cond_broadcast([*c]pthread_cond_t) c_int;
 pub extern fn pthread_cond_signal([*c]pthread_cond_t) c_int;
-pub extern fn pthread_rwlock_init(noalias [*c]pthread_rwlock_t,
-noalias [*c]const pthread_rwlockattr_t) c_int;
+pub extern fn pthread_rwlock_init(noalias
+[*c]pthread_rwlock_t, noalias [*c]const
+pthread_rwlockattr_t) c_int;
 pub extern fn pthread_rwlock_destroy([*c]pthread_rwlock_t) c_int;
 pub extern fn pthread_rwlock_rdlock([*c]pthread_rwlock_t) c_int;
 pub extern fn pthread_rwlock_tryrdlock([*c]pthread_rwlock_t) c_int;
-pub extern fn pthread_rwlock_timedrdlock(noalias [*c]pthread_rwlock_t,
-noalias ?*const struct_timespec) c_int;
+pub extern fn pthread_rwlock_timedrdlock(noalias
+[*c]pthread_rwlock_t, noalias ?*const
+struct_timespec) c_int;
 pub extern fn pthread_rwlock_wrlock([*c]pthread_rwlock_t) c_int;
 pub extern fn pthread_rwlock_trywrlock([*c]pthread_rwlock_t) c_int;
-pub extern fn pthread_rwlock_timedwrlock(noalias [*c]pthread_rwlock_t,
-noalias ?*const struct_timespec) c_int;
+pub extern fn pthread_rwlock_timedwrlock(noalias
+[*c]pthread_rwlock_t, noalias ?*const
+struct_timespec) c_int;
 pub extern fn pthread_rwlock_unlock([*c]pthread_rwlock_t) c_int;
 pub extern fn pthread_spin_init([*c]pthread_spinlock_t, c_int) c_int;
 pub extern fn pthread_spin_destroy([*c]pthread_spinlock_t) c_int;
 pub extern fn pthread_spin_lock([*c]pthread_spinlock_t) c_int;
 pub extern fn pthread_spin_trylock([*c]pthread_spinlock_t) c_int;
 pub extern fn pthread_spin_unlock([*c]pthread_spinlock_t) c_int;
-pub extern fn pthread_barrier_init(noalias [*c]pthread_barrier_t,
-noalias [*c]const pthread_barrierattr_t, c_uint) c_int;
+pub extern fn pthread_barrier_init(noalias
+[*c]pthread_barrier_t, noalias [*c]const
+pthread_barrierattr_t, c_uint) c_int;
 pub extern fn pthread_barrier_destroy([*c]pthread_barrier_t) c_int;
 pub extern fn pthread_barrier_wait([*c]pthread_barrier_t) c_int;
 pub extern fn pthread_key_create([*c]pthread_key_t,
-?*const fn (?*anyopaque) callconv(.c) void) c_int;
+?*const fn (?*anyopaque) callconv(.c)
+void) c_int;
 pub extern fn pthread_key_delete(pthread_key_t) c_int;
 pub extern fn pthread_getspecific(pthread_key_t) ?*anyopaque;
 pub extern fn pthread_setspecific(pthread_key_t, ?*const anyopaque) c_int;
@@ -635,32 +662,43 @@ pub extern fn pthread_attr_getstacksize(noalias [*c]const pthread_attr_t, noalia
 pub extern fn pthread_attr_setstacksize([*c]pthread_attr_t, usize) c_int;
 pub extern fn pthread_attr_getdetachstate([*c]const pthread_attr_t, [*c]c_int) c_int;
 pub extern fn pthread_attr_setdetachstate([*c]pthread_attr_t, c_int) c_int;
-pub extern fn pthread_attr_getstack(noalias [*c]const pthread_attr_t,
-noalias [*c]?*anyopaque, noalias [*c]usize) c_int;
+pub extern fn pthread_attr_getstack(noalias
+[*c]const pthread_attr_t, noalias
+[*c]?*anyopaque, noalias [*c]usize)
+c_int;
 pub extern fn pthread_attr_setstack([*c]pthread_attr_t, ?*anyopaque, usize) c_int;
 pub extern fn pthread_attr_getscope(noalias [*c]const pthread_attr_t, noalias [*c]c_int) c_int;
 pub extern fn pthread_attr_setscope([*c]pthread_attr_t, c_int) c_int;
-pub extern fn pthread_attr_getschedpolicy(noalias [*c]const pthread_attr_t,
-noalias [*c]c_int) c_int;
+pub extern fn pthread_attr_getschedpolicy(noalias
+[*c]const pthread_attr_t, noalias
+[*c]c_int) c_int;
 pub extern fn pthread_attr_setschedpolicy([*c]pthread_attr_t, c_int) c_int;
-pub extern fn pthread_attr_getschedparam(noalias [*c]const pthread_attr_t,
-noalias [*c]struct_sched_param) c_int;
-pub extern fn pthread_attr_setschedparam(noalias [*c]pthread_attr_t,
-noalias [*c]const struct_sched_param) c_int;
-pub extern fn pthread_attr_getinheritsched(noalias [*c]const pthread_attr_t,
-noalias [*c]c_int) c_int;
+pub extern fn pthread_attr_getschedparam(noalias
+[*c]const pthread_attr_t, noalias
+[*c]struct_sched_param) c_int;
+pub extern fn pthread_attr_setschedparam(noalias
+[*c]pthread_attr_t, noalias [*c]const
+struct_sched_param) c_int;
+pub extern fn pthread_attr_getinheritsched(noalias
+[*c]const pthread_attr_t, noalias
+[*c]c_int) c_int;
 pub extern fn pthread_attr_setinheritsched([*c]pthread_attr_t, c_int) c_int;
 pub extern fn pthread_mutexattr_destroy([*c]pthread_mutexattr_t) c_int;
-pub extern fn pthread_mutexattr_getprioceiling(noalias [*c]const pthread_mutexattr_t,
-noalias [*c]c_int) c_int;
-pub extern fn pthread_mutexattr_getprotocol(noalias [*c]const pthread_mutexattr_t,
-noalias [*c]c_int) c_int;
-pub extern fn pthread_mutexattr_getpshared(noalias [*c]const pthread_mutexattr_t,
-noalias [*c]c_int) c_int;
-pub extern fn pthread_mutexattr_getrobust(noalias [*c]const pthread_mutexattr_t,
-noalias [*c]c_int) c_int;
-pub extern fn pthread_mutexattr_gettype(noalias [*c]const pthread_mutexattr_t,
-noalias [*c]c_int) c_int;
+pub extern fn pthread_mutexattr_getprioceiling(noalias
+[*c]const pthread_mutexattr_t, noalias
+[*c]c_int) c_int;
+pub extern fn pthread_mutexattr_getprotocol(noalias
+[*c]const pthread_mutexattr_t, noalias
+[*c]c_int) c_int;
+pub extern fn pthread_mutexattr_getpshared(noalias
+[*c]const pthread_mutexattr_t, noalias
+[*c]c_int) c_int;
+pub extern fn pthread_mutexattr_getrobust(noalias
+[*c]const pthread_mutexattr_t, noalias
+[*c]c_int) c_int;
+pub extern fn pthread_mutexattr_gettype(noalias
+[*c]const pthread_mutexattr_t, noalias
+[*c]c_int) c_int;
 pub extern fn pthread_mutexattr_init([*c]pthread_mutexattr_t) c_int;
 pub extern fn pthread_mutexattr_setprioceiling([*c]pthread_mutexattr_t, c_int) c_int;
 pub extern fn pthread_mutexattr_setprotocol([*c]pthread_mutexattr_t, c_int) c_int;
@@ -671,22 +709,28 @@ pub extern fn pthread_condattr_init([*c]pthread_condattr_t) c_int;
 pub extern fn pthread_condattr_destroy([*c]pthread_condattr_t) c_int;
 pub extern fn pthread_condattr_setclock([*c]pthread_condattr_t, clockid_t) c_int;
 pub extern fn pthread_condattr_setpshared([*c]pthread_condattr_t, c_int) c_int;
-pub extern fn pthread_condattr_getclock(noalias [*c]const pthread_condattr_t,
-noalias [*c]clockid_t) c_int;
-pub extern fn pthread_condattr_getpshared(noalias [*c]const pthread_condattr_t,
-noalias [*c]c_int) c_int;
+pub extern fn pthread_condattr_getclock(noalias
+[*c]const pthread_condattr_t, noalias
+[*c]clockid_t) c_int;
+pub extern fn pthread_condattr_getpshared(noalias
+[*c]const pthread_condattr_t, noalias
+[*c]c_int) c_int;
 pub extern fn pthread_rwlockattr_init([*c]pthread_rwlockattr_t) c_int;
 pub extern fn pthread_rwlockattr_destroy([*c]pthread_rwlockattr_t) c_int;
 pub extern fn pthread_rwlockattr_setpshared([*c]pthread_rwlockattr_t, c_int) c_int;
-pub extern fn pthread_rwlockattr_getpshared(noalias [*c]const pthread_rwlockattr_t,
-noalias [*c]c_int) c_int;
+pub extern fn pthread_rwlockattr_getpshared(noalias
+[*c]const pthread_rwlockattr_t, noalias
+[*c]c_int) c_int;
 pub extern fn pthread_barrierattr_destroy([*c]pthread_barrierattr_t) c_int;
-pub extern fn pthread_barrierattr_getpshared(noalias [*c]const pthread_barrierattr_t,
+pub extern fn pthread_barrierattr_getpshared(noalias
+[*c]const pthread_barrierattr_t,
 noalias [*c]c_int) c_int;
 pub extern fn pthread_barrierattr_init([*c]pthread_barrierattr_t) c_int;
 pub extern fn pthread_barrierattr_setpshared([*c]pthread_barrierattr_t, c_int) c_int;
-pub extern fn pthread_atfork(?*const fn () callconv(.c) void,
-?*const fn () callconv(.c) void, ?*const fn () callconv(.c) void) c_int;
+pub extern fn pthread_atfork(?*const
+fn () callconv(.c) void, ?*const
+fn () callconv(.c) void, ?*const
+fn () callconv(.c) void) c_int;
 pub extern fn pthread_getconcurrency() c_int;
 pub extern fn pthread_setconcurrency(c_int) c_int;
 pub extern fn pthread_getcpuclockid(pthread_t, [*c]clockid_t) c_int;
@@ -699,8 +743,9 @@ pub const struct___ptcb = extern struct {
     pub const push = __root._pthread_cleanup_push;
     pub const pop = __root._pthread_cleanup_pop;
 };
-pub extern fn _pthread_cleanup_push([*c]struct___ptcb,
-?*const fn (?*anyopaque) callconv(.c) void, ?*anyopaque) void;
+pub extern fn _pthread_cleanup_push(
+[*c]struct___ptcb, ?*const fn (?*anyopaque)
+callconv(.c) void, ?*anyopaque) void;
 pub extern fn _pthread_cleanup_pop([*c]struct___ptcb, c_int) void;
 pub const Prim = struct_Prim;
 pub const struct_Prim = extern struct {
@@ -748,8 +793,9 @@ pub extern var cobra_texpr: [*c]u8;
 pub extern var json_msg: [1024]u8;
 pub extern fn json_convert([*c]const u8) c_int;
 pub extern fn json([*c]const u8) void;
-pub extern fn json_match([*c]const u8, [*c]const u8,
-[*c]const u8, [*c]const Prim, [*c]const Prim, c_int) void;
+pub extern fn json_match([*c]const
+u8, [*c]const u8, [*c]const u8, [*c]const
+Prim, [*c]const Prim, c_int) void;
 pub extern fn add_pattern([*c]const u8, [*c]const u8, [*c]Prim, [*c]Prim, c_int) void;
 pub extern fn del_pattern([*c]const u8, [*c]Prim, [*c]Prim, c_int) void;
 pub extern fn cobra_main() void;
@@ -963,11 +1009,17 @@ pub var files: [256][*c]Files = @import("std").mem.zeroes([256][*c]Files);
 pub var frr: [*c]Files = null;
 pub var nfh: c_int = -@as(c_int, 1);
 pub export fn cobra_nxt() c_int {
-    cur = @ptrCast(@alignCast(if (cur != null) @as(?*anyopaque, @ptrCast(@alignCast(cur.*.nxt))) else @as(?*anyopaque, null)));
+    cur =
+    @ptrCast(@alignCast(if (cur != null)
+    @as(?*anyopaque, @ptrCast(@alignCast(cur.*.nxt)))
+    else @as(?*anyopaque, null)));
     return @intFromBool(@as(?*anyopaque, @ptrCast(@alignCast(cur))) != @as(?*anyopaque, null));
 }
 pub export fn cobra_prv() c_int {
-    cur = @ptrCast(@alignCast(if (cur != null) @as(?*anyopaque, @ptrCast(@alignCast(cur.*.prv))) else @as(?*anyopaque, null)));
+    cur =
+    @ptrCast(@alignCast(if (cur != null)
+    @as(?*anyopaque, @ptrCast(@alignCast(cur.*.prv)))
+    else @as(?*anyopaque, null)));
     return @intFromBool(@as(?*anyopaque, @ptrCast(@alignCast(cur))) != @as(?*anyopaque, null));
 }
 pub export fn cobra_txt() [*c]u8 {
@@ -1031,8 +1083,11 @@ pub fn fhash(arg_v: [*c]const u8) callconv(.c) c_int {
     var h: c_ulong = 2290650863;
     _ = &h;
     while (@as(c_int, @as(i8, @bitCast(v.*))) != @as(c_int, '\x00')) {
-        h ^= ((h << @intCast(@as(c_ulong, 4))) ^ (h >> @intCast(@as(c_ulong, 28)))) +% @as(c_ulong,
-        @bitCast(@as(c_long, @as(c_int, @as(i8, @bitCast((blk: {
+        h ^= ((h << @intCast(@as(c_ulong,
+        4))) ^ (h >> @intCast(@as(c_ulong,
+        28)))) +% @as(c_ulong, @bitCast(@as(c_long,
+        @as(c_int, @as(i8, @bitCast((blk:
+        {
             const ref = &v;
             const tmp = ref.*;
             ref.* += 1;
@@ -1059,9 +1114,10 @@ pub export fn dogrep(arg_s: [*c]const u8) void {
             while (f != null) : (f = f.*.nxt) {
                 cmd_size = snprintf(null, 0, "grep -q -n -e  \"%s\" %s", s, f.*.s) + @as(c_int, 1);
                 if (@as(c_ulong, @bitCast(@as(c_long, cmd_size))) < @sizeOf(@TypeOf(cmd))) {
-                    _ = snprintf(@ptrCast(@alignCast(&cmd)),
-                    @sizeOf(@TypeOf(cmd)), "grep -q -n -e  \"%s\" %s", s,
-                    f.*.s);
+                    _ =
+        snprintf(@ptrCast(@alignCast(&cmd)),
+        @sizeOf(@TypeOf(cmd)), "grep -q -n -e  \"%s\" %s",
+        s, f.*.s);
                     if (system(@ptrCast(@alignCast(&cmd))) == @as(c_int, 0)) {
                         _ = printf("%s:\n", f.*.s);
                     }
@@ -1110,17 +1166,26 @@ pub export fn check_args(arg_s: [*c]u8, arg_c_base: [*c]const u8) [*c]u8 {
     if (p != null) {
         {
             const ref = &n;
-            ref.* = @bitCast(@as(c_uint, @truncate(@as(usize, @bitCast(@as(c_long, ref.*))) +% ((strlen(c_base) +% strlen("/../bin_cygwin")) -% strlen("$COBRA")))));
+            ref.* =
+        @bitCast(@as(c_uint, @truncate(@as(usize,
+        @bitCast(@as(c_long, ref.*))) +%
+        ((strlen(c_base) +% strlen("/../bin_cygwin"))
+        -% strlen("$COBRA")))));
         }
     }
     if (a != null) {
         {
             const ref = &n;
-            ref.* = @bitCast(@as(c_uint, @truncate(@as(usize, @bitCast(@as(c_long, ref.*))) +% (@as(usize, @bitCast(@as(c_long, listfiles(0, "")))) -% strlen("$ARGS")))));
+            ref.* =
+        @bitCast(@as(c_uint, @truncate(@as(usize,
+        @bitCast(@as(c_long, ref.*))) +%
+        (@as(usize, @bitCast(@as(c_long,
+        listfiles(0, "")))) -% strlen("$ARGS")))));
         }
         _ = (a > p) or ((blk: {
-            __assert_fail("a > p", "upstream/src/cobra_prim.c",
-            182, @ptrCast(@alignCast(&static_local___func__.__func__)));
+            __assert_fail("a > p",
+        "upstream/src/cobra_prim.c", 182,
+        @ptrCast(@alignCast(&static_local___func__.__func__)));
             break :blk 0;
         }) != 0);
     }
@@ -1128,21 +1193,32 @@ pub export fn check_args(arg_s: [*c]u8, arg_c_base: [*c]const u8) [*c]u8 {
         if (!(no_cpp != 0)) {
             {
                 const ref = &n;
-                ref.* = @bitCast(@as(c_uint, @truncate(@as(usize, @bitCast(@as(c_long, ref.*))) +% strlen(" -cpp "))));
+                ref.* =
+        @bitCast(@as(c_uint, @truncate(@as(usize,
+        @bitCast(@as(c_long, ref.*))) +%
+        strlen(" -cpp "))));
             }
         }
         if (no_display != 0) {
             {
                 const ref = &n;
-                ref.* = @bitCast(@as(c_uint, @truncate(@as(usize, @bitCast(@as(c_long, ref.*))) +% strlen(" -terse "))));
+                ref.* =
+        @bitCast(@as(c_uint, @truncate(@as(usize,
+        @bitCast(@as(c_long, ref.*))) +%
+        strlen(" -terse "))));
             }
         }
         {
             const ref = &n;
-            ref.* = @bitCast(@as(c_uint, @truncate(@as(usize, @bitCast(@as(c_long, ref.*))) +% strlen(get_preproc(0)))));
+            ref.* =
+        @bitCast(@as(c_uint, @truncate(@as(usize,
+        @bitCast(@as(c_long, ref.*))) +%
+        strlen(get_preproc(0)))));
         }
     }
-    c = @ptrCast(@alignCast(emalloc(@as(c_ulong, @bitCast(@as(c_long, n + @as(c_int, 2)))) *% @sizeOf(u8), 69)));
+    c = @ptrCast(@alignCast(emalloc(@as(c_ulong,
+    @bitCast(@as(c_long, n + @as(c_int,
+    2)))) *% @sizeOf(u8), 69)));
     if (p != null) {
         p.* = '\x00';
         _ = strncpy(c, s, @bitCast(@as(c_long, n)));
@@ -1159,7 +1235,8 @@ pub export fn check_args(arg_s: [*c]u8, arg_c_base: [*c]const u8) [*c]u8 {
         a.* = '\x00';
         _ = ((strlen(c) +% strlen(p)) < @as(ulong, @bitCast(@as(c_long, n)))) or ((blk: {
             __assert_fail("strlen(c)+strlen(p) < (ulong) n",
-            "upstream/src/cobra_prim.c", 213, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        "upstream/src/cobra_prim.c", 213,
+        @ptrCast(@alignCast(&static_local___func__.__func__)));
             break :blk 0;
         }) != 0);
         _ = strcat(c, p);
@@ -1170,7 +1247,8 @@ pub export fn check_args(arg_s: [*c]u8, arg_c_base: [*c]const u8) [*c]u8 {
                 _ = strcat(c, " -cpp ");
                 _ = ((strlen(c) +% strlen(x)) < @as(ulong, @bitCast(@as(c_long, n)))) or ((blk: {
                     __assert_fail("strlen(c)+strlen(x) < (ulong) n",
-                    "upstream/src/cobra_prim.c", 220, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        "upstream/src/cobra_prim.c", 220,
+        @ptrCast(@alignCast(&static_local___func__.__func__)));
                     break :blk 0;
                 }) != 0);
                 _ = strcat(c, x);
@@ -1188,9 +1266,13 @@ pub export fn check_args(arg_s: [*c]u8, arg_c_base: [*c]const u8) [*c]u8 {
             while (m < @as(c_int, 256)) : (m += 1) {
                 f = files[@bitCast(@as(isize, @intCast(m)))];
                 while (f != null) : (f = f.*.nxt) {
-                    _ = (((strlen(c) +% strlen(f.*.s)) +% @as(usize, 2)) <= @as(ulong, @bitCast(@as(c_long, n)))) or ((blk: {
+                    _ =
+        (((strlen(c) +% strlen(f.*.s)) +%
+        @as(usize, 2)) <= @as(ulong, @bitCast(@as(c_long,
+        n)))) or ((blk: {
                         __assert_fail("strlen(c)+strlen(f->s)+2 <= (ulong) n",
-                        "upstream/src/cobra_prim.c", 234, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        "upstream/src/cobra_prim.c", 234,
+        @ptrCast(@alignCast(&static_local___func__.__func__)));
                         break :blk 0;
                     }) != 0);
                     _ = strcat(c, " \"");
@@ -1203,7 +1285,8 @@ pub export fn check_args(arg_s: [*c]u8, arg_c_base: [*c]const u8) [*c]u8 {
     }
     _ = ((strlen(c) +% strlen(p)) <= @as(ulong, @bitCast(@as(c_long, n)))) or ((blk: {
         __assert_fail("strlen(c)+strlen(p) <= (ulong) n",
-        "upstream/src/cobra_prim.c", 241, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        "upstream/src/cobra_prim.c", 241,
+        @ptrCast(@alignCast(&static_local___func__.__func__)));
         break :blk 0;
     }) != 0);
     _ = strcat(c, p);
@@ -1234,7 +1317,10 @@ pub export fn listfiles(arg_verb: c_int, arg_s: [*c]const u8) c_int {
             while (n < @as(c_int, 256)) : (n += 1) {
                 f = files[@bitCast(@as(isize, @intCast(n)))];
                 while (f != null) : (f = f.*.nxt) {
-                    if (@as(?*anyopaque, @ptrCast(@alignCast(strstr(f.*.s, s)))) != @as(?*anyopaque, null)) {
+                    if (@as(?*anyopaque,
+        @ptrCast(@alignCast(strstr(f.*.s,
+        s)))) != @as(?*anyopaque, null))
+        {
                         _ = printf("  %s\n", f.*.s);
                     }
                 }
@@ -1252,7 +1338,11 @@ pub export fn listfiles(arg_verb: c_int, arg_s: [*c]const u8) c_int {
                 } else {
                     {
                         const ref = &len;
-                        ref.* = @bitCast(@as(c_uint, @truncate(@as(usize, @bitCast(@as(c_long, ref.*))) +% ((strlen(f.*.s) +% @as(usize, 1)) +% @as(usize, 2)))));
+                        ref.* =
+        @bitCast(@as(c_uint, @truncate(@as(usize,
+        @bitCast(@as(c_long, ref.*))) +%
+        ((strlen(f.*.s) +% @as(usize, 1))
+        +% @as(usize, 2)))));
                     }
                 }
             }
@@ -1338,7 +1428,9 @@ pub fn try_fix(arg_from: [*c]Prim, arg_upto: [*c]Prim) callconv(.c) c_int {
             if (strcmp(p.*.txt, "}") == @as(c_int, 0)) {
                 jmptbl = if (jmptbl != null) jmptbl.*.nxt else @as([*c]JumpTbl, null);
             }
-            if ((strcmp(p.*.typ, "type") != @as(c_int, 0)) and (strcmp(p.*.txt, "*") != @as(c_int, 0))) {
+            if ((strcmp(p.*.typ,
+        "type") != @as(c_int, 0)) and (strcmp(p.*.txt,
+        "*") != @as(c_int, 0))) {
                 continue;
             }
             q = p.*.nxt;
@@ -1349,7 +1441,10 @@ pub fn try_fix(arg_from: [*c]Prim, arg_upto: [*c]Prim) callconv(.c) c_int {
                 continue;
             }
             q = q.*.nxt;
-            if ((strcmp(q.*.txt, "(") != @as(c_int, 0)) or (@as(?*anyopaque, @ptrCast(@alignCast(q.*.jmp))) == @as(?*anyopaque, null))) {
+            if ((strcmp(q.*.txt,
+        "(") != @as(c_int, 0)) or (@as(?*anyopaque,
+        @ptrCast(@alignCast(q.*.jmp))) ==
+        @as(?*anyopaque, null))) {
                 continue;
             }
             q = q.*.jmp.*.nxt;
@@ -1390,8 +1485,9 @@ pub export fn fix_imbalance() void {
                 while (f != null) : (f = f.*.nxt) {
                     if (f.*.imbalance != 0) {
                         if (verbose != 0) {
-                            _ = printf("%d\t%s\t%d\t%d\n",
-                            f.*.imbalance, f.*.s, f.*.first_token.*.seq, f.*.last_token.*.seq);
+                            _ =
+        printf("%d\t%s\t%d\t%d\n", f.*.imbalance,
+        f.*.s, f.*.first_token.*.seq, f.*.last_token.*.seq);
                         }
                         r += try_fix(f.*.first_token, f.*.last_token);
                     }
@@ -1432,15 +1528,19 @@ pub fn seen_one(arg_n: c_int, arg_s: [*c]const u8, arg_partial: c_int) callconv(
     var i: c_int = undefined;
     _ = &i;
     _ = ((n >= @as(c_int, 0)) and (n < @as(c_int, 256))) or ((blk: {
-        __assert_fail("n >= 0 && n < NHASH", "upstream/src/cobra_prim.c",
-        422, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        __assert_fail("n >= 0 && n < NHASH",
+        "upstream/src/cobra_prim.c", 422,
+        @ptrCast(@alignCast(&static_local___func__.__func__)));
         break :blk 0;
     }) != 0);
     if (partial != 0) {
         {
             r = files[@bitCast(@as(isize, @intCast(n)))];
             while (r != null) : (r = r.*.nxt) {
-                if (@as(?*anyopaque, @ptrCast(@alignCast(strstr(r.*.s, s)))) != @as(?*anyopaque, null)) {
+                if (@as(?*anyopaque,
+        @ptrCast(@alignCast(strstr(r.*.s,
+        s)))) != @as(?*anyopaque, null))
+        {
                     return r;
                 }
             }
@@ -1449,7 +1549,9 @@ pub fn seen_one(arg_n: c_int, arg_s: [*c]const u8, arg_partial: c_int) callconv(
         {
             i = 0;
             while (i < Ncore) : (i += 1) {
-                r = pre[@bitCast(@as(isize, @intCast(i)))].lex_files[@bitCast(@as(isize, @intCast(n)))];
+                r =
+        pre[@bitCast(@as(isize, @intCast(i)))].lex_files
+        [@bitCast(@as(isize, @intCast(n)))];
                 while (r != null) : (r = r.*.nxt) {
                     if (strcmp(r.*.s, s) == @as(c_int, 0)) {
                         return r;
@@ -1528,11 +1630,18 @@ pub fn new_prim(arg_s: [*c]const u8, arg_t: [*c]const u8, arg_cid: c_int) callco
     var ln: c_int = undefined;
     _ = &ln;
     _ = ((cid >= @as(c_int, 0)) and (cid < Ncore)) or ((blk: {
-        __assert_fail("cid >= 0 && cid < Ncore", "upstream/src/cobra_prim.c",
-        487, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        __assert_fail("cid >= 0 && cid < Ncore",
+        "upstream/src/cobra_prim.c", 487,
+        @ptrCast(@alignCast(&static_local___func__.__func__)));
         break :blk 0;
     }) != 0);
-    if ((!(all_headers != 0) and (@as(?*anyopaque, @ptrCast(@alignCast(strstr(pre[@bitCast(@as(isize, @intCast(cid)))].lex_fname, "/usr/")))) != @as(?*anyopaque, null))) and (strncmp(pre[@bitCast(@as(isize, @intCast(cid)))].lex_fname, "./", 2) != @as(c_int, 0))) {
+    if ((!(all_headers != 0) and
+    (@as(?*anyopaque, @ptrCast(@alignCast(strstr(pre
+    [@bitCast(@as(isize, @intCast(cid)))].lex_fname,
+    "/usr/")))) != @as(?*anyopaque, null)))
+    and (strncmp(pre[@bitCast(@as(isize,
+    @intCast(cid)))].lex_fname, "./",
+    2) != @as(c_int, 0))) {
         return 0;
     }
     ln = @bitCast(@as(c_uint, @truncate(if (s != null) strlen(s) else @as(usize, 0))));
@@ -1543,14 +1652,20 @@ pub fn new_prim(arg_s: [*c]const u8, arg_t: [*c]const u8, arg_cid: c_int) callco
         free_tokens[@bitCast(@as(isize, @intCast(bn)))] = p.*.nxt;
         tfree += 1;
         if ((@as(c_int, p.*.len) > @as(c_int, 0)) and (@as(c_int, p.*.len) >= ln)) {
-            _ = ((p.*.txt != null) and (strlen(p.*.txt) == @as(ulong, @bitCast(@as(c_long, p.*.len))))) or ((blk: {
+            _ =
+        ((p.*.txt != null) and (strlen(p.*.txt)
+        == @as(ulong, @bitCast(@as(c_long,
+        p.*.len))))) or ((blk: {
                 __assert_fail("p->txt && strlen(p->txt) == (ulong) p->len",
-                "upstream/src/cobra_prim.c", 508, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        "upstream/src/cobra_prim.c", 508,
+        @ptrCast(@alignCast(&static_local___func__.__func__)));
                 break :blk 0;
             }) != 0);
             _ = strcpy(p.*.txt, s);
         } else if (ln > @as(c_int, 0)) {
-            p.*.txt = @ptrCast(@alignCast(hmalloc(@bitCast(@as(c_long, ln + @as(c_int, 1))), cid, 127)));
+            p.*.txt =
+        @ptrCast(@alignCast(hmalloc(@bitCast(@as(c_long,
+        ln + @as(c_int, 1))), cid, 127)));
             _ = strcpy(p.*.txt, s);
         } else {
             p.*.txt = @as([*c]u8, @constCast(""));
@@ -1562,7 +1677,9 @@ pub fn new_prim(arg_s: [*c]const u8, arg_t: [*c]const u8, arg_cid: c_int) callco
         p.*.len = @truncate(ln);
         tnew += 1;
         if (ln > @as(c_int, 0)) {
-            p.*.txt = @ptrCast(@alignCast(hmalloc(@bitCast(@as(c_long, ln + @as(c_int, 1))), cid, 144)));
+            p.*.txt =
+        @ptrCast(@alignCast(hmalloc(@bitCast(@as(c_long,
+        ln + @as(c_int, 1))), cid, 144)));
             _ = strcpy(p.*.txt, s);
         } else {
             p.*.txt = @as([*c]u8, @constCast(""));
@@ -1613,13 +1730,15 @@ pub fn nxt_field(arg_s: [*c]u8, arg_cid: c_int) callconv(.c) [*c]u8 {
     var n: [*c]u8 = undefined;
     _ = &n;
     _ = ((cid >= @as(c_int, 0)) and (cid < Ncore)) or ((blk: {
-        __assert_fail("cid >= 0 && cid < Ncore", "upstream/src/cobra_prim.c",
-        570, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        __assert_fail("cid >= 0 && cid < Ncore",
+        "upstream/src/cobra_prim.c", 570,
+        @ptrCast(@alignCast(&static_local___func__.__func__)));
         break :blk 0;
     }) != 0);
     n = strchr(s, '\t');
     if (!(n != null)) {
-        _ = fprintf(stderr, "%s:%d: cnt %d: bad input '%s'\n",
+        _ =
+        fprintf(stderr, "%s:%d: cnt %d: bad input '%s'\n",
         pre[@bitCast(@as(isize, @intCast(cid)))].lex_fname,
         pre[@bitCast(@as(isize, @intCast(cid)))].lex_lineno,
         pre[@bitCast(@as(isize, @intCast(cid)))].lex_count,
@@ -1645,8 +1764,9 @@ pub fn single(arg_buf: [*c]const u8, arg_cid: c_int) callconv(.c) void {
     };
     _ = &static_local___func__;
     _ = ((cid >= @as(c_int, 0)) and (cid < Ncore)) or ((blk: {
-        __assert_fail("cid >= 0 && cid < Ncore", "upstream/src/cobra_prim.c",
-        587, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        __assert_fail("cid >= 0 && cid < Ncore",
+        "upstream/src/cobra_prim.c", 587,
+        @ptrCast(@alignCast(&static_local___func__.__func__)));
         break :blk 0;
     }) != 0);
     if (!(new_prim(buf, null, cid) != 0)) {
@@ -1656,9 +1776,16 @@ pub fn single(arg_buf: [*c]const u8, arg_cid: c_int) callconv(.c) void {
         switch (@as(c_int, buf[@as(c_int, 0)])) {
             @as(c_int, '{') => {
                 {
-                    if ((@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly) >= @as(c_int, 0)) and (@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly) < @as(c_int, 256))) {
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 0)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly)))] =
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
+                    if ((@as(c_int,
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly)
+        >= @as(c_int, 0)) and (@as(c_int,
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly)
+        < @as(c_int, 256))) {
+                        pre[@bitCast(@as(isize,
+        @intCast(cid)))].lex_range[@as(c_int,
+        0)][@bitCast(@as(isize, @intCast(pre
+        [@bitCast(@as(isize, @intCast(cid)))].lex_curly)))]
+        = pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
                     }
                     pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly += 1;
                 }
@@ -1666,26 +1793,52 @@ pub fn single(arg_buf: [*c]const u8, arg_cid: c_int) callconv(.c) void {
             },
             @as(c_int, '}') => {
                 {
-                    if (@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly) > @as(c_int, 0)) {
+                    if (@as(c_int,
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly)
+        > @as(c_int, 0)) {
                         pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly -= 1;
                     }
-                    if (((@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly) >= @as(c_int, 0)) and (@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly) < @as(c_int, 256))) and (pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 0)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly)))] != null)) {
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 0)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly)))].*.jmp =
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst.*.jmp =
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 0)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly)))];
+                    if (((@as(c_int,
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly)
+        >= @as(c_int, 0)) and (@as(c_int,
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly)
+        < @as(c_int, 256))) and (pre[@bitCast(@as(isize,
+        @intCast(cid)))].lex_range[@as(c_int,
+        0)][@bitCast(@as(isize, @intCast(pre
+        [@bitCast(@as(isize, @intCast(cid)))].lex_curly)))]
+        != null)) {
+                        pre[@bitCast(@as(isize,
+        @intCast(cid)))].lex_range[@as(c_int,
+        0)][@bitCast(@as(isize, @intCast(pre
+        [@bitCast(@as(isize, @intCast(cid)))].lex_curly)))].*.jmp
+        = pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
+                        pre[@bitCast(@as(isize,
+        @intCast(cid)))].lex_plst.*.jmp =
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range
+        [@as(c_int, 0)][@bitCast(@as(isize,
+        @intCast(pre[@bitCast(@as(isize,
+        @intCast(cid)))].lex_curly)))];
                     }
                 }
-                if (@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst.*.curly) > @as(c_int, 0)) {
+                if (@as(c_int, pre
+        [@bitCast(@as(isize, @intCast(cid)))].lex_plst.*.curly)
+        > @as(c_int, 0)) {
                     pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst.*.curly -= 1;
                 }
                 break :blk;
             },
             @as(c_int, '(') => {
                 {
-                    if ((@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb) >= @as(c_int, 0)) and (@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb) < @as(c_int, 256))) {
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 1)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb)))] =
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
+                    if ((@as(c_int,
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb)
+        >= @as(c_int, 0)) and (@as(c_int,
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb)
+        < @as(c_int, 256))) {
+                        pre[@bitCast(@as(isize,
+        @intCast(cid)))].lex_range[@as(c_int,
+        1)][@bitCast(@as(isize, @intCast(pre
+        [@bitCast(@as(isize, @intCast(cid)))].lex_roundb)))]
+        = pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
                     }
                     pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb += 1;
                 }
@@ -1693,26 +1846,52 @@ pub fn single(arg_buf: [*c]const u8, arg_cid: c_int) callconv(.c) void {
             },
             @as(c_int, ')') => {
                 {
-                    if (@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb) > @as(c_int, 0)) {
+                    if (@as(c_int,
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb)
+        > @as(c_int, 0)) {
                         pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb -= 1;
                     }
-                    if (((@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb) >= @as(c_int, 0)) and (@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb) < @as(c_int, 256))) and (pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 1)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb)))] != null)) {
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 1)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb)))].*.jmp =
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst.*.jmp =
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 1)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb)))];
+                    if (((@as(c_int,
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb)
+        >= @as(c_int, 0)) and (@as(c_int,
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb)
+        < @as(c_int, 256))) and (pre[@bitCast(@as(isize,
+        @intCast(cid)))].lex_range[@as(c_int,
+        1)][@bitCast(@as(isize, @intCast(pre
+        [@bitCast(@as(isize, @intCast(cid)))].lex_roundb)))]
+        != null)) {
+                        pre[@bitCast(@as(isize,
+        @intCast(cid)))].lex_range[@as(c_int,
+        1)][@bitCast(@as(isize, @intCast(pre
+        [@bitCast(@as(isize, @intCast(cid)))].lex_roundb)))].*.jmp
+        = pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
+                        pre[@bitCast(@as(isize,
+        @intCast(cid)))].lex_plst.*.jmp =
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range
+        [@as(c_int, 1)][@bitCast(@as(isize,
+        @intCast(pre[@bitCast(@as(isize,
+        @intCast(cid)))].lex_roundb)))];
                     }
                 }
-                if (@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst.*.round) > @as(c_int, 0)) {
+                if (@as(c_int, pre
+        [@bitCast(@as(isize, @intCast(cid)))].lex_plst.*.round)
+        > @as(c_int, 0)) {
                     pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst.*.round -= 1;
                 }
                 break :blk;
             },
             @as(c_int, '[') => {
                 {
-                    if ((@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket) >= @as(c_int, 0)) and (@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket) < @as(c_int, 256))) {
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 2)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket)))] =
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
+                    if ((@as(c_int,
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket)
+        >= @as(c_int, 0)) and (@as(c_int,
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket)
+        < @as(c_int, 256))) {
+                        pre[@bitCast(@as(isize,
+        @intCast(cid)))].lex_range[@as(c_int,
+        2)][@bitCast(@as(isize, @intCast(pre
+        [@bitCast(@as(isize, @intCast(cid)))].lex_bracket)))]
+        = pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
                     }
                     pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket += 1;
                 }
@@ -1720,17 +1899,36 @@ pub fn single(arg_buf: [*c]const u8, arg_cid: c_int) callconv(.c) void {
             },
             @as(c_int, ']') => {
                 {
-                    if (@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket) > @as(c_int, 0)) {
+                    if (@as(c_int,
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket)
+        > @as(c_int, 0)) {
                         pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket -= 1;
                     }
-                    if (((@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket) >= @as(c_int, 0)) and (@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket) < @as(c_int, 256))) and (pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 2)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket)))] != null)) {
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 2)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket)))].*.jmp =
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst.*.jmp =
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 2)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket)))];
+                    if (((@as(c_int,
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket)
+        >= @as(c_int, 0)) and (@as(c_int,
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket)
+        < @as(c_int, 256))) and (pre[@bitCast(@as(isize,
+        @intCast(cid)))].lex_range[@as(c_int,
+        2)][@bitCast(@as(isize, @intCast(pre
+        [@bitCast(@as(isize, @intCast(cid)))].lex_bracket)))]
+        != null)) {
+                        pre[@bitCast(@as(isize,
+        @intCast(cid)))].lex_range[@as(c_int,
+        2)][@bitCast(@as(isize, @intCast(pre
+        [@bitCast(@as(isize, @intCast(cid)))].lex_bracket)))].*.jmp
+        = pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
+                        pre[@bitCast(@as(isize,
+        @intCast(cid)))].lex_plst.*.jmp =
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range
+        [@as(c_int, 2)][@bitCast(@as(isize,
+        @intCast(pre[@bitCast(@as(isize,
+        @intCast(cid)))].lex_bracket)))];
                     }
                 }
-                if (@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst.*.bracket) > @as(c_int, 0)) {
+                if (@as(c_int, pre
+        [@bitCast(@as(isize, @intCast(cid)))].lex_plst.*.bracket)
+        > @as(c_int, 0)) {
                     pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst.*.bracket -= 1;
                 }
                 break :blk;
@@ -1755,8 +1953,9 @@ pub fn triple(arg_buf: [*c]u8, arg_cid: c_int) callconv(.c) void {
     var n: [*c]u8 = undefined;
     _ = &n;
     _ = ((cid >= @as(c_int, 0)) and (cid < Ncore)) or ((blk: {
-        __assert_fail("cid >= 0 && cid < Ncore", "upstream/src/cobra_prim.c",
-        623, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        __assert_fail("cid >= 0 && cid < Ncore",
+        "upstream/src/cobra_prim.c", 623,
+        @ptrCast(@alignCast(&static_local___func__.__func__)));
         break :blk 0;
     }) != 0);
     n = nxt_field(buf, cid);
@@ -1766,7 +1965,9 @@ pub fn triple(arg_buf: [*c]u8, arg_cid: c_int) callconv(.c) void {
             _ = new_prim(n, buf, cid);
         }
     } else {
-        _ = printf("cannot happen? %s:%d\n", pre[@bitCast(@as(isize, @intCast(cid)))].lex_fname,
+        _ =
+        printf("cannot happen? %s:%d\n",
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_fname,
         pre[@bitCast(@as(isize, @intCast(cid)))].lex_lineno);
     }
 }
@@ -1817,8 +2018,9 @@ pub export fn remember(arg_s: [*c]const u8, arg_imbalance: c_int, arg_cid: c_int
     var op: [*c]u8 = undefined;
     _ = &op;
     _ = ((cid >= @as(c_int, 0)) and (cid < Ncore)) or ((blk: {
-        __assert_fail("cid >= 0 && cid < Ncore", "upstream/src/cobra_prim.c",
-        671, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        __assert_fail("cid >= 0 && cid < Ncore",
+        "upstream/src/cobra_prim.c", 671,
+        @ptrCast(@alignCast(&static_local___func__.__func__)));
         break :blk 0;
     }) != 0);
     op = get_preproc(cid);
@@ -1842,12 +2044,13 @@ pub export fn remember(arg_s: [*c]const u8, arg_imbalance: c_int, arg_cid: c_int
     } else {
         r.*.first_token = pre[@bitCast(@as(isize, @intCast(cid)))].lex_prim;
     }
-    pre[@bitCast(@as(isize, @intCast(cid)))].lex_last =
-    pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
+    pre[@bitCast(@as(isize, @intCast(cid)))].lex_last
+    = pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
     r.*.nxt = pre[@bitCast(@as(isize, @intCast(cid)))].lex_files[@bitCast(@as(isize, @intCast(n)))];
     _ = (n < @as(c_int, 256)) or ((blk: {
-        __assert_fail("n < NHASH", "upstream/src/cobra_prim.c",
-        695, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        __assert_fail("n < NHASH",
+        "upstream/src/cobra_prim.c", 695,
+        @ptrCast(@alignCast(&static_local___func__.__func__)));
         break :blk 0;
     }) != 0);
     pre[@bitCast(@as(isize, @intCast(cid)))].lex_files[@bitCast(@as(isize, @intCast(n)))] = r;
@@ -1862,8 +2065,9 @@ pub export fn sanitycheck(arg_cid: c_int) c_int {
     var imbalance: c_int = 0;
     _ = &imbalance;
     _ = ((cid >= @as(c_int, 0)) and (cid < Ncore)) or ((blk: {
-        __assert_fail("cid >= 0 && cid < Ncore", "upstream/src/cobra_prim.c",
-        703, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        __assert_fail("cid >= 0 && cid < Ncore",
+        "upstream/src/cobra_prim.c", 703,
+        @ptrCast(@alignCast(&static_local___func__.__func__)));
         break :blk 0;
     }) != 0);
     if (@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly) != @as(c_int, 0)) {
@@ -1887,8 +2091,10 @@ pub export fn sanitycheck(arg_cid: c_int) c_int {
         while (j < (@as(c_int, 2) + @as(c_int, 1))) : (j += 1) {
             i = 0;
             while (i < @as(c_int, 256)) : (i += 1) {
-                pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@bitCast(@as(isize, @intCast(j)))][@bitCast(@as(isize, @intCast(i)))] =
-                null;
+                pre[@bitCast(@as(isize,
+        @intCast(cid)))].lex_range[@bitCast(@as(isize,
+        @intCast(j)))][@bitCast(@as(isize,
+        @intCast(i)))] = null;
             }
         }
     }
@@ -1913,33 +2119,55 @@ pub export fn process_line(arg_buf: [*c]u8, arg_cid: c_int) void {
         _ = printf("%s\n", buf);
         return;
     }
-    if (((((!(buf != null) or (@as(c_int, buf.*) == @as(c_int, '\n'))) or (@as(c_int, buf.*) == @as(c_int, '\x00'))) or (strstr(buf, "<built-in>") != null)) or (strstr(buf, "<command-line>") != null)) or (strlen(buf) > @sizeOf(@TypeOf(z)))) {
+    if (((((!(buf != null) or (@as(c_int,
+    buf.*) == @as(c_int, '\n'))) or (@as(c_int,
+    buf.*) == @as(c_int, '\x00'))) or
+    (strstr(buf, "<built-in>") != null))
+    or (strstr(buf, "<command-line>")
+    != null)) or (strlen(buf) > @sizeOf(@TypeOf(z))))
+    {
         return;
     }
     _ = ((cid >= @as(c_int, 0)) and (cid < Ncore)) or ((blk: {
-        __assert_fail("cid >= 0 && cid < Ncore", "upstream/src/cobra_prim.c",
-        747, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        __assert_fail("cid >= 0 && cid < Ncore",
+        "upstream/src/cobra_prim.c", 747,
+        @ptrCast(@alignCast(&static_local___func__.__func__)));
         break :blk 0;
     }) != 0);
     if (strncmp(buf, "line", strlen("line")) == @as(c_int, 0)) {
-        if (sscanf(buf, "line\t%d\t%s", &y, @as([*c]u8, @ptrCast(@alignCast(&z)))) == @as(c_int, 2)) {
+        if (sscanf(buf, "line\t%d\t%s",
+        &y, @as([*c]u8, @ptrCast(@alignCast(&z))))
+        == @as(c_int, 2)) {
             _ = (pre[@bitCast(@as(isize, @intCast(cid)))].lex_lineno == y) or ((blk: {
                 __assert_fail("Px.lex_lineno == y",
-                "upstream/src/cobra_prim.c", 751, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        "upstream/src/cobra_prim.c", 751,
+        @ptrCast(@alignCast(&static_local___func__.__func__)));
                 break :blk 0;
             }) != 0);
             n = strrchr(@ptrCast(@alignCast(buf)), '\t');
-            _ = strncpy(@ptrCast(@alignCast(&z)), n + @as(usize, @bitCast(@as(isize, @intCast(@as(c_int, 1))))),
-            @sizeOf(@TypeOf(z)) -% @as(c_ulong, 1));
-            _ = (strcmp(pre[@bitCast(@as(isize, @intCast(cid)))].lex_fname, @ptrCast(@alignCast(&z))) == @as(c_int, 0)) or ((blk: {
+            _ =
+        strncpy(@ptrCast(@alignCast(&z)),
+        n + @as(usize, @bitCast(@as(isize,
+        @intCast(@as(c_int, 1))))), @sizeOf(@TypeOf(z))
+        -% @as(c_ulong, 1));
+            _ =
+        (strcmp(pre[@bitCast(@as(isize, @intCast(cid)))].lex_fname,
+        @ptrCast(@alignCast(&z))) == @as(c_int,
+        0)) or ((blk: {
                 __assert_fail("strcmp(Px.lex_fname, z) == 0",
-                "upstream/src/cobra_prim.c", 754, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        "upstream/src/cobra_prim.c", 754,
+        @ptrCast(@alignCast(&static_local___func__.__func__)));
                 break :blk 0;
             }) != 0);
         }
         return;
     }
-    if (((no_headers != 0) and (strstr(pre[@bitCast(@as(isize, @intCast(cid)))].lex_fname, ".h") != null)) or (((@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_dontcare) != 0) and !(verbose != 0)) and !(no_cpp != 0))) {
+    if (((no_headers != 0) and (strstr(pre
+    [@bitCast(@as(isize, @intCast(cid)))].lex_fname,
+    ".h") != null)) or (((@as(c_int,
+    pre[@bitCast(@as(isize, @intCast(cid)))].lex_dontcare)
+    != 0) and !(verbose != 0)) and !(no_cpp
+    != 0))) {
         return;
     }
     if (@as(?*anyopaque, @ptrCast(@alignCast(blk: {
@@ -1968,7 +2196,9 @@ pub export fn rescan() void {
             ini_pre(n);
         }
     }
-    _ = memset(@ptrCast(@alignCast(pre)), 0, @as(c_ulong, @bitCast(@as(c_long, Ncore))) *% @sizeOf(Pre));
+    _ = memset(@ptrCast(@alignCast(pre)),
+    0, @as(c_ulong, @bitCast(@as(c_long,
+    Ncore))) *% @sizeOf(Pre));
     reset_fp();
     par_scan();
     clr_files();
@@ -2061,8 +2291,9 @@ pub fn already_there(arg_n: c_int, arg_s: [*c]const u8) callconv(.c) c_int {
     var r: [*c]Files = undefined;
     _ = &r;
     _ = ((n >= @as(c_int, 0)) and (n < @as(c_int, 256))) or ((blk: {
-        __assert_fail("n >= 0 && n < NHASH", "upstream/src/cobra_prim.c",
-        882, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        __assert_fail("n >= 0 && n < NHASH",
+        "upstream/src/cobra_prim.c", 882,
+        @ptrCast(@alignCast(&static_local___func__.__func__)));
         break :blk 0;
     }) != 0);
     {
@@ -2101,15 +2332,21 @@ pub export fn post_process(arg_fromscratch: c_int) void {
             j = 0;
             while (j < @as(c_int, 256)) : (j += 1) {
                 {
-                    r = pre[@bitCast(@as(isize, @intCast(cid)))].lex_files[@bitCast(@as(isize, @intCast(j)))];
+                    r =
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_files
+        [@bitCast(@as(isize, @intCast(j)))];
                     while (r != null) : (r = rnxt) {
                         rnxt = r.*.nxt;
-                        if ((!(r.*.first_token != null) or !(r.*.last_token != null)) or (already_there(j, r.*.s) != 0)) {
+                        if ((!(r.*.first_token
+        != null) or !(r.*.last_token != null))
+        or (already_there(j, r.*.s) != 0))
+        {
                             if (verbose > @as(c_int, 1)) {
-                                _ = printf("--%s (%p %p %d)\n",
-                                r.*.s, @as(?*anyopaque, @ptrCast(@alignCast(r.*.first_token))),
-                                @as(?*anyopaque, @ptrCast(@alignCast(r.*.last_token))),
-                                already_there(j, r.*.s));
+                                _
+        = printf("--%s (%p %p %d)\n", r.*.s,
+        @as(?*anyopaque, @ptrCast(@alignCast(r.*.first_token))),
+        @as(?*anyopaque, @ptrCast(@alignCast(r.*.last_token))),
+        already_there(j, r.*.s));
                             }
                             if (fromscratch != 0) {
                                 Nfiles += 1;
@@ -2125,8 +2362,9 @@ pub export fn post_process(arg_fromscratch: c_int) void {
                                     if (Ncore > @as(c_int, 1)) {
                                         _ = printf("%d: ", cid);
                                     }
-                                    _ = fprintf(stderr,
-                                    "warning: %s unbalanced pairs: {}\n", r.*.s);
+                                
+           _ = fprintf(stderr, "warning: %s unbalanced pairs: {}\n",
+        r.*.s);
                                 }
                                 c_imbalance += 1;
                             }
@@ -2145,8 +2383,9 @@ pub export fn post_process(arg_fromscratch: c_int) void {
                         }
                     }
                 }
-                pre[@bitCast(@as(isize, @intCast(cid)))].lex_files[@bitCast(@as(isize, @intCast(j)))] =
-                null;
+                pre[@bitCast(@as(isize,
+        @intCast(cid)))].lex_files[@bitCast(@as(isize,
+        @intCast(j)))] = null;
             }
         }
     }
@@ -2157,14 +2396,23 @@ pub export fn post_process(arg_fromscratch: c_int) void {
         fix_imbalance();
     }
     if (!(fromscratch != 0)) {
-        _ = ((@as(?*anyopaque, @ptrCast(@alignCast(prim))) != @as(?*anyopaque, null)) and (@as(?*anyopaque, @ptrCast(@alignCast(plst))) != @as(?*anyopaque, null))) or ((blk: {
+        _ =
+        ((@as(?*anyopaque, @ptrCast(@alignCast(prim)))
+        != @as(?*anyopaque, null)) and (@as(?*anyopaque,
+        @ptrCast(@alignCast(plst))) != @as(?*anyopaque,
+        null))) or ((blk: {
             __assert_fail("prim != NULL && plst != NULL",
-            "upstream/src/cobra_prim.c", 956, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        "upstream/src/cobra_prim.c", 956,
+        @ptrCast(@alignCast(&static_local___func__.__func__)));
             break :blk 0;
         }) != 0);
-        _ = (@as(?*anyopaque, @ptrCast(@alignCast(pre[@as(c_int, 0)].lex_prim))) != @as(?*anyopaque, null)) or ((blk: {
+        _ =
+        (@as(?*anyopaque, @ptrCast(@alignCast(pre
+        [@as(c_int, 0)].lex_prim))) != @as(?*anyopaque,
+        null)) or ((blk: {
             __assert_fail("pre[0].lex_prim != NULL",
-            "upstream/src/cobra_prim.c", 957, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        "upstream/src/cobra_prim.c", 957,
+        @ptrCast(@alignCast(&static_local___func__.__func__)));
             break :blk 0;
         }) != 0);
         plst.*.nxt = pre[@as(c_int, 0)].lex_prim;
@@ -2186,14 +2434,16 @@ pub export fn post_process(arg_fromscratch: c_int) void {
                 if (!(pre[@bitCast(@as(isize, @intCast(cid)))].lex_prim != null)) {
                     _ = !(pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst != null) or ((blk: {
                         __assert_fail("!Px.lex_plst",
-                        "upstream/src/cobra_prim.c", 967, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        "upstream/src/cobra_prim.c", 967,
+        @ptrCast(@alignCast(&static_local___func__.__func__)));
                         break :blk 0;
                     }) != 0);
                     continue;
                 }
                 if (verbose > @as(c_int, 1)) {
-                    _ = printf("%d\t%d --> %d\n", cid,
-                    plst.*.seq, pre[@bitCast(@as(isize, @intCast(cid)))].lex_prim.*.seq);
+                    _ =
+        printf("%d\t%d --> %d\n", cid, plst.*.seq,
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_prim.*.seq);
                 }
                 plst.*.nxt = pre[@bitCast(@as(isize, @intCast(cid)))].lex_prim;
                 if (plst.*.nxt != null) {
@@ -2211,9 +2461,9 @@ pub export fn post_process(arg_fromscratch: c_int) void {
             while (cid < Ncore) : (cid += 1) {
                 count += pre[@bitCast(@as(isize, @intCast(cid)))].lex_count;
                 if (verbose > @as(c_int, 1)) {
-                    _ = printf("%d\t%d\t%d\n", cid,
-                    pre[@bitCast(@as(isize, @intCast(cid)))].lex_count,
-                    count);
+                    _ =
+        printf("%d\t%d\t%d\n", cid, pre[@bitCast(@as(isize,
+        @intCast(cid)))].lex_count, count);
                 }
             }
         }
@@ -2280,9 +2530,11 @@ pub const __x86_64__ = @as(c_int, 1);
 pub const __x86_64 = @as(c_int, 1);
 pub const __SEG_GS = @as(c_int, 1);
 pub const __SEG_FS = @as(c_int, 1);
-pub const __seg_gs = @compileError("unable to translate macro: undefined identifier `address_space`");
+pub const __seg_gs = @compileError("unable to translate macro: undefined " ++
+"identifier `address_space`");
 // <builtin>:33:9
-pub const __seg_fs = @compileError("unable to translate macro: undefined identifier `address_space`");
+pub const __seg_fs = @compileError("unable to translate macro: undefined " ++
+"identifier `address_space`");
 // <builtin>:34:9
 pub const __FXSR__ = @as(c_int, 1);
 pub const __SSE2__ = @as(c_int, 1);
@@ -2365,11 +2617,13 @@ pub const __SIZEOF_INT128__ = @as(c_int, 16);
 pub const __INTPTR_TYPE__ = c_long;
 pub const __UINTPTR_TYPE__ = c_ulong;
 pub const __INTMAX_TYPE__ = c_long;
-pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `L`");
+pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
+"identifier `L`");
 // <builtin>:116:9
 pub const __INTMAX_C = __helpers.l_suffix;
 pub const __UINTMAX_TYPE__ = c_ulong;
-pub const __UINTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `UL`");
+pub const __UINTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
+"identifier `UL`");
 // <builtin>:119:9
 pub const __UINTMAX_C = __helpers.ul_suffix;
 pub const __PTRDIFF_TYPE__ = c_long;
@@ -2437,7 +2691,8 @@ pub const __UINT32_FMTo__ = "o";
 pub const __UINT32_FMTu__ = "u";
 pub const __UINT32_FMTx__ = "x";
 pub const __UINT32_FMTX__ = "X";
-pub const __UINT32_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `U`");
+pub const __UINT32_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
+"identifier `U`");
 // <builtin>:170:9
 pub const __UINT32_C = __helpers.u_suffix;
 pub const __UINT32_MAX__ = __helpers.promote_int_literal(c_uint, 4294967295, .decimal);
@@ -2447,7 +2702,8 @@ pub const __UINT64_FMTo__ = "lo";
 pub const __UINT64_FMTu__ = "lu";
 pub const __UINT64_FMTx__ = "lx";
 pub const __UINT64_FMTX__ = "lX";
-pub const __UINT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `UL`");
+pub const __UINT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined " ++
+"identifier `UL`");
 // <builtin>:179:9
 pub const __UINT64_C = __helpers.ul_suffix;
 pub const __UINT64_MAX__ = __helpers.promote_int_literal(c_ulong, 18446744073709551615, .decimal);
@@ -2519,13 +2775,15 @@ pub const UINT_FAST32_FMTu__ = "u";
 pub const UINT_FAST32_FMTx__ = "x";
 pub const UINT_FAST32_FMTX__ = "X";
 pub const __INT_LEAST64_TYPE__ = c_long;
-pub const __INT_LEAST64_MAX__ = __helpers.promote_int_literal(c_long,
+pub const __INT_LEAST64_MAX__ =
+__helpers.promote_int_literal(c_long,
 9223372036854775807, .decimal);
 pub const __INT_LEAST64_WIDTH__ = @as(c_int, 64);
 pub const INT_LEAST64_FMTd__ = "ld";
 pub const INT_LEAST64_FMTi__ = "li";
 pub const __UINT_LEAST64_TYPE__ = c_ulong;
-pub const __UINT_LEAST64_MAX__ = __helpers.promote_int_literal(c_ulong,
+pub const __UINT_LEAST64_MAX__ =
+__helpers.promote_int_literal(c_ulong,
 18446744073709551615, .decimal);
 pub const UINT_LEAST64_FMTo__ = "lo";
 pub const UINT_LEAST64_FMTu__ = "lu";
@@ -2537,7 +2795,8 @@ pub const __INT_FAST64_WIDTH__ = @as(c_int, 64);
 pub const INT_FAST64_FMTd__ = "ld";
 pub const INT_FAST64_FMTi__ = "li";
 pub const __UINT_FAST64_TYPE__ = c_ulong;
-pub const __UINT_FAST64_MAX__ = __helpers.promote_int_literal(c_ulong,
+pub const __UINT_FAST64_MAX__ =
+__helpers.promote_int_literal(c_ulong,
 18446744073709551615, .decimal);
 pub const UINT_FAST64_FMTo__ = "lo";
 pub const UINT_FAST64_FMTu__ = "lu";

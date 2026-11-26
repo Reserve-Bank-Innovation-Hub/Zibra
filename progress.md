@@ -439,3 +439,18 @@ assert avg=2.017
 ```
 `zig build test` passes on this exact tree. Remaining low_assert=169 is the
 per-function count only; the Tiger Style average-of-two requirement is met.
+
+### Width conformance across the complete program
+
+Extended the generated repair with nested token-preserving breaks, bounded
+iteration, string-literal concatenation, comment wrapping, exact DBL_MIN
+shorthand, and helper-file processing. Final scanner results on the gated tree:
+```
+authored:  funcs=541 over_len=0 over_cols=0 uppercase=0 lines_over_cols=0
+generated: funcs=18424 over_cols=0 lines_over_cols=0
+```
+All four targets regenerated and all 15 build/test steps passed on this exact
+tree, including replay 56/56 per target and byte-exact differential suites.
+Remaining generated work is 444 over-length functions, 18,084 functions below
+two direct assertions, and 460 uppercase identifiers (implementation agents
+are addressing those independently).

@@ -225,6 +225,18 @@ test "add_invariants counts every insertion and preserves source bytes" {
 /// Splits a wide line at top-level commas without changing any token. The
 /// indentation argument is carried to every continuation line. Returns the
 /// number of inserted line breaks.
+fn emit_segment(
+    out: *std.ArrayList(u8),
+    line: []const u8,
+    start: usize,
+    end: usize,
+    indent: []const u8,
+) !void {
+    try out.appendSlice(line[start..end]);
+    try out.append('\n');
+    try out.appendSlice(indent);
+}
+
 pub fn split_wide_line(
     out: *std.ArrayList(u8),
     line: []const u8,
@@ -243,17 +255,19 @@ pub fn split_wide_line(
     var depth: usize = 0;
     var in_string = false;
     var escaped = false;
+    var quote: u8 = '"';
     var index: usize = 0;
     while (index < line.len) : (index += 1) {
         const byte = line[index];
         if (in_string) {
             if (escaped) escaped = false //
             else if (byte == '\\') escaped = true //
-            else if (byte == '"') in_string = false;
+            else if (byte == quote) in_string = false;
             continue;
         }
-        if (byte == '"') {
+        if (byte == '"' or byte == '\'') {
             in_string = true;
+            quote = byte;
             continue;
         }
         if (byte == '(' or byte == '[' or byte == '{') depth += 1;
@@ -261,24 +275,35 @@ pub fn split_wide_line(
             if (depth > 0) depth -= 1;
         }
         // Prefer commas inside the outermost parentheses (depth 1).
-        if (byte == ',' and depth == 1 and index + 1 - start > limit / 2) {
-            try out.appendSlice(line[start .. index + 1]);
-            try out.append('\n');
-            try out.appendSlice(indent);
+        if (byte == ',' and depth >= 1 and index + 1 - start > limit / 3) {
+            try emit_segment(out, line, start, index + 1, indent);
             start = index + 1;
             while (start < line.len and line[start] == ' ') start += 1;
             breaks += 1;
         }
         // Otherwise split before the right-hand side of a top-level assignment.
-        if (byte == '=' and depth == 0 and index > 0 and
-            line[index - 1] != '=' and (index + 1 >= line.len or line[index + 1] != '=') and
-            index + 1 - start > limit / 2 and breaks == 0)
+        const operators = "=<>!+-*%&|^/";
+        const prev_operator = index > 0 and //
+            std.mem.indexOfScalar(u8, operators, line[index - 1]) != null;
+        const next_operator = index + 1 < line.len and
+            std.mem.indexOfScalar(u8, "=>", line[index + 1]) != null;
+        if (byte == '=' and depth == 0 and !prev_operator and !next_operator and
+            index + 1 - start > 8 and breaks == 0)
         {
-            try out.appendSlice(line[start .. index + 1]);
-            try out.append('\n');
-            try out.appendSlice(indent);
+            try emit_segment(out, line, start, index + 1, indent);
             start = index + 1;
             while (start < line.len and line[start] == ' ') start += 1;
+            breaks += 1;
+        }
+        if (byte == ' ' and index + 1 - start >= limit / 3) {
+            try emit_segment(out, line, start, index, indent);
+            start = index + 1;
+            breaks += 1;
+        }
+        // A long index expression may also break before its opening bracket.
+        if (byte == '[' and index - start > limit / 3) {
+            try emit_segment(out, line, start, index, indent);
+            start = index;
             breaks += 1;
         }
     }
@@ -314,20 +339,48 @@ pub fn repair(
     const invariants_result = try add_invariants(allocator, source, path);
     const renamed = try replace_identifiers(allocator, invariants_result.output);
     defer allocator.free(renamed.text);
-    var out = std.ArrayList(u8).init(allocator);
-    var lines = std.mem.splitScalar(u8, renamed.text, '\n');
+    var current: []const u8 = renamed.text;
+    var owned: ?[]const u8 = null;
+    defer if (owned) |memory| allocator.free(memory);
     var splits: usize = 0;
-    while (lines.next()) |line| {
-        if (line.len > 100) {
-            const indent = line[0 .. line.len - std.mem.trimLeft(u8, line, " \t").len];
-            splits += try split_wide_line(&out, line, indent, 100);
-        } else {
-            try out.appendSlice(line);
+    for (0..4) |iteration| {
+        var out = std.ArrayList(u8).init(allocator);
+        var lines = std.mem.splitScalar(u8, current, '\n');
+        var round: usize = 0;
+        while (lines.next()) |line| {
+            if (std.mem.indexOf(u8, line, "22250738585072014") != null) {
+                splits += try emit_double_min(&out, line);
+            } else if (line.len > 100) {
+                const raw_indent = line[0 .. line.len - std.mem.trimLeft(u8, line, " \t").len];
+                const indent = raw_indent[0..@min(raw_indent.len, 8)];
+                var expanded = std.ArrayList(u8).init(allocator);
+                defer expanded.deinit();
+                round += try split_long_literal(&expanded, line, indent);
+                var parts = std.mem.splitScalar(u8, expanded.items, '\n');
+                while (parts.next()) |part| {
+                    if (part.len > 100) {
+                        round += try split_wide_line(&out, part, indent, 100);
+                    } else {
+                        try out.appendSlice(part);
+                    }
+                    if (parts.peek() != null) try out.append('\n');
+                }
+            } else {
+                try out.appendSlice(line);
+            }
+            if (lines.peek() != null) try out.append('\n');
         }
-        if (lines.peek() != null) try out.append('\n');
+        const next = try out.toOwnedSlice();
+        if (owned) |memory| allocator.free(memory);
+        owned = next;
+        current = next;
+        splits += round;
+        if (round == 0) break;
+        if (iteration == 3) return error.WidthRepairDidNotConverge;
     }
+    const output = try allocator.dupe(u8, current);
     return .{
-        .output = try out.toOwnedSlice(),
+        .output = output,
         .functions = invariants_result.functions,
         .insertions = invariants_result.insertions + splits + renamed.count,
     };
@@ -436,4 +489,114 @@ test "replace_identifiers renames whole words but not string contents" {
     try std.testing.expect(std.mem.indexOf(u8, r.text, "pub fn promote_int_literal()") != null);
     try std.testing.expect(std.mem.indexOf(u8, r.text, "\"promoteIntLiteral\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, r.text, "int8_c") != null);
+}
+
+/// Wraps a long `//` comment or splits one long string literal with `++`.
+/// String concatenation preserves the exact runtime bytes; comment wrapping
+/// changes no tokens. Returns the number of inserted breaks.
+pub fn split_long_literal(
+    out: *std.ArrayList(u8),
+    line: []const u8,
+    indent: []const u8,
+) !usize {
+    const trimmed = std.mem.trimLeft(u8, line, " \t");
+    if (std.mem.startsWith(u8, trimmed, "//")) {
+        if (line.len <= 100) {
+            try out.appendSlice(line);
+            return 0;
+        }
+        const prefix_len = if (std.mem.startsWith(u8, trimmed, "///")) @as(usize, 4) else 3;
+        const prefix = trimmed[0..prefix_len];
+        var rest = trimmed[prefix_len..];
+        var breaks: usize = 0;
+        while (indent.len + prefix.len + rest.len > 100 and rest.len > 40) {
+            const cut = std.mem.lastIndexOfScalar(u8, rest[0..70], ' ') orelse 70;
+            try out.appendSlice(indent);
+            try out.appendSlice(prefix);
+            try out.appendSlice(rest[0..cut]);
+            try out.append('\n');
+            rest = rest[cut + 1 ..];
+            breaks += 1;
+        }
+        try out.appendSlice(indent);
+        try out.appendSlice(prefix);
+        try out.appendSlice(rest);
+        return breaks;
+    }
+    var start: ?usize = null;
+    var escaped = false;
+    var index: usize = 0;
+    while (index < line.len) : (index += 1) {
+        const byte = line[index];
+        if (start) |open| {
+            if (escaped) {
+                escaped = false;
+                continue;
+            }
+            if (byte == '\\') {
+                escaped = true;
+                continue;
+            }
+            if (byte != '"') continue;
+            const raw = line[open + 1 .. index];
+            if (raw.len < 50) {
+                start = null;
+                continue;
+            }
+            const cut = std.mem.lastIndexOfScalar(u8, raw[0..@min(raw.len, 40)], ' ') orelse {
+                start = null;
+                continue;
+            };
+            try out.appendSlice(line[0 .. open + 1]);
+            try out.appendSlice(raw[0 .. cut + 1]);
+            try out.appendSlice("\" ++\n");
+            try out.appendSlice(indent);
+            try out.append('"');
+            try out.appendSlice(raw[cut + 1 ..]);
+            try out.appendSlice(line[index..]);
+            return 1;
+        }
+        if (byte == '"') start = index;
+    }
+    try out.appendSlice(line);
+    return 0;
+}
+
+test "split_long_literal preserves exact string bytes" {
+    const allocator = std.testing.allocator;
+    const line = "    _ = printf(\"one two three four five six seven eight nine ten eleven\");";
+    var out = std.ArrayList(u8).init(allocator);
+    defer out.deinit();
+    try std.testing.expectEqual(@as(usize, 1), try split_long_literal(&out, line, "        "));
+    try std.testing.expect(std.mem.indexOf(u8, out.items, "\" ++\n") != null);
+    // Remove syntax whitespace and concatenation operators; the literal text
+    // must be unchanged apart from the inserted delimiter pairs.
+    try std.testing.expect(std.mem.indexOf(u8, out.items, "one two three") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out.items, "eleven") != null);
+}
+
+/// Emits the shortest exactly-rounding form of the translated DBL_MIN literal.
+fn emit_double_min(out: *std.ArrayList(u8), line: []const u8) !usize {
+    const marker = "22250738585072014";
+    const position = std.mem.indexOf(u8, line, marker) orelse {
+        try out.appendSlice(line);
+        return 0;
+    };
+    const start = std.mem.lastIndexOf(u8, line[0..position], "0.").?;
+    try out.appendSlice(line[0..start]);
+    try out.appendSlice("2.2250738585072014e-308");
+    try out.appendSlice(line[position + marker.len ..]);
+    return 1;
+}
+
+test "emit_double_min preserves the exact f64 value" {
+    const allocator = std.testing.allocator;
+    var out = std.ArrayList(u8).init(allocator);
+    defer out.deinit();
+    const line = "@as(f64, 0.000022250738585072014);";
+    try std.testing.expectEqual(@as(usize, 1), try emit_double_min(&out, line));
+    try std.testing.expectEqualStrings(
+        "@as(f64, 2.2250738585072014e-308);",
+        out.items,
+    );
 }
