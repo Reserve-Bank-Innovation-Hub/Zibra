@@ -51,7 +51,7 @@ fn restore_platform_aliases(
     macho: bool,
 ) !Aliases {
     var aliases = try collect_asm_labels(allocator, source, macho);
-    var tree = try Ast.parse(allocator, input, .zig);
+    var tree = try Ast.parse(allocator, input, .{});
     defer tree.deinit(allocator);
     if (tree.errors.len != 0) return error.InvalidTranslatedDarwinZig;
     var rewrite: AliasRewrite = .{
@@ -59,8 +59,8 @@ fn restore_platform_aliases(
         .tree = &tree,
         .input = input,
         .macho = macho,
-        .output = std.ArrayList(u8).init(allocator),
-        .footer = std.ArrayList(u8).init(allocator),
+        .output = .empty,
+        .footer = .empty,
     };
     for (tree.rootDecls()) |node| try rewrite.declaration(&aliases, node);
     var entries = aliases.iterator();
@@ -77,8 +77,8 @@ fn restore_platform_aliases(
     // Each alias matches exactly one declaration, which is renamed, kept as a
     // compile error, or already correct.
     assert(rewrite.renamed + rewrite.unavailable <= aliases.count());
-    try rewrite.output.appendSlice(input[rewrite.position..]);
-    try rewrite.output.appendSlice(rewrite.footer.items);
+    try rewrite.output.appendSlice(allocator, input[rewrite.position..]);
+    try rewrite.output.appendSlice(allocator, rewrite.footer.items);
     return .{
         .output = rewrite.output.items,
         .declarations = aliases.count(),
@@ -196,13 +196,14 @@ fn parse_asm_label(
 ) ![]const u8 {
     assert(open > 0);
     if (!std.mem.eql(u8, token_text(source, tokens[open]), "(")) return error.InvalidAsmLabel;
-    var label = std.ArrayList(u8).init(allocator);
+    var label: std.ArrayList(u8) = .empty;
     var cursor = open + 1;
     while (cursor < tokens.len) : (cursor += 1) {
         const literal = token_text(source, tokens[cursor]);
         if (std.mem.eql(u8, literal, ")")) break;
         if (!std.mem.startsWith(u8, literal, "\"")) return error.NonliteralAsmLabel;
-        try label.appendSlice(try std.zig.string_literal.parseAlloc(allocator, literal));
+        const parsed = try std.zig.string_literal.parseAlloc(allocator, literal);
+        try label.appendSlice(allocator, parsed);
     }
     assert(cursor <= tokens.len);
     return label.items;
@@ -221,7 +222,7 @@ const AliasRewrite = struct {
     unavailable: usize = 0,
 
     fn declaration(rewrite: *AliasRewrite, aliases: *AliasMap, node: Ast.Node.Index) !void {
-        assert(node < rewrite.tree.nodes.len);
+        assert(@backingInt(node) < rewrite.tree.nodes.len);
         const tree = rewrite.tree;
         var buffer: [1]Ast.Node.Index = undefined;
         const proto = tree.fullFnProto(&buffer, node);
@@ -275,10 +276,11 @@ const AliasRewrite = struct {
         assert(rewrite.macho);
         const start = rewrite.tree.tokens.items(.start)[token];
         assert(rewrite.position <= start);
-        try rewrite.output.appendSlice(rewrite.input[rewrite.position..start]);
-        try rewrite.output.writer().print("{}", .{std.zig.fmtId(symbol)});
+        const allocator = rewrite.allocator;
+        try rewrite.output.appendSlice(allocator, rewrite.input[rewrite.position..start]);
+        try rewrite.output.print(allocator, "{f}", .{std.zig.fmtId(symbol)});
         rewrite.position = start + rewrite.tree.tokenSlice(token).len;
-        try rewrite.footer.writer().print("\npub const {} = {};\n", .{
+        try rewrite.footer.print(allocator, "\npub const {f} = {f};\n", .{
             std.zig.fmtId(name),
             std.zig.fmtId(symbol),
         });
@@ -293,20 +295,24 @@ const AliasRewrite = struct {
         symbol: []const u8,
     ) !void {
         assert(!rewrite.macho);
-        if (proto.ast.callconv_expr != 0) return error.UnsupportedCoffAliasCallingConvention;
+        if (proto.ast.callconv_expr != .none) return error.UnsupportedCoffAliasCallingConvention;
         const tree = rewrite.tree;
         const input = rewrite.input;
         const starts = tree.tokens.items(.start);
         const start = starts[proto.firstToken()];
-        const return_last = tree.lastToken(proto.ast.return_type);
-        const return_start = starts[tree.firstToken(proto.ast.return_type)];
+        // A prototype without a return type kept node 0 before Ast typed the
+        // field as an optional index, so `.root` preserves that reading.
+        const return_node = proto.ast.return_type.unwrap() orelse .root;
+        const return_last = tree.lastToken(return_node);
+        const return_start = starts[tree.firstToken(return_node)];
         const return_end = starts[return_last] + tree.tokenSlice(return_last).len;
         assert(rewrite.position <= start);
         assert(start < return_start and return_start < return_end);
-        try rewrite.output.appendSlice(input[rewrite.position..start]);
-        const format = "pub const {} = @extern(*const fn {s}callconv(.c) {s}, " ++
+        const allocator = rewrite.allocator;
+        try rewrite.output.appendSlice(allocator, input[rewrite.position..start]);
+        const format = "pub const {f} = @extern(*const fn {s}callconv(.c) {s}, " ++
             ".{{ .name = \"{s}\" }});";
-        try rewrite.output.writer().print(format, .{
+        try rewrite.output.print(allocator, format, .{
             std.zig.fmtId(name),
             input[starts[proto.lparen]..return_start],
             input[return_start..return_end],
@@ -323,7 +329,10 @@ const AliasRewrite = struct {
 
 fn is_unresolved_prototype(tree: *const Ast, variable: Ast.full.VarDecl) bool {
     const unresolved = "@compileError(\"unable to resolve prototype of function\")";
-    return std.mem.eql(u8, tree.getNodeSource(variable.ast.init_node), unresolved);
+    // A variable without an initializer kept node 0 before Ast typed the field
+    // as an optional index, so `.root` preserves that reading.
+    const init_node = variable.ast.init_node.unwrap() orelse .root;
+    return std.mem.eql(u8, tree.getNodeSource(init_node), unresolved);
 }
 
 /// A Clang builtin replaced by an ordinary extern declaration for translation.
@@ -417,8 +426,8 @@ fn fortified_replacement(builtin: FortifiedBuiltin) []const u8 {
 
 pub fn prepare(allocator: Allocator, input: []const u8) ![]const u8 {
     const tokens = try tokenize(allocator, input);
-    var output = std.ArrayList(u8).init(allocator);
-    var declarations = std.ArrayList(u8).init(allocator);
+    var output: std.ArrayList(u8) = .empty;
+    var declarations: std.ArrayList(u8) = .empty;
     // Each declaration is emitted once, in order of first use.
     // 0.17 removed array multiplication; @splat works on both toolchains.
     var declared: [fortified_builtins.len]bool = @splat(false);
@@ -431,10 +440,10 @@ pub fn prepare(allocator: Allocator, input: []const u8) ![]const u8 {
             if (try object_size_side_effects(input, tokens, index)) |call| {
                 if (!unknown_declared) {
                     unknown_declared = true;
-                    try declarations.appendSlice(object_size_unknown_declaration);
+                    try declarations.appendSlice(allocator, object_size_unknown_declaration);
                 }
-                try output.appendSlice(input[position..token.start]);
-                try output.writer().print("__zibra_object_size_unknown({s})", .{call.mode});
+                try output.appendSlice(allocator, input[position..token.start]);
+                try output.print(allocator, "__zibra_object_size_unknown({s})", .{call.mode});
                 assert(call.end > token.end);
                 position = call.end;
                 continue;
@@ -451,14 +460,17 @@ pub fn prepare(allocator: Allocator, input: []const u8) ![]const u8 {
         };
         if (!declared[builtin_index]) {
             declared[builtin_index] = true;
-            try declarations.appendSlice(fortified_builtins[builtin_index].declaration);
+            try declarations.appendSlice(
+                allocator,
+                fortified_builtins[builtin_index].declaration,
+            );
         }
-        try output.appendSlice(input[position..token.start]);
-        try output.appendSlice(fortified_replacement(fortified_builtins[builtin_index]));
+        try output.appendSlice(allocator, input[position..token.start]);
+        try output.appendSlice(allocator, fortified_replacement(fortified_builtins[builtin_index]));
         position = token.end;
     }
     assert(position <= input.len);
-    try output.appendSlice(input[position..]);
+    try output.appendSlice(allocator, input[position..]);
     return std.mem.concat(allocator, u8, &.{ declarations.items, output.items });
 }
 
@@ -468,8 +480,8 @@ pub fn fix(allocator: Allocator, input: []const u8, source_path: []const u8) ![]
     repaired = try replace_marker_builtins(allocator, repaired);
     repaired = try fix_semaphore_sentinels(allocator, repaired, source_path);
     const needle = "pub extern fn __zibra_object_size(?*const anyopaque, c_int) c_ulong;";
-    if (std.mem.indexOf(u8, repaired, "pub extern fn __zibra_object_size(")) |start| {
-        const end = std.mem.indexOfScalarPos(u8, repaired, start, ';').? + 1;
+    if (std.mem.find(u8, repaired, "pub extern fn __zibra_object_size(")) |start| {
+        const end = std.mem.findScalarPos(u8, repaired, start, ';').? + 1;
         const actual = repaired[start..end];
         // The exact declaration is checked after the first target translation;
         // no marker may survive into a binary as an external function.
@@ -478,10 +490,11 @@ pub fn fix(allocator: Allocator, input: []const u8, source_path: []const u8) ![]
             return error.UnexpectedObjectSizeDeclaration;
         }
         if (std.mem.count(u8, repaired, needle) != 1) return error.DuplicateObjectSizeDeclaration;
-        const preserved = try preserve_object_types(allocator, try allocator.dupeZ(u8, repaired));
+        const sentinel = try allocator.dupeSentinel(u8, repaired, 0);
+        const preserved = try preserve_object_types(allocator, sentinel);
         return std.mem.replaceOwned(u8, allocator, preserved, needle, object_size);
     }
-    assert(std.mem.indexOf(u8, repaired, needle) == null);
+    assert(std.mem.find(u8, repaired, needle) == null);
     return repaired;
 }
 
@@ -494,7 +507,7 @@ fn fix_signal_prototype(allocator: Allocator, input: []const u8) ![]const u8 {
     const signal_fixed = "pub extern fn signal(c_int, " ++
         "?*align(1) const fn (c_int) callconv(.c) void) " ++
         "?*align(1) const fn (c_int) callconv(.c) void;";
-    if (std.mem.indexOf(u8, input, "pub extern fn signal(") == null) return input;
+    if (std.mem.find(u8, input, "pub extern fn signal(") == null) return input;
     if (std.mem.count(u8, input, signal_decl) != 1) return error.DarwinSignalPrototypeChanged;
     const repaired = try std.mem.replaceOwned(u8, allocator, input, signal_decl, signal_fixed);
     assert(std.mem.count(u8, repaired, signal_fixed) >= 1);
@@ -612,19 +625,19 @@ const ObjectSizeEdit = struct { start: usize, end: usize, text: []const u8 };
 
 /// Rewrite object-size calls so the inline helpers observe the C operand type.
 fn preserve_object_types(allocator: Allocator, input: [:0]const u8) ![]const u8 {
-    var tree = try Ast.parse(allocator, input, .zig);
+    var tree = try Ast.parse(allocator, input, .{});
     defer tree.deinit(allocator);
     if (tree.errors.len != 0) return error.InvalidObjectSizeZig;
-    var edits = std.ArrayList(ObjectSizeEdit).init(allocator);
+    var edits: std.ArrayList(ObjectSizeEdit) = .empty;
     for (0..tree.nodes.len) |index| {
         var buffer: [1]Ast.Node.Index = undefined;
-        const call_node: Ast.Node.Index = @intCast(index);
+        const call_node: Ast.Node.Index = @fromBackingInt(@intCast(index));
         const call = tree.fullCall(&buffer, call_node) orelse continue;
         if (!std.mem.eql(u8, tree.getNodeSource(call.ast.fn_expr), "__zibra_object_size")) continue;
         if (call.ast.params.len != 2) return error.InvalidObjectSizeCall;
         if (try object_size_edit(allocator, &tree, call_node, call)) |edit| {
             assert(edit.start < edit.end);
-            try edits.append(edit);
+            try edits.append(allocator, edit);
         }
     }
     std.mem.sort(ObjectSizeEdit, edits.items, {}, struct {
@@ -632,28 +645,28 @@ fn preserve_object_types(allocator: Allocator, input: [:0]const u8) ![]const u8 
             return left.start < right.start;
         }
     }.less_than);
-    var output = std.ArrayList(u8).init(allocator);
+    var output: std.ArrayList(u8) = .empty;
     var cursor: usize = 0;
     for (edits.items) |edit| {
         if (edit.start < cursor) return error.OverlappingObjectSizeEdits;
-        try output.appendSlice(input[cursor..edit.start]);
-        try output.appendSlice(edit.text);
+        try output.appendSlice(allocator, input[cursor..edit.start]);
+        try output.appendSlice(allocator, edit.text);
         cursor = edit.end;
     }
     assert(cursor <= input.len);
-    try output.appendSlice(input[cursor..]);
+    try output.appendSlice(allocator, input[cursor..]);
     return output.items;
 }
 
 fn node_end(tree: *const Ast, node: Ast.Node.Index) usize {
     assert(tree.nodes.len > 0);
-    assert(node < tree.nodes.len);
+    assert(@backingInt(node) < tree.nodes.len);
     const last = tree.lastToken(node);
     return tree.tokens.items(.start)[last] + tree.tokenSlice(last).len;
 }
 
 fn node_start(tree: *const Ast, node: Ast.Node.Index) usize {
-    assert(node < tree.nodes.len);
+    assert(@backingInt(node) < tree.nodes.len);
     assert(tree.tokens.len > 0);
     return tree.tokens.items(.start)[tree.firstToken(node)];
 }
@@ -667,25 +680,26 @@ fn object_size_edit(
     call_node: Ast.Node.Index,
     call: Ast.full.Call,
 ) !?ObjectSizeEdit {
-    assert(call_node < tree.nodes.len);
+    assert(@backingInt(call_node) < tree.nodes.len);
     assert(call.ast.params.len == 2);
     const argument = call.ast.params[0];
     const node = uncast(tree, argument);
-    const data = tree.nodes.items(.data)[node];
-    const tag = tree.nodes.items(.tag)[node];
+    const tags = tree.nodes.items(.tag);
+    const data = tree.nodes.items(.data)[@backingInt(node)];
+    const tag = tags[@backingInt(node)];
     const mode = tree.getNodeSource(call.ast.params[1]);
     const replacement: ?[]const u8 = if (tag == .add)
         try std.fmt.allocPrint(allocator, "__zibra_object_size_offset({s}, {s}, {s})", .{
-            tree.getNodeSource(uncast(tree, data.lhs)),
-            tree.getNodeSource(data.rhs),
+            tree.getNodeSource(uncast(tree, data.node_and_node[0])),
+            tree.getNodeSource(data.node_and_node[1]),
             mode,
         })
-    else if (tag == .address_of and tree.nodes.items(.tag)[data.lhs] == .array_access) value: {
-        const access = tree.nodes.items(.data)[data.lhs];
+    else if (tag == .address_of and tags[@backingInt(data.node)] == .array_access) value: {
+        const access = tree.nodes.items(.data)[@backingInt(data.node)].node_and_node;
         const format = "__zibra_object_size_index(&{s}, {s}, {s})";
         break :value try std.fmt.allocPrint(allocator, format, .{
-            tree.getNodeSource(access.lhs),
-            tree.getNodeSource(access.rhs),
+            tree.getNodeSource(access[0]),
+            tree.getNodeSource(access[1]),
             mode,
         });
     } else null;
@@ -707,19 +721,19 @@ fn object_size_edit(
 /// Strip `@ptrCast`, `@alignCast` and `@as` wrappers. The syntax tree is
 /// acyclic, so the chain of operands is bounded by the node count.
 fn uncast(tree: *const Ast, argument: Ast.Node.Index) Ast.Node.Index {
-    assert(argument < tree.nodes.len);
+    assert(@backingInt(argument) < tree.nodes.len);
     var node = argument;
     for (0..tree.nodes.len) |_| {
-        if (tree.nodes.items(.tag)[node] != .builtin_call_two) break;
-        const builtin = tree.tokenSlice(tree.nodes.items(.main_token)[node]);
-        const data = tree.nodes.items(.data)[node];
+        if (tree.nodes.items(.tag)[@backingInt(node)] != .builtin_call_two) break;
+        const builtin = tree.tokenSlice(tree.nodes.items(.main_token)[@backingInt(node)]);
+        const operands = tree.nodes.items(.data)[@backingInt(node)].opt_node_and_opt_node;
         if (std.mem.eql(u8, builtin, "@ptrCast") or std.mem.eql(u8, builtin, "@alignCast")) {
-            node = data.lhs;
+            node = operands[0].unwrap().?;
         } else if (std.mem.eql(u8, builtin, "@as")) {
-            node = data.rhs;
+            node = operands[1].unwrap().?;
         } else break;
     } else unreachable; // A longer operand chain would require a cycle.
-    assert(node < tree.nodes.len);
+    assert(@backingInt(node) < tree.nodes.len);
     return node;
 }
 
@@ -797,8 +811,8 @@ test "fortified operation preparation retains runtime checks and ignores strings
     const output = try prepare(arena.allocator(), "void f() { __builtin___strcpy_chk(a, b, " ++
         "__builtin_object_size(a, 1)); puts(\"__builtin___strcpy_chk\"); }");
     const checked_call = "__strcpy_chk(a, b, __zibra_object_size(a, 1))";
-    try std.testing.expect(std.mem.indexOf(u8, output, checked_call) != null);
-    try std.testing.expect(std.mem.indexOf(u8, output, "puts(\"__builtin___strcpy_chk\")") != null);
+    try std.testing.expect(std.mem.find(u8, output, checked_call) != null);
+    try std.testing.expect(std.mem.find(u8, output, "puts(\"__builtin___strcpy_chk\")") != null);
     const declarations = std.mem.count(u8, output, "extern char *__strcpy_chk");
     try std.testing.expectEqual(@as(usize, 1), declarations);
 }
@@ -814,9 +828,9 @@ test "Darwin assembly labels preserve exact suffixes and require matching extern
     try std.testing.expectEqual(@as(usize, 2), result.declarations);
     try std.testing.expectEqual(@as(usize, 1), result.renamed);
     const extern_renamed = "pub extern fn @\"renamed$DARWIN_EXTSN\"(c_int) c_int;";
-    try std.testing.expect(std.mem.indexOf(u8, result.output, extern_renamed) != null);
+    try std.testing.expect(std.mem.find(u8, result.output, extern_renamed) != null);
     const alias_renamed = "pub const renamed = @\"renamed$DARWIN_EXTSN\";";
-    try std.testing.expect(std.mem.indexOf(u8, result.output, alias_renamed) != null);
+    try std.testing.expect(std.mem.find(u8, result.output, alias_renamed) != null);
     try std.testing.expectError(
         error.UnmatchedDarwinAsmDeclaration,
         restore_aliases(allocator, c, "pub extern fn plain() c_int;\n"),
@@ -834,8 +848,8 @@ test "Darwin semaphore failure comparison uses exact address bits and checked oc
     const output = try fix(allocator, input, "src/cobra_heap.c");
     const sem = "(@intFromPtr(sem) == ~@as(usize, 0))";
     const psem = "(@intFromPtr(psem) == ~@as(usize, 0))";
-    try std.testing.expect(std.mem.indexOf(u8, output, sem) != null);
-    try std.testing.expect(std.mem.indexOf(u8, output, psem) != null);
+    try std.testing.expect(std.mem.find(u8, output, sem) != null);
+    try std.testing.expect(std.mem.find(u8, output, psem) != null);
     const changed = error.DarwinSemaphoreSentinelChanged;
     try std.testing.expectError(changed, fix(allocator, input, "other.c"));
     try std.testing.expectError(changed, fix(allocator, "", "src/cobra_heap.c"));

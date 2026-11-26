@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! Retain exact copyright/license comments from the toolchain headers used by
-//! the Darwin translations. Run with Zig 0.14.1: <zig17> <zig17-lib>.
+//! the Darwin translations. Run with Zig 0.17.1: <zig17> <zig17-lib>.
 const std = @import("std");
 const assert = std.debug.assert;
 
@@ -51,18 +51,17 @@ const Notices = struct {
 
     fn init(allocator: std.mem.Allocator) Notices {
         return .{
-            .notices = std.ArrayList(u8).init(allocator),
-            .manifest = std.ArrayList(u8).init(allocator),
+            .notices = .empty,
+            .manifest = .empty,
             .unique = std.StringHashMap(void).init(allocator),
         };
     }
 };
 
-pub fn main() !void {
-    var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
-    defer arena.deinit();
-    const allocator = arena.allocator();
-    const args = try std.process.argsAlloc(allocator);
+pub fn main(init: std.process.Init) !void {
+    const allocator = init.arena.allocator();
+    const io = init.io;
+    const args = try init.minimal.args.toSlice(allocator);
     assert(args.len > 0);
     if (args.len != 3 and args.len != 4) return error.UsageZigAndLibraryOptionalWindows;
     const windows = args.len == 4 and std.mem.eql(u8, args[3], "windows");
@@ -70,7 +69,7 @@ pub fn main() !void {
     const zig = args[1];
     const zig_lib = args[2];
     const prefix = try std.fmt.allocPrint(allocator, "{s}/", .{zig_lib});
-    const sources = try collect_sources(allocator, windows);
+    const sources = try collect_sources(allocator, io, windows);
     const targets: []const []const u8 = if (windows)
         &.{"x86_64-windows-gnu"}
     else
@@ -81,7 +80,7 @@ pub fn main() !void {
         units += 1;
         for (targets) |target| {
             const scan = Scan{ .zig = zig, .target = target, .windows = windows, .prefix = prefix };
-            try scan_dependencies(allocator, scan, source, &paths);
+            try scan_dependencies(allocator, io, scan, source, &paths);
         }
     }
     const units_expected: usize = cobra_unit_count + if (windows) regex_units.len else 0;
@@ -90,10 +89,10 @@ pub fn main() !void {
     assert(names.len == paths.count());
     var header = Notices.init(allocator);
     const preamble = if (windows) windows_preamble else darwin_preamble;
-    try header.notices.appendSlice(preamble);
+    try header.notices.appendSlice(allocator, preamble);
     assert(std.mem.endsWith(u8, preamble, "\n\n"));
-    try collect_header_notices(allocator, names, prefix, &header);
-    try write_header_outputs(allocator, windows, zig_lib, &header);
+    try collect_header_notices(allocator, io, names, prefix, &header);
+    try write_header_outputs(allocator, io, windows, zig_lib, &header);
     std.debug.print("{d} C units x {d} targets, {d} distinct toolchain headers, " ++
         "{d} distinct copyright/license comments retained.\n", .{
         units, targets.len, names.len, header.unique.count(),
@@ -101,22 +100,30 @@ pub fn main() !void {
 }
 
 /// Returns the 56 upstream C units followed, for Windows, by the regex units.
-fn collect_sources(allocator: std.mem.Allocator, windows: bool) ![]const []const u8 {
-    var dir = try std.fs.cwd().openDir("upstream", .{ .iterate = true });
-    defer dir.close();
+fn collect_sources(
+    allocator: std.mem.Allocator,
+    io: std.Io,
+    windows: bool,
+) ![]const []const u8 {
+    var dir = try std.Io.Dir.cwd().openDir(io, "upstream", .{ .iterate = true });
+    defer dir.close(io);
     var walker = try dir.walk(allocator);
     defer walker.deinit();
-    var sources = std.ArrayList([]const u8).init(allocator);
-    while (try walker.next()) |entry| {
+    var sources: std.ArrayList([]const u8) = .empty;
+    while (try walker.next(io)) |entry| {
         if (entry.kind != .file or !std.mem.endsWith(u8, entry.path, ".c")) continue;
-        try sources.append(try std.fmt.allocPrint(allocator, "upstream/{s}", .{entry.path}));
+        try sources.append(allocator, try std.fmt.allocPrint(
+            allocator,
+            "upstream/{s}",
+            .{entry.path},
+        ));
     }
     if (sources.items.len != cobra_unit_count) return error.SourceUnitSetChanged;
     if (windows) for (regex_units) |name| {
         const path = try std.fmt.allocPrint(allocator, "runtime/windows/reference/regex/{s}.c", .{
             name,
         });
-        try sources.append(path);
+        try sources.append(allocator, path);
     };
     assert(sources.items.len == cobra_unit_count + if (windows) regex_units.len else 0);
     for (sources.items) |source| assert(std.mem.endsWith(u8, source, ".c"));
@@ -135,6 +142,7 @@ const Scan = struct {
 /// Records every toolchain header that `zig cc -M` reports for one unit.
 fn scan_dependencies(
     allocator: std.mem.Allocator,
+    io: std.Io,
     scan: Scan,
     source: []const u8,
     paths: *std.StringHashMap(void),
@@ -155,12 +163,12 @@ fn scan_dependencies(
         "-O2",    "-UNDEBUG", "-DYY_NO_INPUT", "-Iupstream/src", "-Iupstream/src_app",
         "-M",     "-MTunit",  source,
     };
-    const command = try std.process.Child.run(.{
-        .allocator = allocator,
+    const command = try std.process.run(allocator, io, .{
         .argv = argv,
-        .max_output_bytes = dependency_bytes_max,
+        .stdout_limit = .limited(dependency_bytes_max),
+        .stderr_limit = .limited(dependency_bytes_max),
     });
-    if (command.term != .Exited or command.term.Exited != 0) {
+    if (command.term != .exited or command.term.exited != 0) {
         std.debug.print("{s}\n", .{command.stderr});
         return error.DependencyScanFailed;
     }
@@ -169,7 +177,7 @@ fn scan_dependencies(
     const rule_target = words.next() orelse return error.EmptyDependencyScan;
     if (!std.mem.eql(u8, rule_target, "unit:")) return error.InvalidDependencyTarget;
     while (words.next()) |path| {
-        if (std.mem.indexOfScalar(u8, path, '\\') != null) {
+        if (std.mem.findScalar(u8, path, '\\') != null) {
             return error.EscapedDependencyPathUnsupported;
         }
         if (std.mem.startsWith(u8, path, scan.prefix)) try paths.put(path, {});
@@ -181,9 +189,9 @@ fn sorted_keys(
     allocator: std.mem.Allocator,
     paths: *const std.StringHashMap(void),
 ) ![]const []const u8 {
-    var names = std.ArrayList([]const u8).init(allocator);
+    var names: std.ArrayList([]const u8) = .empty;
     var iter = paths.keyIterator();
-    while (iter.next()) |name| try names.append(name.*);
+    while (iter.next()) |name| try names.append(allocator, name.*);
     std.mem.sort([]const u8, names.items, {}, less);
     assert(names.items.len == paths.count());
     for (names.items, 0..) |name, index| {
@@ -195,6 +203,7 @@ fn sorted_keys(
 /// Hashes each header and keeps the first copy of every notice-like comment.
 fn collect_header_notices(
     allocator: std.mem.Allocator,
+    io: std.Io,
     names: []const []const u8,
     prefix: []const u8,
     header: *Notices,
@@ -202,17 +211,22 @@ fn collect_header_notices(
     for (names) |path| {
         assert(std.mem.startsWith(u8, path, prefix));
         const relative = path[prefix.len..];
-        const bytes = try std.fs.cwd().readFileAlloc(allocator, path, header_bytes_max);
-        try append_digest(&header.manifest, bytes, "", relative);
+        const bytes = try std.Io.Dir.cwd().readFileAlloc(
+            io,
+            path,
+            allocator,
+            .limited(header_bytes_max),
+        );
+        try append_digest(allocator, &header.manifest, bytes, "", relative);
         var comments = CommentIterator{ .bytes = bytes };
         while (comments.next()) |comment| {
-            if (std.mem.indexOf(u8, comment, "Copyright") == null and
-                std.mem.indexOf(u8, comment, "copyright") == null and
-                std.mem.indexOf(u8, comment, "License") == null and
-                std.mem.indexOf(u8, comment, "Permission") == null) continue;
+            if (std.mem.find(u8, comment, "Copyright") == null and
+                std.mem.find(u8, comment, "copyright") == null and
+                std.mem.find(u8, comment, "License") == null and
+                std.mem.find(u8, comment, "Permission") == null) continue;
             const record = try header.unique.getOrPut(comment);
             if (record.found_existing) continue;
-            try header.notices.writer().print("--- {s} ---\n{s}\n\n", .{ relative, comment });
+            try header.notices.print(allocator, "--- {s} ---\n{s}\n\n", .{ relative, comment });
         }
         if (comments.unterminated) return error.UnterminatedHeaderComment;
     }
@@ -221,21 +235,22 @@ fn collect_header_notices(
 
 fn write_header_outputs(
     allocator: std.mem.Allocator,
+    io: std.Io,
     windows: bool,
     zig_lib: []const u8,
     header: *const Notices,
 ) !void {
     assert(zig_lib.len <= 64 * 1024 * 1024);
     assert(header.notices.items.len > 0);
-    const cwd = std.fs.cwd();
-    try cwd.writeFile(.{
+    const cwd = std.Io.Dir.cwd();
+    try cwd.writeFile(io, .{
         .sub_path = if (windows)
             "LICENSES/MinGW-header-NOTICES"
         else
             "LICENSES/Darwin-header-NOTICES",
         .data = header.notices.items,
     });
-    try cwd.writeFile(.{
+    try cwd.writeFile(io, .{
         .sub_path = if (windows)
             "evidence/platforms/windows-headers.sha256"
         else
@@ -244,13 +259,14 @@ fn write_header_outputs(
     });
     if (windows) {
         const copying = try std.fmt.allocPrint(allocator, "{s}/libc/mingw/COPYING", .{zig_lib});
-        try cwd.copyFile(copying, cwd, "LICENSES/MinGW-w64-COPYING", .{});
+        try cwd.copyFile(copying, cwd, "LICENSES/MinGW-w64-COPYING", io, .{});
     }
-    if (windows) try pthread_notices(allocator, zig_lib);
+    if (windows) try pthread_notices(allocator, io, zig_lib);
 }
 
 /// Appends "<sha256>  <label_prefix><label>\n" for `bytes` to `manifest`.
 fn append_digest(
+    allocator: std.mem.Allocator,
     manifest: *std.ArrayList(u8),
     bytes: []const u8,
     label_prefix: []const u8,
@@ -260,9 +276,8 @@ fn append_digest(
     const manifest_len_before = manifest.items.len;
     var digest: [32]u8 = undefined;
     std.crypto.hash.sha2.Sha256.hash(bytes, &digest, .{});
-    try manifest.writer().print("{s}  {s}{s}\n", .{
-        std.fmt.fmtSliceHexLower(&digest), label_prefix, label,
-    });
+    const hex = std.fmt.bytesToHex(digest, .lower);
+    try manifest.print(allocator, "{s}  {s}{s}\n", .{ &hex, label_prefix, label });
     // 64 hexadecimal digits, two spaces, the label and a newline.
     assert(manifest.items.len == manifest_len_before + 67 + label_prefix.len + label.len);
 }
@@ -277,9 +292,9 @@ const CommentIterator = struct {
 
     fn next(iterator: *CommentIterator) ?[]const u8 {
         assert(!iterator.unterminated);
-        const start = std.mem.indexOfPos(u8, iterator.bytes, iterator.cursor, "/*") orelse
+        const start = std.mem.findPos(u8, iterator.bytes, iterator.cursor, "/*") orelse
             return null;
-        const close = std.mem.indexOfPos(u8, iterator.bytes, start + 2, "*/") orelse {
+        const close = std.mem.findPos(u8, iterator.bytes, start + 2, "*/") orelse {
             iterator.unterminated = true;
             return null;
         };
@@ -291,36 +306,44 @@ const CommentIterator = struct {
 };
 
 /// Retains the notices of the statically linked winpthreads sources.
-fn pthread_notices(allocator: std.mem.Allocator, lib: []const u8) !void {
+fn pthread_notices(allocator: std.mem.Allocator, io: std.Io, lib: []const u8) !void {
     const root = try std.fmt.allocPrint(allocator, "{s}/libc/mingw/winpthreads", .{lib});
-    var directory = try std.fs.cwd().openDir(root, .{ .iterate = true });
-    defer directory.close();
-    const names = try collect_runtime_sources(allocator, directory);
+    var directory = try std.Io.Dir.cwd().openDir(io, root, .{ .iterate = true });
+    defer directory.close(io);
+    const names = try collect_runtime_sources(allocator, io, directory);
     var runtime = Notices.init(allocator);
-    try runtime.notices.appendSlice(winpthreads_preamble);
+    try runtime.notices.appendSlice(allocator, winpthreads_preamble);
     assert(std.mem.endsWith(u8, winpthreads_preamble, "\n\n"));
     for (names) |name| {
-        const bytes = try directory.readFileAlloc(allocator, name, runtime_source_bytes_max);
-        try append_digest(&runtime.manifest, bytes, "libc/mingw/winpthreads/", name);
+        const bytes = try directory.readFileAlloc(
+            io,
+            name,
+            allocator,
+            .limited(runtime_source_bytes_max),
+        );
+        try append_digest(allocator, &runtime.manifest, bytes, "libc/mingw/winpthreads/", name);
         var comments = CommentIterator{ .bytes = bytes };
         while (comments.next()) |comment| {
             const lower = try std.ascii.allocLowerString(allocator, comment);
-            if (std.mem.indexOf(u8, lower, "copyright") == null and
-                std.mem.indexOf(u8, lower, "license") == null and
-                std.mem.indexOf(u8, lower, "permission") == null) continue;
+            if (std.mem.find(u8, lower, "copyright") == null and
+                std.mem.find(u8, lower, "license") == null and
+                std.mem.find(u8, lower, "permission") == null) continue;
             if ((try runtime.unique.getOrPut(comment)).found_existing) continue;
-            try runtime.notices.writer().print("--- libc/mingw/winpthreads/{s} ---\n{s}\n\n", .{
-                name, comment,
-            });
+            try runtime.notices.print(
+                allocator,
+                "--- libc/mingw/winpthreads/{s} ---\n{s}\n\n",
+                .{ name, comment },
+            );
         }
         if (comments.unterminated) return error.UnterminatedRuntimeComment;
     }
     assert(runtime.unique.count() <= runtime.notices.items.len);
-    try std.fs.cwd().writeFile(.{
+    const cwd = std.Io.Dir.cwd();
+    try cwd.writeFile(io, .{
         .sub_path = "LICENSES/MinGW-winpthreads-NOTICES",
         .data = runtime.notices.items,
     });
-    try std.fs.cwd().writeFile(.{
+    try cwd.writeFile(io, .{
         .sub_path = "evidence/platforms/windows-winpthreads.sha256",
         .data = runtime.manifest.items,
     });
@@ -333,17 +356,18 @@ fn pthread_notices(allocator: std.mem.Allocator, lib: []const u8) !void {
 /// Returns the sorted .c and .h paths below the winpthreads directory.
 fn collect_runtime_sources(
     allocator: std.mem.Allocator,
-    directory: std.fs.Dir,
+    io: std.Io,
+    directory: std.Io.Dir,
 ) ![]const []const u8 {
     var walk = try directory.walk(allocator);
     defer walk.deinit();
-    var names = std.ArrayList([]const u8).init(allocator);
-    while (try walk.next()) |entry| {
+    var names: std.ArrayList([]const u8) = .empty;
+    while (try walk.next(io)) |entry| {
         if (entry.kind != .file) continue;
         if (!std.mem.endsWith(u8, entry.path, ".c") and !std.mem.endsWith(u8, entry.path, ".h")) {
             continue;
         }
-        try names.append(try allocator.dupe(u8, entry.path));
+        try names.append(allocator, try allocator.dupe(u8, entry.path));
     }
     std.mem.sort([]const u8, names.items, {}, less);
     for (names.items) |name| {

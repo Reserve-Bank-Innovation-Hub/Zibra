@@ -5,27 +5,35 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
+const Io = std.Io;
 const print = std.fmt.allocPrint;
 const darwin = @import("darwin.zig");
 const prepare = @import("prepare.zig").prepare;
 const lower = @import("lower.zig").lower;
 const fix = @import("fix.zig").fix;
 
+/// The test runner supplies the process io implementation and environment.
+fn test_io() Io {
+    return std.testing.io;
+}
+
 test "Darwin asm labels link to exact C symbols and Blocks-only declarations fail on use" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const allocator = arena.allocator();
+    const io = test_io();
+    const cwd = std.Io.Dir.cwd();
     const tools = try Tools.from_environment(allocator);
     const root = "evidence/platforms/aliases";
-    try std.fs.cwd().makePath(root);
-    try copy_translator_helpers(allocator, root);
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/original.c", .data = alias_source });
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/blocks.c", .data = blocks_source });
+    try cwd.createDirPath(io, root);
+    try copy_translator_helpers(allocator, io, root);
+    try cwd.writeFile(io, .{ .sub_path = root ++ "/original.c", .data = alias_source });
+    try cwd.writeFile(io, .{ .sub_path = root ++ "/blocks.c", .data = blocks_source });
     for ([_][]const u8{ "x86_64-macos", "aarch64-macos" }) |target| {
-        const imports = try check_alias_imports(allocator, tools, root, target);
-        try check_blocked_alias(allocator, tools, root, target);
+        const imports = try check_alias_imports(allocator, io, tools, root, target);
+        try check_blocked_alias(allocator, io, tools, root, target);
         const imports_path = try print(allocator, root ++ "/{s}-imports.txt", .{target});
-        try std.fs.cwd().writeFile(.{ .sub_path = imports_path, .data = imports });
+        try cwd.writeFile(io, .{ .sub_path = imports_path, .data = imports });
     }
 }
 
@@ -41,17 +49,18 @@ const Tools = struct {
     translator: []const u8,
 
     fn from_environment(allocator: Allocator) !Tools {
-        const tools: Tools = .{
-            .zig = try std.process.getEnvVarOwned(allocator, "ZIBRA_ZIG17"),
-            .lib = try std.process.getEnvVarOwned(allocator, "ZIBRA_LIB17"),
-            .translator = try std.process.getEnvVarOwned(allocator, "ZIBRA_TRANSLATE_C"),
+        const environ = std.testing.environ;
+        return .{
+            .zig = try environ.getAlloc(allocator, "ZIBRA_ZIG17"),
+            .lib = try environ.getAlloc(allocator, "ZIBRA_LIB17"),
+            .translator = try environ.getAlloc(allocator, "ZIBRA_TRANSLATE_C"),
         };
-        return tools;
     }
 
     fn translate(
         tools: Tools,
         allocator: Allocator,
+        io: Io,
         target: []const u8,
         path: []const u8,
     ) ![]const u8 {
@@ -59,124 +68,141 @@ const Tools = struct {
         assert(std.mem.endsWith(u8, path, ".c"));
         const target_arg = try print(allocator, "--target={s}", .{target});
         const lib_arg = try print(allocator, "--zig-lib={s}", .{tools.lib});
-        return command(allocator, &.{ tools.translator, target_arg, "-lc", lib_arg, "--", path });
+        const argv = &.{ tools.translator, target_arg, "-lc", lib_arg, "--", path };
+        return command(allocator, io, argv);
     }
 };
 
-fn copy_translator_helpers(allocator: Allocator, root: []const u8) !void {
+/// Copies the translated helper package next to the fixture sources.
+fn copy_translator_helpers(allocator: Allocator, io: Io, root: []const u8) !void {
     assert(root.len <= 64 * 1024 * 1024);
     assert(root.len != 0);
+    const cwd = std.Io.Dir.cwd();
     for ([_][]const u8{ "helpers.zig", "c_builtins.zig" }) |name| {
         const source = try print(allocator, "tooling/packages/translate-c/lib/{s}", .{name});
         const destination = try print(allocator, "{s}/{s}", .{ root, name });
-        try std.fs.cwd().copyFile(source, std.fs.cwd(), destination, .{});
+        try cwd.copyFile(source, cwd, destination, io, .{});
     }
 }
 
 /// Link C and translated Zig objects; both must import the labeled symbols.
 fn check_alias_imports(
     allocator: Allocator,
+    io: Io,
     tools: Tools,
     comptime root: []const u8,
     target: []const u8,
 ) ![]const u8 {
     assert(root.len <= 64 * 1024 * 1024);
-    const translated = try tools.translate(allocator, target, root ++ "/original.c");
-    const translated_z = try allocator.dupeZ(u8, translated);
+    const cwd = std.Io.Dir.cwd();
+    const translated = try tools.translate(allocator, io, target, root ++ "/original.c");
+    const translated_z = try allocator.dupeSentinel(u8, translated, 0);
     const aliases = try darwin.restore_aliases(allocator, alias_source, translated_z);
     try std.testing.expectEqual(@as(usize, 1), aliases.declarations);
     try std.testing.expectEqual(@as(usize, 1), aliases.renamed);
     const fixed = try print(allocator, root ++ "/{s}.zig", .{target});
     const fixed_source = try darwin.fix(allocator, aliases.output, "fixture.c");
-    try std.fs.cwd().writeFile(.{ .sub_path = fixed, .data = fixed_source });
+    try cwd.writeFile(io, .{ .sub_path = fixed, .data = fixed_source });
     const c_object = try print(allocator, root ++ "/{s}.c.o", .{target});
     const z_object = try print(allocator, root ++ "/{s}.zig.o", .{target});
-    _ = try command(allocator, &.{
+    _ = try command(allocator, io, &.{
         tools.zig, "cc", "-target", target, "-O2", "-c", root ++ "/original.c", "-o", c_object,
     });
     const emit = try print(allocator, "-femit-bin={s}", .{z_object});
-    _ = try command(allocator, &.{
+    _ = try command(allocator, io, &.{
         tools.zig, "build-obj", fixed, "-target", target, "-O", "ReleaseSafe", emit,
     });
-    const c_imports = try undefined_symbols(allocator, c_object);
-    const z_imports = try undefined_symbols(allocator, z_object);
+    const c_imports = try undefined_symbols(allocator, io, c_object);
+    const z_imports = try undefined_symbols(allocator, io, z_object);
     try std.testing.expectEqualStrings("_actual$ABI\n_signal\n", c_imports);
     try std.testing.expectEqualStrings(c_imports, z_imports);
     return z_imports;
 }
 
-fn undefined_symbols(allocator: Allocator, object: []const u8) ![]const u8 {
+fn undefined_symbols(allocator: Allocator, io: Io, object: []const u8) ![]const u8 {
     assert(object.len <= 64 * 1024 * 1024);
-    return command(allocator, &.{ "llvm-nm", "--undefined-only", "--just-symbol-name", object });
+    const argv = &.{ "llvm-nm", "--undefined-only", "--just-symbol-name", object };
+    return command(allocator, io, argv);
 }
 
 /// A Blocks-only declaration compiles while unused and fails when referenced.
 fn check_blocked_alias(
     allocator: Allocator,
+    io: Io,
     tools: Tools,
     comptime root: []const u8,
     target: []const u8,
 ) !void {
     assert(root.len <= 64 * 1024 * 1024);
-    const block_zig = try tools.translate(allocator, target, root ++ "/blocks.c");
-    const block_zig_z = try allocator.dupeZ(u8, block_zig);
+    const cwd = std.Io.Dir.cwd();
+    const block_zig = try tools.translate(allocator, io, target, root ++ "/blocks.c");
+    const block_zig_z = try allocator.dupeSentinel(u8, block_zig, 0);
     const block_aliases = try darwin.restore_aliases(allocator, blocks_source, block_zig_z);
     try std.testing.expectEqual(@as(usize, 1), block_aliases.declarations);
     try std.testing.expectEqual(@as(usize, 1), block_aliases.unavailable_prototypes);
     const blocked_path = try print(allocator, root ++ "/{s}-blocked.zig", .{target});
-    try std.fs.cwd().writeFile(.{ .sub_path = blocked_path, .data = block_aliases.output });
+    try cwd.writeFile(io, .{ .sub_path = blocked_path, .data = block_aliases.output });
     const build = [_][]const u8{
         tools.zig, "build-obj", blocked_path,  "-target",
         target,    "-O",        "ReleaseSafe", "-fno-emit-bin",
     };
-    _ = try command(allocator, &build);
+    _ = try command(allocator, io, &build);
     const referenced = try std.mem.concat(allocator, u8, &.{
         block_aliases.output,
         "\ncomptime { _ = blocked; }\n",
     });
-    try std.fs.cwd().writeFile(.{ .sub_path = blocked_path, .data = referenced });
-    const rejected = try std.process.Child.run(.{ .allocator = allocator, .argv = &build });
-    try std.testing.expect(rejected.term == .Exited and rejected.term.Exited != 0);
+    try cwd.writeFile(io, .{ .sub_path = blocked_path, .data = referenced });
+    const rejected = try std.process.run(allocator, io, .{ .argv = &build });
+    try std.testing.expect(rejected.term == .exited and rejected.term.exited != 0);
     const message = "unable to resolve prototype of function";
-    try std.testing.expect(std.mem.indexOf(u8, rejected.stderr, message) != null);
+    try std.testing.expect(std.mem.find(u8, rejected.stderr, message) != null);
     const stderr_path = try print(allocator, root ++ "/{s}-blocked.stderr", .{target});
-    try std.fs.cwd().writeFile(.{ .sub_path = stderr_path, .data = rejected.stderr });
+    try cwd.writeFile(io, .{ .sub_path = stderr_path, .data = rejected.stderr });
 }
 
 test "fortified calls preserve compiler bounds successful writes and aborts" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     const allocator = arena.allocator();
+    const io = test_io();
     const tools = try Tools.from_environment(allocator);
     const root = "evidence/platforms/fortify";
-    try std.fs.cwd().makePath(root);
-    try build_fortify_programs(allocator, tools, root);
+    try std.Io.Dir.cwd().createDirPath(io, root);
+    try build_fortify_programs(allocator, io, tools, root);
     var failures: usize = 0;
     for ([_][]const u8{ "0", "1", "2", "3", "4", "5" }) |mode| {
-        if (!try compare_fortify_mode(allocator, root, mode)) failures += 1;
+        if (!try compare_fortify_mode(allocator, io, root, mode)) failures += 1;
     }
     try std.testing.expectEqual(@as(usize, 0), failures);
 }
 
 /// Build the original C fixture and its prepared, translated, repaired Zig.
-fn build_fortify_programs(allocator: Allocator, tools: Tools, comptime root: []const u8) !void {
+fn build_fortify_programs(
+    allocator: Allocator,
+    io: Io,
+    tools: Tools,
+    comptime root: []const u8,
+) !void {
     assert(root.len <= 64 * 1024 * 1024);
+    const cwd = std.Io.Dir.cwd();
     const target = "x86_64-linux-gnu";
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/original.c", .data = fixture });
-    const c = try command(allocator, &.{
+    try cwd.writeFile(io, .{ .sub_path = root ++ "/original.c", .data = fixture });
+    const c = try command(allocator, io, &.{
         tools.zig, "cc",       "-target", target, "-std=c99",
         "-O2",     "-UNDEBUG", "-E",      "-P",   root ++ "/original.c",
     });
     const prepared = try prepare(allocator, try darwin.prepare(allocator, c));
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/prepared.c", .data = prepared });
-    const translated = try tools.translate(allocator, target, root ++ "/prepared.c");
-    try std.testing.expect(std.mem.indexOf(u8, translated, "demoted to extern") == null);
-    const lowered = try lower(allocator, try allocator.dupeZ(u8, translated));
+    try cwd.writeFile(io, .{ .sub_path = root ++ "/prepared.c", .data = prepared });
+    const translated = try tools.translate(allocator, io, target, root ++ "/prepared.c");
+    try std.testing.expect(std.mem.find(u8, translated, "demoted to extern") == null);
+    const translated_z = try allocator.dupeSentinel(u8, translated, 0);
+    const lowered = try lower(allocator, translated_z);
     const repaired = try darwin.fix(allocator, lowered, "fixture.c");
-    const result = try fix(allocator, try allocator.dupeZ(u8, repaired));
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/translated.zig", .data = result });
-    try copy_translator_helpers(allocator, root);
-    _ = try command(allocator, &.{
+    const repaired_z = try allocator.dupeSentinel(u8, repaired, 0);
+    const result = try fix(allocator, repaired_z);
+    try cwd.writeFile(io, .{ .sub_path = root ++ "/translated.zig", .data = result });
+    try copy_translator_helpers(allocator, io, root);
+    _ = try command(allocator, io, &.{
         tools.zig,
         "cc",
         "-target",
@@ -188,7 +214,7 @@ fn build_fortify_programs(allocator: Allocator, tools: Tools, comptime root: []c
         "-o",
         root ++ "/original",
     });
-    _ = try command(allocator, &.{
+    _ = try command(allocator, io, &.{
         tools.zig,
         "build-exe",
         root ++ "/translated.zig",
@@ -205,28 +231,28 @@ fn build_fortify_programs(allocator: Allocator, tools: Tools, comptime root: []c
 /// independent expected reference outcome. Returns whether both agree.
 fn compare_fortify_mode(
     allocator: Allocator,
+    io: Io,
     comptime root: []const u8,
     mode: []const u8,
 ) !bool {
     assert(root.len <= 64 * 1024 * 1024);
     assert(mode.len == 1);
-    const original = try std.process.Child.run(.{
-        .allocator = allocator,
+    const original = try std.process.run(allocator, io, .{
         .argv = &.{ root ++ "/original", mode },
     });
-    const candidate = try std.process.Child.run(.{
-        .allocator = allocator,
+    const candidate = try std.process.run(allocator, io, .{
         .argv = &.{ root ++ "/translated", mode },
     });
     const equal = std.meta.eql(original.term, candidate.term) and
         std.mem.eql(u8, original.stdout, candidate.stdout) and
         std.mem.eql(u8, original.stderr, candidate.stderr);
     try expect_fortify_reference(mode, original);
-    const status = try print(allocator, "reference={any}\ncandidate={any}\nmatch={}\n", .{
+    const status = try print(allocator, "reference={f}\ncandidate={f}\nmatch={}\n", .{
         original.term,
         candidate.term,
         equal,
     });
+    const cwd = std.Io.Dir.cwd();
     for ([_]struct { suffix: []const u8, bytes: []const u8 }{
         .{ .suffix = "reference.stdout", .bytes = original.stdout },
         .{ .suffix = "candidate.stdout", .bytes = candidate.stdout },
@@ -235,7 +261,7 @@ fn compare_fortify_mode(
         .{ .suffix = "status", .bytes = status },
     }) |item| {
         const path = try print(allocator, root ++ "/{s}.{s}", .{ mode, item.suffix });
-        try std.fs.cwd().writeFile(.{ .sub_path = path, .data = item.bytes });
+        try cwd.writeFile(io, .{ .sub_path = path, .data = item.bytes });
     }
     if (!equal) {
         std.debug.print("fortify mode{s} differs: {s}\nreference={s}\ncandidate={s}\n", .{
@@ -248,10 +274,10 @@ fn compare_fortify_mode(
     return equal;
 }
 
-fn expect_fortify_reference(mode: []const u8, original: std.process.Child.RunResult) !void {
+fn expect_fortify_reference(mode: []const u8, original: std.process.RunResult) !void {
     assert(mode.len <= 64 * 1024 * 1024);
     assert(mode.len == 1);
-    const exited = std.process.Child.Term{ .Exited = 0 };
+    const exited = std.process.Child.Term{ .exited = 0 };
     if (std.mem.eql(u8, mode, "0")) {
         try std.testing.expectEqual(exited, original.term);
         try std.testing.expectEqualStrings("8 4 8 12 3 3\nabc\n", original.stdout);
@@ -262,20 +288,20 @@ fn expect_fortify_reference(mode: []const u8, original: std.process.Child.RunRes
     } else if (std.mem.eql(u8, mode, "5")) {
         try std.testing.expectEqual(exited, original.term);
         try std.testing.expectEqualStrings("0 0 1\n", original.stdout);
-    } else try std.testing.expectEqual(std.process.Child.Term{ .Signal = 6 }, original.term);
+    } else try std.testing.expectEqual(std.process.Child.Term{ .signal = .ABRT }, original.term);
 }
 
 /// Upper bound for the captured output of one child command.
 const command_output_max = 32 * 1024 * 1024;
 
-fn command(allocator: Allocator, argv: []const []const u8) ![]const u8 {
+fn command(allocator: Allocator, io: Io, argv: []const []const u8) ![]const u8 {
     assert(argv.len != 0);
-    const result = try std.process.Child.run(.{
-        .allocator = allocator,
+    const result = try std.process.run(allocator, io, .{
         .argv = argv,
-        .max_output_bytes = command_output_max,
+        .stdout_limit = .limited(command_output_max),
+        .stderr_limit = .limited(command_output_max),
     });
-    if (result.term != .Exited or result.term.Exited != 0) {
+    if (result.term != .exited or result.term.exited != 0) {
         std.debug.print("{s}: {s}\n", .{ argv[0], result.stderr });
         return error.CommandFailed;
     }

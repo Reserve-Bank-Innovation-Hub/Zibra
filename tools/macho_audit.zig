@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! Inspect linked Darwin artifacts against the compiler's pinned libSystem TBD.
-//! Run with Zig 0.14.1: macho_audit <zig-lib> <x86_64-macos|aarch64-macos>.
+//! Run with Zig 0.17.1: macho_audit <zig-lib> <x86_64-macos|aarch64-macos>.
 const std = @import("std");
 const assert = std.debug.assert;
 
@@ -22,11 +22,10 @@ const tbd_bytes_max = 32 * 1024 * 1024;
 const executable_bytes_max = 256 * 1024 * 1024;
 const tbd_separators = " \t\r\n,'\"";
 
-pub fn main() !void {
-    var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
-    defer arena.deinit();
-    const allocator = arena.allocator();
-    const args = try std.process.argsAlloc(allocator);
+pub fn main(init: std.process.Init) !void {
+    const allocator = init.arena.allocator();
+    const io = init.io;
+    const args = try init.minimal.args.toSlice(allocator);
     assert(args.len > 0);
     if (args.len != 3) return error.UsageZigLibraryAndTarget;
     const target = args[2];
@@ -37,30 +36,31 @@ pub fn main() !void {
     else
         return error.UnsupportedTarget;
     const tbd_path = try std.fmt.allocPrint(allocator, "{s}/libc/darwin/libSystem.tbd", .{args[1]});
-    const tbd = try std.fs.cwd().readFileAlloc(allocator, tbd_path, tbd_bytes_max);
+    const cwd = std.Io.Dir.cwd();
+    const tbd = try cwd.readFileAlloc(io, tbd_path, allocator, .limited(tbd_bytes_max));
     var symbols = try exports_for_target(allocator, tbd, target);
     defer symbols.deinit();
     assert(symbols.count() > 0);
-    var report = std.ArrayList(u8).init(allocator);
-    var imports = std.ArrayList(u8).init(allocator);
-    try report.writer().print("target={s}\nlibSystem_tbd_sha256={s}\n" ++
+    var report: std.ArrayList(u8) = .empty;
+    var imports: std.ArrayList(u8) = .empty;
+    try report.print(allocator, "target={s}\nlibSystem_tbd_sha256={s}\n" ++
         "compatible_export_symbols={d}\nnative_execution=false\n", .{
         target, hash(tbd), symbols.count(),
     });
-    try report.appendSlice("path\tsha256\tundefined_symbols\tdependent_libraries\n");
-    try imports.appendSlice("path\tsymbol\tTBD\n");
+    try report.appendSlice(allocator, "path\tsha256\tundefined_symbols\tdependent_libraries\n");
+    try imports.appendSlice(allocator, "path\tsymbol\tTBD\n");
     const audit = Audit{ .target = target, .cpu = cpu, .symbols = &symbols };
     for ([_][]const u8{ "bin", "reference" }) |kind| {
-        try audit_directory(allocator, audit, kind, &report, &imports);
+        try audit_directory(allocator, io, audit, kind, &report, &imports);
     }
     const report_path = try std.fmt.allocPrint(allocator, "evidence/platforms/macho-{s}.tsv", .{
         target,
     });
-    try std.fs.cwd().writeFile(.{ .sub_path = report_path, .data = report.items });
+    try cwd.writeFile(io, .{ .sub_path = report_path, .data = report.items });
     const imports_path = try std.fmt.allocPrint(allocator, "evidence/platforms/imports-{s}.tsv", .{
         target,
     });
-    try std.fs.cwd().writeFile(.{ .sub_path = imports_path, .data = imports.items });
+    try cwd.writeFile(io, .{ .sub_path = imports_path, .data = imports.items });
     std.debug.print("{s}: 27 translated and 27 C-reference executables; " ++
         "all imported symbols occur in compatible macOS export records of the pinned " ++
         "libSystem TBD. Each executable links only /usr/lib/libSystem.B.dylib. " ++
@@ -77,6 +77,7 @@ const Audit = struct {
 /// Checks every executable of zig-out/<target>/<kind> and appends its rows.
 fn audit_directory(
     allocator: std.mem.Allocator,
+    io: std.Io,
     audit: Audit,
     kind: []const u8,
     report: *std.ArrayList(u8),
@@ -84,20 +85,20 @@ fn audit_directory(
 ) !void {
     assert(audit.cpu == cpu_x86_64 or audit.cpu == cpu_arm64);
     const directory = try std.fmt.allocPrint(allocator, "zig-out/{s}/{s}", .{ audit.target, kind });
-    var dir = try std.fs.cwd().openDir(directory, .{ .iterate = true });
-    defer dir.close();
+    var dir = try std.Io.Dir.cwd().openDir(io, directory, .{ .iterate = true });
+    defer dir.close(io);
     var iterator = dir.iterate();
-    var names = std.ArrayList([]const u8).init(allocator);
-    while (try iterator.next()) |entry| {
+    var names: std.ArrayList([]const u8) = .empty;
+    while (try iterator.next(io)) |entry| {
         if (entry.kind == .file and !std.mem.endsWith(u8, entry.name, ".dSYM")) {
-            try names.append(try allocator.dupe(u8, entry.name));
+            try names.append(allocator, try allocator.dupe(u8, entry.name));
         }
     }
     std.mem.sort([]const u8, names.items, {}, less);
     if (names.items.len != executable_count) return error.ExecutableSetChanged;
     for (names.items) |name| {
         const path = try std.fmt.allocPrint(allocator, "{s}/{s}", .{ directory, name });
-        const bytes = try dir.readFileAlloc(allocator, name, executable_bytes_max);
+        const bytes = try dir.readFileAlloc(io, name, allocator, .limited(executable_bytes_max));
         const info = try inspect(allocator, bytes, audit.cpu);
         assert(info.imports.len > 0 and info.libraries == 1);
         for (info.imports) |symbol| {
@@ -105,9 +106,9 @@ fn audit_directory(
                 std.debug.print("{s}: import not in pinned TBD: {s}\n", .{ path, symbol });
                 return error.UnknownSystemImport;
             }
-            try imports.writer().print("{s}\t{s}\tpresent\n", .{ path, symbol });
+            try imports.print(allocator, "{s}\t{s}\tpresent\n", .{ path, symbol });
         }
-        try report.writer().print("{s}\t{s}\t{d}\t{d}\n", .{
+        try report.print(allocator, "{s}\t{s}\t{d}\t{d}\n", .{
             path, hash(bytes), info.imports.len, info.libraries,
         });
     }
@@ -131,7 +132,7 @@ fn exports_for_target(
     // Every iteration advances the cursor, so the loop runs at most tbd.len times.
     while (cursor < tbd.len) {
         const start = cursor;
-        const end = std.mem.indexOfScalarPos(u8, tbd, cursor, '\n') orelse tbd.len;
+        const end = std.mem.findScalarPos(u8, tbd, cursor, '\n') orelse tbd.len;
         cursor = @min(end + 1, tbd.len);
         const line = tbd[start..end];
         const text = std.mem.trim(u8, line, " \t\r");
@@ -189,9 +190,9 @@ fn list_has_compatible_target(values: []const u8, target: []const u8) bool {
 /// Returns the text between the first '[' at or after `start` and the next ']'.
 fn bracket_list(input: []const u8, start: usize) !struct { values: []const u8, end: usize } {
     assert(start < input.len);
-    const open = std.mem.indexOfScalarPos(u8, input, start, '[') orelse
+    const open = std.mem.findScalarPos(u8, input, start, '[') orelse
         return error.MissingTbdList;
-    const close = std.mem.indexOfScalarPos(u8, input, open + 1, ']') orelse
+    const close = std.mem.findScalarPos(u8, input, open + 1, ']') orelse
         return error.UnterminatedTbdList;
     assert(start <= open and open < close and close < input.len);
     return .{ .values = input[open + 1 .. close], .end = close + 1 };
@@ -236,7 +237,7 @@ fn read_load_commands(bytes: []const u8) !LoadCommands {
                 .strings = try read_u32(bytes, cursor + 16),
                 .string_bytes = try read_u32(bytes, cursor + 20),
             };
-        } else if (std.mem.indexOfScalar(u32, &load_commands_dylib, tag) != null) {
+        } else if (std.mem.findScalar(u32, &load_commands_dylib, tag) != null) {
             const name_offset = try read_u32(bytes, cursor + 8);
             if (name_offset >= length) return error.InvalidLibraryOffset;
             const name = try terminated(bytes[cursor + name_offset .. cursor + length]);
@@ -263,7 +264,7 @@ fn collect_imports(
     symtab: SymbolTable,
 ) ![]const []const u8 {
     assert(@as(usize, symtab.strings) + symtab.string_bytes <= bytes.len);
-    var imports = std.ArrayList([]const u8).init(allocator);
+    var imports: std.ArrayList([]const u8) = .empty;
     for (0..symtab.count) |index| {
         const offset = @as(usize, symtab.offset) + index * nlist_64_bytes;
         const string_index = try read_u32(bytes, offset);
@@ -275,7 +276,7 @@ fn collect_imports(
         const strings_end = @as(usize, symtab.strings) + symtab.string_bytes;
         const name = try terminated(bytes[symtab.strings + string_index .. strings_end]);
         if (name.len == 0) return error.EmptyImport;
-        try imports.append(name);
+        try imports.append(allocator, name);
     }
     if (imports.items.len == 0) return error.NoSystemImports;
     std.mem.sort([]const u8, imports.items, {}, less);
@@ -290,7 +291,7 @@ fn read_u32(bytes: []const u8, offset: usize) !u32 {
 }
 fn terminated(bytes: []const u8) ![]const u8 {
     assert(bytes.len <= 64 * 1024 * 1024);
-    return bytes[0 .. std.mem.indexOfScalar(u8, bytes, 0) orelse
+    return bytes[0 .. std.mem.findScalar(u8, bytes, 0) orelse
         return error.UnterminatedMachOString];
 }
 fn hash(bytes: []const u8) [64]u8 {

@@ -24,6 +24,7 @@ const section_header_bytes = 40;
 /// Report buffers and the lazily loaded export catalog shared by all executables.
 const Audit = struct {
     allocator: std.mem.Allocator,
+    io: std.Io,
     zig_lib: []const u8,
     catalog: Catalog,
     definitions: std.ArrayList(u8),
@@ -32,37 +33,37 @@ const Audit = struct {
     count: usize = 0,
 };
 
-pub fn main() !void {
-    var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
-    defer arena.deinit();
-    const allocator = arena.allocator();
-    const args = try std.process.argsAlloc(allocator);
+pub fn main(init: std.process.Init) !void {
+    const allocator = init.arena.allocator();
+    const io = init.io;
+    const args = try init.minimal.args.toSlice(allocator);
     assert(args.len > 0);
     if (args.len != 2) return error.UsagePinnedZigLibrary;
     var audit = Audit{
         .allocator = allocator,
+        .io = io,
         .zig_lib = args[1],
         .catalog = Catalog.init(allocator),
-        .definitions = std.ArrayList(u8).init(allocator),
-        .imports = std.ArrayList(u8).init(allocator),
-        .artifacts = std.ArrayList(u8).init(allocator),
+        .definitions = .empty,
+        .imports = .empty,
+        .artifacts = .empty,
     };
-    try audit.imports.appendSlice("path\tdll\tsymbol\tdefinition\n");
-    try audit.artifacts.appendSlice("path\tsha256\timports\n");
+    try audit.imports.appendSlice(allocator, "path\tdll\tsymbol\tdefinition\n");
+    try audit.artifacts.appendSlice(allocator, "path\tsha256\timports\n");
     for (kinds) |kind| try audit_directory(&audit, kind);
     assert(audit.count == 2 * executable_count + test_tool_count);
     // Every executable imports at least one symbol, which loads its DLL.
     assert(audit.catalog.count() > 0);
-    const cwd = std.fs.cwd();
-    try cwd.writeFile(.{
+    const cwd = std.Io.Dir.cwd();
+    try cwd.writeFile(io, .{
         .sub_path = "evidence/platforms/pe-x86_64-windows-gnu.tsv",
         .data = audit.artifacts.items,
     });
-    try cwd.writeFile(.{
+    try cwd.writeFile(io, .{
         .sub_path = "evidence/platforms/imports-x86_64-windows-gnu.tsv",
         .data = audit.imports.items,
     });
-    try cwd.writeFile(.{
+    try cwd.writeFile(io, .{
         .sub_path = "evidence/platforms/windows-import-definitions.sha256",
         .data = audit.definitions.items,
     });
@@ -79,14 +80,15 @@ fn audit_directory(audit: *Audit, kind: []const u8) !void {
     assert(kind.len <= 64 * 1024 * 1024);
     const count_before = audit.count;
     const allocator = audit.allocator;
+    const io = audit.io;
     const root = try std.fmt.allocPrint(allocator, "zig-out/x86_64-windows-gnu/{s}", .{kind});
-    var directory = try std.fs.cwd().openDir(root, .{ .iterate = true });
-    defer directory.close();
+    var directory = try std.Io.Dir.cwd().openDir(io, root, .{ .iterate = true });
+    defer directory.close(io);
     var iterator = directory.iterate();
-    var names = std.ArrayList([]const u8).init(allocator);
-    while (try iterator.next()) |entry| {
+    var names: std.ArrayList([]const u8) = .empty;
+    while (try iterator.next(io)) |entry| {
         if (entry.kind == .file and std.mem.endsWith(u8, entry.name, ".exe")) {
-            try names.append(try allocator.dupe(u8, entry.name));
+            try names.append(allocator, try allocator.dupe(u8, entry.name));
         }
     }
     std.mem.sort([]const u8, names.items, {}, less);
@@ -95,11 +97,18 @@ fn audit_directory(audit: *Audit, kind: []const u8) !void {
     if (names.items.len != expected) return error.ExecutableSetChanged;
     for (names.items) |name| {
         const path = try std.fmt.allocPrint(allocator, "{s}/{s}", .{ root, name });
-        const bytes = try directory.readFileAlloc(allocator, name, executable_bytes_max);
+        const bytes = try directory.readFileAlloc(
+            io,
+            name,
+            allocator,
+            .limited(executable_bytes_max),
+        );
         const items = try inspect(allocator, bytes);
         if (std.mem.endsWith(u8, name, "-rand-fixed.exe")) try check_fixed_clock(items);
         for (items) |item| try check_import(audit, path, item);
-        try audit.artifacts.writer().print("{s}\t{s}\t{d}\n", .{ path, hash(bytes), items.len });
+        try audit.artifacts.print(allocator, "{s}\t{s}\t{d}\n", .{
+            path, hash(bytes), items.len,
+        });
         audit.count += 1;
     }
     assert(audit.count == count_before + expected);
@@ -123,7 +132,13 @@ fn check_import(audit: *Audit, path: []const u8, item: Import) !void {
     if (!allowed_dll(item.dll)) return error.UnexpectedRuntimeDependency;
     if (!audit.catalog.contains(item.dll)) {
         const definitions = &audit.definitions;
-        const exports = try load_exports(audit.allocator, audit.zig_lib, item.dll, definitions);
+        const exports = try load_exports(
+            audit.allocator,
+            audit.io,
+            audit.zig_lib,
+            item.dll,
+            definitions,
+        );
         try audit.catalog.put(item.dll, exports);
     }
     assert(audit.catalog.contains(item.dll));
@@ -133,7 +148,7 @@ fn check_import(audit: *Audit, path: []const u8, item: Import) !void {
         });
         return error.UnknownSystemImport;
     }
-    try audit.imports.writer().print("{s}\t{s}\t{s}\tpresent-x86_64\n", .{
+    try audit.imports.print(audit.allocator, "{s}\t{s}\t{s}\tpresent-x86_64\n", .{
         path, item.dll, item.symbol,
     });
     assert(audit.imports.items.len > imports_len_before);
@@ -143,47 +158,49 @@ fn check_import(audit: *Audit, path: []const u8, item: Import) !void {
 /// of every input and of the captured output in `evidence`.
 fn load_exports(
     allocator: std.mem.Allocator,
+    io: std.Io,
     lib: []const u8,
     dll: []const u8,
     evidence: *std.ArrayList(u8),
 ) !std.StringHashMap(void) {
     assert(std.mem.endsWith(u8, dll, ".dll"));
     const evidence_len_before = evidence.items.len;
+    const cwd = std.Io.Dir.cwd();
     const base = try std.fmt.allocPrint(allocator, "{s}/libc/mingw/lib-common/{s}.def", .{
         lib, dll[0 .. dll.len - 4],
     });
     const in_path = try std.fmt.allocPrint(allocator, "{s}.in", .{base});
-    const path = if (std.fs.cwd().access(base, .{})) |_| base else |_| in_path;
-    const original = try std.fs.cwd().readFileAlloc(allocator, path, definition_bytes_max);
-    try evidence.writer().print("{s}  {s}\n", .{ hash(original), path });
+    const path = if (cwd.access(io, base, .{})) |_| base else |_| in_path;
+    const original = try cwd.readFileAlloc(io, path, allocator, .limited(definition_bytes_max));
+    try evidence.print(allocator, "{s}  {s}\n", .{ hash(original), path });
     const include = try std.fmt.allocPrint(allocator, "{s}/libc/mingw/def-include", .{lib});
     for ([_][]const u8{ "func.def.in", "crt-aliases.def.in" }) |name| {
         const dependency = try std.fmt.allocPrint(allocator, "{s}/{s}", .{ include, name });
-        const input = try std.fs.cwd().readFileAlloc(allocator, dependency, include_bytes_max);
-        if (std.mem.indexOf(u8, evidence.items, dependency) == null) {
-            try evidence.writer().print("{s}  {s}\n", .{ hash(input), dependency });
+        const input = try cwd.readFileAlloc(io, dependency, allocator, .limited(include_bytes_max));
+        if (std.mem.find(u8, evidence.items, dependency) == null) {
+            try evidence.print(allocator, "{s}  {s}\n", .{ hash(input), dependency });
         }
     }
-    const result = try std.process.Child.run(.{
-        .allocator = allocator,
+    const result = try std.process.run(allocator, io, .{
         .argv = &.{
             "clang", "-target", "x86_64-w64-windows-gnu", "-E",    "-P",
             "-x",    "c",       "-I",                     include, path,
         },
-        .max_output_bytes = preprocessed_bytes_max,
+        .stdout_limit = .limited(preprocessed_bytes_max),
+        .stderr_limit = .limited(preprocessed_bytes_max),
     });
-    if (result.term != .Exited or result.term.Exited != 0) {
+    if (result.term != .exited or result.term.exited != 0) {
         std.debug.print("{s}: {s}\n", .{ path, result.stderr });
         return error.DefinitionPreprocessingFailed;
     }
-    try std.fs.cwd().makePath("evidence/platforms/windows-definitions");
+    try cwd.createDirPath(io, "evidence/platforms/windows-definitions");
     const capture = try std.fmt.allocPrint(
         allocator,
         "evidence/platforms/windows-definitions/{s}.def",
         .{dll},
     );
-    try std.fs.cwd().writeFile(.{ .sub_path = capture, .data = result.stdout });
-    try evidence.writer().print("{s}  {s}\n", .{ hash(result.stdout), capture });
+    try cwd.writeFile(io, .{ .sub_path = capture, .data = result.stdout });
+    try evidence.print(allocator, "{s}  {s}\n", .{ hash(result.stdout), capture });
     assert(evidence.items.len > evidence_len_before);
     return parse_exports(allocator, result.stdout);
 }
@@ -203,11 +220,11 @@ fn parse_exports(allocator: std.mem.Allocator, input: []const u8) !std.StringHas
         if (!section or text.len == 0 or text[0] == ';') continue;
         var parts = std.mem.tokenizeAny(u8, text, " \t=;");
         const symbol = parts.next() orelse continue;
-        if (std.mem.indexOfAny(u8, symbol, "()#") != null) return error.UnexpandedDefinition;
+        if (std.mem.findAny(u8, symbol, "()#") != null) return error.UnexpandedDefinition;
         try exports.put(std.mem.trim(u8, symbol, "\""), {});
         // DEF 'local == exported' aliases do not introduce an actual DLL
         // export named 'local'; the underlying export is checked separately.
-        if (std.mem.indexOf(u8, text, "==")) |at| {
+        if (std.mem.find(u8, text, "==")) |at| {
             _ = exports.remove(std.mem.trim(u8, symbol, "\""));
             var right = std.mem.tokenizeAny(u8, text[at + 2 ..], " \t;");
             const exported = right.next() orelse return error.InvalidAlias;
@@ -273,7 +290,7 @@ fn collect_imports(allocator: std.mem.Allocator, bytes: []const u8, headers: Hea
     assert(bytes.len <= 64 * 1024 * 1024);
     const sections = headers.sections;
     const start = try file_offset(sections, headers.import_rva, headers.import_size, bytes.len);
-    var result = std.ArrayList(Import).init(allocator);
+    var result: std.ArrayList(Import) = .empty;
     var cursor = start;
     while (true) : (cursor += import_descriptor_bytes) {
         if (cursor - start + import_descriptor_bytes > headers.import_size) {
@@ -286,7 +303,7 @@ fn collect_imports(allocator: std.mem.Allocator, bytes: []const u8, headers: Hea
         const dll_name = try c_string(bytes, try file_offset(sections, dll_rva, 1, bytes.len));
         const dll = try std.ascii.allocLowerString(allocator, dll_name);
         const thunk_rva = if (lookup != 0) lookup else first;
-        try append_thunks(bytes, sections, dll, thunk_rva, &result);
+        try append_thunks(allocator, bytes, sections, dll, thunk_rva, &result);
     }
     assert(cursor - start + import_descriptor_bytes <= headers.import_size);
     if (result.items.len == 0) return error.EmptyImports;
@@ -296,6 +313,7 @@ fn collect_imports(allocator: std.mem.Allocator, bytes: []const u8, headers: Hea
 /// Appends the named imports of one DLL's null-terminated thunk table.
 /// Ordinal imports and more than `thunks_per_dll_max` entries are rejected.
 fn append_thunks(
+    allocator: std.mem.Allocator,
     bytes: []const u8,
     sections: []const Section,
     dll: []const u8,
@@ -314,7 +332,8 @@ fn append_thunks(
         }
         // The hint/name entry is a two-byte hint followed by the name.
         const name_at = try file_offset(sections, @intCast(thunk), 3, bytes.len);
-        try result.append(.{ .dll = dll, .symbol = try c_string(bytes, name_at + 2) });
+        const symbol = try c_string(bytes, name_at + 2);
+        try result.append(allocator, .{ .dll = dll, .symbol = symbol });
         entries += 1;
     }
     assert(entries <= thunks_per_dll_max);
@@ -342,7 +361,7 @@ fn integer(comptime T: type, bytes: []const u8, offset: usize) !T {
 fn c_string(bytes: []const u8, offset: usize) ![]const u8 {
     assert(bytes.len <= 64 * 1024 * 1024);
     if (offset >= bytes.len) return error.TruncatedPe;
-    const end = std.mem.indexOfScalarPos(u8, bytes, offset, 0) orelse
+    const end = std.mem.findScalarPos(u8, bytes, offset, 0) orelse
         return error.UnterminatedPeString;
     assert(offset <= end and end < bytes.len);
     return bytes[offset..end];
