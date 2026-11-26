@@ -236,3 +236,44 @@ const Core = struct { lists: ?*List = null, free_tokens: ?*Token = null, free_li
 var cores: []Core = &.{};
 // growth: cores = try allocator.realloc(cores, core_count);  (1 line)
 ```
+
+## Corrected for Zig 0.17.1 (authoritative toolchain)
+
+The build and the engine compile with `/usr/bin/zig` = **0.17.1** (`zig env`
+reports `lib_dir: /usr/lib/zig`, `version: "0.17.1"`). Only the pinned
+translation tools run under 0.14.1 via `-Dzig14`. The recipe table above was
+researched against 0.14.1 and is **superseded** by this section.
+
+Verified in `/usr/lib/zig/std` on 0.17.1:
+
+| Conept | 0.14.1 (wrong for us) | 0.17.1 (correct) | Source |
+|---|---|---|---|
+| growable array, stored allocator | `std.ArrayList(T).init(a)` | `std.array_list.Managed(T).init(a)` | `array_list.zig:11` |
+| growable array, default | `std.ArrayListUnmanaged(T)` | `std.ArrayList(T)` **is unmanaged**; allocator per call | `std.zig:52` |
+| search | `std.mem.indexOf` | `std.mem.find(T, hay, needle)` | `mem.zig:1487` |
+| enum ↔ int | `@intFromEnum` / `@enumFromInt` | `@backingInt` / `@fromBackingInt` | release notes |
+| array fill | `[1]T{v} ** n` | `@splat(v)` (operator removed) | release notes |
+| void literal | `void{}` | `{}` | release notes |
+| errdefer capture | `errdefer \|err\|` | not allowed; wrap in an inner `!void` fn | release notes |
+| type punning extern struct | `@bitCast(extern_struct)` | `@ptrCast` or an `extern union` | release notes |
+| bitset | `std.StaticBitSet(n)` | `std.bit_set.Integer(n)` / `std.bit_set.Array` | `bit_set.zig:59,340` |
+| allocator type | `std.mem.Allocator` (unchanged) | `std.mem.Allocator` | `mem/Allocator.zig:22` |
+| allocation calls | — | `allocator.create/destroy/alloc/free/realloc/dupe` | `mem/Allocator.zig:170-480` |
+| formatted print | `std.fmt.allocPrint` | still available (`fmt.zig:625`), or `allocator.allocPrint` | `fmt.zig:625` |
+| map | `std.StringHashMap(V)` | unchanged | `hash_map.zig:64` |
+| arena | `std.heap.ArenaAllocator` | unchanged | `heap.zig:12` |
+
+Other 0.17 changes that affect a rewrite:
+
+- `@cImport` is removed and `std.Build.Step.TranslateC` is deprecated in favour
+  of an explicit `translate-c` package dependency.
+- `std.builtin` is deprecated in favour of `std.lang`; `lang.OptimizeMode` is
+  now `lang.Optimize`.
+- `std.DebugAllocator` is replaced by `std.heap.SafeAllocator`.
+- `std.heap.StackFallbackAllocator` became `std.heap.BufferFirstAllocator`.
+- `std.meta.fieldInfo/fieldNames/fieldTypes` are deprecated for `@typeInfo`.
+- `@hasDecl` is true only for public declarations.
+
+Line-count impact: neutral to slightly better. The unmanaged `ArrayList` costs
+one extra argument per call but removes a stored allocator field; `@splat`
+shortens initialisers; `std.mem.find` removes hand-written search loops.
