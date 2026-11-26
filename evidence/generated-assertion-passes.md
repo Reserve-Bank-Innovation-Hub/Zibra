@@ -154,3 +154,38 @@ Verified against the real translated units; counts match upstream exactly:
 
 Not tabled: `replace_args` (2 returns) and `add_return` (3 returns) because
 their bodies must be confirmed before their counts are pinned.
+
+## Why the assertion rule cannot be closed by these passes
+
+Assertion-count distribution after every safe pass (measured with
+`tools/tiger_style_scan.zig`):
+
+| Assertions in function | generated/src | all four targets |
+|---|---:|---:|
+| 0 | **527** | **17,666** |
+| 1 | 9 | 90 |
+| 2 or more | 155 | 744 |
+
+95.5 % of translated functions contain **no** assertion, and only 90 across all
+targets sit at exactly one. So "add a second assertion to the one-assertion
+functions" can reduce `low_assert` by at most 90 — from 17,756 to 17,666.
+
+Reaching the Tiger Style average of two requires roughly **37,000** assertions.
+Everything provable from upstream contracts has been tabulated: 145 context
+rules, 9 buffer/FSA rules, 16 return postconditions, plus the generic
+`arg_cid`/`arg_ix` bounds — a few hundred assertions. The remaining 17,666
+functions are translate-c bodies whose only parameters are opaque pointers or
+which take no parameters at all:
+
+- `epsilon()` — no parameters; only the return postcondition exists, so a
+  second invariant cannot be stated without inventing a contract.
+- `mk_el(arg_n, arg_caller)` and `new_range(arg_s, arg_r)` — pointer
+  parameters whose non-nullness is a call-site property, not an upstream
+  assertion. Asserting it would encode a new contract that upstream does not
+  state.
+
+Consequently the assertion rule and the 70-line rule both require rewriting the
+translated interpreter by hand, function by function, against the C reference.
+No generic, count-checked pass can close them; the ones implemented here
+(bounds, explicit domains, guarded entry assertions, return postconditions)
+exhaust the mechanically provable surface.
