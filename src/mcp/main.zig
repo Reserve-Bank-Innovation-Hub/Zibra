@@ -550,6 +550,14 @@ fn list_languages(arena: std.mem.Allocator) !ToolOutcome {
         var extensions = json_array(arena);
         for (language.extensions) |extension| try extensions.array.append(jsonrpc_value(extension));
         try put(arena, &item, "extensions", extensions);
+        var caveats = json_array(arena);
+        for (language.advisories) |advisory| {
+            var caveat = json_object();
+            try put_string(arena, &caveat, "label", advisory.label);
+            try put_string(arena, &caveat, "detail", advisory.detail);
+            try caveats.array.append(caveat);
+        }
+        try put(arena, &item, "advisories", caveats);
         try list.array.append(item);
     }
     var result = json_object();

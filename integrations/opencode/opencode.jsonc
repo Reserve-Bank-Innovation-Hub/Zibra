@@ -1,0 +1,29 @@
+// Zibra for OpenCode — configuration only. No executable logic.
+//
+// Where this file goes:
+//   * Project: copy it to the project root as `opencode.jsonc`, or to
+//     `.opencode/opencode.jsonc`. If the project already has one, merge the
+//     `mcp` block into it instead of replacing the file.
+//   * User: copy it to `~/.config/opencode/opencode.jsonc`, or merge the `mcp`
+//     block there. `opencode mcp add zibra --global -- zibra mcp` writes the
+//     same block.
+//
+// Shape (OpenCode V2, https://opencode.ai/docs/mcp-servers/#local):
+//   local servers live under `mcp.servers.<name>`, not directly under `mcp`;
+//   `type: "local"` plus `command` (executable first, then its arguments) is
+//   the whole stdio contract. A server connects unless `disabled` is true —
+//   this shape has no `enabled` field. (`enabled` belongs to the deprecated
+//   flat `mcp.<name>` form that V2 migrates on load.)
+//
+// `zibra` must be on PATH and must implement the `mcp` subcommand.
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "zibra": {
+        "type": "local",
+        "command": ["zibra", "mcp"]
+      }
+    }
+  }
+}

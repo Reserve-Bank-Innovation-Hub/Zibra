@@ -20,6 +20,8 @@
 
 const std = @import("std");
 const assert = std.debug.assert;
+const lang = @import("../lang/registry.zig");
+const advisory = @import("../lang/advisory.zig");
 
 /// Default engine binary, relative to the server's working directory.
 pub const default_path = "./zig-out/bin/zibra";
@@ -31,6 +33,9 @@ const timeout_seconds = 60;
 
 pub const Language = struct {
     name: []const u8,
+    /// Per-language caveats, carried from the registry so every front end can
+    /// report the same ones.
+    advisories: []const advisory.Advisory = &.{},
     /// The engine's token map flag; null selects the default C token map.
     flag: ?[]const u8 = null,
     /// Extensions used when the caller omits `language`.
@@ -40,52 +45,79 @@ pub const Language = struct {
     rules: []const u8,
 };
 
-/// The languages Zibra supports today.
-// TODO(registry): replace with src/lang/registry.zig
+/// Engine-specific metadata per language: the token-map flag (null keeps the
+/// default C map) and the review script used when the caller names no rules.
+const Invocation = struct { flag: ?[]const u8 = null, rules: []const u8 };
+
+/// One engine entry per registry language. The table is keyed by the registry
+/// name and checked against it at compile time, so a language added to
+/// `src/lang/registry.zig` cannot silently disappear from MCP; it either gets
+/// an entry here or fails the build.
+const engine_metadata = [_]struct { name: []const u8, invocation: Invocation }{
+    .{ .name = "c", .invocation = .{ .rules = c_rules } },
+    .{ .name = "c++", .invocation = .{ .flag = "-C++", .rules = c_rules } },
+    .{ .name = "ada", .invocation = .{ .flag = "-Ada", .rules = ada_rules } },
+    .{ .name = "java", .invocation = .{ .flag = "-Java", .rules = java_rules } },
+    .{ .name = "python", .invocation = .{ .flag = "-Python", .rules = python_rules } },
+    .{ .name = "rust", .invocation = .{ .rules = rust_rules } },
+    .{ .name = "go", .invocation = .{ .rules = go_rules } },
+    .{ .name = "javascript", .invocation = .{ .rules = c_rules } },
+    .{ .name = "typescript", .invocation = .{ .rules = c_rules } },
+    .{ .name = "json", .invocation = .{ .rules = no_rules } },
+    .{ .name = "plain", .invocation = .{ .rules = no_rules } },
+};
+
+fn metadata(name: []const u8) Invocation {
+    for (engine_metadata) |entry| {
+        if (std.mem.eql(u8, entry.name, name)) return entry.invocation;
+    }
+    unreachable; // the comptime check above guarantees an entry
+}
+
+comptime {
+    // Exactly one metadata row per registry language, and every row named by
+    // the registry.
+    if (engine_metadata.len != lang.all.len) @compileError("engine metadata must cover the registry");
+    for (lang.all) |descriptor| {
+        var found = false;
+        for (engine_metadata) |entry| {
+            if (std.mem.eql(u8, entry.name, descriptor.name)) found = true;
+        }
+        if (!found) @compileError("engine metadata is missing " ++ descriptor.name);
+    }
+}
+
+/// The languages Zibra supports, generated once from the one registry so MCP,
+/// the LSP, the web UI and the CLI cannot disagree about names or extensions.
+const language_table = table: {
+    var entries: [lang.all.len]Language = undefined;
+    for (&lang.all, 0..) |*descriptor, index| entries[index] = describe(descriptor);
+    break :table entries;
+};
+
 pub fn languages() []const Language {
-    return &.{
-        .{ .name = "c", .extensions = &.{ ".c", ".h" }, .rules = c_rules },
-        .{
-            .name = "cpp",
-            .flag = "-C++",
-            .extensions = &.{ ".cpp", ".cc", ".cxx", ".hpp", ".hxx", ".hh" },
-            .rules = c_rules,
-        },
-        .{
-            .name = "ada",
-            .flag = "-Ada",
-            .extensions = &.{ ".adb", ".ads", ".ada" },
-            .rules = ada_rules,
-        },
-        .{ .name = "java", .flag = "-Java", .extensions = &.{".java"}, .rules = java_rules },
-        .{
-            .name = "python",
-            .flag = "-Python",
-            .extensions = &.{ ".py", ".pyi" },
-            .rules = python_rules,
-        },
-        .{ .name = "rust", .extensions = &.{".rs"}, .rules = rust_rules },
-        .{ .name = "go", .extensions = &.{".go"}, .rules = go_rules },
-        .{
-            .name = "javascript",
-            .extensions = &.{ ".js", ".mjs", ".cjs", ".jsx" },
-            .rules = c_rules,
-        },
-        .{
-            .name = "typescript",
-            .extensions = &.{ ".ts", ".mts", ".cts", ".tsx" },
-            .rules = c_rules,
-        },
-        .{ .name = "json", .extensions = &.{".json"}, .rules = no_rules },
-        .{ .name = "plain", .extensions = &.{ ".txt", ".md" }, .rules = no_rules },
+    return &language_table;
+}
+
+fn describe(descriptor: *const lang.Language) Language {
+    const invocation = metadata(descriptor.name);
+    return .{
+        .name = descriptor.name,
+        .flag = invocation.flag,
+        .extensions = descriptor.extensions,
+        .rules = invocation.rules,
+        .advisories = descriptor.advisories,
     };
 }
 
 // TODO(registry): replace with src/lang/registry.zig
 pub fn language_by_name(name: []const u8) ?Language {
     assert(name.len > 0);
+    // The registry owns the spellings and its aliases (`cpp`, `py`, `js`, …),
+    // so an editor that says `cpp` and a descriptor named `c++` agree.
+    const descriptor = advisory.lookup(name) orelse return null;
     for (languages()) |language| {
-        if (std.mem.eql(u8, language.name, name)) return language;
+        if (std.mem.eql(u8, language.name, descriptor.name)) return language;
     }
     return null;
 }
@@ -449,6 +481,11 @@ const no_rules =
 
 test "the registry names the supported languages exactly once" {
     try std.testing.expectEqual(@as(usize, 11), languages().len);
+    // Aliases reach the registry's canonical spelling, so `cpp` still selects
+    // the C++ token map after the descriptor took its language's own name.
+    const cpp = language_by_name("cpp") orelse return error.MissingCpp;
+    try std.testing.expectEqualStrings("c++", cpp.name);
+    try std.testing.expectEqualStrings("-C++", cpp.flag.?);
     try std.testing.expect(language_by_name("java") != null);
     try std.testing.expect(language_by_name("klingon") == null);
     for (languages(), 0..) |language, index| {

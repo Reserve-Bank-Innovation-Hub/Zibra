@@ -1354,7 +1354,7 @@ pub export fn incr_aname_el(arg_p: [*c]Lextok, arg_ts: [*c]Rtype, tp: c_int, arg
     var el: [*c]u8 = ts.*.s;
     _ = &el;
     a = find_array(nm, ix, 1);
-    if ((a.*.typ != 0) and (@as(Renum, @bitCast(@intFromBool(a.*.typ != @as(Renum, VAL)))) != 0)) {
+    if ((a.*.typ != 0) and (@as(Renum, @intCast(@intFromBool(a.*.typ != @as(Renum, VAL)))) != 0)) {
         _ = printf("array %s converted from type \"%s\" to \"value\"\n", a.*.name, looktyp(a.*.typ));
     }
     a.*.typ = VAL;
@@ -1416,8 +1416,8 @@ pub export fn main() c_int {
         .ptr = null,
     };
     _ = &result;
-    token.s = @constCast("a");
-    key.s = @constCast("k");
+    token.s = @as([*c]u8, @constCast("a"));
+    key.s = @as([*c]u8, @constCast("k"));
     storage.typ = VAL;
     {
         var i: c_int = 0;

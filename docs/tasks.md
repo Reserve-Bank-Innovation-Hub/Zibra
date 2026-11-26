@@ -46,10 +46,12 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
 - [x] `integrations/claude-code/` — 9 files, schema validator + `claude plugin validate`
 - [x] `integrations/codex/` — validator green after merge
 - [x] `integrations/antigravity/` — validator green after merge
-- [~] `integrations/opencode/` — agent `r10-opencode`
+- [x] `integrations/opencode/` — validator green, V2 schema shape verified with `opencode debug config`
 - [x] `integrations/cursor/` — validator green after merge
-- [ ] One shared language registry behind every front end (`src/lang/registry.zig` is the source;
-      each validator must read it or a generated copy, never its own list)
+- [x] MCP reads `src/lang/registry.zig`: names, extensions and advisories come from the descriptors,
+      a comptime check fails the build if a language lacks engine metadata, and `cpp`/`py`/`js`/
+      `ts`/`tsx` aliases resolve
+- [ ] LSP and web still keep their own language tables; move them onto the registry in P4.6/P4.9
 - [x] `zibra mcp` subcommand in the CLI, so every package's declared command resolves
 
 ## D. Web UI parity with the Cobra Tk GUI
