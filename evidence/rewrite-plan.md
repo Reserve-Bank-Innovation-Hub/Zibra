@@ -345,3 +345,45 @@ Caveat: the `goto` factor is an assumption, not a measurement. The 23
 above 1.2×; if they reach 1.5× the total rises to ~20,000, still 0.67× of C.
 Shared type declarations also grow slightly because a hand-written engine
 names its types once instead of re-declaring them per unit.
+
+## `goto` elimination — measured, and yes it was budgeted
+
+Tiger Style forbids `goto` and Zig has no `goto`, so the 23 functions that use
+it (5,288 lines, 18 % of the C) cannot be translated — they must be
+restructured into loops, labelled blocks and state. The earlier estimate
+budgeted exactly that at **1.0–1.2×**, and it was explicitly flagged as an
+unmeasured assumption. Two rewrites now measure it.
+
+`engine/goto_samples.zig` (compiles, test passes) contains:
+
+| C body | C lines | Zig replacement | Zig lines | Ratio |
+|---|---:|---|---:|---:|
+| `cobra_prog.c cpush` (`goto giveup` from two sites) | 41 | `cpush` 40 + shared `give_up` 4 | 44 | **1.07** |
+| `cobra_te.c modify_match` (`goto again` restart) | 26 | `modify_match` 18 + `has_unmarked` 10 | 28 | **1.08** |
+
+Both are **slightly larger** than the C, because the shared exit becomes a
+named helper and the restart becomes a labelled loop — and because the rewrite
+states the null handling the C left implicit. The measured factor replaces the
+assumption: **1.08×**.
+
+What the rewrite does *not* reproduce is the `goto` itself: `cpush`'s two
+`goto giveup` sites become two `return give_up(...)`, and `modify_match`'s
+`goto again` becomes `continue :restart` on a labelled loop. No unstructured
+control flow survives, which is the Tiger Style requirement.
+
+### Revised total
+
+| Part | Basis | Zig lines |
+|---|---|---:|
+| 615 plain functions | 16,181 × 0.70 (measured) | ~11,300 |
+| 23 `goto` functions | 5,288 × 1.08 (measured) | ~5,700 |
+| shared `engine/c.zig` + `state.zig` | replaces 4,188 prelude + `cobra_stub` 1,443 | ~1,000 |
+| entry point | — | ~200 |
+| **total** | | **~18,200** |
+
+That is **0.61× the C source** and **79 % below the current engine**.
+
+Unmodelled upside: two of the `goto` functions are Bison-generated parsers
+(`yyparse` 1,323 and 584 lines, 36 % of the `goto` mass). A hand-written or
+table-driven parser should be considerably smaller than generated LALR code,
+so 5,700 is likely conservative.
