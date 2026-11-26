@@ -71,6 +71,47 @@ pub const rules = [_]Rule{
         .function = "copy_list",
         .lines = &.{ "arg_src >= 0", "arg_dst >= 0", "arg_dst < @as(c_int, 3)" },
     },
+    .{
+        .path = "src/cobra_te",
+        .function = "mk_trans",
+        .lines = &.{ "arg_src >= 0", "arg_src < nr_states" },
+    },
+    .{
+        .path = "src/cobra_te",
+        .function = "copy_snapshot",
+        .lines = &.{
+            "arg_from >= 0", "arg_from <= Seq + @as(c_int, 1)", //
+            "arg_into >= 0", "arg_into <= Seq + @as(c_int, 1)",
+        },
+    },
+    .{
+        .path = "src/cobra_te",
+        .function = "mk_active",
+        .lines = &.{
+            "arg_orig >= 0", "arg_orig <= nr_states", //
+            "arg_into >= 0", "arg_into < @as(c_int, 3)",
+        },
+    },
+    .{
+        .path = "src/cobra_te",
+        .function = "is_accepting",
+        .lines = &.{"arg_s >= 0"},
+    },
+    .{
+        .path = "src/cobra_te",
+        .function = "mark_prim",
+        .lines = &.{ "arg_d >= 0", "arg_d <= Seq" },
+    },
+    .{
+        .path = "src/cobra_te",
+        .function = "check_match",
+        .lines = &.{ "arg_d >= 0", "arg_d <= Seq" },
+    },
+    .{
+        .path = "src/cobra_te",
+        .function = "mk_states",
+        .lines = &.{ "arg_nr > 0", "arg_nr == Seq + @as(c_int, 1)" },
+    },
 };
 
 /// Names the guard accepts as ambient globals rather than parameters.
