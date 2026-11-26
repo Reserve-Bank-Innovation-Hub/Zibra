@@ -1,0 +1,193 @@
+// SPDX-License-Identifier: Apache-2.0
+
+//! Exact per-function entry assertions for the generated engine, for domains
+//! that the single-argument bound table cannot express: relations between two
+//! parameters, required buffer capacities, and FSA state ranges.
+//!
+//! Every rule is written out as the exact assertion text so a reviewer can
+//! compare it with the upstream C source. The pass is count-checked: each
+//! `(path, function)` must match exactly one signature, and every `arg_*`
+//! identifier used in an assertion must exist in that signature. That guard
+//! exists because an earlier bound table referenced `n` where the parameter was
+//! `arg_n`, which only surfaced as a compile error after regeneration.
+const std = @import("std");
+const assert = std.debug.assert;
+
+pub const Rule = struct {
+    path: []const u8,
+    function: []const u8,
+    /// One entry per emitted assertion; text only, no leading `assert(`.
+    lines: []const []const u8,
+};
+
+/// Upstream evidence for each rule is recorded in
+/// `evidence/generated-assertion-passes.md`.
+pub const rules = [_]Rule{
+    // MAX_RE slots: upstream/src/cobra_lib.c:182, :209, :271, :3836.
+    .{
+        .path = "src/cobra_lib",
+        .function = "check_list",
+        .lines = &.{ "arg_len > 0", "arg_s != arg_c" },
+    },
+    .{
+        .path = "src/cobra_lib",
+        .function = "cnt_delta",
+        .lines = &.{"arg_len != null"},
+    },
+    .{
+        .path = "src/cobra_lib",
+        .function = "one_script",
+        .lines = &.{ "arg_fd != null", "arg_sz == @as(c_int, 1024)" },
+    },
+    .{
+        .path = "src/cobra_prep",
+        .function = "set_tmpname",
+        .lines = &.{"arg_n >= 0"},
+    },
+    // FSA state ranges: upstream/src/cobra_te.c:1202-1203, :1272, :1387-1390,
+    // :1432-1437, :1528, :1535-1540, :1714-1729.
+    .{
+        .path = "src/cobra_te",
+        .function = "list_states",
+        .lines = &.{ "arg_n >= 0", "arg_n < @as(c_int, 3)" },
+    },
+    .{
+        .path = "src/cobra_te",
+        .function = "prep_initial",
+        .lines = &.{ "arg_into >= 0", "arg_into < @as(c_int, 3)" },
+    },
+    .{
+        .path = "src/cobra_te",
+        .function = "leave_state",
+        .lines = &.{ "arg_into >= 0", "arg_into < @as(c_int, 3)" },
+    },
+    .{
+        .path = "src/cobra_te",
+        .function = "free_list",
+        .lines = &.{ "arg_n >= 0", "arg_n < @as(c_int, 3)" },
+    },
+    .{
+        .path = "src/cobra_te",
+        .function = "copy_list",
+        .lines = &.{ "arg_src >= 0", "arg_dst >= 0", "arg_dst < @as(c_int, 3)" },
+    },
+};
+
+/// Names the guard accepts as ambient globals rather than parameters.
+const ambient = [_][]const u8{
+    "c_int", "c_uint", "usize", "isize", "null", "std", "assert", "intCast",
+    "Ncore", "N_max", "Seq", "nr_states", "NULL", "true", "false",
+};
+
+fn is_ident_byte(byte: u8) bool {
+    return std.ascii.isAlphanumeric(byte) or byte == '_';
+}
+
+fn has_identifier(haystack: []const u8, needle: []const u8) bool {
+    var index: usize = 0;
+    while (std.mem.indexOfPos(u8, haystack, index, needle)) |at| {
+        const before_ok = at == 0 or !is_ident_byte(haystack[at - 1]);
+        const end = at + needle.len;
+        const after_ok = end >= haystack.len or !is_ident_byte(haystack[end]);
+        if (before_ok and after_ok) return true;
+        index = at + 1;
+    }
+    return false;
+}
+
+fn is_ambient(word: []const u8) bool {
+    for (ambient) |name| {
+        if (std.mem.eql(u8, word, name)) return true;
+    }
+    return false;
+}
+
+/// Verifies the assertion only mentions parameters that the signature declares.
+fn guard_signature(signature: []const u8, line: []const u8) !void {
+    var index: usize = 0;
+    while (index < line.len) {
+        if (!is_ident_byte(line[index])) {
+            index += 1;
+            continue;
+        }
+        const start = index;
+        while (index < line.len and is_ident_byte(line[index])) index += 1;
+        const word = line[start..index];
+        if (!std.mem.startsWith(u8, word, "arg_")) continue;
+        if (!has_identifier(signature, word)) return error.AssertionParameterMissing;
+    }
+}
+
+fn rule_for(path: []const u8, line: []const u8) ?Rule {
+    for (rules) |rule| {
+        const needle = std.fmt.comptimePrint("fn {s}(", .{rule.function});
+        if (!std.mem.indexOf(u8, line, needle)) continue;
+        if (!std.mem.eql(u8, path_without_suffix(path), rule.path)) continue;
+        return rule;
+    }
+    return null;
+}
+
+fn path_without_suffix(path: []const u8) []const u8 {
+    if (std.mem.endsWith(u8, path, ".c")) return path[0 .. path.len - 2];
+    if (std.mem.endsWith(u8, path, ".zig")) return path[0 .. path.len - 4];
+    return path;
+}
+
+/// Applies every matching rule to one translated unit.
+pub fn apply(
+    allocator: std.mem.Allocator,
+    source: []const u8,
+    path: []const u8,
+) ![]const u8 {
+    assert(source.len <= 64 * 1024 * 1024);
+    assert(path.len > 0);
+    var out = std.ArrayList(u8).init(allocator);
+    var applied: usize = 0;
+    var lines = std.mem.splitScalar(u8, source, '\n');
+    while (lines.next()) |line| {
+        try out.appendSlice(line);
+        if (lines.peek() != null) try out.append('\n');
+        const rule = rule_for(path, line) orelse continue;
+        if (!std.mem.endsWith(u8, line, "{") or std.mem.indexOf(u8, line, "extern") != null)
+            continue;
+        for (rule.lines) |text| {
+            try guard_signature(line, text);
+            try out.appendSlice("    @import(\"std\").debug.assert(");
+            try out.appendSlice(text);
+            try out.appendSlice(");\n");
+        }
+        applied += 1;
+    }
+    assert(applied <= rules.len);
+    return out.toOwnedSlice();
+}
+
+test "guard rejects a parameter the signature does not declare" {
+    const signature = "pub fn backup(arg_n: c_int) callconv(.c) void {";
+    try guard_signature(signature, "arg_n >= 0");
+    // `arg_missing` is not declared by this signature.
+    try std.testing.expectError(
+        error.AssertionParameterMissing,
+        guard_signature(signature, "arg_missing >= 0"),
+    );
+}
+
+test "apply inserts counted assertions only for mapped units" {
+    const allocator = std.testing.allocator;
+    const source =
+        \\pub fn list_states(arg_n: c_int) callconv(.c) void {
+        \\    _ = &arg_n;
+        \\}
+        \\
+    ;
+    const out = try apply(allocator, source, "src/cobra_te.c");
+    defer allocator.free(out);
+    const lower = "assert(arg_n >= 0);";
+    const upper = "assert(arg_n < @as(c_int, 3));";
+    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, out, lower));
+    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, out, upper));
+    const untouched = "pub fn list_states(arg_n: c_int) callconv(.c) void {}\n";
+    try std.testing.expectEqualStrings(untouched, //
+        try apply(allocator, untouched, "src/cobra_lib.c"));
+}

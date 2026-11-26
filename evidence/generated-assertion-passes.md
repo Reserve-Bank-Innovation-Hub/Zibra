@@ -73,3 +73,34 @@ nonnull recycled entry or an allocation that exits on failure.
 - Generic boolean, `Renum`, or blanket pointer-return rules.
 - `strlen(s) < 1024` on `t_chain`; `strlen(c) < len` on `check_list`.
 - `regex_match` result in `0..1`.
+
+## Pass 7 — exact per-function entry assertions (mechanism ready)
+
+`tools/generated_entry_assertions.zig` adds the shape the bound table cannot
+express: relations between two parameters, required capacities, and FSA state
+ranges. Each rule is written as exact assertion text so it can be reviewed
+against the upstream C, and the pass refuses to insert an assertion that names
+an `arg_*` parameter the signature does not declare. That guard exists because
+an earlier bound table referenced `n` where the parameter was `arg_n`, which
+only appeared as a compile error after a full regeneration.
+
+Currently tabled rules (all backed by an upstream assertion or allocation
+size):
+
+| Function | Assertions | Upstream |
+|---|---|---|
+| `cobra_lib.check_list` | `arg_len > 0`, `arg_s != arg_c` | `cobra_lib.c:1174-1181` |
+| `cobra_lib.cnt_delta` | `arg_len != null` | `cobra_lib.c:1161-1165` |
+| `cobra_lib.one_script` | `arg_fd != null`, `arg_sz == 1024` | `cobra_lib.c:1276-1285` |
+| `cobra_prep.set_tmpname` | `arg_n >= 0` | `cobra_prep.c:993-997` |
+| `cobra_te.list_states` | `0 <= arg_n < 3` | `cobra_te.c:158-164` |
+| `cobra_te.prep_initial` | `0 <= arg_into < 3` | `cobra_te.c:1168-1170` |
+| `cobra_te.leave_state` | `0 <= arg_into < 3` | `cobra_te.c:1387-1390` |
+| `cobra_te.free_list` | `0 <= arg_n < 3` | `cobra_te.c:1535-1540` |
+| `cobra_te.copy_list` | `0 <= arg_src`, `0 <= arg_dst < 3` | `cobra_te.c:1528`, `:1575` |
+
+Not yet tabled because the parameter names must be confirmed against each
+translated signature first: `mk_trans`, `copy_snapshot`, `mk_active`,
+`is_accepting`, `mark_prim`, `check_match`, `mk_states`, and the sixteen
+guaranteed-nonnull return postconditions (those need a return-value temporary,
+a different transformation shape).
