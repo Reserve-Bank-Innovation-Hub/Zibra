@@ -195,3 +195,44 @@ No Cobra-specific spelling survives in `engine/`. Rules:
 6. Functions become verbs: `set_ncore` → `set_core_count`, `lex` → `tokenize`,
    `hmalloc` → `heap_alloc`, `run_threads` → `run_workers`.
 7. Keep upstream C names only in `upstream/` (the oracle), never in `engine/`.
+
+## Per-part plans with worked recipes
+
+Targets assume the recipes above; the reference column is the current
+translated size.
+
+| Part | C | Now | Target | Main levers |
+|---|---:|---:|---:|---|
+| `list` | 226 | 1,895 | ~150 | one `[]PerCore` instead of three parallel arrays; `?*Token` removes `?x:0` ternaries; free-list kept for accounting parity |
+| `match` | 174 | 1,892 | ~140 | same shape as `list`; `std.StaticBitSet` for the mark bitmap |
+| `sym` | 119 | 1,871 | ~120 | `std.StringHashMap` for the symbol table |
+| `cfg` | 283 | 2,017 | ~200 | table-driven label handling |
+| `lex` | 1,300 | 4,643 | ~900 | keyword table + `std.meta.stringToEnum`; slices replace `yytext`+length pairs |
+| `heap` | 1,012* | 1,211 | ~450 | `ArenaAllocator` for region frees; keep the public accounting counters |
+| `array` | 874 | 2,955 | ~700 | `ArrayList` + generics over element type |
+| `json` | 783 | 3,169 | ~600 | `std.json` writer, `std.fmt.allocPrint` instead of `sprintf` |
+| `prog` | 8,685 | 26,385 | ~7,000 | exhaustive `switch` over tagged unions replaces PC switch; explicit stacks replace recursion |
+
+\* `heap` measured against `upstream/src/cobra_heap.c`.
+
+### Worked example — `cobra_list.c` allocation
+
+Cobra allocates three parallel per-core pointer arrays (6 lines, 3 allocation
+calls) and frees each element with a matching `free`:
+
+```c
+if (Ncore > vmax)
+{   tlst = (TList **) emalloc(Ncore * sizeof(TList *), 108);
+    freed_els = (Prim **) emalloc(Ncore * sizeof(Prim *), 108);
+    freed_tlists = (TList **) emalloc(Ncore * sizeof(TList *), 108);
+    vmax = Ncore;
+}
+```
+
+Zig: one allocation, one `defer`, no `sizeof`, no per-core bookkeeping:
+
+```zig
+const Core = struct { lists: ?*List = null, free_tokens: ?*Token = null, free_lists: ?*List = null };
+var cores: []Core = &.{};
+// growth: cores = try allocator.realloc(cores, core_count);  (1 line)
+```
