@@ -14,13 +14,13 @@ pub fn build(b: *std.Build) void {
     if (target.result.os.tag == .macos and
         (target.result.cpu.arch == .x86_64 or target.result.cpu.arch == .aarch64))
     {
-        @import("build_platforms.zig").build_darwin(b, target, optimize);
+        @import("src/build/platforms.zig").build_darwin(b, target, optimize);
         return;
     }
     if (target.result.os.tag == .windows and
         target.result.cpu.arch == .x86_64 and target.result.abi == .gnu)
     {
-        @import("build_platforms.zig").build_windows(b, target, optimize);
+        @import("src/build/platforms.zig").build_windows(b, target, optimize);
         return;
     }
     if (target.result.cpu.arch != .x86_64 or target.result.os.tag != .linux or
@@ -38,10 +38,10 @@ pub fn build(b: *std.Build) void {
         .linkage = .static,
     });
     b.installArtifact(exe);
-    const distribution = @import("build_distribution.zig").add_distribution(b, exe);
-    distribution.dependOn(@import("build_editors.zig").add_editors(b, exe));
-    _ = @import("build_web.zig").add_web(b, exe);
-    _ = @import("build_src.zig").add_src(b, exe);
+    const distribution = @import("src/build/distribution.zig").add_distribution(b, exe);
+    distribution.dependOn(@import("src/build/editors.zig").add_editors(b, exe));
+    _ = @import("src/build/web.zig").add_web(b, exe);
+    _ = @import("src/build/sources.zig").add_src(b, exe);
     const opts = b.addOptions();
     const refs = add_references(b, target, optimize, exe, opts);
     const reference = refs.reference;
@@ -122,7 +122,7 @@ fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, tool_zig: []const u
     execution.step.dependOn(&translator_build.step);
     tools_step.dependOn(&execution.step);
     tools_step.dependOn(add_replay_tests(b, previous.?, tool_zig));
-    const repairs = @import("build_platforms.zig").add_repair_tests;
+    const repairs = @import("src/build/platforms.zig").add_repair_tests;
     tools_step.dependOn(repairs(b, &execution.step, tool_zig, lib17));
     test_step.dependOn(tools_step);
 }
@@ -485,7 +485,7 @@ fn add_aux_app(
         .linkage = .static,
     });
     apps_step.dependOn(&b.addInstallArtifact(app, .{}).step);
-    @import("build_distribution.zig").add_application(b, distribution, app, name);
+    @import("src/build/distribution.zig").add_application(b, distribution, app, name);
     const ref_app = b.addExecutable(.{
         .name = name,
         .linkage = .static,
@@ -536,7 +536,7 @@ fn add_standalone_app(
         .linkage = .static,
     });
     apps_step.dependOn(&b.addInstallArtifact(app, .{}).step);
-    @import("build_distribution.zig").add_application(b, distribution, app, short);
+    @import("src/build/distribution.zig").add_application(b, distribution, app, short);
     const ref_app = b.addExecutable(.{
         .name = short,
         .linkage = .static,

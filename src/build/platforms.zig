@@ -138,8 +138,8 @@ fn build_cross(
     if (runtime) |library| main.linkLibrary(library);
     const exe = b.addExecutable(.{ .name = "zibra", .root_module = main, .linkage = linkage });
     b.installArtifact(exe);
-    const distribution = @import("build_distribution.zig").add_distribution(b, exe);
-    distribution.dependOn(@import("build_editors.zig").add_editors(b, exe));
+    const distribution = @import("distribution.zig").add_distribution(b, exe);
+    distribution.dependOn(@import("editors.zig").add_editors(b, exe));
     const ref_help = "Build original C executables for native differential comparison";
     const reference_step = b.step("references", ref_help);
     const reference = c_reference(b, target, "cobra", &core_parts);
@@ -188,7 +188,7 @@ fn add_cross_app(
     const app_name = b.fmt("zibra-{s}", .{name});
     const app = b.addExecutable(.{ .name = app_name, .root_module = backend, .linkage = linkage });
     apps.dependOn(&b.addInstallArtifact(app, .{}).step);
-    @import("build_distribution.zig").add_application(b, distribution, app, name);
+    @import("distribution.zig").add_application(b, distribution, app, name);
     const ref_app = c_reference(b, target, name, parts);
     ref_app.root_module.linkLibrary(ref_front);
     if (reference_runtime) |library| ref_app.root_module.linkLibrary(library);
@@ -222,7 +222,7 @@ fn add_cross_standalone(
             .root_module = app_module,
         });
         apps.dependOn(&b.addInstallArtifact(app, .{}).step);
-        @import("build_distribution.zig").add_application(b, distribution, app, name);
+        @import("distribution.zig").add_application(b, distribution, app, name);
         const ref_app = c_reference(b, target, name, &.{part});
         install_to(b, reference_step, ref_app, "reference");
     }

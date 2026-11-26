@@ -31,7 +31,11 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
 - [x] **P4.7** MCP tools all engine-backed (`symbols`, `call_graph` included)
 - [x] **P4.9 (adapters)** Web UI parity with the Tk GUI: 17 endpoint tests green
 - [ ] **P4.9** Web UI onto the core (today `web/engine.zig` still shells out to the engine)
-- [ ] **P1** `src/` layout: `token/ lex/ parse/ pattern/ te/ eval/ analysis/ output/ library/`
+- [~] **P1** `src/` layout: `token/ lex/ parse/ pattern/ te/ eval/ analysis/ output/ library/`
+- [x] **P1a** build system split into `src/build/{platforms,distribution,editors,web,sources}.zig`
+      (the five root `build_*.zig` are gone) and the foundation modules moved to
+      `src/{constants,config,static_allocator}.zig`, `src/memory/pool.zig`
+      — gate: build, apps, distribution, editors, test-editors, test-tools, test-src, test-web
 - [ ] **P2** `reference/` move (`upstream/`, `generated/`, `rules/`) — path contracts isolated
 - [ ] **P3** `deps/` move (`tooling/` → `deps/`)
 - [ ] **P4** `src/platform/` move (`runtime/`), `src/testing/` move (`tests/`)
