@@ -420,7 +420,8 @@ pub fn prepare(allocator: Allocator, input: []const u8) ![]const u8 {
     var output = std.ArrayList(u8).init(allocator);
     var declarations = std.ArrayList(u8).init(allocator);
     // Each declaration is emitted once, in order of first use.
-    var declared = [_]bool{false} ** fortified_builtins.len;
+    // 0.17 removed array multiplication; @splat works on both toolchains.
+    var declared: [fortified_builtins.len]bool = @splat(false);
     var unknown_declared = false;
     var position: usize = 0;
     for (tokens, 0..) |token, index| {
