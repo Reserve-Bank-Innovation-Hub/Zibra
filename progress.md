@@ -600,3 +600,30 @@ were regenerated because 0.17 renders `Child.Term` differently. A machine check
 normalising all three renderings confirmed every line is identical apart from
 that rendering; the assertions remain exact (`expectEqualDeep` on tag and
 payload).
+
+## 2026-11-27 — restructure and performance session
+
+Verified in this session, each with the command output recorded here or in
+`docs/perf/results.md`:
+
+- Cherry-picked into the tree and gated: the language layer (18 descriptors,
+  C-table parity 35/99/64/27/22), the one core (union of LSP and web requests),
+  the MCP server (`symbols`, `call_graph` over the engine's own commands), the
+  LSP move to `src/lsp/` on the core, the web UI on the core and registry, the
+  five integration packages, and `zibra mcp`.
+- Entry/signal parity: `zibra_engine_entry` plus
+  `std_options.enable_segfault_handler = false`, so `-stream` still dies by
+  SIGSEGV (139) exactly like the C reference.
+- Rulesets renamed to `.zibra` (24 files) with a count-checked resolver pass
+  (2 guards × 4 targets); upstream's pinned `.cobra` files still load.
+- Performance: page-safe vectorised `strcmp`/`strncmp`/`strlen`/`strchr`/
+  `strstr`/`strncpy` injected into 218 generated units.
+  `Ir` 216,400,939 → 177,673,400 (−17.9 %), output byte-identical, replay
+  56/56 × four targets, wall-clock ratio to the C reference 1.000 / 1.017 /
+  0.984 on three corpora.
+- `src/platform/{io,net}` + `src/workers/pool.zig`: 38 tests, io_uring probed
+  and selected on this host, EMFILE fallback proven, pool 39,723 → 321,415
+  chunks/s at `-N1` → `-N16`.
+- P1a: build system under `src/build/`, foundation modules under `src/`.
+- P2: `reference/{upstream,generated,rules}` (666 paths), regenerated on all
+  four targets, replay 56/56 × four targets.
