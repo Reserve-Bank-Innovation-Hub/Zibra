@@ -419,3 +419,11 @@ lines within 100 columns, then split the 79-line cross-file test into focused
 cross-global, seed and recursive blocks. Current authored scan:
 `over_len=0 uppercase=0 over_cols=36 lines_over_cols=139`.
 `zig build test` passes on the resulting tree.
+
+### Authored width reduction — 139 -> 70 physical lines
+
+Split nested argument/array literals with byte-preserving trailing-comment
+breaks, and hoisted JSON and boundary case tables out of two test blocks that
+would otherwise exceed 70 lines. Current authored scan:
+`over_len=0 uppercase=0 over_cols=19 lines_over_cols=70`.
+`zig build test` passes.

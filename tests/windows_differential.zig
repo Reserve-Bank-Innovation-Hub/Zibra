@@ -162,7 +162,14 @@ test "native actual random-generator CLI compares raw status and seeded output" 
         const setting = try std.fmt.allocPrintSentinel(a, "ZIBRA_TEST_EPOCH={s}", .{epoch}, 0);
         defer a.free(setting);
         try std.testing.expectEqual(@as(c_int, 0), _putenv(setting));
-        for ([_][]const u8{ "0", "1", "10", "128" }) |count| for ([_][]const u8{ "1", "97", "2147483647" }) |modulus| {
+        for ([_][]const u8{
+            "0",   "1", "10", //
+            "128",
+        }) |count| for ([_][]const u8{
+            "1", //
+            "97",
+            "2147483647",
+        }) |modulus| {
             const name = try std.fmt.allocPrint(a, "rand-fixed-{s}-{s}-{s}", //
                 .{ epoch, count, modulus });
             defer a.free(name);
@@ -234,7 +241,10 @@ test "native original and translated main preserve raw queries CLI errors JSON a
         },
         .{
             .name = "gsub",
-            .args = &.{ "-n", "-c", "%{ s = gsub(\"p\", \"x\", \"appelbaum\"); print s \"\\n\"; Stop; %}", fixture }, //
+            .args = &.{
+                "-n",    "-c", "%{ s = gsub(\"p\", \"x\", \"appelbaum\"); print s \"\\n\"; Stop; %}", //
+                fixture,
+            }, //
             .positive = "axxelbaum",
         },
         .{
@@ -257,27 +267,50 @@ test "native CLI modes preserve case folding script substitution seed import and
     try check("mode-scrub", "cobra", &.{ "-n", "-scrub", "-pe", "compute", fixture }, "cobra00001");
 
     const rule_path = root ++ "/mode.cobra";
-    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = rule_path, .data = "requires 5.0\n\ndef ShowToken()\n  m TARGET;\n  p;\nend\n\nShowToken()\n" });
-    try check("mode-var", "cobra", &.{ "-n", "-var", "TARGET=compute", "-f", rule_path, fixture }, //
+    try std.Io.Dir.cwd().writeFile(io, .{
+        .sub_path = rule_path, //
+        .data = "requires 5.0\n\ndef ShowToken()\n  m TARGET;\n  p;\nend\n\nShowToken()\n",
+    });
+    try check("mode-var", "cobra", &.{
+        "-n", //
+        "-var",  "TARGET=compute", "-f", rule_path, //
+        fixture,
+    }, //
         "compute");
 
     const seed_path = root ++ "/seed.json";
     const seed = "[\n  { \"type\": \"Seed\",\n    \"file\": \"" ++ fixture ++ "\",\n    \"line\": 2,\n    \"cobra\": \"1 1 1\" }\n]\n";
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = seed_path, .data = seed });
-    try check("mode-seed", "cobra", &.{ "-n", "-seed", seed_path, "-c", "ps list Seed", fixture }, //
+    try check("mode-seed", "cobra", &.{
+        "-n", //
+        "-seed", seed_path, "-c", "ps list Seed", //
+        fixture,
+    }, //
         "Seed, 1 patterns");
 
     const left = root ++ "/cross-left.c";
     const right = root ++ "/cross-right.c";
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = left, .data = "int alpha\n" });
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = right, .data = "beta;\n" });
-    try check("mode-cross-global", "cobra", &.{ "-n", "-eof", "-global", "-pe", "alpha beta", left, right }, //
+    try check("mode-cross-global", "cobra", //
+        &.{
+            "-n", "-eof", "-global", "-pe", "alpha beta", //
+            left, right,
+        }, //
         "1 pattern matched");
 }
 
 test "native original and translated auxiliary tools compare with successful control cases" {
     try prepare();
-    for ([_][]const u8{ "abstract", "binop", "cfg", "deref", "fct_param_counts", "find_stats", "flatten", "float", "ident_check", "ident_length", "ifelseif", "igrep", "lf", "misra2004", "nomacros", "nr_cases", "rule23_rule31", "scope_check", "switch_default", "cwe", "find_taint", "duplicates" }) |name|
+    for ([_][]const u8{
+        "abstract", "binop", //
+        "cfg", "deref", "fct_param_counts", "find_stats", //
+        "flatten", "float", "ident_check", "ident_length", //
+        "ifelseif", "igrep", "lf", "misra2004", "nomacros", //
+        "nr_cases",       "rule23_rule31", "scope_check", //
+        "switch_default", "cwe",           "find_taint",
+        "duplicates",
+    }) |name|
         try check(name, name, &.{ "-n", fixture }, null);
     try check("cfg-positive", "cfg", &.{ "-n", "-f", "compute", fixture }, //
         "edges 12, nodes 13, cyclomatic complexity 1");
@@ -285,13 +318,19 @@ test "native original and translated auxiliary tools compare with successful con
         "return result ;");
     try check("lf-positive", "lf", &.{ "-n", "-f", "compute", fixture }, //
         "int compute ( int value ) {");
-    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = root ++ "/taint.c", .data = "int main(int argc, char **argv) {\nchar buffer[8];\ngets(buffer);\nstrcpy(buffer, argv[1]);\nfopen(argv[1], \"r\");\nreturn argc;\n}\n" });
+    try std.Io.Dir.cwd().writeFile(io, .{
+        .sub_path = root ++ "/taint.c", //
+        .data = "int main(int argc, char **argv) {\nchar buffer[8];\ngets(buffer);\nstrcpy(buffer, argv[1]);\nfopen(argv[1], \"r\");\nreturn argc;\n}\n",
+    });
     try check("taint-positive", "find_taint", &.{ "-n", root ++ "/taint.c" }, "4 total warnings");
     try check("json-usage", "json_convert", &.{"-?"}, null);
     try check("statements", "stmnt_per_line", &.{fixture}, "1\t4\t" ++ fixture ++ ":1");
     try check("sort", "qsort", &.{}, null);
     try check("rand-usage", "rand", &.{}, null);
-    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = root ++ "/convert.json", .data = "[\n{\n \"type\": \"unsafe call\",\n \"message\": \"lines 12..15\",\n \"file\": \"sample.c\",\n \"line\": 12,\n \"cobra\": \"1 2 3\"\n}\n]\n" });
+    try std.Io.Dir.cwd().writeFile(io, .{
+        .sub_path = root ++ "/convert.json", //
+        .data = "[\n{\n \"type\": \"unsafe call\",\n \"message\": \"lines 12..15\",\n \"file\": \"sample.c\",\n \"line\": 12,\n \"cobra\": \"1 2 3\"\n}\n]\n",
+    });
     const sarif_args = &.{ "-sarif", "-f", root ++ "/convert.json" };
     try check("json-sarif", "json_convert", sarif_args, "schema");
     try check("json-junit", "json_convert", &.{ "-junit", "-f", root ++ "/convert.json" }, //
@@ -304,19 +343,35 @@ test "native installed zibra exe name executes main query and streaming validati
     defer a.free(directory);
     const exe = try std.fmt.allocPrint(a, "{s}/bin/zibra.exe", .{directory});
     defer a.free(exe);
-    const query = try std.process.run(a, io, .{ .argv = &.{ exe, "-n", "-json", "-pattern", "return NULL ;", source }, .stdout_limit = .limited(1024 * 1024), .stderr_limit = .limited(1024 * 1024) });
+    const query = try std.process.run(a, io, //
+        .{
+            .argv = &.{
+                exe,             "-n",   "-json", "-pattern", //
+                "return NULL ;", source,
+            },
+            .stdout_limit = .limited(1024 * 1024), //
+            .stderr_limit = .limited(1024 * 1024),
+        });
     defer a.free(query.stdout);
     defer a.free(query.stderr);
     try std.testing.expectEqual(std.process.Child.Term{ .exited = 0 }, query.term);
     try std.testing.expectEqualStrings("", query.stderr);
     try std.testing.expect(std.mem.indexOf(u8, query.stdout, "\"line\"\t:\t112") != null);
     const invalid_stream = try std.process.run(a, io, //
-        .{ .argv = &.{ exe, "-n", "-N2", "-c", "m int; p" }, .stdout_limit = .limited(1024 * 1024), .stderr_limit = .limited(1024 * 1024) });
+        .{
+            .argv = &.{
+                exe,        "-n", "-N2", "-c", //
+                "m int; p",
+            },
+            .stdout_limit = .limited(1024 * 1024), //
+            .stderr_limit = .limited(1024 * 1024),
+        });
     defer a.free(invalid_stream.stdout);
     defer a.free(invalid_stream.stderr);
     try std.testing.expectEqual(std.process.Child.Term{ .exited = 1 }, invalid_stream.term);
     try std.testing.expectEqualStrings("", invalid_stream.stdout);
-    try std.testing.expect(std.mem.indexOf(u8, invalid_stream.stderr, "error: cannot use Ncore>1 with streaming input") != null);
+    try std.testing.expect(std.mem.indexOf(u8, //
+        invalid_stream.stderr, "error: cannot use Ncore>1 with streaming input") != null);
 }
 
 test "native stdin streaming text and command sessions compare unchanged observations" {
@@ -327,12 +382,19 @@ test "native stdin streaming text and command sessions compare unchanged observa
     try std.testing.expectEqual(@as(c_int, 0), _putenv("ZIBRA_TEST_STDIN=" ++ root ++ "/stdin.c"));
     try check("stdin-no-stream", "cobra", &.{ "-n", "-nostream", "-c", "m return; p" }, "return");
     try check("stdin-stream", "cobra", &.{ "-n", "-c", "m return; p" }, "return");
-    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = root ++ "/stdin.txt", .data = "A word and another word.\nA second paragraph.\n" });
+    try std.Io.Dir.cwd().writeFile(io, .{
+        .sub_path = root ++ "/stdin.txt", //
+        .data = "A word and another word.\nA second paragraph.\n",
+    });
     const stdin_setting = "ZIBRA_TEST_STDIN=" ++ root ++ "/stdin.txt";
     try std.testing.expectEqual(@as(c_int, 0), _putenv(stdin_setting));
     try check("stdin-text", "cobra", &.{ "-text", "-nostream", "-c", "m /word; p" }, "word");
-    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = root ++ "/commands.txt", .data = "m return\np\nhelp\nquit\n" });
-    try std.testing.expectEqual(@as(c_int, 0), _putenv("ZIBRA_TEST_STDIN=" ++ root ++ "/commands.txt"));
+    try std.Io.Dir.cwd().writeFile(io, .{
+        .sub_path = root ++ "/commands.txt", //
+        .data = "m return\np\nhelp\nquit\n",
+    });
+    try std.testing.expectEqual(@as(c_int, //
+        0), _putenv("ZIBRA_TEST_STDIN=" ++ root ++ "/commands.txt"));
     try check("command-session", "cobra", &.{ "-n", root ++ "/stdin.c" }, "return");
     const retained = try std.Io.Dir.cwd().readFileAlloc(io, root ++ "/stdin.c", a, .limited(4096));
     defer a.free(retained);
