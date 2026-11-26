@@ -292,78 +292,83 @@ fn test_name(buffer: *[128:0]u8, suffix: [*:0]const u8) [*:0]const u8 {
     return buffer;
 }
 
+const RegexCase = struct {
+    pattern: [:0]const u8,
+    input: [:0]const u8,
+    flags: c_int = 1,
+    execution_flags: c_int = 0,
+    compiled: c_int = 0,
+    matched: c_int = 0,
+    spans: []const Match = &.{},
+};
+
+const regex_cases = [_]RegexCase{
+    .{
+        .pattern = "^([a-z]+)([0-9]+)$",
+        .input = "abc123", //
+        .spans = &.{
+            .{ .start = 0, .end = 6 }, //
+            .{ .start = 0, .end = 3 },
+            .{ .start = 3, .end = 6 },
+        },
+    },
+    .{ .pattern = "a|ab", .input = "abc", .spans = &.{.{ .start = 0, .end = 2 }} },
+    .{
+        .pattern = "[[:alpha:]_][[:alnum:]_]*",
+        .input = "_item27", //
+        .spans = &.{.{ .start = 0, .end = 7 }},
+    },
+    .{ .pattern = "^abc$", .input = "ABC", .flags = 3, .spans = &.{.{ .start = 0, .end = 3 }} },
+    .{
+        .pattern = "^abc$",
+        .input = "x\nabc\ny",
+        .flags = 5, //
+        .spans = &.{.{ .start = 2, .end = 5 }},
+    },
+    .{ .pattern = "a.b", .input = "a\nb", .flags = 5, .matched = 1 },
+    .{ .pattern = "^abc$", .input = "abc", .execution_flags = 1, .matched = 1 },
+    .{
+        .pattern = "\\(ab\\)\\1",
+        .input = "abab",
+        .flags = 0, //
+        .spans = &.{ .{ .start = 0, .end = 4 }, .{ .start = 0, .end = 2 } },
+    },
+    .{ .pattern = "[", .input = "", .compiled = 7 },
+    .{ .pattern = "(", .input = "", .compiled = 8 },
+    .{ .pattern = "\\", .input = "", .compiled = 5 },
+    .{ .pattern = "[z-a]", .input = "", .compiled = 11 },
+    .{ .pattern = "[[:unknown:]]", .input = "", .compiled = 4 },
+    .{ .pattern = "a{256}", .input = "", .compiled = 10 },
+    .{ .pattern = "\\1", .input = "", .flags = 0, .compiled = 6 },
+};
+
+fn check_regex_case(case: RegexCase) !void {
+    var regex: Regex = .{};
+    const compiled = regcomp(&regex, case.pattern.ptr, case.flags);
+    try std.testing.expectEqual(case.compiled, compiled);
+    var message: [128]u8 = @splat(0);
+    const length = regerror(compiled, &regex, &message, message.len);
+    try std.testing.expect(length > 1 and length < message.len);
+    try std.testing.expectEqual(@as(u8, 0), message[length - 1]);
+    if (compiled == 7)
+        try std.testing.expectEqualStrings("Missing ']'", message[0 .. length - 1]);
+    if (compiled != 0) return;
+    defer regfree(&regex);
+    var matches: [8]Match = @splat(.{});
+    const matched = regexec(
+        &regex,
+        case.input.ptr,
+        matches.len,
+        &matches,
+        case.execution_flags,
+    );
+    try std.testing.expectEqual(case.matched, matched);
+    for (case.spans, 0..) |span, i| try std.testing.expectEqualDeep(span, matches[i]);
+}
+
 test "native regex captures longest matches backreferences and rejects malformed patterns" {
     try std.testing.expectEqual(@as(usize, 64), @sizeOf(Regex));
     try std.testing.expectEqual(@as(usize, 16), @sizeOf(Match));
-    const Case = struct {
-        pattern: [:0]const u8,
-        input: [:0]const u8,
-        flags: c_int = 1,
-        execution_flags: c_int = 0,
-        compiled: c_int = 0,
-        matched: c_int = 0,
-        spans: []const Match = &.{},
-    };
-    const cases = [_]Case{
-        .{
-            .pattern = "^([a-z]+)([0-9]+)$",
-            .input = "abc123", //
-            .spans = &.{
-                .{ .start = 0, .end = 6 }, //
-                .{ .start = 0, .end = 3 },
-                .{ .start = 3, .end = 6 },
-            },
-        },
-        .{ .pattern = "a|ab", .input = "abc", .spans = &.{.{ .start = 0, .end = 2 }} },
-        .{
-            .pattern = "[[:alpha:]_][[:alnum:]_]*",
-            .input = "_item27", //
-            .spans = &.{.{ .start = 0, .end = 7 }},
-        },
-        .{ .pattern = "^abc$", .input = "ABC", .flags = 3, .spans = &.{.{ .start = 0, .end = 3 }} },
-        .{
-            .pattern = "^abc$",
-            .input = "x\nabc\ny",
-            .flags = 5, //
-            .spans = &.{.{ .start = 2, .end = 5 }},
-        },
-        .{ .pattern = "a.b", .input = "a\nb", .flags = 5, .matched = 1 },
-        .{ .pattern = "^abc$", .input = "abc", .execution_flags = 1, .matched = 1 },
-        .{
-            .pattern = "\\(ab\\)\\1",
-            .input = "abab",
-            .flags = 0, //
-            .spans = &.{ .{ .start = 0, .end = 4 }, .{ .start = 0, .end = 2 } },
-        },
-        .{ .pattern = "[", .input = "", .compiled = 7 },
-        .{ .pattern = "(", .input = "", .compiled = 8 },
-        .{ .pattern = "\\", .input = "", .compiled = 5 },
-        .{ .pattern = "[z-a]", .input = "", .compiled = 11 },
-        .{ .pattern = "[[:unknown:]]", .input = "", .compiled = 4 },
-        .{ .pattern = "a{256}", .input = "", .compiled = 10 },
-        .{ .pattern = "\\1", .input = "", .flags = 0, .compiled = 6 },
-    };
-    for (cases) |case| {
-        var regex: Regex = .{};
-        const compiled = regcomp(&regex, case.pattern.ptr, case.flags);
-        try std.testing.expectEqual(case.compiled, compiled);
-        var message: [128]u8 = @splat(0);
-        const length = regerror(compiled, &regex, &message, message.len);
-        try std.testing.expect(length > 1 and length < message.len);
-        try std.testing.expectEqual(@as(u8, 0), message[length - 1]);
-        if (compiled == 7)
-            try std.testing.expectEqualStrings("Missing ']'", message[0 .. length - 1]);
-        if (compiled != 0) continue;
-        defer regfree(&regex);
-        var matches: [8]Match = @splat(.{});
-        const matched = regexec(
-            &regex,
-            case.input.ptr,
-            matches.len,
-            &matches,
-            case.execution_flags,
-        );
-        try std.testing.expectEqual(case.matched, matched);
-        for (case.spans, 0..) |span, i| try std.testing.expectEqualDeep(span, matches[i]);
-    }
+    assert(regex_cases.len > 0);
+    for (regex_cases) |case| try check_regex_case(case);
 }

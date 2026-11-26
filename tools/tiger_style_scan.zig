@@ -68,13 +68,20 @@ fn scan_function(
     counts: *Counts,
 ) !void {
     var buffer: [1]Ast.Node.Index = undefined;
-    const proto = tree.fullFnProto(&buffer, node).?;
-    const name = tree.tokenSlice(proto.name_token.?);
+    const tag = tree.nodes.items(.tag)[node];
+    const name: []const u8 = if (tag == .test_decl) blk: {
+        const name_token: Ast.TokenIndex = @intCast(tree.nodes.items(.data)[node].lhs);
+        break :blk tree.tokenSlice(name_token);
+    } else blk: {
+        const proto = tree.fullFnProto(&buffer, node).?;
+        break :blk tree.tokenSlice(proto.name_token.?);
+    };
     // Extern and export declarations have no body and are not counted.
-    if (proto.extern_export_inline_token) |token| {
-        if (tree.tokens.items(.tag)[token] == .keyword_extern or
-            tree.tokens.items(.tag)[token] == .keyword_export)
-            return;
+    if (tag != .test_decl) {
+        if (tree.fullFnProto(&buffer, node).?.extern_export_inline_token) |token| {
+            if (tree.tokens.items(.tag)[token] == .keyword_extern or
+                tree.tokens.items(.tag)[token] == .keyword_export) return;
+        }
     }
     counts.funcs += 1;
     const starts = tree.tokens.items(.start);
@@ -90,17 +97,21 @@ fn scan_function(
             if (tree.tokens.items(.tag)[token + 1] == .l_paren) asserts += 1;
         }
     }
+    var sanitized = std.ArrayList(u8).init(std.heap.page_allocator);
+    defer sanitized.deinit();
+    for (name) |byte| try sanitized.append(if (byte == ' ') '_' else byte);
+    const display_name = sanitized.items;
     var uppercase = false;
-    for (name) |byte| {
+    if (tag == .fn_decl) for (name) |byte| {
         if (byte >= 'A' and byte <= 'Z') uppercase = true;
-    }
+    };
     const max_cols = longest_line(source, line_start, line_end);
     if (len > 70) counts.over_len += 1;
     if (asserts < 2) counts.low_assert += 1;
     if (uppercase) counts.uppercase += 1;
     if (max_cols > 100) counts.over_cols += 1;
     try out.print("{s}\t{s}\t{d}\t{d}\t{d}\t{d}\t{d}\n", .{
-        path, name, line_start, line_end, len, asserts, max_cols,
+        path, display_name, line_start, line_end, len, asserts, max_cols,
     });
 }
 
@@ -124,7 +135,7 @@ fn scan_file(
     if (tree.errors.len != 0) return error.ParseFailure;
     counts.lines_over_cols += count_wide_lines(source);
     for (tree.nodes.items(.tag), 0..) |tag, index| {
-        if (tag != .fn_decl) continue;
+        if (tag != .fn_decl and tag != .test_decl) continue;
         try scan_function(out, source, &tree, @intCast(index), path, counts);
     }
 }
