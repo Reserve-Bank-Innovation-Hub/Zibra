@@ -3409,6 +3409,8 @@ pub fn yydestruct(arg_yymsg: [*c]const
 u8, arg_yykind: yysymbol_kind_t,
 arg_yyvaluep: [*c]Lexptr) callconv(.c)
 void {
+    @import("std").debug.assert(arg_yykind >= 0);
+    @import("std").debug.assert(arg_yykind <= 173);
     var yymsg = arg_yymsg;
     _ = &yymsg;
     var yykind = arg_yykind;

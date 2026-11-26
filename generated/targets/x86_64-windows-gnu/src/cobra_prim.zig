@@ -5535,6 +5535,8 @@ pub export fn fix_imbalance() void {
     }
 }
 pub fn seen_one(arg_n: c_int, arg_s: [*c]const u8, arg_partial: c_int) callconv(.c) [*c]Files {
+    @import("std").debug.assert(arg_n >= 0);
+    @import("std").debug.assert(arg_n < 256);
     var n = arg_n;
     _ = &n;
     var s = arg_s;
@@ -6262,6 +6264,8 @@ pub export fn clr_files() void {
     }
 }
 pub fn already_there(arg_n: c_int, arg_s: [*c]const u8) callconv(.c) c_int {
+    @import("std").debug.assert(arg_n >= 0);
+    @import("std").debug.assert(arg_n < 256);
     var n = arg_n;
     _ = &n;
     var s = arg_s;

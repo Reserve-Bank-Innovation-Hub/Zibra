@@ -502,6 +502,8 @@ pub fn e_malloc(arg_size: usize) callconv(.c) ?*anyopaque {
     return null;
 }
 pub export fn emalloc(arg_size: usize, caller: c_int) ?*anyopaque {
+    @import("std").debug.assert(caller >= 0);
+    @import("std").debug.assert(caller < 200);
     var size = arg_size;
     _ = &size;
     _ = &caller;

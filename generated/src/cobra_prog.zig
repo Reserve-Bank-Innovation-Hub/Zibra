@@ -3098,6 +3098,8 @@ pub const yytname: [175][*c]const u8 = [175][*c]const u8{
     null,
 };
 pub fn yysymbol_name(arg_yysymbol: yysymbol_kind_t) callconv(.c) [*c]const u8 {
+    @import("std").debug.assert(arg_yysymbol >= 0);
+    @import("std").debug.assert(arg_yysymbol <= 173);
     var yysymbol = arg_yysymbol;
     _ = &yysymbol;
     return yytname[@bitCast(@as(isize, @intCast(yysymbol)))];
@@ -8997,6 +8999,8 @@ pub fn yy_symbol_value_print(arg_yyo:
 [*c]FILE, arg_yykind: yysymbol_kind_t,
 yyvaluep: [*c]const Lexptr) callconv(.c)
 void {
+    @import("std").debug.assert(arg_yykind >= 0);
+    @import("std").debug.assert(arg_yykind <= 173);
     var yyo = arg_yyo;
     _ = &yyo;
     var yykind = arg_yykind;
@@ -9012,6 +9016,8 @@ pub fn yy_symbol_print(arg_yyo: [*c]FILE,
 arg_yykind: yysymbol_kind_t, yyvaluep:
 [*c]const Lexptr) callconv(.c) void
 {
+    @import("std").debug.assert(arg_yykind >= 0);
+    @import("std").debug.assert(arg_yykind <= 173);
     var yyo = arg_yyo;
     _ = &yyo;
     var yykind = arg_yykind;
@@ -9041,6 +9047,8 @@ pub fn yy_reduce_print(arg_yyssp:
 [*c]yy_state_t, arg_yyvsp: [*c]Lexptr,
 arg_yyrule: c_int) callconv(.c) void
 {
+    @import("std").debug.assert(arg_yyrule >= 1);
+    @import("std").debug.assert(arg_yyrule <= 187);
     var yyssp = arg_yyssp;
     _ = &yyssp;
     var yyvsp = arg_yyvsp;
@@ -9074,6 +9082,8 @@ pub fn yydestruct(arg_yymsg: [*c]const
 u8, arg_yykind: yysymbol_kind_t,
 arg_yyvaluep: [*c]Lexptr) callconv(.c)
 void {
+    @import("std").debug.assert(arg_yykind >= 0);
+    @import("std").debug.assert(arg_yykind <= 173);
     var yymsg = arg_yymsg;
     _ = &yymsg;
     var yykind = arg_yykind;

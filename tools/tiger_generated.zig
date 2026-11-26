@@ -65,11 +65,13 @@ fn context_assertions(
     bound: context_rules.Bound,
 ) ![]const []const u8 {
     var out = std.ArrayList([]const u8).init(allocator);
-    const ge = "@import(\"std\").debug.assert({s} >= 0);";
-    try out.append(try std.fmt.allocPrint(allocator, ge, .{name}));
-    const lt = "@import(\"std\").debug.assert({s} < {s});";
-    const upper_bound = context_rules.boundText(bound);
-    try out.append(try std.fmt.allocPrint(allocator, lt, .{ name, upper_bound }));
+    const ge = "@import(\"std\").debug.assert({s} >= {s});";
+    const lower = context_rules.lower_text(bound);
+    try out.append(try std.fmt.allocPrint(allocator, ge, .{ name, lower }));
+    const lt = "@import(\"std\").debug.assert({s} {s} {s});";
+    const upper = context_rules.bound_text(bound);
+    const operator = context_rules.upper_operator(bound);
+    try out.append(try std.fmt.allocPrint(allocator, lt, .{ name, operator, upper }));
     return out.toOwnedSlice();
 }
 
@@ -111,6 +113,9 @@ fn dispatch_assertions(
     params: []const Param,
     dispatch: context_rules.Dispatch,
 ) ![]const []const u8 {
+    if (dispatch.explicit) |explicit| {
+        return context_assertions(allocator, explicit, dispatch.bound);
+    }
     const param = try context_parameter(params, dispatch.parameter);
     return context_assertions(allocator, param.name, dispatch.bound);
 }

@@ -2861,6 +2861,8 @@ pub fn fcts(arg_used1: [*c]u8, arg_unused2: [*c]u8) callconv(.c) void {
     }
 }
 pub fn regstart(p: c_int, arg_is: [*c]u8) callconv(.c) c_int {
+    @import("std").debug.assert(p >= 0);
+    @import("std").debug.assert(p < 16);
     _ = &p;
     var is = arg_is;
     _ = &is;
@@ -2910,6 +2912,8 @@ pub fn regmark(arg_ref: [*c]const
 Prim, arg_q: [*c]const Prim, arg_s:
 [*c]const u8, p: c_int) callconv(.c)
 c_int {
+    @import("std").debug.assert(p >= 0);
+    @import("std").debug.assert(p < 16);
     var ref = arg_ref;
     _ = &ref;
     var q = arg_q;
@@ -3021,6 +3025,8 @@ pub fn r_apply(arg_ref: [*c]const
 Prim, arg_p: [*c]const Prim, arg_s:
 [*c]u8, w: c_int) callconv(.c) c_int
 {
+    @import("std").debug.assert(w >= 0);
+    @import("std").debug.assert(w < 16);
     var ref = arg_ref;
     _ = &ref;
     var p = arg_p;
@@ -3511,6 +3517,8 @@ pub fn backup_range(arg_arg: ?*anyopaque) callconv(.c) ?*anyopaque {
     return null;
 }
 pub fn backup(arg_n: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_n >= 0);
+    @import("std").debug.assert(arg_n < 4);
     var n = arg_n;
     _ = &n;
     const static_local___func__ = struct {
@@ -8332,6 +8340,8 @@ pub fn undo(arg_s: [*c]u8, arg_t: [*c]u8) callconv(.c) void {
     undo_matches();
 }
 pub fn preamble(arg_s: [*c]u8, arg_n: c_int) callconv(.c) [*c]u8 {
+    @import("std").debug.assert(arg_n >= 0);
+    @import("std").debug.assert(arg_n <= 1);
     var s = arg_s;
     _ = &s;
     var n = arg_n;
@@ -8656,6 +8666,8 @@ pub fn t_chain(arg_ref: [*c]const
 Prim, arg_p: [*c]const Prim, arg_s:
 [*c]u8, w: c_int) callconv(.c) c_int
 {
+    @import("std").debug.assert(w >= 0);
+    @import("std").debug.assert(w < 16);
     var ref = arg_ref;
     _ = &ref;
     var p = arg_p;
@@ -9812,6 +9824,8 @@ pub export fn set_regex(arg_s: [*c]u8) void {
     _ = regstart(0, s);
 }
 pub export fn regex_match(n: c_int, arg_s: [*c]const u8) c_int {
+    @import("std").debug.assert(n >= 0);
+    @import("std").debug.assert(n < 16);
     _ = &n;
     var s = arg_s;
     _ = &s;

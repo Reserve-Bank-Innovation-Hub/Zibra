@@ -6,13 +6,27 @@
 const std = @import("std");
 const assert = std.debug.assert;
 
-pub const Bound = enum { core, preproc, timer };
-pub const Parameter = enum { ix, cid };
+pub const Bound = enum {
+    core,
+    preproc,
+    timer,
+    regex_slots,
+    hash_slots,
+    backup_slots,
+    alloc_callers,
+    preamble_selector,
+    program_symbols,
+    evaluator_symbols,
+    program_rules,
+};
+pub const Parameter = enum { ix, cid, value };
 
 pub const Dispatch = struct {
     rule_index: usize,
     bound: Bound,
     parameter: Parameter,
+    /// Explicit parameter name for domains whose argument is not `ix`/`cid`.
+    explicit: ?[]const u8 = null,
 };
 
 const UnitRule = struct {
@@ -22,6 +36,13 @@ const UnitRule = struct {
     preproc_cid: []const []const u8 = &.{},
     timer_ix: []const []const u8 = &.{},
     timer_cid: []const []const u8 = &.{},
+    regex: []const []const u8 = &.{},
+    hash: []const []const u8 = &.{},
+    backup: []const []const u8 = &.{},
+    callers: []const []const u8 = &.{},
+    preamble: []const []const u8 = &.{},
+    symbols: []const []const u8 = &.{},
+    rules: []const []const u8 = &.{},
 };
 
 const Group = struct {
@@ -45,11 +66,19 @@ const unit_rules = [_]UnitRule{
     },
     .{
         .path = "src/cobra_eval",
+        .symbols = &.{"yydestruct:arg_yykind"},
         .core_ix = &.{ "dot_match", "do_bound", "bound_reference", "evaluate", "do_eval" },
     },
     .{ .path = "src/cobra_fcg", .core_ix = &.{ "add_def", "add_caller" } },
     .{
+        .path = "src/cobra_lib",
+        .regex = &.{ "regstart:p", "regmark:p", "r_apply:w", "t_chain:w", "regex_match:n" },
+        .backup = &.{"backup:arg_n"},
+        .preamble = &.{"preamble:arg_n"},
+    },
+    .{
         .path = "src/cobra_heap",
+        .callers = &.{"emalloc:caller"},
         .core_ix = &.{"hmalloc"},
         .timer_ix = &.{ "start_timer", "have_lock", "do_lock", "do_unlock" },
         .timer_cid = &.{"stop_timer"},
@@ -73,6 +102,11 @@ const unit_rules = [_]UnitRule{
     },
     .{
         .path = "src/cobra_prog",
+        .symbols = &.{
+            "yysymbol_name:arg_yysymbol", "yy_symbol_value_print:arg_yykind", //
+            "yy_symbol_print:arg_yykind", "yydestruct:arg_yykind",
+        },
+        .rules = &.{"yy_reduce_print:arg_yyrule"},
         .core_ix = &.{
             "map_var",        "set_actuals",      "find_fct",
             "mk_fsm",         "set_var",          "get_var",
@@ -117,23 +151,33 @@ const unit_rules = [_]UnitRule{
     },
     .{
         .path = "src/cobra_prim",
+        .hash = &.{ "seen_one:arg_n", "already_there:arg_n" },
         .core_cid = &.{
             "basic_prim", "remember", "sanitycheck", "process_line", "rem_file", "get_file",
         },
     },
 };
 
-fn groups(unit: UnitRule) [5]Group {
+fn groups(unit: UnitRule) [12]Group {
     return .{
         .{ .names = unit.core_ix, .bound = .core, .parameter = .ix },
         .{ .names = unit.core_cid, .bound = .core, .parameter = .cid },
         .{ .names = unit.preproc_cid, .bound = .preproc, .parameter = .cid },
         .{ .names = unit.timer_ix, .bound = .timer, .parameter = .ix },
         .{ .names = unit.timer_cid, .bound = .timer, .parameter = .cid },
+        .{ .names = unit.regex, .bound = .regex_slots, .parameter = .value },
+        .{ .names = unit.hash, .bound = .hash_slots, .parameter = .value },
+        .{ .names = unit.backup, .bound = .backup_slots, .parameter = .value },
+        .{ .names = unit.callers, .bound = .alloc_callers, .parameter = .value },
+        .{ .names = unit.preamble, .bound = .preamble_selector, .parameter = .value },
+        .{ .names = unit.symbols, .bound = .program_symbols, .parameter = .value },
+        .{ .names = unit.rules, .bound = .program_rules, .parameter = .value },
     };
 }
 
 fn same_path(path: []const u8, unit_path: []const u8) bool {
+    assert(path.len > 0);
+    assert(unit_path.len > 0);
     const stem = if (std.mem.endsWith(u8, path, ".c"))
         path[0 .. path.len - 2]
     else if (std.mem.endsWith(u8, path, ".zig"))
@@ -144,6 +188,8 @@ fn same_path(path: []const u8, unit_path: []const u8) bool {
 }
 
 fn same_name(rule_name: []const u8, actual: []const u8) bool {
+    assert(rule_name.len > 0);
+    assert(actual.len > 0);
     if (std.mem.eql(u8, rule_name, actual)) return true;
     // The identifier repair follows this stage, so replaying repaired source
     // must recognize the sole renamed dispatch target without broad matching.
@@ -151,42 +197,75 @@ fn same_name(rule_name: []const u8, actual: []const u8) bool {
 }
 
 fn name_index(names: []const []const u8, actual: []const u8) ?usize {
+    assert(actual.len > 0);
     for (names, 0..) |rule_name, index| {
-        if (same_name(rule_name, actual)) return index;
+        const function = if (std.mem.indexOfScalar(u8, rule_name, ':')) |colon|
+            rule_name[0..colon]
+        else
+            rule_name;
+        if (same_name(function, actual)) return index;
     }
     return null;
 }
 
+/// Names for explicit-parameter domains are stored as `function:parameter`.
+fn explicit_parameter(entry: []const u8) ?[]const u8 {
+    assert(entry.len > 0);
+    const colon = std.mem.indexOfScalar(u8, entry, ':') orelse return null;
+    assert(colon + 1 < entry.len);
+    return entry[colon + 1 ..];
+}
+
+/// `name_index` compares only the function part of an entry.
 fn rule_total(unit: UnitRule) usize {
+    assert(unit.path.len > 0);
     var total: usize = 0;
     for (groups(unit)) |group| total += group.names.len;
     return total;
 }
 
-fn countRules() usize {
+fn count_rules() usize {
     var total: usize = 0;
     for (unit_rules) |unit| total += rule_total(unit);
+    assert(total <= 4096);
+    // Every mapped unit contributes at least one rule.
+    assert(total >= unit_rules.len);
     return total;
 }
 
-pub const rule_count = countRules();
+pub const rule_count = count_rules();
 
-fn classCounts() [3]usize {
-    var counts = [_]usize{0} ** 3;
+fn class_counts() [10]usize {
+    assert(unit_rules.len > 0);
+    var counts: [10]usize = @splat(0);
     for (unit_rules) |unit| {
         counts[0] += unit.core_ix.len + unit.core_cid.len;
         counts[1] += unit.preproc_cid.len;
         counts[2] += unit.timer_ix.len + unit.timer_cid.len;
+        counts[3] += unit.regex.len;
+        counts[4] += unit.hash.len;
+        counts[5] += unit.backup.len;
+        counts[6] += unit.callers.len;
+        counts[7] += unit.preamble.len;
+        counts[8] += unit.symbols.len;
+        counts[9] += unit.rules.len;
     }
     return counts;
 }
 
 comptime {
-    const counts = classCounts();
+    const counts = class_counts();
     assert(counts[0] == 137);
     assert(counts[1] == 3);
     assert(counts[2] == 5);
-    assert(rule_count == 145);
+    assert(counts[3] == 5);
+    assert(counts[4] == 2);
+    assert(counts[5] == 1);
+    assert(counts[6] == 1);
+    assert(counts[7] == 1);
+    assert(counts[8] == 5);
+    assert(counts[9] == 1);
+    assert(rule_count == 161);
     assert(2 * counts[0] == 274);
     assert(2 * counts[1] == 6);
     assert(2 * counts[2] == 10);
@@ -194,15 +273,22 @@ comptime {
 
 /// Returns the single exact path/name rule, plus its stable duplicate-check slot.
 pub fn find(path: []const u8, name: []const u8) ?Dispatch {
+    assert(path.len > 0);
+    assert(name.len > 0);
     var slot: usize = 0;
     for (unit_rules) |unit| {
         for (groups(unit)) |group| {
             if (same_path(path, unit.path)) {
                 if (name_index(group.names, name)) |index| {
+                    const explicit = if (group.parameter == .value)
+                        explicit_parameter(group.names[index])
+                    else
+                        null;
                     return .{
                         .rule_index = slot + index,
                         .bound = group.bound,
                         .parameter = group.parameter,
+                        .explicit = explicit,
                     };
                 }
             }
@@ -215,18 +301,58 @@ pub fn find(path: []const u8, name: []const u8) ?Dispatch {
 
 /// Number of dispatch functions required in this unit; zero means unmapped.
 pub fn expected(path: []const u8) usize {
+    assert(path.len > 0);
+    // Postcondition: an unmapped unit contributes no expected functions.
     for (unit_rules) |unit| {
         if (same_path(path, unit.path)) return rule_total(unit);
     }
     return 0;
 }
 
-pub fn boundText(bound: Bound) []const u8 {
+/// Lower bound of the documented domain. Most domains start at zero.
+pub fn lower_text(bound: Bound) []const u8 {
     return switch (bound) {
+        .program_rules => "1",
+        else => "0",
+    };
+}
+
+/// Comparison used against `upperText`: `<` for half-open, `<=` for closed.
+pub fn upper_operator(bound: Bound) []const u8 {
+    const operator = switch (bound) {
+        .preamble_selector, .program_symbols, .evaluator_symbols, .program_rules => "<=",
+        else => "<",
+    };
+    // Postcondition: only the two comparisons the caller formats are returned.
+    assert(std.mem.eql(u8, operator, "<") or std.mem.eql(u8, operator, "<="));
+    return operator;
+}
+
+pub fn bound_text(bound: Bound) []const u8 {
+    const text = switch (bound) {
         .core => "Ncore",
         .preproc => "N_max",
         .timer => "2 * (Ncore + 1)",
+        // MAX_RE in upstream/src/cobra_lib.c:42-55
+        .regex_slots => "16",
+        // NHASH in upstream/src/cobra_pre.h:14
+        .hash_slots => "256",
+        // backup slots asserted at upstream/src/cobra_lib.c:551-557
+        .backup_slots => "4",
+        // Emu entry count in upstream/src/cobra_heap.c:27-30
+        .alloc_callers => "200",
+        // preamble() callers pass literal 0 or 1
+        .preamble_selector => "1",
+        // last YYSYMBOL_fld in upstream/src/cobra_prog.c:230-408
+        .program_symbols => "173",
+        // last YYSYMBOL_expr in upstream/src/cobra_eval.c:187-217
+        .evaluator_symbols => "30",
+        // YYNRULES in upstream/src/cobra_prog.c:740-741
+        .program_rules => "187",
     };
+    // Postcondition: every domain has a non-empty textual upper bound.
+    assert(text.len > 0);
+    return text;
 }
 
 test "dispatch uses exact paths and excludes non-invariant array indexes" {
@@ -243,8 +369,8 @@ test "dispatch uses exact paths and excludes non-invariant array indexes" {
 
 test "special bounds have independent domains" {
     const preproc = find("src/cobra_prep.c", "get_preproc").?;
-    try std.testing.expectEqualStrings("N_max", boundText(preproc.bound));
+    try std.testing.expectEqualStrings("N_max", bound_text(preproc.bound));
     const timer = find("src/cobra_heap.c", "stop_timer").?;
     try std.testing.expectEqual(Parameter.cid, timer.parameter);
-    try std.testing.expectEqualStrings("2 * (Ncore + 1)", boundText(timer.bound));
+    try std.testing.expectEqualStrings("2 * (Ncore + 1)", bound_text(timer.bound));
 }
