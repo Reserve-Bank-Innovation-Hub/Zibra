@@ -124,3 +124,33 @@ Parameter names verified against `intermediate/src/cobra_te.raw.zig`, and
 Deliberately not asserted, because upstream does not prove them at entry:
 `mk_trans.arg_dest` (bounded later, not at entry), `is_accepting.arg_s` upper
 bound, `mark_prim.arg_m`, `check_match.arg_m`/`arg_old`.
+
+## Pass 9 — guaranteed-nonnull return postconditions (mechanism ready)
+
+`tools/generated_return_assertions.zig` rewrites each counted `return X;` into a
+labelled block that binds, asserts and yields the value:
+
+```zig
+return blk: { const __zibra_post = X;
+    @import("std").debug.assert(__zibra_post != null);
+    break :blk __zibra_post; };
+```
+
+`return null;` is never rewritten. Nesting is allowed because each `return` is
+an independent statement — an earlier depth-1 restriction silently missed
+`check_var` (returns at depth 5 and 1) and `mk_var` (depth 5, 2 and 1).
+
+Verified against the real translated units; counts match upstream exactly:
+
+| Unit | Postconditions |
+|---|---:|
+| `cobra_heap` (`emalloc`, `hmalloc`) | 2 |
+| `cobra_list` (`obtain_el`) | 1 |
+| `cobra_json` (`get_bound`) | 1 |
+| `cobra_prog` (`new_lex`, `check_var` ×2, `mk_var` ×3) | 6 |
+| `cobra_te` (`new_range`, `get_store`, `get_prim`, `mk_el`, `epsilon`) | 5 |
+| `cobra_links` (`v_new`) | 1 |
+| **total** | **16** |
+
+Not tabled: `replace_args` (2 returns) and `add_return` (3 returns) because
+their bodies must be confirmed before their counts are pinned.
