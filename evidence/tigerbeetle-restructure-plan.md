@@ -496,3 +496,95 @@ adapter like the rest rather than a separate code path.
 
 Waves: P4.5 is mine (it is the contract). P4.6, P4.7, P4.8 and P4.9 are four
 independent agents once the core exists.
+
+---
+
+# Approved additions
+
+## A. P0 deletions — done
+
+Removed after verifying no references outside the plan itself:
+
+| File | Reason |
+|---|---|
+| `translate-c.tar.gz` | extracted already into `deps/translate-c`; nothing reads the blob |
+| `session` | 53-byte scratch file (`codex resume …`), not a source |
+| `helpers.zig`, `c_builtins.zig` (root) | byte-identical duplicates of `deps/translate-c/lib/*`; only regenerated copies under `runtime/windows/{generated,host-generated}` import their own |
+
+`.gitignore` gained `session`. Verified: `zig build --release=safe` exit 0 and
+replay `56/56` on all four targets after the deletion.
+
+## B. Per-language advisories (general capability)
+
+`Language` gains an `advisories` list, so a language's quirks travel with its
+definition and are surfaced by every front end:
+
+```zig
+pub const Advisory = struct {
+    /// Short label shown in LSP diagnostics, MCP tool results and the web UI.
+    label: []const u8,
+    /// Why the caveat exists, in one sentence.
+    detail: []const u8,
+    /// Rulesets this caveat modifies; empty means all of them.
+    affects: []const []const u8 = &.{},
+};
+
+// Example, Java:
+.{ .label = "gc-memory-rules",
+   .detail = "Java is garbage collected, so allocation-lifetime and " ++
+             "free-after-init rules may not apply; use the available rulesets carefully.",
+   .affects = &.{ "tiger_style", "cwe" } },
+```
+
+Shipped advisories:
+
+| Language | Advisory |
+|---|---|
+| C / C++ | manual memory, no bounds checking — allocation and lifetime rules apply in full |
+| Java | garbage collected; allocation-lifetime rules may not apply |
+| Python | dynamically typed, no preprocessor; C preprocessing rules are not applicable |
+| Rust | ownership/borrow-checking and `unsafe` blocks; raw-pointer and manual-free rules need review |
+| Go | garbage collected, goroutines; allocation rules and thread rules differ |
+| Ada | no C preprocessor, strong typing; preprocessing and macro rules are not applicable |
+| JavaScript / TypeScript | garbage collected, dynamic; memory and type-strictness rules differ |
+| JSON | data-only; all code rules are not applicable |
+
+Advisories are reported, never silently acted on: the CLI, LSP, MCP and web UI
+display them next to results, and a run that relies on a caveat still produces
+its findings.
+
+## C. Tiger Style ruleset
+
+A dedicated ruleset tree, separate from the existing C-focused
+`rules/main/tiger_style.cobra`:
+
+```
+reference/rules/tiger/
+  tiger_style.cobra            general, language-neutral patterns
+  tiger_style_c.cobra          C/C++ specifics (allocation, preprocessor)
+  tiger_style_java.cobra       GC-aware variant
+  tiger_style_python.cobra     no-preprocessor variant
+  tiger_style_rust.cobra       ownership/unsafe variant
+```
+
+Each language descriptor names its Tiger Style ruleset, so selecting a language
+selects the caveat-aware rule set as well.
+
+## D. Web UI parity with the Cobra GUI
+
+Measured from `upstream/gui/icobra.tcl` (5,684 lines) and
+`upstream/gui/window.tcl` (66 lines). Parity target:
+
+| GUI feature | Web equivalent |
+|---|---|
+| `window.tcl` viewer: numbered source, highlighted line, jump to `linenr` | source pane with line numbers, current-line highlight, jump-to-line |
+| File menu: open, **add new source file** | file list + upload/paste |
+| Save results / save new patterns / save history | export results, pattern-set export, history export |
+| View menu: **Tokens**, **Context**, **Marked**, **JSON** | four result views over the same analysis |
+| Display line numbers, invert B/W | view options (line numbers, light/dark) |
+| Find.. / View.. | query box and result navigation |
+| Predefined **checks**: Function Def, Function Calls, Typedef, Macro Def, Struct/Union Def, Var Decl | one-click semantic query buttons |
+| Pattern Sets: define, apply operations on sets, read from file | pattern-set editor with union/difference/intersection (the `+ - &` operators) |
+| Options: Show Predefined Checks | toggle for the predefined query set |
+| Manual / Tutorial links | docs links |
+| Commands issued: `ps`, `dp`, `pe`, `light`, `changeformat`, `set`, `reverse` | same capabilities expressed as web API calls, not TUI strings |
