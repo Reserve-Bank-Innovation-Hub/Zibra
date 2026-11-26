@@ -72,3 +72,50 @@ The translator must produce byte-identical output after migration:
 
 Migration is only worth doing if replay stays at 56/56; otherwise the 0.14 pin
 is buying real stability rather than convenience.
+
+## Findings from the repair-tools migration (verified, not guessed)
+
+The `fix`, `numeric_fix`, `extend` and `graph` migration surfaced four changes
+that the initial table missed. All four are confirmed by the 0.17.1 sources and
+by a compiling, passing test suite.
+
+| Change | 0.14.1 | 0.17.1 | Impact |
+|---|---|---|---|
+| **`Ast.Node.Data` is a per-tag tagged union** | `data[node].lhs` / `.rhs` | `.node_and_node`, `.node_and_token`, `.opt_node_and_opt_node`, `.token`, …; absent optionals are `.none` | **largest change** — every AST consumer must map per tag |
+| `std.meta.fields` | returns a slice | `@compileError`; use `@typeInfo(T).@"struct".field_names` | compile-time introspection |
+| `Allocator.dupeZ` | present | `allocator.dupeSentinel(u8, s, 0)` | 5 sites in `fix.zig` alone |
+| `std.mem.trimLeft/trimRight` | present | `trimStart`/`trimEnd` | helpers |
+| `ArrayList` | `init(allocator)`, `.writer()` | unmanaged `= .empty`, allocator per call, no `writer()` | build text with `allocPrint` + `appendSlice` |
+| `Ast.fullCall` | also handled builtin calls | builtins use `builtinCallParams` with `[2]Node.Index` | `printf(...)` still a normal call |
+
+`std.array_list.Managed` is marked `/// Deprecated.` in 0.17.1
+(`std/array_list.zig:10`), so the unmanaged form is the correct target even
+though the first table named `Managed`.
+
+### Independent verification of the `Node.Data` mapping
+
+Rather than trust a hand mapping, the agent wrote a throw-away oracle that
+parsed **1,863 files** (`intermediate/**` plus all four `generated/` targets),
+reconstructed each touched node's source text and compared it against the arm
+chosen:
+
+```
+assign=682358 compound=33825 shift=8363 array=80609 field=783516
+builtin_two=1214384 deref=303910   mismatches=0
+```
+
+That is the standard for the remaining AST tools: prove the arm, do not guess.
+
+## Repair-tools gate (0.17.1)
+
+```
+zig test tools/fix.zig          -> All 4 tests passed
+zig test tools/numeric_fix.zig  -> All 1 tests passed
+zig test tools/extend.zig       -> All 3 tests passed
+zig test tools/graph.zig        -> All 3 tests passed
+zig build-exe tools/{fix,extend,graph}.zig -> rc=0
+zig fmt --check <four files>    -> rc=0
+```
+
+No `count_exact` expectation was relaxed; the `expected … found …` lines in the
+output come from tests asserting their own negative paths.
