@@ -86,7 +86,8 @@ pub extern fn snprintf(noalias [*c]u8, usize, noalias [*c]const u8, ...) c_int;
 pub extern fn vprintf(noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
 pub extern fn vfprintf(noalias [*c]FILE, noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
 pub extern fn vsprintf(noalias [*c]u8, noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
-pub extern fn vsnprintf(noalias [*c]u8, usize, noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
+pub extern fn vsnprintf(noalias [*c]u8, usize, noalias [*c]const u8,
+[*c]struct___va_list_tag_1) c_int;
 pub extern fn scanf(noalias [*c]const u8, ...) c_int;
 pub extern fn fscanf(noalias [*c]FILE, noalias [*c]const u8, ...) c_int;
 pub extern fn sscanf(noalias [*c]const u8, noalias [*c]const u8, ...) c_int;
@@ -125,7 +126,8 @@ pub extern fn at_quick_exit(?*const fn () callconv(.c) void) c_int;
 pub extern fn quick_exit(c_int) noreturn;
 pub extern fn getenv([*c]const u8) [*c]u8;
 pub extern fn system([*c]const u8) c_int;
-pub extern fn bsearch(?*const anyopaque, ?*const anyopaque, usize, usize, ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) ?*anyopaque;
+pub extern fn bsearch(?*const anyopaque, ?*const anyopaque,
+usize, usize, ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) ?*anyopaque;
 pub extern fn qsort(?*anyopaque, usize, usize, ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) void;
 pub extern fn abs(c_int) c_int;
 pub extern fn labs(c_long) c_long;
@@ -564,13 +566,16 @@ pub extern fn clock() clock_t;
 pub extern fn time([*c]time_t) time_t;
 pub extern fn difftime(time_t, time_t) f64;
 pub extern fn mktime([*c]struct_tm) time_t;
-pub extern fn strftime(noalias [*c]u8, usize, noalias [*c]const u8, noalias [*c]const struct_tm) usize;
+pub extern fn strftime(noalias [*c]u8, usize, noalias [*c]const u8,
+noalias [*c]const struct_tm) usize;
 pub extern fn gmtime([*c]const time_t) [*c]struct_tm;
 pub extern fn localtime([*c]const time_t) [*c]struct_tm;
 pub extern fn asctime([*c]const struct_tm) [*c]u8;
 pub extern fn ctime([*c]const time_t) [*c]u8;
 pub extern fn timespec_get(?*struct_timespec, c_int) c_int;
-pub extern fn pthread_create(noalias [*c]pthread_t, noalias [*c]const pthread_attr_t, ?*const fn (?*anyopaque) callconv(.c) ?*anyopaque, noalias ?*anyopaque) c_int;
+pub extern fn pthread_create(noalias [*c]pthread_t,
+noalias [*c]const pthread_attr_t, ?*const fn (?*anyopaque) callconv(.c) ?*anyopaque,
+noalias ?*anyopaque) c_int;
 pub extern fn pthread_detach(pthread_t) c_int;
 pub extern fn pthread_exit(?*anyopaque) noreturn;
 pub extern fn pthread_join(pthread_t, [*c]?*anyopaque) c_int;
@@ -580,43 +585,55 @@ pub extern fn pthread_setcancelstate(c_int, [*c]c_int) c_int;
 pub extern fn pthread_setcanceltype(c_int, [*c]c_int) c_int;
 pub extern fn pthread_testcancel() void;
 pub extern fn pthread_cancel(pthread_t) c_int;
-pub extern fn pthread_getschedparam(pthread_t, noalias [*c]c_int, noalias [*c]struct_sched_param) c_int;
+pub extern fn pthread_getschedparam(pthread_t, noalias [*c]c_int,
+noalias [*c]struct_sched_param) c_int;
 pub extern fn pthread_setschedparam(pthread_t, c_int, [*c]const struct_sched_param) c_int;
 pub extern fn pthread_setschedprio(pthread_t, c_int) c_int;
 pub extern fn pthread_once([*c]pthread_once_t, ?*const fn () callconv(.c) void) c_int;
-pub extern fn pthread_mutex_init(noalias [*c]pthread_mutex_t, noalias [*c]const pthread_mutexattr_t) c_int;
+pub extern fn pthread_mutex_init(noalias [*c]pthread_mutex_t,
+noalias [*c]const pthread_mutexattr_t) c_int;
 pub extern fn pthread_mutex_lock([*c]pthread_mutex_t) c_int;
 pub extern fn pthread_mutex_unlock([*c]pthread_mutex_t) c_int;
 pub extern fn pthread_mutex_trylock([*c]pthread_mutex_t) c_int;
-pub extern fn pthread_mutex_timedlock(noalias [*c]pthread_mutex_t, noalias ?*const struct_timespec) c_int;
+pub extern fn pthread_mutex_timedlock(noalias [*c]pthread_mutex_t,
+noalias ?*const struct_timespec) c_int;
 pub extern fn pthread_mutex_destroy([*c]pthread_mutex_t) c_int;
 pub extern fn pthread_mutex_consistent([*c]pthread_mutex_t) c_int;
-pub extern fn pthread_mutex_getprioceiling(noalias [*c]const pthread_mutex_t, noalias [*c]c_int) c_int;
-pub extern fn pthread_mutex_setprioceiling(noalias [*c]pthread_mutex_t, c_int, noalias [*c]c_int) c_int;
-pub extern fn pthread_cond_init(noalias [*c]pthread_cond_t, noalias [*c]const pthread_condattr_t) c_int;
+pub extern fn pthread_mutex_getprioceiling(noalias [*c]const pthread_mutex_t,
+noalias [*c]c_int) c_int;
+pub extern fn pthread_mutex_setprioceiling(noalias [*c]pthread_mutex_t,
+c_int, noalias [*c]c_int) c_int;
+pub extern fn pthread_cond_init(noalias [*c]pthread_cond_t,
+noalias [*c]const pthread_condattr_t) c_int;
 pub extern fn pthread_cond_destroy([*c]pthread_cond_t) c_int;
 pub extern fn pthread_cond_wait(noalias [*c]pthread_cond_t, noalias [*c]pthread_mutex_t) c_int;
-pub extern fn pthread_cond_timedwait(noalias [*c]pthread_cond_t, noalias [*c]pthread_mutex_t, noalias ?*const struct_timespec) c_int;
+pub extern fn pthread_cond_timedwait(noalias [*c]pthread_cond_t,
+noalias [*c]pthread_mutex_t, noalias ?*const struct_timespec) c_int;
 pub extern fn pthread_cond_broadcast([*c]pthread_cond_t) c_int;
 pub extern fn pthread_cond_signal([*c]pthread_cond_t) c_int;
-pub extern fn pthread_rwlock_init(noalias [*c]pthread_rwlock_t, noalias [*c]const pthread_rwlockattr_t) c_int;
+pub extern fn pthread_rwlock_init(noalias [*c]pthread_rwlock_t,
+noalias [*c]const pthread_rwlockattr_t) c_int;
 pub extern fn pthread_rwlock_destroy([*c]pthread_rwlock_t) c_int;
 pub extern fn pthread_rwlock_rdlock([*c]pthread_rwlock_t) c_int;
 pub extern fn pthread_rwlock_tryrdlock([*c]pthread_rwlock_t) c_int;
-pub extern fn pthread_rwlock_timedrdlock(noalias [*c]pthread_rwlock_t, noalias ?*const struct_timespec) c_int;
+pub extern fn pthread_rwlock_timedrdlock(noalias [*c]pthread_rwlock_t,
+noalias ?*const struct_timespec) c_int;
 pub extern fn pthread_rwlock_wrlock([*c]pthread_rwlock_t) c_int;
 pub extern fn pthread_rwlock_trywrlock([*c]pthread_rwlock_t) c_int;
-pub extern fn pthread_rwlock_timedwrlock(noalias [*c]pthread_rwlock_t, noalias ?*const struct_timespec) c_int;
+pub extern fn pthread_rwlock_timedwrlock(noalias [*c]pthread_rwlock_t,
+noalias ?*const struct_timespec) c_int;
 pub extern fn pthread_rwlock_unlock([*c]pthread_rwlock_t) c_int;
 pub extern fn pthread_spin_init([*c]pthread_spinlock_t, c_int) c_int;
 pub extern fn pthread_spin_destroy([*c]pthread_spinlock_t) c_int;
 pub extern fn pthread_spin_lock([*c]pthread_spinlock_t) c_int;
 pub extern fn pthread_spin_trylock([*c]pthread_spinlock_t) c_int;
 pub extern fn pthread_spin_unlock([*c]pthread_spinlock_t) c_int;
-pub extern fn pthread_barrier_init(noalias [*c]pthread_barrier_t, noalias [*c]const pthread_barrierattr_t, c_uint) c_int;
+pub extern fn pthread_barrier_init(noalias [*c]pthread_barrier_t,
+noalias [*c]const pthread_barrierattr_t, c_uint) c_int;
 pub extern fn pthread_barrier_destroy([*c]pthread_barrier_t) c_int;
 pub extern fn pthread_barrier_wait([*c]pthread_barrier_t) c_int;
-pub extern fn pthread_key_create([*c]pthread_key_t, ?*const fn (?*anyopaque) callconv(.c) void) c_int;
+pub extern fn pthread_key_create([*c]pthread_key_t,
+?*const fn (?*anyopaque) callconv(.c) void) c_int;
 pub extern fn pthread_key_delete(pthread_key_t) c_int;
 pub extern fn pthread_getspecific(pthread_key_t) ?*anyopaque;
 pub extern fn pthread_setspecific(pthread_key_t, ?*const anyopaque) c_int;
@@ -628,22 +645,32 @@ pub extern fn pthread_attr_getstacksize(noalias [*c]const pthread_attr_t, noalia
 pub extern fn pthread_attr_setstacksize([*c]pthread_attr_t, usize) c_int;
 pub extern fn pthread_attr_getdetachstate([*c]const pthread_attr_t, [*c]c_int) c_int;
 pub extern fn pthread_attr_setdetachstate([*c]pthread_attr_t, c_int) c_int;
-pub extern fn pthread_attr_getstack(noalias [*c]const pthread_attr_t, noalias [*c]?*anyopaque, noalias [*c]usize) c_int;
+pub extern fn pthread_attr_getstack(noalias [*c]const pthread_attr_t,
+noalias [*c]?*anyopaque, noalias [*c]usize) c_int;
 pub extern fn pthread_attr_setstack([*c]pthread_attr_t, ?*anyopaque, usize) c_int;
 pub extern fn pthread_attr_getscope(noalias [*c]const pthread_attr_t, noalias [*c]c_int) c_int;
 pub extern fn pthread_attr_setscope([*c]pthread_attr_t, c_int) c_int;
-pub extern fn pthread_attr_getschedpolicy(noalias [*c]const pthread_attr_t, noalias [*c]c_int) c_int;
+pub extern fn pthread_attr_getschedpolicy(noalias [*c]const pthread_attr_t,
+noalias [*c]c_int) c_int;
 pub extern fn pthread_attr_setschedpolicy([*c]pthread_attr_t, c_int) c_int;
-pub extern fn pthread_attr_getschedparam(noalias [*c]const pthread_attr_t, noalias [*c]struct_sched_param) c_int;
-pub extern fn pthread_attr_setschedparam(noalias [*c]pthread_attr_t, noalias [*c]const struct_sched_param) c_int;
-pub extern fn pthread_attr_getinheritsched(noalias [*c]const pthread_attr_t, noalias [*c]c_int) c_int;
+pub extern fn pthread_attr_getschedparam(noalias [*c]const pthread_attr_t,
+noalias [*c]struct_sched_param) c_int;
+pub extern fn pthread_attr_setschedparam(noalias [*c]pthread_attr_t,
+noalias [*c]const struct_sched_param) c_int;
+pub extern fn pthread_attr_getinheritsched(noalias [*c]const pthread_attr_t,
+noalias [*c]c_int) c_int;
 pub extern fn pthread_attr_setinheritsched([*c]pthread_attr_t, c_int) c_int;
 pub extern fn pthread_mutexattr_destroy([*c]pthread_mutexattr_t) c_int;
-pub extern fn pthread_mutexattr_getprioceiling(noalias [*c]const pthread_mutexattr_t, noalias [*c]c_int) c_int;
-pub extern fn pthread_mutexattr_getprotocol(noalias [*c]const pthread_mutexattr_t, noalias [*c]c_int) c_int;
-pub extern fn pthread_mutexattr_getpshared(noalias [*c]const pthread_mutexattr_t, noalias [*c]c_int) c_int;
-pub extern fn pthread_mutexattr_getrobust(noalias [*c]const pthread_mutexattr_t, noalias [*c]c_int) c_int;
-pub extern fn pthread_mutexattr_gettype(noalias [*c]const pthread_mutexattr_t, noalias [*c]c_int) c_int;
+pub extern fn pthread_mutexattr_getprioceiling(noalias [*c]const pthread_mutexattr_t,
+noalias [*c]c_int) c_int;
+pub extern fn pthread_mutexattr_getprotocol(noalias [*c]const pthread_mutexattr_t,
+noalias [*c]c_int) c_int;
+pub extern fn pthread_mutexattr_getpshared(noalias [*c]const pthread_mutexattr_t,
+noalias [*c]c_int) c_int;
+pub extern fn pthread_mutexattr_getrobust(noalias [*c]const pthread_mutexattr_t,
+noalias [*c]c_int) c_int;
+pub extern fn pthread_mutexattr_gettype(noalias [*c]const pthread_mutexattr_t,
+noalias [*c]c_int) c_int;
 pub extern fn pthread_mutexattr_init([*c]pthread_mutexattr_t) c_int;
 pub extern fn pthread_mutexattr_setprioceiling([*c]pthread_mutexattr_t, c_int) c_int;
 pub extern fn pthread_mutexattr_setprotocol([*c]pthread_mutexattr_t, c_int) c_int;
@@ -654,17 +681,22 @@ pub extern fn pthread_condattr_init([*c]pthread_condattr_t) c_int;
 pub extern fn pthread_condattr_destroy([*c]pthread_condattr_t) c_int;
 pub extern fn pthread_condattr_setclock([*c]pthread_condattr_t, clockid_t) c_int;
 pub extern fn pthread_condattr_setpshared([*c]pthread_condattr_t, c_int) c_int;
-pub extern fn pthread_condattr_getclock(noalias [*c]const pthread_condattr_t, noalias [*c]clockid_t) c_int;
-pub extern fn pthread_condattr_getpshared(noalias [*c]const pthread_condattr_t, noalias [*c]c_int) c_int;
+pub extern fn pthread_condattr_getclock(noalias [*c]const pthread_condattr_t,
+noalias [*c]clockid_t) c_int;
+pub extern fn pthread_condattr_getpshared(noalias [*c]const pthread_condattr_t,
+noalias [*c]c_int) c_int;
 pub extern fn pthread_rwlockattr_init([*c]pthread_rwlockattr_t) c_int;
 pub extern fn pthread_rwlockattr_destroy([*c]pthread_rwlockattr_t) c_int;
 pub extern fn pthread_rwlockattr_setpshared([*c]pthread_rwlockattr_t, c_int) c_int;
-pub extern fn pthread_rwlockattr_getpshared(noalias [*c]const pthread_rwlockattr_t, noalias [*c]c_int) c_int;
+pub extern fn pthread_rwlockattr_getpshared(noalias [*c]const pthread_rwlockattr_t,
+noalias [*c]c_int) c_int;
 pub extern fn pthread_barrierattr_destroy([*c]pthread_barrierattr_t) c_int;
-pub extern fn pthread_barrierattr_getpshared(noalias [*c]const pthread_barrierattr_t, noalias [*c]c_int) c_int;
+pub extern fn pthread_barrierattr_getpshared(noalias [*c]const pthread_barrierattr_t,
+noalias [*c]c_int) c_int;
 pub extern fn pthread_barrierattr_init([*c]pthread_barrierattr_t) c_int;
 pub extern fn pthread_barrierattr_setpshared([*c]pthread_barrierattr_t, c_int) c_int;
-pub extern fn pthread_atfork(?*const fn () callconv(.c) void, ?*const fn () callconv(.c) void, ?*const fn () callconv(.c) void) c_int;
+pub extern fn pthread_atfork(?*const fn () callconv(.c) void,
+?*const fn () callconv(.c) void, ?*const fn () callconv(.c) void) c_int;
 pub extern fn pthread_getconcurrency() c_int;
 pub extern fn pthread_setconcurrency(c_int) c_int;
 pub extern fn pthread_getcpuclockid(pthread_t, [*c]clockid_t) c_int;
@@ -677,7 +709,8 @@ pub const struct___ptcb = extern struct {
     pub const push = __root._pthread_cleanup_push;
     pub const pop = __root._pthread_cleanup_pop;
 };
-pub extern fn _pthread_cleanup_push([*c]struct___ptcb, ?*const fn (?*anyopaque) callconv(.c) void, ?*anyopaque) void;
+pub extern fn _pthread_cleanup_push([*c]struct___ptcb,
+?*const fn (?*anyopaque) callconv(.c) void, ?*anyopaque) void;
 pub extern fn _pthread_cleanup_pop([*c]struct___ptcb, c_int) void;
 pub const Prim = struct_Prim;
 pub const struct_Prim = extern struct {
@@ -741,7 +774,8 @@ pub extern var cobra_texpr: [*c]u8;
 pub extern var json_msg: [1024]u8;
 pub extern fn json_convert([*c]const u8) c_int;
 pub extern fn json([*c]const u8) void;
-pub extern fn json_match([*c]const u8, [*c]const u8, [*c]const u8, [*c]const Prim, [*c]const Prim, c_int) void;
+pub extern fn json_match([*c]const u8, [*c]const u8,
+[*c]const u8, [*c]const Prim, [*c]const Prim, c_int) void;
 pub extern fn add_pattern([*c]const u8, [*c]const u8, [*c]Prim, [*c]Prim, c_int) void;
 pub extern fn del_pattern([*c]const u8, [*c]Prim, [*c]Prim, c_int) void;
 pub extern fn cobra_bfnm() [*c]u8;
@@ -1115,7 +1149,8 @@ pub const regmatch_t = extern struct {
     rm_eo: regoff_t,
 };
 pub extern fn regcomp(noalias [*c]regex_t, noalias [*c]const u8, c_int) c_int;
-pub extern fn regexec(noalias [*c]const regex_t, noalias [*c]const u8, usize, noalias [*c]regmatch_t, c_int) c_int;
+pub extern fn regexec(noalias [*c]const regex_t, noalias [*c]const u8,
+usize, noalias [*c]regmatch_t, c_int) c_int;
 pub extern fn regfree([*c]regex_t) void;
 pub extern fn regerror(c_int, noalias [*c]const regex_t, noalias [*c]u8, usize) usize;
 pub export var b_cmd: [*c]u8 = null;
@@ -1365,7 +1400,8 @@ pub fn fcts(arg_used1: [*c]u8, arg_unused2: [*c]u8) callconv(.c) void {
     };
     _ = &static_local_o_caller_info;
     _ = ((no_cpp == @as(c_int, 0)) or (no_cpp == @as(c_int, 1))) or ((blk: {
-        __assert_fail("no_cpp == 0 || no_cpp == 1", "upstream/src/cobra_lib.c", 133, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        __assert_fail("no_cpp == 0 || no_cpp == 1",
+        "upstream/src/cobra_lib.c", 133, @ptrCast(@alignCast(&static_local___func__.__func__)));
         break :blk 0;
     }) != 0);
     flist = flst[@bitCast(@as(isize, @intCast(no_cpp)))];
@@ -1388,7 +1424,9 @@ pub fn fcts(arg_used1: [*c]u8, arg_unused2: [*c]u8) callconv(.c) void {
             while (f != null) : (f = f.*.nxt) {
                 cnt += 1;
                 if (verbose > @as(c_int, 1)) {
-                    _ = printf("%3d %s:%d-%d: %s\n", cnt, f.*.p.*.fnm, f.*.p.*.lnr, if ((f.*.q != null) and (f.*.q.*.jmp != null)) f.*.q.*.jmp.*.lnr else f.*.p.*.lnr, f.*.detail);
+                    _ = printf("%3d %s:%d-%d: %s\n",
+                    cnt, f.*.p.*.fnm, f.*.p.*.lnr, if ((f.*.q != null) and (f.*.q.*.jmp != null)) f.*.q.*.jmp.*.lnr else f.*.p.*.lnr,
+                    f.*.detail);
                 }
                 z = f.*.p;
                 if (z.*.jmp != null) {
@@ -1418,7 +1456,8 @@ pub fn regstart(p: c_int, arg_is: [*c]u8) callconv(.c) c_int {
     var n: c_int = undefined;
     _ = &n;
     _ = (((is != null) and (p >= @as(c_int, 0))) and (p < @as(c_int, 16))) or ((blk: {
-        __assert_fail("is && p >= 0 && p < MAX_RE", "upstream/src/cobra_lib.c", 182, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        __assert_fail("is && p >= 0 && p < MAX_RE",
+        "upstream/src/cobra_lib.c", 182, @ptrCast(@alignCast(&static_local___func__.__func__)));
         break :blk 0;
     }) != 0);
     if (re_set[@bitCast(@as(isize, @intCast(p)))] != @as(c_int, 0)) {
@@ -1435,14 +1474,16 @@ pub fn regstart(p: c_int, arg_is: [*c]u8) callconv(.c) c_int {
     }
     n = regcomp(&rex[@bitCast(@as(isize, @intCast(p)))], s, @as(c_int, 8) | @as(c_int, 1));
     if (n != @as(c_int, 0)) {
-        _ = regerror(n, &rex[@bitCast(@as(isize, @intCast(p)))], @ptrCast(@alignCast(&ebuf)), @sizeOf(@TypeOf(ebuf)));
+        _ = regerror(n, &rex[@bitCast(@as(isize, @intCast(p)))],
+        @ptrCast(@alignCast(&ebuf)), @sizeOf(@TypeOf(ebuf)));
         _ = printf("%s\n", @as([*c]u8, @ptrCast(@alignCast(&ebuf))));
         return 0;
     }
     re_set[@bitCast(@as(isize, @intCast(p)))] = 1;
     return 1;
 }
-pub fn regmark(arg_ref: [*c]const Prim, arg_q: [*c]const Prim, arg_s: [*c]const u8, p: c_int) callconv(.c) c_int {
+pub fn regmark(arg_ref: [*c]const Prim, arg_q: [*c]const Prim,
+arg_s: [*c]const u8, p: c_int) callconv(.c) c_int {
     var ref = arg_ref;
     _ = &ref;
     var q = arg_q;
@@ -1455,7 +1496,8 @@ pub fn regmark(arg_ref: [*c]const Prim, arg_q: [*c]const Prim, arg_s: [*c]const 
     };
     _ = &static_local___func__;
     _ = ((p >= @as(c_int, 0)) and (p < @as(c_int, 16))) or ((blk: {
-        __assert_fail("p >= 0 && p < MAX_RE", "upstream/src/cobra_lib.c", 209, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        __assert_fail("p >= 0 && p < MAX_RE", "upstream/src/cobra_lib.c",
+        209, @ptrCast(@alignCast(&static_local___func__.__func__)));
         break :blk 0;
     }) != 0);
     if ((@as(c_int, s.*) == @as(c_int, '$')) and (@as(c_int, (s + @as(usize, @bitCast(@as(isize, @intCast(@as(c_int, 1)))))).*) == @as(c_int, '$'))) {
@@ -1480,7 +1522,8 @@ pub fn regstop() callconv(.c) void {
         }
     }
 }
-pub fn apply(arg_ref: [*c]const Prim, arg_q: [*c]const Prim, arg_s: [*c]const u8, arg_unused: c_int) callconv(.c) c_int {
+pub fn apply(arg_ref: [*c]const Prim, arg_q: [*c]const Prim,
+arg_s: [*c]const u8, arg_unused: c_int) callconv(.c) c_int {
     var ref = arg_ref;
     _ = &ref;
     var q = arg_q;
@@ -1522,7 +1565,8 @@ pub fn apply(arg_ref: [*c]const Prim, arg_q: [*c]const Prim, arg_s: [*c]const u8
     }
     return @intFromBool(strcmp(q.*.txt, s) == @as(c_int, 0));
 }
-pub fn r_apply(arg_ref: [*c]const Prim, arg_p: [*c]const Prim, arg_s: [*c]u8, w: c_int) callconv(.c) c_int {
+pub fn r_apply(arg_ref: [*c]const Prim, arg_p: [*c]const Prim,
+arg_s: [*c]u8, w: c_int) callconv(.c) c_int {
     var ref = arg_ref;
     _ = &ref;
     var p = arg_p;
@@ -1543,7 +1587,8 @@ pub fn r_apply(arg_ref: [*c]const Prim, arg_p: [*c]const Prim, arg_s: [*c]u8, w:
         }
     }
     _ = ((w >= @as(c_int, 0)) and (w < @as(c_int, 16))) or ((blk: {
-        __assert_fail("w >= 0 && w < MAX_RE", "upstream/src/cobra_lib.c", 271, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        __assert_fail("w >= 0 && w < MAX_RE", "upstream/src/cobra_lib.c",
+        271, @ptrCast(@alignCast(&static_local___func__.__func__)));
         break :blk 0;
     }) != 0);
     if (((w > @as(c_int, 1)) and (@as(c_int, s.*) == @as(c_int, '/'))) and (re_set[@bitCast(@as(isize, @intCast(w)))] == @as(c_int, 0))) {
@@ -1604,19 +1649,28 @@ pub export fn reproduce(seq: c_int, arg_s: [*c]const u8) void {
                 }
             }
             if (cobra_texpr != null) {
-                _ = snprintf(@ptrCast(@alignCast(&static_local_src.src)), @sizeOf(@TypeOf(static_local_src.src)), "  %3d  ", cobra_lnr());
-                _ = snprintf(@ptrCast(@alignCast(&static_local_tag.tag)), @sizeOf(@TypeOf(static_local_tag.tag)), " ");
+                _ = snprintf(@ptrCast(@alignCast(&static_local_src.src)),
+                @sizeOf(@TypeOf(static_local_src.src)), "  %3d  ", cobra_lnr());
+                _ = snprintf(@ptrCast(@alignCast(&static_local_tag.tag)),
+                @sizeOf(@TypeOf(static_local_tag.tag)), " ");
             } else {
                 if (scrub != 0) {
-                    _ = snprintf(@ptrCast(@alignCast(&static_local_src.src)), @sizeOf(@TypeOf(static_local_src.src)), "%s:%d: %.2s  ", cobra_fnm(), cobra_lnr(), if ((q.*.lnr == cur.*.lnr) and (n > @as(c_int, 1))) @as([*c]u8, @constCast("> ")) else @as([*c]u8, @constCast("  ")));
-                    _ = memset(@ptrCast(@alignCast(@as([*c]u8, @ptrCast(@alignCast(&static_local_tag.tag))))), ' ', strlen(@ptrCast(@alignCast(&static_local_src.src))));
+                    _ = snprintf(@ptrCast(@alignCast(&static_local_src.src)),
+                    @sizeOf(@TypeOf(static_local_src.src)), "%s:%d: %.2s  ",
+                    cobra_fnm(), cobra_lnr(), if ((q.*.lnr == cur.*.lnr) and (n > @as(c_int, 1))) @as([*c]u8, @constCast("> ")) else @as([*c]u8, @constCast("  ")));
+                    _ = memset(@ptrCast(@alignCast(@as([*c]u8, @ptrCast(@alignCast(&static_local_tag.tag))))),
+                    ' ', strlen(@ptrCast(@alignCast(&static_local_src.src))));
                     static_local_tag.tag[strlen(@ptrCast(@alignCast(&static_local_src.src)))] = '\x00';
                 } else if (unnumbered != 0) {
                     _ = strcpy(@ptrCast(@alignCast(&static_local_src.src)), "");
                     _ = strcpy(@ptrCast(@alignCast(&static_local_tag.tag)), "");
                 } else {
-                    _ = snprintf(@ptrCast(@alignCast(&static_local_src.src)), @sizeOf(@TypeOf(static_local_src.src)), "%3d: %.2s%3d  ", seq, if ((q.*.lnr == cur.*.lnr) and (n > @as(c_int, 1))) @as([*c]u8, @constCast("> ")) else @as([*c]u8, @constCast("  ")), cobra_lnr());
-                    _ = snprintf(@ptrCast(@alignCast(&static_local_tag.tag)), @sizeOf(@TypeOf(static_local_tag.tag)), "%3d: ", seq);
+                    _ = snprintf(@ptrCast(@alignCast(&static_local_src.src)),
+                    @sizeOf(@TypeOf(static_local_src.src)), "%3d: %.2s%3d  ",
+                    seq, if ((q.*.lnr == cur.*.lnr) and (n > @as(c_int, 1))) @as([*c]u8, @constCast("> ")) else @as([*c]u8, @constCast("  ")),
+                    cobra_lnr());
+                    _ = snprintf(@ptrCast(@alignCast(&static_local_tag.tag)),
+                    @sizeOf(@TypeOf(static_local_tag.tag)), "%3d: ", seq);
                     if (!(tgrep != 0)) {
                         _ = fprintf(fd, "\n");
                     }
@@ -1640,7 +1694,8 @@ pub export fn reproduce(seq: c_int, arg_s: [*c]const u8) void {
                     if (cur.*.mark != 0) {
                         _ = strcat(@ptrCast(@alignCast(&static_local_tag.tag)), ".");
                     } else if ((cur > q) and (cur <= z)) {
-                        _ = strcat(@ptrCast(@alignCast(&static_local_tag.tag)), @ptrCast(@alignCast(&static_local_totag.totag)));
+                        _ = strcat(@ptrCast(@alignCast(&static_local_tag.tag)),
+                        @ptrCast(@alignCast(&static_local_totag.totag)));
                     } else {
                         _ = strcat(@ptrCast(@alignCast(&static_local_tag.tag)), " ");
                     }
@@ -1759,7 +1814,8 @@ pub fn nextarg(arg_in: [*c]u8) callconv(.c) [*c]u8 {
         while (qual[@bitCast(@as(isize, @intCast(i)))].s != null) : (i += 1) {
             n = @bitCast(@as(c_uint, @truncate(strlen(qual[@bitCast(@as(isize, @intCast(i)))].s))));
             _ = (n < @as(c_int, 2048)) or ((blk: {
-                __assert_fail("n < MAXYYTEXT", "upstream/src/cobra_lib.c", 481, @ptrCast(@alignCast(&static_local___func__.__func__)));
+                __assert_fail("n < MAXYYTEXT", "upstream/src/cobra_lib.c",
+                481, @ptrCast(@alignCast(&static_local___func__.__func__)));
                 break :blk 0;
             }) != 0);
             if ((strncmp(in, qual[@bitCast(@as(isize, @intCast(i)))].s, @bitCast(@as(c_long, n))) == @as(c_int, 0)) and ((__isspace(@as(uchar, in[@bitCast(@as(isize, @intCast(n)))])) != 0) or (@as(c_int, in[@bitCast(@as(isize, @intCast(n)))]) == @as(c_int, '\x00')))) {
@@ -1828,13 +1884,19 @@ pub fn backup_range(arg_arg: ?*anyopaque) callconv(.c) ?*anyopaque {
     var i: [*c]c_int = @ptrCast(@alignCast(arg));
     _ = &i;
     if (verbose == @as(c_int, 1)) {
-        _ = printf("i=%d from %d upto %d (%p -- %p)\n", i.*, tokrange[@bitCast(@as(isize, @intCast(i.*)))].*.from.*.seq, tokrange[@bitCast(@as(isize, @intCast(i.*)))].*.upto.*.seq, @as(?*anyopaque, @ptrCast(@alignCast(tokrange[@bitCast(@as(isize, @intCast(i.*)))].*.from))), @as(?*anyopaque, @ptrCast(@alignCast(tokrange[@bitCast(@as(isize, @intCast(i.*)))].*.upto))));
+        _ = printf("i=%d from %d upto %d (%p -- %p)\n",
+        i.*, tokrange[@bitCast(@as(isize, @intCast(i.*)))].*.from.*.seq,
+        tokrange[@bitCast(@as(isize, @intCast(i.*)))].*.upto.*.seq,
+        @as(?*anyopaque, @ptrCast(@alignCast(tokrange[@bitCast(@as(isize, @intCast(i.*)))].*.from))),
+        @as(?*anyopaque, @ptrCast(@alignCast(tokrange[@bitCast(@as(isize, @intCast(i.*)))].*.upto))));
         _ = (((i.* >= @as(c_int, 0)) and (i.* < Ncore)) and (tokrange[@bitCast(@as(isize, @intCast(i.*)))] != null)) or ((blk: {
-            __assert_fail("*i >= 0 && *i < Ncore && tokrange[*i]", "upstream/src/cobra_lib.c", 533, @ptrCast(@alignCast(&static_local___func__.__func__)));
+            __assert_fail("*i >= 0 && *i < Ncore && tokrange[*i]",
+            "upstream/src/cobra_lib.c", 533, @ptrCast(@alignCast(&static_local___func__.__func__)));
             break :blk 0;
         }) != 0);
         _ = ((tokrange[@bitCast(@as(isize, @intCast(i.*)))].*.from != null) and (tokrange[@bitCast(@as(isize, @intCast(i.*)))].*.upto != null)) or ((blk: {
-            __assert_fail("tokrange[*i]->from && tokrange[*i]->upto", "upstream/src/cobra_lib.c", 534, @ptrCast(@alignCast(&static_local___func__.__func__)));
+            __assert_fail("tokrange[*i]->from && tokrange[*i]->upto",
+            "upstream/src/cobra_lib.c", 534, @ptrCast(@alignCast(&static_local___func__.__func__)));
             break :blk 0;
         }) != 0);
     }
@@ -1860,7 +1922,8 @@ pub fn backup(arg_n: c_int) callconv(.c) void {
     };
     _ = &static_local___func__;
     _ = ((n >= @as(c_int, 0)) and (n < @as(c_int, 4))) or ((blk: {
-        __assert_fail("n >= 0 && n < 4", "upstream/src/cobra_lib.c", 553, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        __assert_fail("n >= 0 && n < 4", "upstream/src/cobra_lib.c",
+        553, @ptrCast(@alignCast(&static_local___func__.__func__)));
         break :blk 0;
     }) != 0);
     if (Ncore == @as(c_int, 1)) {
@@ -2006,14 +2069,18 @@ pub export fn clear_range(arg_arg: ?*anyopaque) ?*anyopaque {
     z = tokrange[@bitCast(@as(isize, @intCast(i.*)))];
     if (verbose == @as(c_int, 1)) {
         _ = (((i.* >= @as(c_int, 0)) and (i.* < Ncore)) and (z != null)) or ((blk: {
-            __assert_fail("*i >= 0 && *i < Ncore && z", "upstream/src/cobra_lib.c", 663, @ptrCast(@alignCast(&static_local___func__.__func__)));
+            __assert_fail("*i >= 0 && *i < Ncore && z",
+            "upstream/src/cobra_lib.c", 663, @ptrCast(@alignCast(&static_local___func__.__func__)));
             break :blk 0;
         }) != 0);
         _ = ((z.*.from != null) and (z.*.upto != null)) or ((blk: {
-            __assert_fail("z->from && z->upto", "upstream/src/cobra_lib.c", 664, @ptrCast(@alignCast(&static_local___func__.__func__)));
+            __assert_fail("z->from && z->upto", "upstream/src/cobra_lib.c",
+            664, @ptrCast(@alignCast(&static_local___func__.__func__)));
             break :blk 0;
         }) != 0);
-        _ = printf("core %d: from %d upto %d (%p -- %p)\n", i.*, z.*.from.*.seq, z.*.upto.*.seq, @as(?*anyopaque, @ptrCast(@alignCast(z.*.from))), @as(?*anyopaque, @ptrCast(@alignCast(z.*.upto))));
+        _ = printf("core %d: from %d upto %d (%p -- %p)\n",
+        i.*, z.*.from.*.seq, z.*.upto.*.seq, @as(?*anyopaque, @ptrCast(@alignCast(z.*.from))),
+        @as(?*anyopaque, @ptrCast(@alignCast(z.*.upto))));
     }
     {
         q = tokrange[@bitCast(@as(isize, @intCast(i.*)))].*.from;
@@ -2201,7 +2268,8 @@ pub fn pop_stack(arg_s: [*c]const u8) callconv(.c) c_int {
     var i: c_int = undefined;
     _ = &i;
     if (!(t != null) or (t.*.nm != s)) {
-        _ = fprintf(stderr, "error: stack error %s - %s\n", s, if (t != null) t.*.nm else @as([*c]const u8, @ptrCast(@alignCast(@as([*c]u8, @constCast(""))))));
+        _ = fprintf(stderr, "error: stack error %s - %s\n",
+        s, if (t != null) t.*.nm else @as([*c]const u8, @ptrCast(@alignCast(@as([*c]u8, @constCast(""))))));
         return 0;
     }
     stack = stack.*.nxt;
@@ -2288,7 +2356,8 @@ pub export fn run_threads(arg_f: ?*const fn (?*anyopaque) callconv(.c) ?*anyopaq
             while (i < Ncore) : (i += 1) {
                 start_timer(i);
                 tokrange[@bitCast(@as(isize, @intCast(i)))].*.param = 0;
-                _ = pthread_create(&t_id[@bitCast(@as(isize, @intCast(i)))], null, f, @ptrCast(@alignCast(&tokrange[@bitCast(@as(isize, @intCast(i)))].*.seq)));
+                _ = pthread_create(&t_id[@bitCast(@as(isize, @intCast(i)))],
+                null, f, @ptrCast(@alignCast(&tokrange[@bitCast(@as(isize, @intCast(i)))].*.seq)));
             }
         }
         {
@@ -2462,7 +2531,8 @@ pub fn show_scripts(arg_unused1: [*c]u8, arg_unused2: [*c]u8) callconv(.c) void 
         }
     }
 }
-pub fn one_script(arg_fd: [*c]FILE, arg_nm: [*c]const u8, arg_buf: [*c]u8, sz: c_int) callconv(.c) c_int {
+pub fn one_script(arg_fd: [*c]FILE, arg_nm: [*c]const u8,
+arg_buf: [*c]u8, sz: c_int) callconv(.c) c_int {
     var fd = arg_fd;
     _ = &fd;
     var nm = arg_nm;
@@ -2550,7 +2620,8 @@ pub fn one_script(arg_fd: [*c]FILE, arg_nm: [*c]const u8, arg_buf: [*c]u8, sz: c
     }
     return 0;
 }
-pub fn check_list(arg_lst: [*c]ArgList, arg_c: [*c]u8, arg_s: [*c]u8, arg_len: c_int) callconv(.c) void {
+pub fn check_list(arg_lst: [*c]ArgList, arg_c: [*c]u8,
+arg_s: [*c]u8, arg_len: c_int) callconv(.c) void {
     var lst = arg_lst;
     _ = &lst;
     var c = arg_c;
@@ -2678,7 +2749,8 @@ pub fn replace_args(arg_c: [*c]u8, arg_a: [*c]ArgList) callconv(.c) [*c]u8 {
         len = len2;
     }
     _ = (len > @as(c_int, 0)) or ((blk: {
-        __assert_fail("len > 0", "upstream/src/cobra_lib.c", 1174, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        __assert_fail("len > 0", "upstream/src/cobra_lib.c",
+        1174, @ptrCast(@alignCast(&static_local___func__.__func__)));
         break :blk 0;
     }) != 0);
     s = blk: {
@@ -2775,7 +2847,8 @@ pub fn do_script(arg_fnd: [*c]u8, arg_a: [*c]u8, arg_b: [*c]u8) callconv(.c) voi
     }
     n = nextarg(n);
     if ((NrArgs >= @as(c_int, 8)) and (strlen(n) > @as(usize, 0))) {
-        _ = fprintf(stderr, "error: max nr of script args is %d (ignoring: '%s')\n", @as(c_int, 8), n);
+        _ = fprintf(stderr, "error: max nr of script args is %d (ignoring: '%s')\n",
+        @as(c_int, 8), n);
     }
     inscript += 1;
     {
@@ -2891,14 +2964,17 @@ _ = strcpy(@ptrCast(@alignCast(&__zibra_v12796_a)), "none");
 __zibra_pc = 12; continue :__zibra_machine;
 },
 14 => {
-_ = fprintf(stderr, "error: bad format for 'def:' '%s'\n", @as([*c]u8, @ptrCast(@alignCast(&__zibra_v12787_buf))));
+_ = fprintf(stderr, "error: bad format for 'def:' '%s'\n",
+@as([*c]u8, @ptrCast(@alignCast(&__zibra_v12787_buf))));
 __zibra_pc = 13; continue :__zibra_machine;
 },
 15 => {
 __zibra_pc = if ((__zibra_v12812_n <= @as(c_int, 0)) or (__zibra_v12812_n > @as(c_int, 2))) 14 else 12; continue :__zibra_machine;
 },
 16 => {
-__zibra_v12812_n = sscanf(__zibra_v12778_c, "%s %s", @as([*c]u8, @ptrCast(@alignCast(&__zibra_v12796_a))), @as([*c]u8, @ptrCast(@alignCast(&__zibra_v12805_b))));
+__zibra_v12812_n = sscanf(__zibra_v12778_c, "%s %s",
+@as([*c]u8, @ptrCast(@alignCast(&__zibra_v12796_a))),
+@as([*c]u8, @ptrCast(@alignCast(&__zibra_v12805_b))));
 __zibra_pc = 15; continue :__zibra_machine;
 },
 17 => {
@@ -3199,7 +3275,8 @@ pub fn load_map(arg_s: [*c]u8) callconv(.c) void {
     }
     while (fgets(@ptrCast(@alignCast(&buf)), @bitCast(@as(c_uint, @truncate(@sizeOf(@TypeOf(buf))))), fd) != null) {
         if (sscanf(@ptrCast(@alignCast(&buf)), "%s %s", @as([*c]u8, @ptrCast(@alignCast(&a))), @as([*c]u8, @ptrCast(@alignCast(&b)))) != @as(c_int, 2)) {
-            _ = fprintf(stderr, "error: bad map input '%s'\n", @as([*c]u8, @ptrCast(@alignCast(&buf))));
+            _ = fprintf(stderr, "error: bad map input '%s'\n",
+            @as([*c]u8, @ptrCast(@alignCast(&buf))));
             break;
         }
         h = 0;
@@ -3511,7 +3588,8 @@ _ = &__zibra_v15748_c;
 __zibra_pc = 13; continue :__zibra_machine;
 },
 15 => {
-__zibra_v15748_c = check_args(__zibra_v15490_bc + @as(usize, @bitCast(@as(isize, @intCast(@as(c_int, 1))))), C_BASE);
+__zibra_v15748_c = check_args(__zibra_v15490_bc + @as(usize, @bitCast(@as(isize, @intCast(@as(c_int, 1))))),
+C_BASE);
 __zibra_pc = 14; continue :__zibra_machine;
 },
 16 => {
@@ -3537,7 +3615,8 @@ __zibra_pc = 16; continue :__zibra_machine;
 __zibra_pc = if (@as(?*anyopaque, @ptrCast(@alignCast(__zibra_v15498_a))) != @as(?*anyopaque, null)) 19 else 20; continue :__zibra_machine;
 },
 22 => {
-__zibra_v15498_a = strstr(__zibra_v15490_bc + @as(usize, @bitCast(@as(isize, @intCast(@as(c_int, 1))))), "%}");
+__zibra_v15498_a = strstr(__zibra_v15490_bc + @as(usize, @bitCast(@as(isize, @intCast(@as(c_int, 1))))),
+"%}");
 __zibra_pc = 21; continue :__zibra_machine;
 },
 23 => {
@@ -4354,7 +4433,9 @@ return 1;
 return 0;
 },
 235 => {
-_ = fprintf(stderr, "error: requires Cobra Version %d.%d -- have %d.%d\n", __zibra_v17309_ma2, __zibra_v17316_mi2, __zibra_v17281_ma, __zibra_v17288_mi);
+_ = fprintf(stderr, "error: requires Cobra Version %d.%d -- have %d.%d\n",
+__zibra_v17309_ma2, __zibra_v17316_mi2, __zibra_v17281_ma,
+__zibra_v17288_mi);
 __zibra_pc = 234; continue :__zibra_machine;
 },
 236 => {
@@ -4371,11 +4452,13 @@ __zibra_pc = 237; continue :__zibra_machine;
 __zibra_pc = if ((__zibra_v17295_na != @as(c_int, 2)) or (__zibra_v17302_nb != @as(c_int, 2))) 238 else 236; continue :__zibra_machine;
 },
 240 => {
-__zibra_v17302_nb = sscanf(__zibra_v15490_bc, "requires %d.%d", &__zibra_v17309_ma2, &__zibra_v17316_mi2);
+__zibra_v17302_nb = sscanf(__zibra_v15490_bc, "requires %d.%d",
+&__zibra_v17309_ma2, &__zibra_v17316_mi2);
 __zibra_pc = 239; continue :__zibra_machine;
 },
 241 => {
-__zibra_v17295_na = sscanf("Version 5.4 - 13 April 2026", "Version %d.%d", &__zibra_v17281_ma, &__zibra_v17288_mi);
+__zibra_v17295_na = sscanf("Version 5.4 - 13 April 2026",
+"Version %d.%d", &__zibra_v17281_ma, &__zibra_v17288_mi);
 __zibra_pc = 240; continue :__zibra_machine;
 },
 242 => {
@@ -5044,7 +5127,8 @@ _ = &__zibra_v19300_z;
 __zibra_pc = 425; continue :__zibra_machine;
 },
 427 => {
-__zibra_v19300_z = (__zibra_v15490_bc + strlen("json ")) + @as(usize, @bitCast(@as(isize, @intCast(json_plus))));
+__zibra_v19300_z = (__zibra_v15490_bc + strlen("json ")) + @as(usize,
+@bitCast(@as(isize, @intCast(json_plus))));
 __zibra_pc = 426; continue :__zibra_machine;
 },
 428 => {
@@ -5336,7 +5420,8 @@ __zibra_v19382_a = @ptrCast(@alignCast(&specialcase));
 __zibra_pc = 19; continue :__zibra_machine;
 },
 21 => {
-_ = snprintf(@ptrCast(@alignCast(&specialcase)), @sizeOf(@TypeOf(specialcase)), "%s %s)", __zibra_v19382_a, __zibra_v19390_b);
+_ = snprintf(@ptrCast(@alignCast(&specialcase)), @sizeOf(@TypeOf(specialcase)),
+"%s %s)", __zibra_v19382_a, __zibra_v19390_b);
 __zibra_pc = 20; continue :__zibra_machine;
 },
 22 => {
@@ -5692,7 +5777,8 @@ pub fn one_line(arg_buf: [*c]u8) callconv(.c) c_int {
             }
         }
         if (verbose > @as(c_int, 1)) {
-            _ = printf("one_command: '%s' -- '%s'\n", b_cmd, if (r != null) r else @as([*c]u8, @constCast("")));
+            _ = printf("one_command: '%s' -- '%s'\n",
+            b_cmd, if (r != null) r else @as([*c]u8, @constCast("")));
         }
         if (!(one_command(b_cmd) != 0)) {
             return 0;
@@ -5774,7 +5860,8 @@ pub export fn list(arg_s: [*c]u8, arg_t: [*c]u8) void {
                     if (cur.*.bound != null) {
                         var z: [*c]u8 = strrchr(cur.*.bound.*.fnm, '/');
                         _ = &z;
-                        z = if (z != null) z + @as(usize, @bitCast(@as(isize, @intCast(@as(c_int, 1))))) else cur.*.bound.*.fnm;
+                        z = if (z != null) z + @as(usize,
+                        @bitCast(@as(isize, @intCast(@as(c_int, 1))))) else cur.*.bound.*.fnm;
                         if (!(((tgrep != 0) and (lastn == cur.*.bound.*.lnr)) and (strcmp(cobra_bfnm(), z) == @as(c_int, 0)))) {
                             _ = fprintf(fd, "<->%s:%d\n", z, cur.*.bound.*.lnr);
                         }
@@ -5828,7 +5915,8 @@ pub export fn list(arg_s: [*c]u8, arg_t: [*c]u8) void {
                             _ = printf("  ");
                         }
                         if (!(tgrep != 0)) {
-                            _ = fprintf(fd, "%12s%s:\t", c, if (strcmp(c, "global") != 0) @as([*c]u8, @constCast("()")) else @as([*c]u8, @constCast("")));
+                            _ = fprintf(fd, "%12s%s:\t",
+                            c, if (strcmp(c, "global") != 0) @as([*c]u8, @constCast("()")) else @as([*c]u8, @constCast("")));
                         }
                     }
                 }
@@ -6223,7 +6311,8 @@ pub fn stretch(arg_s: [*c]u8, arg_t: [*c]u8) callconv(.c) void {
     global_t = preamble(t, 1);
     run_bup_threads(stretch_range);
 }
-pub fn t_chain(arg_ref: [*c]const Prim, arg_p: [*c]const Prim, arg_s: [*c]u8, w: c_int) callconv(.c) c_int {
+pub fn t_chain(arg_ref: [*c]const Prim, arg_p: [*c]const Prim,
+arg_s: [*c]u8, w: c_int) callconv(.c) c_int {
     var ref = arg_ref;
     _ = &ref;
     var p = arg_p;
@@ -6835,7 +6924,9 @@ pub fn eval_range(arg_arg: ?*anyopaque) callconv(.c) ?*anyopaque {
                         continue;
                     }
                     x = do_eval(r, 0);
-                    _ = printf("%s:%d\t%s %d\n", r.*.fnm, r.*.lnr, if (prefix != null) prefix else @as([*c]u8, @constCast("")), x);
+                    _ = printf("%s:%d\t%s %d\n", r.*.fnm,
+                    r.*.lnr, if (prefix != null) prefix else @as([*c]u8, @constCast("")),
+                    x);
                     continue;
                 }
                 if (r.*.mark != 0) {
@@ -6909,7 +7000,8 @@ pub fn with_eval(arg_s: [*c]u8) callconv(.c) void {
         var ln: c_int = @bitCast(@as(c_uint, @truncate(strlen(s) -% @as(usize, 1))));
         _ = &ln;
         _ = (ln < (@as(c_int, 2048) - @as(c_int, 2))) or ((blk: {
-            __assert_fail("ln < MAXYYTEXT-2", "upstream/src/cobra_lib.c", 3572, @ptrCast(@alignCast(&static_local___func__.__func__)));
+            __assert_fail("ln < MAXYYTEXT-2", "upstream/src/cobra_lib.c",
+            3572, @ptrCast(@alignCast(&static_local___func__.__func__)));
             break :blk 0;
         }) != 0);
         if (@as(c_int, s[@bitCast(@as(isize, @intCast(ln)))]) != @as(c_int, ')')) {
@@ -6968,7 +7060,8 @@ pub fn help(arg_s: [*c]u8, arg_unused: [*c]u8) callconv(.c) void {
                 continue;
             }
             if (!(@as(c_int, s.*) != 0) or (strstr(table[@bitCast(@as(isize, @intCast(i)))].cmd, s) != null)) {
-                _ = printf(" %c  %8s  %s\n", table[@bitCast(@as(isize, @intCast(i)))].cmd[@as(c_int, 0)], table[@bitCast(@as(isize, @intCast(i)))].cmd, table[@bitCast(@as(isize, @intCast(i)))].explanation);
+                _ = printf(" %c  %8s  %s\n", table[@bitCast(@as(isize, @intCast(i)))].cmd[@as(c_int, 0)],
+                table[@bitCast(@as(isize, @intCast(i)))].cmd, table[@bitCast(@as(isize, @intCast(i)))].explanation);
                 j += 1;
             }
         }
@@ -6978,51 +7071,94 @@ pub fn help(arg_s: [*c]u8, arg_unused: [*c]u8) callconv(.c) void {
             return;
         }
     }
-    _ = printf(" %c  %8s  %s\n", @as(c_int, 'q'), @as([*c]u8, @constCast("quit")), @as([*c]u8, @constCast("         end cobra session")));
+    _ = printf(" %c  %8s  %s\n", @as(c_int, 'q'), @as([*c]u8, @constCast("quit")),
+    @as([*c]u8, @constCast("         end cobra session")));
     _ = printf("\n");
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast(">n")), @as(c_int, ' '), @as([*c]u8, @constCast("        save marks and ranges in set n: 1..3")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast(">=n")), @as(c_int, ' '), @as([*c]u8, @constCast("        same as >n")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("<n")), @as(c_int, ' '), @as([*c]u8, @constCast("        restore marks and ranges from set n: 1..3")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("<=n")), @as(c_int, ' '), @as([*c]u8, @constCast("        same as <n")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("<|n")), @as(c_int, ' '), @as([*c]u8, @constCast("        or <+n, add marks and ranges from set n (union)")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("<&n")), @as(c_int, ' '), @as([*c]u8, @constCast("        or <*n, keep only marks and ranges also in set n (intersect)")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("<^n")), @as(c_int, ' '), @as([*c]u8, @constCast("        or <-n, keep only marks and ranges not in set n (subtract)")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast(": s")), @as(c_int, ' '), @as([*c]u8, @constCast("        execute the script named s (cf cmdline arg -f)")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast(". f")), @as(c_int, ' '), @as([*c]u8, @constCast("        same as 'import f'")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("import f")), @as(c_int, ' '), @as([*c]u8, @constCast("        load and execute commands from file f (cf cmdline arg -f)")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("! c")), @as(c_int, ' '), @as([*c]u8, @constCast("        execute command(s) c in a background shell")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("%{  ...  %}")), @as(c_int, ' '), @as([*c]u8, @constCast("     execute an inline Cobra program")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("def ... end")), @as(c_int, ' '), @as([*c]u8, @constCast("     define a named script")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast(">n")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("        save marks and ranges in set n: 1..3")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast(">=n")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("        same as >n")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("<n")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("        restore marks and ranges from set n: 1..3")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("<=n")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("        same as <n")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("<|n")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("        or <+n, add marks and ranges from set n (union)")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("<&n")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("        or <*n, keep only marks and ranges also in set n (intersect)")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("<^n")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("        or <-n, keep only marks and ranges not in set n (subtract)")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast(": s")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("        execute the script named s (cf cmdline arg -f)")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast(". f")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("        same as 'import f'")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("import f")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("        load and execute commands from file f (cf cmdline arg -f)")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("! c")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("        execute command(s) c in a background shell")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("%{  ...  %}")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("     execute an inline Cobra program")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("def ... end")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("     define a named script")));
     _ = printf("\nAdditional commands that cannot be abbreviated:\n");
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("cfg")), @as(c_int, ' '), @as([*c]u8, @constCast("fct         show control-flow graph for function fct (cf fcg)")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("comments")), @as(c_int, ' '), @as([*c]u8, @constCast("            switch to the comments token sequence (cf source)")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("context")), @as(c_int, ' '), @as([*c]u8, @constCast("fct         show callers and callees of function fct")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("cpp")), @as(c_int, ' '), @as([*c]u8, @constCast("off|on    disable/re-enable preprocessing")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("default")), @as(c_int, ' '), @as([*c]u8, @constCast("c         set c as the default command on empty line (eg 'default !date'")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("fcts")), @as(c_int, ' '), @as([*c]u8, @constCast("          mark all fct definitions")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("fcg")), @as(c_int, ' '), @as([*c]u8, @constCast("[f|*] [g] show fct call graph [from fct f] [to fct g]")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("ff")), @as(c_int, ' '), @as([*c]u8, @constCast("fct         find and display function fct")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("ft")), @as(c_int, ' '), @as([*c]u8, @constCast("t         mark the definition of structure type t")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("json")), @as(c_int, ' '), @as([*c]u8, @constCast("[msg]     print results of a pattern search (pe) in json format")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("ncore")), @as(c_int, ' '), @as([*c]u8, @constCast("n         set the number of cores to use to n")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("quiet")), @as(c_int, ' '), @as([*c]u8, @constCast("on|off    more/less verbose in script executions")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("save")), @as(c_int, ' '), @as([*c]u8, @constCast("n         alternative syntax for: >n")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("re")), @as(c_int, ' '), @as([*c]u8, @constCast("expr      match a token expression (cf commandline option -e expr)")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("pat")), @as(c_int, ' '), @as([*c]u8, @constCast("[Name:] pattern   match a pattern (optionally stored in set 'Name')")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("pe")), @as(c_int, ' '), @as([*c]u8, @constCast("[Name:] pattern   same as pat or pattern (pe=pattern expression)")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("pe")), @as(c_int, ' '), @as([*c]u8, @constCast("A: B [+-&] C pe set union, difference, or intersection of B and C, stored in A")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("restore")), @as(c_int, ' '), @as([*c]u8, @constCast("n         alternative syntax for: <n")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("seed")), @as(c_int, ' '), @as([*c]u8, @constCast("fnm       seed markings by reading JSON formatted Cobra output file fnm")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("setlinks")), @as(c_int, ' '), @as([*c]u8, @constCast("          set .bound field for if/else/switch/case/break stmnts")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("source")), @as(c_int, ' '), @as([*c]u8, @constCast("            switch to the source code token sequence (cf comments)")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("stream")), @as(c_int, ' '), @as([*c]u8, @constCast("[mode=text] [limit=N] [margin=N] when streaming input from stdin")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("terse")), @as(c_int, ' '), @as([*c]u8, @constCast("on|off    enable/disable display of details with d/l/p")));
-_ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("ticks")), @as(c_int, ' '), @as([*c]u8, @constCast("on|off    lone ticks as tokens (Zibra extension)")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("track")), @as(c_int, ' '), @as([*c]u8, @constCast("start fnm|stop temporarily divert all output to fnm")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("unmark")), @as(c_int, ' '), @as([*c]u8, @constCast("p [p2]    alternative syntax for: mark no p [p2]")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("verbose")), @as(c_int, ' '), @as([*c]u8, @constCast("on|off    increas/decrease verbosity")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("view")), @as(c_int, ' '), @as([*c]u8, @constCast("          list known command script names (also 'scripts')")));
-    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("=")), @as(c_int, ' '), @as([*c]u8, @constCast("[string [(expr)]    print nr of matches, with optional string/expr")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("cfg")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("fct         show control-flow graph for function fct (cf fcg)")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("comments")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("            switch to the comments token sequence (cf source)")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("context")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("fct         show callers and callees of function fct")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("cpp")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("off|on    disable/re-enable preprocessing")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("default")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("c         set c as the default command on empty line (eg 'default !date'")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("fcts")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("          mark all fct definitions")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("fcg")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("[f|*] [g] show fct call graph [from fct f] [to fct g]")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("ff")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("fct         find and display function fct")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("ft")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("t         mark the definition of structure type t")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("json")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("[msg]     print results of a pattern search (pe) in json format")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("ncore")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("n         set the number of cores to use to n")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("quiet")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("on|off    more/less verbose in script executions")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("save")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("n         alternative syntax for: >n")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("re")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("expr      match a token expression (cf commandline option -e expr)")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("pat")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("[Name:] pattern   match a pattern (optionally stored in set 'Name')")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("pe")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("[Name:] pattern   same as pat or pattern (pe=pattern expression)")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("pe")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("A: B [+-&] C pe set union, difference, or intersection of B and C, stored in A")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("restore")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("n         alternative syntax for: <n")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("seed")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("fnm       seed markings by reading JSON formatted Cobra output file fnm")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("setlinks")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("          set .bound field for if/else/switch/case/break stmnts")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("source")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("            switch to the source code token sequence (cf comments)")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("stream")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("[mode=text] [limit=N] [margin=N] when streaming input from stdin")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("terse")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("on|off    enable/disable display of details with d/l/p")));
+_ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("ticks")),
+@as(c_int, ' '), @as([*c]u8, @constCast("on|off    lone ticks as tokens (Zibra extension)")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("track")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("start fnm|stop temporarily divert all output to fnm")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("unmark")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("p [p2]    alternative syntax for: mark no p [p2]")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("verbose")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("on|off    increas/decrease verbosity")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("view")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("          list known command script names (also 'scripts')")));
+    _ = printf("  %8s  %c %s\n", @as([*c]u8, @constCast("=")),
+    @as(c_int, ' '), @as([*c]u8, @constCast("[string [(expr)]    print nr of matches, with optional string/expr")));
     _ = printf("\nFile Browsing\n");
     _ = printf("  B file.c\t\tbrowse file.c, starting at line 1\n");
     _ = printf("  B file.c N\t\tbrowse file.c, starting at line N\n");
@@ -7082,7 +7218,9 @@ pub fn ctokens(arg_talk: c_int) callconv(.c) void {
     var talk = arg_talk;
     _ = &talk;
     if (((((talk != 0) and !(no_match != 0)) and !(cobra_commands != null)) and !(cobra_target != null)) and !(cobra_texpr != null)) {
-        _ = printf("%d core%s, %d files, %d tokens\n", Ncore, if (Ncore > @as(c_int, 1)) @as([*c]u8, @constCast("s")) else @as([*c]u8, @constCast("")), Nfiles, count);
+        _ = printf("%d core%s, %d files, %d tokens\n",
+        Ncore, if (Ncore > @as(c_int, 1)) @as([*c]u8, @constCast("s")) else @as([*c]u8, @constCast("")),
+        Nfiles, count);
     }
     set_ranges(prim, plst, 3);
 }
@@ -7134,13 +7272,15 @@ pub export fn show_error(arg_fd: [*c]FILE, arg_p_lnr: c_int) void {
     var lns: c_int = 0;
     _ = &lns;
     _ = (prog_fd != null) or ((blk: {
-        __assert_fail("prog_fd", "upstream/src/cobra_lib.c", 3812, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        __assert_fail("prog_fd", "upstream/src/cobra_lib.c",
+        3812, @ptrCast(@alignCast(&static_local___func__.__func__)));
         break :blk 0;
     }) != 0);
     rewind(prog_fd);
     while (fgets(@ptrCast(@alignCast(&buf)), @bitCast(@as(c_uint, @truncate(@sizeOf(@TypeOf(buf))))), prog_fd) != null) {
         lns += 1;
-        _ = fprintf(fd, "%c%2d %s", if (lns == p_lnr) @as(c_int, '>') else @as(c_int, ' '), lns, @as([*c]u8, @ptrCast(@alignCast(&buf))));
+        _ = fprintf(fd, "%c%2d %s", if (lns == p_lnr) @as(c_int, '>') else @as(c_int, ' '),
+        lns, @as([*c]u8, @ptrCast(@alignCast(&buf))));
     }
 }
 pub export fn set_regex(arg_s: [*c]u8) void {
@@ -7161,7 +7301,8 @@ pub export fn regex_match(n: c_int, arg_s: [*c]const u8) c_int {
     };
     _ = &static_local___func__;
     _ = ((n >= @as(c_int, 0)) and (n < @as(c_int, 16))) or ((blk: {
-        __assert_fail("n >= 0 && n < MAX_RE", "upstream/src/cobra_lib.c", 3836, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        __assert_fail("n >= 0 && n < MAX_RE", "upstream/src/cobra_lib.c",
+        3836, @ptrCast(@alignCast(&static_local___func__.__func__)));
         break :blk 0;
     }) != 0);
     if (!(re_set[@bitCast(@as(isize, @intCast(n)))] != 0)) {
@@ -7315,7 +7456,8 @@ __zibra_v28626_i = 0;
 __zibra_pc = 17; continue :__zibra_machine;
 },
 21 => {
-_ = printf("%c%s %s", @as(c_int, 13), if (prog_fd != null) @as([*c]u8, @constCast("")) else @as([*c]u8, @constCast(":")), @as([*c]u8, @ptrCast(@alignCast(&__zibra_v28657_buf))));
+_ = printf("%c%s %s", @as(c_int, 13), if (prog_fd != null) @as([*c]u8, @constCast("")) else @as([*c]u8, @constCast(":")),
+@as([*c]u8, @ptrCast(@alignCast(&__zibra_v28657_buf))));
 __zibra_pc = 20; continue :__zibra_machine;
 },
 22 => {
@@ -7346,7 +7488,8 @@ __zibra_v28657_buf[
 __zibra_pc = 24; continue :__zibra_machine;
 },
 26 => {
-_ = memset(@ptrCast(@alignCast(@as([*c]u8, @ptrCast(@alignCast(&__zibra_v28657_buf))))), 0, @sizeOf(@TypeOf(__zibra_v28657_buf)));
+_ = memset(@ptrCast(@alignCast(@as([*c]u8, @ptrCast(@alignCast(&__zibra_v28657_buf))))),
+0, @sizeOf(@TypeOf(__zibra_v28657_buf)));
 __zibra_pc = 21; continue :__zibra_machine;
 },
 27 => {
@@ -7397,11 +7540,13 @@ __zibra_v28633_n = @bitCast(@as(c_uint, @truncate(strlen(@ptrCast(@alignCast(&__
 __zibra_pc = 21; continue :__zibra_machine;
 },
 36 => {
-_ = snprintf(@ptrCast(@alignCast(&__zibra_v28657_buf)), @sizeOf(@TypeOf(__zibra_v28657_buf)), "%s", __zibra_v28648_h_ptr.*.s);
+_ = snprintf(@ptrCast(@alignCast(&__zibra_v28657_buf)),
+@sizeOf(@TypeOf(__zibra_v28657_buf)), "%s", __zibra_v28648_h_ptr.*.s);
 __zibra_pc = 35; continue :__zibra_machine;
 },
 37 => {
-_ = memset(@ptrCast(@alignCast(@as([*c]u8, @ptrCast(@alignCast(&__zibra_v28657_buf))))), 0, @sizeOf(@TypeOf(__zibra_v28657_buf)));
+_ = memset(@ptrCast(@alignCast(@as([*c]u8, @ptrCast(@alignCast(&__zibra_v28657_buf))))),
+0, @sizeOf(@TypeOf(__zibra_v28657_buf)));
 __zibra_pc = 36; continue :__zibra_machine;
 },
 38 => {
@@ -7438,7 +7583,8 @@ __zibra_v28648_h_ptr = null;
 __zibra_pc = 45; continue :__zibra_machine;
 },
 47 => {
-_ = memset(@ptrCast(@alignCast(@as([*c]u8, @ptrCast(@alignCast(&__zibra_v28657_buf))))), 0, @sizeOf(@TypeOf(__zibra_v28657_buf)));
+_ = memset(@ptrCast(@alignCast(@as([*c]u8, @ptrCast(@alignCast(&__zibra_v28657_buf))))),
+0, @sizeOf(@TypeOf(__zibra_v28657_buf)));
 __zibra_pc = 46; continue :__zibra_machine;
 },
 48 => {
@@ -7545,7 +7691,8 @@ __zibra_v28640_m = 0;
 __zibra_pc = 67; continue :__zibra_machine;
 },
 69 => {
-_ = memset(@ptrCast(@alignCast(@as([*c]u8, @ptrCast(@alignCast(&__zibra_v28657_buf))))), 0, @sizeOf(@TypeOf(__zibra_v28657_buf)));
+_ = memset(@ptrCast(@alignCast(@as([*c]u8, @ptrCast(@alignCast(&__zibra_v28657_buf))))),
+0, @sizeOf(@TypeOf(__zibra_v28657_buf)));
 __zibra_pc = 11; continue :__zibra_machine;
 },
 70 => {
@@ -7619,7 +7766,8 @@ done();
 __zibra_pc = 87; continue :__zibra_machine;
 },
 89 => {
-_ = printf("cobra: command too long (max %d chars)\n", @as(c_int, @bitCast(@as(c_uint, @truncate(@sizeOf(@TypeOf(__zibra_v28657_buf)))))));
+_ = printf("cobra: command too long (max %d chars)\n",
+@as(c_int, @bitCast(@as(c_uint, @truncate(@sizeOf(@TypeOf(__zibra_v28657_buf)))))));
 __zibra_pc = 88; continue :__zibra_machine;
 },
 90 => {
@@ -7668,11 +7816,15 @@ yytext = @ptrCast(@alignCast(emalloc(@as(c_ulong, 2048) *% @sizeOf(u8), 67)));
 __zibra_pc = 101; continue :__zibra_machine;
 },
 103 => {
-_ = snprintf(@ptrCast(@alignCast(&ShowFsm)), @sizeOf(@TypeOf(ShowFsm)), "%s %s%s &", @as([*c]u8, @constCast("dot -Tx11")), C_TMP, @as([*c]u8, @ptrCast(@alignCast(&FsmDot))));
+_ = snprintf(@ptrCast(@alignCast(&ShowFsm)), @sizeOf(@TypeOf(ShowFsm)),
+"%s %s%s &", @as([*c]u8, @constCast("dot -Tx11")), C_TMP,
+@as([*c]u8, @ptrCast(@alignCast(&FsmDot))));
 __zibra_pc = 102; continue :__zibra_machine;
 },
 104 => {
-_ = snprintf(@ptrCast(@alignCast(&ShowDot)), @sizeOf(@TypeOf(ShowDot)), "%s %s%s &", @as([*c]u8, @constCast("dot -Tx11")), C_TMP, @as([*c]u8, @ptrCast(@alignCast(&CobraDot))));
+_ = snprintf(@ptrCast(@alignCast(&ShowDot)), @sizeOf(@TypeOf(ShowDot)),
+"%s %s%s &", @as([*c]u8, @constCast("dot -Tx11")), C_TMP,
+@as([*c]u8, @ptrCast(@alignCast(&CobraDot))));
 __zibra_pc = 103; continue :__zibra_machine;
 },
 105 => {
@@ -7680,15 +7832,18 @@ _ = signal(2, cleanup);
 __zibra_pc = 104; continue :__zibra_machine;
 },
 106 => {
-set_tmpname(@ptrCast(@alignCast(&FsmDot)), "cobra_fsm", @bitCast(@as(c_uint, @truncate(@sizeOf(@TypeOf(FsmDot))))));
+set_tmpname(@ptrCast(@alignCast(&FsmDot)), "cobra_fsm",
+@bitCast(@as(c_uint, @truncate(@sizeOf(@TypeOf(FsmDot))))));
 __zibra_pc = 105; continue :__zibra_machine;
 },
 107 => {
-set_tmpname(@ptrCast(@alignCast(&CobraDot)), "cobra_dot", @bitCast(@as(c_uint, @truncate(@sizeOf(@TypeOf(CobraDot))))));
+set_tmpname(@ptrCast(@alignCast(&CobraDot)), "cobra_dot",
+@bitCast(@as(c_uint, @truncate(@sizeOf(@TypeOf(CobraDot))))));
 __zibra_pc = 106; continue :__zibra_machine;
 },
 108 => {
-set_tmpname(@ptrCast(@alignCast(&CobraProg)), "cobra_prg", @bitCast(@as(c_uint, @truncate(@sizeOf(@TypeOf(CobraProg))))));
+set_tmpname(@ptrCast(@alignCast(&CobraProg)), "cobra_prg",
+@bitCast(@as(c_uint, @truncate(@sizeOf(@TypeOf(CobraProg))))));
 __zibra_pc = 107; continue :__zibra_machine;
 },
 109 => {
@@ -7796,7 +7951,9 @@ pub fn xchange(arg_s: [*c]u8) callconv(.c) void {
                 return;
             }
         } else {
-            _ = printf("%s flag '%s' (expecting on or off)\n", if (strlen(s) > @as(usize, 0)) @as([*c]u8, @constCast("unrecognized")) else @as([*c]u8, @constCast("missing")), s);
+            _ = printf("%s flag '%s' (expecting on or off)\n",
+            if (strlen(s) > @as(usize, 0)) @as([*c]u8, @constCast("unrecognized")) else @as([*c]u8, @constCast("missing")),
+            s);
             return;
         }
     } else {
@@ -8131,7 +8288,8 @@ pub const __INT_LEAST64_WIDTH__ = @as(c_int, 64);
 pub const INT_LEAST64_FMTd__ = "ld";
 pub const INT_LEAST64_FMTi__ = "li";
 pub const __UINT_LEAST64_TYPE__ = c_ulong;
-pub const __UINT_LEAST64_MAX__ = __helpers.promoteIntLiteral(c_ulong, 18446744073709551615, .decimal);
+pub const __UINT_LEAST64_MAX__ = __helpers.promoteIntLiteral(c_ulong,
+18446744073709551615, .decimal);
 pub const UINT_LEAST64_FMTo__ = "lo";
 pub const UINT_LEAST64_FMTu__ = "lu";
 pub const UINT_LEAST64_FMTx__ = "lx";
@@ -8142,7 +8300,8 @@ pub const __INT_FAST64_WIDTH__ = @as(c_int, 64);
 pub const INT_FAST64_FMTd__ = "ld";
 pub const INT_FAST64_FMTi__ = "li";
 pub const __UINT_FAST64_TYPE__ = c_ulong;
-pub const __UINT_FAST64_MAX__ = __helpers.promoteIntLiteral(c_ulong, 18446744073709551615, .decimal);
+pub const __UINT_FAST64_MAX__ = __helpers.promoteIntLiteral(c_ulong,
+18446744073709551615, .decimal);
 pub const UINT_FAST64_FMTo__ = "lo";
 pub const UINT_FAST64_FMTu__ = "lu";
 pub const UINT_FAST64_FMTx__ = "lx";

@@ -85,7 +85,8 @@ pub extern fn snprintf(noalias [*c]u8, usize, noalias [*c]const u8, ...) c_int;
 pub extern fn vprintf(noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
 pub extern fn vfprintf(noalias [*c]FILE, noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
 pub extern fn vsprintf(noalias [*c]u8, noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
-pub extern fn vsnprintf(noalias [*c]u8, usize, noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
+pub extern fn vsnprintf(noalias [*c]u8, usize, noalias [*c]const u8,
+[*c]struct___va_list_tag_1) c_int;
 pub extern fn scanf(noalias [*c]const u8, ...) c_int;
 pub extern fn fscanf(noalias [*c]FILE, noalias [*c]const u8, ...) c_int;
 pub extern fn sscanf(noalias [*c]const u8, noalias [*c]const u8, ...) c_int;
@@ -124,7 +125,8 @@ pub extern fn at_quick_exit(?*const fn () callconv(.c) void) c_int;
 pub extern fn quick_exit(c_int) noreturn;
 pub extern fn getenv([*c]const u8) [*c]u8;
 pub extern fn system([*c]const u8) c_int;
-pub extern fn bsearch(?*const anyopaque, ?*const anyopaque, usize, usize, ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) ?*anyopaque;
+pub extern fn bsearch(?*const anyopaque, ?*const anyopaque,
+usize, usize, ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) ?*anyopaque;
 pub extern fn qsort(?*anyopaque, usize, usize, ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) void;
 pub extern fn abs(c_int) c_int;
 pub extern fn labs(c_long) c_long;
@@ -239,7 +241,8 @@ pub extern fn clock() clock_t;
 pub extern fn time([*c]time_t) time_t;
 pub extern fn difftime(time_t, time_t) f64;
 pub extern fn mktime([*c]struct_tm) time_t;
-pub extern fn strftime(noalias [*c]u8, usize, noalias [*c]const u8, noalias [*c]const struct_tm) usize;
+pub extern fn strftime(noalias [*c]u8, usize, noalias [*c]const u8,
+noalias [*c]const struct_tm) usize;
 pub extern fn gmtime([*c]const time_t) [*c]struct_tm;
 pub extern fn localtime([*c]const time_t) [*c]struct_tm;
 pub extern fn asctime([*c]const struct_tm) [*c]u8;
@@ -569,7 +572,9 @@ pub extern fn sched_rr_get_interval(pid_t, ?*struct_timespec) c_int;
 pub extern fn sched_setparam(pid_t, [*c]const struct_sched_param) c_int;
 pub extern fn sched_setscheduler(pid_t, c_int, [*c]const struct_sched_param) c_int;
 pub extern fn sched_yield() c_int;
-pub extern fn pthread_create(noalias [*c]pthread_t, noalias [*c]const pthread_attr_t, ?*const fn (?*anyopaque) callconv(.c) ?*anyopaque, noalias ?*anyopaque) c_int;
+pub extern fn pthread_create(noalias [*c]pthread_t,
+noalias [*c]const pthread_attr_t, ?*const fn (?*anyopaque) callconv(.c) ?*anyopaque,
+noalias ?*anyopaque) c_int;
 pub extern fn pthread_detach(pthread_t) c_int;
 pub extern fn pthread_exit(?*anyopaque) noreturn;
 pub extern fn pthread_join(pthread_t, [*c]?*anyopaque) c_int;
@@ -579,43 +584,55 @@ pub extern fn pthread_setcancelstate(c_int, [*c]c_int) c_int;
 pub extern fn pthread_setcanceltype(c_int, [*c]c_int) c_int;
 pub extern fn pthread_testcancel() void;
 pub extern fn pthread_cancel(pthread_t) c_int;
-pub extern fn pthread_getschedparam(pthread_t, noalias [*c]c_int, noalias [*c]struct_sched_param) c_int;
+pub extern fn pthread_getschedparam(pthread_t, noalias [*c]c_int,
+noalias [*c]struct_sched_param) c_int;
 pub extern fn pthread_setschedparam(pthread_t, c_int, [*c]const struct_sched_param) c_int;
 pub extern fn pthread_setschedprio(pthread_t, c_int) c_int;
 pub extern fn pthread_once([*c]pthread_once_t, ?*const fn () callconv(.c) void) c_int;
-pub extern fn pthread_mutex_init(noalias [*c]pthread_mutex_t, noalias [*c]const pthread_mutexattr_t) c_int;
+pub extern fn pthread_mutex_init(noalias [*c]pthread_mutex_t,
+noalias [*c]const pthread_mutexattr_t) c_int;
 pub extern fn pthread_mutex_lock([*c]pthread_mutex_t) c_int;
 pub extern fn pthread_mutex_unlock([*c]pthread_mutex_t) c_int;
 pub extern fn pthread_mutex_trylock([*c]pthread_mutex_t) c_int;
-pub extern fn pthread_mutex_timedlock(noalias [*c]pthread_mutex_t, noalias ?*const struct_timespec) c_int;
+pub extern fn pthread_mutex_timedlock(noalias [*c]pthread_mutex_t,
+noalias ?*const struct_timespec) c_int;
 pub extern fn pthread_mutex_destroy([*c]pthread_mutex_t) c_int;
 pub extern fn pthread_mutex_consistent([*c]pthread_mutex_t) c_int;
-pub extern fn pthread_mutex_getprioceiling(noalias [*c]const pthread_mutex_t, noalias [*c]c_int) c_int;
-pub extern fn pthread_mutex_setprioceiling(noalias [*c]pthread_mutex_t, c_int, noalias [*c]c_int) c_int;
-pub extern fn pthread_cond_init(noalias [*c]pthread_cond_t, noalias [*c]const pthread_condattr_t) c_int;
+pub extern fn pthread_mutex_getprioceiling(noalias [*c]const pthread_mutex_t,
+noalias [*c]c_int) c_int;
+pub extern fn pthread_mutex_setprioceiling(noalias [*c]pthread_mutex_t,
+c_int, noalias [*c]c_int) c_int;
+pub extern fn pthread_cond_init(noalias [*c]pthread_cond_t,
+noalias [*c]const pthread_condattr_t) c_int;
 pub extern fn pthread_cond_destroy([*c]pthread_cond_t) c_int;
 pub extern fn pthread_cond_wait(noalias [*c]pthread_cond_t, noalias [*c]pthread_mutex_t) c_int;
-pub extern fn pthread_cond_timedwait(noalias [*c]pthread_cond_t, noalias [*c]pthread_mutex_t, noalias ?*const struct_timespec) c_int;
+pub extern fn pthread_cond_timedwait(noalias [*c]pthread_cond_t,
+noalias [*c]pthread_mutex_t, noalias ?*const struct_timespec) c_int;
 pub extern fn pthread_cond_broadcast([*c]pthread_cond_t) c_int;
 pub extern fn pthread_cond_signal([*c]pthread_cond_t) c_int;
-pub extern fn pthread_rwlock_init(noalias [*c]pthread_rwlock_t, noalias [*c]const pthread_rwlockattr_t) c_int;
+pub extern fn pthread_rwlock_init(noalias [*c]pthread_rwlock_t,
+noalias [*c]const pthread_rwlockattr_t) c_int;
 pub extern fn pthread_rwlock_destroy([*c]pthread_rwlock_t) c_int;
 pub extern fn pthread_rwlock_rdlock([*c]pthread_rwlock_t) c_int;
 pub extern fn pthread_rwlock_tryrdlock([*c]pthread_rwlock_t) c_int;
-pub extern fn pthread_rwlock_timedrdlock(noalias [*c]pthread_rwlock_t, noalias ?*const struct_timespec) c_int;
+pub extern fn pthread_rwlock_timedrdlock(noalias [*c]pthread_rwlock_t,
+noalias ?*const struct_timespec) c_int;
 pub extern fn pthread_rwlock_wrlock([*c]pthread_rwlock_t) c_int;
 pub extern fn pthread_rwlock_trywrlock([*c]pthread_rwlock_t) c_int;
-pub extern fn pthread_rwlock_timedwrlock(noalias [*c]pthread_rwlock_t, noalias ?*const struct_timespec) c_int;
+pub extern fn pthread_rwlock_timedwrlock(noalias [*c]pthread_rwlock_t,
+noalias ?*const struct_timespec) c_int;
 pub extern fn pthread_rwlock_unlock([*c]pthread_rwlock_t) c_int;
 pub extern fn pthread_spin_init([*c]pthread_spinlock_t, c_int) c_int;
 pub extern fn pthread_spin_destroy([*c]pthread_spinlock_t) c_int;
 pub extern fn pthread_spin_lock([*c]pthread_spinlock_t) c_int;
 pub extern fn pthread_spin_trylock([*c]pthread_spinlock_t) c_int;
 pub extern fn pthread_spin_unlock([*c]pthread_spinlock_t) c_int;
-pub extern fn pthread_barrier_init(noalias [*c]pthread_barrier_t, noalias [*c]const pthread_barrierattr_t, c_uint) c_int;
+pub extern fn pthread_barrier_init(noalias [*c]pthread_barrier_t,
+noalias [*c]const pthread_barrierattr_t, c_uint) c_int;
 pub extern fn pthread_barrier_destroy([*c]pthread_barrier_t) c_int;
 pub extern fn pthread_barrier_wait([*c]pthread_barrier_t) c_int;
-pub extern fn pthread_key_create([*c]pthread_key_t, ?*const fn (?*anyopaque) callconv(.c) void) c_int;
+pub extern fn pthread_key_create([*c]pthread_key_t,
+?*const fn (?*anyopaque) callconv(.c) void) c_int;
 pub extern fn pthread_key_delete(pthread_key_t) c_int;
 pub extern fn pthread_getspecific(pthread_key_t) ?*anyopaque;
 pub extern fn pthread_setspecific(pthread_key_t, ?*const anyopaque) c_int;
@@ -627,22 +644,32 @@ pub extern fn pthread_attr_getstacksize(noalias [*c]const pthread_attr_t, noalia
 pub extern fn pthread_attr_setstacksize([*c]pthread_attr_t, usize) c_int;
 pub extern fn pthread_attr_getdetachstate([*c]const pthread_attr_t, [*c]c_int) c_int;
 pub extern fn pthread_attr_setdetachstate([*c]pthread_attr_t, c_int) c_int;
-pub extern fn pthread_attr_getstack(noalias [*c]const pthread_attr_t, noalias [*c]?*anyopaque, noalias [*c]usize) c_int;
+pub extern fn pthread_attr_getstack(noalias [*c]const pthread_attr_t,
+noalias [*c]?*anyopaque, noalias [*c]usize) c_int;
 pub extern fn pthread_attr_setstack([*c]pthread_attr_t, ?*anyopaque, usize) c_int;
 pub extern fn pthread_attr_getscope(noalias [*c]const pthread_attr_t, noalias [*c]c_int) c_int;
 pub extern fn pthread_attr_setscope([*c]pthread_attr_t, c_int) c_int;
-pub extern fn pthread_attr_getschedpolicy(noalias [*c]const pthread_attr_t, noalias [*c]c_int) c_int;
+pub extern fn pthread_attr_getschedpolicy(noalias [*c]const pthread_attr_t,
+noalias [*c]c_int) c_int;
 pub extern fn pthread_attr_setschedpolicy([*c]pthread_attr_t, c_int) c_int;
-pub extern fn pthread_attr_getschedparam(noalias [*c]const pthread_attr_t, noalias [*c]struct_sched_param) c_int;
-pub extern fn pthread_attr_setschedparam(noalias [*c]pthread_attr_t, noalias [*c]const struct_sched_param) c_int;
-pub extern fn pthread_attr_getinheritsched(noalias [*c]const pthread_attr_t, noalias [*c]c_int) c_int;
+pub extern fn pthread_attr_getschedparam(noalias [*c]const pthread_attr_t,
+noalias [*c]struct_sched_param) c_int;
+pub extern fn pthread_attr_setschedparam(noalias [*c]pthread_attr_t,
+noalias [*c]const struct_sched_param) c_int;
+pub extern fn pthread_attr_getinheritsched(noalias [*c]const pthread_attr_t,
+noalias [*c]c_int) c_int;
 pub extern fn pthread_attr_setinheritsched([*c]pthread_attr_t, c_int) c_int;
 pub extern fn pthread_mutexattr_destroy([*c]pthread_mutexattr_t) c_int;
-pub extern fn pthread_mutexattr_getprioceiling(noalias [*c]const pthread_mutexattr_t, noalias [*c]c_int) c_int;
-pub extern fn pthread_mutexattr_getprotocol(noalias [*c]const pthread_mutexattr_t, noalias [*c]c_int) c_int;
-pub extern fn pthread_mutexattr_getpshared(noalias [*c]const pthread_mutexattr_t, noalias [*c]c_int) c_int;
-pub extern fn pthread_mutexattr_getrobust(noalias [*c]const pthread_mutexattr_t, noalias [*c]c_int) c_int;
-pub extern fn pthread_mutexattr_gettype(noalias [*c]const pthread_mutexattr_t, noalias [*c]c_int) c_int;
+pub extern fn pthread_mutexattr_getprioceiling(noalias [*c]const pthread_mutexattr_t,
+noalias [*c]c_int) c_int;
+pub extern fn pthread_mutexattr_getprotocol(noalias [*c]const pthread_mutexattr_t,
+noalias [*c]c_int) c_int;
+pub extern fn pthread_mutexattr_getpshared(noalias [*c]const pthread_mutexattr_t,
+noalias [*c]c_int) c_int;
+pub extern fn pthread_mutexattr_getrobust(noalias [*c]const pthread_mutexattr_t,
+noalias [*c]c_int) c_int;
+pub extern fn pthread_mutexattr_gettype(noalias [*c]const pthread_mutexattr_t,
+noalias [*c]c_int) c_int;
 pub extern fn pthread_mutexattr_init([*c]pthread_mutexattr_t) c_int;
 pub extern fn pthread_mutexattr_setprioceiling([*c]pthread_mutexattr_t, c_int) c_int;
 pub extern fn pthread_mutexattr_setprotocol([*c]pthread_mutexattr_t, c_int) c_int;
@@ -653,17 +680,22 @@ pub extern fn pthread_condattr_init([*c]pthread_condattr_t) c_int;
 pub extern fn pthread_condattr_destroy([*c]pthread_condattr_t) c_int;
 pub extern fn pthread_condattr_setclock([*c]pthread_condattr_t, clockid_t) c_int;
 pub extern fn pthread_condattr_setpshared([*c]pthread_condattr_t, c_int) c_int;
-pub extern fn pthread_condattr_getclock(noalias [*c]const pthread_condattr_t, noalias [*c]clockid_t) c_int;
-pub extern fn pthread_condattr_getpshared(noalias [*c]const pthread_condattr_t, noalias [*c]c_int) c_int;
+pub extern fn pthread_condattr_getclock(noalias [*c]const pthread_condattr_t,
+noalias [*c]clockid_t) c_int;
+pub extern fn pthread_condattr_getpshared(noalias [*c]const pthread_condattr_t,
+noalias [*c]c_int) c_int;
 pub extern fn pthread_rwlockattr_init([*c]pthread_rwlockattr_t) c_int;
 pub extern fn pthread_rwlockattr_destroy([*c]pthread_rwlockattr_t) c_int;
 pub extern fn pthread_rwlockattr_setpshared([*c]pthread_rwlockattr_t, c_int) c_int;
-pub extern fn pthread_rwlockattr_getpshared(noalias [*c]const pthread_rwlockattr_t, noalias [*c]c_int) c_int;
+pub extern fn pthread_rwlockattr_getpshared(noalias [*c]const pthread_rwlockattr_t,
+noalias [*c]c_int) c_int;
 pub extern fn pthread_barrierattr_destroy([*c]pthread_barrierattr_t) c_int;
-pub extern fn pthread_barrierattr_getpshared(noalias [*c]const pthread_barrierattr_t, noalias [*c]c_int) c_int;
+pub extern fn pthread_barrierattr_getpshared(noalias [*c]const pthread_barrierattr_t,
+noalias [*c]c_int) c_int;
 pub extern fn pthread_barrierattr_init([*c]pthread_barrierattr_t) c_int;
 pub extern fn pthread_barrierattr_setpshared([*c]pthread_barrierattr_t, c_int) c_int;
-pub extern fn pthread_atfork(?*const fn () callconv(.c) void, ?*const fn () callconv(.c) void, ?*const fn () callconv(.c) void) c_int;
+pub extern fn pthread_atfork(?*const fn () callconv(.c) void,
+?*const fn () callconv(.c) void, ?*const fn () callconv(.c) void) c_int;
 pub extern fn pthread_getconcurrency() c_int;
 pub extern fn pthread_setconcurrency(c_int) c_int;
 pub extern fn pthread_getcpuclockid(pthread_t, [*c]clockid_t) c_int;
@@ -676,7 +708,8 @@ pub const struct___ptcb = extern struct {
     pub const push = __root._pthread_cleanup_push;
     pub const pop = __root._pthread_cleanup_pop;
 };
-pub extern fn _pthread_cleanup_push([*c]struct___ptcb, ?*const fn (?*anyopaque) callconv(.c) void, ?*anyopaque) void;
+pub extern fn _pthread_cleanup_push([*c]struct___ptcb,
+?*const fn (?*anyopaque) callconv(.c) void, ?*anyopaque) void;
 pub extern fn _pthread_cleanup_pop([*c]struct___ptcb, c_int) void;
 pub const struct_tms = extern struct {
     tms_utime: clock_t,
@@ -764,7 +797,8 @@ pub extern var cobra_texpr: [*c]u8;
 pub extern var json_msg: [1024]u8;
 pub extern fn json_convert([*c]const u8) c_int;
 pub extern fn json([*c]const u8) void;
-pub extern fn json_match([*c]const u8, [*c]const u8, [*c]const u8, [*c]const Prim, [*c]const Prim, c_int) void;
+pub extern fn json_match([*c]const u8, [*c]const u8,
+[*c]const u8, [*c]const Prim, [*c]const Prim, c_int) void;
 pub extern fn add_pattern([*c]const u8, [*c]const u8, [*c]Prim, [*c]Prim, c_int) void;
 pub extern fn del_pattern([*c]const u8, [*c]Prim, [*c]Prim, c_int) void;
 pub extern fn cobra_bfnm() [*c]u8;
@@ -928,13 +962,16 @@ pub fn what_mark(arg_fd: [*c]FILE, arg_prefix: [*c]const u8, arg_t: enum_Tags) c
             j *= 2;
         }) {
             if ((t & @as(enum_Tags, @bitCast(j))) != 0) {
-                _ = fprintf(fd, "%s%s", if (cnt != 0) @as([*c]const u8, @ptrCast(@alignCast(@as([*c]u8, @constCast(", "))))) else prefix, marks[@bitCast(@as(isize, @intCast(i)))]);
+                _ = fprintf(fd, "%s%s", if (cnt != 0) @as([*c]const u8, @ptrCast(@alignCast(@as([*c]u8, @constCast(", "))))) else prefix,
+                marks[@bitCast(@as(isize, @intCast(i)))]);
                 cnt += 1;
             }
         }
     }
 }
 pub fn search_calls(arg_inp: [*c]Prim, arg_cid: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var inp = arg_inp;
     _ = &inp;
     var cid = arg_cid;
@@ -965,6 +1002,8 @@ pub fn search_calls(arg_inp: [*c]Prim, arg_cid: c_int) callconv(.c) void {
     }
 }
 pub fn save_set_range(arg_from: [*c]Prim, arg_upto: [*c]Prim, arg_cid: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var from = arg_from;
     _ = &from;
     var upto = arg_upto;
@@ -1013,6 +1052,8 @@ pub fn move_to(arg_p: [*c]Prim, arg_s: [*c]const u8) callconv(.c) [*c]Prim {
     return p;
 }
 pub fn check_var(arg_r: [*c]Prim, arg_x: [*c]Prim, arg_cid: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var r = arg_r;
     _ = &r;
     var x = arg_x;
@@ -1024,7 +1065,8 @@ pub fn check_var(arg_r: [*c]Prim, arg_x: [*c]Prim, arg_cid: c_int) callconv(.c) 
     var level: c_int = if (x != null) @as(c_int, x.*.curly) else @as(c_int, 0);
     _ = &level;
     if (false) {
-        _ = fprintf(stderr, "%d: check_var %s - forward scan <%d> ((%d::%s))\n", r.*.lnr, r.*.txt, r.*.mark, x.*.lnr, x.*.txt);
+        _ = fprintf(stderr, "%d: check_var %s - forward scan <%d> ((%d::%s))\n",
+        r.*.lnr, r.*.txt, r.*.mark, x.*.lnr, x.*.txt);
     }
     if ((x != null) and (r.*.seq < x.*.seq)) {
         r = x;
@@ -1040,14 +1082,17 @@ pub fn check_var(arg_r: [*c]Prim, arg_x: [*c]Prim, arg_cid: c_int) callconv(.c) 
             r.*.bound = w;
             if (verbose > @as(c_int, 1)) {
                 do_lock(cid, 13);
-                _ = fprintf(stderr, "%d: %s:%d: marked new occurrence of %s (+%d -> %d)\n", cid, r.*.fnm, r.*.lnr, r.*.txt, DerivedFromExternal, r.*.mark);
+                _ = fprintf(stderr, "%d: %s:%d: marked new occurrence of %s (+%d -> %d)\n",
+                cid, r.*.fnm, r.*.lnr, r.*.txt, DerivedFromExternal,
+                r.*.mark);
                 do_unlock(cid, 13);
             }
         }
         r = r.*.nxt;
     }
 }
-pub fn trace_back(arg_fd: [*c]FILE, arg_prefix: [*c]const u8, arg_p: [*c]const Prim, a: c_int) callconv(.c) void {
+pub fn trace_back(arg_fd: [*c]FILE, arg_prefix: [*c]const u8,
+arg_p: [*c]const Prim, a: c_int) callconv(.c) void {
     var fd = arg_fd;
     _ = &fd;
     var prefix = arg_prefix;
@@ -1088,7 +1133,8 @@ pub fn trace_back(arg_fd: [*c]FILE, arg_prefix: [*c]const u8, arg_p: [*c]const P
         }
     }
 }
-pub fn add_details(arg_fd: [*c]FILE, arg_p: [*c]Prim, a: c_int, arg_q: [*c]Prim, b: c_int) callconv(.c) void {
+pub fn add_details(arg_fd: [*c]FILE, arg_p: [*c]Prim,
+a: c_int, arg_q: [*c]Prim, b: c_int) callconv(.c) void {
     var fd = arg_fd;
     _ = &fd;
     var p = arg_p;
@@ -1121,11 +1167,15 @@ pub fn find_sources() callconv(.c) c_int {
         }
     }
     if ((verbose != 0) and (cnt > @as(c_int, 0))) {
-        _ = fprintf(stderr, "marked %d vars as potential external taint source%s (+%d)\n", cnt, if (cnt > @as(c_int, 1)) @as([*c]u8, @constCast("s")) else @as([*c]u8, @constCast("")), ExternalSource);
+        _ = fprintf(stderr, "marked %d vars as potential external taint source%s (+%d)\n",
+        cnt, if (cnt > @as(c_int, 1)) @as([*c]u8, @constCast("s")) else @as([*c]u8, @constCast("")),
+        ExternalSource);
     }
     return cnt;
 }
 pub fn pre_scope_range(arg_from: [*c]Prim, arg_upto: [*c]Prim, arg_cid: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var from = arg_from;
     _ = &from;
     var upto = arg_upto;
@@ -1155,7 +1205,8 @@ pub fn pre_scope_range(arg_from: [*c]Prim, arg_upto: [*c]Prim, arg_cid: c_int) c
                     q.*.mark |= DerivedFromExternal;
                     if (verbose > @as(c_int, 1)) {
                         do_lock(cid, 14);
-                        _ = fprintf(stderr, "\t%s:%d: prescope propagated %s (+%d)\n", q.*.fnm, q.*.lnr, q.*.txt, DerivedFromExternal);
+                        _ = fprintf(stderr, "\t%s:%d: prescope propagated %s (+%d)\n",
+                        q.*.fnm, q.*.lnr, q.*.txt, DerivedFromExternal);
                         do_unlock(cid, 14);
                     }
                     cnt += 1;
@@ -1211,6 +1262,8 @@ pub fn likely_decl(arg_p: [*c]const Prim) callconv(.c) c_int {
     return 0;
 }
 pub fn check_scope_range(arg_from: [*c]Prim, arg_upto: [*c]Prim, arg_cid: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var from = arg_from;
     _ = &from;
     var upto = arg_upto;
@@ -1249,7 +1302,8 @@ pub fn check_scope_range(arg_from: [*c]Prim, arg_upto: [*c]Prim, arg_cid: c_int)
         }
         if (verbose > @as(c_int, 1)) {
             do_lock(cid, 16);
-            _ = fprintf(stderr, "%d: %s:%d: %s likely declared here (level %d::%d)\n", cid, q.*.fnm, q.*.lnr, mycur.*.txt, q.*.curly, q.*.round);
+            _ = fprintf(stderr, "%d: %s:%d: %s likely declared here (level %d::%d)\n",
+            cid, q.*.fnm, q.*.lnr, mycur.*.txt, q.*.curly, q.*.round);
             do_unlock(cid, 16);
         }
         if ((@as(c_int, q.*.mset[@as(c_int, 0)]) & SeenDecl) != 0) {
@@ -1264,7 +1318,9 @@ pub fn check_scope_range(arg_from: [*c]Prim, arg_upto: [*c]Prim, arg_cid: c_int)
             if (@as(c_int, q.*.round) != @as(c_int, 1)) {
                 if (verbose > @as(c_int, 1)) {
                     do_lock(cid, 17);
-                    _ = fprintf(stderr, "%d: %s:%d: '%s' untracked global (declared at %s:%d)\n", cid, mycur.*.fnm, mycur.*.lnr, mycur.*.txt, q.*.fnm, q.*.lnr);
+                    _ = fprintf(stderr, "%d: %s:%d: '%s' untracked global (declared at %s:%d)\n",
+                    cid, mycur.*.fnm, mycur.*.lnr, mycur.*.txt, q.*.fnm,
+                    q.*.lnr);
                     do_unlock(cid, 17);
                 }
                 mycur = mycur.*.nxt;
@@ -1284,7 +1340,9 @@ pub fn check_scope_range(arg_from: [*c]Prim, arg_upto: [*c]Prim, arg_cid: c_int)
         }
         if (false) {
             do_lock(cid, 18);
-            _ = fprintf(stderr, "%d: check_var %s:%d '%s' level %d <<%d %d>>\n", cid, mycur.*.fnm, mycur.*.lnr, mycur.*.txt, q.*.nxt.*.curly, mycur.*.seq, q.*.nxt.*.seq);
+            _ = fprintf(stderr, "%d: check_var %s:%d '%s' level %d <<%d %d>>\n",
+            cid, mycur.*.fnm, mycur.*.lnr, mycur.*.txt, q.*.nxt.*.curly,
+            mycur.*.seq, q.*.nxt.*.seq);
             do_unlock(cid, 18);
         }
         check_var(mycur, q.*.nxt, cid);
@@ -1309,6 +1367,8 @@ pub fn check_scope() callconv(.c) void {
     _ = run_threads(check_scope_run);
 }
 pub fn prop_calls_range(arg_from: [*c]Prim, arg_upto: [*c]Prim, arg_cid: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var from = arg_from;
     _ = &from;
     var upto = arg_upto;
@@ -1343,6 +1403,8 @@ pub fn prop_calls() callconv(.c) void {
     _ = run_threads(prop_calls_run);
 }
 pub fn prop_params_range(arg_from: [*c]Prim, arg_upto: [*c]Prim, arg_cid: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var from = arg_from;
     _ = &from;
     var upto = arg_upto;
@@ -1386,7 +1448,10 @@ pub fn prop_params() callconv(.c) c_int {
     cnt = run_threads(prop_params_run);
     return cnt;
 }
-pub fn prop_returns_range(arg_from: [*c]Prim, arg_upto: [*c]Prim, arg_cid: c_int) callconv(.c) void {
+pub fn prop_returns_range(arg_from: [*c]Prim, arg_upto: [*c]Prim,
+arg_cid: c_int) callconv(.c) void {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var from = arg_from;
     _ = &from;
     var upto = arg_upto;
@@ -1499,8 +1564,10 @@ pub fn handle_targets(arg_q: [*c]Prim) callconv(.c) c_int {
                     cnt += 1;
                     warnings += 1;
                     if (json_format != 0) {
-                        _ = sprintf(@ptrCast(@alignCast(&json_msg)), "contents of '%s' in fopen() possibly tainted", p.*.txt);
-                        json_match("", "find_taint", @ptrCast(@alignCast(&json_msg)), p, null, first_e);
+                        _ = sprintf(@ptrCast(@alignCast(&json_msg)),
+                        "contents of '%s' in fopen() possibly tainted", p.*.txt);
+                        json_match("", "find_taint",
+                        @ptrCast(@alignCast(&json_msg)), p, null, first_e);
                         first_e = 0;
                     } else {
                         _ = printf(" %3d: %s:%d: warning: ", warnings, p.*.fnm, p.*.lnr);
@@ -1515,7 +1582,8 @@ pub fn handle_targets(arg_q: [*c]Prim) callconv(.c) c_int {
     }
     return cnt;
 }
-pub fn percent_n_check(arg_a: [*c]const u8, arg_q: [*c]Prim, arg_nr_commas: c_int) callconv(.c) void {
+pub fn percent_n_check(arg_a: [*c]const u8, arg_q: [*c]Prim,
+arg_nr_commas: c_int) callconv(.c) void {
     var a = arg_a;
     _ = &a;
     var q = arg_q;
@@ -1562,16 +1630,21 @@ pub fn percent_n_check(arg_a: [*c]const u8, arg_q: [*c]Prim, arg_nr_commas: c_in
                 switch (@as(c_int, qtr.*)) {
                     @as(c_int, 'n') => {
                         if (false) {
-                            _ = fprintf(stderr, "%d\tsaw %%n, nr %d nr_commas %d correction %d (%s)\n", q.*.lnr, nr, nr_commas, correction, a);
+                            _ = fprintf(stderr, "%d\tsaw %%n, nr %d nr_commas %d correction %d (%s)\n",
+                            q.*.lnr, nr, nr_commas, correction, a);
                         }
                         if (nr == (nr_commas - correction)) {
                             warnings += 1;
                             if (json_format != 0) {
-                                _ = sprintf(@ptrCast(@alignCast(&json_msg)), "%s() uses '%%n' with corruptable arg '%s'", q.*.txt, a);
-                                json_match("", "find_taint", @ptrCast(@alignCast(&json_msg)), q, null, first_e);
+                                _ = sprintf(@ptrCast(@alignCast(&json_msg)),
+                                "%s() uses '%%n' with corruptable arg '%s'", q.*.txt,
+                                a);
+                                json_match("", "find_taint",
+                                @ptrCast(@alignCast(&json_msg)), q, null, first_e);
                                 first_e = 0;
                             } else {
-                                _ = printf(" %3d: %s:%d: warning: %s() ", warnings, q.*.fnm, q.*.lnr, q.*.txt);
+                                _ = printf(" %3d: %s:%d: warning: %s() ",
+                                warnings, q.*.fnm, q.*.lnr, q.*.txt);
                                 _ = printf("uses '%%n' with corruptable arg '%s'\n", a);
                             }
                         }
@@ -1636,14 +1709,17 @@ pub fn propagate_mark(arg_into: [*c]Prim, arg_from: [*c]Prim) callconv(.c) c_int
         cnt += 1;
         into.*.mark |= m;
         if (verbose > @as(c_int, 1)) {
-            _ = fprintf(stderr, "%s:%d: marked propagator arg '%s' (+%d)\n", into.*.fnm, into.*.lnr, into.*.txt, m);
+            _ = fprintf(stderr, "%s:%d: marked propagator arg '%s' (+%d)\n",
+            into.*.fnm, into.*.lnr, into.*.txt, m);
         }
     } else if (from.*.mark != 0) {
-        _ = fprintf(stderr, "%s:%d: propagate: '%s' unhandled case (%d)\n", from.*.fnm, from.*.lnr, from.*.txt, from.*.mark);
+        _ = fprintf(stderr, "%s:%d: propagate: '%s' unhandled case (%d)\n",
+        from.*.fnm, from.*.lnr, from.*.txt, from.*.mark);
     }
     return cnt;
 }
-pub fn propagate_str_args(arg_q: [*c]Prim, arg_r: [*c]Prim, arg_t: [*c]Prim, arg_rev: c_int) callconv(.c) c_int {
+pub fn propagate_str_args(arg_q: [*c]Prim, arg_r: [*c]Prim,
+arg_t: [*c]Prim, arg_rev: c_int) callconv(.c) c_int {
     var q = arg_q;
     _ = &q;
     var r = arg_r;
@@ -1751,7 +1827,8 @@ pub fn check_uses(v: c_int) callconv(.c) void {
                 continue;
             }
             if (verbose > @as(c_int, 1)) {
-                _ = fprintf(stderr, "%s:%d: Check Uses, mark %d, txt %s round: %d\n", cur.*.fnm, cur.*.lnr, v, cur.*.txt, cur.*.round);
+                _ = fprintf(stderr, "%s:%d: Check Uses, mark %d, txt %s round: %d\n",
+                cur.*.fnm, cur.*.lnr, v, cur.*.txt, cur.*.round);
             }
             q = cur;
             nr_commas = 0;
@@ -1763,7 +1840,8 @@ pub fn check_uses(v: c_int) callconv(.c) void {
             }
             q = q.*.prv;
             if (verbose > @as(c_int, 1)) {
-                _ = fprintf(stderr, "\t\tfctname? '%s' round %d nrcommas %d (v=%d cm %d)\n", q.*.txt, q.*.round, nr_commas, v, cur.*.mark);
+                _ = fprintf(stderr, "\t\tfctname? '%s' round %d nrcommas %d (v=%d cm %d)\n",
+                q.*.txt, q.*.round, nr_commas, v, cur.*.mark);
             }
             if (to_ignore(q.*.txt) != 0) {
                 continue;
@@ -1793,7 +1871,8 @@ unreachable;
 return __zibra_v7912_cnt;
 },
 2 => {
-_ = fprintf(stderr, "found %d potentially taintable sources (marked with %d)\n", __zibra_v7912_cnt, Target);
+_ = fprintf(stderr, "found %d potentially taintable sources (marked with %d)\n",
+__zibra_v7912_cnt, Target);
 __zibra_pc = 1; continue :__zibra_machine;
 },
 3 => {
@@ -1819,7 +1898,8 @@ __zibra_v7912_cnt += 1;
 __zibra_pc = 7; continue :__zibra_machine;
 },
 9 => {
-_ = fprintf(stderr, "possibly taintable: %s:%d: %s\n", __zibra_v7905_r.*.fnm, __zibra_v7905_r.*.lnr, __zibra_v7905_r.*.txt);
+_ = fprintf(stderr, "possibly taintable: %s:%d: %s\n",
+__zibra_v7905_r.*.fnm, __zibra_v7905_r.*.lnr, __zibra_v7905_r.*.txt);
 __zibra_pc = 8; continue :__zibra_machine;
 },
 10 => {
@@ -1984,6 +2064,8 @@ else => unreachable,
 }
 
 pub fn multi_line_from_file(arg_fd: [*c]FILE, arg_cid: c_int) callconv(.c) [*c]u8 {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var fd = arg_fd;
     _ = &fd;
     var cid = arg_cid;
@@ -2037,7 +2119,8 @@ pub fn multi_line_from_file(arg_fd: [*c]FILE, arg_cid: c_int) callconv(.c) [*c]u
     return buf;
 }
 pub fn error_overflow() callconv(.c) void {
-    _ = fprintf(stderr, "%s:%d: find_taint: internal error, nbuf too small\n", cur.*.fnm, cur.*.lnr);
+    _ = fprintf(stderr, "%s:%d: find_taint: internal error, nbuf too small\n",
+    cur.*.fnm, cur.*.lnr);
 }
 pub fn find_taints() callconv(.c) c_int {
     var q: [*c]Prim = undefined;
@@ -2103,7 +2186,8 @@ pub fn find_taints() callconv(.c) c_int {
                                 if (json_format != 0) {
                                     var nbuf: [4096]u8 = undefined;
                                     _ = &nbuf;
-                                    _ = sprintf(@ptrCast(@alignCast(&nbuf)), "potentially dangerous: %s", @as([*c]u8, @ptrCast(@alignCast(&lbuf))));
+                                    _ = sprintf(@ptrCast(@alignCast(&nbuf)),
+                                    "potentially dangerous: %s", @as([*c]u8, @ptrCast(@alignCast(&lbuf))));
                                     if ((@as(c_int, r.*.txt[@as(c_int, 0)]) == @as(c_int, ',')) or (@as(c_int, r.*.txt[@as(c_int, 0)]) == @as(c_int, '['))) {
                                         _ = strcat(@ptrCast(@alignCast(&nbuf)), "... ");
                                     }
@@ -2124,7 +2208,8 @@ pub fn find_taints() callconv(.c) c_int {
                                             }
                                         }
                                     }
-                                    json_match("", "find_taint", @ptrCast(@alignCast(&nbuf)), cur, null, first_e);
+                                    json_match("", "find_taint",
+                                    @ptrCast(@alignCast(&nbuf)), cur, null, first_e);
                                     first_e = 0;
                                 } else {
                                     _ = printf("%s", @as([*c]u8, @ptrCast(@alignCast(&lbuf))));
@@ -2155,7 +2240,9 @@ pub fn find_taints() callconv(.c) c_int {
                         break;
                     }
                     if (verbose > @as(c_int, 1)) {
-                        _ = fprintf(stderr, "%s:%d: marked place where %s is used (+%d -> %d [%d::%d])\n", cur.*.fnm, cur.*.lnr, q.*.txt, UseOfTaint, cur.*.mark, cur.*.mset[@as(c_int, 1)], cur.*.mset[@as(c_int, 3)]);
+                        _ = fprintf(stderr, "%s:%d: marked place where %s is used (+%d -> %d [%d::%d])\n",
+                        cur.*.fnm, cur.*.lnr, q.*.txt, UseOfTaint, cur.*.mark,
+                        cur.*.mset[@as(c_int, 1)], cur.*.mset[@as(c_int, 3)]);
                     }
                     r = cur.*.prv;
                     s = cur.*.nxt;
@@ -2182,7 +2269,9 @@ pub fn find_taints() callconv(.c) c_int {
                             }
                             cnt += 1;
                             if (verbose > @as(c_int, 1)) {
-                                _ = fprintf(stderr, "%s:%d '%s' tainted by asignment from taintable '%s'\n", r.*.fnm, r.*.lnr, r.*.txt, s.*.prv.*.txt);
+                                _ = fprintf(stderr,
+                                "%s:%d '%s' tainted by asignment from taintable '%s'\n",
+                                r.*.fnm, r.*.lnr, r.*.txt, s.*.prv.*.txt);
                             }
                         }
                     }
@@ -2232,6 +2321,8 @@ pub fn add_markings(arg_fd: [*c]FILE, arg_q: [*c]Prim, a: c_int, b: c_int) callc
     }
 }
 pub fn issue_warning(arg_q: [*c]Prim, a: c_int, b: c_int, cid: c_int) callconv(.c) void {
+    @import("std").debug.assert(cid >= 0);
+    @import("std").debug.assert(cid < Ncore);
     var q = arg_q;
     _ = &q;
     _ = &a;
@@ -2243,7 +2334,8 @@ pub fn issue_warning(arg_q: [*c]Prim, a: c_int, b: c_int, cid: c_int) callconv(.
     _ = &str;
     warnings += 1;
     if (json_format != 0) {
-        _ = sprintf(@ptrCast(@alignCast(&json_msg)), "potentially dangerous asgn in call to '%s'", cur.*.txt);
+        _ = sprintf(@ptrCast(@alignCast(&json_msg)),
+        "potentially dangerous asgn in call to '%s'", cur.*.txt);
         if (json_plus != 0) {
             fd = tmpfile();
             if (fd != null) {
@@ -2263,6 +2355,8 @@ pub fn issue_warning(arg_q: [*c]Prim, a: c_int, b: c_int, cid: c_int) callconv(.
     }
 }
 pub fn check_contamination(a: c_int, b: c_int, cid: c_int) callconv(.c) void {
+    @import("std").debug.assert(cid >= 0);
+    @import("std").debug.assert(cid < Ncore);
     _ = &a;
     _ = &b;
     _ = &cid;
@@ -2301,7 +2395,8 @@ pub fn check_contamination(a: c_int, b: c_int, cid: c_int) callconv(.c) void {
                 nrcommas = tmp;
                 break :blk tmp;
             };
-            level = if ((p != null) and (p.*.nxt != null)) @as(c_int, p.*.nxt.*.round) else @as(c_int, 0);
+            level = if ((p != null) and (p.*.nxt != null)) @as(c_int,
+            p.*.nxt.*.round) else @as(c_int, 0);
             if (!(p != null)) {
                 continue;
             }
@@ -2374,11 +2469,16 @@ pub fn sanity_check() callconv(.c) void {
                         if (cur.*.jmp == @as([*c]Prim, @ptrFromInt(@as(usize, @intCast(@as(c_int, 0)))))) {
                             B[@bitCast(@as(isize, @intCast(i)))] += 1;
                             if (i == @as(c_int, 5)) {
-                                _ = fprintf(stderr, "missing link on '%s': %s:%d\n", t_links[@bitCast(@as(isize, @intCast(i)))], cur.*.fnm, cur.*.lnr);
+                                _ = fprintf(stderr,
+                                "missing link on '%s': %s:%d\n", t_links[@bitCast(@as(isize, @intCast(i)))],
+                                cur.*.fnm, cur.*.lnr);
                             }
                         } else if (strcmp(cur.*.fnm, cur.*.jmp.*.fnm) != @as(c_int, 0)) {
                             L[@bitCast(@as(isize, @intCast(i)))] += 1;
-                            _ = fprintf(stderr, "cross-file link on '%s': %s:%d -> %s:%d (seq: %d -> %d\n", t_links[@bitCast(@as(isize, @intCast(i)))], cur.*.fnm, cur.*.lnr, cur.*.jmp.*.fnm, cur.*.jmp.*.lnr, cur.*.seq, cur.*.jmp.*.seq);
+                            _ = fprintf(stderr, "cross-file link on '%s': %s:%d -> %s:%d (seq: %d -> %d\n",
+                            t_links[@bitCast(@as(isize, @intCast(i)))], cur.*.fnm,
+                            cur.*.lnr, cur.*.jmp.*.fnm, cur.*.jmp.*.lnr, cur.*.seq,
+                            cur.*.jmp.*.seq);
                         }
                     }
                 }
@@ -2390,14 +2490,16 @@ pub fn sanity_check() callconv(.c) void {
     {
         i = 0;
         while (i < @as(c_int, 6)) : (i += 1) {
-            _ = fprintf(stderr, "\t'%s'=%d", t_links[@bitCast(@as(isize, @intCast(i)))], B[@bitCast(@as(isize, @intCast(i)))]);
+            _ = fprintf(stderr, "\t'%s'=%d", t_links[@bitCast(@as(isize, @intCast(i)))],
+            B[@bitCast(@as(isize, @intCast(i)))]);
         }
     }
     _ = fprintf(stderr, "\ncross-file links:\n");
     {
         i = 0;
         while (i < @as(c_int, 6)) : (i += 1) {
-            _ = fprintf(stderr, "\t'%s'=%d", t_links[@bitCast(@as(isize, @intCast(i)))], L[@bitCast(@as(isize, @intCast(i)))]);
+            _ = fprintf(stderr, "\t'%s'=%d", t_links[@bitCast(@as(isize, @intCast(i)))],
+            L[@bitCast(@as(isize, @intCast(i)))]);
         }
     }
     _ = fprintf(stderr, "\n");
@@ -2415,7 +2517,8 @@ pub fn handle_args() callconv(.c) void {
             arg = &s[@as(c_int, 5)];
             if ((if (false) isdigit(arg.*) else @intFromBool((@as(c_uint, @bitCast(@as(c_int, @as(c_int, arg.*)))) -% @as(c_uint, '0')) < @as(c_uint, 10))) != 0) {
                 setlimit = atoi(arg);
-                _ = fprintf(stderr, "limiting distance from fct call to fct def to %d,000 tokens\n", setlimit);
+                _ = fprintf(stderr, "limiting distance from fct call to fct def to %d,000 tokens\n",
+                setlimit);
                 while ((@as(c_int, s.*) != @as(c_int, ' ')) and (@as(c_int, s.*) != @as(c_int, '\x00'))) {
                     s += 1;
                 }
@@ -2522,6 +2625,8 @@ pub fn phase_two() callconv(.c) c_int {
     return cnt + @as(c_int, 1);
 }
 pub fn phase_three(cid: c_int) callconv(.c) void {
+    @import("std").debug.assert(cid >= 0);
+    @import("std").debug.assert(cid < Ncore);
     _ = &cid;
     if (verbose > @as(c_int, 1)) {
         _ = fprintf(stderr, "\n=====Phase3 -- check overlap\n");
@@ -2531,17 +2636,21 @@ pub fn phase_three(cid: c_int) callconv(.c) void {
         warnings -= (ngets + nfopen) + ngets_bad;
     }
     if (ngets != 0) {
-        _ = fprintf(stderr, "%3d calls to gets() noted, %d writing to taintable objects\n", ngets, ngets_bad);
+        _ = fprintf(stderr, "%3d calls to gets() noted, %d writing to taintable objects\n",
+        ngets, ngets_bad);
     }
     if (nfopen != 0) {
-        _ = fprintf(stderr, "%3d uses of potentially tainted arguments in calls to fopen()\n", nfopen);
+        _ = fprintf(stderr, "%3d uses of potentially tainted arguments in calls to fopen()\n",
+        nfopen);
     }
     if (warnings != 0) {
-        _ = fprintf(stderr, "%3d %staint warnings\n", warnings, if ((ngets + nfopen) > @as(c_int, 0)) @as([*c]u8, @constCast("other ")) else @as([*c]u8, @constCast("")));
+        _ = fprintf(stderr, "%3d %staint warnings\n",
+        warnings, if ((ngets + nfopen) > @as(c_int, 0)) @as([*c]u8, @constCast("other ")) else @as([*c]u8, @constCast("")));
         _ = fprintf(stderr, "%3d total warnings\n", ((warnings + ngets) + nfopen) + ngets_bad);
     }
 }
-pub export fn show_bindings(arg_s: [*c]const u8, arg_a: [*c]const Prim, arg_b: [*c]const Prim, arg_cid: c_int) void {
+pub export fn show_bindings(arg_s: [*c]const u8, arg_a: [*c]const Prim,
+arg_b: [*c]const Prim, arg_cid: c_int) void {
     var s = arg_s;
     _ = &s;
     var a = arg_a;
@@ -2552,7 +2661,8 @@ pub export fn show_bindings(arg_s: [*c]const u8, arg_a: [*c]const Prim, arg_b: [
     _ = &cid;
     do_lock(cid, 12);
     if (a != null) {
-        _ = fprintf(stderr, "Bind <%s>\t%s:%d: %s (%d)\tto ", s, a.*.fnm, a.*.lnr, a.*.txt, a.*.mark);
+        _ = fprintf(stderr, "Bind <%s>\t%s:%d: %s (%d)\tto ",
+        s, a.*.fnm, a.*.lnr, a.*.txt, a.*.mark);
     }
     if (b != null) {
         _ = fprintf(stderr, "%s:%d: %s ::", b.*.fnm, b.*.lnr, b.*.txt);
@@ -2562,7 +2672,8 @@ pub export fn show_bindings(arg_s: [*c]const u8, arg_a: [*c]const Prim, arg_b: [
         _ = fprintf(stderr, "--\n");
     }
     if (((a != null) and (a.*.bound != null)) and (a.*.bound != b)) {
-        _ = fprintf(stderr, "\t\t[already bound to %s:%d: %s]\n", a.*.bound.*.fnm, a.*.bound.*.lnr, a.*.bound.*.txt);
+        _ = fprintf(stderr, "\t\t[already bound to %s:%d: %s]\n",
+        a.*.bound.*.fnm, a.*.bound.*.lnr, a.*.bound.*.txt);
     }
     do_unlock(cid, 12);
 }
@@ -2871,7 +2982,8 @@ pub const __INT_LEAST64_WIDTH__ = @as(c_int, 64);
 pub const INT_LEAST64_FMTd__ = "ld";
 pub const INT_LEAST64_FMTi__ = "li";
 pub const __UINT_LEAST64_TYPE__ = c_ulong;
-pub const __UINT_LEAST64_MAX__ = __helpers.promoteIntLiteral(c_ulong, 18446744073709551615, .decimal);
+pub const __UINT_LEAST64_MAX__ = __helpers.promoteIntLiteral(c_ulong,
+18446744073709551615, .decimal);
 pub const UINT_LEAST64_FMTo__ = "lo";
 pub const UINT_LEAST64_FMTu__ = "lu";
 pub const UINT_LEAST64_FMTx__ = "lx";
@@ -2882,7 +2994,8 @@ pub const __INT_FAST64_WIDTH__ = @as(c_int, 64);
 pub const INT_FAST64_FMTd__ = "ld";
 pub const INT_FAST64_FMTi__ = "li";
 pub const __UINT_FAST64_TYPE__ = c_ulong;
-pub const __UINT_FAST64_MAX__ = __helpers.promoteIntLiteral(c_ulong, 18446744073709551615, .decimal);
+pub const __UINT_FAST64_MAX__ = __helpers.promoteIntLiteral(c_ulong,
+18446744073709551615, .decimal);
 pub const UINT_FAST64_FMTo__ = "lo";
 pub const UINT_FAST64_FMTu__ = "lu";
 pub const UINT_FAST64_FMTx__ = "lx";

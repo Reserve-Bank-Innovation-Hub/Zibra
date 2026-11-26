@@ -75,7 +75,8 @@ pub extern fn snprintf(noalias [*c]u8, usize, noalias [*c]const u8, ...) c_int;
 pub extern fn vprintf(noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
 pub extern fn vfprintf(noalias [*c]FILE, noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
 pub extern fn vsprintf(noalias [*c]u8, noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
-pub extern fn vsnprintf(noalias [*c]u8, usize, noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
+pub extern fn vsnprintf(noalias [*c]u8, usize, noalias [*c]const u8,
+[*c]struct___va_list_tag_1) c_int;
 pub extern fn scanf(noalias [*c]const u8, ...) c_int;
 pub extern fn fscanf(noalias [*c]FILE, noalias [*c]const u8, ...) c_int;
 pub extern fn sscanf(noalias [*c]const u8, noalias [*c]const u8, ...) c_int;
@@ -114,7 +115,8 @@ pub extern fn at_quick_exit(?*const fn () callconv(.c) void) c_int;
 pub extern fn quick_exit(c_int) noreturn;
 pub extern fn getenv([*c]const u8) [*c]u8;
 pub extern fn system([*c]const u8) c_int;
-pub extern fn bsearch(?*const anyopaque, ?*const anyopaque, usize, usize, ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) ?*anyopaque;
+pub extern fn bsearch(?*const anyopaque, ?*const anyopaque,
+usize, usize, ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) ?*anyopaque;
 pub extern fn qsort(?*anyopaque, usize, usize, ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) void;
 pub extern fn abs(c_int) c_int;
 pub extern fn labs(c_long) c_long;
@@ -274,7 +276,8 @@ pub extern fn clock() clock_t;
 pub extern fn time([*c]time_t) time_t;
 pub extern fn difftime(time_t, time_t) f64;
 pub extern fn mktime([*c]struct_tm) time_t;
-pub extern fn strftime(noalias [*c]u8, usize, noalias [*c]const u8, noalias [*c]const struct_tm) usize;
+pub extern fn strftime(noalias [*c]u8, usize, noalias [*c]const u8,
+noalias [*c]const struct_tm) usize;
 pub extern fn gmtime([*c]const time_t) [*c]struct_tm;
 pub extern fn localtime([*c]const time_t) [*c]struct_tm;
 pub extern fn asctime([*c]const struct_tm) [*c]u8;
@@ -294,15 +297,19 @@ pub const fd_mask = c_ulong;
 pub const fd_set = extern struct {
     fds_bits: [16]c_ulong,
 };
-pub extern fn select(c_int, noalias [*c]fd_set, noalias [*c]fd_set, noalias [*c]fd_set, noalias [*c]struct_timeval) c_int;
-pub extern fn pselect(c_int, noalias [*c]fd_set, noalias [*c]fd_set, noalias [*c]fd_set, noalias ?*const struct_timespec, noalias [*c]const sigset_t) c_int;
+pub extern fn select(c_int, noalias [*c]fd_set, noalias [*c]fd_set,
+noalias [*c]fd_set, noalias [*c]struct_timeval) c_int;
+pub extern fn pselect(c_int, noalias [*c]fd_set, noalias [*c]fd_set,
+noalias [*c]fd_set, noalias ?*const struct_timespec,
+noalias [*c]const sigset_t) c_int;
 pub extern fn gettimeofday(noalias [*c]struct_timeval, noalias ?*anyopaque) c_int;
 pub const struct_itimerval = extern struct {
     it_interval: struct_timeval,
     it_value: struct_timeval,
 };
 pub extern fn getitimer(c_int, [*c]struct_itimerval) c_int;
-pub extern fn setitimer(c_int, noalias [*c]const struct_itimerval, noalias [*c]struct_itimerval) c_int;
+pub extern fn setitimer(c_int, noalias [*c]const struct_itimerval,
+noalias [*c]struct_itimerval) c_int;
 pub extern fn utimes([*c]const u8, [*c]const struct_timeval) c_int;
 pub const intmax_t = c_long;
 pub const uintmax_t = c_ulong;
@@ -443,7 +450,8 @@ pub fn e_malloc(arg_size: usize) callconv(.c) ?*anyopaque {
             Chunk = size;
         }
         if ((MaxMemory != @as(ulong, 0)) and (((total_allocated +% Chunk) / @as(ulong, @bitCast(@as(c_long, @as(c_int, 1024) * @as(c_int, 1024))))) > MaxMemory)) {
-            _ = fprintf(stderr, "cobra: exceeding max memory of %4lu MB (change limit with -MaxMem N)\n", MaxMemory);
+            _ = fprintf(stderr, "cobra: exceeding max memory of %4lu MB (change limit with -MaxMem N)\n",
+            MaxMemory);
             return null;
         }
         while (true) {
@@ -481,7 +489,8 @@ pub export fn emalloc(arg_size: usize, caller: c_int) ?*anyopaque {
     }
     n = e_malloc(size *% @sizeOf(u8));
     if (!(n != null)) {
-        _ = fprintf(stderr, "%d: out of memory (%lu bytes - wanted %lu more)\n", caller, total_used, size);
+        _ = fprintf(stderr, "%d: out of memory (%lu bytes - wanted %lu more)\n",
+        caller, total_used, size);
         verbose += 1;
         memusage();
         exit(1);
@@ -526,11 +535,13 @@ pub export fn hmalloc(arg_size: usize, ix: c_int, caller: c_int) [*c]usize {
     size +%= @sizeOf(usize) -% @as(c_ulong, 1);
     size /= @sizeOf(usize);
     _ = (@as(?*anyopaque, @ptrCast(@alignCast(heap))) != @as(?*anyopaque, null)) or ((blk: {
-        __assert_fail("heap != NULL", "upstream/src/cobra_heap.c", 209, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        __assert_fail("heap != NULL", "upstream/src/cobra_heap.c",
+        209, @ptrCast(@alignCast(&static_local___func__.__func__)));
         break :blk 0;
     }) != 0);
     _ = ((ix >= @as(c_int, 0)) and (ix < Ncore)) or ((blk: {
-        __assert_fail("ix >= 0 && ix < Ncore", "upstream/src/cobra_heap.c", 210, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        __assert_fail("ix >= 0 && ix < Ncore", "upstream/src/cobra_heap.c",
+        210, @ptrCast(@alignCast(&static_local___func__.__func__)));
         break :blk 0;
     }) != 0);
     if (!(heap[@bitCast(@as(isize, @intCast(ix)))] != null) or (@as(ulong, @bitCast(@as(c_long, heapsz[@bitCast(@as(isize, @intCast(ix)))]))) <= size)) {
@@ -560,11 +571,14 @@ pub fn zap_sem() callconv(.c) void {
 pub export fn ini_lock() void {
     if ((Ncore > @as(c_int, 1)) and !(sem_created != 0)) {
         srand(@bitCast(@as(c_int, @truncate(time(null)))));
-        _ = sprintf(@ptrCast(@alignCast(&sem_name1)), "/C1_%d", @as(u8, @bitCast(@as(i8, @truncate(rand())))));
+        _ = sprintf(@ptrCast(@alignCast(&sem_name1)),
+        "/C1_%d", @as(u8, @bitCast(@as(i8, @truncate(rand())))));
         _ = sem_unlink(@ptrCast(@alignCast(&sem_name1)));
-        _ = sprintf(@ptrCast(@alignCast(&sem_name2)), "/C2_%d", @as(u8, @bitCast(@as(i8, @truncate(rand())))));
+        _ = sprintf(@ptrCast(@alignCast(&sem_name2)),
+        "/C2_%d", @as(u8, @bitCast(@as(i8, @truncate(rand())))));
         _ = sem_unlink(@ptrCast(@alignCast(&sem_name2)));
-        _ = sprintf(@ptrCast(@alignCast(&sem_name3)), "/C3_%d", @as(u8, @bitCast(@as(i8, @truncate(rand())))));
+        _ = sprintf(@ptrCast(@alignCast(&sem_name3)),
+        "/C3_%d", @as(u8, @bitCast(@as(i8, @truncate(rand())))));
         _ = sem_unlink(@ptrCast(@alignCast(&sem_name3)));
         sem = sem_open(@ptrCast(@alignCast(&sem_name1)), 64, @as(c_int, 438), @as(c_int, 1));
         psem = sem_open(@ptrCast(@alignCast(&sem_name2)), 64, @as(c_int, 438), @as(c_int, 1));
@@ -590,7 +604,8 @@ pub export fn do_lock(ix: c_int, caller: c_int) void {
         _ = fprintf(stderr, "error: double lock by %d, caller %d\n", ix, caller);
     }
     _ = (lock_held != ix) or ((blk: {
-        __assert_fail("lock_held != ix", "upstream/src/cobra_heap.c", 285, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        __assert_fail("lock_held != ix", "upstream/src/cobra_heap.c",
+        285, @ptrCast(@alignCast(&static_local___func__.__func__)));
         break :blk 0;
     }) != 0);
     if (Ncore <= @as(c_int, 1)) {
@@ -608,7 +623,8 @@ pub export fn do_unlock(ix: c_int, caller: c_int) void {
         return;
     }
     if (lock_held != ix) {
-        _ = fprintf(stderr, "error: lock violation: held by %d, unlock by %d, caller %d\n", lock_held, ix, caller);
+        _ = fprintf(stderr, "error: lock violation: held by %d, unlock by %d, caller %d\n",
+        lock_held, ix, caller);
     }
     lock_held = -@as(c_int, 1);
     if (sem_post(psem) != @as(c_int, 0)) {
@@ -677,12 +693,14 @@ pub export fn start_timer(arg_ix: c_int) void {
     };
     _ = &static_local___func__;
     _ = ((ix >= @as(c_int, 0)) and (ix < (@as(c_int, 2) * (Ncore + @as(c_int, 1))))) or ((blk: {
-        __assert_fail("ix >= 0 && ix < 2*(Ncore+1)", "upstream/src/cobra_heap.c", 382, @ptrCast(@alignCast(&static_local___func__.__func__)));
+        __assert_fail("ix >= 0 && ix < 2*(Ncore+1)",
+        "upstream/src/cobra_heap.c", 382, @ptrCast(@alignCast(&static_local___func__.__func__)));
         break :blk 0;
     }) != 0);
     _ = gettimeofday(&start_time[@bitCast(@as(isize, @intCast(ix)))], null);
 }
-pub export fn stop_timer(arg_cid: c_int, arg_unused_always: c_int, arg_unused_s: [*c]const u8) void {
+pub export fn stop_timer(arg_cid: c_int, arg_unused_always: c_int,
+arg_unused_s: [*c]const u8) void {
     var cid = arg_cid;
     _ = &cid;
     var unused_always = arg_unused_always;
@@ -695,13 +713,16 @@ pub export fn stop_timer(arg_cid: c_int, arg_unused_always: c_int, arg_unused_s:
     _ = &static_local___func__;
     if (runtimes != 0) {
         _ = ((cid >= @as(c_int, 0)) and (cid < (@as(c_int, 2) * (Ncore + @as(c_int, 1))))) or ((blk: {
-            __assert_fail("cid >= 0 && cid < 2*(Ncore+1)", "upstream/src/cobra_heap.c", 394, @ptrCast(@alignCast(&static_local___func__.__func__)));
+            __assert_fail("cid >= 0 && cid < 2*(Ncore+1)",
+            "upstream/src/cobra_heap.c", 394, @ptrCast(@alignCast(&static_local___func__.__func__)));
             break :blk 0;
         }) != 0);
         do_lock(cid, 1);
         _ = gettimeofday(&stop_time[@bitCast(@as(isize, @intCast(cid)))], null);
         delta_time[@bitCast(@as(isize, @intCast(cid)))] = @floatFromInt(stop_time[@bitCast(@as(isize, @intCast(cid)))].tv_sec - start_time[@bitCast(@as(isize, @intCast(cid)))].tv_sec);
-        delta_time[@bitCast(@as(isize, @intCast(cid)))] += @as(f64, @floatFromInt(stop_time[@bitCast(@as(isize, @intCast(cid)))].tv_usec - start_time[@bitCast(@as(isize, @intCast(cid)))].tv_usec)) / @as(f64, 1000000.0);
+        delta_time[@bitCast(@as(isize, @intCast(cid)))] += @as(f64,
+        @floatFromInt(stop_time[@bitCast(@as(isize, @intCast(cid)))].tv_usec - start_time[@bitCast(@as(isize, @intCast(cid)))].tv_usec)) / @as(f64,
+        1000000.0);
         {
             if (Ncore > @as(c_int, 1)) {
                 _ = printf("%d: ", cid);
@@ -991,7 +1012,8 @@ pub const __INT_LEAST64_WIDTH__ = @as(c_int, 64);
 pub const INT_LEAST64_FMTd__ = "ld";
 pub const INT_LEAST64_FMTi__ = "li";
 pub const __UINT_LEAST64_TYPE__ = c_ulong;
-pub const __UINT_LEAST64_MAX__ = __helpers.promoteIntLiteral(c_ulong, 18446744073709551615, .decimal);
+pub const __UINT_LEAST64_MAX__ = __helpers.promoteIntLiteral(c_ulong,
+18446744073709551615, .decimal);
 pub const UINT_LEAST64_FMTo__ = "lo";
 pub const UINT_LEAST64_FMTu__ = "lu";
 pub const UINT_LEAST64_FMTx__ = "lx";
@@ -1002,7 +1024,8 @@ pub const __INT_FAST64_WIDTH__ = @as(c_int, 64);
 pub const INT_FAST64_FMTd__ = "ld";
 pub const INT_FAST64_FMTi__ = "li";
 pub const __UINT_FAST64_TYPE__ = c_ulong;
-pub const __UINT_FAST64_MAX__ = __helpers.promoteIntLiteral(c_ulong, 18446744073709551615, .decimal);
+pub const __UINT_FAST64_MAX__ = __helpers.promoteIntLiteral(c_ulong,
+18446744073709551615, .decimal);
 pub const UINT_FAST64_FMTo__ = "lo";
 pub const UINT_FAST64_FMTu__ = "lu";
 pub const UINT_FAST64_FMTx__ = "lx";

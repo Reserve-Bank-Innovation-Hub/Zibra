@@ -33,7 +33,9 @@ pub const __time64_t = c_longlong;
 pub const time_t = __time64_t;
 pub extern fn _invalid_parameter_noinfo() void;
 pub extern fn _invalid_parameter_noinfo_noreturn() noreturn;
-pub extern fn _invoke_watson(expression: [*c]const wchar_t, function_name: [*c]const wchar_t, file_name: [*c]const wchar_t, line_number: c_uint, reserved: c_ulonglong) noreturn;
+pub extern fn _invoke_watson(expression: [*c]const wchar_t,
+function_name: [*c]const wchar_t, file_name: [*c]const wchar_t,
+line_number: c_uint, reserved: c_ulonglong) noreturn;
 pub const struct_threadlocaleinfostruct = opaque {};
 pub const struct_threadmbcinfostruct = opaque {};
 pub const pthreadlocinfo = ?*struct_threadlocaleinfostruct;
@@ -52,16 +54,21 @@ pub const struct_tagLC_ID = extern struct {
 };
 pub const LC_ID = struct_tagLC_ID;
 pub const LPLC_ID = [*c]struct_tagLC_ID;
-pub extern fn _memccpy(_Dst: ?*anyopaque, _Src: ?*const anyopaque, _Val: c_int, _MaxCount: usize) ?*anyopaque;
+pub extern fn _memccpy(_Dst: ?*anyopaque, _Src: ?*const anyopaque,
+_Val: c_int, _MaxCount: usize) ?*anyopaque;
 pub extern fn memchr(_Buf: ?*const anyopaque, _Val: c_int, _MaxCount: usize) ?*anyopaque;
 pub extern fn _memicmp(_Buf1: ?*const anyopaque, _Buf2: ?*const anyopaque, _Size: usize) c_int;
-pub extern fn _memicmp_l(_Buf1: ?*const anyopaque, _Buf2: ?*const anyopaque, _Size: usize, _Locale: _locale_t) c_int;
+pub extern fn _memicmp_l(_Buf1: ?*const anyopaque, _Buf2: ?*const anyopaque,
+_Size: usize, _Locale: _locale_t) c_int;
 pub extern fn memcmp(_Buf1: ?*const anyopaque, _Buf2: ?*const anyopaque, _Size: usize) c_int;
-pub extern fn memcpy(noalias _Dst: ?*anyopaque, noalias _Src: ?*const anyopaque, _Size: usize) ?*anyopaque;
-pub extern fn memcpy_s(_dest: ?*anyopaque, _numberOfElements: usize, _src: ?*const anyopaque, _count: usize) errno_t;
+pub extern fn memcpy(noalias _Dst: ?*anyopaque, noalias _Src: ?*const anyopaque,
+_Size: usize) ?*anyopaque;
+pub extern fn memcpy_s(_dest: ?*anyopaque, _numberOfElements: usize,
+_src: ?*const anyopaque, _count: usize) errno_t;
 pub extern fn mempcpy(_Dst: ?*anyopaque, _Src: ?*const anyopaque, _Size: usize) ?*anyopaque;
 pub extern fn memset(_Dst: ?*anyopaque, _Val: c_int, _Size: usize) ?*anyopaque;
-pub extern fn memccpy(_Dst: ?*anyopaque, _Src: ?*const anyopaque, _Val: c_int, _Size: usize) ?*anyopaque;
+pub extern fn memccpy(_Dst: ?*anyopaque, _Src: ?*const anyopaque,
+_Val: c_int, _Size: usize) ?*anyopaque;
 pub extern fn memicmp(_Buf1: ?*const anyopaque, _Buf2: ?*const anyopaque, _Size: usize) c_int;
 pub extern fn _strset(_Str: [*c]u8, _Val: c_int) [*c]u8;
 pub extern fn _strset_l(_Str: [*c]u8, _Val: c_int, _Locale: _locale_t) [*c]u8;
@@ -81,9 +88,11 @@ pub extern fn _strcoll_l(_Str1: [*c]const u8, _Str2: [*c]const u8, _Locale: _loc
 pub extern fn _stricoll(_Str1: [*c]const u8, _Str2: [*c]const u8) c_int;
 pub extern fn _stricoll_l(_Str1: [*c]const u8, _Str2: [*c]const u8, _Locale: _locale_t) c_int;
 pub extern fn _strncoll(_Str1: [*c]const u8, _Str2: [*c]const u8, _MaxCount: usize) c_int;
-pub extern fn _strncoll_l(_Str1: [*c]const u8, _Str2: [*c]const u8, _MaxCount: usize, _Locale: _locale_t) c_int;
+pub extern fn _strncoll_l(_Str1: [*c]const u8, _Str2: [*c]const u8,
+_MaxCount: usize, _Locale: _locale_t) c_int;
 pub extern fn _strnicoll(_Str1: [*c]const u8, _Str2: [*c]const u8, _MaxCount: usize) c_int;
-pub extern fn _strnicoll_l(_Str1: [*c]const u8, _Str2: [*c]const u8, _MaxCount: usize, _Locale: _locale_t) c_int;
+pub extern fn _strnicoll_l(_Str1: [*c]const u8, _Str2: [*c]const u8,
+_MaxCount: usize, _Locale: _locale_t) c_int;
 pub extern fn strcspn(_Str: [*c]const u8, _Control: [*c]const u8) usize;
 pub extern fn _strerror(_ErrMsg: [*c]const u8) [*c]u8;
 pub extern fn strerror(c_int) [*c]u8;
@@ -92,7 +101,8 @@ pub extern fn strlwr_l(_String: [*c]u8, _Locale: _locale_t) [*c]u8;
 pub extern fn strncat(noalias _Dest: [*c]u8, noalias _Source: [*c]const u8, _Count: usize) [*c]u8;
 pub extern fn strncmp(_Str1: [*c]const u8, _Str2: [*c]const u8, _MaxCount: usize) c_int;
 pub extern fn _strnicmp(_Str1: [*c]const u8, _Str2: [*c]const u8, _MaxCount: usize) c_int;
-pub extern fn _strnicmp_l(_Str1: [*c]const u8, _Str2: [*c]const u8, _MaxCount: usize, _Locale: _locale_t) c_int;
+pub extern fn _strnicmp_l(_Str1: [*c]const u8, _Str2: [*c]const u8,
+_MaxCount: usize, _Locale: _locale_t) c_int;
 pub extern fn strncpy(noalias _Dest: [*c]u8, noalias _Source: [*c]const u8, _Count: usize) [*c]u8;
 pub extern fn _strnset(_Str: [*c]u8, _Val: c_int, _MaxCount: usize) [*c]u8;
 pub extern fn _strnset_l(str: [*c]u8, c: c_int, count: usize, _Locale: _locale_t) [*c]u8;
@@ -102,11 +112,13 @@ pub extern fn _strrev(_Str: [*c]u8) [*c]u8;
 pub extern fn strspn(_Str: [*c]const u8, _Control: [*c]const u8) usize;
 pub extern fn strstr(_Str: [*c]const u8, _SubStr: [*c]const u8) [*c]u8;
 pub extern fn strtok(noalias _Str: [*c]u8, noalias _Delim: [*c]const u8) [*c]u8;
-pub extern fn strtok_r(noalias _Str: [*c]u8, noalias _Delim: [*c]const u8, noalias __last: [*c][*c]u8) [*c]u8;
+pub extern fn strtok_r(noalias _Str: [*c]u8, noalias _Delim: [*c]const u8,
+noalias __last: [*c][*c]u8) [*c]u8;
 pub extern fn _strupr(_String: [*c]u8) [*c]u8;
 pub extern fn _strupr_l(_String: [*c]u8, _Locale: _locale_t) [*c]u8;
 pub extern fn strxfrm(noalias _Dst: [*c]u8, noalias _Src: [*c]const u8, _MaxCount: usize) usize;
-pub extern fn _strxfrm_l(noalias _Dst: [*c]u8, noalias _Src: [*c]const u8, _MaxCount: usize, _Locale: _locale_t) usize;
+pub extern fn _strxfrm_l(noalias _Dst: [*c]u8, noalias _Src: [*c]const u8,
+_MaxCount: usize, _Locale: _locale_t) usize;
 pub extern fn strdup(_Src: [*c]const u8) [*c]u8;
 pub extern fn strcmpi(_Str1: [*c]const u8, _Str2: [*c]const u8) c_int;
 pub extern fn stricmp(_Str1: [*c]const u8, _Str2: [*c]const u8) c_int;
@@ -126,22 +138,28 @@ pub extern fn wcscpy(noalias _Dest: [*c]wchar_t, noalias _Source: [*c]const wcha
 pub extern fn wcscspn(_Str: [*c]const wchar_t, _Control: [*c]const wchar_t) usize;
 pub extern fn wcslen(_Str: [*c]const wchar_t) usize;
 pub extern fn wcsnlen(_Src: [*c]const wchar_t, _MaxCount: usize) usize;
-pub extern fn wcsncat(noalias _Dest: [*c]wchar_t, noalias _Source: [*c]const wchar_t, _Count: usize) [*c]wchar_t;
+pub extern fn wcsncat(noalias _Dest: [*c]wchar_t, noalias _Source: [*c]const wchar_t,
+_Count: usize) [*c]wchar_t;
 pub extern fn wcsncmp(_Str1: [*c]const wchar_t, _Str2: [*c]const wchar_t, _MaxCount: usize) c_int;
-pub extern fn wcsncpy(noalias _Dest: [*c]wchar_t, noalias _Source: [*c]const wchar_t, _Count: usize) [*c]wchar_t;
-pub extern fn _wcsncpy_l(noalias _Dest: [*c]wchar_t, noalias _Source: [*c]const wchar_t, _Count: usize, _Locale: _locale_t) [*c]wchar_t;
+pub extern fn wcsncpy(noalias _Dest: [*c]wchar_t, noalias _Source: [*c]const wchar_t,
+_Count: usize) [*c]wchar_t;
+pub extern fn _wcsncpy_l(noalias _Dest: [*c]wchar_t,
+noalias _Source: [*c]const wchar_t, _Count: usize, _Locale: _locale_t) [*c]wchar_t;
 pub extern fn wcspbrk(_Str: [*c]const wchar_t, _Control: [*c]const wchar_t) [*c]wchar_t;
 pub extern fn wcsrchr(_Str: [*c]const wchar_t, _Ch: wchar_t) [*c]wchar_t;
 pub extern fn wcsspn(_Str: [*c]const wchar_t, _Control: [*c]const wchar_t) usize;
 pub extern fn wcsstr(_Str: [*c]const wchar_t, _SubStr: [*c]const wchar_t) [*c]wchar_t;
-pub extern fn wcstok(noalias _Str: [*c]wchar_t, noalias _Delim: [*c]const wchar_t, noalias _Ptr: [*c][*c]wchar_t) [*c]wchar_t;
+pub extern fn wcstok(noalias _Str: [*c]wchar_t, noalias _Delim: [*c]const wchar_t,
+noalias _Ptr: [*c][*c]wchar_t) [*c]wchar_t;
 pub extern fn _wcstok(noalias _Str: [*c]wchar_t, noalias _Delim: [*c]const wchar_t) [*c]wchar_t;
 pub extern fn _wcserror(_ErrNum: c_int) [*c]wchar_t;
 pub extern fn __wcserror(_Str: [*c]const wchar_t) [*c]wchar_t;
 pub extern fn _wcsicmp(_Str1: [*c]const wchar_t, _Str2: [*c]const wchar_t) c_int;
-pub extern fn _wcsicmp_l(_Str1: [*c]const wchar_t, _Str2: [*c]const wchar_t, _Locale: _locale_t) c_int;
+pub extern fn _wcsicmp_l(_Str1: [*c]const wchar_t, _Str2: [*c]const wchar_t,
+_Locale: _locale_t) c_int;
 pub extern fn _wcsnicmp(_Str1: [*c]const wchar_t, _Str2: [*c]const wchar_t, _MaxCount: usize) c_int;
-pub extern fn _wcsnicmp_l(_Str1: [*c]const wchar_t, _Str2: [*c]const wchar_t, _MaxCount: usize, _Locale: _locale_t) c_int;
+pub extern fn _wcsnicmp_l(_Str1: [*c]const wchar_t,
+_Str2: [*c]const wchar_t, _MaxCount: usize, _Locale: _locale_t) c_int;
 pub extern fn _wcsnset(_Str: [*c]wchar_t, _Val: wchar_t, _MaxCount: usize) [*c]wchar_t;
 pub extern fn _wcsrev(_Str: [*c]wchar_t) [*c]wchar_t;
 pub extern fn _wcsset(_Str: [*c]wchar_t, _Val: wchar_t) [*c]wchar_t;
@@ -149,16 +167,23 @@ pub extern fn _wcslwr(_String: [*c]wchar_t) [*c]wchar_t;
 pub extern fn _wcslwr_l(_String: [*c]wchar_t, _Locale: _locale_t) [*c]wchar_t;
 pub extern fn _wcsupr(_String: [*c]wchar_t) [*c]wchar_t;
 pub extern fn _wcsupr_l(_String: [*c]wchar_t, _Locale: _locale_t) [*c]wchar_t;
-pub extern fn wcsxfrm(noalias _Dst: [*c]wchar_t, noalias _Src: [*c]const wchar_t, _MaxCount: usize) usize;
-pub extern fn _wcsxfrm_l(noalias _Dst: [*c]wchar_t, noalias _Src: [*c]const wchar_t, _MaxCount: usize, _Locale: _locale_t) usize;
+pub extern fn wcsxfrm(noalias _Dst: [*c]wchar_t, noalias _Src: [*c]const wchar_t,
+_MaxCount: usize) usize;
+pub extern fn _wcsxfrm_l(noalias _Dst: [*c]wchar_t,
+noalias _Src: [*c]const wchar_t, _MaxCount: usize, _Locale: _locale_t) usize;
 pub extern fn wcscoll(_Str1: [*c]const wchar_t, _Str2: [*c]const wchar_t) c_int;
-pub extern fn _wcscoll_l(_Str1: [*c]const wchar_t, _Str2: [*c]const wchar_t, _Locale: _locale_t) c_int;
+pub extern fn _wcscoll_l(_Str1: [*c]const wchar_t, _Str2: [*c]const wchar_t,
+_Locale: _locale_t) c_int;
 pub extern fn _wcsicoll(_Str1: [*c]const wchar_t, _Str2: [*c]const wchar_t) c_int;
-pub extern fn _wcsicoll_l(_Str1: [*c]const wchar_t, _Str2: [*c]const wchar_t, _Locale: _locale_t) c_int;
+pub extern fn _wcsicoll_l(_Str1: [*c]const wchar_t,
+_Str2: [*c]const wchar_t, _Locale: _locale_t) c_int;
 pub extern fn _wcsncoll(_Str1: [*c]const wchar_t, _Str2: [*c]const wchar_t, _MaxCount: usize) c_int;
-pub extern fn _wcsncoll_l(_Str1: [*c]const wchar_t, _Str2: [*c]const wchar_t, _MaxCount: usize, _Locale: _locale_t) c_int;
-pub extern fn _wcsnicoll(_Str1: [*c]const wchar_t, _Str2: [*c]const wchar_t, _MaxCount: usize) c_int;
-pub extern fn _wcsnicoll_l(_Str1: [*c]const wchar_t, _Str2: [*c]const wchar_t, _MaxCount: usize, _Locale: _locale_t) c_int;
+pub extern fn _wcsncoll_l(_Str1: [*c]const wchar_t,
+_Str2: [*c]const wchar_t, _MaxCount: usize, _Locale: _locale_t) c_int;
+pub extern fn _wcsnicoll(_Str1: [*c]const wchar_t, _Str2: [*c]const wchar_t,
+_MaxCount: usize) c_int;
+pub extern fn _wcsnicoll_l(_Str1: [*c]const wchar_t,
+_Str2: [*c]const wchar_t, _MaxCount: usize, _Locale: _locale_t) c_int;
 pub extern fn wcsdup(_Str: [*c]const wchar_t) [*c]wchar_t;
 pub extern fn wcsicmp(_Str1: [*c]const wchar_t, _Str2: [*c]const wchar_t) c_int;
 pub extern fn wcsnicmp(_Str1: [*c]const wchar_t, _Str2: [*c]const wchar_t, _MaxCount: usize) c_int;
@@ -176,13 +201,18 @@ pub extern fn _strlwr_s_l(_Str: [*c]u8, _Size: usize, _Locale: _locale_t) errno_
 pub extern fn _strnset_s(_Str: [*c]u8, _Size: usize, _Val: c_int, _MaxCount: usize) errno_t;
 pub extern fn _strupr_s(_Str: [*c]u8, _Size: usize) errno_t;
 pub extern fn _strupr_s_l(_Str: [*c]u8, _Size: usize, _Locale: _locale_t) errno_t;
-pub extern fn strncat_s(_Dst: [*c]u8, _DstSizeInChars: usize, _Src: [*c]const u8, _MaxCount: usize) errno_t;
-pub extern fn _strncat_s_l(_Dst: [*c]u8, _DstSizeInChars: usize, _Src: [*c]const u8, _MaxCount: usize, _Locale: _locale_t) errno_t;
+pub extern fn strncat_s(_Dst: [*c]u8, _DstSizeInChars: usize,
+_Src: [*c]const u8, _MaxCount: usize) errno_t;
+pub extern fn _strncat_s_l(_Dst: [*c]u8, _DstSizeInChars: usize,
+_Src: [*c]const u8, _MaxCount: usize, _Locale: _locale_t) errno_t;
 pub extern fn strcpy_s(_Dst: [*c]u8, _SizeInBytes: rsize_t, _Src: [*c]const u8) errno_t;
-pub extern fn strncpy_s(_Dst: [*c]u8, _DstSizeInChars: usize, _Src: [*c]const u8, _MaxCount: usize) errno_t;
-pub extern fn _strncpy_s_l(_Dst: [*c]u8, _DstSizeInChars: usize, _Src: [*c]const u8, _MaxCount: usize, _Locale: _locale_t) errno_t;
+pub extern fn strncpy_s(_Dst: [*c]u8, _DstSizeInChars: usize,
+_Src: [*c]const u8, _MaxCount: usize) errno_t;
+pub extern fn _strncpy_s_l(_Dst: [*c]u8, _DstSizeInChars: usize,
+_Src: [*c]const u8, _MaxCount: usize, _Locale: _locale_t) errno_t;
 pub extern fn strtok_s(_Str: [*c]u8, _Delim: [*c]const u8, _Context: [*c][*c]u8) [*c]u8;
-pub extern fn _strtok_s_l(_Str: [*c]u8, _Delim: [*c]const u8, _Context: [*c][*c]u8, _Locale: _locale_t) [*c]u8;
+pub extern fn _strtok_s_l(_Str: [*c]u8, _Delim: [*c]const u8,
+_Context: [*c][*c]u8, _Locale: _locale_t) [*c]u8;
 pub extern fn strcat_s(_Dst: [*c]u8, _SizeInBytes: rsize_t, _Src: [*c]const u8) errno_t;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_prog.c:185:105: warning: cdecl calling convention ignored on inline function
 pub inline fn strnlen_s(arg__src: [*c]const u8, arg__count: usize) usize {
@@ -192,11 +222,15 @@ pub inline fn strnlen_s(arg__src: [*c]const u8, arg__count: usize) usize {
     _ = &_count;
     return if (_src != null) strnlen(_src, _count) else @as(usize, 0);
 }
-pub extern fn memmove_s(_dest: ?*anyopaque, _numberOfElements: usize, _src: ?*const anyopaque, _count: usize) errno_t;
-pub extern fn wcstok_s(_Str: [*c]wchar_t, _Delim: [*c]const wchar_t, _Context: [*c][*c]wchar_t) [*c]wchar_t;
+pub extern fn memmove_s(_dest: ?*anyopaque, _numberOfElements: usize,
+_src: ?*const anyopaque, _count: usize) errno_t;
+pub extern fn wcstok_s(_Str: [*c]wchar_t, _Delim: [*c]const wchar_t,
+_Context: [*c][*c]wchar_t) [*c]wchar_t;
 pub extern fn _wcserror_s(_Buf: [*c]wchar_t, _SizeInWords: usize, _ErrNum: c_int) errno_t;
-pub extern fn __wcserror_s(_Buffer: [*c]wchar_t, _SizeInWords: usize, _ErrMsg: [*c]const wchar_t) errno_t;
-pub extern fn _wcsnset_s(_Dst: [*c]wchar_t, _DstSizeInWords: usize, _Val: wchar_t, _MaxCount: usize) errno_t;
+pub extern fn __wcserror_s(_Buffer: [*c]wchar_t, _SizeInWords: usize,
+_ErrMsg: [*c]const wchar_t) errno_t;
+pub extern fn _wcsnset_s(_Dst: [*c]wchar_t, _DstSizeInWords: usize,
+_Val: wchar_t, _MaxCount: usize) errno_t;
 pub extern fn _wcsset_s(_Str: [*c]wchar_t, _SizeInWords: usize, _Val: wchar_t) errno_t;
 pub extern fn _wcslwr_s(_Str: [*c]wchar_t, _SizeInWords: usize) errno_t;
 pub extern fn _wcslwr_s_l(_Str: [*c]wchar_t, _SizeInWords: usize, _Locale: _locale_t) errno_t;
@@ -204,13 +238,20 @@ pub extern fn _wcsupr_s(_Str: [*c]wchar_t, _Size: usize) errno_t;
 pub extern fn _wcsupr_s_l(_Str: [*c]wchar_t, _Size: usize, _Locale: _locale_t) errno_t;
 pub extern fn wcscpy_s(_Dst: [*c]wchar_t, _SizeInWords: rsize_t, _Src: [*c]const wchar_t) errno_t;
 pub extern fn wcscat_s(_Dst: [*c]wchar_t, _SizeInWords: rsize_t, _Src: [*c]const wchar_t) errno_t;
-pub extern fn wcsncat_s(_Dst: [*c]wchar_t, _DstSizeInChars: usize, _Src: [*c]const wchar_t, _MaxCount: usize) errno_t;
-pub extern fn _wcsncat_s_l(_Dst: [*c]wchar_t, _DstSizeInChars: usize, _Src: [*c]const wchar_t, _MaxCount: usize, _Locale: _locale_t) errno_t;
-pub extern fn wcsncpy_s(_Dst: [*c]wchar_t, _DstSizeInChars: usize, _Src: [*c]const wchar_t, _MaxCount: usize) errno_t;
-pub extern fn _wcsncpy_s_l(_Dst: [*c]wchar_t, _DstSizeInChars: usize, _Src: [*c]const wchar_t, _MaxCount: usize, _Locale: _locale_t) errno_t;
-pub extern fn _wcstok_s_l(_Str: [*c]wchar_t, _Delim: [*c]const wchar_t, _Context: [*c][*c]wchar_t, _Locale: _locale_t) [*c]wchar_t;
-pub extern fn _wcsset_s_l(_Str: [*c]wchar_t, _SizeInChars: usize, _Val: wchar_t, _Locale: _locale_t) errno_t;
-pub extern fn _wcsnset_s_l(_Str: [*c]wchar_t, _SizeInChars: usize, _Val: wchar_t, _Count: usize, _Locale: _locale_t) errno_t;
+pub extern fn wcsncat_s(_Dst: [*c]wchar_t, _DstSizeInChars: usize,
+_Src: [*c]const wchar_t, _MaxCount: usize) errno_t;
+pub extern fn _wcsncat_s_l(_Dst: [*c]wchar_t, _DstSizeInChars: usize,
+_Src: [*c]const wchar_t, _MaxCount: usize, _Locale: _locale_t) errno_t;
+pub extern fn wcsncpy_s(_Dst: [*c]wchar_t, _DstSizeInChars: usize,
+_Src: [*c]const wchar_t, _MaxCount: usize) errno_t;
+pub extern fn _wcsncpy_s_l(_Dst: [*c]wchar_t, _DstSizeInChars: usize,
+_Src: [*c]const wchar_t, _MaxCount: usize, _Locale: _locale_t) errno_t;
+pub extern fn _wcstok_s_l(_Str: [*c]wchar_t, _Delim: [*c]const wchar_t,
+_Context: [*c][*c]wchar_t, _Locale: _locale_t) [*c]wchar_t;
+pub extern fn _wcsset_s_l(_Str: [*c]wchar_t, _SizeInChars: usize,
+_Val: wchar_t, _Locale: _locale_t) errno_t;
+pub extern fn _wcsnset_s_l(_Str: [*c]wchar_t, _SizeInChars: usize,
+_Val: wchar_t, _Count: usize, _Locale: _locale_t) errno_t;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_prog.c:207:105: warning: cdecl calling convention ignored on inline function
 pub inline fn wcsnlen_s(arg__src: [*c]const wchar_t, arg__count: usize) usize {
     var _src = arg__src;
@@ -323,9 +364,11 @@ pub extern fn _umask(_Mode: c_int) c_int;
 pub extern fn _umask_s(_NewMode: c_int, _OldMode: [*c]c_int) errno_t;
 pub extern fn _write(_FileHandle: c_int, _Buf: ?*const anyopaque, _MaxCharCount: c_uint) c_int;
 pub extern fn _filelengthi64(_FileHandle: c_int) c_longlong;
-pub extern fn _findfirst32i64(_Filename: [*c]const u8, _FindData: [*c]struct__finddata32i64_t) isize;
+pub extern fn _findfirst32i64(_Filename: [*c]const u8,
+_FindData: [*c]struct__finddata32i64_t) isize;
 pub extern fn _findfirst64(_Filename: [*c]const u8, _FindData: [*c]struct___finddata64_t) isize;
-pub extern fn _findfirst64i32(_Filename: [*c]const u8, _FindData: [*c]struct__finddata64i32_t) isize;
+pub extern fn _findfirst64i32(_Filename: [*c]const u8,
+_FindData: [*c]struct__finddata64i32_t) isize;
 pub extern fn _findnext32i64(_FindHandle: isize, _FindData: [*c]struct__finddata32i64_t) c_int;
 pub extern fn _findnext64(_FindHandle: isize, _FindData: [*c]struct___finddata64_t) c_int;
 pub extern fn _findnext64i32(_FindHandle: isize, _FindData: [*c]struct__finddata64i32_t) c_int;
@@ -337,26 +380,32 @@ pub extern fn mkdir([*c]const u8) c_int;
 pub extern fn mktemp([*c]u8) [*c]u8;
 pub extern fn rmdir([*c]const u8) c_int;
 pub extern fn chmod([*c]const u8, c_int) c_int;
-pub extern fn _sopen_s(_FileHandle: [*c]c_int, _Filename: [*c]const u8, _OpenFlag: c_int, _ShareFlag: c_int, _PermissionMode: c_int) errno_t;
+pub extern fn _sopen_s(_FileHandle: [*c]c_int, _Filename: [*c]const u8,
+_OpenFlag: c_int, _ShareFlag: c_int, _PermissionMode: c_int) errno_t;
 pub extern fn _open(_Filename: [*c]const u8, _OpenFlag: c_int, ...) c_int;
 pub extern fn _sopen(_Filename: [*c]const u8, _OpenFlag: c_int, _ShareFlag: c_int, ...) c_int;
 pub extern fn _waccess(_Filename: [*c]const wchar_t, _AccessMode: c_int) c_int;
 pub extern fn _waccess_s(_Filename: [*c]const wchar_t, _AccessMode: c_int) errno_t;
 pub extern fn _wchmod(_Filename: [*c]const wchar_t, _Mode: c_int) c_int;
 pub extern fn _wcreat(_Filename: [*c]const wchar_t, _PermissionMode: c_int) c_int;
-pub extern fn _wfindfirst32(_Filename: [*c]const wchar_t, _FindData: [*c]struct__wfinddata32_t) isize;
+pub extern fn _wfindfirst32(_Filename: [*c]const wchar_t,
+_FindData: [*c]struct__wfinddata32_t) isize;
 pub extern fn _wfindnext32(_FindHandle: isize, _FindData: [*c]struct__wfinddata32_t) c_int;
 pub extern fn _wunlink(_Filename: [*c]const wchar_t) c_int;
 pub extern fn _wrename(_OldFilename: [*c]const wchar_t, _NewFilename: [*c]const wchar_t) c_int;
 pub extern fn _wmktemp(_TemplateName: [*c]wchar_t) [*c]wchar_t;
 pub extern fn _wmktemp_s(_TemplateName: [*c]wchar_t, _SizeInWords: usize) errno_t;
-pub extern fn _wfindfirst32i64(_Filename: [*c]const wchar_t, _FindData: [*c]struct__wfinddata32i64_t) isize;
-pub extern fn _wfindfirst64i32(_Filename: [*c]const wchar_t, _FindData: [*c]struct__wfinddata64i32_t) isize;
-pub extern fn _wfindfirst64(_Filename: [*c]const wchar_t, _FindData: [*c]struct__wfinddata64_t) isize;
+pub extern fn _wfindfirst32i64(_Filename: [*c]const wchar_t,
+_FindData: [*c]struct__wfinddata32i64_t) isize;
+pub extern fn _wfindfirst64i32(_Filename: [*c]const wchar_t,
+_FindData: [*c]struct__wfinddata64i32_t) isize;
+pub extern fn _wfindfirst64(_Filename: [*c]const wchar_t,
+_FindData: [*c]struct__wfinddata64_t) isize;
 pub extern fn _wfindnext32i64(_FindHandle: isize, _FindData: [*c]struct__wfinddata32i64_t) c_int;
 pub extern fn _wfindnext64i32(_FindHandle: isize, _FindData: [*c]struct__wfinddata64i32_t) c_int;
 pub extern fn _wfindnext64(_FindHandle: isize, _FindData: [*c]struct__wfinddata64_t) c_int;
-pub extern fn _wsopen_s(_FileHandle: [*c]c_int, _Filename: [*c]const wchar_t, _OpenFlag: c_int, _ShareFlag: c_int, _PermissionFlag: c_int) errno_t;
+pub extern fn _wsopen_s(_FileHandle: [*c]c_int, _Filename: [*c]const wchar_t,
+_OpenFlag: c_int, _ShareFlag: c_int, _PermissionFlag: c_int) errno_t;
 pub extern fn _wopen(_Filename: [*c]const wchar_t, _OpenFlag: c_int, ...) c_int;
 pub extern fn _wsopen(_Filename: [*c]const wchar_t, _OpenFlag: c_int, _ShareFlag: c_int, ...) c_int;
 pub extern fn __lock_fhandle(_Filehandle: c_int) c_int;
@@ -517,13 +566,17 @@ pub extern fn __acrt_iob_func(index: c_uint) [*c]FILE;
 pub extern fn __iob_func() [*c]FILE;
 pub const fpos_t = c_longlong;
 pub extern fn __mingw_sscanf(noalias _Src: [*c]const u8, noalias _Format: [*c]const u8, ...) c_int;
-pub extern fn __mingw_vsscanf(noalias _Str: [*c]const u8, noalias Format: [*c]const u8, argp: va_list) c_int;
+pub extern fn __mingw_vsscanf(noalias _Str: [*c]const u8,
+noalias Format: [*c]const u8, argp: va_list) c_int;
 pub extern fn __mingw_scanf(noalias _Format: [*c]const u8, ...) c_int;
 pub extern fn __mingw_vscanf(noalias Format: [*c]const u8, argp: va_list) c_int;
 pub extern fn __mingw_fscanf(noalias _File: [*c]FILE, noalias _Format: [*c]const u8, ...) c_int;
-pub extern fn __mingw_vfscanf(noalias fp: [*c]FILE, noalias Format: [*c]const u8, argp: va_list) c_int;
-pub extern fn __mingw_vsnprintf(noalias _DstBuf: [*c]u8, _MaxCount: usize, noalias _Format: [*c]const u8, _ArgList: va_list) c_int;
-pub extern fn __mingw_snprintf(noalias s: [*c]u8, n: usize, noalias format: [*c]const u8, ...) c_int;
+pub extern fn __mingw_vfscanf(noalias fp: [*c]FILE,
+noalias Format: [*c]const u8, argp: va_list) c_int;
+pub extern fn __mingw_vsnprintf(noalias _DstBuf: [*c]u8,
+_MaxCount: usize, noalias _Format: [*c]const u8, _ArgList: va_list) c_int;
+pub extern fn __mingw_snprintf(noalias s: [*c]u8, n: usize,
+noalias format: [*c]const u8, ...) c_int;
 pub extern fn __mingw_printf(noalias [*c]const u8, ...) c_int;
 pub extern fn __mingw_vprintf(noalias [*c]const u8, va_list) c_int;
 pub extern fn __mingw_fprintf(noalias [*c]FILE, noalias [*c]const u8, ...) c_int;
@@ -532,35 +585,60 @@ pub extern fn __mingw_sprintf(noalias [*c]u8, noalias [*c]const u8, ...) c_int;
 pub extern fn __mingw_vsprintf(noalias [*c]u8, noalias [*c]const u8, va_list) c_int;
 pub extern fn __mingw_asprintf(noalias [*c][*c]u8, noalias [*c]const u8, ...) c_int;
 pub extern fn __mingw_vasprintf(noalias [*c][*c]u8, noalias [*c]const u8, va_list) c_int;
-pub const __ms_sscanf = @extern(*const fn (noalias _Src: [*c]const u8, noalias _Format: [*c]const u8, ...) callconv(.c) c_int, .{ .name = "sscanf" });
-pub const __ms_vsscanf = @extern(*const fn (noalias _Str: [*c]const u8, noalias _Format: [*c]const u8, argp: va_list) callconv(.c) c_int, .{ .name = "vsscanf" });
-pub const __ms_scanf = @extern(*const fn (noalias _Format: [*c]const u8, ...) callconv(.c) c_int, .{ .name = "scanf" });
-pub const __ms_vscanf = @extern(*const fn (noalias _Format: [*c]const u8, argp: va_list) callconv(.c) c_int, .{ .name = "vscanf" });
-pub const __ms_fscanf = @extern(*const fn (noalias _File: [*c]FILE, noalias _Format: [*c]const u8, ...) callconv(.c) c_int, .{ .name = "fscanf" });
-pub const __ms_vfscanf = @extern(*const fn (noalias _File: [*c]FILE, noalias _Format: [*c]const u8, argp: va_list) callconv(.c) c_int, .{ .name = "vfscanf" });
-pub const __ms_printf = @extern(*const fn (noalias [*c]const u8, ...) callconv(.c) c_int, .{ .name = "printf" });
-pub const __ms_vprintf = @extern(*const fn (noalias [*c]const u8, va_list) callconv(.c) c_int, .{ .name = "vprintf" });
-pub const __ms_fprintf = @extern(*const fn (noalias [*c]FILE, noalias [*c]const u8, ...) callconv(.c) c_int, .{ .name = "fprintf" });
-pub const __ms_vfprintf = @extern(*const fn (noalias [*c]FILE, noalias [*c]const u8, va_list) callconv(.c) c_int, .{ .name = "vfprintf" });
-pub const __ms_sprintf = @extern(*const fn (noalias [*c]u8, noalias [*c]const u8, ...) callconv(.c) c_int, .{ .name = "sprintf" });
-pub const __ms_vsprintf = @extern(*const fn (noalias [*c]u8, noalias [*c]const u8, va_list) callconv(.c) c_int, .{ .name = "vsprintf" });
-pub const __ms_snprintf = @extern(*const fn (noalias [*c]u8, usize, noalias [*c]const u8, ...) callconv(.c) c_int, .{ .name = "snprintf" });
-pub const __ms_vsnprintf = @extern(*const fn (noalias [*c]u8, usize, noalias [*c]const u8, va_list) callconv(.c) c_int, .{ .name = "vsnprintf" });
-pub extern fn __stdio_common_vsprintf(options: c_ulonglong, str: [*c]u8, len: usize, format: [*c]const u8, locale: _locale_t, valist: va_list) c_int;
-pub extern fn __stdio_common_vfprintf(options: c_ulonglong, file: [*c]FILE, format: [*c]const u8, locale: _locale_t, valist: va_list) c_int;
-pub extern fn __stdio_common_vsscanf(options: c_ulonglong, input: [*c]const u8, length: usize, format: [*c]const u8, locale: _locale_t, valist: va_list) c_int;
-pub extern fn __stdio_common_vfscanf(options: c_ulonglong, file: [*c]FILE, format: [*c]const u8, locale: _locale_t, valist: va_list) c_int;
+pub const __ms_sscanf = @extern(*const fn (noalias _Src: [*c]const u8, noalias _Format: [*c]const u8, ...) callconv(.c) c_int,
+.{ .name = "sscanf" });
+pub const __ms_vsscanf = @extern(*const fn (noalias _Str: [*c]const u8, noalias _Format: [*c]const u8, argp: va_list) callconv(.c) c_int,
+.{ .name = "vsscanf" });
+pub const __ms_scanf = @extern(*const fn (noalias _Format: [*c]const u8, ...) callconv(.c) c_int,
+.{ .name = "scanf" });
+pub const __ms_vscanf = @extern(*const fn (noalias _Format: [*c]const u8, argp: va_list) callconv(.c) c_int,
+.{ .name = "vscanf" });
+pub const __ms_fscanf = @extern(*const fn (noalias _File: [*c]FILE, noalias _Format: [*c]const u8, ...) callconv(.c) c_int,
+.{ .name = "fscanf" });
+pub const __ms_vfscanf = @extern(*const fn (noalias _File: [*c]FILE, noalias _Format: [*c]const u8, argp: va_list) callconv(.c) c_int,
+.{ .name = "vfscanf" });
+pub const __ms_printf = @extern(*const fn (noalias [*c]const u8, ...) callconv(.c) c_int,
+.{ .name = "printf" });
+pub const __ms_vprintf = @extern(*const fn (noalias [*c]const u8, va_list) callconv(.c) c_int,
+.{ .name = "vprintf" });
+pub const __ms_fprintf = @extern(*const fn (noalias [*c]FILE, noalias [*c]const u8, ...) callconv(.c) c_int,
+.{ .name = "fprintf" });
+pub const __ms_vfprintf = @extern(*const fn (noalias [*c]FILE, noalias [*c]const u8, va_list) callconv(.c) c_int,
+.{ .name = "vfprintf" });
+pub const __ms_sprintf = @extern(*const fn (noalias [*c]u8, noalias [*c]const u8, ...) callconv(.c) c_int,
+.{ .name = "sprintf" });
+pub const __ms_vsprintf = @extern(*const fn (noalias [*c]u8, noalias [*c]const u8, va_list) callconv(.c) c_int,
+.{ .name = "vsprintf" });
+pub const __ms_snprintf = @extern(*const fn (noalias [*c]u8, usize, noalias [*c]const u8, ...) callconv(.c) c_int,
+.{ .name = "snprintf" });
+pub const __ms_vsnprintf = @extern(*const fn (noalias [*c]u8, usize, noalias [*c]const u8, va_list) callconv(.c) c_int,
+.{ .name = "vsnprintf" });
+pub extern fn __stdio_common_vsprintf(options: c_ulonglong,
+str: [*c]u8, len: usize, format: [*c]const u8, locale: _locale_t,
+valist: va_list) c_int;
+pub extern fn __stdio_common_vfprintf(options: c_ulonglong,
+file: [*c]FILE, format: [*c]const u8, locale: _locale_t,
+valist: va_list) c_int;
+pub extern fn __stdio_common_vsscanf(options: c_ulonglong,
+input: [*c]const u8, length: usize, format: [*c]const u8,
+locale: _locale_t, valist: va_list) c_int;
+pub extern fn __stdio_common_vfscanf(options: c_ulonglong,
+file: [*c]FILE, format: [*c]const u8, locale: _locale_t,
+valist: va_list) c_int;
 pub extern fn fprintf(noalias _File: [*c]FILE, noalias _Format: [*c]const u8, ...) c_int;
 pub extern fn printf(noalias _Format: [*c]const u8, ...) c_int;
 pub extern fn sprintf(noalias _Dest: [*c]u8, noalias _Format: [*c]const u8, ...) c_int;
-pub extern fn vfprintf(noalias _File: [*c]FILE, noalias _Format: [*c]const u8, _ArgList: va_list) c_int;
+pub extern fn vfprintf(noalias _File: [*c]FILE, noalias _Format: [*c]const u8,
+_ArgList: va_list) c_int;
 pub extern fn vprintf(noalias _Format: [*c]const u8, _ArgList: va_list) c_int;
 pub extern fn vsprintf(noalias _Dest: [*c]u8, noalias _Format: [*c]const u8, _Args: va_list) c_int;
 pub extern fn fscanf(noalias _File: [*c]FILE, noalias _Format: [*c]const u8, ...) c_int;
 pub extern fn scanf(noalias _Format: [*c]const u8, ...) c_int;
 pub extern fn sscanf(noalias _Src: [*c]const u8, noalias _Format: [*c]const u8, ...) c_int;
-pub extern fn vfscanf(__stream: [*c]FILE, __format: [*c]const u8, __local_argv: __builtin_va_list) c_int;
-pub extern fn vsscanf(noalias __source: [*c]const u8, noalias __format: [*c]const u8, __local_argv: __builtin_va_list) c_int;
+pub extern fn vfscanf(__stream: [*c]FILE, __format: [*c]const u8,
+__local_argv: __builtin_va_list) c_int;
+pub extern fn vsscanf(noalias __source: [*c]const u8,
+noalias __format: [*c]const u8, __local_argv: __builtin_va_list) c_int;
 pub extern fn vscanf(__format: [*c]const u8, __local_argv: __builtin_va_list) c_int;
 pub extern fn _filbuf(_File: [*c]FILE) c_int;
 pub extern fn _flsbuf(_Ch: c_int, _File: [*c]FILE) c_int;
@@ -585,9 +663,12 @@ pub extern fn fopen64(noalias filename: [*c]const u8, noalias mode: [*c]const u8
 pub extern fn fputc(_Ch: c_int, _File: [*c]FILE) c_int;
 pub extern fn _fputchar(_Ch: c_int) c_int;
 pub extern fn fputs(noalias _Str: [*c]const u8, noalias _File: [*c]FILE) c_int;
-pub extern fn fread(noalias _DstBuf: ?*anyopaque, _ElementSize: usize, _Count: usize, noalias _File: [*c]FILE) usize;
-pub extern fn freopen(noalias _Filename: [*c]const u8, noalias _Mode: [*c]const u8, noalias _File: [*c]FILE) [*c]FILE;
-pub extern fn freopen64(noalias _Filename: [*c]const u8, noalias _Mode: [*c]const u8, noalias _File: [*c]FILE) [*c]FILE;
+pub extern fn fread(noalias _DstBuf: ?*anyopaque, _ElementSize: usize,
+_Count: usize, noalias _File: [*c]FILE) usize;
+pub extern fn freopen(noalias _Filename: [*c]const u8,
+noalias _Mode: [*c]const u8, noalias _File: [*c]FILE) [*c]FILE;
+pub extern fn freopen64(noalias _Filename: [*c]const u8,
+noalias _Mode: [*c]const u8, noalias _File: [*c]FILE) [*c]FILE;
 pub extern fn fsetpos(_File: [*c]FILE, _Pos: [*c]const fpos_t) c_int;
 pub extern fn fsetpos64(_File: [*c]FILE, _Pos: [*c]const fpos_t) c_int;
 pub extern fn fseek(_File: [*c]FILE, _Offset: c_long, _Origin: c_int) c_int;
@@ -598,7 +679,8 @@ pub extern fn fseeko(_File: [*c]FILE, _Offset: _off_t, _Origin: c_int) c_int;
 pub extern fn fseeko64(_File: [*c]FILE, _Offset: _off64_t, _Origin: c_int) c_int;
 pub extern fn ftello(_File: [*c]FILE) _off_t;
 pub extern fn ftello64(_File: [*c]FILE) _off64_t;
-pub extern fn fwrite(noalias _Str: ?*const anyopaque, _Size: usize, _Count: usize, noalias _File: [*c]FILE) usize;
+pub extern fn fwrite(noalias _Str: ?*const anyopaque,
+_Size: usize, _Count: usize, noalias _File: [*c]FILE) usize;
 pub extern fn getc(_File: [*c]FILE) c_int;
 pub extern fn getchar() c_int;
 pub extern fn _getmaxstdio() c_int;
@@ -617,67 +699,112 @@ pub extern fn setbuf(noalias _File: [*c]FILE, noalias _Buffer: [*c]u8) void;
 pub extern fn _setmaxstdio(_Max: c_int) c_int;
 pub extern fn _set_output_format(_Format: c_uint) c_uint;
 pub extern fn _get_output_format() c_uint;
-pub extern fn setvbuf(noalias _File: [*c]FILE, noalias _Buf: [*c]u8, _Mode: c_int, _Size: usize) c_int;
+pub extern fn setvbuf(noalias _File: [*c]FILE, noalias _Buf: [*c]u8,
+_Mode: c_int, _Size: usize) c_int;
 pub extern fn _scprintf(noalias _Format: [*c]const u8, ...) c_int;
-pub extern fn _snscanf(noalias _Src: [*c]const u8, _MaxCount: usize, noalias _Format: [*c]const u8, ...) c_int;
+pub extern fn _snscanf(noalias _Src: [*c]const u8, _MaxCount: usize,
+noalias _Format: [*c]const u8, ...) c_int;
 pub extern fn _vscprintf(noalias _Format: [*c]const u8, _ArgList: va_list) c_int;
 pub extern fn tmpfile() [*c]FILE;
 pub extern fn tmpfile64() [*c]FILE;
 pub extern fn tmpnam(_Buffer: [*c]u8) [*c]u8;
 pub extern fn ungetc(_Ch: c_int, _File: [*c]FILE) c_int;
-pub extern fn _vsnprintf(noalias _Dest: [*c]u8, _Count: usize, noalias _Format: [*c]const u8, _Args: va_list) c_int;
-pub extern fn _snprintf(noalias _Dest: [*c]u8, _Count: usize, noalias _Format: [*c]const u8, ...) c_int;
-pub extern fn vsnprintf(noalias __stream: [*c]u8, __n: usize, noalias __format: [*c]const u8, __local_argv: va_list) c_int;
-pub extern fn snprintf(noalias __stream: [*c]u8, __n: usize, noalias __format: [*c]const u8, ...) c_int;
+pub extern fn _vsnprintf(noalias _Dest: [*c]u8, _Count: usize,
+noalias _Format: [*c]const u8, _Args: va_list) c_int;
+pub extern fn _snprintf(noalias _Dest: [*c]u8, _Count: usize,
+noalias _Format: [*c]const u8, ...) c_int;
+pub extern fn vsnprintf(noalias __stream: [*c]u8, __n: usize,
+noalias __format: [*c]const u8, __local_argv: va_list) c_int;
+pub extern fn snprintf(noalias __stream: [*c]u8, __n: usize,
+noalias __format: [*c]const u8, ...) c_int;
 pub extern fn _set_printf_count_output(_Value: c_int) c_int;
 pub extern fn _get_printf_count_output() c_int;
-pub extern fn __mingw_swscanf(noalias _Src: [*c]const wchar_t, noalias _Format: [*c]const wchar_t, ...) c_int;
-pub extern fn __mingw_vswscanf(noalias _Str: [*c]const wchar_t, noalias Format: [*c]const wchar_t, argp: va_list) c_int;
+pub extern fn __mingw_swscanf(noalias _Src: [*c]const wchar_t,
+noalias _Format: [*c]const wchar_t, ...) c_int;
+pub extern fn __mingw_vswscanf(noalias _Str: [*c]const wchar_t,
+noalias Format: [*c]const wchar_t, argp: va_list) c_int;
 pub extern fn __mingw_wscanf(noalias _Format: [*c]const wchar_t, ...) c_int;
 pub extern fn __mingw_vwscanf(noalias Format: [*c]const wchar_t, argp: va_list) c_int;
-pub extern fn __mingw_fwscanf(noalias _File: [*c]FILE, noalias _Format: [*c]const wchar_t, ...) c_int;
-pub extern fn __mingw_vfwscanf(noalias fp: [*c]FILE, noalias Format: [*c]const wchar_t, argp: va_list) c_int;
-pub extern fn __mingw_fwprintf(noalias _File: [*c]FILE, noalias _Format: [*c]const wchar_t, ...) c_int;
+pub extern fn __mingw_fwscanf(noalias _File: [*c]FILE,
+noalias _Format: [*c]const wchar_t, ...) c_int;
+pub extern fn __mingw_vfwscanf(noalias fp: [*c]FILE,
+noalias Format: [*c]const wchar_t, argp: va_list) c_int;
+pub extern fn __mingw_fwprintf(noalias _File: [*c]FILE,
+noalias _Format: [*c]const wchar_t, ...) c_int;
 pub extern fn __mingw_wprintf(noalias _Format: [*c]const wchar_t, ...) c_int;
-pub extern fn __mingw_vfwprintf(noalias _File: [*c]FILE, noalias _Format: [*c]const wchar_t, _ArgList: va_list) c_int;
+pub extern fn __mingw_vfwprintf(noalias _File: [*c]FILE,
+noalias _Format: [*c]const wchar_t, _ArgList: va_list) c_int;
 pub extern fn __mingw_vwprintf(noalias _Format: [*c]const wchar_t, _ArgList: va_list) c_int;
-pub extern fn __mingw_snwprintf(noalias s: [*c]wchar_t, n: usize, noalias format: [*c]const wchar_t, ...) c_int;
-pub extern fn __mingw_vsnwprintf(noalias [*c]wchar_t, usize, noalias [*c]const wchar_t, va_list) c_int;
+pub extern fn __mingw_snwprintf(noalias s: [*c]wchar_t,
+n: usize, noalias format: [*c]const wchar_t, ...) c_int;
+pub extern fn __mingw_vsnwprintf(noalias [*c]wchar_t,
+usize, noalias [*c]const wchar_t, va_list) c_int;
 pub extern fn __mingw_swprintf(noalias [*c]wchar_t, usize, noalias [*c]const wchar_t, ...) c_int;
-pub extern fn __mingw_vswprintf(noalias [*c]wchar_t, usize, noalias [*c]const wchar_t, va_list) c_int;
-pub const __ms_swscanf = @extern(*const fn (noalias _Src: [*c]const wchar_t, noalias _Format: [*c]const wchar_t, ...) callconv(.c) c_int, .{ .name = "swscanf" });
-pub const __ms_vswscanf = @extern(*const fn (noalias _Src: [*c]const wchar_t, noalias _Format: [*c]const wchar_t, va_list) callconv(.c) c_int, .{ .name = "vswscanf" });
-pub const __ms_wscanf = @extern(*const fn (noalias _Format: [*c]const wchar_t, ...) callconv(.c) c_int, .{ .name = "wscanf" });
-pub const __ms_vwscanf = @extern(*const fn (noalias _Format: [*c]const wchar_t, va_list) callconv(.c) c_int, .{ .name = "vwscanf" });
-pub const __ms_fwscanf = @extern(*const fn (noalias _File: [*c]FILE, noalias _Format: [*c]const wchar_t, ...) callconv(.c) c_int, .{ .name = "fwscanf" });
-pub const __ms_vfwscanf = @extern(*const fn (noalias _File: [*c]FILE, noalias _Format: [*c]const wchar_t, va_list) callconv(.c) c_int, .{ .name = "vfwscanf" });
+pub extern fn __mingw_vswprintf(noalias [*c]wchar_t,
+usize, noalias [*c]const wchar_t, va_list) c_int;
+pub const __ms_swscanf = @extern(*const fn (noalias _Src: [*c]const wchar_t, noalias _Format: [*c]const wchar_t, ...) callconv(.c) c_int,
+.{ .name = "swscanf" });
+pub const __ms_vswscanf = @extern(*const fn (noalias _Src: [*c]const wchar_t, noalias _Format: [*c]const wchar_t, va_list) callconv(.c) c_int,
+.{ .name = "vswscanf" });
+pub const __ms_wscanf = @extern(*const fn (noalias _Format: [*c]const wchar_t, ...) callconv(.c) c_int,
+.{ .name = "wscanf" });
+pub const __ms_vwscanf = @extern(*const fn (noalias _Format: [*c]const wchar_t, va_list) callconv(.c) c_int,
+.{ .name = "vwscanf" });
+pub const __ms_fwscanf = @extern(*const fn (noalias _File: [*c]FILE, noalias _Format: [*c]const wchar_t, ...) callconv(.c) c_int,
+.{ .name = "fwscanf" });
+pub const __ms_vfwscanf = @extern(*const fn (noalias _File: [*c]FILE, noalias _Format: [*c]const wchar_t, va_list) callconv(.c) c_int,
+.{ .name = "vfwscanf" });
 pub extern fn __ms_fwprintf(noalias _File: [*c]FILE, noalias _Format: [*c]const wchar_t, ...) c_int;
-pub const __ms_wprintf = @extern(*const fn (noalias _Format: [*c]const wchar_t, ...) callconv(.c) c_int, .{ .name = "wprintf" });
-pub const __ms_vfwprintf = @extern(*const fn (noalias _File: [*c]FILE, noalias _Format: [*c]const wchar_t, _ArgList: va_list) callconv(.c) c_int, .{ .name = "vfwprintf" });
-pub const __ms_vwprintf = @extern(*const fn (noalias _Format: [*c]const wchar_t, _ArgList: va_list) callconv(.c) c_int, .{ .name = "vwprintf" });
-pub const __ms_swprintf = @extern(*const fn (noalias [*c]wchar_t, usize, noalias [*c]const wchar_t, ...) callconv(.c) c_int, .{ .name = "swprintf" });
-pub const __ms_vswprintf = @extern(*const fn (noalias [*c]wchar_t, usize, noalias [*c]const wchar_t, va_list) callconv(.c) c_int, .{ .name = "vswprintf" });
-pub const __ms_snwprintf = @extern(*const fn (noalias [*c]wchar_t, usize, noalias [*c]const wchar_t, ...) callconv(.c) c_int, .{ .name = "snwprintf" });
-pub const __ms_vsnwprintf = @extern(*const fn (noalias [*c]wchar_t, usize, noalias [*c]const wchar_t, va_list) callconv(.c) c_int, .{ .name = "vsnwprintf" });
-pub extern fn __stdio_common_vswprintf(options: c_ulonglong, str: [*c]wchar_t, len: usize, format: [*c]const wchar_t, locale: _locale_t, valist: va_list) c_int;
-pub extern fn __stdio_common_vfwprintf(options: c_ulonglong, file: [*c]FILE, format: [*c]const wchar_t, locale: _locale_t, valist: va_list) c_int;
-pub extern fn __stdio_common_vswscanf(options: c_ulonglong, input: [*c]const wchar_t, length: usize, format: [*c]const wchar_t, locale: _locale_t, valist: va_list) c_int;
-pub extern fn __stdio_common_vfwscanf(options: c_ulonglong, file: [*c]FILE, format: [*c]const wchar_t, locale: _locale_t, valist: va_list) c_int;
+pub const __ms_wprintf = @extern(*const fn (noalias _Format: [*c]const wchar_t, ...) callconv(.c) c_int,
+.{ .name = "wprintf" });
+pub const __ms_vfwprintf = @extern(*const fn (noalias _File: [*c]FILE, noalias _Format: [*c]const wchar_t, _ArgList: va_list) callconv(.c) c_int,
+.{ .name = "vfwprintf" });
+pub const __ms_vwprintf = @extern(*const fn (noalias _Format: [*c]const wchar_t, _ArgList: va_list) callconv(.c) c_int,
+.{ .name = "vwprintf" });
+pub const __ms_swprintf = @extern(*const fn (noalias [*c]wchar_t, usize, noalias [*c]const wchar_t, ...) callconv(.c) c_int,
+.{ .name = "swprintf" });
+pub const __ms_vswprintf = @extern(*const fn (noalias [*c]wchar_t, usize, noalias [*c]const wchar_t, va_list) callconv(.c) c_int,
+.{ .name = "vswprintf" });
+pub const __ms_snwprintf = @extern(*const fn (noalias [*c]wchar_t, usize, noalias [*c]const wchar_t, ...) callconv(.c) c_int,
+.{ .name = "snwprintf" });
+pub const __ms_vsnwprintf = @extern(*const fn (noalias [*c]wchar_t, usize, noalias [*c]const wchar_t, va_list) callconv(.c) c_int,
+.{ .name = "vsnwprintf" });
+pub extern fn __stdio_common_vswprintf(options: c_ulonglong,
+str: [*c]wchar_t, len: usize, format: [*c]const wchar_t,
+locale: _locale_t, valist: va_list) c_int;
+pub extern fn __stdio_common_vfwprintf(options: c_ulonglong,
+file: [*c]FILE, format: [*c]const wchar_t, locale: _locale_t,
+valist: va_list) c_int;
+pub extern fn __stdio_common_vswscanf(options: c_ulonglong,
+input: [*c]const wchar_t, length: usize, format: [*c]const wchar_t,
+locale: _locale_t, valist: va_list) c_int;
+pub extern fn __stdio_common_vfwscanf(options: c_ulonglong,
+file: [*c]FILE, format: [*c]const wchar_t, locale: _locale_t,
+valist: va_list) c_int;
 pub extern fn fwscanf(noalias _File: [*c]FILE, noalias _Format: [*c]const wchar_t, ...) c_int;
-pub extern fn swscanf(noalias _Src: [*c]const wchar_t, noalias _Format: [*c]const wchar_t, ...) c_int;
+pub extern fn swscanf(noalias _Src: [*c]const wchar_t,
+noalias _Format: [*c]const wchar_t, ...) c_int;
 pub extern fn wscanf(noalias _Format: [*c]const wchar_t, ...) c_int;
-pub extern fn vfwscanf(__stream: [*c]FILE, __format: [*c]const wchar_t, __local_argv: va_list) c_int;
-pub extern fn vswscanf(noalias __source: [*c]const wchar_t, noalias __format: [*c]const wchar_t, __local_argv: va_list) c_int;
+pub extern fn vfwscanf(__stream: [*c]FILE, __format: [*c]const wchar_t,
+__local_argv: va_list) c_int;
+pub extern fn vswscanf(noalias __source: [*c]const wchar_t,
+noalias __format: [*c]const wchar_t, __local_argv: va_list) c_int;
 pub extern fn vwscanf(__format: [*c]const wchar_t, __local_argv: va_list) c_int;
 pub extern fn fwprintf(noalias _File: [*c]FILE, noalias _Format: [*c]const wchar_t, ...) c_int;
 pub extern fn wprintf(noalias _Format: [*c]const wchar_t, ...) c_int;
-pub extern fn vfwprintf(noalias _File: [*c]FILE, noalias _Format: [*c]const wchar_t, _ArgList: va_list) c_int;
+pub extern fn vfwprintf(noalias _File: [*c]FILE, noalias _Format: [*c]const wchar_t,
+_ArgList: va_list) c_int;
 pub extern fn vwprintf(noalias _Format: [*c]const wchar_t, _ArgList: va_list) c_int;
-pub extern fn swprintf(noalias _Dest: [*c]wchar_t, _Count: usize, noalias _Format: [*c]const wchar_t, ...) c_int;
-pub extern fn vswprintf(noalias _Dest: [*c]wchar_t, _Count: usize, noalias _Format: [*c]const wchar_t, _Args: va_list) c_int;
-pub extern fn snwprintf(noalias s: [*c]wchar_t, n: usize, noalias format: [*c]const wchar_t, ...) c_int;
-pub extern fn vsnwprintf(noalias s: [*c]wchar_t, n: usize, noalias format: [*c]const wchar_t, arg: va_list) c_int;
-pub extern fn _wfsopen(_Filename: [*c]const wchar_t, _Mode: [*c]const wchar_t, _ShFlag: c_int) [*c]FILE;
+pub extern fn swprintf(noalias _Dest: [*c]wchar_t, _Count: usize,
+noalias _Format: [*c]const wchar_t, ...) c_int;
+pub extern fn vswprintf(noalias _Dest: [*c]wchar_t,
+_Count: usize, noalias _Format: [*c]const wchar_t, _Args: va_list) c_int;
+pub extern fn snwprintf(noalias s: [*c]wchar_t, n: usize,
+noalias format: [*c]const wchar_t, ...) c_int;
+pub extern fn vsnwprintf(noalias s: [*c]wchar_t, n: usize,
+noalias format: [*c]const wchar_t, arg: va_list) c_int;
+pub extern fn _wfsopen(_Filename: [*c]const wchar_t,
+_Mode: [*c]const wchar_t, _ShFlag: c_int) [*c]FILE;
 pub extern fn fgetwc(_File: [*c]FILE) wint_t;
 pub extern fn _fgetwchar() wint_t;
 pub extern fn fputwc(_Ch: wchar_t, _File: [*c]FILE) wint_t;
@@ -687,21 +814,29 @@ pub extern fn getwchar() wint_t;
 pub extern fn putwc(_Ch: wchar_t, _File: [*c]FILE) wint_t;
 pub extern fn putwchar(_Ch: wchar_t) wint_t;
 pub extern fn ungetwc(_Ch: wint_t, _File: [*c]FILE) wint_t;
-pub extern fn fgetws(noalias _Dst: [*c]wchar_t, _SizeInWords: c_int, noalias _File: [*c]FILE) [*c]wchar_t;
+pub extern fn fgetws(noalias _Dst: [*c]wchar_t, _SizeInWords: c_int,
+noalias _File: [*c]FILE) [*c]wchar_t;
 pub extern fn fputws(noalias _Str: [*c]const wchar_t, noalias _File: [*c]FILE) c_int;
 pub extern fn _getws(_String: [*c]wchar_t) [*c]wchar_t;
 pub extern fn _putws(_Str: [*c]const wchar_t) c_int;
 pub extern fn _scwprintf(noalias _Format: [*c]const wchar_t, ...) c_int;
-pub extern fn _snwprintf(noalias _Dest: [*c]wchar_t, _Count: usize, noalias _Format: [*c]const wchar_t, ...) c_int;
-pub extern fn _vsnwprintf(noalias _Dest: [*c]wchar_t, _Count: usize, noalias _Format: [*c]const wchar_t, _Args: va_list) c_int;
+pub extern fn _snwprintf(noalias _Dest: [*c]wchar_t,
+_Count: usize, noalias _Format: [*c]const wchar_t, ...) c_int;
+pub extern fn _vsnwprintf(noalias _Dest: [*c]wchar_t,
+_Count: usize, noalias _Format: [*c]const wchar_t, _Args: va_list) c_int;
 pub extern fn _vscwprintf(noalias _Format: [*c]const wchar_t, _ArgList: va_list) c_int;
 pub extern fn _swprintf(noalias _Dest: [*c]wchar_t, noalias _Format: [*c]const wchar_t, ...) c_int;
-pub extern fn _vswprintf(noalias _Dest: [*c]wchar_t, noalias _Format: [*c]const wchar_t, _Args: va_list) c_int;
+pub extern fn _vswprintf(noalias _Dest: [*c]wchar_t,
+noalias _Format: [*c]const wchar_t, _Args: va_list) c_int;
 pub extern fn _wtempnam(_Directory: [*c]const wchar_t, _FilePrefix: [*c]const wchar_t) [*c]wchar_t;
-pub extern fn _snwscanf(noalias _Src: [*c]const wchar_t, _MaxCount: usize, noalias _Format: [*c]const wchar_t, ...) c_int;
+pub extern fn _snwscanf(noalias _Src: [*c]const wchar_t,
+_MaxCount: usize, noalias _Format: [*c]const wchar_t,
+...) c_int;
 pub extern fn _wfdopen(_FileHandle: c_int, _Mode: [*c]const wchar_t) [*c]FILE;
-pub extern fn _wfopen(noalias _Filename: [*c]const wchar_t, noalias _Mode: [*c]const wchar_t) [*c]FILE;
-pub extern fn _wfreopen(noalias _Filename: [*c]const wchar_t, noalias _Mode: [*c]const wchar_t, noalias _OldFile: [*c]FILE) [*c]FILE;
+pub extern fn _wfopen(noalias _Filename: [*c]const wchar_t,
+noalias _Mode: [*c]const wchar_t) [*c]FILE;
+pub extern fn _wfreopen(noalias _Filename: [*c]const wchar_t,
+noalias _Mode: [*c]const wchar_t, noalias _OldFile: [*c]FILE) [*c]FILE;
 pub extern fn _wperror(_ErrMsg: [*c]const wchar_t) void;
 pub extern fn _wpopen(_Command: [*c]const wchar_t, _Mode: [*c]const wchar_t) [*c]FILE;
 pub extern fn _wremove(_Filename: [*c]const wchar_t) c_int;
@@ -717,12 +852,14 @@ pub extern fn _lock_file(_File: [*c]FILE) void;
 pub extern fn _unlock_file(_File: [*c]FILE) void;
 pub extern fn _fclose_nolock(_File: [*c]FILE) c_int;
 pub extern fn _fflush_nolock(_File: [*c]FILE) c_int;
-pub extern fn _fread_nolock(noalias _DstBuf: ?*anyopaque, _ElementSize: usize, _Count: usize, noalias _File: [*c]FILE) usize;
+pub extern fn _fread_nolock(noalias _DstBuf: ?*anyopaque,
+_ElementSize: usize, _Count: usize, noalias _File: [*c]FILE) usize;
 pub extern fn _fseek_nolock(_File: [*c]FILE, _Offset: c_long, _Origin: c_int) c_int;
 pub extern fn _ftell_nolock(_File: [*c]FILE) c_long;
 pub extern fn _fseeki64_nolock(_File: [*c]FILE, _Offset: c_longlong, _Origin: c_int) c_int;
 pub extern fn _ftelli64_nolock(_File: [*c]FILE) c_longlong;
-pub extern fn _fwrite_nolock(noalias _DstBuf: ?*const anyopaque, _Size: usize, _Count: usize, noalias _File: [*c]FILE) usize;
+pub extern fn _fwrite_nolock(noalias _DstBuf: ?*const anyopaque,
+_Size: usize, _Count: usize, noalias _File: [*c]FILE) usize;
 pub extern fn _ungetc_nolock(_Ch: c_int, _File: [*c]FILE) c_int;
 pub extern fn tempnam(_Directory: [*c]const u8, _FilePrefix: [*c]const u8) [*c]u8;
 pub extern fn fcloseall() c_int;
@@ -734,29 +871,55 @@ pub extern fn fputchar(_Ch: c_int) c_int;
 pub extern fn getw(_File: [*c]FILE) c_int;
 pub extern fn putw(_Ch: c_int, _File: [*c]FILE) c_int;
 pub extern fn rmtmp() c_int;
-pub extern fn __mingw_str_wide_utf8(wptr: [*c]const wchar_t, mbptr: [*c][*c]u8, buflen: [*c]usize) c_int;
-pub extern fn __mingw_str_utf8_wide(mbptr: [*c]const u8, wptr: [*c][*c]wchar_t, buflen: [*c]usize) c_int;
+pub extern fn __mingw_str_wide_utf8(wptr: [*c]const wchar_t,
+mbptr: [*c][*c]u8, buflen: [*c]usize) c_int;
+pub extern fn __mingw_str_utf8_wide(mbptr: [*c]const u8,
+wptr: [*c][*c]wchar_t, buflen: [*c]usize) c_int;
 pub extern fn __mingw_str_free(ptr: ?*anyopaque) void;
-pub extern fn _wspawnl(_Mode: c_int, _Filename: [*c]const wchar_t, _ArgList: [*c]const wchar_t, ...) isize;
-pub extern fn _wspawnle(_Mode: c_int, _Filename: [*c]const wchar_t, _ArgList: [*c]const wchar_t, ...) isize;
-pub extern fn _wspawnlp(_Mode: c_int, _Filename: [*c]const wchar_t, _ArgList: [*c]const wchar_t, ...) isize;
-pub extern fn _wspawnlpe(_Mode: c_int, _Filename: [*c]const wchar_t, _ArgList: [*c]const wchar_t, ...) isize;
-pub extern fn _wspawnv(_Mode: c_int, _Filename: [*c]const wchar_t, _ArgList: [*c]const [*c]const wchar_t) isize;
-pub extern fn _wspawnve(_Mode: c_int, _Filename: [*c]const wchar_t, _ArgList: [*c]const [*c]const wchar_t, _Env: [*c]const [*c]const wchar_t) isize;
-pub extern fn _wspawnvp(_Mode: c_int, _Filename: [*c]const wchar_t, _ArgList: [*c]const [*c]const wchar_t) isize;
-pub extern fn _wspawnvpe(_Mode: c_int, _Filename: [*c]const wchar_t, _ArgList: [*c]const [*c]const wchar_t, _Env: [*c]const [*c]const wchar_t) isize;
-pub extern fn _spawnv(_Mode: c_int, _Filename: [*c]const u8, _ArgList: [*c]const [*c]const u8) isize;
-pub extern fn _spawnve(_Mode: c_int, _Filename: [*c]const u8, _ArgList: [*c]const [*c]const u8, _Env: [*c]const [*c]const u8) isize;
-pub extern fn _spawnvp(_Mode: c_int, _Filename: [*c]const u8, _ArgList: [*c]const [*c]const u8) isize;
-pub extern fn _spawnvpe(_Mode: c_int, _Filename: [*c]const u8, _ArgList: [*c]const [*c]const u8, _Env: [*c]const [*c]const u8) isize;
+pub extern fn _wspawnl(_Mode: c_int, _Filename: [*c]const wchar_t,
+_ArgList: [*c]const wchar_t, ...) isize;
+pub extern fn _wspawnle(_Mode: c_int, _Filename: [*c]const wchar_t,
+_ArgList: [*c]const wchar_t, ...) isize;
+pub extern fn _wspawnlp(_Mode: c_int, _Filename: [*c]const wchar_t,
+_ArgList: [*c]const wchar_t, ...) isize;
+pub extern fn _wspawnlpe(_Mode: c_int, _Filename: [*c]const wchar_t,
+_ArgList: [*c]const wchar_t, ...) isize;
+pub extern fn _wspawnv(_Mode: c_int, _Filename: [*c]const wchar_t,
+_ArgList: [*c]const [*c]const wchar_t) isize;
+pub extern fn _wspawnve(_Mode: c_int, _Filename: [*c]const wchar_t,
+_ArgList: [*c]const [*c]const wchar_t, _Env: [*c]const [*c]const wchar_t) isize;
+pub extern fn _wspawnvp(_Mode: c_int, _Filename: [*c]const wchar_t,
+_ArgList: [*c]const [*c]const wchar_t) isize;
+pub extern fn _wspawnvpe(_Mode: c_int, _Filename: [*c]const wchar_t,
+_ArgList: [*c]const [*c]const wchar_t, _Env: [*c]const [*c]const wchar_t) isize;
+pub extern fn _spawnv(_Mode: c_int, _Filename: [*c]const u8,
+_ArgList: [*c]const [*c]const u8) isize;
+pub extern fn _spawnve(_Mode: c_int, _Filename: [*c]const u8,
+_ArgList: [*c]const [*c]const u8, _Env: [*c]const [*c]const u8) isize;
+pub extern fn _spawnvp(_Mode: c_int, _Filename: [*c]const u8,
+_ArgList: [*c]const [*c]const u8) isize;
+pub extern fn _spawnvpe(_Mode: c_int, _Filename: [*c]const u8,
+_ArgList: [*c]const [*c]const u8, _Env: [*c]const [*c]const u8) isize;
 pub extern fn clearerr_s(_File: [*c]FILE) errno_t;
-pub extern fn fread_s(_DstBuf: ?*anyopaque, _DstSize: usize, _ElementSize: usize, _Count: usize, _File: [*c]FILE) usize;
-pub extern fn __stdio_common_vsprintf_s(_Options: c_ulonglong, _Str: [*c]u8, _Len: usize, _Format: [*c]const u8, _Locale: _locale_t, _ArgList: va_list) c_int;
-pub extern fn __stdio_common_vsprintf_p(_Options: c_ulonglong, _Str: [*c]u8, _Len: usize, _Format: [*c]const u8, _Locale: _locale_t, _ArgList: va_list) c_int;
-pub extern fn __stdio_common_vsnprintf_s(_Options: c_ulonglong, _Str: [*c]u8, _Len: usize, _MaxCount: usize, _Format: [*c]const u8, _Locale: _locale_t, _ArgList: va_list) c_int;
-pub extern fn __stdio_common_vfprintf_s(_Options: c_ulonglong, _File: [*c]FILE, _Format: [*c]const u8, _Locale: _locale_t, _ArgList: va_list) c_int;
-pub extern fn __stdio_common_vfprintf_p(_Options: c_ulonglong, _File: [*c]FILE, _Format: [*c]const u8, _Locale: _locale_t, _ArgList: va_list) c_int;
-pub fn _vfscanf_s_l(arg__File: [*c]FILE, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub extern fn fread_s(_DstBuf: ?*anyopaque, _DstSize: usize,
+_ElementSize: usize, _Count: usize, _File: [*c]FILE) usize;
+pub extern fn __stdio_common_vsprintf_s(_Options: c_ulonglong,
+_Str: [*c]u8, _Len: usize, _Format: [*c]const u8, _Locale: _locale_t,
+_ArgList: va_list) c_int;
+pub extern fn __stdio_common_vsprintf_p(_Options: c_ulonglong,
+_Str: [*c]u8, _Len: usize, _Format: [*c]const u8, _Locale: _locale_t,
+_ArgList: va_list) c_int;
+pub extern fn __stdio_common_vsnprintf_s(_Options: c_ulonglong,
+_Str: [*c]u8, _Len: usize, _MaxCount: usize, _Format: [*c]const u8,
+_Locale: _locale_t, _ArgList: va_list) c_int;
+pub extern fn __stdio_common_vfprintf_s(_Options: c_ulonglong,
+_File: [*c]FILE, _Format: [*c]const u8, _Locale: _locale_t,
+_ArgList: va_list) c_int;
+pub extern fn __stdio_common_vfprintf_p(_Options: c_ulonglong,
+_File: [*c]FILE, _Format: [*c]const u8, _Locale: _locale_t,
+_ArgList: va_list) c_int;
+pub fn _vfscanf_s_l(arg__File: [*c]FILE, arg__Format: [*c]const u8,
+arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
     var _File = arg__File;
     _ = &_File;
     var _Format = arg__Format;
@@ -767,7 +930,8 @@ pub fn _vfscanf_s_l(arg__File: [*c]FILE, arg__Format: [*c]const u8, arg__Locale:
     _ = &_ArgList;
     return __stdio_common_vfscanf(1, _File, _Format, _Locale, _ArgList);
 }
-pub fn vfscanf_s(arg__File: [*c]FILE, arg__Format: [*c]const u8, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn vfscanf_s(arg__File: [*c]FILE, arg__Format: [*c]const u8,
+arg__ArgList: va_list) callconv(.c) c_int {
     var _File = arg__File;
     _ = &_File;
     var _Format = arg__Format;
@@ -776,7 +940,8 @@ pub fn vfscanf_s(arg__File: [*c]FILE, arg__Format: [*c]const u8, arg__ArgList: v
     _ = &_ArgList;
     return _vfscanf_s_l(_File, _Format, null, _ArgList);
 }
-pub fn _vscanf_s_l(arg__Format: [*c]const u8, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vscanf_s_l(arg__Format: [*c]const u8, arg__Locale: _locale_t,
+arg__ArgList: va_list) callconv(.c) c_int {
     var _Format = arg__Format;
     _ = &_Format;
     var _Locale = arg__Locale;
@@ -792,14 +957,16 @@ pub fn vscanf_s(arg__Format: [*c]const u8, arg__ArgList: va_list) callconv(.c) c
     _ = &_ArgList;
     return _vfscanf_s_l(__acrt_iob_func(0), _Format, null, _ArgList);
 }
-pub fn _fscanf_s_l(_File: [*c]FILE, _Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) c_int {
+pub fn _fscanf_s_l(_File: [*c]FILE, _Format: [*c]const u8,
+_Locale: _locale_t, ...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
     return __zibra_va__fscanf_s_l(_File, _Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__fscanf_s_l(arg__File: [*c]FILE, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__fscanf_s_l(arg__File: [*c]FILE, arg__Format: [*c]const u8,
+arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _File = arg__File;
     _ = &_File;
     var _Format = arg__Format;
@@ -824,7 +991,8 @@ pub fn fscanf_s(_File: [*c]FILE, _Format: [*c]const u8, ...) callconv(.c) c_int 
     return __zibra_va_fscanf_s(_File, _Format, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va_fscanf_s(arg__File: [*c]FILE, arg__Format: [*c]const u8, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va_fscanf_s(arg__File: [*c]FILE, arg__Format: [*c]const u8,
+arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _File = arg__File;
     _ = &_File;
     var _Format = arg__Format;
@@ -847,7 +1015,8 @@ pub fn _scanf_s_l(_Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) c
     return __zibra_va__scanf_s_l(_Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__scanf_s_l(arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__scanf_s_l(arg__Format: [*c]const u8,
+arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _Format = arg__Format;
     _ = &_Format;
     var _Locale = arg__Locale;
@@ -870,7 +1039,8 @@ pub fn scanf_s(_Format: [*c]const u8, ...) callconv(.c) c_int {
     return __zibra_va_scanf_s(_Format, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va_scanf_s(arg__Format: [*c]const u8, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va_scanf_s(arg__Format: [*c]const u8,
+arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _Format = arg__Format;
     _ = &_Format;
     var __zibra_incoming_varargs = arg___zibra_incoming_varargs;
@@ -884,7 +1054,8 @@ pub fn __zibra_va_scanf_s(arg__Format: [*c]const u8, arg___zibra_incoming_vararg
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn _vfscanf_l(arg__File: [*c]FILE, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vfscanf_l(arg__File: [*c]FILE, arg__Format: [*c]const u8,
+arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
     var _File = arg__File;
     _ = &_File;
     var _Format = arg__Format;
@@ -895,7 +1066,8 @@ pub fn _vfscanf_l(arg__File: [*c]FILE, arg__Format: [*c]const u8, arg__Locale: _
     _ = &_ArgList;
     return __stdio_common_vfscanf(0, _File, _Format, _Locale, _ArgList);
 }
-pub fn _vscanf_l(arg__Format: [*c]const u8, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vscanf_l(arg__Format: [*c]const u8, arg__Locale: _locale_t,
+arg__ArgList: va_list) callconv(.c) c_int {
     var _Format = arg__Format;
     _ = &_Format;
     var _Locale = arg__Locale;
@@ -904,14 +1076,16 @@ pub fn _vscanf_l(arg__Format: [*c]const u8, arg__Locale: _locale_t, arg__ArgList
     _ = &_ArgList;
     return _vfscanf_l(__acrt_iob_func(0), _Format, _Locale, _ArgList);
 }
-pub fn _fscanf_l(_File: [*c]FILE, _Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) c_int {
+pub fn _fscanf_l(_File: [*c]FILE, _Format: [*c]const u8,
+_Locale: _locale_t, ...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
     return __zibra_va__fscanf_l(_File, _Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__fscanf_l(arg__File: [*c]FILE, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__fscanf_l(arg__File: [*c]FILE, arg__Format: [*c]const u8,
+arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _File = arg__File;
     _ = &_File;
     var _Format = arg__Format;
@@ -936,7 +1110,8 @@ pub fn _scanf_l(_Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) c_i
     return __zibra_va__scanf_l(_Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__scanf_l(arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__scanf_l(arg__Format: [*c]const u8,
+arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _Format = arg__Format;
     _ = &_Format;
     var _Locale = arg__Locale;
@@ -952,7 +1127,8 @@ pub fn __zibra_va__scanf_l(arg__Format: [*c]const u8, arg__Locale: _locale_t, ar
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn _vsscanf_s_l(arg__Src: [*c]const u8, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vsscanf_s_l(arg__Src: [*c]const u8, arg__Format: [*c]const u8,
+arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
     var _Src = arg__Src;
     _ = &_Src;
     var _Format = arg__Format;
@@ -961,9 +1137,11 @@ pub fn _vsscanf_s_l(arg__Src: [*c]const u8, arg__Format: [*c]const u8, arg__Loca
     _ = &_Locale;
     var _ArgList = arg__ArgList;
     _ = &_ArgList;
-    return __stdio_common_vsscanf(1, _Src, @bitCast(@as(c_longlong, -@as(c_int, 1))), _Format, _Locale, _ArgList);
+    return __stdio_common_vsscanf(1, _Src, @bitCast(@as(c_longlong, -@as(c_int, 1))),
+    _Format, _Locale, _ArgList);
 }
-pub fn vsscanf_s(arg__Src: [*c]const u8, arg__Format: [*c]const u8, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn vsscanf_s(arg__Src: [*c]const u8, arg__Format: [*c]const u8,
+arg__ArgList: va_list) callconv(.c) c_int {
     var _Src = arg__Src;
     _ = &_Src;
     var _Format = arg__Format;
@@ -972,14 +1150,16 @@ pub fn vsscanf_s(arg__Src: [*c]const u8, arg__Format: [*c]const u8, arg__ArgList
     _ = &_ArgList;
     return _vsscanf_s_l(_Src, _Format, null, _ArgList);
 }
-pub fn _sscanf_s_l(_Src: [*c]const u8, _Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) c_int {
+pub fn _sscanf_s_l(_Src: [*c]const u8, _Format: [*c]const u8,
+_Locale: _locale_t, ...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
     return __zibra_va__sscanf_s_l(_Src, _Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__sscanf_s_l(arg__Src: [*c]const u8, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__sscanf_s_l(arg__Src: [*c]const u8,
+arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _Src = arg__Src;
     _ = &_Src;
     var _Format = arg__Format;
@@ -1004,7 +1184,8 @@ pub fn sscanf_s(_Src: [*c]const u8, _Format: [*c]const u8, ...) callconv(.c) c_i
     return __zibra_va_sscanf_s(_Src, _Format, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va_sscanf_s(arg__Src: [*c]const u8, arg__Format: [*c]const u8, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va_sscanf_s(arg__Src: [*c]const u8, arg__Format: [*c]const u8,
+arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _Src = arg__Src;
     _ = &_Src;
     var _Format = arg__Format;
@@ -1020,7 +1201,8 @@ pub fn __zibra_va_sscanf_s(arg__Src: [*c]const u8, arg__Format: [*c]const u8, ar
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn _vsscanf_l(arg__Src: [*c]const u8, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vsscanf_l(arg__Src: [*c]const u8, arg__Format: [*c]const u8,
+arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
     var _Src = arg__Src;
     _ = &_Src;
     var _Format = arg__Format;
@@ -1029,16 +1211,19 @@ pub fn _vsscanf_l(arg__Src: [*c]const u8, arg__Format: [*c]const u8, arg__Locale
     _ = &_Locale;
     var _ArgList = arg__ArgList;
     _ = &_ArgList;
-    return __stdio_common_vsscanf(0, _Src, @bitCast(@as(c_longlong, -@as(c_int, 1))), _Format, _Locale, _ArgList);
+    return __stdio_common_vsscanf(0, _Src, @bitCast(@as(c_longlong, -@as(c_int, 1))),
+    _Format, _Locale, _ArgList);
 }
-pub fn _sscanf_l(_Src: [*c]const u8, _Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) c_int {
+pub fn _sscanf_l(_Src: [*c]const u8, _Format: [*c]const u8,
+_Locale: _locale_t, ...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
     return __zibra_va__sscanf_l(_Src, _Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__sscanf_l(arg__Src: [*c]const u8, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__sscanf_l(arg__Src: [*c]const u8,
+arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _Src = arg__Src;
     _ = &_Src;
     var _Format = arg__Format;
@@ -1056,14 +1241,17 @@ pub fn __zibra_va__sscanf_l(arg__Src: [*c]const u8, arg__Format: [*c]const u8, a
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn _snscanf_s_l(_Src: [*c]const u8, _MaxCount: usize, _Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) c_int {
+pub fn _snscanf_s_l(_Src: [*c]const u8, _MaxCount: usize,
+_Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
     return __zibra_va__snscanf_s_l(_Src, _MaxCount, _Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__snscanf_s_l(arg__Src: [*c]const u8, arg__MaxCount: usize, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__snscanf_s_l(arg__Src: [*c]const u8,
+arg__MaxCount: usize, arg__Format: [*c]const u8, arg__Locale: _locale_t,
+arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _Src = arg__Src;
     _ = &_Src;
     var _MaxCount = arg__MaxCount;
@@ -1083,14 +1271,16 @@ pub fn __zibra_va__snscanf_s_l(arg__Src: [*c]const u8, arg__MaxCount: usize, arg
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn _snscanf_s(_Src: [*c]const u8, _MaxCount: usize, _Format: [*c]const u8, ...) callconv(.c) c_int {
+pub fn _snscanf_s(_Src: [*c]const u8, _MaxCount: usize,
+_Format: [*c]const u8, ...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
     return __zibra_va__snscanf_s(_Src, _MaxCount, _Format, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__snscanf_s(arg__Src: [*c]const u8, arg__MaxCount: usize, arg__Format: [*c]const u8, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__snscanf_s(arg__Src: [*c]const u8,
+arg__MaxCount: usize, arg__Format: [*c]const u8, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _Src = arg__Src;
     _ = &_Src;
     var _MaxCount = arg__MaxCount;
@@ -1108,14 +1298,17 @@ pub fn __zibra_va__snscanf_s(arg__Src: [*c]const u8, arg__MaxCount: usize, arg__
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn _snscanf_l(_Src: [*c]const u8, _MaxCount: usize, _Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) c_int {
+pub fn _snscanf_l(_Src: [*c]const u8, _MaxCount: usize,
+_Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
     return __zibra_va__snscanf_l(_Src, _MaxCount, _Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__snscanf_l(arg__Src: [*c]const u8, arg__MaxCount: usize, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__snscanf_l(arg__Src: [*c]const u8,
+arg__MaxCount: usize, arg__Format: [*c]const u8, arg__Locale: _locale_t,
+arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _Src = arg__Src;
     _ = &_Src;
     var _MaxCount = arg__MaxCount;
@@ -1135,7 +1328,8 @@ pub fn __zibra_va__snscanf_l(arg__Src: [*c]const u8, arg__MaxCount: usize, arg__
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn _vfprintf_s_l(arg__File: [*c]FILE, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vfprintf_s_l(arg__File: [*c]FILE, arg__Format: [*c]const u8,
+arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
     var _File = arg__File;
     _ = &_File;
     var _Format = arg__Format;
@@ -1144,9 +1338,11 @@ pub fn _vfprintf_s_l(arg__File: [*c]FILE, arg__Format: [*c]const u8, arg__Locale
     _ = &_Locale;
     var _ArgList = arg__ArgList;
     _ = &_ArgList;
-    return __stdio_common_vfprintf_s(__local_stdio_printf_options().*, _File, _Format, _Locale, _ArgList);
+    return __stdio_common_vfprintf_s(__local_stdio_printf_options().*,
+    _File, _Format, _Locale, _ArgList);
 }
-pub fn vfprintf_s(arg__File: [*c]FILE, arg__Format: [*c]const u8, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn vfprintf_s(arg__File: [*c]FILE, arg__Format: [*c]const u8,
+arg__ArgList: va_list) callconv(.c) c_int {
     var _File = arg__File;
     _ = &_File;
     var _Format = arg__Format;
@@ -1155,7 +1351,8 @@ pub fn vfprintf_s(arg__File: [*c]FILE, arg__Format: [*c]const u8, arg__ArgList: 
     _ = &_ArgList;
     return _vfprintf_s_l(_File, _Format, null, _ArgList);
 }
-pub fn _vprintf_s_l(arg__Format: [*c]const u8, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vprintf_s_l(arg__Format: [*c]const u8, arg__Locale: _locale_t,
+arg__ArgList: va_list) callconv(.c) c_int {
     var _Format = arg__Format;
     _ = &_Format;
     var _Locale = arg__Locale;
@@ -1171,14 +1368,16 @@ pub fn vprintf_s(arg__Format: [*c]const u8, arg__ArgList: va_list) callconv(.c) 
     _ = &_ArgList;
     return _vfprintf_s_l(__acrt_iob_func(1), _Format, null, _ArgList);
 }
-pub fn _fprintf_s_l(_File: [*c]FILE, _Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) c_int {
+pub fn _fprintf_s_l(_File: [*c]FILE, _Format: [*c]const u8,
+_Locale: _locale_t, ...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
     return __zibra_va__fprintf_s_l(_File, _Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__fprintf_s_l(arg__File: [*c]FILE, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__fprintf_s_l(arg__File: [*c]FILE,
+arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _File = arg__File;
     _ = &_File;
     var _Format = arg__Format;
@@ -1203,7 +1402,8 @@ pub fn _printf_s_l(_Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) 
     return __zibra_va__printf_s_l(_Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__printf_s_l(arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__printf_s_l(arg__Format: [*c]const u8,
+arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _Format = arg__Format;
     _ = &_Format;
     var _Locale = arg__Locale;
@@ -1226,7 +1426,8 @@ pub fn fprintf_s(_File: [*c]FILE, _Format: [*c]const u8, ...) callconv(.c) c_int
     return __zibra_va_fprintf_s(_File, _Format, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va_fprintf_s(arg__File: [*c]FILE, arg__Format: [*c]const u8, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va_fprintf_s(arg__File: [*c]FILE, arg__Format: [*c]const u8,
+arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _File = arg__File;
     _ = &_File;
     var _Format = arg__Format;
@@ -1249,7 +1450,8 @@ pub fn printf_s(_Format: [*c]const u8, ...) callconv(.c) c_int {
     return __zibra_va_printf_s(_Format, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va_printf_s(arg__Format: [*c]const u8, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va_printf_s(arg__Format: [*c]const u8,
+arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _Format = arg__Format;
     _ = &_Format;
     var __zibra_incoming_varargs = arg___zibra_incoming_varargs;
@@ -1263,7 +1465,8 @@ pub fn __zibra_va_printf_s(arg__Format: [*c]const u8, arg___zibra_incoming_varar
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn _vsnprintf_c_l(arg__DstBuf: [*c]u8, arg__MaxCount: usize, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vsnprintf_c_l(arg__DstBuf: [*c]u8, arg__MaxCount: usize,
+arg__Format: [*c]const u8, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _MaxCount = arg__MaxCount;
@@ -1274,9 +1477,11 @@ pub fn _vsnprintf_c_l(arg__DstBuf: [*c]u8, arg__MaxCount: usize, arg__Format: [*
     _ = &_Locale;
     var _ArgList = arg__ArgList;
     _ = &_ArgList;
-    return __stdio_common_vsprintf(__local_stdio_printf_options().*, _DstBuf, _MaxCount, _Format, _Locale, _ArgList);
+    return __stdio_common_vsprintf(__local_stdio_printf_options().*,
+    _DstBuf, _MaxCount, _Format, _Locale, _ArgList);
 }
-pub fn _vsnprintf_c(arg__DstBuf: [*c]u8, arg__MaxCount: usize, arg__Format: [*c]const u8, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vsnprintf_c(arg__DstBuf: [*c]u8, arg__MaxCount: usize,
+arg__Format: [*c]const u8, arg__ArgList: va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _MaxCount = arg__MaxCount;
@@ -1287,14 +1492,17 @@ pub fn _vsnprintf_c(arg__DstBuf: [*c]u8, arg__MaxCount: usize, arg__Format: [*c]
     _ = &_ArgList;
     return _vsnprintf_c_l(_DstBuf, _MaxCount, _Format, null, _ArgList);
 }
-pub fn _snprintf_c_l(_DstBuf: [*c]u8, _MaxCount: usize, _Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) c_int {
+pub fn _snprintf_c_l(_DstBuf: [*c]u8, _MaxCount: usize,
+_Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
     return __zibra_va__snprintf_c_l(_DstBuf, _MaxCount, _Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__snprintf_c_l(arg__DstBuf: [*c]u8, arg__MaxCount: usize, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__snprintf_c_l(arg__DstBuf: [*c]u8,
+arg__MaxCount: usize, arg__Format: [*c]const u8, arg__Locale: _locale_t,
+arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _MaxCount = arg__MaxCount;
@@ -1314,14 +1522,16 @@ pub fn __zibra_va__snprintf_c_l(arg__DstBuf: [*c]u8, arg__MaxCount: usize, arg__
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn _snprintf_c(_DstBuf: [*c]u8, _MaxCount: usize, _Format: [*c]const u8, ...) callconv(.c) c_int {
+pub fn _snprintf_c(_DstBuf: [*c]u8, _MaxCount: usize,
+_Format: [*c]const u8, ...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
     return __zibra_va__snprintf_c(_DstBuf, _MaxCount, _Format, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__snprintf_c(arg__DstBuf: [*c]u8, arg__MaxCount: usize, arg__Format: [*c]const u8, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__snprintf_c(arg__DstBuf: [*c]u8, arg__MaxCount: usize,
+arg__Format: [*c]const u8, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _MaxCount = arg__MaxCount;
@@ -1339,7 +1549,9 @@ pub fn __zibra_va__snprintf_c(arg__DstBuf: [*c]u8, arg__MaxCount: usize, arg__Fo
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn _vsnprintf_s_l(arg__DstBuf: [*c]u8, arg__DstSize: usize, arg__MaxCount: usize, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vsnprintf_s_l(arg__DstBuf: [*c]u8, arg__DstSize: usize,
+arg__MaxCount: usize, arg__Format: [*c]const u8, arg__Locale: _locale_t,
+arg__ArgList: va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _DstSize = arg__DstSize;
@@ -1352,9 +1564,11 @@ pub fn _vsnprintf_s_l(arg__DstBuf: [*c]u8, arg__DstSize: usize, arg__MaxCount: u
     _ = &_Locale;
     var _ArgList = arg__ArgList;
     _ = &_ArgList;
-    return __stdio_common_vsnprintf_s(__local_stdio_printf_options().*, _DstBuf, _DstSize, _MaxCount, _Format, _Locale, _ArgList);
+    return __stdio_common_vsnprintf_s(__local_stdio_printf_options().*,
+    _DstBuf, _DstSize, _MaxCount, _Format, _Locale, _ArgList);
 }
-pub fn vsnprintf_s(arg__DstBuf: [*c]u8, arg__DstSize: usize, arg__MaxCount: usize, arg__Format: [*c]const u8, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn vsnprintf_s(arg__DstBuf: [*c]u8, arg__DstSize: usize,
+arg__MaxCount: usize, arg__Format: [*c]const u8, arg__ArgList: va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _DstSize = arg__DstSize;
@@ -1367,7 +1581,8 @@ pub fn vsnprintf_s(arg__DstBuf: [*c]u8, arg__DstSize: usize, arg__MaxCount: usiz
     _ = &_ArgList;
     return _vsnprintf_s_l(_DstBuf, _DstSize, _MaxCount, _Format, null, _ArgList);
 }
-pub fn _vsnprintf_s(arg__DstBuf: [*c]u8, arg__DstSize: usize, arg__MaxCount: usize, arg__Format: [*c]const u8, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vsnprintf_s(arg__DstBuf: [*c]u8, arg__DstSize: usize,
+arg__MaxCount: usize, arg__Format: [*c]const u8, arg__ArgList: va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _DstSize = arg__DstSize;
@@ -1380,14 +1595,19 @@ pub fn _vsnprintf_s(arg__DstBuf: [*c]u8, arg__DstSize: usize, arg__MaxCount: usi
     _ = &_ArgList;
     return _vsnprintf_s_l(_DstBuf, _DstSize, _MaxCount, _Format, null, _ArgList);
 }
-pub fn _snprintf_s_l(_DstBuf: [*c]u8, _DstSize: usize, _MaxCount: usize, _Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) c_int {
+pub fn _snprintf_s_l(_DstBuf: [*c]u8, _DstSize: usize,
+_MaxCount: usize, _Format: [*c]const u8, _Locale: _locale_t,
+...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
-    return __zibra_va__snprintf_s_l(_DstBuf, _DstSize, _MaxCount, _Format, _Locale, @ptrCast(__zibra_ap));
+    return __zibra_va__snprintf_s_l(_DstBuf, _DstSize,
+    _MaxCount, _Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__snprintf_s_l(arg__DstBuf: [*c]u8, arg__DstSize: usize, arg__MaxCount: usize, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__snprintf_s_l(arg__DstBuf: [*c]u8,
+arg__DstSize: usize, arg__MaxCount: usize, arg__Format: [*c]const u8,
+arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _DstSize = arg__DstSize;
@@ -1409,14 +1629,16 @@ pub fn __zibra_va__snprintf_s_l(arg__DstBuf: [*c]u8, arg__DstSize: usize, arg__M
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn _snprintf_s(_DstBuf: [*c]u8, _DstSize: usize, _MaxCount: usize, _Format: [*c]const u8, ...) callconv(.c) c_int {
+pub fn _snprintf_s(_DstBuf: [*c]u8, _DstSize: usize,
+_MaxCount: usize, _Format: [*c]const u8, ...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
     return __zibra_va__snprintf_s(_DstBuf, _DstSize, _MaxCount, _Format, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__snprintf_s(arg__DstBuf: [*c]u8, arg__DstSize: usize, arg__MaxCount: usize, arg__Format: [*c]const u8, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__snprintf_s(arg__DstBuf: [*c]u8, arg__DstSize: usize,
+arg__MaxCount: usize, arg__Format: [*c]const u8, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _DstSize = arg__DstSize;
@@ -1436,7 +1658,8 @@ pub fn __zibra_va__snprintf_s(arg__DstBuf: [*c]u8, arg__DstSize: usize, arg__Max
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn _vsprintf_s_l(arg__DstBuf: [*c]u8, arg__DstSize: usize, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vsprintf_s_l(arg__DstBuf: [*c]u8, arg__DstSize: usize,
+arg__Format: [*c]const u8, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _DstSize = arg__DstSize;
@@ -1447,9 +1670,11 @@ pub fn _vsprintf_s_l(arg__DstBuf: [*c]u8, arg__DstSize: usize, arg__Format: [*c]
     _ = &_Locale;
     var _ArgList = arg__ArgList;
     _ = &_ArgList;
-    return __stdio_common_vsprintf_s(__local_stdio_printf_options().*, _DstBuf, _DstSize, _Format, _Locale, _ArgList);
+    return __stdio_common_vsprintf_s(__local_stdio_printf_options().*,
+    _DstBuf, _DstSize, _Format, _Locale, _ArgList);
 }
-pub fn vsprintf_s(arg__DstBuf: [*c]u8, arg__Size: usize, arg__Format: [*c]const u8, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn vsprintf_s(arg__DstBuf: [*c]u8, arg__Size: usize,
+arg__Format: [*c]const u8, arg__ArgList: va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _Size = arg__Size;
@@ -1460,14 +1685,17 @@ pub fn vsprintf_s(arg__DstBuf: [*c]u8, arg__Size: usize, arg__Format: [*c]const 
     _ = &_ArgList;
     return _vsprintf_s_l(_DstBuf, _Size, _Format, null, _ArgList);
 }
-pub fn _sprintf_s_l(_DstBuf: [*c]u8, _DstSize: usize, _Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) c_int {
+pub fn _sprintf_s_l(_DstBuf: [*c]u8, _DstSize: usize,
+_Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
     return __zibra_va__sprintf_s_l(_DstBuf, _DstSize, _Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__sprintf_s_l(arg__DstBuf: [*c]u8, arg__DstSize: usize, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__sprintf_s_l(arg__DstBuf: [*c]u8,
+arg__DstSize: usize, arg__Format: [*c]const u8, arg__Locale: _locale_t,
+arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _DstSize = arg__DstSize;
@@ -1494,7 +1722,8 @@ pub fn sprintf_s(_DstBuf: [*c]u8, _DstSize: usize, _Format: [*c]const u8, ...) c
     return __zibra_va_sprintf_s(_DstBuf, _DstSize, _Format, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va_sprintf_s(arg__DstBuf: [*c]u8, arg__DstSize: usize, arg__Format: [*c]const u8, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va_sprintf_s(arg__DstBuf: [*c]u8, arg__DstSize: usize,
+arg__Format: [*c]const u8, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _DstSize = arg__DstSize;
@@ -1512,7 +1741,8 @@ pub fn __zibra_va_sprintf_s(arg__DstBuf: [*c]u8, arg__DstSize: usize, arg__Forma
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn _vfprintf_p_l(arg__File: [*c]FILE, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vfprintf_p_l(arg__File: [*c]FILE, arg__Format: [*c]const u8,
+arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
     var _File = arg__File;
     _ = &_File;
     var _Format = arg__Format;
@@ -1521,9 +1751,11 @@ pub fn _vfprintf_p_l(arg__File: [*c]FILE, arg__Format: [*c]const u8, arg__Locale
     _ = &_Locale;
     var _ArgList = arg__ArgList;
     _ = &_ArgList;
-    return __stdio_common_vfprintf_p(__local_stdio_printf_options().*, _File, _Format, _Locale, _ArgList);
+    return __stdio_common_vfprintf_p(__local_stdio_printf_options().*,
+    _File, _Format, _Locale, _ArgList);
 }
-pub fn _vfprintf_p(arg__File: [*c]FILE, arg__Format: [*c]const u8, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vfprintf_p(arg__File: [*c]FILE, arg__Format: [*c]const u8,
+arg__ArgList: va_list) callconv(.c) c_int {
     var _File = arg__File;
     _ = &_File;
     var _Format = arg__Format;
@@ -1532,7 +1764,8 @@ pub fn _vfprintf_p(arg__File: [*c]FILE, arg__Format: [*c]const u8, arg__ArgList:
     _ = &_ArgList;
     return _vfprintf_p_l(_File, _Format, null, _ArgList);
 }
-pub fn _vprintf_p_l(arg__Format: [*c]const u8, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vprintf_p_l(arg__Format: [*c]const u8, arg__Locale: _locale_t,
+arg__ArgList: va_list) callconv(.c) c_int {
     var _Format = arg__Format;
     _ = &_Format;
     var _Locale = arg__Locale;
@@ -1548,14 +1781,16 @@ pub fn _vprintf_p(arg__Format: [*c]const u8, arg__ArgList: va_list) callconv(.c)
     _ = &_ArgList;
     return _vfprintf_p_l(__acrt_iob_func(1), _Format, null, _ArgList);
 }
-pub fn _fprintf_p_l(_File: [*c]FILE, _Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) c_int {
+pub fn _fprintf_p_l(_File: [*c]FILE, _Format: [*c]const u8,
+_Locale: _locale_t, ...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
     return __zibra_va__fprintf_p_l(_File, _Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__fprintf_p_l(arg__File: [*c]FILE, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__fprintf_p_l(arg__File: [*c]FILE,
+arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _File = arg__File;
     _ = &_File;
     var _Format = arg__Format;
@@ -1569,7 +1804,8 @@ pub fn __zibra_va__fprintf_p_l(arg__File: [*c]FILE, arg__Format: [*c]const u8, a
     var _Ret: c_int = undefined;
     _ = &_Ret;
     _ArgList = __zibra_incoming_varargs;
-    _Ret = __stdio_common_vfprintf_p(__local_stdio_printf_options().*, _File, _Format, _Locale, _ArgList);
+    _Ret = __stdio_common_vfprintf_p(__local_stdio_printf_options().*,
+    _File, _Format, _Locale, _ArgList);
     _ = @as(c_int, 0);
     return _Ret;
 }
@@ -1580,7 +1816,8 @@ pub fn _fprintf_p(_File: [*c]FILE, _Format: [*c]const u8, ...) callconv(.c) c_in
     return __zibra_va__fprintf_p(_File, _Format, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__fprintf_p(arg__File: [*c]FILE, arg__Format: [*c]const u8, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__fprintf_p(arg__File: [*c]FILE, arg__Format: [*c]const u8,
+arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _File = arg__File;
     _ = &_File;
     var _Format = arg__Format;
@@ -1603,7 +1840,8 @@ pub fn _printf_p_l(_Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) 
     return __zibra_va__printf_p_l(_Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__printf_p_l(arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__printf_p_l(arg__Format: [*c]const u8,
+arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _Format = arg__Format;
     _ = &_Format;
     var _Locale = arg__Locale;
@@ -1626,7 +1864,8 @@ pub fn _printf_p(_Format: [*c]const u8, ...) callconv(.c) c_int {
     return __zibra_va__printf_p(_Format, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__printf_p(arg__Format: [*c]const u8, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__printf_p(arg__Format: [*c]const u8,
+arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _Format = arg__Format;
     _ = &_Format;
     var __zibra_incoming_varargs = arg___zibra_incoming_varargs;
@@ -1640,7 +1879,8 @@ pub fn __zibra_va__printf_p(arg__Format: [*c]const u8, arg___zibra_incoming_vara
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn _vsprintf_p_l(arg__DstBuf: [*c]u8, arg__MaxCount: usize, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vsprintf_p_l(arg__DstBuf: [*c]u8, arg__MaxCount: usize,
+arg__Format: [*c]const u8, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _MaxCount = arg__MaxCount;
@@ -1651,9 +1891,11 @@ pub fn _vsprintf_p_l(arg__DstBuf: [*c]u8, arg__MaxCount: usize, arg__Format: [*c
     _ = &_Locale;
     var _ArgList = arg__ArgList;
     _ = &_ArgList;
-    return __stdio_common_vsprintf_p(__local_stdio_printf_options().*, _DstBuf, _MaxCount, _Format, _Locale, _ArgList);
+    return __stdio_common_vsprintf_p(__local_stdio_printf_options().*,
+    _DstBuf, _MaxCount, _Format, _Locale, _ArgList);
 }
-pub fn _vsprintf_p(arg__Dst: [*c]u8, arg__MaxCount: usize, arg__Format: [*c]const u8, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vsprintf_p(arg__Dst: [*c]u8, arg__MaxCount: usize,
+arg__Format: [*c]const u8, arg__ArgList: va_list) callconv(.c) c_int {
     var _Dst = arg__Dst;
     _ = &_Dst;
     var _MaxCount = arg__MaxCount;
@@ -1664,14 +1906,17 @@ pub fn _vsprintf_p(arg__Dst: [*c]u8, arg__MaxCount: usize, arg__Format: [*c]cons
     _ = &_ArgList;
     return _vsprintf_p_l(_Dst, _MaxCount, _Format, null, _ArgList);
 }
-pub fn _sprintf_p_l(_DstBuf: [*c]u8, _MaxCount: usize, _Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) c_int {
+pub fn _sprintf_p_l(_DstBuf: [*c]u8, _MaxCount: usize,
+_Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
     return __zibra_va__sprintf_p_l(_DstBuf, _MaxCount, _Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__sprintf_p_l(arg__DstBuf: [*c]u8, arg__MaxCount: usize, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__sprintf_p_l(arg__DstBuf: [*c]u8,
+arg__MaxCount: usize, arg__Format: [*c]const u8, arg__Locale: _locale_t,
+arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _MaxCount = arg__MaxCount;
@@ -1698,7 +1943,8 @@ pub fn _sprintf_p(_Dst: [*c]u8, _MaxCount: usize, _Format: [*c]const u8, ...) ca
     return __zibra_va__sprintf_p(_Dst, _MaxCount, _Format, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__sprintf_p(arg__Dst: [*c]u8, arg__MaxCount: usize, arg__Format: [*c]const u8, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__sprintf_p(arg__Dst: [*c]u8, arg__MaxCount: usize,
+arg__Format: [*c]const u8, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _Dst = arg__Dst;
     _ = &_Dst;
     var _MaxCount = arg__MaxCount;
@@ -1716,7 +1962,8 @@ pub fn __zibra_va__sprintf_p(arg__Dst: [*c]u8, arg__MaxCount: usize, arg__Format
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn _vscprintf_p_l(arg__Format: [*c]const u8, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vscprintf_p_l(arg__Format: [*c]const u8, arg__Locale: _locale_t,
+arg__ArgList: va_list) callconv(.c) c_int {
     var _Format = arg__Format;
     _ = &_Format;
     var _Locale = arg__Locale;
@@ -1739,7 +1986,8 @@ pub fn _scprintf_p_l(_Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c
     return __zibra_va__scprintf_p_l(_Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__scprintf_p_l(arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__scprintf_p_l(arg__Format: [*c]const u8,
+arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _Format = arg__Format;
     _ = &_Format;
     var _Locale = arg__Locale;
@@ -1762,7 +2010,8 @@ pub fn _scprintf_p(_Format: [*c]const u8, ...) callconv(.c) c_int {
     return __zibra_va__scprintf_p(_Format, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__scprintf_p(arg__Format: [*c]const u8, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__scprintf_p(arg__Format: [*c]const u8,
+arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _Format = arg__Format;
     _ = &_Format;
     var __zibra_incoming_varargs = arg___zibra_incoming_varargs;
@@ -1776,7 +2025,8 @@ pub fn __zibra_va__scprintf_p(arg__Format: [*c]const u8, arg___zibra_incoming_va
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn _vfprintf_l(arg__File: [*c]FILE, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vfprintf_l(arg__File: [*c]FILE, arg__Format: [*c]const u8,
+arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
     var _File = arg__File;
     _ = &_File;
     var _Format = arg__Format;
@@ -1785,9 +2035,11 @@ pub fn _vfprintf_l(arg__File: [*c]FILE, arg__Format: [*c]const u8, arg__Locale: 
     _ = &_Locale;
     var _ArgList = arg__ArgList;
     _ = &_ArgList;
-    return __stdio_common_vfprintf(__local_stdio_printf_options().*, _File, _Format, _Locale, _ArgList);
+    return __stdio_common_vfprintf(__local_stdio_printf_options().*,
+    _File, _Format, _Locale, _ArgList);
 }
-pub fn _vprintf_l(arg__Format: [*c]const u8, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vprintf_l(arg__Format: [*c]const u8, arg__Locale: _locale_t,
+arg__ArgList: va_list) callconv(.c) c_int {
     var _Format = arg__Format;
     _ = &_Format;
     var _Locale = arg__Locale;
@@ -1796,14 +2048,16 @@ pub fn _vprintf_l(arg__Format: [*c]const u8, arg__Locale: _locale_t, arg__ArgLis
     _ = &_ArgList;
     return _vfprintf_l(__acrt_iob_func(1), _Format, _Locale, _ArgList);
 }
-pub fn _fprintf_l(_File: [*c]FILE, _Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) c_int {
+pub fn _fprintf_l(_File: [*c]FILE, _Format: [*c]const u8,
+_Locale: _locale_t, ...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
     return __zibra_va__fprintf_l(_File, _Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__fprintf_l(arg__File: [*c]FILE, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__fprintf_l(arg__File: [*c]FILE, arg__Format: [*c]const u8,
+arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _File = arg__File;
     _ = &_File;
     var _Format = arg__Format;
@@ -1828,7 +2082,8 @@ pub fn _printf_l(_Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) c_
     return __zibra_va__printf_l(_Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__printf_l(arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__printf_l(arg__Format: [*c]const u8,
+arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _Format = arg__Format;
     _ = &_Format;
     var _Locale = arg__Locale;
@@ -1844,7 +2099,8 @@ pub fn __zibra_va__printf_l(arg__Format: [*c]const u8, arg__Locale: _locale_t, a
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn _vsnprintf_l(arg__DstBuf: [*c]u8, arg__MaxCount: usize, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vsnprintf_l(arg__DstBuf: [*c]u8, arg__MaxCount: usize,
+arg__Format: [*c]const u8, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _MaxCount = arg__MaxCount;
@@ -1857,14 +2113,16 @@ pub fn _vsnprintf_l(arg__DstBuf: [*c]u8, arg__MaxCount: usize, arg__Format: [*c]
     _ = &_ArgList;
     return __stdio_common_vsprintf(1, _DstBuf, _MaxCount, _Format, _Locale, _ArgList);
 }
-pub fn _snprintf_l(_DstBuf: [*c]u8, _MaxCount: usize, _Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) c_int {
+pub fn _snprintf_l(_DstBuf: [*c]u8, _MaxCount: usize,
+_Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
     return __zibra_va__snprintf_l(_DstBuf, _MaxCount, _Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__snprintf_l(arg__DstBuf: [*c]u8, arg__MaxCount: usize, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__snprintf_l(arg__DstBuf: [*c]u8, arg__MaxCount: usize,
+arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _MaxCount = arg__MaxCount;
@@ -1884,7 +2142,8 @@ pub fn __zibra_va__snprintf_l(arg__DstBuf: [*c]u8, arg__MaxCount: usize, arg__Fo
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn _vsprintf_l(arg__DstBuf: [*c]u8, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vsprintf_l(arg__DstBuf: [*c]u8, arg__Format: [*c]const u8,
+arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _Format = arg__Format;
@@ -1893,16 +2152,19 @@ pub fn _vsprintf_l(arg__DstBuf: [*c]u8, arg__Format: [*c]const u8, arg__Locale: 
     _ = &_Locale;
     var _ArgList = arg__ArgList;
     _ = &_ArgList;
-    return _vsnprintf_l(_DstBuf, @bitCast(@as(c_longlong, -@as(c_int, 1))), _Format, _Locale, _ArgList);
+    return _vsnprintf_l(_DstBuf, @bitCast(@as(c_longlong, -@as(c_int, 1))),
+    _Format, _Locale, _ArgList);
 }
-pub fn _sprintf_l(_DstBuf: [*c]u8, _Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) c_int {
+pub fn _sprintf_l(_DstBuf: [*c]u8, _Format: [*c]const u8,
+_Locale: _locale_t, ...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
     return __zibra_va__sprintf_l(_DstBuf, _Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__sprintf_l(arg__DstBuf: [*c]u8, arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__sprintf_l(arg__DstBuf: [*c]u8, arg__Format: [*c]const u8,
+arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _Format = arg__Format;
@@ -1920,7 +2182,8 @@ pub fn __zibra_va__sprintf_l(arg__DstBuf: [*c]u8, arg__Format: [*c]const u8, arg
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn _vscprintf_l(arg__Format: [*c]const u8, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vscprintf_l(arg__Format: [*c]const u8, arg__Locale: _locale_t,
+arg__ArgList: va_list) callconv(.c) c_int {
     var _Format = arg__Format;
     _ = &_Format;
     var _Locale = arg__Locale;
@@ -1936,7 +2199,8 @@ pub fn _scprintf_l(_Format: [*c]const u8, _Locale: _locale_t, ...) callconv(.c) 
     return __zibra_va__scprintf_l(_Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__scprintf_l(arg__Format: [*c]const u8, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__scprintf_l(arg__Format: [*c]const u8,
+arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _Format = arg__Format;
     _ = &_Format;
     var _Locale = arg__Locale;
@@ -1953,15 +2217,23 @@ pub fn __zibra_va__scprintf_l(arg__Format: [*c]const u8, arg__Locale: _locale_t,
     return _Ret;
 }
 pub extern fn fopen_s(_File: [*c][*c]FILE, _Filename: [*c]const u8, _Mode: [*c]const u8) errno_t;
-pub extern fn freopen_s(_File: [*c][*c]FILE, _Filename: [*c]const u8, _Mode: [*c]const u8, _Stream: [*c]FILE) errno_t;
+pub extern fn freopen_s(_File: [*c][*c]FILE, _Filename: [*c]const u8,
+_Mode: [*c]const u8, _Stream: [*c]FILE) errno_t;
 pub extern fn gets_s([*c]u8, rsize_t) [*c]u8;
 pub extern fn tmpfile_s(_File: [*c][*c]FILE) errno_t;
 pub extern fn tmpnam_s([*c]u8, rsize_t) errno_t;
 pub extern fn _getws_s(_Str: [*c]wchar_t, _SizeInWords: usize) [*c]wchar_t;
-pub extern fn __stdio_common_vswprintf_s(_Options: c_ulonglong, _Str: [*c]wchar_t, _Len: usize, _Format: [*c]const wchar_t, _Locale: _locale_t, _ArgList: va_list) c_int;
-pub extern fn __stdio_common_vsnwprintf_s(_Options: c_ulonglong, _Str: [*c]wchar_t, _Len: usize, _MaxCount: usize, _Format: [*c]const wchar_t, _Locale: _locale_t, _ArgList: va_list) c_int;
-pub extern fn __stdio_common_vfwprintf_s(_Options: c_ulonglong, _File: [*c]FILE, _Format: [*c]const wchar_t, _Locale: _locale_t, _ArgList: va_list) c_int;
-pub fn _vfwscanf_s_l(arg__File: [*c]FILE, arg__Format: [*c]const wchar_t, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub extern fn __stdio_common_vswprintf_s(_Options: c_ulonglong,
+_Str: [*c]wchar_t, _Len: usize, _Format: [*c]const wchar_t,
+_Locale: _locale_t, _ArgList: va_list) c_int;
+pub extern fn __stdio_common_vsnwprintf_s(_Options: c_ulonglong,
+_Str: [*c]wchar_t, _Len: usize, _MaxCount: usize, _Format: [*c]const wchar_t,
+_Locale: _locale_t, _ArgList: va_list) c_int;
+pub extern fn __stdio_common_vfwprintf_s(_Options: c_ulonglong,
+_File: [*c]FILE, _Format: [*c]const wchar_t, _Locale: _locale_t,
+_ArgList: va_list) c_int;
+pub fn _vfwscanf_s_l(arg__File: [*c]FILE, arg__Format: [*c]const wchar_t,
+arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
     var _File = arg__File;
     _ = &_File;
     var _Format = arg__Format;
@@ -1970,9 +2242,11 @@ pub fn _vfwscanf_s_l(arg__File: [*c]FILE, arg__Format: [*c]const wchar_t, arg__L
     _ = &_Locale;
     var _ArgList = arg__ArgList;
     _ = &_ArgList;
-    return __stdio_common_vfwscanf(__local_stdio_scanf_options().* | @as(c_ulonglong, 1), _File, _Format, _Locale, _ArgList);
+    return __stdio_common_vfwscanf(__local_stdio_scanf_options().* | @as(c_ulonglong, 1),
+    _File, _Format, _Locale, _ArgList);
 }
-pub fn vfwscanf_s(arg__File: [*c]FILE, arg__Format: [*c]const wchar_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn vfwscanf_s(arg__File: [*c]FILE, arg__Format: [*c]const wchar_t,
+arg__ArgList: va_list) callconv(.c) c_int {
     var _File = arg__File;
     _ = &_File;
     var _Format = arg__Format;
@@ -1981,7 +2255,8 @@ pub fn vfwscanf_s(arg__File: [*c]FILE, arg__Format: [*c]const wchar_t, arg__ArgL
     _ = &_ArgList;
     return _vfwscanf_s_l(_File, _Format, null, _ArgList);
 }
-pub fn _vwscanf_s_l(arg__Format: [*c]const wchar_t, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vwscanf_s_l(arg__Format: [*c]const wchar_t,
+arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
     var _Format = arg__Format;
     _ = &_Format;
     var _Locale = arg__Locale;
@@ -1997,14 +2272,17 @@ pub fn vwscanf_s(arg__Format: [*c]const wchar_t, arg__ArgList: va_list) callconv
     _ = &_ArgList;
     return _vfwscanf_s_l(__acrt_iob_func(0), _Format, null, _ArgList);
 }
-pub fn _fwscanf_s_l(_File: [*c]FILE, _Format: [*c]const wchar_t, _Locale: _locale_t, ...) callconv(.c) c_int {
+pub fn _fwscanf_s_l(_File: [*c]FILE, _Format: [*c]const wchar_t,
+_Locale: _locale_t, ...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
     return __zibra_va__fwscanf_s_l(_File, _Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__fwscanf_s_l(arg__File: [*c]FILE, arg__Format: [*c]const wchar_t, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__fwscanf_s_l(arg__File: [*c]FILE,
+arg__Format: [*c]const wchar_t, arg__Locale: _locale_t,
+arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _File = arg__File;
     _ = &_File;
     var _Format = arg__Format;
@@ -2029,7 +2307,8 @@ pub fn fwscanf_s(_File: [*c]FILE, _Format: [*c]const wchar_t, ...) callconv(.c) 
     return __zibra_va_fwscanf_s(_File, _Format, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va_fwscanf_s(arg__File: [*c]FILE, arg__Format: [*c]const wchar_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va_fwscanf_s(arg__File: [*c]FILE, arg__Format: [*c]const wchar_t,
+arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _File = arg__File;
     _ = &_File;
     var _Format = arg__Format;
@@ -2052,7 +2331,8 @@ pub fn _wscanf_s_l(_Format: [*c]const wchar_t, _Locale: _locale_t, ...) callconv
     return __zibra_va__wscanf_s_l(_Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__wscanf_s_l(arg__Format: [*c]const wchar_t, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__wscanf_s_l(arg__Format: [*c]const wchar_t,
+arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _Format = arg__Format;
     _ = &_Format;
     var _Locale = arg__Locale;
@@ -2075,7 +2355,8 @@ pub fn wscanf_s(_Format: [*c]const wchar_t, ...) callconv(.c) c_int {
     return __zibra_va_wscanf_s(_Format, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va_wscanf_s(arg__Format: [*c]const wchar_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va_wscanf_s(arg__Format: [*c]const wchar_t,
+arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _Format = arg__Format;
     _ = &_Format;
     var __zibra_incoming_varargs = arg___zibra_incoming_varargs;
@@ -2089,7 +2370,8 @@ pub fn __zibra_va_wscanf_s(arg__Format: [*c]const wchar_t, arg___zibra_incoming_
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn _vswscanf_s_l(arg__Src: [*c]const wchar_t, arg__Format: [*c]const wchar_t, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vswscanf_s_l(arg__Src: [*c]const wchar_t, arg__Format: [*c]const wchar_t,
+arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
     var _Src = arg__Src;
     _ = &_Src;
     var _Format = arg__Format;
@@ -2098,9 +2380,12 @@ pub fn _vswscanf_s_l(arg__Src: [*c]const wchar_t, arg__Format: [*c]const wchar_t
     _ = &_Locale;
     var _ArgList = arg__ArgList;
     _ = &_ArgList;
-    return __stdio_common_vswscanf(__local_stdio_scanf_options().* | @as(c_ulonglong, 1), _Src, @bitCast(@as(c_longlong, -@as(c_int, 1))), _Format, _Locale, _ArgList);
+    return __stdio_common_vswscanf(__local_stdio_scanf_options().* | @as(c_ulonglong, 1),
+    _Src, @bitCast(@as(c_longlong, -@as(c_int, 1))), _Format,
+    _Locale, _ArgList);
 }
-pub fn vswscanf_s(arg__Src: [*c]const wchar_t, arg__Format: [*c]const wchar_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn vswscanf_s(arg__Src: [*c]const wchar_t, arg__Format: [*c]const wchar_t,
+arg__ArgList: va_list) callconv(.c) c_int {
     var _Src = arg__Src;
     _ = &_Src;
     var _Format = arg__Format;
@@ -2109,14 +2394,17 @@ pub fn vswscanf_s(arg__Src: [*c]const wchar_t, arg__Format: [*c]const wchar_t, a
     _ = &_ArgList;
     return _vswscanf_s_l(_Src, _Format, null, _ArgList);
 }
-pub fn _swscanf_s_l(_Src: [*c]const wchar_t, _Format: [*c]const wchar_t, _Locale: _locale_t, ...) callconv(.c) c_int {
+pub fn _swscanf_s_l(_Src: [*c]const wchar_t, _Format: [*c]const wchar_t,
+_Locale: _locale_t, ...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
     return __zibra_va__swscanf_s_l(_Src, _Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__swscanf_s_l(arg__Src: [*c]const wchar_t, arg__Format: [*c]const wchar_t, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__swscanf_s_l(arg__Src: [*c]const wchar_t,
+arg__Format: [*c]const wchar_t, arg__Locale: _locale_t,
+arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _Src = arg__Src;
     _ = &_Src;
     var _Format = arg__Format;
@@ -2141,7 +2429,8 @@ pub fn swscanf_s(_Src: [*c]const wchar_t, _Format: [*c]const wchar_t, ...) callc
     return __zibra_va_swscanf_s(_Src, _Format, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va_swscanf_s(arg__Src: [*c]const wchar_t, arg__Format: [*c]const wchar_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va_swscanf_s(arg__Src: [*c]const wchar_t,
+arg__Format: [*c]const wchar_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _Src = arg__Src;
     _ = &_Src;
     var _Format = arg__Format;
@@ -2157,7 +2446,9 @@ pub fn __zibra_va_swscanf_s(arg__Src: [*c]const wchar_t, arg__Format: [*c]const 
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn _vsnwscanf_s_l(arg__Src: [*c]const wchar_t, arg__MaxCount: usize, arg__Format: [*c]const wchar_t, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vsnwscanf_s_l(arg__Src: [*c]const wchar_t, arg__MaxCount: usize,
+arg__Format: [*c]const wchar_t, arg__Locale: _locale_t,
+arg__ArgList: va_list) callconv(.c) c_int {
     var _Src = arg__Src;
     _ = &_Src;
     var _MaxCount = arg__MaxCount;
@@ -2168,16 +2459,20 @@ pub fn _vsnwscanf_s_l(arg__Src: [*c]const wchar_t, arg__MaxCount: usize, arg__Fo
     _ = &_Locale;
     var _ArgList = arg__ArgList;
     _ = &_ArgList;
-    return __stdio_common_vswscanf(__local_stdio_scanf_options().* | @as(c_ulonglong, 1), _Src, _MaxCount, _Format, _Locale, _ArgList);
+    return __stdio_common_vswscanf(__local_stdio_scanf_options().* | @as(c_ulonglong, 1),
+    _Src, _MaxCount, _Format, _Locale, _ArgList);
 }
-pub fn _snwscanf_s_l(_Src: [*c]const wchar_t, _MaxCount: usize, _Format: [*c]const wchar_t, _Locale: _locale_t, ...) callconv(.c) c_int {
+pub fn _snwscanf_s_l(_Src: [*c]const wchar_t, _MaxCount: usize,
+_Format: [*c]const wchar_t, _Locale: _locale_t, ...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
     return __zibra_va__snwscanf_s_l(_Src, _MaxCount, _Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__snwscanf_s_l(arg__Src: [*c]const wchar_t, arg__MaxCount: usize, arg__Format: [*c]const wchar_t, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__snwscanf_s_l(arg__Src: [*c]const wchar_t,
+arg__MaxCount: usize, arg__Format: [*c]const wchar_t,
+arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _Src = arg__Src;
     _ = &_Src;
     var _MaxCount = arg__MaxCount;
@@ -2197,14 +2492,17 @@ pub fn __zibra_va__snwscanf_s_l(arg__Src: [*c]const wchar_t, arg__MaxCount: usiz
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn _snwscanf_s(_Src: [*c]const wchar_t, _MaxCount: usize, _Format: [*c]const wchar_t, ...) callconv(.c) c_int {
+pub fn _snwscanf_s(_Src: [*c]const wchar_t, _MaxCount: usize,
+_Format: [*c]const wchar_t, ...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
     return __zibra_va__snwscanf_s(_Src, _MaxCount, _Format, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__snwscanf_s(arg__Src: [*c]const wchar_t, arg__MaxCount: usize, arg__Format: [*c]const wchar_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__snwscanf_s(arg__Src: [*c]const wchar_t,
+arg__MaxCount: usize, arg__Format: [*c]const wchar_t,
+arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _Src = arg__Src;
     _ = &_Src;
     var _MaxCount = arg__MaxCount;
@@ -2222,7 +2520,8 @@ pub fn __zibra_va__snwscanf_s(arg__Src: [*c]const wchar_t, arg__MaxCount: usize,
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn _vfwprintf_s_l(arg__File: [*c]FILE, arg__Format: [*c]const wchar_t, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vfwprintf_s_l(arg__File: [*c]FILE, arg__Format: [*c]const wchar_t,
+arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
     var _File = arg__File;
     _ = &_File;
     var _Format = arg__Format;
@@ -2231,9 +2530,11 @@ pub fn _vfwprintf_s_l(arg__File: [*c]FILE, arg__Format: [*c]const wchar_t, arg__
     _ = &_Locale;
     var _ArgList = arg__ArgList;
     _ = &_ArgList;
-    return __stdio_common_vfwprintf_s(__local_stdio_printf_options().*, _File, _Format, _Locale, _ArgList);
+    return __stdio_common_vfwprintf_s(__local_stdio_printf_options().*,
+    _File, _Format, _Locale, _ArgList);
 }
-pub fn _vwprintf_s_l(arg__Format: [*c]const wchar_t, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vwprintf_s_l(arg__Format: [*c]const wchar_t,
+arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
     var _Format = arg__Format;
     _ = &_Format;
     var _Locale = arg__Locale;
@@ -2242,7 +2543,8 @@ pub fn _vwprintf_s_l(arg__Format: [*c]const wchar_t, arg__Locale: _locale_t, arg
     _ = &_ArgList;
     return _vfwprintf_s_l(__acrt_iob_func(1), _Format, _Locale, _ArgList);
 }
-pub fn vfwprintf_s(arg__File: [*c]FILE, arg__Format: [*c]const wchar_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn vfwprintf_s(arg__File: [*c]FILE, arg__Format: [*c]const wchar_t,
+arg__ArgList: va_list) callconv(.c) c_int {
     var _File = arg__File;
     _ = &_File;
     var _Format = arg__Format;
@@ -2258,14 +2560,17 @@ pub fn vwprintf_s(arg__Format: [*c]const wchar_t, arg__ArgList: va_list) callcon
     _ = &_ArgList;
     return _vfwprintf_s_l(__acrt_iob_func(1), _Format, null, _ArgList);
 }
-pub fn _fwprintf_s_l(_File: [*c]FILE, _Format: [*c]const wchar_t, _Locale: _locale_t, ...) callconv(.c) c_int {
+pub fn _fwprintf_s_l(_File: [*c]FILE, _Format: [*c]const wchar_t,
+_Locale: _locale_t, ...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
     return __zibra_va__fwprintf_s_l(_File, _Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__fwprintf_s_l(arg__File: [*c]FILE, arg__Format: [*c]const wchar_t, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__fwprintf_s_l(arg__File: [*c]FILE,
+arg__Format: [*c]const wchar_t, arg__Locale: _locale_t,
+arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _File = arg__File;
     _ = &_File;
     var _Format = arg__Format;
@@ -2290,7 +2595,8 @@ pub fn _wprintf_s_l(_Format: [*c]const wchar_t, _Locale: _locale_t, ...) callcon
     return __zibra_va__wprintf_s_l(_Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__wprintf_s_l(arg__Format: [*c]const wchar_t, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__wprintf_s_l(arg__Format: [*c]const wchar_t,
+arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _Format = arg__Format;
     _ = &_Format;
     var _Locale = arg__Locale;
@@ -2313,7 +2619,8 @@ pub fn fwprintf_s(_File: [*c]FILE, _Format: [*c]const wchar_t, ...) callconv(.c)
     return __zibra_va_fwprintf_s(_File, _Format, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va_fwprintf_s(arg__File: [*c]FILE, arg__Format: [*c]const wchar_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va_fwprintf_s(arg__File: [*c]FILE, arg__Format: [*c]const wchar_t,
+arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _File = arg__File;
     _ = &_File;
     var _Format = arg__Format;
@@ -2336,7 +2643,8 @@ pub fn wprintf_s(_Format: [*c]const wchar_t, ...) callconv(.c) c_int {
     return __zibra_va_wprintf_s(_Format, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va_wprintf_s(arg__Format: [*c]const wchar_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va_wprintf_s(arg__Format: [*c]const wchar_t,
+arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _Format = arg__Format;
     _ = &_Format;
     var __zibra_incoming_varargs = arg___zibra_incoming_varargs;
@@ -2350,7 +2658,9 @@ pub fn __zibra_va_wprintf_s(arg__Format: [*c]const wchar_t, arg___zibra_incoming
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn _vswprintf_s_l(arg__DstBuf: [*c]wchar_t, arg__DstSize: usize, arg__Format: [*c]const wchar_t, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vswprintf_s_l(arg__DstBuf: [*c]wchar_t, arg__DstSize: usize,
+arg__Format: [*c]const wchar_t, arg__Locale: _locale_t,
+arg__ArgList: va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _DstSize = arg__DstSize;
@@ -2361,9 +2671,11 @@ pub fn _vswprintf_s_l(arg__DstBuf: [*c]wchar_t, arg__DstSize: usize, arg__Format
     _ = &_Locale;
     var _ArgList = arg__ArgList;
     _ = &_ArgList;
-    return __stdio_common_vswprintf_s(__local_stdio_printf_options().*, _DstBuf, _DstSize, _Format, _Locale, _ArgList);
+    return __stdio_common_vswprintf_s(__local_stdio_printf_options().*,
+    _DstBuf, _DstSize, _Format, _Locale, _ArgList);
 }
-pub fn vswprintf_s(arg__DstBuf: [*c]wchar_t, arg__DstSize: usize, arg__Format: [*c]const wchar_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn vswprintf_s(arg__DstBuf: [*c]wchar_t, arg__DstSize: usize,
+arg__Format: [*c]const wchar_t, arg__ArgList: va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _DstSize = arg__DstSize;
@@ -2374,14 +2686,17 @@ pub fn vswprintf_s(arg__DstBuf: [*c]wchar_t, arg__DstSize: usize, arg__Format: [
     _ = &_ArgList;
     return _vswprintf_s_l(_DstBuf, _DstSize, _Format, null, _ArgList);
 }
-pub fn _swprintf_s_l(_DstBuf: [*c]wchar_t, _DstSize: usize, _Format: [*c]const wchar_t, _Locale: _locale_t, ...) callconv(.c) c_int {
+pub fn _swprintf_s_l(_DstBuf: [*c]wchar_t, _DstSize: usize,
+_Format: [*c]const wchar_t, _Locale: _locale_t, ...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
     return __zibra_va__swprintf_s_l(_DstBuf, _DstSize, _Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__swprintf_s_l(arg__DstBuf: [*c]wchar_t, arg__DstSize: usize, arg__Format: [*c]const wchar_t, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__swprintf_s_l(arg__DstBuf: [*c]wchar_t,
+arg__DstSize: usize, arg__Format: [*c]const wchar_t,
+arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _DstSize = arg__DstSize;
@@ -2401,14 +2716,17 @@ pub fn __zibra_va__swprintf_s_l(arg__DstBuf: [*c]wchar_t, arg__DstSize: usize, a
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn swprintf_s(_DstBuf: [*c]wchar_t, _DstSize: usize, _Format: [*c]const wchar_t, ...) callconv(.c) c_int {
+pub fn swprintf_s(_DstBuf: [*c]wchar_t, _DstSize: usize,
+_Format: [*c]const wchar_t, ...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
     return __zibra_va_swprintf_s(_DstBuf, _DstSize, _Format, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va_swprintf_s(arg__DstBuf: [*c]wchar_t, arg__DstSize: usize, arg__Format: [*c]const wchar_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va_swprintf_s(arg__DstBuf: [*c]wchar_t,
+arg__DstSize: usize, arg__Format: [*c]const wchar_t,
+arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _DstSize = arg__DstSize;
@@ -2426,7 +2744,9 @@ pub fn __zibra_va_swprintf_s(arg__DstBuf: [*c]wchar_t, arg__DstSize: usize, arg_
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn _vsnwprintf_s_l(arg__DstBuf: [*c]wchar_t, arg__DstSize: usize, arg__MaxCount: usize, arg__Format: [*c]const wchar_t, arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vsnwprintf_s_l(arg__DstBuf: [*c]wchar_t, arg__DstSize: usize,
+arg__MaxCount: usize, arg__Format: [*c]const wchar_t,
+arg__Locale: _locale_t, arg__ArgList: va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _DstSize = arg__DstSize;
@@ -2439,9 +2759,12 @@ pub fn _vsnwprintf_s_l(arg__DstBuf: [*c]wchar_t, arg__DstSize: usize, arg__MaxCo
     _ = &_Locale;
     var _ArgList = arg__ArgList;
     _ = &_ArgList;
-    return __stdio_common_vsnwprintf_s(__local_stdio_printf_options().*, _DstBuf, _DstSize, _MaxCount, _Format, _Locale, _ArgList);
+    return __stdio_common_vsnwprintf_s(__local_stdio_printf_options().*,
+    _DstBuf, _DstSize, _MaxCount, _Format, _Locale, _ArgList);
 }
-pub fn _vsnwprintf_s(arg__DstBuf: [*c]wchar_t, arg__DstSize: usize, arg__MaxCount: usize, arg__Format: [*c]const wchar_t, arg__ArgList: va_list) callconv(.c) c_int {
+pub fn _vsnwprintf_s(arg__DstBuf: [*c]wchar_t, arg__DstSize: usize,
+arg__MaxCount: usize, arg__Format: [*c]const wchar_t,
+arg__ArgList: va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _DstSize = arg__DstSize;
@@ -2454,14 +2777,19 @@ pub fn _vsnwprintf_s(arg__DstBuf: [*c]wchar_t, arg__DstSize: usize, arg__MaxCoun
     _ = &_ArgList;
     return _vsnwprintf_s_l(_DstBuf, _DstSize, _MaxCount, _Format, null, _ArgList);
 }
-pub fn _snwprintf_s_l(_DstBuf: [*c]wchar_t, _DstSize: usize, _MaxCount: usize, _Format: [*c]const wchar_t, _Locale: _locale_t, ...) callconv(.c) c_int {
+pub fn _snwprintf_s_l(_DstBuf: [*c]wchar_t, _DstSize: usize,
+_MaxCount: usize, _Format: [*c]const wchar_t, _Locale: _locale_t,
+...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
-    return __zibra_va__snwprintf_s_l(_DstBuf, _DstSize, _MaxCount, _Format, _Locale, @ptrCast(__zibra_ap));
+    return __zibra_va__snwprintf_s_l(_DstBuf, _DstSize,
+    _MaxCount, _Format, _Locale, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__snwprintf_s_l(arg__DstBuf: [*c]wchar_t, arg__DstSize: usize, arg__MaxCount: usize, arg__Format: [*c]const wchar_t, arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__snwprintf_s_l(arg__DstBuf: [*c]wchar_t,
+arg__DstSize: usize, arg__MaxCount: usize, arg__Format: [*c]const wchar_t,
+arg__Locale: _locale_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _DstSize = arg__DstSize;
@@ -2483,14 +2811,17 @@ pub fn __zibra_va__snwprintf_s_l(arg__DstBuf: [*c]wchar_t, arg__DstSize: usize, 
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub fn _snwprintf_s(_DstBuf: [*c]wchar_t, _DstSize: usize, _MaxCount: usize, _Format: [*c]const wchar_t, ...) callconv(.c) c_int {
+pub fn _snwprintf_s(_DstBuf: [*c]wchar_t, _DstSize: usize,
+_MaxCount: usize, _Format: [*c]const wchar_t, ...) callconv(.c) c_int {
     var __zibra_ap: [*c]u8 = undefined;
     @"llvm.va_start.p0"(@ptrCast(&__zibra_ap));
     defer @"llvm.va_end.p0"(@ptrCast(&__zibra_ap));
     return __zibra_va__snwprintf_s(_DstBuf, _DstSize, _MaxCount, _Format, @ptrCast(__zibra_ap));
 }
 
-pub fn __zibra_va__snwprintf_s(arg__DstBuf: [*c]wchar_t, arg__DstSize: usize, arg__MaxCount: usize, arg__Format: [*c]const wchar_t, arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
+pub fn __zibra_va__snwprintf_s(arg__DstBuf: [*c]wchar_t,
+arg__DstSize: usize, arg__MaxCount: usize, arg__Format: [*c]const wchar_t,
+arg___zibra_incoming_varargs: __builtin_va_list) callconv(.c) c_int {
     var _DstBuf = arg__DstBuf;
     _ = &_DstBuf;
     var _DstSize = arg__DstSize;
@@ -2510,21 +2841,39 @@ pub fn __zibra_va__snwprintf_s(arg__DstBuf: [*c]wchar_t, arg__DstSize: usize, ar
     _ = @as(c_int, 0);
     return _Ret;
 }
-pub extern fn _wfopen_s(_File: [*c][*c]FILE, _Filename: [*c]const wchar_t, _Mode: [*c]const wchar_t) errno_t;
-pub extern fn _wfreopen_s(_File: [*c][*c]FILE, _Filename: [*c]const wchar_t, _Mode: [*c]const wchar_t, _OldFile: [*c]FILE) errno_t;
+pub extern fn _wfopen_s(_File: [*c][*c]FILE, _Filename: [*c]const wchar_t,
+_Mode: [*c]const wchar_t) errno_t;
+pub extern fn _wfreopen_s(_File: [*c][*c]FILE, _Filename: [*c]const wchar_t,
+_Mode: [*c]const wchar_t, _OldFile: [*c]FILE) errno_t;
 pub extern fn _wtmpnam_s(_DstBuf: [*c]wchar_t, _SizeInWords: usize) errno_t;
-pub extern fn _fread_nolock_s(_DstBuf: ?*anyopaque, _DstSize: usize, _ElementSize: usize, _Count: usize, _File: [*c]FILE) usize;
-pub extern fn _wdupenv_s(_Buffer: [*c][*c]wchar_t, _BufferSizeInWords: [*c]usize, _VarName: [*c]const wchar_t) errno_t;
-pub extern fn _itow_s(_Val: c_int, _DstBuf: [*c]wchar_t, _SizeInWords: usize, _Radix: c_int) errno_t;
-pub extern fn _ltow_s(_Val: c_long, _DstBuf: [*c]wchar_t, _SizeInWords: usize, _Radix: c_int) errno_t;
-pub extern fn _ultow_s(_Val: c_ulong, _DstBuf: [*c]wchar_t, _SizeInWords: usize, _Radix: c_int) errno_t;
-pub extern fn _wgetenv_s(_ReturnSize: [*c]usize, _DstBuf: [*c]wchar_t, _DstSizeInWords: usize, _VarName: [*c]const wchar_t) errno_t;
-pub extern fn _i64tow_s(_Val: c_longlong, _DstBuf: [*c]wchar_t, _SizeInWords: usize, _Radix: c_int) errno_t;
-pub extern fn _ui64tow_s(_Val: c_ulonglong, _DstBuf: [*c]wchar_t, _SizeInWords: usize, _Radix: c_int) errno_t;
-pub extern fn _wmakepath_s(_PathResult: [*c]wchar_t, _SizeInWords: usize, _Drive: [*c]const wchar_t, _Dir: [*c]const wchar_t, _Filename: [*c]const wchar_t, _Ext: [*c]const wchar_t) errno_t;
+pub extern fn _fread_nolock_s(_DstBuf: ?*anyopaque,
+_DstSize: usize, _ElementSize: usize, _Count: usize,
+_File: [*c]FILE) usize;
+pub extern fn _wdupenv_s(_Buffer: [*c][*c]wchar_t, _BufferSizeInWords: [*c]usize,
+_VarName: [*c]const wchar_t) errno_t;
+pub extern fn _itow_s(_Val: c_int, _DstBuf: [*c]wchar_t,
+_SizeInWords: usize, _Radix: c_int) errno_t;
+pub extern fn _ltow_s(_Val: c_long, _DstBuf: [*c]wchar_t,
+_SizeInWords: usize, _Radix: c_int) errno_t;
+pub extern fn _ultow_s(_Val: c_ulong, _DstBuf: [*c]wchar_t,
+_SizeInWords: usize, _Radix: c_int) errno_t;
+pub extern fn _wgetenv_s(_ReturnSize: [*c]usize, _DstBuf: [*c]wchar_t,
+_DstSizeInWords: usize, _VarName: [*c]const wchar_t) errno_t;
+pub extern fn _i64tow_s(_Val: c_longlong, _DstBuf: [*c]wchar_t,
+_SizeInWords: usize, _Radix: c_int) errno_t;
+pub extern fn _ui64tow_s(_Val: c_ulonglong, _DstBuf: [*c]wchar_t,
+_SizeInWords: usize, _Radix: c_int) errno_t;
+pub extern fn _wmakepath_s(_PathResult: [*c]wchar_t,
+_SizeInWords: usize, _Drive: [*c]const wchar_t, _Dir: [*c]const wchar_t,
+_Filename: [*c]const wchar_t, _Ext: [*c]const wchar_t) errno_t;
 pub extern fn _wputenv_s(_Name: [*c]const wchar_t, _Value: [*c]const wchar_t) errno_t;
-pub extern fn _wsearchenv_s(_Filename: [*c]const wchar_t, _EnvVar: [*c]const wchar_t, _ResultPath: [*c]wchar_t, _SizeInWords: usize) errno_t;
-pub extern fn _wsplitpath_s(_FullPath: [*c]const wchar_t, _Drive: [*c]wchar_t, _DriveSizeInWords: usize, _Dir: [*c]wchar_t, _DirSizeInWords: usize, _Filename: [*c]wchar_t, _FilenameSizeInWords: usize, _Ext: [*c]wchar_t, _ExtSizeInWords: usize) errno_t;
+pub extern fn _wsearchenv_s(_Filename: [*c]const wchar_t,
+_EnvVar: [*c]const wchar_t, _ResultPath: [*c]wchar_t,
+_SizeInWords: usize) errno_t;
+pub extern fn _wsplitpath_s(_FullPath: [*c]const wchar_t,
+_Drive: [*c]wchar_t, _DriveSizeInWords: usize, _Dir: [*c]wchar_t,
+_DirSizeInWords: usize, _Filename: [*c]wchar_t, _FilenameSizeInWords: usize,
+_Ext: [*c]wchar_t, _ExtSizeInWords: usize) errno_t;
 pub const _onexit_t = ?*const fn () callconv(.c) c_int;
 pub const struct__div_t = extern struct {
     quot: c_int,
@@ -2567,7 +2916,8 @@ pub extern fn ___mb_cur_max_func() c_int;
 pub const _purecall_handler = ?*const fn () callconv(.c) void;
 pub extern fn _set_purecall_handler(_Handler: _purecall_handler) _purecall_handler;
 pub extern fn _get_purecall_handler() _purecall_handler;
-pub const _invalid_parameter_handler = ?*const fn ([*c]const wchar_t, [*c]const wchar_t, [*c]const wchar_t, c_uint, usize) callconv(.c) void;
+pub const _invalid_parameter_handler = ?*const fn ([*c]const wchar_t,
+[*c]const wchar_t, [*c]const wchar_t, c_uint, usize) callconv(.c) void;
 pub extern fn _set_invalid_parameter_handler(_Handler: _invalid_parameter_handler) _invalid_parameter_handler;
 pub extern fn _get_invalid_parameter_handler() _invalid_parameter_handler;
 pub extern fn _errno() [*c]c_int;
@@ -2622,8 +2972,10 @@ pub extern fn atoi(_Str: [*c]const u8) c_int;
 pub extern fn _atoi_l(_Str: [*c]const u8, _Locale: _locale_t) c_int;
 pub extern fn atol(_Str: [*c]const u8) c_long;
 pub extern fn _atol_l(_Str: [*c]const u8, _Locale: _locale_t) c_long;
-pub extern fn bsearch(_Key: ?*const anyopaque, _Base: ?*const anyopaque, _NumOfElements: usize, _SizeOfElements: usize, _PtFuncCompare: ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) ?*anyopaque;
-pub extern fn qsort(_Base: ?*anyopaque, _NumOfElements: usize, _SizeOfElements: usize, _PtFuncCompare: ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) void;
+pub extern fn bsearch(_Key: ?*const anyopaque, _Base: ?*const anyopaque,
+_NumOfElements: usize, _SizeOfElements: usize, _PtFuncCompare: ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) ?*anyopaque;
+pub extern fn qsort(_Base: ?*anyopaque, _NumOfElements: usize,
+_SizeOfElements: usize, _PtFuncCompare: ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) void;
 pub extern fn _byteswap_ushort(_Short: c_ushort) c_ushort;
 pub extern fn _byteswap_ulong(_Long: c_ulong) c_ulong;
 pub extern fn _byteswap_uint64(_Int64: c_ulonglong) c_ulonglong;
@@ -2635,9 +2987,11 @@ pub extern fn _ui64toa(_Val: c_ulonglong, _DstBuf: [*c]u8, _Radix: c_int) [*c]u8
 pub extern fn _atoi64(_String: [*c]const u8) c_longlong;
 pub extern fn _atoi64_l(_String: [*c]const u8, _Locale: _locale_t) c_longlong;
 pub extern fn _strtoi64(_String: [*c]const u8, _EndPtr: [*c][*c]u8, _Radix: c_int) c_longlong;
-pub extern fn _strtoi64_l(_String: [*c]const u8, _EndPtr: [*c][*c]u8, _Radix: c_int, _Locale: _locale_t) c_longlong;
+pub extern fn _strtoi64_l(_String: [*c]const u8, _EndPtr: [*c][*c]u8,
+_Radix: c_int, _Locale: _locale_t) c_longlong;
 pub extern fn _strtoui64(_String: [*c]const u8, _EndPtr: [*c][*c]u8, _Radix: c_int) c_ulonglong;
-pub extern fn _strtoui64_l(_String: [*c]const u8, _EndPtr: [*c][*c]u8, _Radix: c_int, _Locale: _locale_t) c_ulonglong;
+pub extern fn _strtoui64_l(_String: [*c]const u8, _EndPtr: [*c][*c]u8,
+_Radix: c_int, _Locale: _locale_t) c_ulonglong;
 pub extern fn ldiv(_Numerator: c_long, _Denominator: c_long) ldiv_t;
 pub extern fn _ltoa(_Value: c_long, _Dest: [*c]u8, _Radix: c_int) [*c]u8;
 pub extern fn mblen(_Ch: [*c]const u8, _MaxCount: usize) c_int;
@@ -2646,10 +3000,15 @@ pub extern fn _mbstrlen(_Str: [*c]const u8) usize;
 pub extern fn _mbstrlen_l(_Str: [*c]const u8, _Locale: _locale_t) usize;
 pub extern fn _mbstrnlen(_Str: [*c]const u8, _MaxCount: usize) usize;
 pub extern fn _mbstrnlen_l(_Str: [*c]const u8, _MaxCount: usize, _Locale: _locale_t) usize;
-pub extern fn mbtowc(noalias _DstCh: [*c]wchar_t, noalias _SrcCh: [*c]const u8, _SrcSizeInBytes: usize) c_int;
-pub extern fn _mbtowc_l(noalias _DstCh: [*c]wchar_t, noalias _SrcCh: [*c]const u8, _SrcSizeInBytes: usize, _Locale: _locale_t) c_int;
-pub extern fn mbstowcs(noalias _Dest: [*c]wchar_t, noalias _Source: [*c]const u8, _MaxCount: usize) usize;
-pub extern fn _mbstowcs_l(noalias _Dest: [*c]wchar_t, noalias _Source: [*c]const u8, _MaxCount: usize, _Locale: _locale_t) usize;
+pub extern fn mbtowc(noalias _DstCh: [*c]wchar_t, noalias _SrcCh: [*c]const u8,
+_SrcSizeInBytes: usize) c_int;
+pub extern fn _mbtowc_l(noalias _DstCh: [*c]wchar_t,
+noalias _SrcCh: [*c]const u8, _SrcSizeInBytes: usize,
+_Locale: _locale_t) c_int;
+pub extern fn mbstowcs(noalias _Dest: [*c]wchar_t, noalias _Source: [*c]const u8,
+_MaxCount: usize) usize;
+pub extern fn _mbstowcs_l(noalias _Dest: [*c]wchar_t,
+noalias _Source: [*c]const u8, _MaxCount: usize, _Locale: _locale_t) usize;
 pub extern fn mkstemp(_TemplateName: [*c]u8) c_int;
 pub extern fn mkdtemp(_TemplateName: [*c]u8) [*c]u8;
 pub extern fn rand() c_int;
@@ -2662,18 +3021,25 @@ pub extern fn __strtod(noalias [*c]const u8, noalias [*c][*c]u8) f64;
 pub extern fn __mingw_strtof(noalias [*c]const u8, noalias [*c][*c]u8) f32;
 pub extern fn __mingw_strtod(noalias [*c]const u8, noalias [*c][*c]u8) f64;
 pub extern fn __mingw_strtold(noalias [*c]const u8, noalias [*c][*c]u8) c_longdouble;
-pub extern fn _strtof_l(noalias _Str: [*c]const u8, noalias _EndPtr: [*c][*c]u8, _Locale: _locale_t) f32;
-pub extern fn _strtod_l(noalias _Str: [*c]const u8, noalias _EndPtr: [*c][*c]u8, _Locale: _locale_t) f64;
+pub extern fn _strtof_l(noalias _Str: [*c]const u8,
+noalias _EndPtr: [*c][*c]u8, _Locale: _locale_t) f32;
+pub extern fn _strtod_l(noalias _Str: [*c]const u8,
+noalias _EndPtr: [*c][*c]u8, _Locale: _locale_t) f64;
 pub extern fn strtol(noalias _Str: [*c]const u8, noalias _EndPtr: [*c][*c]u8, _Radix: c_int) c_long;
-pub extern fn _strtol_l(noalias _Str: [*c]const u8, noalias _EndPtr: [*c][*c]u8, _Radix: c_int, _Locale: _locale_t) c_long;
-pub extern fn strtoul(noalias _Str: [*c]const u8, noalias _EndPtr: [*c][*c]u8, _Radix: c_int) c_ulong;
-pub extern fn _strtoul_l(noalias _Str: [*c]const u8, noalias _EndPtr: [*c][*c]u8, _Radix: c_int, _Locale: _locale_t) c_ulong;
+pub extern fn _strtol_l(noalias _Str: [*c]const u8,
+noalias _EndPtr: [*c][*c]u8, _Radix: c_int, _Locale: _locale_t) c_long;
+pub extern fn strtoul(noalias _Str: [*c]const u8, noalias _EndPtr: [*c][*c]u8,
+_Radix: c_int) c_ulong;
+pub extern fn _strtoul_l(noalias _Str: [*c]const u8,
+noalias _EndPtr: [*c][*c]u8, _Radix: c_int, _Locale: _locale_t) c_ulong;
 pub extern fn system(_Command: [*c]const u8) c_int;
 pub extern fn _ultoa(_Value: c_ulong, _Dest: [*c]u8, _Radix: c_int) [*c]u8;
 pub extern fn wctomb(_MbCh: [*c]u8, _WCh: wchar_t) c_int;
 pub extern fn _wctomb_l(_MbCh: [*c]u8, _WCh: wchar_t, _Locale: _locale_t) c_int;
-pub extern fn wcstombs(noalias _Dest: [*c]u8, noalias _Source: [*c]const wchar_t, _MaxCount: usize) usize;
-pub extern fn _wcstombs_l(noalias _Dest: [*c]u8, noalias _Source: [*c]const wchar_t, _MaxCount: usize, _Locale: _locale_t) usize;
+pub extern fn wcstombs(noalias _Dest: [*c]u8, noalias _Source: [*c]const wchar_t,
+_MaxCount: usize) usize;
+pub extern fn _wcstombs_l(noalias _Dest: [*c]u8, noalias _Source: [*c]const wchar_t,
+_MaxCount: usize, _Locale: _locale_t) usize;
 pub extern fn calloc(_NumOfElements: usize, _SizeOfElements: usize) ?*anyopaque;
 pub extern fn free(_Memory: ?*anyopaque) void;
 pub extern fn malloc(_Size: usize) ?*anyopaque;
@@ -2682,10 +3048,13 @@ pub extern fn _aligned_free(_Memory: ?*anyopaque) void;
 pub extern fn _aligned_malloc(_Size: usize, _Alignment: usize) ?*anyopaque;
 pub extern fn _aligned_offset_malloc(_Size: usize, _Alignment: usize, _Offset: usize) ?*anyopaque;
 pub extern fn _aligned_realloc(_Memory: ?*anyopaque, _Size: usize, _Alignment: usize) ?*anyopaque;
-pub extern fn _aligned_offset_realloc(_Memory: ?*anyopaque, _Size: usize, _Alignment: usize, _Offset: usize) ?*anyopaque;
+pub extern fn _aligned_offset_realloc(_Memory: ?*anyopaque,
+_Size: usize, _Alignment: usize, _Offset: usize) ?*anyopaque;
 pub extern fn _recalloc(_Memory: ?*anyopaque, _Count: usize, _Size: usize) ?*anyopaque;
-pub extern fn _aligned_recalloc(_Memory: ?*anyopaque, _Count: usize, _Size: usize, _Alignment: usize) ?*anyopaque;
-pub extern fn _aligned_offset_recalloc(_Memory: ?*anyopaque, _Count: usize, _Size: usize, _Alignment: usize, _Offset: usize) ?*anyopaque;
+pub extern fn _aligned_recalloc(_Memory: ?*anyopaque,
+_Count: usize, _Size: usize, _Alignment: usize) ?*anyopaque;
+pub extern fn _aligned_offset_recalloc(_Memory: ?*anyopaque,
+_Count: usize, _Size: usize, _Alignment: usize, _Offset: usize) ?*anyopaque;
 pub extern fn _aligned_msize(_Memory: ?*anyopaque, _Alignment: usize, _Offset: usize) usize;
 pub extern fn _itow(_Value: c_int, _Dest: [*c]wchar_t, _Radix: c_int) [*c]wchar_t;
 pub extern fn _ltow(_Value: c_long, _Dest: [*c]wchar_t, _Radix: c_int) [*c]wchar_t;
@@ -2696,12 +3065,18 @@ pub extern fn __mingw_wcstold(noalias [*c]const wchar_t, noalias [*c][*c]wchar_t
 pub extern fn wcstod(noalias _Str: [*c]const wchar_t, noalias _EndPtr: [*c][*c]wchar_t) f64;
 pub extern fn wcstof(noalias nptr: [*c]const wchar_t, noalias endptr: [*c][*c]wchar_t) f32;
 pub extern fn wcstold(noalias [*c]const wchar_t, noalias [*c][*c]wchar_t) c_longdouble;
-pub extern fn _wcstod_l(noalias _Str: [*c]const wchar_t, noalias _EndPtr: [*c][*c]wchar_t, _Locale: _locale_t) f64;
-pub extern fn _wcstof_l(noalias _Str: [*c]const wchar_t, noalias _EndPtr: [*c][*c]wchar_t, _Locale: _locale_t) f32;
-pub extern fn wcstol(noalias _Str: [*c]const wchar_t, noalias _EndPtr: [*c][*c]wchar_t, _Radix: c_int) c_long;
-pub extern fn _wcstol_l(noalias _Str: [*c]const wchar_t, noalias _EndPtr: [*c][*c]wchar_t, _Radix: c_int, _Locale: _locale_t) c_long;
-pub extern fn wcstoul(noalias _Str: [*c]const wchar_t, noalias _EndPtr: [*c][*c]wchar_t, _Radix: c_int) c_ulong;
-pub extern fn _wcstoul_l(noalias _Str: [*c]const wchar_t, noalias _EndPtr: [*c][*c]wchar_t, _Radix: c_int, _Locale: _locale_t) c_ulong;
+pub extern fn _wcstod_l(noalias _Str: [*c]const wchar_t,
+noalias _EndPtr: [*c][*c]wchar_t, _Locale: _locale_t) f64;
+pub extern fn _wcstof_l(noalias _Str: [*c]const wchar_t,
+noalias _EndPtr: [*c][*c]wchar_t, _Locale: _locale_t) f32;
+pub extern fn wcstol(noalias _Str: [*c]const wchar_t,
+noalias _EndPtr: [*c][*c]wchar_t, _Radix: c_int) c_long;
+pub extern fn _wcstol_l(noalias _Str: [*c]const wchar_t,
+noalias _EndPtr: [*c][*c]wchar_t, _Radix: c_int, _Locale: _locale_t) c_long;
+pub extern fn wcstoul(noalias _Str: [*c]const wchar_t,
+noalias _EndPtr: [*c][*c]wchar_t, _Radix: c_int) c_ulong;
+pub extern fn _wcstoul_l(noalias _Str: [*c]const wchar_t,
+noalias _EndPtr: [*c][*c]wchar_t, _Radix: c_int, _Locale: _locale_t) c_ulong;
 pub extern fn _wgetenv(_VarName: [*c]const wchar_t) [*c]wchar_t;
 pub extern fn _wsystem(_Command: [*c]const wchar_t) c_int;
 pub extern fn _wtof(_Str: [*c]const wchar_t) f64;
@@ -2714,10 +3089,14 @@ pub extern fn _i64tow(_Val: c_longlong, _DstBuf: [*c]wchar_t, _Radix: c_int) [*c
 pub extern fn _ui64tow(_Val: c_ulonglong, _DstBuf: [*c]wchar_t, _Radix: c_int) [*c]wchar_t;
 pub extern fn _wtoi64(_Str: [*c]const wchar_t) c_longlong;
 pub extern fn _wtoi64_l(_Str: [*c]const wchar_t, _Locale: _locale_t) c_longlong;
-pub extern fn _wcstoi64(_Str: [*c]const wchar_t, _EndPtr: [*c][*c]wchar_t, _Radix: c_int) c_longlong;
-pub extern fn _wcstoi64_l(_Str: [*c]const wchar_t, _EndPtr: [*c][*c]wchar_t, _Radix: c_int, _Locale: _locale_t) c_longlong;
-pub extern fn _wcstoui64(_Str: [*c]const wchar_t, _EndPtr: [*c][*c]wchar_t, _Radix: c_int) c_ulonglong;
-pub extern fn _wcstoui64_l(_Str: [*c]const wchar_t, _EndPtr: [*c][*c]wchar_t, _Radix: c_int, _Locale: _locale_t) c_ulonglong;
+pub extern fn _wcstoi64(_Str: [*c]const wchar_t, _EndPtr: [*c][*c]wchar_t,
+_Radix: c_int) c_longlong;
+pub extern fn _wcstoi64_l(_Str: [*c]const wchar_t, _EndPtr: [*c][*c]wchar_t,
+_Radix: c_int, _Locale: _locale_t) c_longlong;
+pub extern fn _wcstoui64(_Str: [*c]const wchar_t, _EndPtr: [*c][*c]wchar_t,
+_Radix: c_int) c_ulonglong;
+pub extern fn _wcstoui64_l(_Str: [*c]const wchar_t,
+_EndPtr: [*c][*c]wchar_t, _Radix: c_int, _Locale: _locale_t) c_ulonglong;
 pub extern fn _putenv(_EnvString: [*c]const u8) c_int;
 pub extern fn _wputenv(_EnvString: [*c]const wchar_t) c_int;
 pub extern fn _fullpath(_FullPath: [*c]u8, _Path: [*c]const u8, _SizeInBytes: usize) [*c]u8;
@@ -2732,19 +3111,27 @@ pub extern fn _atoldbl_l(_Result: [*c]_LDOUBLE, _Str: [*c]u8, _Locale: _locale_t
 pub extern fn _atoflt_l(_Result: [*c]_CRT_FLOAT, _Str: [*c]u8, _Locale: _locale_t) c_int;
 pub extern fn _lrotl(c_ulong, c_int) c_ulong;
 pub extern fn _lrotr(c_ulong, c_int) c_ulong;
-pub extern fn _makepath(_Path: [*c]u8, _Drive: [*c]const u8, _Dir: [*c]const u8, _Filename: [*c]const u8, _Ext: [*c]const u8) void;
+pub extern fn _makepath(_Path: [*c]u8, _Drive: [*c]const u8,
+_Dir: [*c]const u8, _Filename: [*c]const u8, _Ext: [*c]const u8) void;
 pub extern fn _onexit(_Func: _onexit_t) _onexit_t;
 pub extern fn _rotl64(_Val: c_ulonglong, _Shift: c_int) c_ulonglong;
 pub extern fn _rotr64(Value: c_ulonglong, Shift: c_int) c_ulonglong;
 pub extern fn _rotr(_Val: c_uint, _Shift: c_int) c_uint;
 pub extern fn _rotl(_Val: c_uint, _Shift: c_int) c_uint;
 pub extern fn _searchenv(_Filename: [*c]const u8, _EnvVar: [*c]const u8, _ResultPath: [*c]u8) void;
-pub extern fn _splitpath(_FullPath: [*c]const u8, _Drive: [*c]u8, _Dir: [*c]u8, _Filename: [*c]u8, _Ext: [*c]u8) void;
+pub extern fn _splitpath(_FullPath: [*c]const u8, _Drive: [*c]u8,
+_Dir: [*c]u8, _Filename: [*c]u8, _Ext: [*c]u8) void;
 pub extern fn _swab(_Buf1: [*c]u8, _Buf2: [*c]u8, _SizeInBytes: c_int) void;
-pub extern fn _wfullpath(_FullPath: [*c]wchar_t, _Path: [*c]const wchar_t, _SizeInWords: usize) [*c]wchar_t;
-pub extern fn _wmakepath(_ResultPath: [*c]wchar_t, _Drive: [*c]const wchar_t, _Dir: [*c]const wchar_t, _Filename: [*c]const wchar_t, _Ext: [*c]const wchar_t) void;
-pub extern fn _wsearchenv(_Filename: [*c]const wchar_t, _EnvVar: [*c]const wchar_t, _ResultPath: [*c]wchar_t) void;
-pub extern fn _wsplitpath(_FullPath: [*c]const wchar_t, _Drive: [*c]wchar_t, _Dir: [*c]wchar_t, _Filename: [*c]wchar_t, _Ext: [*c]wchar_t) void;
+pub extern fn _wfullpath(_FullPath: [*c]wchar_t, _Path: [*c]const wchar_t,
+_SizeInWords: usize) [*c]wchar_t;
+pub extern fn _wmakepath(_ResultPath: [*c]wchar_t, _Drive: [*c]const wchar_t,
+_Dir: [*c]const wchar_t, _Filename: [*c]const wchar_t,
+_Ext: [*c]const wchar_t) void;
+pub extern fn _wsearchenv(_Filename: [*c]const wchar_t,
+_EnvVar: [*c]const wchar_t, _ResultPath: [*c]wchar_t) void;
+pub extern fn _wsplitpath(_FullPath: [*c]const wchar_t,
+_Drive: [*c]wchar_t, _Dir: [*c]wchar_t, _Filename: [*c]wchar_t,
+_Ext: [*c]wchar_t) void;
 pub extern fn _beep(_Frequency: c_uint, _Duration: c_uint) void;
 pub extern fn _seterrormode(_Mode: c_int) void;
 pub extern fn _sleep(_Duration: c_ulong) void;
@@ -2766,28 +3153,52 @@ pub extern fn llabs(c_longlong) c_longlong;
 pub extern fn strtoll(noalias [*c]const u8, noalias [*c][*c]u8, c_int) c_longlong;
 pub extern fn strtoull(noalias [*c]const u8, noalias [*c][*c]u8, c_int) c_ulonglong;
 pub extern fn atoll([*c]const u8) c_longlong;
-pub extern fn _dupenv_s(_PBuffer: [*c][*c]u8, _PBufferSizeInBytes: [*c]usize, _VarName: [*c]const u8) errno_t;
-pub extern fn bsearch_s(_Key: ?*const anyopaque, _Base: ?*const anyopaque, _NumOfElements: rsize_t, _SizeOfElements: rsize_t, _PtFuncCompare: ?*const fn (?*anyopaque, ?*const anyopaque, ?*const anyopaque) callconv(.c) c_int, _Context: ?*anyopaque) ?*anyopaque;
-pub extern fn getenv_s(_ReturnSize: [*c]usize, _DstBuf: [*c]u8, _DstSize: rsize_t, _VarName: [*c]const u8) errno_t;
+pub extern fn _dupenv_s(_PBuffer: [*c][*c]u8, _PBufferSizeInBytes: [*c]usize,
+_VarName: [*c]const u8) errno_t;
+pub extern fn bsearch_s(_Key: ?*const anyopaque, _Base: ?*const anyopaque,
+_NumOfElements: rsize_t, _SizeOfElements: rsize_t, _PtFuncCompare: ?*const fn (?*anyopaque, ?*const anyopaque, ?*const anyopaque) callconv(.c) c_int,
+_Context: ?*anyopaque) ?*anyopaque;
+pub extern fn getenv_s(_ReturnSize: [*c]usize, _DstBuf: [*c]u8,
+_DstSize: rsize_t, _VarName: [*c]const u8) errno_t;
 pub extern fn _itoa_s(_Value: c_int, _DstBuf: [*c]u8, _Size: usize, _Radix: c_int) errno_t;
 pub extern fn _i64toa_s(_Val: c_longlong, _DstBuf: [*c]u8, _Size: usize, _Radix: c_int) errno_t;
 pub extern fn _ui64toa_s(_Val: c_ulonglong, _DstBuf: [*c]u8, _Size: usize, _Radix: c_int) errno_t;
 pub extern fn _ltoa_s(_Val: c_long, _DstBuf: [*c]u8, _Size: usize, _Radix: c_int) errno_t;
-pub extern fn mbstowcs_s(_PtNumOfCharConverted: [*c]usize, _DstBuf: [*c]wchar_t, _SizeInWords: usize, _SrcBuf: [*c]const u8, _MaxCount: usize) errno_t;
-pub extern fn _mbstowcs_s_l(_PtNumOfCharConverted: [*c]usize, _DstBuf: [*c]wchar_t, _SizeInWords: usize, _SrcBuf: [*c]const u8, _MaxCount: usize, _Locale: _locale_t) errno_t;
+pub extern fn mbstowcs_s(_PtNumOfCharConverted: [*c]usize,
+_DstBuf: [*c]wchar_t, _SizeInWords: usize, _SrcBuf: [*c]const u8,
+_MaxCount: usize) errno_t;
+pub extern fn _mbstowcs_s_l(_PtNumOfCharConverted: [*c]usize,
+_DstBuf: [*c]wchar_t, _SizeInWords: usize, _SrcBuf: [*c]const u8,
+_MaxCount: usize, _Locale: _locale_t) errno_t;
 pub extern fn _ultoa_s(_Val: c_ulong, _DstBuf: [*c]u8, _Size: usize, _Radix: c_int) errno_t;
-pub extern fn wctomb_s(_SizeConverted: [*c]c_int, _MbCh: [*c]u8, _SizeInBytes: rsize_t, _WCh: wchar_t) errno_t;
-pub extern fn _wctomb_s_l(_SizeConverted: [*c]c_int, _MbCh: [*c]u8, _SizeInBytes: usize, _WCh: wchar_t, _Locale: _locale_t) errno_t;
-pub extern fn wcstombs_s(_PtNumOfCharConverted: [*c]usize, _Dst: [*c]u8, _DstSizeInBytes: usize, _Src: [*c]const wchar_t, _MaxCountInBytes: usize) errno_t;
-pub extern fn _wcstombs_s_l(_PtNumOfCharConverted: [*c]usize, _Dst: [*c]u8, _DstSizeInBytes: usize, _Src: [*c]const wchar_t, _MaxCountInBytes: usize, _Locale: _locale_t) errno_t;
-pub extern fn _ecvt_s(_DstBuf: [*c]u8, _Size: usize, _Val: f64, _NumOfDights: c_int, _PtDec: [*c]c_int, _PtSign: [*c]c_int) errno_t;
-pub extern fn _fcvt_s(_DstBuf: [*c]u8, _Size: usize, _Val: f64, _NumOfDec: c_int, _PtDec: [*c]c_int, _PtSign: [*c]c_int) errno_t;
+pub extern fn wctomb_s(_SizeConverted: [*c]c_int, _MbCh: [*c]u8,
+_SizeInBytes: rsize_t, _WCh: wchar_t) errno_t;
+pub extern fn _wctomb_s_l(_SizeConverted: [*c]c_int,
+_MbCh: [*c]u8, _SizeInBytes: usize, _WCh: wchar_t, _Locale: _locale_t) errno_t;
+pub extern fn wcstombs_s(_PtNumOfCharConverted: [*c]usize,
+_Dst: [*c]u8, _DstSizeInBytes: usize, _Src: [*c]const wchar_t,
+_MaxCountInBytes: usize) errno_t;
+pub extern fn _wcstombs_s_l(_PtNumOfCharConverted: [*c]usize,
+_Dst: [*c]u8, _DstSizeInBytes: usize, _Src: [*c]const wchar_t,
+_MaxCountInBytes: usize, _Locale: _locale_t) errno_t;
+pub extern fn _ecvt_s(_DstBuf: [*c]u8, _Size: usize,
+_Val: f64, _NumOfDights: c_int, _PtDec: [*c]c_int, _PtSign: [*c]c_int) errno_t;
+pub extern fn _fcvt_s(_DstBuf: [*c]u8, _Size: usize,
+_Val: f64, _NumOfDec: c_int, _PtDec: [*c]c_int, _PtSign: [*c]c_int) errno_t;
 pub extern fn _gcvt_s(_DstBuf: [*c]u8, _Size: usize, _Val: f64, _NumOfDigits: c_int) errno_t;
-pub extern fn _makepath_s(_PathResult: [*c]u8, _Size: usize, _Drive: [*c]const u8, _Dir: [*c]const u8, _Filename: [*c]const u8, _Ext: [*c]const u8) errno_t;
+pub extern fn _makepath_s(_PathResult: [*c]u8, _Size: usize,
+_Drive: [*c]const u8, _Dir: [*c]const u8, _Filename: [*c]const u8,
+_Ext: [*c]const u8) errno_t;
 pub extern fn _putenv_s(_Name: [*c]const u8, _Value: [*c]const u8) errno_t;
-pub extern fn _searchenv_s(_Filename: [*c]const u8, _EnvVar: [*c]const u8, _ResultPath: [*c]u8, _SizeInBytes: usize) errno_t;
-pub extern fn _splitpath_s(_FullPath: [*c]const u8, _Drive: [*c]u8, _DriveSize: usize, _Dir: [*c]u8, _DirSize: usize, _Filename: [*c]u8, _FilenameSize: usize, _Ext: [*c]u8, _ExtSize: usize) errno_t;
-pub extern fn qsort_s(_Base: ?*anyopaque, _NumOfElements: usize, _SizeOfElements: usize, _PtFuncCompare: ?*const fn (?*anyopaque, ?*const anyopaque, ?*const anyopaque) callconv(.c) c_int, _Context: ?*anyopaque) void;
+pub extern fn _searchenv_s(_Filename: [*c]const u8,
+_EnvVar: [*c]const u8, _ResultPath: [*c]u8, _SizeInBytes: usize) errno_t;
+pub extern fn _splitpath_s(_FullPath: [*c]const u8,
+_Drive: [*c]u8, _DriveSize: usize, _Dir: [*c]u8, _DirSize: usize,
+_Filename: [*c]u8, _FilenameSize: usize, _Ext: [*c]u8,
+_ExtSize: usize) errno_t;
+pub extern fn qsort_s(_Base: ?*anyopaque, _NumOfElements: usize,
+_SizeOfElements: usize, _PtFuncCompare: ?*const fn (?*anyopaque, ?*const anyopaque, ?*const anyopaque) callconv(.c) c_int,
+_Context: ?*anyopaque) void;
 pub const struct__heapinfo = extern struct {
     _pentry: [*c]c_int,
     _size: usize,
@@ -2799,9 +3210,11 @@ pub const _HEAPINFO = struct__heapinfo;
 pub extern fn __p__amblksiz() [*c]c_uint;
 pub extern fn __mingw_aligned_malloc(_Size: usize, _Alignment: usize) ?*anyopaque;
 pub extern fn __mingw_aligned_free(_Memory: ?*anyopaque) void;
-pub extern fn __mingw_aligned_offset_realloc(_Memory: ?*anyopaque, _Size: usize, _Alignment: usize, _Offset: usize) ?*anyopaque;
+pub extern fn __mingw_aligned_offset_realloc(_Memory: ?*anyopaque,
+_Size: usize, _Alignment: usize, _Offset: usize) ?*anyopaque;
 pub extern fn __mingw_aligned_offset_malloc(usize, usize, usize) ?*anyopaque;
-pub extern fn __mingw_aligned_realloc(_Memory: ?*anyopaque, _Size: usize, _Offset: usize) ?*anyopaque;
+pub extern fn __mingw_aligned_realloc(_Memory: ?*anyopaque,
+_Size: usize, _Offset: usize) ?*anyopaque;
 pub extern fn __mingw_aligned_msize(memblock: ?*anyopaque, alignment: usize, offset: usize) usize;
 pub inline fn _mm_malloc(arg___size: usize, arg___align: usize) ?*anyopaque {
     var __size = arg___size;
@@ -3033,9 +3446,12 @@ pub const struct_itimerspec = extern struct {
 pub const _sigset_t = c_ulonglong;
 pub const _beginthread_proc_type = ?*const fn (?*anyopaque) callconv(.c) void;
 pub const _beginthreadex_proc_type = ?*const fn (?*anyopaque) callconv(.c) c_uint;
-pub extern fn _beginthread(_StartAddress: _beginthread_proc_type, _StackSize: c_uint, _ArgList: ?*anyopaque) usize;
+pub extern fn _beginthread(_StartAddress: _beginthread_proc_type,
+_StackSize: c_uint, _ArgList: ?*anyopaque) usize;
 pub extern fn _endthread() noreturn;
-pub extern fn _beginthreadex(_Security: ?*anyopaque, _StackSize: c_uint, _StartAddress: _beginthreadex_proc_type, _ArgList: ?*anyopaque, _InitFlag: c_uint, _ThrdAddr: [*c]c_uint) usize;
+pub extern fn _beginthreadex(_Security: ?*anyopaque,
+_StackSize: c_uint, _StartAddress: _beginthreadex_proc_type,
+_ArgList: ?*anyopaque, _InitFlag: c_uint, _ThrdAddr: [*c]c_uint) usize;
 pub extern fn _endthreadex(_Retval: c_uint) noreturn;
 pub const _tls_callback_type = ?*const fn (?*anyopaque, c_ulong, ?*anyopaque) callconv(.c) void;
 pub extern fn _register_thread_local_exe_atexit_callback(callback: _tls_callback_type) void;
@@ -3048,9 +3464,11 @@ pub extern fn _execle(_Filename: [*c]const u8, _ArgList: [*c]const u8, ...) isiz
 pub extern fn _execlp(_Filename: [*c]const u8, _ArgList: [*c]const u8, ...) isize;
 pub extern fn _execlpe(_Filename: [*c]const u8, _ArgList: [*c]const u8, ...) isize;
 pub extern fn _execv(_Filename: [*c]const u8, _ArgList: [*c]const [*c]const u8) isize;
-pub extern fn _execve(_Filename: [*c]const u8, _ArgList: [*c]const [*c]const u8, _Env: [*c]const [*c]const u8) isize;
+pub extern fn _execve(_Filename: [*c]const u8, _ArgList: [*c]const [*c]const u8,
+_Env: [*c]const [*c]const u8) isize;
 pub extern fn _execvp(_Filename: [*c]const u8, _ArgList: [*c]const [*c]const u8) isize;
-pub extern fn _execvpe(_Filename: [*c]const u8, _ArgList: [*c]const [*c]const u8, _Env: [*c]const [*c]const u8) isize;
+pub extern fn _execvpe(_Filename: [*c]const u8, _ArgList: [*c]const [*c]const u8,
+_Env: [*c]const [*c]const u8) isize;
 pub extern fn _spawnl(_Mode: c_int, _Filename: [*c]const u8, _ArgList: [*c]const u8, ...) isize;
 pub extern fn _spawnle(_Mode: c_int, _Filename: [*c]const u8, _ArgList: [*c]const u8, ...) isize;
 pub extern fn _spawnlp(_Mode: c_int, _Filename: [*c]const u8, _ArgList: [*c]const u8, ...) isize;
@@ -3060,12 +3478,15 @@ pub extern fn _wexecle(_Filename: [*c]const wchar_t, _ArgList: [*c]const wchar_t
 pub extern fn _wexeclp(_Filename: [*c]const wchar_t, _ArgList: [*c]const wchar_t, ...) isize;
 pub extern fn _wexeclpe(_Filename: [*c]const wchar_t, _ArgList: [*c]const wchar_t, ...) isize;
 pub extern fn _wexecv(_Filename: [*c]const wchar_t, _ArgList: [*c]const [*c]const wchar_t) isize;
-pub extern fn _wexecve(_Filename: [*c]const wchar_t, _ArgList: [*c]const [*c]const wchar_t, _Env: [*c]const [*c]const wchar_t) isize;
+pub extern fn _wexecve(_Filename: [*c]const wchar_t,
+_ArgList: [*c]const [*c]const wchar_t, _Env: [*c]const [*c]const wchar_t) isize;
 pub extern fn _wexecvp(_Filename: [*c]const wchar_t, _ArgList: [*c]const [*c]const wchar_t) isize;
-pub extern fn _wexecvpe(_Filename: [*c]const wchar_t, _ArgList: [*c]const [*c]const wchar_t, _Env: [*c]const [*c]const wchar_t) isize;
+pub extern fn _wexecvpe(_Filename: [*c]const wchar_t,
+_ArgList: [*c]const [*c]const wchar_t, _Env: [*c]const [*c]const wchar_t) isize;
 pub extern fn _loaddll(_Filename: [*c]u8) isize;
 pub extern fn _unloaddll(_Handle: isize) c_int;
-pub extern fn _getdllprocaddr(_Handle: isize, _ProcedureName: [*c]u8, _Ordinal: isize) ?*const fn () callconv(.c) c_int;
+pub extern fn _getdllprocaddr(_Handle: isize, _ProcedureName: [*c]u8,
+_Ordinal: isize) ?*const fn () callconv(.c) c_int;
 pub extern fn getpid() c_int;
 pub extern fn cwait(_TermStat: [*c]c_int, _ProcHandle: isize, _Action: c_int) isize;
 pub extern fn execl(_Filename: [*c]const u8, _ArgList: [*c]const u8, ...) c_int;
@@ -3077,13 +3498,17 @@ pub extern fn spawnle(c_int, _Filename: [*c]const u8, _ArgList: [*c]const u8, ..
 pub extern fn spawnlp(c_int, _Filename: [*c]const u8, _ArgList: [*c]const u8, ...) isize;
 pub extern fn spawnlpe(c_int, _Filename: [*c]const u8, _ArgList: [*c]const u8, ...) isize;
 pub extern fn execv(_Filename: [*c]const u8, _ArgList: [*c]const [*c]u8) c_int;
-pub extern fn execve(_Filename: [*c]const u8, _ArgList: [*c]const [*c]u8, _Env: [*c]const [*c]u8) c_int;
+pub extern fn execve(_Filename: [*c]const u8, _ArgList: [*c]const [*c]u8,
+_Env: [*c]const [*c]u8) c_int;
 pub extern fn execvp(_Filename: [*c]const u8, _ArgList: [*c]const [*c]u8) c_int;
-pub extern fn execvpe(_Filename: [*c]const u8, _ArgList: [*c]const [*c]u8, _Env: [*c]const [*c]u8) c_int;
+pub extern fn execvpe(_Filename: [*c]const u8, _ArgList: [*c]const [*c]u8,
+_Env: [*c]const [*c]u8) c_int;
 pub extern fn spawnv(c_int, _Filename: [*c]const u8, _ArgList: [*c]const [*c]u8) isize;
-pub extern fn spawnve(c_int, _Filename: [*c]const u8, _ArgList: [*c]const [*c]u8, _Env: [*c]const [*c]u8) isize;
+pub extern fn spawnve(c_int, _Filename: [*c]const u8,
+_ArgList: [*c]const [*c]u8, _Env: [*c]const [*c]u8) isize;
 pub extern fn spawnvp(c_int, _Filename: [*c]const u8, _ArgList: [*c]const [*c]u8) isize;
-pub extern fn spawnvpe(c_int, _Filename: [*c]const u8, _ArgList: [*c]const [*c]u8, _Env: [*c]const [*c]u8) isize;
+pub extern fn spawnvpe(c_int, _Filename: [*c]const u8,
+_ArgList: [*c]const [*c]u8, _Env: [*c]const [*c]u8) isize;
 pub extern var optind: c_int;
 pub extern var optopt: c_int;
 pub extern var opterr: c_int;
@@ -3191,7 +3616,8 @@ pub extern fn __tzname() [*c][*c]u8;
 pub extern fn _get_daylight(_Daylight: [*c]c_int) errno_t;
 pub extern fn _get_dstbias(_Daylight_savings_bias: [*c]c_long) errno_t;
 pub extern fn _get_timezone(_Timezone: [*c]c_long) errno_t;
-pub extern fn _get_tzname(_ReturnValue: [*c]usize, _Buffer: [*c]u8, _SizeInBytes: usize, _Index: c_int) errno_t;
+pub extern fn _get_tzname(_ReturnValue: [*c]usize, _Buffer: [*c]u8,
+_SizeInBytes: usize, _Index: c_int) errno_t;
 pub extern fn asctime(_Tm: [*c]const struct_tm) [*c]u8;
 pub extern fn asctime_s(_Buf: [*c]u8, _SizeInWords: usize, _Tm: [*c]const struct_tm) errno_t;
 pub extern fn _ctime32(_Time: [*c]const __time32_t) [*c]u8;
@@ -3202,8 +3628,11 @@ pub extern fn _gmtime32(_Time: [*c]const __time32_t) [*c]struct_tm;
 pub extern fn _gmtime32_s(_Tm: [*c]struct_tm, _Time: [*c]const __time32_t) errno_t;
 pub extern fn _localtime32(_Time: [*c]const __time32_t) [*c]struct_tm;
 pub extern fn _localtime32_s(_Tm: [*c]struct_tm, _Time: [*c]const __time32_t) errno_t;
-pub extern fn strftime(noalias _Buf: [*c]u8, _SizeInBytes: usize, noalias _Format: [*c]const u8, noalias _Tm: [*c]const struct_tm) usize;
-pub extern fn _strftime_l(noalias _Buf: [*c]u8, _Max_size: usize, noalias _Format: [*c]const u8, noalias _Tm: [*c]const struct_tm, _Locale: _locale_t) usize;
+pub extern fn strftime(noalias _Buf: [*c]u8, _SizeInBytes: usize,
+noalias _Format: [*c]const u8, noalias _Tm: [*c]const struct_tm) usize;
+pub extern fn _strftime_l(noalias _Buf: [*c]u8, _Max_size: usize,
+noalias _Format: [*c]const u8, noalias _Tm: [*c]const struct_tm,
+_Locale: _locale_t) usize;
 pub extern fn _strdate(_Buffer: [*c]u8) [*c]u8;
 pub extern fn _strdate_s(_Buf: [*c]u8, _SizeInBytes: usize) errno_t;
 pub extern fn _strtime(_Buffer: [*c]u8) [*c]u8;
@@ -3230,28 +3659,45 @@ pub extern fn _setsystime(_Tm: [*c]struct_tm, _MilliSec: c_uint) c_uint;
 pub extern fn _wasctime(_Tm: [*c]const struct_tm) [*c]wchar_t;
 pub extern fn _wasctime_s(_Buf: [*c]wchar_t, _SizeInWords: usize, _Tm: [*c]const struct_tm) errno_t;
 pub extern fn _wctime32(_Time: [*c]const __time32_t) [*c]wchar_t;
-pub extern fn _wctime32_s(_Buf: [*c]wchar_t, _SizeInWords: usize, _Time: [*c]const __time32_t) errno_t;
-pub extern fn wcsftime(noalias _Buf: [*c]wchar_t, _SizeInWords: usize, noalias _Format: [*c]const wchar_t, noalias _Tm: [*c]const struct_tm) usize;
-pub extern fn _wcsftime_l(noalias _Buf: [*c]wchar_t, _SizeInWords: usize, noalias _Format: [*c]const wchar_t, noalias _Tm: [*c]const struct_tm, _Locale: _locale_t) usize;
+pub extern fn _wctime32_s(_Buf: [*c]wchar_t, _SizeInWords: usize,
+_Time: [*c]const __time32_t) errno_t;
+pub extern fn wcsftime(noalias _Buf: [*c]wchar_t, _SizeInWords: usize,
+noalias _Format: [*c]const wchar_t, noalias _Tm: [*c]const struct_tm) usize;
+pub extern fn _wcsftime_l(noalias _Buf: [*c]wchar_t,
+_SizeInWords: usize, noalias _Format: [*c]const wchar_t,
+noalias _Tm: [*c]const struct_tm, _Locale: _locale_t) usize;
 pub extern fn _wstrdate(_Buffer: [*c]wchar_t) [*c]wchar_t;
 pub extern fn _wstrdate_s(_Buf: [*c]wchar_t, _SizeInWords: usize) errno_t;
 pub extern fn _wstrtime(_Buffer: [*c]wchar_t) [*c]wchar_t;
 pub extern fn _wstrtime_s(_Buf: [*c]wchar_t, _SizeInWords: usize) errno_t;
 pub extern fn _wctime64(_Time: [*c]const __time64_t) [*c]wchar_t;
-pub extern fn _wctime64_s(_Buf: [*c]wchar_t, _SizeInWords: usize, _Time: [*c]const __time64_t) errno_t;
-pub const _wctime = @extern(*const fn (_Time: [*c]const time_t) callconv(.c) [*c]wchar_t, .{ .name = "_wctime64" });
-pub const _wctime_s = @extern(*const fn (_Buffer: [*c]wchar_t, _SizeInWords: usize, _Time: [*c]const time_t) callconv(.c) errno_t, .{ .name = "_wctime64_s" });
+pub extern fn _wctime64_s(_Buf: [*c]wchar_t, _SizeInWords: usize,
+_Time: [*c]const __time64_t) errno_t;
+pub const _wctime = @extern(*const fn (_Time: [*c]const time_t) callconv(.c) [*c]wchar_t,
+.{ .name = "_wctime64" });
+pub const _wctime_s = @extern(*const fn (_Buffer: [*c]wchar_t, _SizeInWords: usize, _Time: [*c]const time_t) callconv(.c) errno_t,
+.{ .name = "_wctime64_s" });
 pub const time = @extern(*const fn (_Time: [*c]time_t) callconv(.c) time_t, .{ .name = "_time64" });
-pub const timespec_get = @extern(*const fn (_Ts: [*c]struct_timespec, _Base: c_int) callconv(.c) c_int, .{ .name = "_timespec64_get" });
-pub const difftime = @extern(*const fn (_Time1: time_t, _Time2: time_t) callconv(.c) f64, .{ .name = "_difftime64" });
-pub const localtime = @extern(*const fn (_Time: [*c]const time_t) callconv(.c) [*c]struct_tm, .{ .name = "_localtime64" });
-pub const localtime_s = @extern(*const fn (_Tm: [*c]struct_tm, _Time: [*c]const time_t) callconv(.c) errno_t, .{ .name = "_localtime64_s" });
-pub const gmtime = @extern(*const fn (_Time: [*c]const time_t) callconv(.c) [*c]struct_tm, .{ .name = "_gmtime64" });
-pub const gmtime_s = @extern(*const fn (_Tm: [*c]struct_tm, _Time: [*c]const time_t) callconv(.c) errno_t, .{ .name = "_gmtime64_s" });
-pub const ctime = @extern(*const fn (_Time: [*c]const time_t) callconv(.c) [*c]u8, .{ .name = "_ctime64" });
-pub const ctime_s = @extern(*const fn (_Buf: [*c]u8, _SizeInBytes: usize, _Time: [*c]const time_t) callconv(.c) errno_t, .{ .name = "_ctime64_s" });
-pub const mktime = @extern(*const fn (_Tm: [*c]struct_tm) callconv(.c) time_t, .{ .name = "_mktime64" });
-pub const _mkgmtime = @extern(*const fn (_Tm: [*c]struct_tm) callconv(.c) time_t, .{ .name = "_mkgmtime64" });
+pub const timespec_get = @extern(*const fn (_Ts: [*c]struct_timespec, _Base: c_int) callconv(.c) c_int,
+.{ .name = "_timespec64_get" });
+pub const difftime = @extern(*const fn (_Time1: time_t, _Time2: time_t) callconv(.c) f64,
+.{ .name = "_difftime64" });
+pub const localtime = @extern(*const fn (_Time: [*c]const time_t) callconv(.c) [*c]struct_tm,
+.{ .name = "_localtime64" });
+pub const localtime_s = @extern(*const fn (_Tm: [*c]struct_tm, _Time: [*c]const time_t) callconv(.c) errno_t,
+.{ .name = "_localtime64_s" });
+pub const gmtime = @extern(*const fn (_Time: [*c]const time_t) callconv(.c) [*c]struct_tm,
+.{ .name = "_gmtime64" });
+pub const gmtime_s = @extern(*const fn (_Tm: [*c]struct_tm, _Time: [*c]const time_t) callconv(.c) errno_t,
+.{ .name = "_gmtime64_s" });
+pub const ctime = @extern(*const fn (_Time: [*c]const time_t) callconv(.c) [*c]u8,
+.{ .name = "_ctime64" });
+pub const ctime_s = @extern(*const fn (_Buf: [*c]u8, _SizeInBytes: usize, _Time: [*c]const time_t) callconv(.c) errno_t,
+.{ .name = "_ctime64_s" });
+pub const mktime = @extern(*const fn (_Tm: [*c]struct_tm) callconv(.c) time_t,
+.{ .name = "_mktime64" });
+pub const _mkgmtime = @extern(*const fn (_Tm: [*c]struct_tm) callconv(.c) time_t,
+.{ .name = "_mkgmtime64" });
 pub extern var daylight: c_int;
 pub extern var timezone: c_long;
 pub extern var tzname: [2][*c]u8;
@@ -3267,20 +3713,29 @@ pub const struct_timezone = extern struct {
 };
 pub extern fn mingw_gettimeofday(p: [*c]struct_timeval, z: [*c]struct_timezone) c_int;
 pub const clockid_t = c_int;
-pub extern fn nanosleep32(request: [*c]const struct__timespec32, remain: [*c]struct__timespec32) c_int;
-pub extern fn nanosleep64(request: [*c]const struct__timespec64, remain: [*c]struct__timespec64) c_int;
+pub extern fn nanosleep32(request: [*c]const struct__timespec32,
+remain: [*c]struct__timespec32) c_int;
+pub extern fn nanosleep64(request: [*c]const struct__timespec64,
+remain: [*c]struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_prog.c:2298:85: warning: cdecl calling convention ignored on inline function
-pub inline fn nanosleep(arg_request: [*c]const struct_timespec, arg_remain: [*c]struct_timespec) c_int {
+pub inline fn nanosleep(arg_request: [*c]const struct_timespec,
+arg_remain: [*c]struct_timespec) c_int {
     var request = arg_request;
     _ = &request;
     var remain = arg_remain;
     _ = &remain;
     return nanosleep64(@ptrCast(@alignCast(request)), @ptrCast(@alignCast(remain)));
 }
-pub extern fn clock_nanosleep32(clock_id: clockid_t, flags: c_int, request: [*c]const struct__timespec32, remain: [*c]struct__timespec32) c_int;
-pub extern fn clock_nanosleep64(clock_id: clockid_t, flags: c_int, request: [*c]const struct__timespec64, remain: [*c]struct__timespec64) c_int;
+pub extern fn clock_nanosleep32(clock_id: clockid_t,
+flags: c_int, request: [*c]const struct__timespec32,
+remain: [*c]struct__timespec32) c_int;
+pub extern fn clock_nanosleep64(clock_id: clockid_t,
+flags: c_int, request: [*c]const struct__timespec64,
+remain: [*c]struct__timespec64) c_int;
 // intermediate/targets/x86_64-windows-gnu/src/cobra_prog.c:2304:85: warning: cdecl calling convention ignored on inline function
-pub inline fn clock_nanosleep(arg_clock_id: clockid_t, arg_flags: c_int, arg_request: [*c]const struct_timespec, arg_remain: [*c]struct_timespec) c_int {
+pub inline fn clock_nanosleep(arg_clock_id: clockid_t,
+arg_flags: c_int, arg_request: [*c]const struct_timespec,
+arg_remain: [*c]struct_timespec) c_int {
     var clock_id = arg_clock_id;
     _ = &clock_id;
     var flags = arg_flags;
@@ -3289,7 +3744,8 @@ pub inline fn clock_nanosleep(arg_clock_id: clockid_t, arg_flags: c_int, arg_req
     _ = &request;
     var remain = arg_remain;
     _ = &remain;
-    return clock_nanosleep64(clock_id, flags, @ptrCast(@alignCast(request)), @ptrCast(@alignCast(remain)));
+    return clock_nanosleep64(clock_id, flags, @ptrCast(@alignCast(request)),
+    @ptrCast(@alignCast(remain)));
 }
 pub extern fn clock_getres32(clock_id: clockid_t, res: [*c]struct__timespec32) c_int;
 pub extern fn clock_getres64(clock_id: clockid_t, res: [*c]struct__timespec64) c_int;
@@ -3398,10 +3854,14 @@ pub const struct_pthread_attr_t = extern struct {
     pub const setstacksize = __root.pthread_attr_setstacksize;
 };
 pub const pthread_attr_t = struct_pthread_attr_t;
-pub extern fn pthread_attr_setschedparam(attr: [*c]pthread_attr_t, param: [*c]const struct_sched_param) c_int;
-pub extern fn pthread_attr_getschedparam(attr: [*c]const pthread_attr_t, param: [*c]struct_sched_param) c_int;
-pub extern fn pthread_getschedparam(thread: pthread_t, pol: [*c]c_int, param: [*c]struct_sched_param) c_int;
-pub extern fn pthread_setschedparam(thread: pthread_t, pol: c_int, param: [*c]const struct_sched_param) c_int;
+pub extern fn pthread_attr_setschedparam(attr: [*c]pthread_attr_t,
+param: [*c]const struct_sched_param) c_int;
+pub extern fn pthread_attr_getschedparam(attr: [*c]const pthread_attr_t,
+param: [*c]struct_sched_param) c_int;
+pub extern fn pthread_getschedparam(thread: pthread_t,
+pol: [*c]c_int, param: [*c]struct_sched_param) c_int;
+pub extern fn pthread_setschedparam(thread: pthread_t,
+pol: c_int, param: [*c]const struct_sched_param) c_int;
 pub extern fn pthread_attr_setschedpolicy(attr: [*c]pthread_attr_t, pol: c_int) c_int;
 pub extern fn pthread_attr_getschedpolicy(attr: [*c]const pthread_attr_t, pol: [*c]c_int) c_int;
 pub const pthread_spinlock_t = isize;
@@ -3410,7 +3870,8 @@ pub const pthread_cond_t = isize;
 pub const pthread_rwlock_t = isize;
 pub const pthread_barrier_t = ?*anyopaque;
 pub extern var _pthread_key_dest: [*c]?*const fn (?*anyopaque) callconv(.c) void;
-pub extern fn pthread_key_create(key: [*c]pthread_key_t, dest: ?*const fn (?*anyopaque) callconv(.c) void) c_int;
+pub extern fn pthread_key_create(key: [*c]pthread_key_t,
+dest: ?*const fn (?*anyopaque) callconv(.c) void) c_int;
 pub extern fn pthread_key_delete(key: pthread_key_t) c_int;
 pub extern fn pthread_getspecific(key: pthread_key_t) ?*anyopaque;
 pub extern fn pthread_setspecific(key: pthread_key_t, value: ?*const anyopaque) c_int;
@@ -3431,16 +3892,22 @@ pub extern fn _pthread_set_state(attr: [*c]pthread_attr_t, flag: c_uint, val: c_
 pub extern fn pthread_setcancelstate(state: c_int, oldstate: [*c]c_int) c_int;
 pub extern fn pthread_setcanceltype(@"type": c_int, oldtype: [*c]c_int) c_int;
 pub extern fn pthread_create_wrapper(args: ?*anyopaque) c_uint;
-pub extern fn pthread_create(th: [*c]pthread_t, attr: [*c]const pthread_attr_t, func: ?*const fn (?*anyopaque) callconv(.c) ?*anyopaque, arg: ?*anyopaque) c_int;
+pub extern fn pthread_create(th: [*c]pthread_t, attr: [*c]const pthread_attr_t,
+func: ?*const fn (?*anyopaque) callconv(.c) ?*anyopaque,
+arg: ?*anyopaque) c_int;
 pub extern fn pthread_join(t: pthread_t, res: [*c]?*anyopaque) c_int;
 pub extern fn pthread_detach(t: pthread_t) c_int;
 pub extern fn pthread_setname_np(thread: pthread_t, name: [*c]const u8) c_int;
 pub extern fn pthread_getname_np(thread: pthread_t, name: [*c]u8, len: usize) c_int;
-pub extern fn pthread_rwlock_init(rwlock_: [*c]pthread_rwlock_t, attr: [*c]const pthread_rwlockattr_t) c_int;
+pub extern fn pthread_rwlock_init(rwlock_: [*c]pthread_rwlock_t,
+attr: [*c]const pthread_rwlockattr_t) c_int;
 pub extern fn pthread_rwlock_wrlock(l: [*c]pthread_rwlock_t) c_int;
-pub extern fn pthread_rwlock_timedwrlock32(rwlock: [*c]pthread_rwlock_t, ts: [*c]const struct__timespec32) c_int;
-pub extern fn pthread_rwlock_timedwrlock64(rwlock: [*c]pthread_rwlock_t, ts: [*c]const struct__timespec64) c_int;
-pub inline fn pthread_rwlock_timedwrlock(arg_rwlock: [*c]pthread_rwlock_t, arg_ts: [*c]const struct_timespec) c_int {
+pub extern fn pthread_rwlock_timedwrlock32(rwlock: [*c]pthread_rwlock_t,
+ts: [*c]const struct__timespec32) c_int;
+pub extern fn pthread_rwlock_timedwrlock64(rwlock: [*c]pthread_rwlock_t,
+ts: [*c]const struct__timespec64) c_int;
+pub inline fn pthread_rwlock_timedwrlock(arg_rwlock: [*c]pthread_rwlock_t,
+arg_ts: [*c]const struct_timespec) c_int {
     var rwlock = arg_rwlock;
     _ = &rwlock;
     var ts = arg_ts;
@@ -3448,9 +3915,12 @@ pub inline fn pthread_rwlock_timedwrlock(arg_rwlock: [*c]pthread_rwlock_t, arg_t
     return pthread_rwlock_timedwrlock64(rwlock, @ptrCast(@alignCast(ts)));
 }
 pub extern fn pthread_rwlock_rdlock(l: [*c]pthread_rwlock_t) c_int;
-pub extern fn pthread_rwlock_timedrdlock32(l: [*c]pthread_rwlock_t, ts: [*c]const struct__timespec32) c_int;
-pub extern fn pthread_rwlock_timedrdlock64(l: [*c]pthread_rwlock_t, ts: [*c]const struct__timespec64) c_int;
-pub inline fn pthread_rwlock_timedrdlock(arg_l: [*c]pthread_rwlock_t, arg_ts: [*c]const struct_timespec) c_int {
+pub extern fn pthread_rwlock_timedrdlock32(l: [*c]pthread_rwlock_t,
+ts: [*c]const struct__timespec32) c_int;
+pub extern fn pthread_rwlock_timedrdlock64(l: [*c]pthread_rwlock_t,
+ts: [*c]const struct__timespec64) c_int;
+pub inline fn pthread_rwlock_timedrdlock(arg_l: [*c]pthread_rwlock_t,
+arg_ts: [*c]const struct_timespec) c_int {
     var l = arg_l;
     _ = &l;
     var ts = arg_ts;
@@ -3466,9 +3936,12 @@ pub extern fn pthread_cond_destroy(cv: [*c]pthread_cond_t) c_int;
 pub extern fn pthread_cond_signal(cv: [*c]pthread_cond_t) c_int;
 pub extern fn pthread_cond_broadcast(cv: [*c]pthread_cond_t) c_int;
 pub extern fn pthread_cond_wait(cv: [*c]pthread_cond_t, external_mutex: [*c]pthread_mutex_t) c_int;
-pub extern fn pthread_cond_timedwait32(cv: [*c]pthread_cond_t, external_mutex: [*c]pthread_mutex_t, t: [*c]const struct__timespec32) c_int;
-pub extern fn pthread_cond_timedwait64(cv: [*c]pthread_cond_t, external_mutex: [*c]pthread_mutex_t, t: [*c]const struct__timespec64) c_int;
-pub inline fn pthread_cond_timedwait(arg_cv: [*c]pthread_cond_t, arg_external_mutex: [*c]pthread_mutex_t, arg_t: [*c]const struct_timespec) c_int {
+pub extern fn pthread_cond_timedwait32(cv: [*c]pthread_cond_t,
+external_mutex: [*c]pthread_mutex_t, t: [*c]const struct__timespec32) c_int;
+pub extern fn pthread_cond_timedwait64(cv: [*c]pthread_cond_t,
+external_mutex: [*c]pthread_mutex_t, t: [*c]const struct__timespec64) c_int;
+pub inline fn pthread_cond_timedwait(arg_cv: [*c]pthread_cond_t,
+arg_external_mutex: [*c]pthread_mutex_t, arg_t: [*c]const struct_timespec) c_int {
     var cv = arg_cv;
     _ = &cv;
     var external_mutex = arg_external_mutex;
@@ -3477,9 +3950,12 @@ pub inline fn pthread_cond_timedwait(arg_cv: [*c]pthread_cond_t, arg_external_mu
     _ = &t;
     return pthread_cond_timedwait64(cv, external_mutex, @ptrCast(@alignCast(t)));
 }
-pub extern fn pthread_cond_timedwait32_relative_np(cv: [*c]pthread_cond_t, external_mutex: [*c]pthread_mutex_t, t: [*c]const struct__timespec32) c_int;
-pub extern fn pthread_cond_timedwait64_relative_np(cv: [*c]pthread_cond_t, external_mutex: [*c]pthread_mutex_t, t: [*c]const struct__timespec64) c_int;
-pub inline fn pthread_cond_timedwait_relative_np(arg_cv: [*c]pthread_cond_t, arg_external_mutex: [*c]pthread_mutex_t, arg_t: [*c]const struct_timespec) c_int {
+pub extern fn pthread_cond_timedwait32_relative_np(cv: [*c]pthread_cond_t,
+external_mutex: [*c]pthread_mutex_t, t: [*c]const struct__timespec32) c_int;
+pub extern fn pthread_cond_timedwait64_relative_np(cv: [*c]pthread_cond_t,
+external_mutex: [*c]pthread_mutex_t, t: [*c]const struct__timespec64) c_int;
+pub inline fn pthread_cond_timedwait_relative_np(arg_cv: [*c]pthread_cond_t,
+arg_external_mutex: [*c]pthread_mutex_t, arg_t: [*c]const struct_timespec) c_int {
     var cv = arg_cv;
     _ = &cv;
     var external_mutex = arg_external_mutex;
@@ -3489,9 +3965,12 @@ pub inline fn pthread_cond_timedwait_relative_np(arg_cv: [*c]pthread_cond_t, arg
     return pthread_cond_timedwait64_relative_np(cv, external_mutex, @ptrCast(@alignCast(t)));
 }
 pub extern fn pthread_mutex_lock(m: [*c]pthread_mutex_t) c_int;
-pub extern fn pthread_mutex_timedlock32(m: [*c]pthread_mutex_t, ts: [*c]const struct__timespec32) c_int;
-pub extern fn pthread_mutex_timedlock64(m: [*c]pthread_mutex_t, ts: [*c]const struct__timespec64) c_int;
-pub inline fn pthread_mutex_timedlock(arg_m: [*c]pthread_mutex_t, arg_ts: [*c]const struct_timespec) c_int {
+pub extern fn pthread_mutex_timedlock32(m: [*c]pthread_mutex_t,
+ts: [*c]const struct__timespec32) c_int;
+pub extern fn pthread_mutex_timedlock64(m: [*c]pthread_mutex_t,
+ts: [*c]const struct__timespec64) c_int;
+pub inline fn pthread_mutex_timedlock(arg_m: [*c]pthread_mutex_t,
+arg_ts: [*c]const struct_timespec) c_int {
     var m = arg_m;
     _ = &m;
     var ts = arg_ts;
@@ -3503,7 +3982,8 @@ pub extern fn pthread_mutex_trylock(m: [*c]pthread_mutex_t) c_int;
 pub extern fn pthread_mutex_init(m: [*c]pthread_mutex_t, a: [*c]const pthread_mutexattr_t) c_int;
 pub extern fn pthread_mutex_destroy(m: [*c]pthread_mutex_t) c_int;
 pub extern fn pthread_barrier_destroy(b: [*c]pthread_barrier_t) c_int;
-pub extern fn pthread_barrier_init(b: [*c]pthread_barrier_t, attr: ?*const anyopaque, count: c_uint) c_int;
+pub extern fn pthread_barrier_init(b: [*c]pthread_barrier_t,
+attr: ?*const anyopaque, count: c_uint) c_int;
 pub extern fn pthread_barrier_wait(b: [*c]pthread_barrier_t) c_int;
 pub extern fn pthread_spin_init(l: [*c]pthread_spinlock_t, pshared: c_int) c_int;
 pub extern fn pthread_spin_destroy(l: [*c]pthread_spinlock_t) c_int;
@@ -3518,9 +3998,12 @@ pub extern fn pthread_attr_setinheritsched(a: [*c]pthread_attr_t, flag: c_int) c
 pub extern fn pthread_attr_getinheritsched(a: [*c]const pthread_attr_t, flag: [*c]c_int) c_int;
 pub extern fn pthread_attr_setscope(a: [*c]pthread_attr_t, flag: c_int) c_int;
 pub extern fn pthread_attr_getscope(a: [*c]const pthread_attr_t, flag: [*c]c_int) c_int;
-pub extern fn pthread_attr_getstack(attr: [*c]const pthread_attr_t, stack: [*c]?*anyopaque, size: [*c]usize) c_int;
-pub extern fn pthread_attr_setstack(attr: [*c]pthread_attr_t, stack: ?*anyopaque, size: usize) c_int;
-pub extern fn pthread_attr_getstackaddr(attr: [*c]const pthread_attr_t, stack: [*c]?*anyopaque) c_int;
+pub extern fn pthread_attr_getstack(attr: [*c]const pthread_attr_t,
+stack: [*c]?*anyopaque, size: [*c]usize) c_int;
+pub extern fn pthread_attr_setstack(attr: [*c]pthread_attr_t,
+stack: ?*anyopaque, size: usize) c_int;
+pub extern fn pthread_attr_getstackaddr(attr: [*c]const pthread_attr_t,
+stack: [*c]?*anyopaque) c_int;
 pub extern fn pthread_attr_setstackaddr(attr: [*c]pthread_attr_t, stack: ?*anyopaque) c_int;
 pub extern fn pthread_attr_getstacksize(attr: [*c]const pthread_attr_t, size: [*c]usize) c_int;
 pub extern fn pthread_attr_setstacksize(attr: [*c]pthread_attr_t, size: usize) c_int;
@@ -3528,11 +4011,14 @@ pub extern fn pthread_mutexattr_init(a: [*c]pthread_mutexattr_t) c_int;
 pub extern fn pthread_mutexattr_destroy(a: [*c]pthread_mutexattr_t) c_int;
 pub extern fn pthread_mutexattr_gettype(a: [*c]const pthread_mutexattr_t, @"type": [*c]c_int) c_int;
 pub extern fn pthread_mutexattr_settype(a: [*c]pthread_mutexattr_t, @"type": c_int) c_int;
-pub extern fn pthread_mutexattr_getpshared(a: [*c]const pthread_mutexattr_t, @"type": [*c]c_int) c_int;
+pub extern fn pthread_mutexattr_getpshared(a: [*c]const pthread_mutexattr_t,
+@"type": [*c]c_int) c_int;
 pub extern fn pthread_mutexattr_setpshared(a: [*c]pthread_mutexattr_t, @"type": c_int) c_int;
-pub extern fn pthread_mutexattr_getprotocol(a: [*c]const pthread_mutexattr_t, @"type": [*c]c_int) c_int;
+pub extern fn pthread_mutexattr_getprotocol(a: [*c]const pthread_mutexattr_t,
+@"type": [*c]c_int) c_int;
 pub extern fn pthread_mutexattr_setprotocol(a: [*c]pthread_mutexattr_t, @"type": c_int) c_int;
-pub extern fn pthread_mutexattr_getprioceiling(a: [*c]const pthread_mutexattr_t, prio: [*c]c_int) c_int;
+pub extern fn pthread_mutexattr_getprioceiling(a: [*c]const pthread_mutexattr_t,
+prio: [*c]c_int) c_int;
 pub extern fn pthread_mutexattr_setprioceiling(a: [*c]pthread_mutexattr_t, prio: c_int) c_int;
 pub extern fn pthread_getconcurrency() c_int;
 pub extern fn pthread_setconcurrency(new_level: c_int) c_int;
@@ -3540,7 +4026,8 @@ pub extern fn pthread_condattr_destroy(a: [*c]pthread_condattr_t) c_int;
 pub extern fn pthread_condattr_init(a: [*c]pthread_condattr_t) c_int;
 pub extern fn pthread_condattr_getpshared(a: [*c]const pthread_condattr_t, s: [*c]c_int) c_int;
 pub extern fn pthread_condattr_setpshared(a: [*c]pthread_condattr_t, s: c_int) c_int;
-pub extern fn pthread_condattr_getclock(attr: [*c]const pthread_condattr_t, clock_id: [*c]clockid_t) c_int;
+pub extern fn pthread_condattr_getclock(attr: [*c]const pthread_condattr_t,
+clock_id: [*c]clockid_t) c_int;
 pub extern fn pthread_condattr_setclock(attr: [*c]pthread_condattr_t, clock_id: clockid_t) c_int;
 pub extern fn pthread_barrierattr_init(attr: [*c]?*anyopaque) c_int;
 pub extern fn pthread_barrierattr_destroy(attr: [*c]?*anyopaque) c_int;
@@ -3616,7 +4103,8 @@ pub extern var cobra_texpr: [*c]u8;
 pub extern var json_msg: [1024]u8;
 pub extern fn json_convert([*c]const u8) c_int;
 pub extern fn json([*c]const u8) void;
-pub extern fn json_match([*c]const u8, [*c]const u8, [*c]const u8, [*c]const Prim, [*c]const Prim, c_int) void;
+pub extern fn json_match([*c]const u8, [*c]const u8,
+[*c]const u8, [*c]const Prim, [*c]const Prim, c_int) void;
 pub extern fn add_pattern([*c]const u8, [*c]const u8, [*c]Prim, [*c]Prim, c_int) void;
 pub extern fn del_pattern([*c]const u8, [*c]Prim, [*c]Prim, c_int) void;
 pub extern fn cobra_bfnm() [*c]u8;
@@ -4059,7 +4547,8 @@ pub const regmatch_t = extern struct {
     rm_eo: regoff_t,
 };
 pub extern fn regcomp(noalias [*c]regex_t, noalias [*c]const u8, c_int) c_int;
-pub extern fn regexec(noalias [*c]const regex_t, noalias [*c]const u8, usize, noalias [*c]regmatch_t, c_int) c_int;
+pub extern fn regexec(noalias [*c]const regex_t, noalias [*c]const u8,
+usize, noalias [*c]regmatch_t, c_int) c_int;
 pub extern fn regfree([*c]regex_t) void;
 pub extern fn regerror(c_int, noalias [*c]const regex_t, noalias [*c]u8, usize) usize;
 pub const struct__exception = extern struct {
@@ -4092,7 +4581,8 @@ const struct_unnamed_2 = opaque {};
 pub const union___mingw_ldbl_type_t = opaque {};
 pub const __mingw_ldbl_type_t = union___mingw_ldbl_type_t;
 pub extern var __imp__HUGE: [*c]f64;
-pub extern fn __mingw_raise_matherr(typ: c_int, name: [*c]const u8, a1: f64, a2: f64, rslt: f64) void;
+pub extern fn __mingw_raise_matherr(typ: c_int, name: [*c]const u8,
+a1: f64, a2: f64, rslt: f64) void;
 pub extern fn __mingw_setusermatherr(?*const fn ([*c]struct__exception) callconv(.c) c_int) void;
 pub extern fn __setusermatherr(?*const fn ([*c]struct__exception) callconv(.c) c_int) void;
 pub extern fn sin(_X: f64) f64;
@@ -4313,7 +4803,8 @@ pub extern fn _isnanf(_X: f32) c_int;
 pub extern fn _fpclassf(_X: f32) c_int;
 pub extern fn _chgsignl(c_longdouble) c_longdouble;
 pub extern fn array_ix(a: [*c]const u8, idx: c_int, ix: c_int) [*c]u8;
-pub extern fn incr_aname_el(p: [*c]Lextok, ts: [*c]Rtype, tp: c_int, rv: [*c]Rtype, ix: c_int) c_int;
+pub extern fn incr_aname_el(p: [*c]Lextok, ts: [*c]Rtype,
+tp: c_int, rv: [*c]Rtype, ix: c_int) c_int;
 pub extern fn array_sum_el(a: [*c]const u8, e: [*c]const u8) c_int;
 pub extern fn array_sz(a: [*c]const u8, ix: c_int) c_int;
 pub extern fn is_aname(a: [*c]const u8, ix: c_int) c_int;
@@ -11376,7 +11867,8 @@ pub const yyr2: [188]yytype_int8 = [188]yytype_int8{
 };
 pub const YYENOMEM: c_int = -2;
 const enum_unnamed_3 = c_int;
-pub fn yy_symbol_value_print(arg_yyo: [*c]FILE, arg_yykind: yysymbol_kind_t, yyvaluep: [*c]const Lexptr) callconv(.c) void {
+pub fn yy_symbol_value_print(arg_yyo: [*c]FILE, arg_yykind: yysymbol_kind_t,
+yyvaluep: [*c]const Lexptr) callconv(.c) void {
     var yyo = arg_yyo;
     _ = &yyo;
     var yykind = arg_yykind;
@@ -11388,13 +11880,15 @@ pub fn yy_symbol_value_print(arg_yyo: [*c]FILE, arg_yykind: yysymbol_kind_t, yyv
     if (!(yyvaluep != null)) return;
     _ = &yykind;
 }
-pub fn yy_symbol_print(arg_yyo: [*c]FILE, arg_yykind: yysymbol_kind_t, yyvaluep: [*c]const Lexptr) callconv(.c) void {
+pub fn yy_symbol_print(arg_yyo: [*c]FILE, arg_yykind: yysymbol_kind_t,
+yyvaluep: [*c]const Lexptr) callconv(.c) void {
     var yyo = arg_yyo;
     _ = &yyo;
     var yykind = arg_yykind;
     _ = &yykind;
     _ = &yyvaluep;
-    _ = fprintf(yyo, "%s %s (", if (yykind < @as(c_int, 146)) @as([*c]u8, @constCast("token")) else @as([*c]u8, @constCast("nterm")), yysymbol_name(yykind));
+    _ = fprintf(yyo, "%s %s (", if (yykind < @as(c_int, 146)) @as([*c]u8, @constCast("token")) else @as([*c]u8, @constCast("nterm")),
+    yysymbol_name(yykind));
     yy_symbol_value_print(yyo, yykind, yyvaluep);
     _ = fprintf(yyo, ")");
 }
@@ -11411,7 +11905,8 @@ pub fn yy_stack_print(arg_yybottom: [*c]yy_state_t, arg_yytop: [*c]yy_state_t) c
     }
     _ = fprintf(__acrt_iob_func(2), "\n");
 }
-pub fn yy_reduce_print(arg_yyssp: [*c]yy_state_t, arg_yyvsp: [*c]Lexptr, arg_yyrule: c_int) callconv(.c) void {
+pub fn yy_reduce_print(arg_yyssp: [*c]yy_state_t, arg_yyvsp: [*c]Lexptr,
+arg_yyrule: c_int) callconv(.c) void {
     var yyssp = arg_yyssp;
     _ = &yyssp;
     var yyvsp = arg_yyvsp;
@@ -11424,18 +11919,21 @@ pub fn yy_reduce_print(arg_yyssp: [*c]yy_state_t, arg_yyvsp: [*c]Lexptr, arg_yyr
     _ = &yynrhs;
     var yyi: c_int = undefined;
     _ = &yyi;
-    _ = fprintf(__acrt_iob_func(2), "Reducing stack by rule %d (line %d):\n", yyrule - @as(c_int, 1), yylno);
+    _ = fprintf(__acrt_iob_func(2), "Reducing stack by rule %d (line %d):\n",
+    yyrule - @as(c_int, 1), yylno);
     {
         yyi = 0;
         while (yyi < yynrhs) : (yyi += 1) {
             _ = fprintf(__acrt_iob_func(2), "   $%d = ", yyi + @as(c_int, 1));
-            yy_symbol_print(__acrt_iob_func(2), @as(yysymbol_kind_t, yystos[@bitCast(@as(isize, @intCast(@as(c_int, yyssp[@bitCast(@as(isize, @intCast((yyi + @as(c_int, 1)) - yynrhs)))]))))]), &yyvsp[@bitCast(@as(isize, @intCast((yyi + @as(c_int, 1)) - yynrhs)))]);
+            yy_symbol_print(__acrt_iob_func(2), @as(yysymbol_kind_t, yystos[@bitCast(@as(isize, @intCast(@as(c_int, yyssp[@bitCast(@as(isize, @intCast((yyi + @as(c_int, 1)) - yynrhs)))]))))]),
+            &yyvsp[@bitCast(@as(isize, @intCast((yyi + @as(c_int, 1)) - yynrhs)))]);
             _ = fprintf(__acrt_iob_func(2), "\n");
         }
     }
 }
 pub export var xxdebug: c_int = 0;
-pub fn yydestruct(arg_yymsg: [*c]const u8, arg_yykind: yysymbol_kind_t, arg_yyvaluep: [*c]Lexptr) callconv(.c) void {
+pub fn yydestruct(arg_yymsg: [*c]const u8, arg_yykind: yysymbol_kind_t,
+arg_yyvaluep: [*c]Lexptr) callconv(.c) void {
     var yymsg = arg_yymsg;
     _ = &yymsg;
     var yykind = arg_yykind;
@@ -11509,7 +12007,8 @@ __zibra_v28013_yyvsp -= @as(usize, @bitCast(@as(isize, @intCast(@as(c_int, 1))))
 __zibra_pc = 5; continue :__zibra_machine;
 },
 7 => {
-yydestruct("Cleanup: popping", @as(yysymbol_kind_t, yystos[@bitCast(@as(isize, @intCast(@as(c_int, __zibra_v27985_yyssp.*))))]), __zibra_v28013_yyvsp);
+yydestruct("Cleanup: popping", @as(yysymbol_kind_t, yystos[@bitCast(@as(isize, @intCast(@as(c_int, __zibra_v27985_yyssp.*))))]),
+__zibra_v28013_yyvsp);
 __zibra_pc = 6; continue :__zibra_machine;
 },
 8 => {
@@ -11538,7 +12037,8 @@ yydestruct("Cleanup: discarding lookahead", __zibra_v28034_yytoken, &xxlval);
 __zibra_pc = 13; continue :__zibra_machine;
 },
 15 => {
-__zibra_v28034_yytoken = if ((@as(c_int, 0) <= xxchar) and (xxchar <= @as(c_int, 379))) @as(yysymbol_kind_t, yytranslate[@bitCast(@as(isize, @intCast(xxchar)))]) else YYSYMBOL_YYUNDEF;
+__zibra_v28034_yytoken = if ((@as(c_int, 0) <= xxchar) and (xxchar <= @as(c_int, 379))) @as(yysymbol_kind_t,
+yytranslate[@bitCast(@as(isize, @intCast(xxchar)))]) else YYSYMBOL_YYUNDEF;
 __zibra_pc = 14; continue :__zibra_machine;
 },
 16 => {
@@ -11591,7 +12091,8 @@ _ = fprintf(__acrt_iob_func(2), "\n");
 __zibra_pc = 27; continue :__zibra_machine;
 },
 29 => {
-yy_symbol_print(__acrt_iob_func(2), @as(yysymbol_kind_t, yystos[@bitCast(@as(isize, @intCast(__zibra_v28020_yyn)))]), __zibra_v28013_yyvsp);
+yy_symbol_print(__acrt_iob_func(2), @as(yysymbol_kind_t, yystos[@bitCast(@as(isize, @intCast(__zibra_v28020_yyn)))]),
+__zibra_v28013_yyvsp);
 __zibra_pc = 28; continue :__zibra_machine;
 },
 30 => {
@@ -11638,7 +12139,8 @@ __zibra_v28013_yyvsp -= @as(usize, @bitCast(@as(isize, @intCast(@as(c_int, 1))))
 __zibra_pc = 39; continue :__zibra_machine;
 },
 41 => {
-yydestruct("Error: popping", @as(yysymbol_kind_t, yystos[@bitCast(@as(isize, @intCast(__zibra_v27943_yystate)))]), __zibra_v28013_yyvsp);
+yydestruct("Error: popping", @as(yysymbol_kind_t, yystos[@bitCast(@as(isize, @intCast(__zibra_v27943_yystate)))]),
+__zibra_v28013_yyvsp);
 __zibra_pc = 40; continue :__zibra_machine;
 },
 42 => {
@@ -11754,7 +12256,8 @@ __zibra_pc = 70; continue :__zibra_machine;
 __zibra_pc = if (!(__zibra_v27950_yyerrstatus != 0)) 71 else 69; continue :__zibra_machine;
 },
 73 => {
-__zibra_v28034_yytoken = if (xxchar == -@as(c_int, 2)) YYSYMBOL_YYEMPTY else if ((@as(c_int, 0) <= xxchar) and (xxchar <= @as(c_int, 379))) @as(yysymbol_kind_t, yytranslate[@bitCast(@as(isize, @intCast(xxchar)))]) else YYSYMBOL_YYUNDEF;
+__zibra_v28034_yytoken = if (xxchar == -@as(c_int, 2)) YYSYMBOL_YYEMPTY else if ((@as(c_int, 0) <= xxchar) and (xxchar <= @as(c_int, 379))) @as(yysymbol_kind_t,
+yytranslate[@bitCast(@as(isize, @intCast(xxchar)))]) else YYSYMBOL_YYUNDEF;
 __zibra_pc = 72; continue :__zibra_machine;
 },
 74 => {
@@ -11762,7 +12265,9 @@ __zibra_pc = 546; continue :__zibra_machine;
 
 },
 75 => {
-__zibra_v27943_yystate = if (((@as(c_int, 0) <= __zibra_v35664_yyi) and (__zibra_v35664_yyi <= @as(c_int, 2021))) and (@as(c_int, yycheck[@bitCast(@as(isize, @intCast(__zibra_v35664_yyi)))]) == @as(c_int, __zibra_v27985_yyssp.*))) @as(c_int, yytable[@bitCast(@as(isize, @intCast(__zibra_v35664_yyi)))]) else @as(c_int, yydefgoto[@bitCast(@as(isize, @intCast(__zibra_v35645_yylhs)))]);
+__zibra_v27943_yystate = if (((@as(c_int, 0) <= __zibra_v35664_yyi) and (__zibra_v35664_yyi <= @as(c_int, 2021))) and (@as(c_int, yycheck[@bitCast(@as(isize, @intCast(__zibra_v35664_yyi)))]) == @as(c_int, __zibra_v27985_yyssp.*))) @as(c_int,
+yytable[@bitCast(@as(isize, @intCast(__zibra_v35664_yyi)))]) else @as(c_int,
+yydefgoto[@bitCast(@as(isize, @intCast(__zibra_v35645_yylhs)))]);
 __zibra_pc = 74; continue :__zibra_machine;
 },
 76 => {
@@ -11770,7 +12275,8 @@ _ = &__zibra_v35664_yyi;
 __zibra_pc = 75; continue :__zibra_machine;
 },
 77 => {
-__zibra_v35664_yyi = @as(c_int, yypgoto[@bitCast(@as(isize, @intCast(__zibra_v35645_yylhs)))]) + @as(c_int, __zibra_v27985_yyssp.*);
+__zibra_v35664_yyi = @as(c_int, yypgoto[@bitCast(@as(isize, @intCast(__zibra_v35645_yylhs)))]) + @as(c_int,
+__zibra_v27985_yyssp.*);
 __zibra_pc = 76; continue :__zibra_machine;
 },
 78 => {
@@ -11778,7 +12284,8 @@ _ = &__zibra_v35645_yylhs;
 __zibra_pc = 77; continue :__zibra_machine;
 },
 79 => {
-__zibra_v35645_yylhs = @as(c_int, yyr1[@bitCast(@as(isize, @intCast(__zibra_v28020_yyn)))]) - @as(c_int, 146);
+__zibra_v35645_yylhs = @as(c_int, yyr1[@bitCast(@as(isize, @intCast(__zibra_v28020_yyn)))]) - @as(c_int,
+146);
 __zibra_pc = 78; continue :__zibra_machine;
 },
 80 => {
@@ -11812,7 +12319,8 @@ _ = fprintf(__acrt_iob_func(2), "\n");
 __zibra_pc = 85; continue :__zibra_machine;
 },
 87 => {
-yy_symbol_print(__acrt_iob_func(2), @as(yysymbol_kind_t, yyr1[@bitCast(@as(isize, @intCast(__zibra_v28020_yyn)))]), &__zibra_v28041_yyval);
+yy_symbol_print(__acrt_iob_func(2), @as(yysymbol_kind_t, yyr1[@bitCast(@as(isize, @intCast(__zibra_v28020_yyn)))]),
+&__zibra_v28041_yyval);
 __zibra_pc = 86; continue :__zibra_machine;
 },
 88 => {
@@ -11849,7 +12357,8 @@ n_blocks += 1;
 __zibra_pc = 95; continue :__zibra_machine;
 },
 97 => {
-__zibra_v28041_yyval = new_lex(';', __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))], __zibra_v28013_yyvsp[@as(c_int, 0)]);
+__zibra_v28041_yyval = new_lex(';', __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))],
+__zibra_v28013_yyvsp[@as(c_int, 0)]);
 __zibra_pc = 96; continue :__zibra_machine;
 },
 98 => {
@@ -11861,7 +12370,9 @@ __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lnr = p_l
 __zibra_pc = 98; continue :__zibra_machine;
 },
 100 => {
-__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt = new_lex(0, __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))], __zibra_v28013_yyvsp[@as(c_int, 0)]);
+__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt = new_lex(0,
+__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))],
+__zibra_v28013_yyvsp[@as(c_int, 0)]);
 __zibra_pc = 99; continue :__zibra_machine;
 },
 101 => {
@@ -11889,7 +12400,8 @@ __zibra_v28041_yyval = __zibra_v28013_yyvsp[@as(c_int, 0)];
 __zibra_pc = 84; continue :__zibra_machine;
 },
 107 => {
-__zibra_v28041_yyval = new_lex(';', mk_for(__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 4))))], __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))], __zibra_v28013_yyvsp[@as(c_int, 0)], break_nm), break_out);
+__zibra_v28041_yyval = new_lex(';', mk_for(__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 4))))], __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))], __zibra_v28013_yyvsp[@as(c_int, 0)], break_nm),
+break_out);
 __zibra_pc = 84; continue :__zibra_machine;
 },
 108 => {
@@ -11909,7 +12421,8 @@ n_blocks += 1;
 __zibra_pc = 110; continue :__zibra_machine;
 },
 112 => {
-__zibra_v28041_yyval = new_lex(';', mk_foreach(__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 6))))], __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 4))))], __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))], __zibra_v28013_yyvsp[@as(c_int, 0)], break_nm), break_out);
+__zibra_v28041_yyval = new_lex(';', mk_foreach(__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 6))))], __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 4))))], __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))], __zibra_v28013_yyvsp[@as(c_int, 0)], break_nm),
+break_out);
 __zibra_pc = 84; continue :__zibra_machine;
 },
 113 => {
@@ -11941,7 +12454,8 @@ add_fct(__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 6))))]);
 __zibra_pc = 118; continue :__zibra_machine;
 },
 120 => {
-__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 6))))].*.rgt = new_lex(';', __zibra_v28013_yyvsp[@as(c_int, 0)], new_lex(302, null, null));
+__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 6))))].*.rgt = new_lex(';',
+__zibra_v28013_yyvsp[@as(c_int, 0)], new_lex(302, null, null));
 __zibra_pc = 119; continue :__zibra_machine;
 },
 121 => {
@@ -11959,7 +12473,9 @@ __zibra_pc = if (__zibra_v28013_yyvsp[@as(c_int, 0)].*.typ != @as(c_int, 265)) 1
 __zibra_pc = if ((!(__zibra_v28013_yyvsp[@as(c_int, 0)].*.rgt != null) or !(__zibra_v28013_yyvsp[@as(c_int, 0)].*.rgt.*.typ != 0)) and (__zibra_v28013_yyvsp[@as(c_int, 0)].*.typ != @as(c_int, 302))) 120 else 123; continue :__zibra_machine;
 },
 125 => {
-__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 6))))].*.lft = new_lex(0, __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))], __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))]);
+__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 6))))].*.lft = new_lex(0,
+__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))],
+__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))]);
 __zibra_pc = 124; continue :__zibra_machine;
 },
 126 => {
@@ -11971,7 +12487,8 @@ __zibra_v28041_yyval = __zibra_v28013_yyvsp[@as(c_int, 0)];
 __zibra_pc = 84; continue :__zibra_machine;
 },
 128 => {
-mk_lab(__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))], __zibra_v28013_yyvsp[@as(c_int, 0)]);
+mk_lab(__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))],
+__zibra_v28013_yyvsp[@as(c_int, 0)]);
 __zibra_pc = 127; continue :__zibra_machine;
 },
 129 => {
@@ -12027,7 +12544,9 @@ __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.rgt = __z
 __zibra_pc = 140; continue :__zibra_machine;
 },
 142 => {
-__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.lft = new_lex(0, __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))], __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))]);
+__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.lft = new_lex(0,
+__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))],
+__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))]);
 __zibra_pc = 141; continue :__zibra_machine;
 },
 143 => {
@@ -12127,7 +12646,8 @@ __zibra_v28041_yyval = __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 167 => {
-__zibra_v28041_yyval = new_lex(282, __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))], __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))]);
+__zibra_v28041_yyval = new_lex(282, __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))],
+__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))]);
 __zibra_pc = 84; continue :__zibra_machine;
 },
 168 => {
@@ -12211,7 +12731,9 @@ __zibra_v28041_yyval = __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 188 => {
-__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.rgt = new_lex(0, __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))], __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))]);
+__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.rgt = new_lex(0,
+__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))],
+__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))]);
 __zibra_pc = 187; continue :__zibra_machine;
 },
 189 => {
@@ -12223,7 +12745,9 @@ __zibra_v28041_yyval = __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 191 => {
-__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.rgt = new_lex(0, __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))], __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))]);
+__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.rgt = new_lex(0,
+__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))],
+__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))]);
 __zibra_pc = 190; continue :__zibra_machine;
 },
 192 => {
@@ -12431,7 +12955,8 @@ __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __z
 __zibra_pc = 241; continue :__zibra_machine;
 },
 243 => {
-__zibra_v28041_yyval = new_lex(270, __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))], __zibra_v28013_yyvsp[@as(c_int, 0)]);
+__zibra_v28041_yyval = new_lex(270, __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))],
+__zibra_v28013_yyvsp[@as(c_int, 0)]);
 __zibra_pc = 84; continue :__zibra_machine;
 },
 244 => {
@@ -12783,7 +13308,9 @@ __zibra_v28041_yyval = __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 331 => {
-__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.rgt = new_lex(0, __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))], __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))]);
+__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.rgt = new_lex(0,
+__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))],
+__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))]);
 __zibra_pc = 330; continue :__zibra_machine;
 },
 332 => {
@@ -12807,7 +13334,8 @@ __zibra_v28041_yyval = __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 337 => {
-__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.s = @as([*c]u8, @constCast(","));
+__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.s = @as([*c]u8,
+@constCast(","));
 __zibra_pc = 336; continue :__zibra_machine;
 },
 338 => {
@@ -12843,7 +13371,9 @@ __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.rgt = __z
 __zibra_pc = 344; continue :__zibra_machine;
 },
 346 => {
-__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.lft = new_lex(0, __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))], __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))]);
+__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.lft = new_lex(0,
+__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))],
+__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))]);
 __zibra_pc = 345; continue :__zibra_machine;
 },
 347 => {
@@ -13027,7 +13557,8 @@ __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.rgt = __z
 __zibra_pc = 390; continue :__zibra_machine;
 },
 392 => {
-__zibra_v28041_yyval = new_lex(282, __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))], __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))]);
+__zibra_v28041_yyval = new_lex(282, __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))],
+__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))]);
 __zibra_pc = 84; continue :__zibra_machine;
 },
 393 => {
@@ -13103,11 +13634,13 @@ __zibra_v28041_yyval = __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 411 => {
-__zibra_v28041_yyval = new_lex('.', __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))], __zibra_v28013_yyvsp[@as(c_int, 0)].*.rgt);
+__zibra_v28041_yyval = new_lex('.', __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))],
+__zibra_v28013_yyvsp[@as(c_int, 0)].*.rgt);
 __zibra_pc = 84; continue :__zibra_machine;
 },
 412 => {
-__zibra_v28041_yyval = new_lex('.', __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))], __zibra_v28013_yyvsp[@as(c_int, 0)]);
+__zibra_v28041_yyval = new_lex('.', __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))],
+__zibra_v28013_yyvsp[@as(c_int, 0)]);
 __zibra_pc = 84; continue :__zibra_machine;
 },
 413 => {
@@ -13137,7 +13670,9 @@ __zibra_v28041_yyval = __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 420 => {
-__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.rgt = new_lex('.', __zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))], __zibra_v28013_yyvsp[@as(c_int, 0)]);
+__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.rgt = new_lex('.',
+__zibra_v28013_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))],
+__zibra_v28013_yyvsp[@as(c_int, 0)]);
 __zibra_pc = 419; continue :__zibra_machine;
 },
 421 => {
@@ -13501,7 +14036,8 @@ __zibra_pc = 478; continue :__zibra_machine;
 __zibra_pc = if (xxdebug != 0) 479 else 476; continue :__zibra_machine;
 },
 481 => {
-__zibra_v28034_yytoken = if ((@as(c_int, 0) <= xxchar) and (xxchar <= @as(c_int, 379))) @as(yysymbol_kind_t, yytranslate[@bitCast(@as(isize, @intCast(xxchar)))]) else YYSYMBOL_YYUNDEF;
+__zibra_v28034_yytoken = if ((@as(c_int, 0) <= xxchar) and (xxchar <= @as(c_int, 379))) @as(yysymbol_kind_t,
+yytranslate[@bitCast(@as(isize, @intCast(xxchar)))]) else YYSYMBOL_YYUNDEF;
 __zibra_pc = 475; continue :__zibra_machine;
 },
 482 => {
@@ -13566,18 +14102,21 @@ __zibra_pc = if (true) 501 else 497; continue :__zibra_machine;
 __zibra_pc = if (!false) 497 else 498; continue :__zibra_machine;
 },
 500 => {
-_ = fprintf(__acrt_iob_func(2), "Stack size increased to %ld\n", @as(c_long, @truncate(__zibra_v27957_yystacksize)));
+_ = fprintf(__acrt_iob_func(2), "Stack size increased to %ld\n",
+@as(c_long, @truncate(__zibra_v27957_yystacksize)));
 __zibra_pc = 499; continue :__zibra_machine;
 },
 501 => {
 __zibra_pc = if (xxdebug != 0) 500 else 499; continue :__zibra_machine;
 },
 502 => {
-__zibra_v28013_yyvsp = (__zibra_v28002_yyvs + @as(usize, @bitCast(@as(isize, @intCast(__zibra_v28178_yysize))))) - @as(usize, @bitCast(@as(isize, @intCast(@as(c_int, 1)))));
+__zibra_v28013_yyvsp = (__zibra_v28002_yyvs + @as(usize, @bitCast(@as(isize, @intCast(__zibra_v28178_yysize))))) - @as(usize,
+@bitCast(@as(isize, @intCast(@as(c_int, 1)))));
 __zibra_pc = 498; continue :__zibra_machine;
 },
 503 => {
-__zibra_v27985_yyssp = (__zibra_v27974_yyss + @as(usize, @bitCast(@as(isize, @intCast(__zibra_v28178_yysize))))) - @as(usize, @bitCast(@as(isize, @intCast(@as(c_int, 1)))));
+__zibra_v27985_yyssp = (__zibra_v27974_yyss + @as(usize, @bitCast(@as(isize, @intCast(__zibra_v28178_yysize))))) - @as(usize,
+@bitCast(@as(isize, @intCast(@as(c_int, 1)))));
 __zibra_pc = 502; continue :__zibra_machine;
 },
 504 => {
@@ -13606,7 +14145,9 @@ __zibra_v28002_yyvs = &__zibra_v28231_yyptr.*.yyvs_alloc;
 __zibra_pc = 509; continue :__zibra_machine;
 },
 511 => {
-_ = __builtin.memcpy(@as(?*anyopaque, @ptrCast(@alignCast(&__zibra_v28231_yyptr.*.yyvs_alloc))), @as(?*const anyopaque, @ptrCast(@alignCast(__zibra_v28002_yyvs))), @as(c_ulonglong, @bitCast(@as(c_longlong, __zibra_v28178_yysize))) *% @sizeOf(@TypeOf(__zibra_v28002_yyvs.*)));
+_ = __builtin.memcpy(@as(?*anyopaque, @ptrCast(@alignCast(&__zibra_v28231_yyptr.*.yyvs_alloc))),
+@as(?*const anyopaque, @ptrCast(@alignCast(__zibra_v28002_yyvs))),
+@as(c_ulonglong, @bitCast(@as(c_longlong, __zibra_v28178_yysize))) *% @sizeOf(@TypeOf(__zibra_v28002_yyvs.*)));
 __zibra_pc = 510; continue :__zibra_machine;
 },
 512 => {
@@ -13636,7 +14177,9 @@ __zibra_v27974_yyss = &__zibra_v28231_yyptr.*.yyss_alloc;
 __zibra_pc = 517; continue :__zibra_machine;
 },
 519 => {
-_ = __builtin.memcpy(@as(?*anyopaque, @ptrCast(@alignCast(&__zibra_v28231_yyptr.*.yyss_alloc))), @as(?*const anyopaque, @ptrCast(@alignCast(__zibra_v27974_yyss))), @as(c_ulonglong, @bitCast(@as(c_longlong, __zibra_v28178_yysize))) *% @sizeOf(@TypeOf(__zibra_v27974_yyss.*)));
+_ = __builtin.memcpy(@as(?*anyopaque, @ptrCast(@alignCast(&__zibra_v28231_yyptr.*.yyss_alloc))),
+@as(?*const anyopaque, @ptrCast(@alignCast(__zibra_v27974_yyss))),
+@as(c_ulonglong, @bitCast(@as(c_longlong, __zibra_v28178_yysize))) *% @sizeOf(@TypeOf(__zibra_v27974_yyss.*)));
 __zibra_pc = 518; continue :__zibra_machine;
 },
 520 => {
@@ -13693,7 +14236,8 @@ _ = &__zibra_v28178_yysize;
 __zibra_pc = 532; continue :__zibra_machine;
 },
 534 => {
-__zibra_v28178_yysize = @divExact(@as(c_longlong, @bitCast(@intFromPtr(__zibra_v27985_yyssp) -% @intFromPtr(__zibra_v27974_yyss))), @sizeOf(yy_state_t)) + @as(c_longlong, 1);
+__zibra_v28178_yysize = @divExact(@as(c_longlong, @bitCast(@intFromPtr(__zibra_v27985_yyssp) -% @intFromPtr(__zibra_v27974_yyss))),
+@sizeOf(yy_state_t)) + @as(c_longlong, 1);
 __zibra_pc = 533; continue :__zibra_machine;
 },
 535 => {
@@ -14449,10 +14993,12 @@ pub fn hash2_cum(arg_s: [*c]const u8, seq: c_int) callconv(.c) ulong {
         }).*;
         static_local_h.h = @as(c_ulong, 2290650863) ^ (@as(c_ulong, 2290650863) << @intCast(@as(c_ulong, 31)));
     } else {
-        static_local_h.h ^= ((static_local_h.h << @intCast(@as(u64, 7))) ^ (static_local_h.h >> @intCast(@as(u64, @bitCast(@as(c_longlong, @as(c_int, 57))))))) +% @as(u64, ' ');
+        static_local_h.h ^= ((static_local_h.h << @intCast(@as(u64, 7))) ^ (static_local_h.h >> @intCast(@as(u64, @bitCast(@as(c_longlong, @as(c_int, 57))))))) +% @as(u64,
+        ' ');
     }
     while (@as(c_int, @as(i8, @bitCast(s.*))) != @as(c_int, '\x00')) {
-        static_local_h.h ^= ((static_local_h.h << @intCast(@as(u64, 7))) ^ (static_local_h.h >> @intCast(@as(u64, @bitCast(@as(c_longlong, @as(c_int, 57))))))) +% @as(u64, @bitCast(@as(c_longlong, @as(c_int, @as(i8, @bitCast((blk: {
+        static_local_h.h ^= ((static_local_h.h << @intCast(@as(u64, 7))) ^ (static_local_h.h >> @intCast(@as(u64, @bitCast(@as(c_longlong, @as(c_int, 57))))))) +% @as(u64,
+        @bitCast(@as(c_longlong, @as(c_int, @as(i8, @bitCast((blk: {
             const ref = &s;
             const tmp = ref.*;
             ref.* += 1;
@@ -14475,7 +15021,8 @@ pub fn hash3(arg_s: [*c]const u8) callconv(.c) ulong {
         }).*;
         _ = &t;
         while (@as(c_int, @as(i8, @bitCast(s.*))) != @as(c_int, '\x00')) {
-            h ^= ((h << @intCast(@as(u64, 7))) ^ (h >> @intCast(@as(u64, @bitCast(@as(c_longlong, @as(c_int, 57))))))) +% @as(u64, @bitCast(@as(c_longlong, @as(c_int, @as(i8, @bitCast((blk: {
+            h ^= ((h << @intCast(@as(u64, 7))) ^ (h >> @intCast(@as(u64, @bitCast(@as(c_longlong, @as(c_int, 57))))))) +% @as(u64,
+            @bitCast(@as(c_longlong, @as(c_int, @as(i8, @bitCast((blk: {
                 const ref = &s;
                 const tmp = ref.*;
                 ref.* += 1;
@@ -14494,14 +15041,16 @@ pub fn hash3(arg_s: [*c]const u8) callconv(.c) ulong {
         }).*;
         _ = &t;
         while (@as(c_int, @as(i8, @bitCast(s.*))) != @as(c_int, '\x00')) {
-            h ^= ((h << @intCast(@as(ulong, 8))) ^ (h >> @intCast(@as(ulong, @bitCast(@as(c_long, @as(c_int, 24))))))) +% @as(ulong, @bitCast(@as(c_long, @as(c_int, @as(i8, @bitCast((blk: {
+            h ^= ((h << @intCast(@as(ulong, 8))) ^ (h >> @intCast(@as(ulong, @bitCast(@as(c_long, @as(c_int, 24))))))) +% @as(ulong,
+            @bitCast(@as(c_long, @as(c_int, @as(i8, @bitCast((blk: {
                 const ref = &s;
                 const tmp = ref.*;
                 ref.* += 1;
                 break :blk tmp;
             }).*))))));
         }
-        return ((h << @intCast(@as(ulong, 7))) ^ (h >> @intCast(@as(ulong, @bitCast(@as(c_long, @as(c_int, 25))))))) ^ @as(ulong, @bitCast(@as(c_long, @as(c_int, @as(i8, @bitCast(t))))));
+        return ((h << @intCast(@as(ulong, 7))) ^ (h >> @intCast(@as(ulong, @bitCast(@as(c_long, @as(c_int, 25))))))) ^ @as(ulong,
+        @bitCast(@as(c_long, @as(c_int, @as(i8, @bitCast(t))))));
     }
     return undefined;
 }
@@ -14519,7 +15068,8 @@ pub fn hash2(arg_s: [*c]const u8) callconv(.c) ulong {
         }).*;
         _ = &t;
         while (@as(c_int, @as(i8, @bitCast(s.*))) != @as(c_int, '\x00')) {
-            h ^= ((h << @intCast(@as(u64, 7))) ^ (h >> @intCast(@as(u64, @bitCast(@as(c_longlong, @as(c_int, 57))))))) +% @as(u64, @bitCast(@as(c_longlong, @as(c_int, @as(i8, @bitCast((blk: {
+            h ^= ((h << @intCast(@as(u64, 7))) ^ (h >> @intCast(@as(u64, @bitCast(@as(c_longlong, @as(c_int, 57))))))) +% @as(u64,
+            @bitCast(@as(c_longlong, @as(c_int, @as(i8, @bitCast((blk: {
                 const ref = &s;
                 const tmp = ref.*;
                 ref.* += 1;
@@ -14538,14 +15088,16 @@ pub fn hash2(arg_s: [*c]const u8) callconv(.c) ulong {
         }).*;
         _ = &t;
         while (@as(c_int, @as(i8, @bitCast(s.*))) != @as(c_int, '\x00')) {
-            h ^= ((h << @intCast(@as(ulong, 8))) ^ (h >> @intCast(@as(ulong, @bitCast(@as(c_long, @as(c_int, 24))))))) +% @as(ulong, @bitCast(@as(c_long, @as(c_int, @as(i8, @bitCast((blk: {
+            h ^= ((h << @intCast(@as(ulong, 8))) ^ (h >> @intCast(@as(ulong, @bitCast(@as(c_long, @as(c_int, 24))))))) +% @as(ulong,
+            @bitCast(@as(c_long, @as(c_int, @as(i8, @bitCast((blk: {
                 const ref = &s;
                 const tmp = ref.*;
                 ref.* += 1;
                 break :blk tmp;
             }).*))))));
         }
-        return ((h << @intCast(@as(ulong, 7))) ^ (h >> @intCast(@as(ulong, @bitCast(@as(c_long, @as(c_int, 25))))))) ^ @as(ulong, @bitCast(@as(c_long, @as(c_int, @as(i8, @bitCast(t))))));
+        return ((h << @intCast(@as(ulong, 7))) ^ (h >> @intCast(@as(ulong, @bitCast(@as(c_long, @as(c_int, 25))))))) ^ @as(ulong,
+        @bitCast(@as(c_long, @as(c_int, @as(i8, @bitCast(t))))));
     }
     return undefined;
 }
@@ -14631,7 +15183,8 @@ pub fn replace_continue(arg_b: [*c]Lextok, arg_stub: [*c]Lextok) callconv(.c) vo
     replace_continue(b.*.lft, stub);
     replace_continue(b.*.rgt, stub);
 }
-pub fn mk_foreach_token_in_pattern(arg_nm: [*c]Lextok, arg_p: [*c]Lextok, arg_body: [*c]Lextok, arg_out: [*c]Lextok) callconv(.c) [*c]Lextok {
+pub fn mk_foreach_token_in_pattern(arg_nm: [*c]Lextok,
+arg_p: [*c]Lextok, arg_body: [*c]Lextok, arg_out: [*c]Lextok) callconv(.c) [*c]Lextok {
     var nm = arg_nm;
     _ = &nm;
     var p = arg_p;
@@ -14710,7 +15263,8 @@ pub fn mk_foreach_token_in_pattern(arg_nm: [*c]Lextok, arg_p: [*c]Lextok, arg_bo
     _ = &top_1;
     return top_1;
 }
-pub fn mk_foreach(arg_opt_type: [*c]Lextok, arg_nm: [*c]Lextok, arg_p: [*c]Lextok, arg_body: [*c]Lextok, arg_out: [*c]Lextok) callconv(.c) [*c]Lextok {
+pub fn mk_foreach(arg_opt_type: [*c]Lextok, arg_nm: [*c]Lextok,
+arg_p: [*c]Lextok, arg_body: [*c]Lextok, arg_out: [*c]Lextok) callconv(.c) [*c]Lextok {
     var opt_type = arg_opt_type;
     _ = &opt_type;
     var nm = arg_nm;
@@ -14758,7 +15312,8 @@ pub fn mk_foreach(arg_opt_type: [*c]Lextok, arg_nm: [*c]Lextok, arg_p: [*c]Lexto
             if (true) {
                 return mk_for(nm, p, body, out);
             } else {
-                _ = fprintf(__acrt_iob_func(2), "error: foreach %s (...) should be: for (...)\n", opt_type.*.s);
+                _ = fprintf(__acrt_iob_func(2), "error: foreach %s (...) should be: for (...)\n",
+                opt_type.*.s);
                 return new_lex(275, null, null);
             }
         } else {
@@ -14814,7 +15369,8 @@ pub fn mk_foreach(arg_opt_type: [*c]Lextok, arg_nm: [*c]Lextok, arg_p: [*c]Lexto
     replace_continue(body, c_continue);
     return both;
 }
-pub fn mk_for(arg_nm: [*c]Lextok, arg_ar: [*c]Lextok, arg_body: [*c]Lextok, arg_out: [*c]Lextok) callconv(.c) [*c]Lextok {
+pub fn mk_for(arg_nm: [*c]Lextok, arg_ar: [*c]Lextok,
+arg_body: [*c]Lextok, arg_out: [*c]Lextok) callconv(.c) [*c]Lextok {
     var nm = arg_nm;
     _ = &nm;
     var ar = arg_ar;
@@ -14925,7 +15481,8 @@ pub fn check_global(arg_nm: [*c]Lextok) callconv(.c) void {
     var nm = arg_nm;
     _ = &nm;
     if ((nm != null) and (@as(?*anyopaque, @ptrCast(@alignCast(in_fct_def))) != @as(?*anyopaque, null))) {
-        _ = fprintf(__acrt_iob_func(2), "fct def %s is nested in fct def %s\n", nm.*.s, in_fct_def.*.s);
+        _ = fprintf(__acrt_iob_func(2), "fct def %s is nested in fct def %s\n",
+        nm.*.s, in_fct_def.*.s);
         xxerror("nested function definition");
     }
     in_fct_def = nm;
@@ -14949,7 +15506,9 @@ pub fn mk_lab(arg_t: [*c]Lextok, arg_p: [*c]Lextok) callconv(.c) void {
                     var op: [*c]Lextok = @ptrCast(@alignCast(n.*.pm));
                     _ = &op;
                     if (((p != null) and (op != null)) and (op.*.lnr != p.*.lnr)) {
-                        _ = fprintf(__acrt_iob_func(2), "line %d: warning: label '%s' redefined\n", p.*.lnr, t.*.s);
+                        _ = fprintf(__acrt_iob_func(2),
+                        "line %d: warning: label '%s' redefined\n", p.*.lnr,
+                        t.*.s);
                     }
                 }
                 if (n.*.pm != @as([*c]Prim, @ptrCast(@alignCast(p)))) {
@@ -15313,7 +15872,8 @@ pub fn tok2txt(arg_t: [*c]Lextok, arg_x: [*c]FILE) callconv(.c) void {
         t.*.s = @as([*c]u8, @constCast("?"));
     }
     if ((t.*.typ == @as(c_int, 260)) or (t.*.typ == @as(c_int, 259))) {
-        _ = strncpy(@ptrCast(@alignCast(&buf)), t.*.s, @sizeOf(@TypeOf(buf)) -% @as(c_ulonglong, 1));
+        _ = strncpy(@ptrCast(@alignCast(&buf)), t.*.s,
+        @sizeOf(@TypeOf(buf)) -% @as(c_ulonglong, 1));
         buf[@intCast(@sizeOf(@TypeOf(buf)) -% @as(c_ulonglong, 1))] = '\x00';
         {
             s = @ptrCast(@alignCast(&buf));
@@ -15464,12 +16024,17 @@ pub fn dump_graph(arg_fd: [*c]FILE, arg_t: [*c]Lextok, arg_tag: [*c]u8) callconv
     }
     if (((t != null) and (t.*.s != null)) and (strchr(t.*.s, '\n') != null)) {
         if (@as(c_int, t.*.s[@as(c_int, 0)]) != @as(c_int, '\n')) {
-            _ = fprintf(fd, "N%p [label=\"%s %d %c..<nl> ", @as(?*anyopaque, @ptrCast(@alignCast(t))), tag, if (t != null) t.*.typ else -@as(c_int, 1), t.*.s[@as(c_int, 0)]);
+            _ = fprintf(fd, "N%p [label=\"%s %d %c..<nl> ",
+            @as(?*anyopaque, @ptrCast(@alignCast(t))), tag, if (t != null) t.*.typ else -@as(c_int, 1),
+            t.*.s[@as(c_int, 0)]);
         } else {
-            _ = fprintf(fd, "N%p [label=\"%s %d %s ", @as(?*anyopaque, @ptrCast(@alignCast(t))), tag, if (t != null) t.*.typ else -@as(c_int, 1), @as([*c]u8, @constCast("...<nl>")));
+            _ = fprintf(fd, "N%p [label=\"%s %d %s ",
+            @as(?*anyopaque, @ptrCast(@alignCast(t))), tag, if (t != null) t.*.typ else -@as(c_int, 1),
+            @as([*c]u8, @constCast("...<nl>")));
         }
     } else {
-        _ = fprintf(fd, "N%p [label=\"%s %d %s ", @as(?*anyopaque, @ptrCast(@alignCast(t))), tag, if (t != null) t.*.typ else -@as(c_int, 1), if ((t != null) and (t.*.s != null)) t.*.s else @as([*c]u8, @constCast("")));
+        _ = fprintf(fd, "N%p [label=\"%s %d %s ", @as(?*anyopaque, @ptrCast(@alignCast(t))),
+        tag, if (t != null) t.*.typ else -@as(c_int, 1), if ((t != null) and (t.*.s != null)) t.*.s else @as([*c]u8, @constCast("")));
     }
     {
         i = 0;
@@ -15547,11 +16112,13 @@ pub fn dump_graph(arg_fd: [*c]FILE, arg_t: [*c]Lextok, arg_tag: [*c]u8) callconv
     }
     _ = fprintf(fd, "\" shape=box];\n");
     if (t.*.lft != null) {
-        _ = fprintf(fd, "N%p -> N%p;\n", @as(?*anyopaque, @ptrCast(@alignCast(t))), @as(?*anyopaque, @ptrCast(@alignCast(t.*.lft))));
+        _ = fprintf(fd, "N%p -> N%p;\n", @as(?*anyopaque, @ptrCast(@alignCast(t))),
+        @as(?*anyopaque, @ptrCast(@alignCast(t.*.lft))));
         dump_graph(fd, t.*.lft, @as([*c]u8, @constCast("L")));
     }
     if (t.*.rgt != null) {
-        _ = fprintf(fd, "N%p -> N%p;\n", @as(?*anyopaque, @ptrCast(@alignCast(t))), @as(?*anyopaque, @ptrCast(@alignCast(t.*.rgt))));
+        _ = fprintf(fd, "N%p -> N%p;\n", @as(?*anyopaque, @ptrCast(@alignCast(t))),
+        @as(?*anyopaque, @ptrCast(@alignCast(t.*.rgt))));
         dump_graph(fd, t.*.rgt, @as([*c]u8, @constCast("R")));
     }
 }
@@ -15656,7 +16223,8 @@ pub fn add_fct(arg_t: [*c]Lextok) callconv(.c) void {
     f.*.nxt = functions;
     functions = f;
 }
-pub fn map_var(arg_ref_p: [*c][*c]Prim, arg_name: [*c]Lextok, arg_expr: [*c]Lextok, ix: c_int) callconv(.c) void {
+pub fn map_var(arg_ref_p: [*c][*c]Prim, arg_name: [*c]Lextok,
+arg_expr: [*c]Lextok, ix: c_int) callconv(.c) void {
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var name = arg_name;
@@ -15681,19 +16249,22 @@ pub fn map_var(arg_ref_p: [*c][*c]Prim, arg_name: [*c]Lextok, arg_expr: [*c]Lext
     eval_prog(ref_p, expr, &tmp, ix);
     Cdepth[@bitCast(@as(isize, @intCast(ix)))] += 1;
     if ((expr.*.typ == @as(c_int, 260)) and (is_aname(expr.*.s, ix) != 0)) {
-        _ = fprintf(__acrt_iob_func(2), "error: the basename of an associative array (%s) cannot be passed as a parameter\n", expr.*.s);
+        _ = fprintf(__acrt_iob_func(2), "error: the basename of an associative array (%s) cannot be passed as a parameter\n",
+        expr.*.s);
         show_error(__acrt_iob_func(2), expr.*.lnr);
     }
     n = mk_var(name.*.s, @bitCast(tmp.rtyp), ix);
     if (n.*.cdepth == @as(c_int, 0)) {
-        _ = fprintf(__acrt_iob_func(2), "error: parameter name '%s' clashes with a global variable named '%s'\n", n.*.nm, n.*.nm);
+        _ = fprintf(__acrt_iob_func(2), "error: parameter name '%s' clashes with a global variable named '%s'\n",
+        n.*.nm, n.*.nm);
     }
     if (sep[@bitCast(@as(isize, @intCast(ix)))].Verbose > @as(c_int, 1)) {
         _ = !!((ix >= @as(c_int, 0)) and (ix < Ncore)) or ((blk: {
             _assert("ix >= 0 && ix < Ncore", "cobra_prog.y", 1605);
             break :blk 0;
         }) != 0);
-        _ = printf("level %d, created parameter %s of type: ", Cdepth[@bitCast(@as(isize, @intCast(ix)))], name.*.s);
+        _ = printf("level %d, created parameter %s of type: ",
+        Cdepth[@bitCast(@as(isize, @intCast(ix)))], name.*.s);
         what_type(__acrt_iob_func(1), tmp.rtyp);
         _ = printf(": ");
     }
@@ -15726,13 +16297,15 @@ pub fn map_var(arg_ref_p: [*c][*c]Prim, arg_name: [*c]Lextok, arg_expr: [*c]Lext
                 break :blk;
             },
             else => {
-                _ = fprintf(__acrt_iob_func(2), "line %d: error: unknown type for %s\n", name.*.lnr, name.*.s);
+                _ = fprintf(__acrt_iob_func(2), "line %d: error: unknown type for %s\n",
+                name.*.lnr, name.*.s);
                 break :blk;
             },
         }
     }
 }
-pub fn set_actuals(arg_ref_p: [*c][*c]Prim, arg_fnm: [*c]const u8, arg_formal: [*c]Lextok, arg_actual: [*c]Lextok, ix: c_int) callconv(.c) void {
+pub fn set_actuals(arg_ref_p: [*c][*c]Prim, arg_fnm: [*c]const u8,
+arg_formal: [*c]Lextok, arg_actual: [*c]Lextok, ix: c_int) callconv(.c) void {
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var fnm = arg_fnm;
@@ -15801,7 +16374,8 @@ pub fn find_fct(arg_t: [*c]Lextok, arg_ix: c_int) callconv(.c) void {
         }
     }
     if (!(f != null)) {
-        _ = fprintf(__acrt_iob_func(2), "line %d: error: no such function '%s'\n", t.*.lnr, t.*.lft.*.s);
+        _ = fprintf(__acrt_iob_func(2), "line %d: error: no such function '%s'\n",
+        t.*.lnr, t.*.lft.*.s);
     }
 }
 pub fn mk_fsm(arg_t: [*c]Lextok, ix: c_int) callconv(.c) void {
@@ -15866,7 +16440,8 @@ pub fn mk_fsm(arg_t: [*c]Lextok, ix: c_int) callconv(.c) void {
                     b = b.*.nxt;
                 }
                 if (!(b != null)) {
-                    _ = fprintf(__acrt_iob_func(2), "error:%d: continue outside while-loop\n", t.*.lnr);
+                    _ = fprintf(__acrt_iob_func(2),
+                    "error:%d: continue outside while-loop\n", t.*.lnr);
                     t.*.a = new_lex(275, null, null);
                     break :blk;
                 }
@@ -15880,11 +16455,14 @@ pub fn mk_fsm(arg_t: [*c]Lextok, ix: c_int) callconv(.c) void {
                     b = b.*.nxt;
                 }
                 if (!(b != null)) {
-                    _ = fprintf(__acrt_iob_func(2), "error:%d: break outside while-loop\n", t.*.lnr);
+                    _ = fprintf(__acrt_iob_func(2),
+                    "error:%d: break outside while-loop\n", t.*.lnr);
                     {
                         b = block[@bitCast(@as(isize, @intCast(ix)))];
                         while (b != null) : (b = b.*.nxt) {
-                            _ = printf("\t%d - %2d,%2d\n", b.*.btyp, if (b.*.enter != null) @as(c_int, b.*.enter.*.tag) else @as(c_int, 0), if (b.*.leave != null) @as(c_int, b.*.leave.*.tag) else @as(c_int, 0));
+                            _ = printf("\t%d - %2d,%2d\n",
+                            b.*.btyp, if (b.*.enter != null) @as(c_int, b.*.enter.*.tag) else @as(c_int, 0),
+                            if (b.*.leave != null) @as(c_int, b.*.leave.*.tag) else @as(c_int, 0));
                         }
                     }
                     sep[@bitCast(@as(isize, @intCast(ix)))].T_stop += 1;
@@ -16072,7 +16650,8 @@ pub fn set_var(arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c_int) callconv(.c) voi
         if (Ncore > @as(c_int, 1)) {
             _ = fprintf(__acrt_iob_func(2), "(%d) ", ix);
         }
-        _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", q.*.lnr, @as([*c]u8, @constCast("set_var")), @as([*c]u8, @constCast("q->typ == NAME")));
+        _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+        q.*.lnr, @as([*c]u8, @constCast("set_var")), @as([*c]u8, @constCast("q->typ == NAME")));
         tok2txt(q, __acrt_iob_func(2));
         show_error(__acrt_iob_func(2), q.*.lnr);
         rv.*.rtyp = STP;
@@ -16085,7 +16664,8 @@ pub fn set_var(arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c_int) callconv(.c) voi
     }
     if (n.*.rtyp != rv.*.rtyp) {
         if (sep[@bitCast(@as(isize, @intCast(ix)))].Verbose > @as(c_int, 1)) {
-            _ = fprintf(__acrt_iob_func(2), "\nline %d: warning: type coercion '%s'", q.*.lnr, q.*.s);
+            _ = fprintf(__acrt_iob_func(2), "\nline %d: warning: type coercion '%s'",
+            q.*.lnr, q.*.s);
             _ = fprintf(__acrt_iob_func(2), " from ");
             what_type(__acrt_iob_func(2), n.*.rtyp);
             _ = fprintf(__acrt_iob_func(2), " to ");
@@ -16129,7 +16709,8 @@ pub fn set_var(arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c_int) callconv(.c) voi
     sep[@bitCast(@as(isize, @intCast(ix)))].T_stop += 1;
     rv.*.rtyp = STP;
 }
-pub fn get_var(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c_int) callconv(.c) [*c]Var_nm {
+pub fn get_var(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok,
+arg_rv: [*c]Rtype, ix: c_int) callconv(.c) [*c]Var_nm {
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -16180,7 +16761,8 @@ pub fn get_var(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix
                         var notoken: Prim = @import("std").mem.zeroes(Prim);
                     };
                     _ = &static_local_notoken;
-                    _ = memset(@ptrCast(@alignCast(&static_local_notoken.notoken)), 0, @sizeOf(Prim));
+                    _ = memset(@ptrCast(@alignCast(&static_local_notoken.notoken)),
+                    0, @sizeOf(Prim));
                     static_local_vtmp.vtmp.rtyp = PTR;
                     static_local_vtmp.vtmp.pm = &static_local_notoken.notoken;
                     static_local_vtmp.vtmp.nm = "nothing";
@@ -16193,7 +16775,8 @@ pub fn get_var(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix
             if (Ncore > @as(c_int, 1)) {
                 _ = fprintf(__acrt_iob_func(2), "(%d) ", ix);
             }
-            _ = fprintf(__acrt_iob_func(2), "line %d: unexpected variable type %d, in ", q.*.lnr, q.*.typ);
+            _ = fprintf(__acrt_iob_func(2), "line %d: unexpected variable type %d, in ",
+            q.*.lnr, q.*.typ);
             tok2txt(q, __acrt_iob_func(2));
             show_error(__acrt_iob_func(2), q.*.lnr);
             rv.*.rtyp = STP;
@@ -16202,7 +16785,8 @@ pub fn get_var(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix
     }
     return n;
 }
-pub fn split(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
+pub fn split(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok,
+arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -16217,7 +16801,8 @@ pub fn split(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: 
     var c: Rtype = undefined;
     _ = &c;
     if (strlen(q.*.s) != @as(usize, 1)) {
-        _ = fprintf(__acrt_iob_func(2), "error: split argument '%s' is not a single character\n", q.*.s);
+        _ = fprintf(__acrt_iob_func(2), "error: split argument '%s' is not a single character\n",
+        q.*.s);
         rv.*.rtyp = STP;
         return;
     }
@@ -16233,14 +16818,16 @@ pub fn split(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: 
         return;
     }
     if (q.*.rgt.*.typ != @as(c_int, 260)) {
-        _ = fprintf(__acrt_iob_func(2), "error: 2nd arg of split is not a name %d, but %d\n", @as(c_int, 260), q.*.rgt.*.typ);
+        _ = fprintf(__acrt_iob_func(2), "error: 2nd arg of split is not a name %d, but %d\n",
+        @as(c_int, 260), q.*.rgt.*.typ);
         rv.*.rtyp = STP;
         return;
     }
     rv.*.val = @floatFromInt(do_split(a.s, q.*.rgt.*.s, q.*.s, &c, ix));
     rv.*.rtyp = VAL;
 }
-pub fn gsub(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
+pub fn gsub(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok,
+arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -16331,7 +16918,8 @@ pub fn strrstr(arg_haystack: [*c]const u8, arg_needle: [*c]const u8) callconv(.c
     }
     return q;
 }
-pub fn do_common(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, arg_which: c_int, ix: c_int) callconv(.c) void {
+pub fn do_common(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok,
+arg_rv: [*c]Rtype, arg_which: c_int, ix: c_int) callconv(.c) void {
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -16346,7 +16934,9 @@ pub fn do_common(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, 
     var ptr: [*c]u8 = undefined;
     _ = &ptr;
     if ((q.*.s == @as([*c]u8, @ptrFromInt(@as(usize, @intCast(@as(c_int, 0)))))) or (strlen(q.*.s) == @as(usize, 0))) {
-        _ = fprintf(__acrt_iob_func(2), "error: %s bad argument '%s'\n", if (which == @as(c_int, 320)) @as([*c]u8, @constCast("strstr")) else @as([*c]u8, @constCast("strrstr")), q.*.s);
+        _ = fprintf(__acrt_iob_func(2), "error: %s bad argument '%s'\n",
+        if (which == @as(c_int, 320)) @as([*c]u8, @constCast("strstr")) else @as([*c]u8, @constCast("strrstr")),
+        q.*.s);
         rv.*.rtyp = STP;
         return;
     }
@@ -16372,7 +16962,8 @@ pub fn do_common(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, 
     }
     rv.*.rtyp = VAL;
 }
-pub fn do_strstr(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
+pub fn do_strstr(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok,
+arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -16382,7 +16973,8 @@ pub fn do_strstr(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, 
     _ = &ix;
     do_common(ref_p, q, rv, 320, ix);
 }
-pub fn do_strrstr(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
+pub fn do_strrstr(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok,
+arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -16392,7 +16984,8 @@ pub fn do_strrstr(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype,
     _ = &ix;
     do_common(ref_p, q, rv, 321, ix);
 }
-pub fn do_strcmp(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
+pub fn do_strcmp(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok,
+arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -16427,7 +17020,8 @@ pub fn do_strcmp(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, 
     rv.*.rtyp = VAL;
     rv.*.val = @floatFromInt(strcmp(a.s, b.s));
 }
-pub fn substr(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
+pub fn substr(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok,
+arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -16469,7 +17063,8 @@ pub fn substr(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix:
         return;
     }
     rv.*.s = @ptrCast(@alignCast(hmalloc(__zibra_cast: { const __zibra_value = (c.val + @as(f32, @floatFromInt(@as(c_int, 1)))) * @as(f32, @floatFromInt(@sizeOf(u8))); break :__zibra_cast __zibra_unchecked: { @setRuntimeSafety(false); break :__zibra_unchecked @intFromFloat(__zibra_value); }; }, ix, 132)));
-    _ = strncpy(rv.*.s, &a.s[@bitCast(@as(isize, @intCast(@as(c_int, __zibra_cast: { const __zibra_value = b.val; break :__zibra_cast __zibra_unchecked: { @setRuntimeSafety(false); break :__zibra_unchecked @intFromFloat(__zibra_value); }; }))))], __zibra_cast: { const __zibra_value = c.val; break :__zibra_cast __zibra_unchecked: { @setRuntimeSafety(false); break :__zibra_unchecked @intFromFloat(__zibra_value); }; });
+    _ = strncpy(rv.*.s, &a.s[@bitCast(@as(isize, @intCast(@as(c_int, __zibra_cast: { const __zibra_value = b.val; break :__zibra_cast __zibra_unchecked: { @setRuntimeSafety(false); break :__zibra_unchecked @intFromFloat(__zibra_value); }; }))))],
+    __zibra_cast: { const __zibra_value = c.val; break :__zibra_cast __zibra_unchecked: { @setRuntimeSafety(false); break :__zibra_unchecked @intFromFloat(__zibra_value); }; });
     return;
 }
 pub fn nr_marks_int(arg_a: c_int, ix: c_int) callconv(.c) c_int {
@@ -16547,7 +17142,8 @@ pub fn disambiguate(arg_s: [*c]const u8, ix: c_int) callconv(.c) [*c]u8 {
     }
     return om;
 }
-pub fn print_args(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
+pub fn print_args(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok,
+arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -16577,7 +17173,9 @@ pub fn print_args(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype,
                     if (Ncore > @as(c_int, 1)) {
                         _ = fprintf(__acrt_iob_func(2), "(%d) ", ix);
                     }
-                    _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", q.*.lft.*.lnr, @as([*c]u8, @constCast("marks")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+                    _ = fprintf(__acrt_iob_func(2),
+                    "line %d: %s: expected %s, in ", q.*.lft.*.lnr, @as([*c]u8, @constCast("marks")),
+                    @as([*c]u8, @constCast("rv->rtyp == VAL")));
                     tok2txt(q.*.lft, __acrt_iob_func(2));
                     show_error(__acrt_iob_func(2), q.*.lft.*.lnr);
                     rv.*.rtyp = STP;
@@ -16594,7 +17192,9 @@ pub fn print_args(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype,
                     if (Ncore > @as(c_int, 1)) {
                         _ = fprintf(__acrt_iob_func(2), "(%d) ", ix);
                     }
-                    _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", q.*.lft.*.lnr, @as([*c]u8, @constCast("toint")), @as([*c]u8, @constCast("rv->rtyp == STR")));
+                    _ = fprintf(__acrt_iob_func(2),
+                    "line %d: %s: expected %s, in ", q.*.lft.*.lnr, @as([*c]u8, @constCast("toint")),
+                    @as([*c]u8, @constCast("rv->rtyp == STR")));
                     tok2txt(q.*.lft, __acrt_iob_func(2));
                     show_error(__acrt_iob_func(2), q.*.lft.*.lnr);
                     rv.*.rtyp = STP;
@@ -16611,7 +17211,9 @@ pub fn print_args(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype,
                     if (Ncore > @as(c_int, 1)) {
                         _ = fprintf(__acrt_iob_func(2), "(%d) ", ix);
                     }
-                    _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", q.*.lft.*.lnr, @as([*c]u8, @constCast("tofloat")), @as([*c]u8, @constCast("rv->rtyp == STR")));
+                    _ = fprintf(__acrt_iob_func(2),
+                    "line %d: %s: expected %s, in ", q.*.lft.*.lnr, @as([*c]u8, @constCast("tofloat")),
+                    @as([*c]u8, @constCast("rv->rtyp == STR")));
                     tok2txt(q.*.lft, __acrt_iob_func(2));
                     show_error(__acrt_iob_func(2), q.*.lft.*.lnr);
                     rv.*.rtyp = STP;
@@ -16634,7 +17236,9 @@ pub fn print_args(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype,
                         if (Ncore > @as(c_int, 1)) {
                             _ = fprintf(__acrt_iob_func(2), "(%d) ", ix);
                         }
-                        _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", q.*.rgt.*.lnr, @as([*c]u8, @constCast("disambiguate")), @as([*c]u8, @constCast("rv->rtyp == STR")));
+                        _ = fprintf(__acrt_iob_func(2),
+                        "line %d: %s: expected %s, in ", q.*.rgt.*.lnr, @as([*c]u8, @constCast("disambiguate")),
+                        @as([*c]u8, @constCast("rv->rtyp == STR")));
                         tok2txt(q.*.rgt, __acrt_iob_func(2));
                         show_error(__acrt_iob_func(2), q.*.rgt.*.lnr);
                         rv.*.rtyp = STP;
@@ -16651,7 +17255,9 @@ pub fn print_args(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype,
                     if (Ncore > @as(c_int, 1)) {
                         _ = fprintf(__acrt_iob_func(2), "(%d) ", ix);
                     }
-                    _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", q.*.lft.*.lnr, @as([*c]u8, @constCast("retrieve")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+                    _ = fprintf(__acrt_iob_func(2),
+                    "line %d: %s: expected %s, in ", q.*.lft.*.lnr, @as([*c]u8, @constCast("retrieve")),
+                    @as([*c]u8, @constCast("rv->rtyp == VAL")));
                     tok2txt(q.*.lft, __acrt_iob_func(2));
                     show_error(__acrt_iob_func(2), q.*.lft.*.lnr);
                     rv.*.rtyp = STP;
@@ -16697,7 +17303,9 @@ pub fn print_args(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype,
                     if (Ncore > @as(c_int, 1)) {
                         _ = fprintf(__acrt_iob_func(2), "(%d) ", ix);
                     }
-                    _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", q.*.lft.*.lnr, @as([*c]u8, @constCast("strlen")), @as([*c]u8, @constCast("rv->rtyp == STR")));
+                    _ = fprintf(__acrt_iob_func(2),
+                    "line %d: %s: expected %s, in ", q.*.lft.*.lnr, @as([*c]u8, @constCast("strlen")),
+                    @as([*c]u8, @constCast("rv->rtyp == STR")));
                     tok2txt(q.*.lft, __acrt_iob_func(2));
                     show_error(__acrt_iob_func(2), q.*.lft.*.lnr);
                     rv.*.rtyp = STP;
@@ -16833,7 +17441,8 @@ pub fn addargs(arg_q: [*c]Lextok) callconv(.c) void {
         }
     }
 }
-pub fn print_format(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
+pub fn print_format(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok,
+arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -16907,7 +17516,8 @@ pub fn print_format(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtyp
                         blk_1: {
                             switch (rv.*.rtyp) {
                                 @as(Renum, VAL) => {
-                                    _ = fprintf(tfd, @ptrCast(@alignCast(&fms)), @as(c_int, __zibra_cast: { const __zibra_value = rv.*.val; break :__zibra_cast __zibra_unchecked: { @setRuntimeSafety(false); break :__zibra_unchecked @intFromFloat(__zibra_value); }; }));
+                                    _ = fprintf(tfd,
+                                    @ptrCast(@alignCast(&fms)), @as(c_int, __zibra_cast: { const __zibra_value = rv.*.val; break :__zibra_cast __zibra_unchecked: { @setRuntimeSafety(false); break :__zibra_unchecked @intFromFloat(__zibra_value); }; }));
                                     break :blk_1;
                                 },
                                 @as(Renum, STR) => {
@@ -16915,7 +17525,8 @@ pub fn print_format(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtyp
                                     break :blk_1;
                                 },
                                 @as(Renum, PTR) => {
-                                    _ = fprintf(tfd, @ptrCast(@alignCast(&fms)), @as(c_long, @intCast(@intFromPtr(rv.*.ptr))));
+                                    _ = fprintf(tfd,
+                                    @ptrCast(@alignCast(&fms)), @as(c_long, @intCast(@intFromPtr(rv.*.ptr))));
                                     break :blk_1;
                                 },
                                 else => {
@@ -16948,11 +17559,13 @@ pub fn print_format(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtyp
                                     break :blk_1;
                                 },
                                 @as(Renum, STR) => {
-                                    _ = fprintf(tfd, @ptrCast(@alignCast(&fms)), @as(f32, @floatCast(atof(rv.*.s))));
+                                    _ = fprintf(tfd,
+                                    @ptrCast(@alignCast(&fms)), @as(f32, @floatCast(atof(rv.*.s))));
                                     break :blk_1;
                                 },
                                 @as(Renum, PTR) => {
-                                    _ = fprintf(tfd, @ptrCast(@alignCast(&fms)), @as(c_long, @intCast(@intFromPtr(rv.*.ptr))));
+                                    _ = fprintf(tfd,
+                                    @ptrCast(@alignCast(&fms)), @as(c_long, @intCast(@intFromPtr(rv.*.ptr))));
                                     break :blk_1;
                                 },
                                 else => {
@@ -16977,11 +17590,13 @@ pub fn print_format(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtyp
         }
     }
     if (w != null) {
-        _ = fprintf(__acrt_iob_func(2), "error: %d too many arguments for format\n", argcnt - @as(c_int, 1));
+        _ = fprintf(__acrt_iob_func(2), "error: %d too many arguments for format\n",
+        argcnt - @as(c_int, 1));
         show_error(__acrt_iob_func(2), q.*.lnr);
     }
 }
-pub fn push_context(arg_ent: [*c]Lextok, arg_out: [*c]Lextok, arg_ix: c_int, arg_n: c_int) callconv(.c) void {
+pub fn push_context(arg_ent: [*c]Lextok, arg_out: [*c]Lextok,
+arg_ix: c_int, arg_n: c_int) callconv(.c) void {
     var ent = arg_ent;
     _ = &ent;
     var out = arg_out;
@@ -16993,7 +17608,8 @@ pub fn push_context(arg_ent: [*c]Lextok, arg_out: [*c]Lextok, arg_ix: c_int, arg
     var b: [*c]Block = undefined;
     _ = &b;
     if (false and (sep[@bitCast(@as(isize, @intCast(ix)))].P_debug == @as(c_int, 2))) {
-        _ = printf("Push(%d:%d) N%d N%d\n", ix, n, if (ent != null) @as(c_int, ent.*.tag) else -@as(c_int, 1), if (out != null) @as(c_int, out.*.tag) else -@as(c_int, 1));
+        _ = printf("Push(%d:%d) N%d N%d\n", ix, n, if (ent != null) @as(c_int, ent.*.tag) else -@as(c_int, 1),
+        if (out != null) @as(c_int, out.*.tag) else -@as(c_int, 1));
     }
     _ = !!((ix >= @as(c_int, 0)) and (ix < Ncore)) or ((blk: {
         _assert("ix >= 0 && ix < Ncore", "cobra_prog.y", 2697);
@@ -17051,7 +17667,8 @@ pub fn pop_context(arg_ix: c_int, arg_n: c_int) callconv(.c) [*c]Block {
     }
     b = block[@bitCast(@as(isize, @intCast(ix)))];
     if (false and (sep[@bitCast(@as(isize, @intCast(ix)))].P_debug == @as(c_int, 2))) {
-        _ = printf("\tPop(%d:%d) N%d N%d", ix, n, if (b.*.enter != null) @as(c_int, b.*.enter.*.tag) else -@as(c_int, 1), if (b.*.leave != null) @as(c_int, b.*.leave.*.tag) else -@as(c_int, 1));
+        _ = printf("\tPop(%d:%d) N%d N%d", ix, n, if (b.*.enter != null) @as(c_int, b.*.enter.*.tag) else -@as(c_int, 1),
+        if (b.*.leave != null) @as(c_int, b.*.leave.*.tag) else -@as(c_int, 1));
         if (b.*.btyp == @as(c_int, 265)) {
             _ = printf(" <while>");
         }
@@ -17092,7 +17709,8 @@ pub fn val2str(arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
         }
         if (@as(f32, @floatFromInt(@as(c_int, __zibra_cast: { const __zibra_value = rv.*.val; break :__zibra_cast __zibra_unchecked: { @setRuntimeSafety(false); break :__zibra_unchecked @intFromFloat(__zibra_value); }; }))) == rv.*.val) {
             rv.*.s = @ptrCast(@alignCast(hmalloc(@bitCast(@as(c_longlong, aw)), ix, 135)));
-            _ = snprintf(rv.*.s, @bitCast(@as(c_longlong, aw)), "%d", @as(c_int, __zibra_cast: { const __zibra_value = rv.*.val; break :__zibra_cast __zibra_unchecked: { @setRuntimeSafety(false); break :__zibra_unchecked @intFromFloat(__zibra_value); }; }));
+            _ = snprintf(rv.*.s, @bitCast(@as(c_longlong, aw)),
+            "%d", @as(c_int, __zibra_cast: { const __zibra_value = rv.*.val; break :__zibra_cast __zibra_unchecked: { @setRuntimeSafety(false); break :__zibra_unchecked @intFromFloat(__zibra_value); }; }));
         } else {
             aw += 8;
             rv.*.s = @ptrCast(@alignCast(hmalloc(@bitCast(@as(c_longlong, aw)), ix, 135)));
@@ -17110,7 +17728,8 @@ pub const struct_R_S = extern struct {
 };
 pub var r_str: [4096][*c]R_S = @import("std").mem.zeroes([4096][*c]R_S);
 pub var r_free: [*c]R_S = null;
-pub fn plus(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
+pub fn plus(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok,
+arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -17147,7 +17766,8 @@ pub fn plus(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c
         if (Ncore > @as(c_int, 1)) {
             _ = fprintf(__acrt_iob_func(2), "(%d) ", ix);
         }
-        _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", q.*.lft.*.lnr, @as([*c]u8, @constCast("plus1")), @as([*c]u8, @constCast("tmp.rtyp == rv->rtyp")));
+        _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+        q.*.lft.*.lnr, @as([*c]u8, @constCast("plus1")), @as([*c]u8, @constCast("tmp.rtyp == rv->rtyp")));
         tok2txt(q.*.lft, __acrt_iob_func(2));
         show_error(__acrt_iob_func(2), q.*.lft.*.lnr);
         rv.*.rtyp = STP;
@@ -17158,7 +17778,8 @@ pub fn plus(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c
         if (Ncore > @as(c_int, 1)) {
             _ = fprintf(__acrt_iob_func(2), "(%d) ", ix);
         }
-        _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", q.*.rgt.*.lnr, @as([*c]u8, @constCast("plus2")), @as([*c]u8, @constCast("tmp.rtyp == VAL || tmp.rtyp == STR")));
+        _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+        q.*.rgt.*.lnr, @as([*c]u8, @constCast("plus2")), @as([*c]u8, @constCast("tmp.rtyp == VAL || tmp.rtyp == STR")));
         tok2txt(q.*.rgt, __acrt_iob_func(2));
         show_error(__acrt_iob_func(2), q.*.rgt.*.lnr);
         rv.*.rtyp = STP;
@@ -17194,7 +17815,8 @@ pub fn plus(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c
         sep[@bitCast(@as(isize, @intCast(ix)))].T_stop += 1;
     }
 }
-pub fn Binexp(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
+pub fn Binexp(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok,
+arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -17219,7 +17841,8 @@ pub fn Binexp(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix:
         if (Ncore > @as(c_int, 1)) {
             _ = fprintf(__acrt_iob_func(2), "(%d) ", ix);
         }
-        _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", q.*.lft.*.lnr, @as([*c]u8, @constCast("Binexp")), @as([*c]u8, @constCast("tmp.rtyp == VAL")));
+        _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+        q.*.lft.*.lnr, @as([*c]u8, @constCast("Binexp")), @as([*c]u8, @constCast("tmp.rtyp == VAL")));
         tok2txt(q.*.lft, __acrt_iob_func(2));
         show_error(__acrt_iob_func(2), q.*.lft.*.lnr);
         rv.*.rtyp = STP;
@@ -17235,7 +17858,8 @@ pub fn Binexp(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix:
         if (Ncore > @as(c_int, 1)) {
             _ = fprintf(__acrt_iob_func(2), "(%d) ", ix);
         }
-        _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", q.*.rgt.*.lnr, @as([*c]u8, @constCast("Binexp")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+        _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+        q.*.rgt.*.lnr, @as([*c]u8, @constCast("Binexp")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
         tok2txt(q.*.rgt, __acrt_iob_func(2));
         show_error(__acrt_iob_func(2), q.*.rgt.*.lnr);
         rv.*.rtyp = STP;
@@ -17244,7 +17868,8 @@ pub fn Binexp(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix:
     }
     rv.*.val = @floatCast(pow(@floatCast(tmp.val), @floatCast(rv.*.val)));
 }
-pub fn match_anywhere(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c_int, arg_p: [*c]Prim) callconv(.c) void {
+pub fn match_anywhere(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok,
+arg_rv: [*c]Rtype, ix: c_int, arg_p: [*c]Prim) callconv(.c) void {
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -17305,7 +17930,8 @@ pub fn match_anywhere(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rt
         }
     }
 }
-pub fn match_at_start(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c_int, arg_p: [*c]Prim) callconv(.c) void {
+pub fn match_at_start(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok,
+arg_rv: [*c]Rtype, ix: c_int, arg_p: [*c]Prim) callconv(.c) void {
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -17341,7 +17967,8 @@ pub fn match_at_start(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rt
         sep[@bitCast(@as(isize, @intCast(ix)))].T_stop += 1;
     }
 }
-pub fn do_and(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
+pub fn do_and(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok,
+arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -17361,7 +17988,8 @@ pub fn do_and(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix:
         if (Ncore > @as(c_int, 1)) {
             _ = fprintf(__acrt_iob_func(2), "(%d) ", ix);
         }
-        _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", q.*.lft.*.lnr, @as([*c]u8, @constCast("lhs &&")), @as([*c]u8, @constCast("tmp.rtyp == VAL")));
+        _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+        q.*.lft.*.lnr, @as([*c]u8, @constCast("lhs &&")), @as([*c]u8, @constCast("tmp.rtyp == VAL")));
         tok2txt(q.*.lft, __acrt_iob_func(2));
         show_error(__acrt_iob_func(2), q.*.lft.*.lnr);
         rv.*.rtyp = STP;
@@ -17381,7 +18009,8 @@ pub fn do_and(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix:
         if (Ncore > @as(c_int, 1)) {
             _ = fprintf(__acrt_iob_func(2), "(%d) ", ix);
         }
-        _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", q.*.rgt.*.lnr, @as([*c]u8, @constCast("rhs &&")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+        _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+        q.*.rgt.*.lnr, @as([*c]u8, @constCast("rhs &&")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
         tok2txt(q.*.rgt, __acrt_iob_func(2));
         show_error(__acrt_iob_func(2), q.*.rgt.*.lnr);
         rv.*.rtyp = STP;
@@ -17389,7 +18018,8 @@ pub fn do_and(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix:
         return;
     }
 }
-pub fn do_or(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
+pub fn do_or(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok,
+arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -17409,7 +18039,8 @@ pub fn do_or(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: 
         if (Ncore > @as(c_int, 1)) {
             _ = fprintf(__acrt_iob_func(2), "(%d) ", ix);
         }
-        _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", q.*.lft.*.lnr, @as([*c]u8, @constCast("OR1")), @as([*c]u8, @constCast("tmp.rtyp == VAL")));
+        _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+        q.*.lft.*.lnr, @as([*c]u8, @constCast("OR1")), @as([*c]u8, @constCast("tmp.rtyp == VAL")));
         tok2txt(q.*.lft, __acrt_iob_func(2));
         show_error(__acrt_iob_func(2), q.*.lft.*.lnr);
         rv.*.rtyp = STP;
@@ -17425,7 +18056,8 @@ pub fn do_or(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: 
         if (Ncore > @as(c_int, 1)) {
             _ = fprintf(__acrt_iob_func(2), "(%d) ", ix);
         }
-        _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", q.*.rgt.*.lnr, @as([*c]u8, @constCast("OR2")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+        _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+        q.*.rgt.*.lnr, @as([*c]u8, @constCast("OR2")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
         tok2txt(q.*.rgt, __acrt_iob_func(2));
         show_error(__acrt_iob_func(2), q.*.rgt.*.lnr);
         rv.*.rtyp = STP;
@@ -17433,7 +18065,8 @@ pub fn do_or(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: 
         return;
     }
 }
-pub fn do_incr_decr(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c_int, arg_p: [*c]Prim) callconv(.c) void {
+pub fn do_incr_decr(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok,
+arg_rv: [*c]Rtype, ix: c_int, arg_p: [*c]Prim) callconv(.c) void {
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -17455,7 +18088,9 @@ pub fn do_incr_decr(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtyp
             if (Ncore > @as(c_int, 1)) {
                 _ = fprintf(__acrt_iob_func(2), "(%d) ", ix);
             }
-            _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", q.*.lft.*.lft.*.lnr, @as([*c]u8, @constCast("++/--")), @as([*c]u8, @constCast("LHS->lft && (LHS->lft->typ == NAME)")));
+            _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+            q.*.lft.*.lft.*.lnr, @as([*c]u8, @constCast("++/--")),
+            @as([*c]u8, @constCast("LHS->lft && (LHS->lft->typ == NAME)")));
             tok2txt(q.*.lft.*.lft, __acrt_iob_func(2));
             show_error(__acrt_iob_func(2), q.*.lft.*.lft.*.lnr);
             rv.*.rtyp = STP;
@@ -17465,7 +18100,8 @@ pub fn do_incr_decr(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtyp
         tmp.s = derive_string(ref_p, q.*.lft.*.rgt, ix, null);
         tmp.rtyp = STR;
         if (q.*.lft.*.core != null) {
-            _ = fprintf(__acrt_iob_func(2), "error: invalid incr/decr of %s[%s] ^ expr\n", q.*.lft.*.lft.*.s, tmp.s);
+            _ = fprintf(__acrt_iob_func(2), "error: invalid incr/decr of %s[%s] ^ expr\n",
+            q.*.lft.*.lft.*.s, tmp.s);
             rv.*.rtyp = STP;
             show_error(__acrt_iob_func(2), q.*.lnr);
             return;
@@ -17498,13 +18134,15 @@ pub fn do_incr_decr(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtyp
                 n.*.v = rv.*.val;
                 return;
             }
-            _ = fprintf(__acrt_iob_func(2), "line %d: error: invalid use of ++ or --, with lhs: ", q.*.lft.*.lnr);
+            _ = fprintf(__acrt_iob_func(2), "line %d: error: invalid use of ++ or --, with lhs: ",
+            q.*.lft.*.lnr);
             tok2txt(q.*.lft, __acrt_iob_func(1));
             _ = fprintf(__acrt_iob_func(2), "\tunexpected type: ");
             what_type(__acrt_iob_func(2), n.*.rtyp);
             _ = fprintf(__acrt_iob_func(2), "\n");
         } else {
-            _ = fprintf(__acrt_iob_func(2), "line %d: error: invalid use of ++ or -- with lhs: ", q.*.lft.*.lnr);
+            _ = fprintf(__acrt_iob_func(2), "line %d: error: invalid use of ++ or -- with lhs: ",
+            q.*.lft.*.lnr);
             tok2txt(q.*.lft, __acrt_iob_func(2));
         }
         rv.*.rtyp = STP;
@@ -17519,7 +18157,9 @@ pub fn do_incr_decr(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtyp
         if (Ncore > @as(c_int, 1)) {
             _ = fprintf(__acrt_iob_func(2), "(%d) ", ix);
         }
-        _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", q.*.lft.*.lnr, @as([*c]u8, @constCast("INCR/DECR")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+        _ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+        q.*.lft.*.lnr, @as([*c]u8, @constCast("INCR/DECR")),
+        @as([*c]u8, @constCast("rv->rtyp == VAL")));
         tok2txt(q.*.lft, __acrt_iob_func(2));
         show_error(__acrt_iob_func(2), q.*.lft.*.lnr);
         rv.*.rtyp = STP;
@@ -17558,11 +18198,13 @@ pub fn do_incr_decr(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtyp
                 z.*.mark = oval;
                 return;
             }
-            _ = fprintf(__acrt_iob_func(2), "line %d: error: incr/decr of invalid ref '%s.%s'\n", q.*.lft.*.lnr, q.*.lft.*.lft.*.s, q.*.lft.*.rgt.*.s);
+            _ = fprintf(__acrt_iob_func(2), "line %d: error: incr/decr of invalid ref '%s.%s'\n",
+            q.*.lft.*.lnr, q.*.lft.*.lft.*.s, q.*.lft.*.rgt.*.s);
         } else {
             _ = fprintf(__acrt_iob_func(2), "line %d: error: unexpected type '", q.*.lft.*.lnr);
             what_type(__acrt_iob_func(2), rv.*.rtyp);
-            _ = fprintf(__acrt_iob_func(2), "' in incr/decr '%s.%s'\n", q.*.lft.*.lft.*.s, q.*.lft.*.rgt.*.s);
+            _ = fprintf(__acrt_iob_func(2), "' in incr/decr '%s.%s'\n",
+            q.*.lft.*.lft.*.s, q.*.lft.*.rgt.*.s);
         }
         rv.*.rtyp = STP;
         sep[@bitCast(@as(isize, @intCast(ix)))].T_stop += 1;
@@ -17572,7 +18214,8 @@ pub fn do_incr_decr(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtyp
         p.*.mark = __zibra_cast: { const __zibra_value = rv.*.val; break :__zibra_cast __zibra_unchecked: { @setRuntimeSafety(false); break :__zibra_unchecked @intFromFloat(__zibra_value); }; };
     }
 }
-pub fn do_assignment(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c_int, arg_p: [*c]Prim) callconv(.c) void {
+pub fn do_assignment(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok,
+arg_rv: [*c]Rtype, ix: c_int, arg_p: [*c]Prim) callconv(.c) void {
 var __zibra_v54131_ref_p: @TypeOf(arg_ref_p) = undefined;
 var __zibra_v54137_q: @TypeOf(arg_q) = undefined;
 var __zibra_v54143_rv: @TypeOf(arg_rv) = undefined;
@@ -17638,7 +18281,9 @@ tok2txt(__zibra_v54137_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 12; continue :__zibra_machine;
 },
 14 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v54137_q.*.rgt.*.lnr, @as([*c]u8, @constCast("rhs = (3)")), @as([*c]u8, @constCast("rv->rtyp == PTR")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v54137_q.*.rgt.*.lnr, @as([*c]u8, @constCast("rhs = (3)")),
+@as([*c]u8, @constCast("rv->rtyp == PTR")));
 __zibra_pc = 13; continue :__zibra_machine;
 },
 15 => {
@@ -17685,7 +18330,8 @@ __zibra_v54143_rv.*.rtyp = STP;
 __zibra_pc = 24; continue :__zibra_machine;
 },
 26 => {
-_ = fprintf(__acrt_iob_func(2), "' in '%s.%s'\n", __zibra_v54137_q.*.lft.*.lft.*.s, __zibra_v54137_q.*.lft.*.rgt.*.s);
+_ = fprintf(__acrt_iob_func(2), "' in '%s.%s'\n", __zibra_v54137_q.*.lft.*.lft.*.s,
+__zibra_v54137_q.*.lft.*.rgt.*.s);
 __zibra_pc = 25; continue :__zibra_machine;
 },
 27 => {
@@ -17693,7 +18339,8 @@ what_type(__acrt_iob_func(2), __zibra_v54160_tmp.rtyp);
 __zibra_pc = 26; continue :__zibra_machine;
 },
 28 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: error: type error in assignment to %s '", __zibra_v54137_q.*.lft.*.lnr, __zibra_v56319_n.*.nm);
+_ = fprintf(__acrt_iob_func(2), "line %d: error: type error in assignment to %s '",
+__zibra_v54137_q.*.lft.*.lnr, __zibra_v56319_n.*.nm);
 __zibra_pc = 27; continue :__zibra_machine;
 },
 29 => {
@@ -17794,7 +18441,8 @@ _ = &__zibra_v56319_n;
 __zibra_pc = 49; continue :__zibra_machine;
 },
 51 => {
-__zibra_v56319_n = get_var(__zibra_v54131_ref_p, __zibra_v54137_q.*.lft.*.lft, &__zibra_v54160_tmp, ix);
+__zibra_v56319_n = get_var(__zibra_v54131_ref_p, __zibra_v54137_q.*.lft.*.lft,
+&__zibra_v54160_tmp, ix);
 __zibra_pc = 50; continue :__zibra_machine;
 },
 52 => {
@@ -17867,7 +18515,9 @@ tok2txt(__zibra_v54137_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 66; continue :__zibra_machine;
 },
 68 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v54137_q.*.rgt.*.lnr, @as([*c]u8, @constCast("rhs = (2)")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v54137_q.*.rgt.*.lnr, @as([*c]u8, @constCast("rhs = (2)")),
+@as([*c]u8, @constCast("rv->rtyp == VAL")));
 __zibra_pc = 67; continue :__zibra_machine;
 },
 69 => {
@@ -17918,7 +18568,8 @@ tok2txt(__zibra_v54137_q.*.lft.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 80; continue :__zibra_machine;
 },
 82 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: error: bad lhs in asgn, saw: .", __zibra_v54137_q.*.lft.*.lnr);
+_ = fprintf(__acrt_iob_func(2), "line %d: error: bad lhs in asgn, saw: .",
+__zibra_v54137_q.*.lft.*.lnr);
 __zibra_pc = 81; continue :__zibra_machine;
 },
 83 => {
@@ -18046,7 +18697,8 @@ __zibra_pc = if (__zibra_v54143_rv.*.rtyp != @as(Renum, PTR)) 109 else 101; cont
 111 => {
 __zibra_pc = switch (__zibra_v54176_qq.*.rgt.*.typ) {
 @as(c_int, 291), @as(c_int, 307), @as(c_int, 306) => 104,
-@as(c_int, 289), @as(c_int, 288), @as(c_int, 287), @as(c_int, 286), @as(c_int, 285), @as(c_int, 283), @as(c_int, 284) => 107,
+@as(c_int, 289), @as(c_int, 288), @as(c_int, 287), @as(c_int,
+286), @as(c_int, 285), @as(c_int, 283), @as(c_int, 284) => 107,
 @as(c_int, 300), @as(c_int, 295), @as(c_int, 298), @as(c_int, 299) => 110,
 else => 101,
 }; continue :__zibra_machine;
@@ -18132,7 +18784,8 @@ __zibra_pc = 126; continue :__zibra_machine;
 
 },
 132 => {
-_ = fprintf(__acrt_iob_func(2), "error: wrong variable type of %s (saw %d, expecting token ref %d)\n", __zibra_v55478_vn.*.nm, __zibra_v55478_vn.*.rtyp, PTR);
+_ = fprintf(__acrt_iob_func(2), "error: wrong variable type of %s (saw %d, expecting token ref %d)\n",
+__zibra_v55478_vn.*.nm, __zibra_v55478_vn.*.rtyp, PTR);
 __zibra_pc = 131; continue :__zibra_machine;
 },
 133 => {
@@ -18150,7 +18803,8 @@ __zibra_pc = 134; continue :__zibra_machine;
 __zibra_pc = if (!(__zibra_v55478_vn != null)) 135 else 133; continue :__zibra_machine;
 },
 137 => {
-__zibra_v55478_vn = get_var(__zibra_v54131_ref_p, __zibra_v54137_q.*.lft.*.lft, __zibra_v54143_rv, ix);
+__zibra_v55478_vn = get_var(__zibra_v54131_ref_p, __zibra_v54137_q.*.lft.*.lft,
+__zibra_v54143_rv, ix);
 __zibra_pc = 136; continue :__zibra_machine;
 },
 138 => {
@@ -18216,7 +18870,8 @@ __zibra_v54143_rv.*.rtyp = STP;
 __zibra_pc = 151; continue :__zibra_machine;
 },
 153 => {
-_ = fprintf(__acrt_iob_func(2), "' in '%s.%s'\n", __zibra_v54137_q.*.lft.*.lft.*.s, __zibra_v54137_q.*.lft.*.rgt.*.s);
+_ = fprintf(__acrt_iob_func(2), "' in '%s.%s'\n", __zibra_v54137_q.*.lft.*.lft.*.s,
+__zibra_v54137_q.*.lft.*.rgt.*.s);
 __zibra_pc = 152; continue :__zibra_machine;
 },
 154 => {
@@ -18224,7 +18879,8 @@ what_type(__acrt_iob_func(2), __zibra_v55178_n.*.rtyp);
 __zibra_pc = 153; continue :__zibra_machine;
 },
 155 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: error: type error in assignment to %s '", __zibra_v54137_q.*.lft.*.lnr, __zibra_v55178_n.*.nm);
+_ = fprintf(__acrt_iob_func(2), "line %d: error: type error in assignment to %s '",
+__zibra_v54137_q.*.lft.*.lnr, __zibra_v55178_n.*.nm);
 __zibra_pc = 154; continue :__zibra_machine;
 },
 156 => {
@@ -18238,7 +18894,8 @@ __zibra_pc = 156; continue :__zibra_machine;
 __zibra_pc = if (!(__zibra_v55178_n.*.rtyp != 0)) 157 else 156; continue :__zibra_machine;
 },
 159 => {
-__zibra_v55178_n = get_var(__zibra_v54131_ref_p, __zibra_v54137_q.*.lft.*.lft, &__zibra_v54160_tmp, ix);
+__zibra_v55178_n = get_var(__zibra_v54131_ref_p, __zibra_v54137_q.*.lft.*.lft,
+&__zibra_v54160_tmp, ix);
 __zibra_pc = 158; continue :__zibra_machine;
 },
 160 => {
@@ -18260,7 +18917,8 @@ tok2txt(__zibra_v54137_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 163; continue :__zibra_machine;
 },
 165 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: bad rhs in asgn (type %d), saw ", __zibra_v54137_q.*.rgt.*.lnr, __zibra_v54143_rv.*.rtyp);
+_ = fprintf(__acrt_iob_func(2), "line %d: bad rhs in asgn (type %d), saw ",
+__zibra_v54137_q.*.rgt.*.lnr, __zibra_v54143_rv.*.rtyp);
 __zibra_pc = 164; continue :__zibra_machine;
 },
 166 => {
@@ -18289,7 +18947,9 @@ show_error(__acrt_iob_func(2), __zibra_v54137_q.*.lft.*.lnr);
 __zibra_pc = 171; continue :__zibra_machine;
 },
 173 => {
-_ = fprintf(__acrt_iob_func(2), "' (%d) in assignment to '%s.%s'\n", __zibra_v54143_rv.*.rtyp, __zibra_v54137_q.*.lft.*.lft.*.s, __zibra_v54137_q.*.lft.*.rgt.*.s);
+_ = fprintf(__acrt_iob_func(2), "' (%d) in assignment to '%s.%s'\n",
+__zibra_v54143_rv.*.rtyp, __zibra_v54137_q.*.lft.*.lft.*.s,
+__zibra_v54137_q.*.lft.*.rgt.*.s);
 __zibra_pc = 172; continue :__zibra_machine;
 },
 174 => {
@@ -18365,7 +19025,9 @@ tok2txt(__zibra_v54137_q.*.lft.*.lft, __acrt_iob_func(2));
 __zibra_pc = 190; continue :__zibra_machine;
 },
 192 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v54137_q.*.lft.*.lft.*.lnr, @as([*c]u8, @constCast("special")), @as([*c]u8, @constCast("rv->rtyp == PTR")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v54137_q.*.lft.*.lft.*.lnr, @as([*c]u8, @constCast("special")),
+@as([*c]u8, @constCast("rv->rtyp == PTR")));
 __zibra_pc = 191; continue :__zibra_machine;
 },
 193 => {
@@ -18383,7 +19045,8 @@ eval_prog(__zibra_v54131_ref_p, __zibra_v54137_q.*.lft.*.lft, __zibra_v54143_rv,
 __zibra_pc = 195; continue :__zibra_machine;
 },
 197 => {
-__zibra_v54749_n = get_var(__zibra_v54131_ref_p, __zibra_v54137_q.*.lft.*.lft, __zibra_v54143_rv, ix);
+__zibra_v54749_n = get_var(__zibra_v54131_ref_p, __zibra_v54137_q.*.lft.*.lft,
+__zibra_v54143_rv, ix);
 __zibra_pc = 184; continue :__zibra_machine;
 },
 198 => {
@@ -18450,7 +19113,9 @@ tok2txt(__zibra_v54137_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 211; continue :__zibra_machine;
 },
 213 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v54137_q.*.rgt.*.lnr, @as([*c]u8, @constCast("rhs = (a)")), @as([*c]u8, @constCast("rv->rtyp == STR")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v54137_q.*.rgt.*.lnr, @as([*c]u8, @constCast("rhs = (a)")),
+@as([*c]u8, @constCast("rv->rtyp == STR")));
 __zibra_pc = 212; continue :__zibra_machine;
 },
 214 => {
@@ -18513,7 +19178,9 @@ set_aname(__zibra_v54137_q.*.lft.*.lft, &__zibra_v54160_tmp, __zibra_v54143_rv, 
 __zibra_pc = 229; continue :__zibra_machine;
 },
 231 => {
-_ = fprintf(__acrt_iob_func(2), "type %d val %f %s[%s]\n", __zibra_v54143_rv.*.rtyp, __zibra_v54143_rv.*.val, __zibra_v54137_q.*.lft.*.lft.*.s, __zibra_v54160_tmp.s);
+_ = fprintf(__acrt_iob_func(2), "type %d val %f %s[%s]\n",
+__zibra_v54143_rv.*.rtyp, __zibra_v54143_rv.*.val, __zibra_v54137_q.*.lft.*.lft.*.s,
+__zibra_v54160_tmp.s);
 __zibra_pc = 230; continue :__zibra_machine;
 },
 232 => {
@@ -18531,7 +19198,8 @@ __zibra_v54143_rv.*.rtyp = STP;
 __zibra_pc = 234; continue :__zibra_machine;
 },
 236 => {
-_ = fprintf(__acrt_iob_func(2), "error: invalid assignment to %s[%s] ^ expr\n", __zibra_v54137_q.*.lft.*.lft.*.s, __zibra_v54160_tmp.s);
+_ = fprintf(__acrt_iob_func(2), "error: invalid assignment to %s[%s] ^ expr\n",
+__zibra_v54137_q.*.lft.*.lft.*.s, __zibra_v54160_tmp.s);
 __zibra_pc = 235; continue :__zibra_machine;
 },
 237 => {
@@ -18576,7 +19244,9 @@ tok2txt(__zibra_v54137_q.*.lft.*.lft, __acrt_iob_func(2));
 __zibra_pc = 245; continue :__zibra_machine;
 },
 247 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v54137_q.*.lft.*.lft.*.lnr, @as([*c]u8, @constCast("set")), @as([*c]u8, @constCast("LHS->lft && (LHS->lft->typ == NAME)")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v54137_q.*.lft.*.lft.*.lnr, @as([*c]u8, @constCast("set")),
+@as([*c]u8, @constCast("LHS->lft && (LHS->lft->typ == NAME)")));
 __zibra_pc = 246; continue :__zibra_machine;
 },
 248 => {
@@ -18600,7 +19270,8 @@ __zibra_v54143_rv.*.rtyp = STP;
 __zibra_pc = 252; continue :__zibra_machine;
 },
 254 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: error: missing lhs in assignment", __zibra_v54137_q.*.lnr);
+_ = fprintf(__acrt_iob_func(2), "line %d: error: missing lhs in assignment",
+__zibra_v54137_q.*.lnr);
 __zibra_pc = 253; continue :__zibra_machine;
 },
 255 => {
@@ -18614,7 +19285,8 @@ __zibra_v54143_rv.*.rtyp = STP;
 __zibra_pc = 256; continue :__zibra_machine;
 },
 258 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: error: missing rhs in assignment\n", __zibra_v54137_q.*.lnr);
+_ = fprintf(__acrt_iob_func(2), "line %d: error: missing rhs in assignment\n",
+__zibra_v54137_q.*.lnr);
 __zibra_pc = 257; continue :__zibra_machine;
 },
 259 => {
@@ -18807,14 +19479,16 @@ pub fn get_field(arg_p: [*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype) callconv
             },
             else => {
                 rv.*.rtyp = STP;
-                _ = fprintf(__acrt_iob_func(2), "error: bad dot chain, saw type %d (%p)\n", q.*.typ, @as(?*anyopaque, @ptrCast(@alignCast(q.*.lft))));
+                _ = fprintf(__acrt_iob_func(2), "error: bad dot chain, saw type %d (%p)\n",
+                q.*.typ, @as(?*anyopaque, @ptrCast(@alignCast(q.*.lft))));
                 show_error(__acrt_iob_func(2), q.*.lnr);
                 break :blk;
             },
         }
     }
 }
-pub fn do_dot(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c_int, arg_p: [*c]Prim) callconv(.c) void {
+pub fn do_dot(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok,
+arg_rv: [*c]Rtype, ix: c_int, arg_p: [*c]Prim) callconv(.c) void {
 var __zibra_v57587_ref_p: @TypeOf(arg_ref_p) = undefined;
 var __zibra_v57593_q: @TypeOf(arg_q) = undefined;
 var __zibra_v57599_rv: @TypeOf(arg_rv) = undefined;
@@ -18930,7 +19604,8 @@ __zibra_pc = 42; continue :__zibra_machine;
 
 },
 26 => {
-_ = fprintf(__acrt_iob_func(2), "%s returns non-ptr (typ %d)\n", __zibra_v57593_q.*.lft.*.s, __zibra_v57599_rv.*.rtyp);
+_ = fprintf(__acrt_iob_func(2), "%s returns non-ptr (typ %d)\n",
+__zibra_v57593_q.*.lft.*.s, __zibra_v57599_rv.*.rtyp);
 __zibra_pc = 25; continue :__zibra_machine;
 },
 27 => {
@@ -18990,7 +19665,8 @@ __zibra_v57599_rv.*.rtyp = VAL;
 __zibra_pc = 41; continue :__zibra_machine;
 },
 43 => {
-_ = fprintf(__acrt_iob_func(2), "%s returns non-ptr, type %d\n", __zibra_v57593_q.*.lft.*.s, __zibra_v57659_n.*.rtyp);
+_ = fprintf(__acrt_iob_func(2), "%s returns non-ptr, type %d\n",
+__zibra_v57593_q.*.lft.*.s, __zibra_v57659_n.*.rtyp);
 __zibra_pc = 42; continue :__zibra_machine;
 },
 44 => {
@@ -19011,7 +19687,8 @@ __zibra_v57599_rv.*.rtyp = STP;
 __zibra_pc = 47; continue :__zibra_machine;
 },
 49 => {
-_ = fprintf(__acrt_iob_func(2), "error: bad dot-chain, saw type %d\n", __zibra_v57593_q.*.lft.*.typ);
+_ = fprintf(__acrt_iob_func(2), "error: bad dot-chain, saw type %d\n",
+__zibra_v57593_q.*.lft.*.typ);
 __zibra_pc = 48; continue :__zibra_machine;
 },
 50 => {
@@ -19045,7 +19722,9 @@ tok2txt(__zibra_v57593_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 56; continue :__zibra_machine;
 },
 58 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v57593_q.*.lft.*.lnr, @as([*c]u8, @constCast("dodot")), @as([*c]u8, @constCast("rv->rtyp == PTR")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v57593_q.*.lft.*.lnr, @as([*c]u8, @constCast("dodot")),
+@as([*c]u8, @constCast("rv->rtyp == PTR")));
 __zibra_pc = 57; continue :__zibra_machine;
 },
 59 => {
@@ -19171,7 +19850,8 @@ pub fn doindent() callconv(.c) void {
         }
     }
 }
-pub fn convert2string(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
+pub fn convert2string(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok,
+arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -19200,7 +19880,8 @@ pub fn convert2string(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rt
                 return;
             },
             else => {
-                _ = fprintf(__acrt_iob_func(2), "line %d: error: unexpected type of index (%d)\n", q.*.lnr, rv.*.rtyp);
+                _ = fprintf(__acrt_iob_func(2), "line %d: error: unexpected type of index (%d)\n",
+                q.*.lnr, rv.*.rtyp);
                 _ = !!((ix >= @as(c_int, 0)) and (ix < Ncore)) or ((blk_1: {
                     _assert("ix >= 0 && ix < Ncore", "cobra_prog.y", 3839);
                     break :blk_1 0;
@@ -19213,7 +19894,8 @@ pub fn convert2string(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rt
     }
     rv.*.rtyp = STR;
 }
-pub export fn derive_string(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, ix: c_int, arg_usethis: [*c]const u8) [*c]u8 {
+pub export fn derive_string(arg_ref_p: [*c][*c]Prim,
+arg_q: [*c]Lextok, ix: c_int, arg_usethis: [*c]const u8) [*c]u8 {
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -19269,7 +19951,8 @@ pub fn count_commas(arg_p: [*c]Lextok) callconv(.c) void {
     count_commas(p.*.rgt);
     count_commas(p.*.lft);
 }
-pub fn bad_param_counts(arg_s: [*c]const u8, arg_f: [*c]Lextok, arg_a: [*c]Lextok, arg_ix: c_int) callconv(.c) c_int {
+pub fn bad_param_counts(arg_s: [*c]const u8, arg_f: [*c]Lextok,
+arg_a: [*c]Lextok, arg_ix: c_int) callconv(.c) c_int {
     var s = arg_s;
     _ = &s;
     var f = arg_f;
@@ -19291,12 +19974,16 @@ pub fn bad_param_counts(arg_s: [*c]const u8, arg_f: [*c]Lextok, arg_a: [*c]Lexto
     na = ncommas;
     unlock_print(ix);
     if (na != nf) {
-        _ = fprintf(__acrt_iob_func(2), "error: too %s parameters in fct call of %s()\n", if (na > nf) @as([*c]u8, @constCast("many")) else @as([*c]u8, @constCast("few")), s);
+        _ = fprintf(__acrt_iob_func(2), "error: too %s parameters in fct call of %s()\n",
+        if (na > nf) @as([*c]u8, @constCast("many")) else @as([*c]u8, @constCast("few")),
+        s);
         show_error(__acrt_iob_func(2), a.*.lnr);
     }
     return @intFromBool(na != nf);
 }
-pub fn cpush(arg_ref_p: [*c][*c]Prim, arg_s: [*c]const u8, arg_formals: [*c]Lextok, arg_actuals: [*c]Lextok, arg_ra: [*c]Lextok, ix: c_int) callconv(.c) void {
+pub fn cpush(arg_ref_p: [*c][*c]Prim, arg_s: [*c]const u8,
+arg_formals: [*c]Lextok, arg_actuals: [*c]Lextok, arg_ra: [*c]Lextok,
+ix: c_int) callconv(.c) void {
 var __zibra_v58853_ref_p: @TypeOf(arg_ref_p) = undefined;
 var __zibra_v58859_s: @TypeOf(arg_s) = undefined;
 var __zibra_v58865_formals: @TypeOf(arg_formals) = undefined;
@@ -19313,7 +20000,8 @@ switch (__zibra_pc) {
 return;
 },
 1 => {
-set_actuals(__zibra_v58853_ref_p, __zibra_v58859_s, __zibra_v58865_formals, __zibra_v58871_actuals, ix);
+set_actuals(__zibra_v58853_ref_p, __zibra_v58859_s,
+__zibra_v58865_formals, __zibra_v58871_actuals, ix);
 __zibra_pc = 0; continue :__zibra_machine;
 },
 2 => {
@@ -19392,7 +20080,9 @@ __zibra_v58895_static_local_warned.warned = 1;
 __zibra_pc = 18; continue :__zibra_machine;
 },
 22 => {
-_ = printf("line %d: warning: recursive call of %s()\n", if (__zibra_v58871_actuals != null) __zibra_v58871_actuals.*.lnr else @as(c_int, 0), __zibra_v58859_s);
+_ = printf("line %d: warning: recursive call of %s()\n",
+if (__zibra_v58871_actuals != null) __zibra_v58871_actuals.*.lnr else @as(c_int, 0),
+__zibra_v58859_s);
 __zibra_pc = 21; continue :__zibra_machine;
 },
 23 => {
@@ -19492,7 +20182,8 @@ pub fn cpop(arg_s: [*c]const u8, ix: c_int) callconv(.c) [*c]Lextok {
         rm_aname("", 0, ix);
         return c.*.ra;
     }
-    _ = fprintf(__acrt_iob_func(2), "error(%d): cannot happen: POP %s fails\n", ix, if (s != null) s else @as([*c]const u8, @ptrCast(@alignCast(@as([*c]u8, @constCast(""))))));
+    _ = fprintf(__acrt_iob_func(2), "error(%d): cannot happen: POP %s fails\n",
+    ix, if (s != null) s else @as([*c]const u8, @ptrCast(@alignCast(@as([*c]u8, @constCast(""))))));
     return null;
 }
 pub fn unwind_stack(ix: c_int) callconv(.c) void {
@@ -19584,7 +20275,8 @@ pub fn prog_regmatch(arg_q: [*c]const u8, arg_s: [*c]const u8) callconv(.c) c_in
     }
     return @intFromBool(regexec(t.*.rexpr, q, 0, null, 0) == @as(c_int, 0));
 }
-pub fn set_pre(arg_ref_p: [*c][*c]Prim, arg_t: [*c]Lextok, arg_ix: c_int, arg_txt: c_int) callconv(.c) [*c]u8 {
+pub fn set_pre(arg_ref_p: [*c][*c]Prim, arg_t: [*c]Lextok,
+arg_ix: c_int, arg_txt: c_int) callconv(.c) [*c]u8 {
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var t = arg_t;
@@ -19620,6 +20312,8 @@ pub fn set_pre(arg_ref_p: [*c][*c]Prim, arg_t: [*c]Lextok, arg_ix: c_int, arg_tx
     return s;
 }
 pub fn re_matches(arg_ref_p: [*c][*c]Prim, arg_t: [*c]Lextok, arg_cid: c_int) callconv(.c) c_int {
+    @import("std").debug.assert(arg_cid >= 0);
+    @import("std").debug.assert(arg_cid < Ncore);
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var t = arg_t;
@@ -19739,7 +20433,8 @@ pub fn sum_var(arg_s: [*c]const u8) callconv(.c) c_int {
     }
     return sum;
 }
-pub fn do_sum(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, arg_ix: c_int) callconv(.c) c_int {
+pub fn do_sum(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok,
+arg_rv: [*c]Rtype, arg_ix: c_int) callconv(.c) c_int {
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -19883,7 +20578,8 @@ pub fn handle_global(arg_t: [*c]Lextok) callconv(.c) void {
         new_global(t);
     }
 }
-pub fn bad_ref(arg_n: [*c]const Var_nm, arg_rv: [*c]const Rtype, arg_from: [*c]const Lextok) callconv(.c) void {
+pub fn bad_ref(arg_n: [*c]const Var_nm, arg_rv: [*c]const Rtype,
+arg_from: [*c]const Lextok) callconv(.c) void {
     var n = arg_n;
     _ = &n;
     var rv = arg_rv;
@@ -19893,10 +20589,12 @@ pub fn bad_ref(arg_n: [*c]const Var_nm, arg_rv: [*c]const Rtype, arg_from: [*c]c
     if (!(n != null)) {
         _ = fprintf(__acrt_iob_func(2), "error: '%s' not found\n", from.*.s);
     } else if (rv.*.rtyp != @as(Renum, PTR)) {
-        _ = fprintf(__acrt_iob_func(2), "error: '%s' bad token ref, type %d\n", from.*.s, rv.*.rtyp);
+        _ = fprintf(__acrt_iob_func(2), "error: '%s' bad token ref, type %d\n",
+        from.*.s, rv.*.rtyp);
     }
 }
-pub fn handle_arg(arg_ref_p: [*c][*c]Prim, arg_from: [*c]Lextok, arg_rv: [*c]Rtype, ix: c_int) callconv(.c) [*c]Prim {
+pub fn handle_arg(arg_ref_p: [*c][*c]Prim, arg_from: [*c]Lextok,
+arg_rv: [*c]Rtype, ix: c_int) callconv(.c) [*c]Prim {
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var from = arg_from;
@@ -19929,7 +20627,8 @@ pub fn handle_arg(arg_ref_p: [*c][*c]Prim, arg_from: [*c]Lextok, arg_rv: [*c]Rty
     }
     return n.*.pm;
 }
-pub fn get_cumulative(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, arg_with_start: c_int, ix: c_int) callconv(.c) c_int {
+pub fn get_cumulative(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok,
+arg_rv: [*c]Rtype, arg_with_start: c_int, ix: c_int) callconv(.c) c_int {
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -19993,7 +20692,8 @@ pub fn get_cumulative(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rt
     rv.*.rtyp = VAL;
     return 0;
 }
-pub fn name_to_set(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, arg_ix: c_int) callconv(.c) void {
+pub fn name_to_set(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok,
+arg_rv: [*c]Rtype, arg_ix: c_int) callconv(.c) void {
     var ref_p = arg_ref_p;
     _ = &ref_p;
     var q = arg_q;
@@ -20021,7 +20721,8 @@ pub fn name_to_set(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype
                         rv.*.ptr = cp_pset(v.*.s, q.*.rgt, ix);
                     }
                     if ((verbose != 0) and !(rv.*.ptr != null)) {
-                        _ = fprintf(__acrt_iob_func(2), "warning: no such set '%s'\n", if ((v != null) and (v.*.s != null)) v.*.s else n.*.s);
+                        _ = fprintf(__acrt_iob_func(2),
+                        "warning: no such set '%s'\n", if ((v != null) and (v.*.s != null)) v.*.s else n.*.s);
                     }
                 }
                 rv.*.rtyp = PTR;
@@ -20208,7 +20909,8 @@ pub export fn slice_set(arg_x: [*c]Named, arg_constraint: [*c]Lextok, arg_comman
         }
     }
 }
-pub fn convert_list2set(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
+pub fn convert_list2set(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok,
+arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
 var __zibra_v62621_ref_p: @TypeOf(arg_ref_p) = undefined;
 var __zibra_v62627_q: @TypeOf(arg_q) = undefined;
 var __zibra_v62633_rv: @TypeOf(arg_rv) = undefined;
@@ -20228,7 +20930,9 @@ __zibra_v62653_nm = __zibra_v62653_nm.*.nxt;
 __zibra_pc = 1; continue :__zibra_machine;
 },
 3 => {
-add_pattern(__zibra_v62627_q.*.rgt.*.s, "list2set", __zibra_v62653_nm.*.jmp, __zibra_v62653_nm.*.bound, ix);
+add_pattern(__zibra_v62627_q.*.rgt.*.s, "list2set",
+__zibra_v62653_nm.*.jmp, __zibra_v62653_nm.*.bound,
+ix);
 __zibra_pc = 2; continue :__zibra_machine;
 },
 4 => {
@@ -20320,7 +21024,8 @@ else => unreachable,
 }
 }
 
-pub fn dot_chain(arg_p: [*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, arg_ix: c_int) callconv(.c) void {
+pub fn dot_chain(arg_p: [*c]Prim, arg_q: [*c]Lextok,
+arg_rv: [*c]Rtype, arg_ix: c_int) callconv(.c) void {
     var p = arg_p;
     _ = &p;
     var q = arg_q;
@@ -20372,7 +21077,8 @@ pub fn dot_chain(arg_p: [*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, arg_ix: 
     }
     get_field(p, q.*.rgt, rv);
 }
-pub export fn eval_prog(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok, arg_rv: [*c]Rtype, ix: c_int) void {
+pub export fn eval_prog(arg_ref_p: [*c][*c]Prim, arg_q: [*c]Lextok,
+arg_rv: [*c]Rtype, ix: c_int) void {
 var __zibra_v63059_ref_p: @TypeOf(arg_ref_p) = undefined;
 var __zibra_v63065_q: @TypeOf(arg_q) = undefined;
 var __zibra_v63071_rv: @TypeOf(arg_rv) = undefined;
@@ -20418,7 +21124,8 @@ __zibra_pc = 1146; continue :__zibra_machine;
 
 },
 2 => {
-_ = printf("' val %f --> str: %s\n", __zibra_v63071_rv.*.val, if (__zibra_v63071_rv.*.rtyp == @as(Renum, STR)) __zibra_v63071_rv.*.s else @as([*c]u8, @constCast("")));
+_ = printf("' val %f --> str: %s\n", __zibra_v63071_rv.*.val,
+if (__zibra_v63071_rv.*.rtyp == @as(Renum, STR)) __zibra_v63071_rv.*.s else @as([*c]u8, @constCast("")));
 __zibra_pc = 1; continue :__zibra_machine;
 },
 3 => {
@@ -20450,7 +21157,17 @@ __zibra_pc = 6; continue :__zibra_machine;
 },
 10 => {
 __zibra_pc = switch (__zibra_v63065_q.*.typ) {
-@as(c_int, ';'), @as(c_int, '='), @as(c_int, 339), @as(c_int, 340), @as(c_int, 325), @as(c_int, 378), @as(c_int, 379), @as(c_int, 357), @as(c_int, 358), @as(c_int, 359), @as(c_int, 360), @as(c_int, 361), @as(c_int, 362), @as(c_int, 269), @as(c_int, 273), @as(c_int, 274), @as(c_int, 353), @as(c_int, 354), @as(c_int, 272), @as(c_int, 271), @as(c_int, 263), @as(c_int, 301), @as(c_int, 281), @as(c_int, 302), @as(c_int, 322), @as(c_int, 323), @as(c_int, 324), @as(c_int, 330), @as(c_int, 332), @as(c_int, 334), @as(c_int, 335), @as(c_int, 336), @as(c_int, 347), @as(c_int, 348), @as(c_int, 343), @as(c_int, 344), @as(c_int, 345), @as(c_int, 346), @as(c_int, 349), @as(c_int, 350), @as(c_int, 351), @as(c_int, 352), @as(c_int, 333) => 8,
+@as(c_int, ';'), @as(c_int, '='), @as(c_int, 339), @as(c_int,
+340), @as(c_int, 325), @as(c_int, 378), @as(c_int, 379), @as(c_int,
+357), @as(c_int, 358), @as(c_int, 359), @as(c_int, 360), @as(c_int,
+361), @as(c_int, 362), @as(c_int, 269), @as(c_int, 273), @as(c_int,
+274), @as(c_int, 353), @as(c_int, 354), @as(c_int, 272), @as(c_int,
+271), @as(c_int, 263), @as(c_int, 301), @as(c_int, 281), @as(c_int,
+302), @as(c_int, 322), @as(c_int, 323), @as(c_int, 324), @as(c_int,
+330), @as(c_int, 332), @as(c_int, 334), @as(c_int, 335), @as(c_int,
+336), @as(c_int, 347), @as(c_int, 348), @as(c_int, 343), @as(c_int,
+344), @as(c_int, 345), @as(c_int, 346), @as(c_int, 349), @as(c_int,
+350), @as(c_int, 351), @as(c_int, 352), @as(c_int, 333) => 8,
 @as(c_int, 282) => 6,
 else => 9,
 }; continue :__zibra_machine;
@@ -20542,7 +21259,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 31; continue :__zibra_machine;
 },
 33 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("marks")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("marks")),
+@as([*c]u8, @constCast("rv->rtyp == VAL")));
 __zibra_pc = 32; continue :__zibra_machine;
 },
 34 => {
@@ -20583,7 +21302,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 42; continue :__zibra_machine;
 },
 44 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("int")), @as([*c]u8, @constCast("rv->rtyp == STR")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("int")),
+@as([*c]u8, @constCast("rv->rtyp == STR")));
 __zibra_pc = 43; continue :__zibra_machine;
 },
 45 => {
@@ -20624,7 +21345,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 53; continue :__zibra_machine;
 },
 55 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("tofloat")), @as([*c]u8, @constCast("rv->rtyp == STR")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("tofloat")),
+@as([*c]u8, @constCast("rv->rtyp == STR")));
 __zibra_pc = 54; continue :__zibra_machine;
 },
 56 => {
@@ -20665,7 +21388,9 @@ tok2txt(__zibra_v63065_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 64; continue :__zibra_machine;
 },
 66 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("size")), @as([*c]u8, @constCast("q->rgt && q->rgt->typ == NAME")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("size")),
+@as([*c]u8, @constCast("q->rgt && q->rgt->typ == NAME")));
 __zibra_pc = 65; continue :__zibra_machine;
 },
 67 => {
@@ -20683,7 +21408,9 @@ __zibra_v63071_rv.*.val = @floatFromInt(do_sum(__zibra_v63059_ref_p, __zibra_v63
 __zibra_pc = 11; continue :__zibra_machine;
 },
 71 => {
-__zibra_v63071_rv.*.s = array_ix(__zibra_v63065_q.*.rgt.*.s, __zibra_cast: { const __zibra_value = __zibra_v63071_rv.*.val; break :__zibra_cast __zibra_unchecked: { @setRuntimeSafety(false); break :__zibra_unchecked @intFromFloat(__zibra_value); }; }, ix);
+__zibra_v63071_rv.*.s = array_ix(__zibra_v63065_q.*.rgt.*.s,
+__zibra_cast: { const __zibra_value = __zibra_v63071_rv.*.val; break :__zibra_cast __zibra_unchecked: { @setRuntimeSafety(false); break :__zibra_unchecked @intFromFloat(__zibra_value); }; },
+ix);
 __zibra_pc = 11; continue :__zibra_machine;
 },
 72 => {
@@ -20710,7 +21437,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 76; continue :__zibra_machine;
 },
 78 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("index2")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("index2")),
+@as([*c]u8, @constCast("rv->rtyp == VAL")));
 __zibra_pc = 77; continue :__zibra_machine;
 },
 79 => {
@@ -20747,7 +21476,9 @@ tok2txt(__zibra_v63065_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 86; continue :__zibra_machine;
 },
 88 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("retrieve")), @as([*c]u8, @constCast("q->rgt && q->rgt->typ == NAME")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("retrieve")),
+@as([*c]u8, @constCast("q->rgt && q->rgt->typ == NAME")));
 __zibra_pc = 87; continue :__zibra_machine;
 },
 89 => {
@@ -20796,7 +21527,9 @@ tok2txt(__zibra_v63065_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 99; continue :__zibra_machine;
 },
 101 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("set_range2")), @as([*c]u8, @constCast("rv->rtyp == PTR")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("set_range2")),
+@as([*c]u8, @constCast("rv->rtyp == PTR")));
 __zibra_pc = 100; continue :__zibra_machine;
 },
 102 => {
@@ -20837,7 +21570,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 110; continue :__zibra_machine;
 },
 112 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("set_range1")), @as([*c]u8, @constCast("rv->rtyp == PTR")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("set_range1")),
+@as([*c]u8, @constCast("rv->rtyp == PTR")));
 __zibra_pc = 111; continue :__zibra_machine;
 },
 113 => {
@@ -20926,7 +21661,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 133; continue :__zibra_machine;
 },
 135 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("strlen")), @as([*c]u8, @constCast("rv->rtyp == STR")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("strlen")),
+@as([*c]u8, @constCast("rv->rtyp == STR")));
 __zibra_pc = 134; continue :__zibra_machine;
 },
 136 => {
@@ -20948,7 +21685,8 @@ __zibra_pc = 862; continue :__zibra_machine;
 
 },
 141 => {
-_ = fprintf(__acrt_iob_func(2), "error: 'open %s %s' failed\n", __zibra_v64688_str, __zibra_v63065_q.*.lft.*.s);
+_ = fprintf(__acrt_iob_func(2), "error: 'open %s %s' failed\n",
+__zibra_v64688_str, __zibra_v63065_q.*.lft.*.s);
 __zibra_pc = 140; continue :__zibra_machine;
 },
 142 => {
@@ -21057,7 +21795,9 @@ tok2txt(__zibra_v63065_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 168; continue :__zibra_machine;
 },
 170 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("close")), @as([*c]u8, @constCast("vn != NULL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("close")),
+@as([*c]u8, @constCast("vn != NULL")));
 __zibra_pc = 169; continue :__zibra_machine;
 },
 171 => {
@@ -21235,7 +21975,9 @@ tok2txt(__zibra_v63065_q, __acrt_iob_func(2));
 __zibra_pc = 215; continue :__zibra_machine;
 },
 217 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lnr, @as([*c]u8, @constCast("puts")), @as([*c]u8, @constCast("has_lock[ix] == 0")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lnr, @as([*c]u8, @constCast("puts")),
+@as([*c]u8, @constCast("has_lock[ix] == 0")));
 __zibra_pc = 216; continue :__zibra_machine;
 },
 218 => {
@@ -21313,7 +22055,8 @@ _ = &__zibra_v65791_tptr;
 __zibra_pc = 236; continue :__zibra_machine;
 },
 238 => {
-__zibra_v65791_tptr = fgets(__zibra_v65665_vn2.*.s, 512, @ptrCast(@alignCast(__zibra_v65566_vn1.*.pm)));
+__zibra_v65791_tptr = fgets(__zibra_v65665_vn2.*.s,
+512, @ptrCast(@alignCast(__zibra_v65566_vn1.*.pm)));
 __zibra_pc = 237; continue :__zibra_machine;
 },
 239 => {
@@ -21347,7 +22090,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 245; continue :__zibra_machine;
 },
 247 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("gets")), @as([*c]u8, @constCast("vn2 != NULL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("gets")),
+@as([*c]u8, @constCast("vn2 != NULL")));
 __zibra_pc = 246; continue :__zibra_machine;
 },
 248 => {
@@ -21388,7 +22133,9 @@ tok2txt(__zibra_v63065_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 256; continue :__zibra_machine;
 },
 258 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("gets")), @as([*c]u8, @constCast("vn1 != NULL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("gets")),
+@as([*c]u8, @constCast("vn1 != NULL")));
 __zibra_pc = 257; continue :__zibra_machine;
 },
 259 => {
@@ -21472,7 +22219,9 @@ tok2txt(__zibra_v63065_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 278; continue :__zibra_machine;
 },
 280 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("save")), @as([*c]u8, @constCast("rv->rtyp == STR")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("save")),
+@as([*c]u8, @constCast("rv->rtyp == STR")));
 __zibra_pc = 279; continue :__zibra_machine;
 },
 281 => {
@@ -21513,7 +22262,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 289; continue :__zibra_machine;
 },
 291 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("save")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("save")),
+@as([*c]u8, @constCast("rv->rtyp == VAL")));
 __zibra_pc = 290; continue :__zibra_machine;
 },
 292 => {
@@ -21566,7 +22317,9 @@ tok2txt(__zibra_v63065_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 303; continue :__zibra_machine;
 },
 305 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("restore")), @as([*c]u8, @constCast("rv->rtyp == STR")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("restore")),
+@as([*c]u8, @constCast("rv->rtyp == STR")));
 __zibra_pc = 304; continue :__zibra_machine;
 },
 306 => {
@@ -21607,7 +22360,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 314; continue :__zibra_machine;
 },
 316 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("restore")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("restore")),
+@as([*c]u8, @constCast("rv->rtyp == VAL")));
 __zibra_pc = 315; continue :__zibra_machine;
 },
 317 => {
@@ -21672,7 +22427,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 331; continue :__zibra_machine;
 },
 333 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("atoi")), @as([*c]u8, @constCast("rv->rtyp == STR")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("atoi")),
+@as([*c]u8, @constCast("rv->rtyp == STR")));
 __zibra_pc = 332; continue :__zibra_machine;
 },
 334 => {
@@ -21728,7 +22485,9 @@ tok2txt(__zibra_v63065_q, __acrt_iob_func(2));
 __zibra_pc = 346; continue :__zibra_machine;
 },
 348 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lnr, @as([*c]u8, @constCast("[")), @as([*c]u8, @constCast("q->rgt")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lnr, @as([*c]u8, @constCast("[")),
+@as([*c]u8, @constCast("q->rgt")));
 __zibra_pc = 347; continue :__zibra_machine;
 },
 349 => {
@@ -21761,7 +22520,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 355; continue :__zibra_machine;
 },
 357 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, if (__zibra_v63065_q.*.lft != null) __zibra_v63065_q.*.lft.*.s else @as([*c]u8, @constCast("?")), @as([*c]u8, @constCast("q->lft && (q->lft->typ == NAME)")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, if (__zibra_v63065_q.*.lft != null) __zibra_v63065_q.*.lft.*.s else @as([*c]u8, @constCast("?")),
+@as([*c]u8, @constCast("q->lft && (q->lft->typ == NAME)")));
 __zibra_pc = 356; continue :__zibra_machine;
 },
 358 => {
@@ -21809,7 +22570,9 @@ tok2txt(__zibra_v63065_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 368; continue :__zibra_machine;
 },
 370 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("binop2")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("binop2")),
+@as([*c]u8, @constCast("rv->rtyp == VAL")));
 __zibra_pc = 369; continue :__zibra_machine;
 },
 371 => {
@@ -21853,7 +22616,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 380; continue :__zibra_machine;
 },
 382 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("binop1")), @as([*c]u8, @constCast("tmp.rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("binop1")),
+@as([*c]u8, @constCast("tmp.rtyp == VAL")));
 __zibra_pc = 381; continue :__zibra_machine;
 },
 383 => {
@@ -21920,7 +22685,9 @@ tok2txt(__zibra_v63065_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 398; continue :__zibra_machine;
 },
 400 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("binop2")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("binop2")),
+@as([*c]u8, @constCast("rv->rtyp == VAL")));
 __zibra_pc = 399; continue :__zibra_machine;
 },
 401 => {
@@ -21964,7 +22731,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 410; continue :__zibra_machine;
 },
 412 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("binop1")), @as([*c]u8, @constCast("tmp.rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("binop1")),
+@as([*c]u8, @constCast("tmp.rtyp == VAL")));
 __zibra_pc = 411; continue :__zibra_machine;
 },
 413 => {
@@ -22035,7 +22804,9 @@ tok2txt(__zibra_v63065_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 429; continue :__zibra_machine;
 },
 431 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("binop2")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("binop2")),
+@as([*c]u8, @constCast("rv->rtyp == VAL")));
 __zibra_pc = 430; continue :__zibra_machine;
 },
 432 => {
@@ -22079,7 +22850,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 441; continue :__zibra_machine;
 },
 443 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("binop1")), @as([*c]u8, @constCast("tmp.rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("binop1")),
+@as([*c]u8, @constCast("tmp.rtyp == VAL")));
 __zibra_pc = 442; continue :__zibra_machine;
 },
 444 => {
@@ -22146,7 +22919,9 @@ tok2txt(__zibra_v63065_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 459; continue :__zibra_machine;
 },
 461 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("binop2")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("binop2")),
+@as([*c]u8, @constCast("rv->rtyp == VAL")));
 __zibra_pc = 460; continue :__zibra_machine;
 },
 462 => {
@@ -22190,7 +22965,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 471; continue :__zibra_machine;
 },
 473 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("binop1")), @as([*c]u8, @constCast("tmp.rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("binop1")),
+@as([*c]u8, @constCast("tmp.rtyp == VAL")));
 __zibra_pc = 472; continue :__zibra_machine;
 },
 474 => {
@@ -22257,7 +23034,9 @@ tok2txt(__zibra_v63065_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 489; continue :__zibra_machine;
 },
 491 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("binop2")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("binop2")),
+@as([*c]u8, @constCast("rv->rtyp == VAL")));
 __zibra_pc = 490; continue :__zibra_machine;
 },
 492 => {
@@ -22301,7 +23080,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 501; continue :__zibra_machine;
 },
 503 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("binop1")), @as([*c]u8, @constCast("tmp.rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("binop1")),
+@as([*c]u8, @constCast("tmp.rtyp == VAL")));
 __zibra_pc = 502; continue :__zibra_machine;
 },
 504 => {
@@ -22368,7 +23149,9 @@ tok2txt(__zibra_v63065_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 519; continue :__zibra_machine;
 },
 521 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("binop2")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("binop2")),
+@as([*c]u8, @constCast("rv->rtyp == VAL")));
 __zibra_pc = 520; continue :__zibra_machine;
 },
 522 => {
@@ -22412,7 +23195,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 531; continue :__zibra_machine;
 },
 533 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("binop1")), @as([*c]u8, @constCast("tmp.rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("binop1")),
+@as([*c]u8, @constCast("tmp.rtyp == VAL")));
 __zibra_pc = 532; continue :__zibra_machine;
 },
 534 => {
@@ -22479,7 +23264,9 @@ tok2txt(__zibra_v63065_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 549; continue :__zibra_machine;
 },
 551 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("binop2")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("binop2")),
+@as([*c]u8, @constCast("rv->rtyp == VAL")));
 __zibra_pc = 550; continue :__zibra_machine;
 },
 552 => {
@@ -22523,7 +23310,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 561; continue :__zibra_machine;
 },
 563 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("binop1")), @as([*c]u8, @constCast("tmp.rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("binop1")),
+@as([*c]u8, @constCast("tmp.rtyp == VAL")));
 __zibra_pc = 562; continue :__zibra_machine;
 },
 564 => {
@@ -22590,7 +23379,9 @@ tok2txt(__zibra_v63065_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 579; continue :__zibra_machine;
 },
 581 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("binop2")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("binop2")),
+@as([*c]u8, @constCast("rv->rtyp == VAL")));
 __zibra_pc = 580; continue :__zibra_machine;
 },
 582 => {
@@ -22634,7 +23425,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 591; continue :__zibra_machine;
 },
 593 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("binop1")), @as([*c]u8, @constCast("tmp.rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("binop1")),
+@as([*c]u8, @constCast("tmp.rtyp == VAL")));
 __zibra_pc = 592; continue :__zibra_machine;
 },
 594 => {
@@ -22701,7 +23494,9 @@ tok2txt(__zibra_v63065_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 609; continue :__zibra_machine;
 },
 611 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("binop2")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("binop2")),
+@as([*c]u8, @constCast("rv->rtyp == VAL")));
 __zibra_pc = 610; continue :__zibra_machine;
 },
 612 => {
@@ -22745,7 +23540,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 621; continue :__zibra_machine;
 },
 623 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("binop1")), @as([*c]u8, @constCast("tmp.rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("binop1")),
+@as([*c]u8, @constCast("tmp.rtyp == VAL")));
 __zibra_pc = 622; continue :__zibra_machine;
 },
 624 => {
@@ -22816,7 +23613,9 @@ tok2txt(__zibra_v63065_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 640; continue :__zibra_machine;
 },
 642 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("binop2")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("binop2")),
+@as([*c]u8, @constCast("rv->rtyp == VAL")));
 __zibra_pc = 641; continue :__zibra_machine;
 },
 643 => {
@@ -22860,7 +23659,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 652; continue :__zibra_machine;
 },
 654 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("binop1")), @as([*c]u8, @constCast("tmp.rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("binop1")),
+@as([*c]u8, @constCast("tmp.rtyp == VAL")));
 __zibra_pc = 653; continue :__zibra_machine;
 },
 655 => {
@@ -22927,7 +23728,9 @@ tok2txt(__zibra_v63065_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 670; continue :__zibra_machine;
 },
 672 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("binop2")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("binop2")),
+@as([*c]u8, @constCast("rv->rtyp == VAL")));
 __zibra_pc = 671; continue :__zibra_machine;
 },
 673 => {
@@ -22971,7 +23774,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 682; continue :__zibra_machine;
 },
 684 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("binop1")), @as([*c]u8, @constCast("tmp.rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("binop1")),
+@as([*c]u8, @constCast("tmp.rtyp == VAL")));
 __zibra_pc = 683; continue :__zibra_machine;
 },
 685 => {
@@ -23038,7 +23843,9 @@ tok2txt(__zibra_v63065_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 700; continue :__zibra_machine;
 },
 702 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("rbinop2")), @as([*c]u8, @constCast("rv->rtyp == VAL && rv->val != 0")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("rbinop2")),
+@as([*c]u8, @constCast("rv->rtyp == VAL && rv->val != 0")));
 __zibra_pc = 701; continue :__zibra_machine;
 },
 703 => {
@@ -23078,7 +23885,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 711; continue :__zibra_machine;
 },
 713 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("rbinop1")), @as([*c]u8, @constCast("tmp.rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("rbinop1")),
+@as([*c]u8, @constCast("tmp.rtyp == VAL")));
 __zibra_pc = 712; continue :__zibra_machine;
 },
 714 => {
@@ -23129,7 +23938,9 @@ tok2txt(__zibra_v63065_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 725; continue :__zibra_machine;
 },
 727 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("rbinop2")), @as([*c]u8, @constCast("rv->rtyp == VAL && rv->val != 0")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("rbinop2")),
+@as([*c]u8, @constCast("rv->rtyp == VAL && rv->val != 0")));
 __zibra_pc = 726; continue :__zibra_machine;
 },
 728 => {
@@ -23169,7 +23980,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 736; continue :__zibra_machine;
 },
 738 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("rbinop1")), @as([*c]u8, @constCast("tmp.rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("rbinop1")),
+@as([*c]u8, @constCast("tmp.rtyp == VAL")));
 __zibra_pc = 737; continue :__zibra_machine;
 },
 739 => {
@@ -23220,7 +24033,9 @@ tok2txt(__zibra_v63065_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 750; continue :__zibra_machine;
 },
 752 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("unop")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("unop")),
+@as([*c]u8, @constCast("rv->rtyp == VAL")));
 __zibra_pc = 751; continue :__zibra_machine;
 },
 753 => {
@@ -23265,7 +24080,9 @@ tok2txt(__zibra_v63065_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 762; continue :__zibra_machine;
 },
 764 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("unop")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("unop")),
+@as([*c]u8, @constCast("rv->rtyp == VAL")));
 __zibra_pc = 763; continue :__zibra_machine;
 },
 765 => {
@@ -23426,7 +24243,9 @@ tok2txt(__zibra_v63065_q, __acrt_iob_func(2));
 __zibra_pc = 805; continue :__zibra_machine;
 },
 807 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lnr, @as([*c]u8, @constCast("puts")), @as([*c]u8, @constCast("has_lock[ix] != PRINT")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lnr, @as([*c]u8, @constCast("puts")),
+@as([*c]u8, @constCast("has_lock[ix] != PRINT")));
 __zibra_pc = 806; continue :__zibra_machine;
 },
 808 => {
@@ -23584,7 +24403,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 846; continue :__zibra_machine;
 },
 848 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("if")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("if")),
+@as([*c]u8, @constCast("rv->rtyp == VAL")));
 __zibra_pc = 847; continue :__zibra_machine;
 },
 849 => {
@@ -23650,7 +24471,10 @@ __zibra_pc = 11; continue :__zibra_machine;
 __zibra_pc = if (__zibra_v63065_q.*.typ == @as(c_int, 339)) 863 else 864; continue :__zibra_machine;
 },
 866 => {
-_ = printf("%s_pattern to set '%s' from %s:%d upto %s:%d\n", if (__zibra_v63065_q.*.typ == @as(c_int, 339)) @as([*c]u8, @constCast("add")) else @as([*c]u8, @constCast("del")), __zibra_v71437_tmp_nm, __zibra_v71388_f.*.fnm, __zibra_v71388_f.*.lnr, __zibra_v71396_u.*.fnm, __zibra_v71396_u.*.lnr);
+_ = printf("%s_pattern to set '%s' from %s:%d upto %s:%d\n",
+if (__zibra_v63065_q.*.typ == @as(c_int, 339)) @as([*c]u8, @constCast("add")) else @as([*c]u8, @constCast("del")),
+__zibra_v71437_tmp_nm, __zibra_v71388_f.*.fnm, __zibra_v71388_f.*.lnr,
+__zibra_v71396_u.*.fnm, __zibra_v71396_u.*.lnr);
 __zibra_pc = 865; continue :__zibra_machine;
 },
 867 => {
@@ -23704,11 +24528,13 @@ __zibra_pc = 878; continue :__zibra_machine;
 __zibra_pc = if ((__zibra_v71388_f != null) and (__zibra_v71396_u != null)) 879 else 862; continue :__zibra_machine;
 },
 881 => {
-__zibra_v71396_u = handle_arg(__zibra_v63059_ref_p, __zibra_v63065_q.*.rgt.*.rgt, __zibra_v63071_rv, ix);
+__zibra_v71396_u = handle_arg(__zibra_v63059_ref_p,
+__zibra_v63065_q.*.rgt.*.rgt, __zibra_v63071_rv, ix);
 __zibra_pc = 880; continue :__zibra_machine;
 },
 882 => {
-__zibra_v71388_f = handle_arg(__zibra_v63059_ref_p, __zibra_v63065_q.*.rgt.*.lft, __zibra_v63071_rv, ix);
+__zibra_v71388_f = handle_arg(__zibra_v63059_ref_p,
+__zibra_v63065_q.*.rgt.*.lft, __zibra_v63071_rv, ix);
 __zibra_pc = 881; continue :__zibra_machine;
 },
 883 => {
@@ -23751,7 +24577,8 @@ show_error(__acrt_iob_func(2), __zibra_v63065_q.*.lnr);
 __zibra_pc = 891; continue :__zibra_machine;
 },
 893 => {
-_ = fprintf(__acrt_iob_func(2), "error: hash arg %s is not an array of strings\n", __zibra_v63065_q.*.lft.*.s);
+_ = fprintf(__acrt_iob_func(2), "error: hash arg %s is not an array of strings\n",
+__zibra_v63065_q.*.lft.*.s);
 __zibra_pc = 892; continue :__zibra_machine;
 },
 894 => {
@@ -23777,7 +24604,8 @@ show_error(__acrt_iob_func(2), __zibra_v63065_q.*.lnr);
 __zibra_pc = 898; continue :__zibra_machine;
 },
 900 => {
-_ = fprintf(__acrt_iob_func(2), "error: hash arg %s does not evaluate to a string'\n", __zibra_v63065_q.*.lft.*.s);
+_ = fprintf(__acrt_iob_func(2), "error: hash arg %s does not evaluate to a string'\n",
+__zibra_v63065_q.*.lft.*.s);
 __zibra_pc = 899; continue :__zibra_machine;
 },
 901 => {
@@ -23917,7 +24745,9 @@ show_error(__acrt_iob_func(2), __zibra_v63065_q.*.lnr);
 __zibra_pc = 935; continue :__zibra_machine;
 },
 937 => {
-_ = fprintf(__acrt_iob_func(2), "%d: [seq %d ln %d] EVAL_PROG typ %3d ", ix, __zibra_v63083_p.*.seq, __zibra_v63083_p.*.lnr, __zibra_v63065_q.*.typ);
+_ = fprintf(__acrt_iob_func(2), "%d: [seq %d ln %d] EVAL_PROG typ %3d ",
+ix, __zibra_v63083_p.*.seq, __zibra_v63083_p.*.lnr,
+__zibra_v63065_q.*.typ);
 __zibra_pc = 936; continue :__zibra_machine;
 },
 938 => {
@@ -23957,7 +24787,8 @@ __zibra_v72127_z = __zibra_v63083_p;
 __zibra_pc = 946; continue :__zibra_machine;
 },
 948 => {
-_ = fprintf(__acrt_iob_func(2), "%s:%d: assertion violated at: ", __zibra_v63083_p.*.fnm, __zibra_v63083_p.*.lnr);
+_ = fprintf(__acrt_iob_func(2), "%s:%d: assertion violated at: ",
+__zibra_v63083_p.*.fnm, __zibra_v63083_p.*.lnr);
 __zibra_pc = 947; continue :__zibra_machine;
 },
 949 => {
@@ -23983,7 +24814,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 953; continue :__zibra_machine;
 },
 955 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("assert")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("assert")),
+@as([*c]u8, @constCast("rv->rtyp == VAL")));
 __zibra_pc = 954; continue :__zibra_machine;
 },
 956 => {
@@ -24001,7 +24834,9 @@ eval_prog(__zibra_v63059_ref_p, __zibra_v63065_q.*.lft, __zibra_v63071_rv, ix);
 __zibra_pc = 958; continue :__zibra_machine;
 },
 960 => {
-show_line(__acrt_iob_func(1), __zibra_v72278_from_fnm, -@as(c_int, 1), __zibra_v72263_from_nr, __zibra_v72270_upto_nr, 0);
+show_line(__acrt_iob_func(1), __zibra_v72278_from_fnm,
+-@as(c_int, 1), __zibra_v72263_from_nr, __zibra_v72270_upto_nr,
+0);
 __zibra_pc = 11; continue :__zibra_machine;
 },
 961 => {
@@ -24009,7 +24844,9 @@ unnumbered -= 1;
 __zibra_pc = 11; continue :__zibra_machine;
 },
 962 => {
-show_line(__acrt_iob_func(1), __zibra_v72278_from_fnm, -@as(c_int, 1), __zibra_v72263_from_nr, __zibra_v72270_upto_nr, 0);
+show_line(__acrt_iob_func(1), __zibra_v72278_from_fnm,
+-@as(c_int, 1), __zibra_v72263_from_nr, __zibra_v72270_upto_nr,
+0);
 __zibra_pc = 961; continue :__zibra_machine;
 },
 963 => {
@@ -24043,7 +24880,9 @@ tok2txt(__zibra_v63065_q.*.lft.*.lft, __acrt_iob_func(2));
 __zibra_pc = 969; continue :__zibra_machine;
 },
 971 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lft.*.lnr, @as([*c]u8, @constCast("src_ln1")), @as([*c]u8, @constCast("rv->rtyp == STR")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lft.*.lnr, @as([*c]u8, @constCast("src_ln1")),
+@as([*c]u8, @constCast("rv->rtyp == STR")));
 __zibra_pc = 970; continue :__zibra_machine;
 },
 972 => {
@@ -24080,7 +24919,9 @@ tok2txt(__zibra_v63065_q.*.lft.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 979; continue :__zibra_machine;
 },
 981 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.rgt.*.lnr, @as([*c]u8, @constCast("src_ln2")), @as([*c]u8, @constCast("from_nr <= upto_nr")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.rgt.*.lnr, @as([*c]u8, @constCast("src_ln2")),
+@as([*c]u8, @constCast("from_nr <= upto_nr")));
 __zibra_pc = 980; continue :__zibra_machine;
 },
 982 => {
@@ -24117,7 +24958,9 @@ tok2txt(__zibra_v63065_q.*.lft.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 989; continue :__zibra_machine;
 },
 991 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.rgt.*.lnr, @as([*c]u8, @constCast("src_ln2")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.rgt.*.lnr, @as([*c]u8, @constCast("src_ln2")),
+@as([*c]u8, @constCast("rv->rtyp == VAL")));
 __zibra_pc = 990; continue :__zibra_machine;
 },
 992 => {
@@ -24158,7 +25001,9 @@ tok2txt(__zibra_v63065_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 1000; continue :__zibra_machine;
 },
 1002 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("src_ln3")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("src_ln3")),
+@as([*c]u8, @constCast("rv->rtyp == VAL")));
 __zibra_pc = 1001; continue :__zibra_machine;
 },
 1003 => {
@@ -24195,7 +25040,9 @@ tok2txt(__zibra_v63065_q, __acrt_iob_func(2));
 __zibra_pc = 1010; continue :__zibra_machine;
 },
 1012 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lnr, @as([*c]u8, @constCast("src_ln0")), @as([*c]u8, @constCast("q->lft && q->lft->lft && q->lft->rgt && q->rgt")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lnr, @as([*c]u8, @constCast("src_ln0")),
+@as([*c]u8, @constCast("q->lft && q->lft->lft && q->lft->rgt && q->rgt")));
 __zibra_pc = 1011; continue :__zibra_machine;
 },
 1013 => {
@@ -24303,7 +25150,9 @@ __zibra_pc = 1036; continue :__zibra_machine;
 __zibra_pc = if (sep[@bitCast(@as(isize, @intCast(ix)))].T_stop != @as(c_int, 0)) 1035 else 1037; continue :__zibra_machine;
 },
 1039 => {
-cpush(__zibra_v63059_ref_p, __zibra_v63065_q.*.f.*.nm.*.s, __zibra_v63065_q.*.f.*.formal, __zibra_v63065_q.*.rgt, __zibra_v63065_q.*.c, ix);
+cpush(__zibra_v63059_ref_p, __zibra_v63065_q.*.f.*.nm.*.s,
+__zibra_v63065_q.*.f.*.formal, __zibra_v63065_q.*.rgt,
+__zibra_v63065_q.*.c, ix);
 __zibra_pc = 1038; continue :__zibra_machine;
 },
 1040 => {
@@ -24387,7 +25236,9 @@ tok2txt(__zibra_v63065_q.*.lft, __acrt_iob_func(2));
 __zibra_pc = 1059; continue :__zibra_machine;
 },
 1061 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("a_unify")), @as([*c]u8, @constCast("rv->rtyp == VAL")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.lft.*.lnr, @as([*c]u8, @constCast("a_unify")),
+@as([*c]u8, @constCast("rv->rtyp == VAL")));
 __zibra_pc = 1060; continue :__zibra_machine;
 },
 1062 => {
@@ -24483,7 +25334,9 @@ tok2txt(__zibra_v63065_q.*.rgt, __acrt_iob_func(2));
 __zibra_pc = 1082; continue :__zibra_machine;
 },
 1084 => {
-_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ", __zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("disambiguate")), @as([*c]u8, @constCast("rv->rtyp == STR")));
+_ = fprintf(__acrt_iob_func(2), "line %d: %s: expected %s, in ",
+__zibra_v63065_q.*.rgt.*.lnr, @as([*c]u8, @constCast("disambiguate")),
+@as([*c]u8, @constCast("rv->rtyp == STR")));
 __zibra_pc = 1083; continue :__zibra_machine;
 },
 1085 => {
@@ -24629,7 +25482,8 @@ tok2txt(__zibra_v63065_q, __acrt_iob_func(1));
 __zibra_pc = 1119; continue :__zibra_machine;
 },
 1121 => {
-_ = printf("line %d: cannot happen: %d (%s) ", __zibra_v63065_q.*.lnr, __zibra_v63065_q.*.typ, __zibra_v63065_q.*.s);
+_ = printf("line %d: cannot happen: %d (%s) ", __zibra_v63065_q.*.lnr,
+__zibra_v63065_q.*.typ, __zibra_v63065_q.*.s);
 __zibra_pc = 1120; continue :__zibra_machine;
 },
 1122 => {
@@ -24701,7 +25555,11 @@ __zibra_pc = switch (__zibra_v63065_q.*.typ) {
 @as(c_int, '.') => 791,
 @as(c_int, 269) => 810,
 @as(c_int, 260) => 816,
-@as(c_int, 292), @as(c_int, 291), @as(c_int, 307), @as(c_int, 306), @as(c_int, 300), @as(c_int, 295), @as(c_int, 296), @as(c_int, 297), @as(c_int, 298), @as(c_int, 299), @as(c_int, 283), @as(c_int, 284), @as(c_int, 285), @as(c_int, 286), @as(c_int, 289), @as(c_int, 287), @as(c_int, 288) => 817,
+@as(c_int, 292), @as(c_int, 291), @as(c_int, 307), @as(c_int,
+306), @as(c_int, 300), @as(c_int, 295), @as(c_int, 296), @as(c_int,
+297), @as(c_int, 298), @as(c_int, 299), @as(c_int, 283), @as(c_int,
+284), @as(c_int, 285), @as(c_int, 286), @as(c_int, 289), @as(c_int,
+287), @as(c_int, 288) => 817,
 @as(c_int, 259) => 819,
 @as(c_int, 378), @as(c_int, 379) => 820,
 @as(c_int, '=') => 822,
@@ -24749,7 +25607,11 @@ tok2txt(__zibra_v63065_q, __acrt_iob_func(1));
 __zibra_pc = 1122; continue :__zibra_machine;
 },
 1124 => {
-_ = printf("%d | %d | %d ::%d:'%s:%d: %s:%s'\t", __zibra_v63065_q.*.tag, if (__zibra_v63065_q.*.a != null) @as(c_int, __zibra_v63065_q.*.a.*.tag) else @as(c_int, 0), if (__zibra_v63065_q.*.b != null) @as(c_int, __zibra_v63065_q.*.b.*.tag) else @as(c_int, 0), __zibra_v63083_p.*.seq, __zibra_v63083_p.*.fnm, __zibra_v63083_p.*.lnr, __zibra_v63083_p.*.typ, __zibra_v63083_p.*.txt);
+_ = printf("%d | %d | %d ::%d:'%s:%d: %s:%s'\t", __zibra_v63065_q.*.tag,
+if (__zibra_v63065_q.*.a != null) @as(c_int, __zibra_v63065_q.*.a.*.tag) else @as(c_int, 0),
+if (__zibra_v63065_q.*.b != null) @as(c_int, __zibra_v63065_q.*.b.*.tag) else @as(c_int, 0),
+__zibra_v63083_p.*.seq, __zibra_v63083_p.*.fnm, __zibra_v63083_p.*.lnr,
+__zibra_v63083_p.*.typ, __zibra_v63083_p.*.txt);
 __zibra_pc = 1123; continue :__zibra_machine;
 },
 1125 => {
@@ -24772,7 +25634,9 @@ tok2txt(__zibra_v63065_q, __acrt_iob_func(1));
 __zibra_pc = 1128; continue :__zibra_machine;
 },
 1130 => {
-_ = fprintf(__acrt_iob_func(2), "%d: [seq %d ln %d] EVAL_PROG typ %3d ", ix, __zibra_v63083_p.*.seq, __zibra_v63083_p.*.lnr, __zibra_v63065_q.*.typ);
+_ = fprintf(__acrt_iob_func(2), "%d: [seq %d ln %d] EVAL_PROG typ %3d ",
+ix, __zibra_v63083_p.*.seq, __zibra_v63083_p.*.lnr,
+__zibra_v63065_q.*.typ);
 __zibra_pc = 1129; continue :__zibra_machine;
 },
 1131 => {
@@ -25265,7 +26129,8 @@ pub export fn exec_prog(arg_q: [*c][*c]Prim, arg_ix: c_int) c_int {
         var fd: [*c]FILE = fopen(@ptrCast(@alignCast(&CobraDot)), "a");
         _ = &fd;
         if (!(fd != null)) {
-            _ = fprintf(__acrt_iob_func(2), "cannot create '%s'\n", @as([*c]u8, @ptrCast(@alignCast(&CobraDot))));
+            _ = fprintf(__acrt_iob_func(2), "cannot create '%s'\n",
+            @as([*c]u8, @ptrCast(@alignCast(&CobraDot))));
         } else {
             _ = fprintf(fd, "digraph prog {\n");
             _ = fprintf(fd, "node [margin=0 fontsize=8];\n");
@@ -25318,7 +26183,8 @@ pub fn streamable(arg_t: [*c]Lextok) callconv(.c) c_int {
         {
             switch (t.*.typ) {
                 @as(c_int, 299), @as(c_int, 300), @as(c_int, 316) => {
-                    _ = fprintf(__acrt_iob_func(2), "script contains .jmp or .prv and is therefore not streamable:\n");
+                    _ = fprintf(__acrt_iob_func(2),
+                    "script contains .jmp or .prv and is therefore not streamable:\n");
                     show_error(__acrt_iob_func(2), t.*.lnr);
                     return 0;
                 },

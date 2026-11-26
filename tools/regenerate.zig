@@ -16,6 +16,7 @@ const graph = @import("graph.zig");
 const darwin = @import("darwin.zig");
 const windows_tools = @import("windows.zig");
 const extend = @import("extend.zig").extend;
+const tiger_generated = @import("tiger_generated.zig");
 
 /// The pinned Cobra distribution has exactly this many C translation units.
 pub const unit_count = 56;
@@ -396,7 +397,13 @@ pub fn finish_unit(allocator: std.mem.Allocator, unit: Translation) !Finished {
     // `window.tcl` display shell-outs, before the opt-in extensions stage.
     const no_display = try graph.remove_display(allocator, bannered, unit.path);
     // Opt-in Zibra extensions are the last stage, after every Cobra repair.
-    const output = try extend(allocator, no_display, unit.path);
+    const extended = try extend(allocator, no_display, unit.path);
+    // Count-checked Tiger Style repairs: argument invariants and width. The
+    // checker returns the exact insertion count so a translation-shape change
+    // fails regeneration instead of silently dropping an assertion.
+    const staged = try tiger_generated.repair(allocator, extended, unit.path);
+    assert(staged.insertions > 0 or staged.functions == 0);
+    const output = staged.output;
     if (std.mem.indexOf(u8, output, "__zibra_goto(") != null or
         std.mem.indexOf(u8, output, "__zibra_label(") != null) return error.UnloweredMarker;
     assert(output.len >= no_display.len);
