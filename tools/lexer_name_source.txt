@@ -1,0 +1,70 @@
+@PROLOGUE@    var n: c_int = undefined;
+    _ = &n;
+    var m: c_int = undefined;
+    _ = &m;
+@BOUNDS_ASSERT@@CLEAR@    {
+        m = append_char(c, 0, cid);
+        while ((blk: {
+            const tmp = nextchar(cid);
+            n = tmp;
+            break :blk tmp;
+        }) != -@as(c_int, 1)) {
+            if (!(isalnum(@as(uchar, @bitCast(@as(i8, @truncate(n))))) != 0) and (n != @as(c_int, '_'))) {
+                pushback(n, cid);
+                break;
+            }
+            m = append_char(n, m, cid);
+        }
+@LENGTH_ASSERT@        pre[@bitCast(@as(isize, @intCast(cid)))].lex_yytext[@bitCast(@as(isize, @intCast(m)))] = '\x00';
+    }
+    if (@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_preprocessing) == @as(c_int, 1)) {
+        var a: c_int = isdirective(cid);
+        _ = &a;
+        if (a != 0) {
+            var buf: [2112]u8 = undefined;
+            _ = &buf;
+@DIRECTIVE_FORMAT@            show2("cpp", @ptrCast(@alignCast(&buf)), cid);
+            pre[@bitCast(@as(isize, @intCast(cid)))].lex_preprocessing = 2;
+            blk: {
+                switch (a) {
+                    @as(c_int, 4) => {
+                        pop_triple(cid);
+                        break :blk;
+                    },
+                    @as(c_int, 2), @as(c_int, 3) => {
+                        _ = top_triple(cid, 1);
+                        break :blk;
+                    },
+                    @as(c_int, 7), @as(c_int, 8), @as(c_int, 9) => {
+                        push_triple(cid);
+                        break :blk;
+                    },
+                    else => {
+                        break :blk;
+                    },
+                }
+            }
+        } else {
+            show2("ident", @ptrCast(@alignCast(&pre[@bitCast(@as(isize, @intCast(cid)))].lex_yytext)), cid);
+        }
+        return;
+    }
+    {
+        n = 0;
+        while (c_name[@bitCast(@as(isize, @intCast(n)))].str != null) : (n += 1) {
+            if (strcmp(c_name[@bitCast(@as(isize, @intCast(n)))].str, @ptrCast(@alignCast(&pre[@bitCast(@as(isize, @intCast(cid)))].lex_yytext))) == @as(c_int, 0)) {
+                if (((((cplusplus + java) + python) + ada) == @as(c_int, 0)) and !((c_name[@bitCast(@as(isize, @intCast(n)))].lang & @as(c_uint, c_t)) != 0)) {
+                    break;
+                }
+                if ((((!((c_name[@bitCast(@as(isize, @intCast(n)))].lang & @as(c_uint, @bitCast(@as(c_int, c_t | cpp_t)))) != 0) and (cplusplus != 0)) or (!((c_name[@bitCast(@as(isize, @intCast(n)))].lang & @as(c_uint, java_t)) != 0) and (java != 0))) or (!((c_name[@bitCast(@as(isize, @intCast(n)))].lang & @as(c_uint, python_t)) != 0) and (python != 0))) or (!((c_name[@bitCast(@as(isize, @intCast(n)))].lang & @as(c_uint, ada_t)) != 0) and (ada != 0))) {
+                    break;
+                }
+                {
+                    show2(c_name[@bitCast(@as(isize, @intCast(n)))].typ, @ptrCast(@alignCast(&pre[@bitCast(@as(isize, @intCast(cid)))].lex_yytext)), cid);
+                }
+                return;
+            }
+        }
+    }
+    show2("ident", @ptrCast(@alignCast(&pre[@bitCast(@as(isize, @intCast(cid)))].lex_yytext)), cid);
+}

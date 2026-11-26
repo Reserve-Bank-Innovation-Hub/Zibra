@@ -17,6 +17,10 @@ const darwin = @import("darwin.zig");
 const windows_tools = @import("windows.zig");
 const extend = @import("extend.zig").extend;
 const tiger_generated = @import("tiger_generated.zig");
+const lexer_number = @import("lexer_number.zig");
+const lexer_name = @import("lexer_name.zig");
+const split_output = @import("split_output.zig");
+const thread_limit = @import("thread_limit.zig");
 
 /// The pinned Cobra distribution has exactly this many C translation units.
 pub const unit_count = 56;
@@ -371,7 +375,27 @@ pub fn finish_unit(allocator: std.mem.Allocator, unit: Translation) !Finished {
         .windows => try darwin.restore_coff_aliases(allocator, unit.prepared, translated_z),
         .linux => .{ .output = unit.translated, .declarations = 0, .renamed = 0 },
     };
-    const lowered = try lower(allocator, try allocator.dupeZ(u8, aliases.output));
+    // Pre-lowering splits, in a fixed order. Each pass count-checks its own
+    // source shape and returns its input unchanged for unrelated units.
+    const split_usage = try split_output.split(
+        allocator,
+        try allocator.dupeZ(u8, aliases.output),
+        unit.path,
+    );
+    assert(split_usage.helpers == 0 or
+        std.mem.eql(u8, unit.path, "src/cobra_prep.c") or
+        std.mem.eql(u8, unit.path, "src/cobra_lib.c"));
+    const bounded = try thread_limit.bound(allocator, split_usage.output, unit.path);
+    const split_number = try lexer_number.repair(allocator, bounded, unit.path);
+    const platform: lexer_name.Platform = switch (unit.target) {
+        .linux => .linux,
+        .macos => .macos,
+        .windows => .windows,
+    };
+    const split_name = try lexer_name.repair(allocator, split_number, unit.path, platform);
+    assert(split_name.replacements ==
+        @intFromBool(std.mem.eql(u8, unit.path, "src/cobra_lex.c")));
+    const lowered = try lower(allocator, try allocator.dupeZ(u8, split_name.output));
     const repaired = switch (unit.target) {
         .macos => try darwin.fix(allocator, lowered, unit.path),
         .windows => try windows_tools.fix(

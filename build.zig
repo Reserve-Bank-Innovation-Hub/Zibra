@@ -74,7 +74,12 @@ fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, zig14: []const u8) 
     const tools_help = "Unit tests for the Zig translation tools (requires Zig 0.14.1)";
     const tools_step = b.step("test-tools", tools_help);
     var previous: ?*std.Build.Step = null;
-    for ([_][]const u8{ "prepare", "lower", "fix", "extend", "graph" }) |name| {
+    const tool_units = [_][]const u8{
+        "prepare", "lower", "fix", "extend", //
+        "graph",        "lexer_number", "lexer_name", "split_output", //
+        "thread_limit",
+    };
+    for (tool_units) |name| {
         const unit = b.addSystemCommand(&.{ zig14, "test" });
         unit.addFileArg(b.path(b.fmt("tools/{s}.zig", .{name})));
         unit.addArgs(&.{ "--global-cache-dir", "tooling/cache14" });
@@ -83,6 +88,13 @@ fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, zig14: []const u8) 
         previous = &unit.step;
         tools_step.dependOn(&unit.step);
     }
+    // Runtime CPU probe and SIMD kernel dispatch.
+    const cpu_unit = b.addSystemCommand(&.{ zig14, "test" });
+    cpu_unit.addFileArg(b.path("runtime/cpu.zig"));
+    cpu_unit.addArgs(&.{ "--global-cache-dir", "tooling/cache14" });
+    cpu_unit.setCwd(b.path(""));
+    if (previous) |dependency| cpu_unit.step.dependOn(dependency);
+    tools_step.dependOn(&cpu_unit.step);
     const translator_build = b.addSystemCommand(&.{
         b.graph.zig_exe, "build", "--release=safe", "-j1",
     });

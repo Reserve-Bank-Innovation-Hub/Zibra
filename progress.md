@@ -486,3 +486,21 @@ identical signatures (`prepare`/`extend` take `[]const u8`, `lower`/`fix` take
 `[:0]const u8`, some take `path`). Unifying them is deferred until the pending
 pre-lowering split passes land, so the work happens once rather than colliding
 with in-flight hooks.
+
+### Threading bound, runtime CPU detection, and pre-lowering splits
+
+- `tools/thread_limit.zig` bounds `-N` at a documented 1024. Runtime-verified:
+  `-N2000` prints `error: -N limit is 1024` and exits 1; `-N1024` and below
+  remain byte-identical to the C reference. Default stays single-core via
+  Cobra's `Ncore == 1` fast path. This is a recorded intentional deviation
+  (pinned Cobra has no ceiling).
+- `runtime/cpu.zig` detects SIMD support at startup (CPUID leaves 1 and 7 with
+  OS XSAVE state, `AT_HWCAP` ASIMD on aarch64) and dispatches between compiled
+  `@Vector(16)`/`@Vector(32)`/scalar kernels. Three tests pass, including a
+  cross-check that the runtime probe agrees with the compiler's host feature
+  set. Compile-time vs runtime variables are documented.
+- Three validated pre-lowering splits are integrated in a fixed order
+  (`split_output`, `thread_limit`, `lexer_number`, `lexer_name`): `number`
+  352 -> 55 lines, `name` 127 -> 35, and the two unconditional output runs.
+- Authored scan after these additions: `over_len=0 over_cols=0 uppercase=0
+  lines_over_cols=0`, assertion average 2.029 over 552 functions.
