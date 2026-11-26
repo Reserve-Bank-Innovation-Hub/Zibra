@@ -18,29 +18,41 @@ test "numeric-extension float conversions preserve pinned C scalar code generati
         \\int get_var(double v) { return (int)v; }
         \\unsigned int mk_var(float v) { return v; }
         \\int main(void) {
-        \\ const char *values[]={"0","-0","0.25","-0.25","0.5","-0.5","1.5","-1.5","32767","32768","-32768","-32769","65535","65536","2147483520","2147483647","2147483648","2147483904","-2147483648","-2147483904","4294967040","4294967295","4294967296","9223372036854775807","18446744073709551615","3.402823466e38","-3.402823466e38","1e39","-1e39","1e-50","1.401298464e-45","inf","-inf","nan"};
+        \\ const char *values[]={"0","-0","0.25","-0.25","0.5","-0.5",
+    ++ "\"1.5\",\"-1.5\",\"32767\",\"32768\",\"-32768\",\"-32769\",\"65535\"," ++
+        "\"65536\",\"2147483520\",\"2147483647\",\"2147483648\",\"2147483904\"," ++
+        "\"-2147483648\",\"-2147483904\",\"4294967040\",\"4294967295\"," ++
+        "\"4294967296\",\"9223372036854775807\",\"18446744073709551615\"," ++
+        "\"3.402823466e38\",\"-3.402823466e38\",\"1e39\",\"-1e39\",\"1e-50\"," ++
+        "\"1.401298464e-45\",\"inf\",\"-inf\",\"nan\"};\n" ++
         \\ for (int i=0;i<(int)(sizeof(values)/sizeof(values[0]));i++) {
         \\  volatile float f=atof(values[i]); volatile double d=atof(values[i]);
-        \\  printf("%s %d %d %zu %d %u\n",values[i],print_args(f),val2str(f),eval_aname(f),get_var(d),mk_var(f));
+        \\  printf("%s %d %d %zu %d %u\n",values[i],print_args(f),
+    ++ "val2str(f),eval_aname(f),get_var(d),mk_var(f));\n" ++
         \\ }
         \\ return 0;
         \\}
         \\
     , 34);
-    try require_numeric_negative("evidence/numeric-cast-boundaries", "integer part of floating point value out of bounds");
+    const cast_root = "evidence/numeric-cast-boundaries";
+    const cast_diag = "integer part of floating point value out of bounds";
+    try require_numeric_negative(cast_root, cast_diag);
 }
 
 test "numeric-extension native shifts and signed remainder preserve all count residues" {
     try run_fixture("evidence/numeric-operator-boundaries",
         \\#include <stdio.h>
         \\#include <limits.h>
-        \\int eval_prog(int a,int b,int op) { if(op==0) return a<<b; if(op==1) return a>>b; return a%b; }
+        \\int eval_prog(int a,int b,int op) { if(op==0) return a<<b; 
+    ++ "if(op==1) return a>>b; return a%b; }\n" ++
         \\int main(void) {
         \\ int values[]={0,1,-128,INT_MIN};
         \\ for (int count=-128;count<128;count++) {
         \\  for(int i=0;i<4;i++) {
         \\   volatile int value=values[i], shift=count, positive=3, negative=-3;
-        \\   printf("%d %d %d %d %d %d\n",count,value,eval_prog(value,shift,0),eval_prog(value,shift,1),eval_prog(value,positive,2),eval_prog(value,negative,2));
+        \\   printf("%d %d %d %d %d %d\n",count,value,eval_prog(value,
+    ++ "shift,0),eval_prog(value,shift,1),eval_prog(value,positive," ++
+        "2),eval_prog(value,negative,2));\n" ++
         \\  }
         \\ }
         \\ return 0;
@@ -53,15 +65,21 @@ test "numeric-extension native shifts and signed remainder preserve all count re
         const count: i32 = @as(i32, @intCast(row)) - 128;
         const shift: u5 = @truncate(@as(u32, @bitCast(count)));
         for ([_]i32{ 0, 1, -128, std.math.minInt(i32) }) |value| {
-            try expected.writer().print("{d} {d} {d} {d} {d} {d}\n", .{ count, value, value << shift, value >> shift, @rem(value, 3), @rem(value, -3) });
+            const row_values = .{
+                count,          value,           value << shift, value >> shift, //
+                @rem(value, 3), @rem(value, -3),
+            };
+            try expected.writer().print("{d} {d} {d} {d} {d} {d}\n", row_values);
         }
     }
-    const original = try std.fs.cwd().readFileAlloc(std.testing.allocator, "evidence/numeric-operator-boundaries/original.stdout", 256 * 1024);
+    const original = try std.fs.cwd().readFileAlloc(std.testing.allocator, //
+        "evidence/numeric-operator-boundaries/original.stdout", 256 * 1024);
     defer std.testing.allocator.free(original);
     // This oracle is for the explicitly pinned x86_64 reference machine, not
     // a portable C guarantee for undefined overflow or out-of-range shifts.
     try std.testing.expectEqualStrings(expected.items, original);
-    try require_numeric_negative("evidence/numeric-operator-boundaries", "integer does not fit in destination type");
+    try require_numeric_negative("evidence/numeric-operator-boundaries", //
+        "integer does not fit in destination type");
 }
 
 test "numeric-extension original array increments preserve signed integer boundaries" {
@@ -69,7 +87,9 @@ test "numeric-extension original array increments preserve signed integer bounda
     defer arena.deinit();
     const a = arena.allocator();
     const upstream = try std.fs.cwd().readFileAlloc(a, "upstream/src/cobra_array.c", 1024 * 1024);
-    const declarations = upstream[std.mem.indexOf(u8, upstream, "typedef struct Arr_var").?..std.mem.indexOf(u8, upstream, "static Arr_var **arr_vars;").?];
+    const type_start = std.mem.indexOf(u8, upstream, "typedef struct Arr_var").?;
+    const type_end = std.mem.indexOf(u8, upstream, "static Arr_var **arr_vars;").?;
+    const declarations = upstream[type_start..type_end];
     const source = try std.mem.concat(a, u8, &.{
         "#include <limits.h>\n#include \"../../upstream/src/cobra.h\"\n#include \"../../upstream/src/cobra_prog.h\"\n",
         declarations,
@@ -77,41 +97,53 @@ test "numeric-extension original array increments preserve signed integer bounda
         \\
         \\static Arr_var storage;
         \\static Arr_el element;
-        \\static Arr_var *find_array(const char *name,int ix,int create) { (void)name; (void)ix; (void)create; return &storage; }
-        \\static Arr_el *find_array_element(const char *name,const char *key,int ix) { (void)name; (void)key; (void)ix; return &element; }
-        \\
+        \\static Arr_var *find_array(const char *name,int ix,int 
+        ++ "create) { (void)name; (void)ix; (void)create; return " ++
+            "&storage; }\n" ++
+            \\static Arr_el *find_array_element(const char *name,const 
+        ++ "char *key,int ix) { (void)name; (void)key; (void)ix; return " ++
+            "&element; }\n" ++
+            \\
         ,
         try extract_function(a, upstream, "int\nincr_aname_el("),
         \\
         \\int main(void) {
-        \\ const char *values[]={"0","1","-1","2147483644","2147483645","2147483646","2147483647","-2147483648","-2147483647","-2147483646","-2147483645"};
-        \\ Lextok token={0}; Rtype key={0},result={0}; token.s="a"; key.s="k"; storage.typ=VAL;
-        \\ for(int i=0;i<11;i++) for(int direction=0;direction<2;direction++) {
-        \\  element.val=strtol(values[i],0,10);
-        \\  for(int step=0;step<4;step++) {
-        \\   int ok=incr_aname_el(&token,&key,direction?DECR:INCR,&result,0);
-        \\   printf("%d %d %d %d %d %.0f\n",i,direction,step,ok,element.val,(double)result.val);
-        \\  }
-        \\ }
-        \\ return 0;
-        \\}
-        \\
+        \\ const char *values[]={"0","1","-1","2147483644",
+        ++ "\"2147483645\",\"2147483646\",\"2147483647\",\"-2147483648\"," ++
+            "\"-2147483647\",\"-2147483646\",\"-2147483645\"};\n" ++
+            \\ Lextok token={0}; Rtype key={0},result={0}; token.s="a"; key.s="k"; storage.typ=VAL;
+            \\ for(int i=0;i<11;i++) for(int direction=0;direction<2;direction++) {
+            \\  element.val=strtol(values[i],0,10);
+            \\  for(int step=0;step<4;step++) {
+            \\   int ok=incr_aname_el(&token,&key,direction?DECR:INCR,&result,0);
+            \\   printf("%d %d %d %d %d %.0f\n",i,direction,step,ok,element.val,(double)result.val);
+            \\  }
+            \\ }
+            \\ return 0;
+            \\}
+            \\
         ,
     });
     try run_fixture("evidence/numeric-array-boundaries", source, 88);
     var expected = std.ArrayList(u8).init(a);
-    for ([_]i32{ 0, 1, -1, 2147483644, 2147483645, 2147483646, 2147483647, -2147483648, -2147483647, -2147483646, -2147483645 }, 0..) |initial, index| {
+    const initials = [_]i32{
+        0,          1,           -1,          2147483644,  2147483645,  2147483646, //
+        2147483647, -2147483648, -2147483647, -2147483646, -2147483645,
+    };
+    for (initials, 0..) |initial, index| {
         for (0..2) |direction| {
             var value = initial;
             for (0..4) |step| {
                 value = if (direction == 0) value +% 1 else value -% 1;
                 // C_TYP is float; formatting rounds its already-converted value.
                 const stored: f32 = @floatFromInt(value);
-                try expected.writer().print("{d} {d} {d} 1 {d} {d}\n", .{ index, direction, step, value, @as(i64, @intFromFloat(stored)) });
+                const float_bits = @as(i64, @intFromFloat(stored)); //
+                try expected.writer().print("{d} {d} {d} 1 {d} {d}\n", .{ index, direction, step, value, float_bits });
             }
         }
     }
-    const original = try std.fs.cwd().readFileAlloc(a, "evidence/numeric-array-boundaries/original.stdout", 256 * 1024);
+    const original = try std.fs.cwd().readFileAlloc(a, //
+        "evidence/numeric-array-boundaries/original.stdout", 256 * 1024);
     try std.testing.expectEqualStrings(expected.items, original);
     try require_numeric_negative("evidence/numeric-array-boundaries", "integer overflow");
 }
@@ -190,22 +222,25 @@ test "actual upstream lexer promotes all 256 bytes and EOF with signed char sema
         \\  int direct=nextchar(0); int line=pre->lex_lineno;
         \\  pushback(byte,0); int pending=pre->lex_pcnt; int after_push=pre->lex_lineno;
         \\  int pushed=nextchar(0);
-        \\  printf("%d %d %d %d %d %d %d\n",byte,direct,pushed,pending,pre->lex_pcnt,line,after_push);
-        \\ }
-        \\ memset(pre,0,sizeof(*pre)); pushback(EOF,0); printf("eof %d\n",nextchar(0));
-        \\ pre->lex_yyin=-1; printf("read-error %d\n",nextchar(0));
-        \\ return 0;
-        \\}
-        \\
+        \\  printf("%d %d %d %d %d %d %d\n",byte,direct,pushed,
+        ++ "pending,pre->lex_pcnt,line,after_push);\n" ++
+            \\ }
+            \\ memset(pre,0,sizeof(*pre)); pushback(EOF,0); printf("eof %d\n",nextchar(0));
+            \\ pre->lex_yyin=-1; printf("read-error %d\n",nextchar(0));
+            \\ return 0;
+            \\}
+            \\
     });
     try run_fixture("evidence/lexer-char-boundaries", source, 258);
     var expected = std.ArrayList(u8).init(a);
     for (0..256) |byte| {
         const promoted: i32 = if (byte < 128) @intCast(byte) else @as(i32, @intCast(byte)) - 256;
-        try expected.writer().print("{d} {d} {d} 1 0 {d} 0\n", .{ byte, promoted, promoted, @intFromBool(byte == '\n') });
+        const newline_flag = @intFromBool(byte == '\n'); //
+        try expected.writer().print("{d} {d} {d} 1 0 {d} 0\n", .{ byte, promoted, promoted, newline_flag });
     }
     try expected.appendSlice("eof -1\nread-error -1\n");
-    const actual = try std.fs.cwd().readFileAlloc(a, "evidence/lexer-char-boundaries/original.stdout", 16384);
+    const actual = try std.fs.cwd().readFileAlloc(a, //
+        "evidence/lexer-char-boundaries/original.stdout", 16384);
     try std.testing.expectEqualStrings(expected.items, actual);
 }
 
@@ -220,7 +255,8 @@ test "upstream byte hashes preserve all byte values and word-length residues" {
         \\#include <string.h>
         \\typedef unsigned int uint;
         \\typedef unsigned long ulong;
-        \\#define get16bits(d) ((((uint32_t)(((const uint8_t *)(d))[1])) << 8) +(uint32_t)(((const uint8_t *)(d))[0]))
+        \\#define get16bits(d) ((((uint32_t)(((const uint8_t 
+    ++ "*)(d))[1])) << 8) +(uint32_t)(((const uint8_t *)(d))[0]))\n" ++
         \\
     );
     for ([_]struct { path: []const u8, prefix: []const u8 }{
@@ -241,7 +277,9 @@ test "upstream byte hashes preserve all byte values and word-length residues" {
         \\  for (int count=1; count<=9; count++) {
         \\   char bytes[12]={0}; memset(bytes,byte,count);
         \\   ulong start=hash2_cum(bytes,0); ulong next=hash2_cum("suffix",1);
-        \\   printf("%d %d %u %d %d %lu %lu %lu %lu\n",byte,count,hasher(bytes),fhash(bytes),s_hash(bytes),hash2(bytes),hash3(bytes),start,next);
+        \\   printf("%d %d %u %d %d %lu %lu %lu %lu\n",byte,count,
+    ++ "hasher(bytes),fhash(bytes),s_hash(bytes),hash2(bytes)," ++
+        "hash3(bytes),start,next);\n" ++
         \\  }
         \\ }
         \\ return 0;
@@ -269,8 +307,39 @@ test "upstream expression diagnostic prints all signed byte values" {
         const promoted: i32 = if (byte < 128) @intCast(byte) else @as(i32, @intCast(byte)) - 256;
         try expected.writer().print("\n^\n<{d}>", .{promoted});
     }
-    const actual = try std.fs.cwd().readFileAlloc(a, "evidence/diagnostic-char-boundaries/original.stdout", 16384);
+    const actual = try std.fs.cwd().readFileAlloc(a, //
+        "evidence/diagnostic-char-boundaries/original.stdout", 16384);
     try std.testing.expectEqualStrings(expected.items, actual);
+}
+
+fn check_typedef_unsigned_control(a: std.mem.Allocator, actual: []const u8) !void {
+    const root = "evidence/typedef-char-boundaries";
+    const repaired = try std.fs.cwd().readFileAlloc(a, root ++ "/translated.zig", 1024 * 1024);
+    const needle = "var level: i8 = @bitCast(@as(i8, @truncate(c.*.curly)));";
+    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, repaired, needle));
+    const unsigned_form = "var level: u8 = @bitCast(@as(i8, @truncate(c.*.curly)));"; //
+    const baseline = try std.mem.replaceOwned(u8, a, repaired, needle, unsigned_form);
+    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/unsigned-control.zig", .data = baseline });
+    const compiler = try std.process.getEnvVarOwned(a, "ZIBRA_ZIG17");
+    const build_args = &.{
+        compiler, "build-exe", root ++ "/unsigned-control.zig", //
+        "-target",                                    "x86_64-linux-musl", "-static", "-lc", "-O", "ReleaseSafe", //
+        "-femit-bin=" ++ root ++ "/unsigned-control",
+    };
+    _ = try command(a, build_args);
+    const argv = &.{root ++ "/unsigned-control"};
+    const control = try std.process.Child.run(.{ .allocator = a, .argv = argv });
+    try std.fs.cwd().writeFile(.{
+        .sub_path = root ++ "/unsigned-control.stdout", //
+        .data = control.stdout,
+    });
+    try std.fs.cwd().writeFile(.{
+        .sub_path = root ++ "/unsigned-control.stderr", //
+        .data = control.stderr,
+    });
+    try std.testing.expectEqual(std.process.Child.Term{ .Exited = 0 }, control.term);
+    try std.testing.expectEqualStrings("", control.stderr);
+    try std.testing.expect(!std.mem.eql(u8, actual, control.stdout));
 }
 
 test "upstream typedef level retains signed char truncation and scope comparisons" {
@@ -285,10 +354,16 @@ test "upstream typedef level retains signed char truncation and scope comparison
         \\int Ncore=1;
         \\static Pre storage;
         \\Pre *pre=&storage;
-        \\size_t *hmalloc(size_t bytes, const int cid, const int tag) { (void)cid; (void)tag; return (size_t *)calloc(1,bytes); }
+        \\size_t *hmalloc(size_t bytes, const int cid, const int tag) 
+    ++ "{ (void)cid; (void)tag; return (size_t *)calloc(1,bytes); }\n" ++
         \\
     );
-    for ([_][]const u8{ "static inline int\ns_hash(", "static void\nrecord_typename(", "static void\nscope_up(" }) |prefix| {
+    const prefixes = [_][]const u8{
+        "static inline int\ns_hash(", //
+        "static void\nrecord_typename(",
+        "static void\nscope_up(",
+    };
+    for (prefixes) |prefix| {
         try source.appendSlice(try extract_function(a, upstream, prefix));
         try source.append('\n');
     }
@@ -314,26 +389,13 @@ test "upstream typedef level retains signed char truncation and scope comparison
     while (depth <= 512) : (depth += 1) {
         const low = depth & 255;
         const promoted = if (low < 128) low else low - 256;
-        try expected.writer().print("{d} {d} {d}\n", .{ depth, promoted, @intFromBool(promoted <= depth - 1) });
+        const scoped = @intFromBool(promoted <= depth - 1); //
+        try expected.writer().print("{d} {d} {d}\n", .{ depth, promoted, scoped });
     }
-    const actual = try std.fs.cwd().readFileAlloc(a, "evidence/typedef-char-boundaries/original.stdout", 32768);
+    const actual = try std.fs.cwd().readFileAlloc(a, //
+        "evidence/typedef-char-boundaries/original.stdout", 32768);
     try std.testing.expectEqualStrings(expected.items, actual);
-    // Negative control: restore only the official translator's original local
-    // type. This must expose the mismatch and proves the fixture reaches it.
-    const root = "evidence/typedef-char-boundaries";
-    const repaired = try std.fs.cwd().readFileAlloc(a, root ++ "/translated.zig", 1024 * 1024);
-    const needle = "var level: i8 = @bitCast(@as(i8, @truncate(c.*.curly)));";
-    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, repaired, needle));
-    const baseline = try std.mem.replaceOwned(u8, a, repaired, needle, "var level: u8 = @bitCast(@as(i8, @truncate(c.*.curly)));");
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/unsigned-control.zig", .data = baseline });
-    const compiler = try std.process.getEnvVarOwned(a, "ZIBRA_ZIG17");
-    _ = try command(a, &.{ compiler, "build-exe", root ++ "/unsigned-control.zig", "-target", "x86_64-linux-musl", "-static", "-lc", "-O", "ReleaseSafe", "-femit-bin=" ++ root ++ "/unsigned-control" });
-    const control = try std.process.Child.run(.{ .allocator = a, .argv = &.{root ++ "/unsigned-control"} });
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/unsigned-control.stdout", .data = control.stdout });
-    try std.fs.cwd().writeFile(.{ .sub_path = root ++ "/unsigned-control.stderr", .data = control.stderr });
-    try std.testing.expectEqual(std.process.Child.Term{ .Exited = 0 }, control.term);
-    try std.testing.expectEqualStrings("", control.stderr);
-    try std.testing.expect(!std.mem.eql(u8, actual, control.stdout));
+    try check_typedef_unsigned_control(a, actual);
 }
 
 test "auxiliary hashes preserve signed bytes in duplicate scope and taint checks" {
@@ -517,16 +579,31 @@ fn command(a: std.mem.Allocator, argv: []const []const u8) ![]const u8 {
 
 const fixture =
     \\#include <stdio.h>
-    \\int forward(int n) { int r=1; if(n<0) goto negative; if(n==0) goto done; r=n*3; goto done; negative: r=-n; done: return r; }
-    \\int backward(int n) { int i=0,r=0; again: if(i>=n) goto done; r+=i++; goto again; done: return r; }
-    \\int loops(int n) { int r=0; for(int i=0;i<n;i++) { if(i%2) continue; int j=0; while(j<4) { j++; if(j==2) continue; if(i+j>12) goto done; if(j==4) break; r+=i+j; } } done: return r; }
-    \\int fallthrough(int n) { int r=0; switch(n%5) { case 0: r+=1; case 1: r+=2; goto done; case 2: r+=4; case 3: r+=8; break; default: r=16; } r+=32; done: return r; }
-    \\int shadows(int n) { int x=n,r=0; { int x=100+n; if(n&1) goto inside; x+=7; inside: r+=x; } x++; return r+x; }
-    \\int statics(int n) { static int calls=0; calls++; if(n<0) goto finish; calls+=n; finish: return calls; }
+    \\int forward(int n) { int r=1; if(n<0) goto negative; 
+++ "if(n==0) goto done; r=n*3; goto done; negative: r=-n; done: " ++
+    "return r; }\n" ++
+    \\int backward(int n) { int i=0,r=0; again: if(i>=n) goto 
+++ "done; r+=i++; goto again; done: return r; }\n" ++
+    \\int loops(int n) { int r=0; for(int i=0;i<n;i++) { if(i%2) 
+++ "continue; int j=0; while(j<4) { j++; if(j==2) continue; " ++
+    "if(i+j>12) goto done; if(j==4) break; r+=i+j; } } done: " ++
+    "return r; }\n" ++
+    \\int fallthrough(int n) { int r=0; switch(n%5) { case 0: 
+++ "r+=1; case 1: r+=2; goto done; case 2: r+=4; case 3: r+=8; " ++
+    "break; default: r=16; } r+=32; done: return r; }\n" ++
+    \\int shadows(int n) { int x=n,r=0; { int x=100+n; if(n&1) 
+++ "goto inside; x+=7; inside: r+=x; } x++; return r+x; }\n" ++
+    \\int statics(int n) { static int calls=0; calls++; if(n<0) 
+++ "goto finish; calls+=n; finish: return calls; }\n" ++
     \\int effect=0;
     \\int initializer(int n) { if(n&1) goto after; int x=++effect; (void)x; after: return effect; }
-    \\int do_switch(int n) { int i=0,r=0; do { i++; switch(i%3) { case 0: continue; case 1: r+=1; break; default: r+=2; } if(i>n) goto done; } while(i<8); done: return r; }
-    \\int main(void) { for(int n=-3;n<=20;n++) printf("%d %d %d %d %d %d %d %d %d\n",n,forward(n),backward(n),loops(n),fallthrough(n),shadows(n),statics(n),initializer(n),do_switch(n)); return 0; }
+    \\int do_switch(int n) { int i=0,r=0; do { i++; switch(i%3) { 
+++ "case 0: continue; case 1: r+=1; break; default: r+=2; } " ++
+    "if(i>n) goto done; } while(i<8); done: return r; }\n" ++
+    \\int main(void) { for(int n=-3;n<=20;n++) printf("%d %d %d 
+++ "%d %d %d %d %d %d\\n\",n,forward(n),backward(n),loops(n)," ++
+    "fallthrough(n),shadows(n),statics(n),initializer(n)," ++
+    "do_switch(n)); return 0; }\n" ++
     \\
 ;
 
@@ -536,9 +613,13 @@ const qsort_fixture =
     \\#undef main
     \\#include <limits.h>
     \\int main(void) {
-    \\ int arrays[6][8]={{0},{42},{1,2,3,4,5,6,7,8},{8,7,6,5,4,3,2,1},{2,2,1,1,2,0,0,2},{INT_MAX,INT_MIN,0,-1,1,INT_MIN,INT_MAX,0}};
+    \\ int arrays[6][8]={{0},{42},{1,2,3,4,5,6,7,8},{8,7,6,5,4,3,
+++ "2,1},{2,2,1,1,2,0,0,2},{INT_MAX,INT_MIN,0,-1,1,INT_MIN," ++
+    "INT_MAX,0}};\n" ++
     \\ int counts[6]={0,1,8,8,8,8};
-    \\ for(int c=0;c<6;c++) { printf("case %d\n",c); quickSort(arrays[c],0,counts[c]-1); printArray(arrays[c],counts[c]); }
+    \\ for(int c=0;c<6;c++) { printf("case %d\n",c); 
+++ "quickSort(arrays[c],0,counts[c]-1); printArray(arrays[c]," ++
+    "counts[c]); }\n" ++
     \\ return 0;
     \\}
     \\
