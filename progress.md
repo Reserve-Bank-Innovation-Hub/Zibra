@@ -525,3 +525,23 @@ authored:       over_len=0 over_cols=0 uppercase=0 lines_over_cols=0
 
 low_assert moved 18,084 -> 17,826 and over_len 444 -> 438 across all targets.
 Diagnostics remain byte-exact (12 `Binexp`, 4 `TaintedReturn`).
+
+### Authoritative gates (evidence-only commits since)
+
+Two complete 15-step gates passed on clean trees, each printing STEP_PASS for
+every step plus a final head/dirty assertion:
+
+```
+AUTHORITATIVE_DONE head=42826dc dirty=0   (entry assertions + FSA rules)
+A4_DONE            head=9a246f2 dirty=0   (return postconditions wired)
+```
+
+Both included replay 56/56 on x86_64-linux-musl, x86_64-macos, aarch64-macos
+and x86_64-windows-gnu, and the byte-exact differential suites. The only change
+since `9a246f2` is `evidence/generated-assertion-passes.md`, so the gated
+result still covers the current tree (`git diff --name-only 9a246f2..HEAD`
+contains zero code or generated files).
+
+Measured state: authored `over_len=0 over_cols=0 uppercase=0 lines_over_cols=0`,
+average 2.002; generated width and naming zero; translated engine still
+`over_len=85/438` and `low_assert=536/17,756` with 1,976 assertions total.
