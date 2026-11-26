@@ -1587,8 +1587,8 @@ pub inline fn __darwin_fd_set(arg__fd: c_int, _p: [*c]struct_fd_set) void {
     _ = &_fd;
     _ = &_p;
     if (__darwin_check_fd_set(_fd, @ptrCast(@alignCast(_p))) != 0) {
-        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] |= @as(__int32_t,
-        @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
+        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] |=
+        @as(__int32_t, @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
     }
 }
 pub inline fn __darwin_fd_clr(arg__fd: c_int, _p: [*c]struct_fd_set) void {
@@ -1596,8 +1596,8 @@ pub inline fn __darwin_fd_clr(arg__fd: c_int, _p: [*c]struct_fd_set) void {
     _ = &_fd;
     _ = &_p;
     if (__darwin_check_fd_set(_fd, @ptrCast(@alignCast(_p))) != 0) {
-        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] &= ~@as(__int32_t,
-        @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
+        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] &=
+        ~@as(__int32_t, @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
     }
 }
 pub const struct_timespec = extern struct {
@@ -10364,7 +10364,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 84; continue :__zibra_machine;
 },
 94 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.c = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.c =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 84; continue :__zibra_machine;
 },
 95 => {
@@ -10388,13 +10389,14 @@ __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lnr = p_l
 __zibra_pc = 98; continue :__zibra_machine;
 },
 100 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt = new_lex(0,
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))],
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt =
+new_lex(0, __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))],
 __zibra_v21332_yyvsp[@as(c_int, 0)]);
 __zibra_pc = 99; continue :__zibra_machine;
 },
 101 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
 __zibra_pc = 100; continue :__zibra_machine;
 },
 102 => {
@@ -10406,11 +10408,13 @@ n_blocks += 1;
 __zibra_pc = 102; continue :__zibra_machine;
 },
 104 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 4))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 4))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 103; continue :__zibra_machine;
 },
 105 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 4))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 4))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
 __zibra_pc = 104; continue :__zibra_machine;
 },
 106 => {
@@ -10472,16 +10476,18 @@ add_fct(__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 6))))]);
 __zibra_pc = 118; continue :__zibra_machine;
 },
 120 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 6))))].*.rgt = new_lex(';',
-__zibra_v21332_yyvsp[@as(c_int, 0)], new_lex(302, null, null));
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 6))))].*.rgt =
+new_lex(';', __zibra_v21332_yyvsp[@as(c_int, 0)], new_lex(302, null, null));
 __zibra_pc = 119; continue :__zibra_machine;
 },
 121 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 6))))].*.rgt = add_return(__zibra_v21332_yyvsp[@as(c_int, 0)]);
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 6))))].*.rgt =
+add_return(__zibra_v21332_yyvsp[@as(c_int, 0)]);
 __zibra_pc = 119; continue :__zibra_machine;
 },
 122 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 6))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 6))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 119; continue :__zibra_machine;
 },
 123 => {
@@ -10491,8 +10497,8 @@ __zibra_pc = if (__zibra_v21332_yyvsp[@as(c_int, 0)].*.typ != @as(c_int, 265)) 1
 __zibra_pc = if ((!(__zibra_v21332_yyvsp[@as(c_int, 0)].*.rgt != null) or !(__zibra_v21332_yyvsp[@as(c_int, 0)].*.rgt.*.typ != 0)) and (__zibra_v21332_yyvsp[@as(c_int, 0)].*.typ != @as(c_int, 302))) 120 else 123; continue :__zibra_machine;
 },
 125 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 6))))].*.lft = new_lex(0,
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))],
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 6))))].*.lft =
+new_lex(0, __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))],
 __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))]);
 __zibra_pc = 124; continue :__zibra_machine;
 },
@@ -10526,11 +10532,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 133 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 132; continue :__zibra_machine;
 },
 134 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
 __zibra_pc = 133; continue :__zibra_machine;
 },
 135 => {
@@ -10538,11 +10546,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 136 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
 __zibra_pc = 135; continue :__zibra_machine;
 },
 137 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 4))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 4))))];
 __zibra_pc = 136; continue :__zibra_machine;
 },
 138 => {
@@ -10550,7 +10560,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 139 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 138; continue :__zibra_machine;
 },
 140 => {
@@ -10558,12 +10569,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 141 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 140; continue :__zibra_machine;
 },
 142 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.lft = new_lex(0,
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))],
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.lft =
+new_lex(0, __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))],
 __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))]);
 __zibra_pc = 141; continue :__zibra_machine;
 },
@@ -10580,7 +10592,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 146 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 145; continue :__zibra_machine;
 },
 147 => {
@@ -10588,7 +10601,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 148 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 147; continue :__zibra_machine;
 },
 149 => {
@@ -10596,11 +10610,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 150 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 4))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 4))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 149; continue :__zibra_machine;
 },
 151 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 4))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 4))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
 __zibra_pc = 150; continue :__zibra_machine;
 },
 152 => {
@@ -10608,7 +10624,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 153 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 152; continue :__zibra_machine;
 },
 154 => {
@@ -10616,11 +10633,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 155 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 154; continue :__zibra_machine;
 },
 156 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
 __zibra_pc = 155; continue :__zibra_machine;
 },
 157 => {
@@ -10636,11 +10655,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 160 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 159; continue :__zibra_machine;
 },
 161 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
 __zibra_pc = 160; continue :__zibra_machine;
 },
 162 => {
@@ -10648,11 +10669,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 163 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 162; continue :__zibra_machine;
 },
 164 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
 __zibra_pc = 163; continue :__zibra_machine;
 },
 165 => {
@@ -10689,11 +10712,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 173 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 172; continue :__zibra_machine;
 },
 174 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
 __zibra_pc = 173; continue :__zibra_machine;
 },
 175 => {
@@ -10701,11 +10726,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 176 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
 __zibra_pc = 175; continue :__zibra_machine;
 },
 177 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 176; continue :__zibra_machine;
 },
 178 => {
@@ -10713,7 +10740,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 179 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 178; continue :__zibra_machine;
 },
 180 => {
@@ -10729,7 +10757,8 @@ __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.rgt = nul
 __zibra_pc = 181; continue :__zibra_machine;
 },
 183 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 182; continue :__zibra_machine;
 },
 184 => {
@@ -10749,13 +10778,14 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 188 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.rgt = new_lex(0,
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))],
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.rgt =
+new_lex(0, __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))],
 __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))]);
 __zibra_pc = 187; continue :__zibra_machine;
 },
 189 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))];
 __zibra_pc = 188; continue :__zibra_machine;
 },
 190 => {
@@ -10763,13 +10793,14 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 191 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.rgt = new_lex(0,
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))],
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.rgt =
+new_lex(0, __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))],
 __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))]);
 __zibra_pc = 190; continue :__zibra_machine;
 },
 192 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))];
 __zibra_pc = 191; continue :__zibra_machine;
 },
 193 => {
@@ -10777,7 +10808,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 194 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 193; continue :__zibra_machine;
 },
 195 => {
@@ -10785,7 +10817,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 196 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 195; continue :__zibra_machine;
 },
 197 => {
@@ -10793,7 +10826,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 198 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 197; continue :__zibra_machine;
 },
 199 => {
@@ -10801,7 +10835,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 200 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 199; continue :__zibra_machine;
 },
 201 => {
@@ -10809,11 +10844,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 202 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 201; continue :__zibra_machine;
 },
 203 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
 __zibra_pc = 202; continue :__zibra_machine;
 },
 204 => {
@@ -10821,11 +10858,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 205 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 204; continue :__zibra_machine;
 },
 206 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
 __zibra_pc = 205; continue :__zibra_machine;
 },
 207 => {
@@ -10833,11 +10872,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 208 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.lft = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.lft =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 207; continue :__zibra_machine;
 },
 209 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 208; continue :__zibra_machine;
 },
 210 => {
@@ -10845,11 +10886,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 211 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.lft = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.lft =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 210; continue :__zibra_machine;
 },
 212 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 211; continue :__zibra_machine;
 },
 213 => {
@@ -10857,7 +10900,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 214 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 213; continue :__zibra_machine;
 },
 215 => {
@@ -10865,7 +10909,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 216 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 215; continue :__zibra_machine;
 },
 217 => {
@@ -10873,7 +10918,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 218 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 217; continue :__zibra_machine;
 },
 219 => {
@@ -10881,7 +10927,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 220 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 219; continue :__zibra_machine;
 },
 221 => {
@@ -10889,11 +10936,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 222 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 221; continue :__zibra_machine;
 },
 223 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
 __zibra_pc = 222; continue :__zibra_machine;
 },
 224 => {
@@ -10901,7 +10950,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 225 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 224; continue :__zibra_machine;
 },
 226 => {
@@ -10961,7 +11011,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 240 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 239; continue :__zibra_machine;
 },
 241 => {
@@ -10969,7 +11020,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 242 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 241; continue :__zibra_machine;
 },
 243 => {
@@ -10994,11 +11046,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 246; continue :__zibra_machine;
 },
 248 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 247; continue :__zibra_machine;
 },
 249 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
 __zibra_pc = 248; continue :__zibra_machine;
 },
 250 => {
@@ -11010,11 +11064,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 252 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 251; continue :__zibra_machine;
 },
 253 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
 __zibra_pc = 252; continue :__zibra_machine;
 },
 254 => {
@@ -11022,11 +11078,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 255 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 254; continue :__zibra_machine;
 },
 256 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
 __zibra_pc = 255; continue :__zibra_machine;
 },
 257 => {
@@ -11034,11 +11092,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 258 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 257; continue :__zibra_machine;
 },
 259 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
 __zibra_pc = 258; continue :__zibra_machine;
 },
 260 => {
@@ -11046,11 +11106,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 261 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 260; continue :__zibra_machine;
 },
 262 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
 __zibra_pc = 261; continue :__zibra_machine;
 },
 263 => {
@@ -11058,11 +11120,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 264 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 263; continue :__zibra_machine;
 },
 265 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
 __zibra_pc = 264; continue :__zibra_machine;
 },
 266 => {
@@ -11070,11 +11134,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 267 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 266; continue :__zibra_machine;
 },
 268 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
 __zibra_pc = 267; continue :__zibra_machine;
 },
 269 => {
@@ -11082,11 +11148,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 270 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 269; continue :__zibra_machine;
 },
 271 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
 __zibra_pc = 270; continue :__zibra_machine;
 },
 272 => {
@@ -11094,11 +11162,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 273 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 272; continue :__zibra_machine;
 },
 274 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
 __zibra_pc = 273; continue :__zibra_machine;
 },
 275 => {
@@ -11106,11 +11176,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 276 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 275; continue :__zibra_machine;
 },
 277 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
 __zibra_pc = 276; continue :__zibra_machine;
 },
 278 => {
@@ -11118,11 +11190,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 279 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 278; continue :__zibra_machine;
 },
 280 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
 __zibra_pc = 279; continue :__zibra_machine;
 },
 281 => {
@@ -11130,11 +11204,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 282 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 281; continue :__zibra_machine;
 },
 283 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
 __zibra_pc = 282; continue :__zibra_machine;
 },
 284 => {
@@ -11142,11 +11218,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 285 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 284; continue :__zibra_machine;
 },
 286 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
 __zibra_pc = 285; continue :__zibra_machine;
 },
 287 => {
@@ -11154,11 +11232,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 288 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 287; continue :__zibra_machine;
 },
 289 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
 __zibra_pc = 288; continue :__zibra_machine;
 },
 290 => {
@@ -11166,11 +11246,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 291 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 290; continue :__zibra_machine;
 },
 292 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
 __zibra_pc = 291; continue :__zibra_machine;
 },
 293 => {
@@ -11178,11 +11260,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 294 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 293; continue :__zibra_machine;
 },
 295 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
 __zibra_pc = 294; continue :__zibra_machine;
 },
 296 => {
@@ -11190,11 +11274,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 297 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 296; continue :__zibra_machine;
 },
 298 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
 __zibra_pc = 297; continue :__zibra_machine;
 },
 299 => {
@@ -11206,11 +11292,13 @@ __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.typ = 367
 __zibra_pc = 299; continue :__zibra_machine;
 },
 301 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 300; continue :__zibra_machine;
 },
 302 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
 __zibra_pc = 301; continue :__zibra_machine;
 },
 303 => {
@@ -11218,11 +11306,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 304 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 303; continue :__zibra_machine;
 },
 305 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
 __zibra_pc = 304; continue :__zibra_machine;
 },
 306 => {
@@ -11230,11 +11320,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 307 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 306; continue :__zibra_machine;
 },
 308 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
 __zibra_pc = 307; continue :__zibra_machine;
 },
 309 => {
@@ -11242,7 +11334,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 310 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 309; continue :__zibra_machine;
 },
 311 => {
@@ -11250,7 +11343,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 312 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 311; continue :__zibra_machine;
 },
 313 => {
@@ -11262,7 +11356,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 315 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 314; continue :__zibra_machine;
 },
 316 => {
@@ -11270,7 +11365,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 317 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 316; continue :__zibra_machine;
 },
 318 => {
@@ -11286,11 +11382,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 321 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 4))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 4))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 320; continue :__zibra_machine;
 },
 322 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 4))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 4))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
 __zibra_pc = 321; continue :__zibra_machine;
 },
 323 => {
@@ -11298,7 +11396,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 324 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 323; continue :__zibra_machine;
 },
 325 => {
@@ -11310,7 +11409,8 @@ __zibra_v21360_yyval.*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-
 __zibra_pc = 325; continue :__zibra_machine;
 },
 327 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
 __zibra_pc = 326; continue :__zibra_machine;
 },
 328 => {
@@ -11318,7 +11418,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 329 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 328; continue :__zibra_machine;
 },
 330 => {
@@ -11326,13 +11427,14 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 331 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.rgt = new_lex(0,
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))],
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.rgt =
+new_lex(0, __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))],
 __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))]);
 __zibra_pc = 330; continue :__zibra_machine;
 },
 332 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))];
 __zibra_pc = 331; continue :__zibra_machine;
 },
 333 => {
@@ -11340,11 +11442,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 334 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.lft = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.lft =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 333; continue :__zibra_machine;
 },
 335 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 334; continue :__zibra_machine;
 },
 336 => {
@@ -11352,16 +11456,18 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 337 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.s = @as([*c]u8,
-@constCast(","));
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.s =
+@as([*c]u8, @constCast(","));
 __zibra_pc = 336; continue :__zibra_machine;
 },
 338 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 337; continue :__zibra_machine;
 },
 339 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
 __zibra_pc = 338; continue :__zibra_machine;
 },
 340 => {
@@ -11369,15 +11475,18 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 341 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.s = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.s;
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.s =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.s;
 __zibra_pc = 340; continue :__zibra_machine;
 },
 342 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 341; continue :__zibra_machine;
 },
 343 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))];
 __zibra_pc = 342; continue :__zibra_machine;
 },
 344 => {
@@ -11385,12 +11494,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 345 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 344; continue :__zibra_machine;
 },
 346 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.lft = new_lex(0,
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))],
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 7))))].*.lft =
+new_lex(0, __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))],
 __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))]);
 __zibra_pc = 345; continue :__zibra_machine;
 },
@@ -11399,7 +11509,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 348 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.s = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.s;
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.s =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.s;
 __zibra_pc = 347; continue :__zibra_machine;
 },
 349 => {
@@ -11407,7 +11518,8 @@ __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt = nul
 __zibra_pc = 348; continue :__zibra_machine;
 },
 350 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
 __zibra_pc = 349; continue :__zibra_machine;
 },
 351 => {
@@ -11415,11 +11527,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 352 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 351; continue :__zibra_machine;
 },
 353 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
 __zibra_pc = 352; continue :__zibra_machine;
 },
 354 => {
@@ -11427,7 +11541,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 355 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.s = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.s;
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.s =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.s;
 __zibra_pc = 354; continue :__zibra_machine;
 },
 356 => {
@@ -11435,7 +11550,8 @@ __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt = nul
 __zibra_pc = 355; continue :__zibra_machine;
 },
 357 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
 __zibra_pc = 356; continue :__zibra_machine;
 },
 358 => {
@@ -11443,7 +11559,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 359 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 358; continue :__zibra_machine;
 },
 360 => {
@@ -11451,7 +11568,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 361 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 360; continue :__zibra_machine;
 },
 362 => {
@@ -11459,7 +11577,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 363 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 362; continue :__zibra_machine;
 },
 364 => {
@@ -11467,7 +11586,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 365 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 364; continue :__zibra_machine;
 },
 366 => {
@@ -11475,7 +11595,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 367 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 366; continue :__zibra_machine;
 },
 368 => {
@@ -11487,7 +11608,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 370 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 369; continue :__zibra_machine;
 },
 371 => {
@@ -11495,7 +11617,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 372 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 371; continue :__zibra_machine;
 },
 373 => {
@@ -11503,7 +11626,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 374 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 373; continue :__zibra_machine;
 },
 375 => {
@@ -11511,7 +11635,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 376 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 375; continue :__zibra_machine;
 },
 377 => {
@@ -11519,11 +11644,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 378 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 377; continue :__zibra_machine;
 },
 379 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
 __zibra_pc = 378; continue :__zibra_machine;
 },
 380 => {
@@ -11531,11 +11658,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 381 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 380; continue :__zibra_machine;
 },
 382 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 5))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))];
 __zibra_pc = 381; continue :__zibra_machine;
 },
 383 => {
@@ -11543,7 +11672,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 384 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 383; continue :__zibra_machine;
 },
 385 => {
@@ -11555,7 +11685,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 387 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 386; continue :__zibra_machine;
 },
 388 => {
@@ -11563,7 +11694,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 389 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 388; continue :__zibra_machine;
 },
 390 => {
@@ -11571,7 +11703,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 391 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 3))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 390; continue :__zibra_machine;
 },
 392 => {
@@ -11584,7 +11717,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 394 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 393; continue :__zibra_machine;
 },
 395 => {
@@ -11592,7 +11726,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 396 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 395; continue :__zibra_machine;
 },
 397 => {
@@ -11600,7 +11735,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 398 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 397; continue :__zibra_machine;
 },
 399 => {
@@ -11608,7 +11744,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 400 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.core = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.core =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 399; continue :__zibra_machine;
 },
 401 => {
@@ -11620,11 +11757,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 401; continue :__zibra_machine;
 },
 403 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 402; continue :__zibra_machine;
 },
 404 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))];
 __zibra_pc = 403; continue :__zibra_machine;
 },
 405 => {
@@ -11676,7 +11815,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 417 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 416; continue :__zibra_machine;
 },
 418 => {
@@ -11688,8 +11828,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 420 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.rgt = new_lex('.',
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))],
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.rgt =
+new_lex('.', __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))],
 __zibra_v21332_yyvsp[@as(c_int, 0)]);
 __zibra_pc = 419; continue :__zibra_machine;
 },
@@ -11709,7 +11849,8 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 425 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.rgt = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.rgt =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 424; continue :__zibra_machine;
 },
 426 => {
@@ -11721,11 +11862,13 @@ __zibra_v21360_yyval = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_
 __zibra_pc = 84; continue :__zibra_machine;
 },
 428 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.rgt = __zibra_v21332_yyvsp[@as(c_int, 0)];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.rgt =
+__zibra_v21332_yyvsp[@as(c_int, 0)];
 __zibra_pc = 427; continue :__zibra_machine;
 },
 429 => {
-__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.lft = __zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 2))))].*.lft =
+__zibra_v21332_yyvsp[@bitCast(@as(isize, @intCast(-@as(c_int, 1))))];
 __zibra_pc = 428; continue :__zibra_machine;
 },
 430 => {
@@ -15909,7 +16052,8 @@ arg_rv: [*c]Rtype, ix: c_int) callconv(.c) void {
                 __assert_rtn(@ptrCast(@alignCast(&static_local___func__.__func__)),
                 "cobra_prog.y", 2884, "strlen(s) == n-1");
             } else _ = @as(c_int, 0);
-            r_str[@bitCast(@as(isize, @intCast(n)))] = r_str[@bitCast(@as(isize, @intCast(n)))].*.nxt;
+            r_str[@bitCast(@as(isize, @intCast(n)))] =
+            r_str[@bitCast(@as(isize, @intCast(n)))].*.nxt;
             r_p.*.nxt = r_free;
             r_free = r_p;
         } else {
@@ -18362,7 +18506,8 @@ pub fn cpop(arg_s: [*c]const u8, ix: c_int) callconv(.c) [*c]Lextok {
     } else _ = @as(c_int, 0);
     if ((cstack[@bitCast(@as(isize, @intCast(ix)))] != null) and (!(s != null) or (strcmp(cstack[@bitCast(@as(isize, @intCast(ix)))].*.nm, s) == @as(c_int, 0)))) {
         c = cstack[@bitCast(@as(isize, @intCast(ix)))];
-        cstack[@bitCast(@as(isize, @intCast(ix)))] = cstack[@bitCast(@as(isize, @intCast(ix)))].*.nxt;
+        cstack[@bitCast(@as(isize, @intCast(ix)))] =
+        cstack[@bitCast(@as(isize, @intCast(ix)))].*.nxt;
         c.*.nxt = c_free[@bitCast(@as(isize, @intCast(ix)))];
         c_free[@bitCast(@as(isize, @intCast(ix)))] = c;
         Cdepth[@bitCast(@as(isize, @intCast(ix)))] -= 1;
@@ -20242,7 +20387,8 @@ _ = __strcpy_chk(__zibra_v60210_vn2.*.s, "EOF", __zibra_object_size(__zibra_v602
 __zibra_pc = 230; continue :__zibra_machine;
 },
 232 => {
-__zibra_v60210_vn2.*.s[@bitCast(@as(isize, @intCast(__zibra_v60388_nlen - @as(c_int, 1))))] = '\x00';
+__zibra_v60210_vn2.*.s[@bitCast(@as(isize, @intCast(__zibra_v60388_nlen - @as(c_int, 1))))] =
+'\x00';
 __zibra_pc = 230; continue :__zibra_machine;
 },
 233 => {
@@ -24086,7 +24232,8 @@ pub fn mk_var(arg_s: [*c]const u8, t: c_int, ix: c_int) callconv(.c) [*c]Var_nm 
             n.*.v = tmp;
             break :blk tmp;
         }; break :__zibra_cast __zibra_unchecked: { @setRuntimeSafety(false); break :__zibra_unchecked @intFromFloat(__zibra_value); }; };
-        v_free[@bitCast(@as(isize, @intCast(ix)))] = v_free[@bitCast(@as(isize, @intCast(ix)))].*.nxt;
+        v_free[@bitCast(@as(isize, @intCast(ix)))] =
+        v_free[@bitCast(@as(isize, @intCast(ix)))].*.nxt;
         if (!(n.*.pm != null) or (n.*.pm.*.seq != -@as(c_int, 7))) {
             n.*.pm = @ptrCast(@alignCast(hmalloc(@sizeOf(Prim), ix, 142)));
         }
@@ -24205,7 +24352,8 @@ pub fn ini_vars() callconv(.c) void {
             i = 0;
             while (i < (Ncore + @as(c_int, 1))) : (i += 1) {
                 sep[@bitCast(@as(isize, @intCast(i)))].Nest = nest;
-                sep[@bitCast(@as(isize, @intCast(i)))].T_stop = t_stop[@bitCast(@as(isize, @intCast(i)))];
+                sep[@bitCast(@as(isize, @intCast(i)))].T_stop =
+                t_stop[@bitCast(@as(isize, @intCast(i)))];
             }
         }
     }
@@ -24618,10 +24766,10 @@ pub const TARGET_OS_UIKITFORMAC = @as(c_int, 0);
 pub const TARGET_OS_UEFI = @as(c_int, 0);
 pub const __APPLE__ = @as(c_int, 1);
 pub const __APPLE_CC__ = @as(c_int, 6000);
-pub const __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ = __helpers.promoteIntLiteral(c_int,
-150000, .decimal);
-pub const __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__ = __helpers.promoteIntLiteral(c_int,
-150000, .decimal);
+pub const __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ =
+__helpers.promoteIntLiteral(c_int, 150000, .decimal);
+pub const __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__ =
+__helpers.promoteIntLiteral(c_int, 150000, .decimal);
 pub const __aarch64__ = @as(c_int, 1);
 pub const __ARM_64BIT_STATE = @as(c_int, 1);
 pub const __ARM_ARCH_ISA_A64 = @as(c_int, 1);

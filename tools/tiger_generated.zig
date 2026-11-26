@@ -269,6 +269,18 @@ pub fn split_wide_line(
             while (start < line.len and line[start] == ' ') start += 1;
             breaks += 1;
         }
+        // Otherwise split before the right-hand side of a top-level assignment.
+        if (byte == '=' and depth == 0 and index > 0 and
+            line[index - 1] != '=' and (index + 1 >= line.len or line[index + 1] != '=') and
+            index + 1 - start > limit / 2 and breaks == 0)
+        {
+            try out.appendSlice(line[start .. index + 1]);
+            try out.append('\n');
+            try out.appendSlice(indent);
+            start = index + 1;
+            while (start < line.len and line[start] == ' ') start += 1;
+            breaks += 1;
+        }
     }
     try out.appendSlice(line[start..]);
     return breaks;

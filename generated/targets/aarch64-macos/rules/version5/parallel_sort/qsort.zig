@@ -1104,10 +1104,10 @@ pub const TARGET_OS_UIKITFORMAC = @as(c_int, 0);
 pub const TARGET_OS_UEFI = @as(c_int, 0);
 pub const __APPLE__ = @as(c_int, 1);
 pub const __APPLE_CC__ = @as(c_int, 6000);
-pub const __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ = __helpers.promoteIntLiteral(c_int,
-150000, .decimal);
-pub const __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__ = __helpers.promoteIntLiteral(c_int,
-150000, .decimal);
+pub const __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ =
+__helpers.promoteIntLiteral(c_int, 150000, .decimal);
+pub const __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__ =
+__helpers.promoteIntLiteral(c_int, 150000, .decimal);
 pub const __aarch64__ = @as(c_int, 1);
 pub const __ARM_64BIT_STATE = @as(c_int, 1);
 pub const __ARM_ARCH_ISA_A64 = @as(c_int, 1);

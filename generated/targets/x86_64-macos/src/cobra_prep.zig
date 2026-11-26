@@ -378,8 +378,8 @@ pub inline fn __darwin_fd_set(arg__fd: c_int, _p: [*c]struct_fd_set) void {
     _ = &_fd;
     _ = &_p;
     if (__darwin_check_fd_set(_fd, @ptrCast(@alignCast(_p))) != 0) {
-        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] |= @as(__int32_t,
-        @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
+        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] |=
+        @as(__int32_t, @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
     }
 }
 pub inline fn __darwin_fd_clr(arg__fd: c_int, _p: [*c]struct_fd_set) void {
@@ -387,8 +387,8 @@ pub inline fn __darwin_fd_clr(arg__fd: c_int, _p: [*c]struct_fd_set) void {
     _ = &_fd;
     _ = &_p;
     if (__darwin_check_fd_set(_fd, @ptrCast(@alignCast(_p))) != 0) {
-        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] &= ~@as(__int32_t,
-        @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
+        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] &=
+        ~@as(__int32_t, @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
     }
 }
 pub const fd_mask = __int32_t;
@@ -4007,7 +4007,8 @@ pub export fn set_ranges(arg_a: [*c]Prim, arg_b: [*c]Prim, arg_who: c_int) void 
         x = a;
         while (i < Ncore) : (i += 1) {
             if (!(tokrange[@bitCast(@as(isize, @intCast(i)))] != null)) {
-                tokrange[@bitCast(@as(isize, @intCast(i)))] = @ptrCast(@alignCast(emalloc(@sizeOf(TokRange), 19)));
+                tokrange[@bitCast(@as(isize, @intCast(i)))] =
+                @ptrCast(@alignCast(emalloc(@sizeOf(TokRange), 19)));
             }
             tokrange[@bitCast(@as(isize, @intCast(i)))].*.seq = i;
             tokrange[@bitCast(@as(isize, @intCast(i)))].*.from = x;
@@ -4135,7 +4136,8 @@ pub export fn Nthreads_set(arg_n: c_int) void {
         {
             i = 0;
             while (i < Ncore) : (i += 1) {
-                Npre[@bitCast(@as(isize, @intCast(i)))] = if (i < N_max) Preproc[@bitCast(@as(isize, @intCast(i)))] else @as([*c]u8,
+                Npre[@bitCast(@as(isize, @intCast(i)))] =
+                if (i < N_max) Preproc[@bitCast(@as(isize, @intCast(i)))] else @as([*c]u8,
                 @constCast(""));
             }
         }
@@ -4209,7 +4211,8 @@ pub fn record_typename(arg_c: [*c]Prim, arg_cid: c_int) callconv(.c) void {
     } else _ = @as(c_int, 0);
     if ((pre[@bitCast(@as(isize, @intCast(cid)))].lex_tps[@bitCast(@as(isize, @intCast(nah)))] != null) and (pre[@bitCast(@as(isize, @intCast(cid)))].lex_tps[@bitCast(@as(isize, @intCast(nah)))].*.level == @as(c_int, level))) {
         n.*.nxt = pre[@bitCast(@as(isize, @intCast(cid)))].lex_tps[@bitCast(@as(isize, @intCast(nah)))].*.lst;
-        pre[@bitCast(@as(isize, @intCast(cid)))].lex_tps[@bitCast(@as(isize, @intCast(nah)))].*.lst = n;
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_tps[@bitCast(@as(isize, @intCast(nah)))].*.lst =
+        n;
     } else {
         t = @ptrCast(@alignCast(hmalloc(@sizeOf(Typedef), cid, 126)));
         t.*.level = level;
@@ -4285,7 +4288,8 @@ pub fn scope_up(arg_level: c_int, arg_cid: c_int) callconv(.c) void {
         nah = 0;
         while (nah < @as(c_int, 512)) : (nah += 1) {
             while ((pre[@bitCast(@as(isize, @intCast(cid)))].lex_tps[@bitCast(@as(isize, @intCast(nah)))] != null) and (pre[@bitCast(@as(isize, @intCast(cid)))].lex_tps[@bitCast(@as(isize, @intCast(nah)))].*.level > level)) {
-                pre[@bitCast(@as(isize, @intCast(cid)))].lex_tps[@bitCast(@as(isize, @intCast(nah)))] = pre[@bitCast(@as(isize, @intCast(cid)))].lex_tps[@bitCast(@as(isize, @intCast(nah)))].*.up;
+                pre[@bitCast(@as(isize, @intCast(cid)))].lex_tps[@bitCast(@as(isize, @intCast(nah)))] =
+                pre[@bitCast(@as(isize, @intCast(cid)))].lex_tps[@bitCast(@as(isize, @intCast(nah)))].*.up;
             }
         }
     }
@@ -4855,7 +4859,8 @@ pub fn prep_args(arg_f: [*c]const u8, arg_ac: [*c]c_int) callconv(.c) [*c][*c]u8
             }) != null)) {
                 q.* = '\x00';
             }
-            aa[@bitCast(@as(isize, @intCast(n)))] = @ptrCast(@alignCast(emalloc(strlen(@ptrCast(@alignCast(&buf))) +% @as(usize, 1), 111)));
+            aa[@bitCast(@as(isize, @intCast(n)))] =
+            @ptrCast(@alignCast(emalloc(strlen(@ptrCast(@alignCast(&buf))) +% @as(usize, 1), 111)));
             _ = __strcpy_chk(aa[@bitCast(@as(isize, @intCast(n)))],
             @ptrCast(@alignCast(&buf)), __zibra_object_size(aa[@bitCast(@as(isize, @intCast(n)))], if (@as(c_int, 2) > @as(c_int, 1)) @as(c_int, 1) else @as(c_int, 0)));
         }
@@ -7090,10 +7095,10 @@ pub const TARGET_OS_UIKITFORMAC = @as(c_int, 0);
 pub const TARGET_OS_UEFI = @as(c_int, 0);
 pub const __APPLE__ = @as(c_int, 1);
 pub const __APPLE_CC__ = @as(c_int, 6000);
-pub const __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ = __helpers.promoteIntLiteral(c_int,
-150000, .decimal);
-pub const __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__ = __helpers.promoteIntLiteral(c_int,
-150000, .decimal);
+pub const __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ =
+__helpers.promoteIntLiteral(c_int, 150000, .decimal);
+pub const __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__ =
+__helpers.promoteIntLiteral(c_int, 150000, .decimal);
 pub const __code_model_small__ = @as(c_int, 1);
 pub const __amd64__ = @as(c_int, 1);
 pub const __amd64 = @as(c_int, 1);

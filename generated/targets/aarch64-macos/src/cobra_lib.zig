@@ -1581,8 +1581,8 @@ pub inline fn __darwin_fd_set(arg__fd: c_int, _p: [*c]struct_fd_set) void {
     _ = &_fd;
     _ = &_p;
     if (__darwin_check_fd_set(_fd, @ptrCast(@alignCast(_p))) != 0) {
-        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] |= @as(__int32_t,
-        @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
+        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] |=
+        @as(__int32_t, @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
     }
 }
 pub inline fn __darwin_fd_clr(arg__fd: c_int, _p: [*c]struct_fd_set) void {
@@ -1590,8 +1590,8 @@ pub inline fn __darwin_fd_clr(arg__fd: c_int, _p: [*c]struct_fd_set) void {
     _ = &_fd;
     _ = &_p;
     if (__darwin_check_fd_set(_fd, @ptrCast(@alignCast(_p))) != 0) {
-        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] &= ~@as(__int32_t,
-        @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
+        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] &=
+        ~@as(__int32_t, @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
     }
 }
 pub const struct_timespec = extern struct {
@@ -2881,7 +2881,8 @@ pub export fn reproduce(seq: c_int, arg_s: [*c]const u8) void {
                     _ = __memset_chk(@ptrCast(@alignCast(@as([*c]u8, @ptrCast(@alignCast(&static_local_tag.tag))))),
                     ' ', strlen(@ptrCast(@alignCast(&static_local_src.src))),
                     __zibra_object_size(&static_local_tag.tag, 0));
-                    static_local_tag.tag[strlen(@ptrCast(@alignCast(&static_local_src.src)))] = '\x00';
+                    static_local_tag.tag[strlen(@ptrCast(@alignCast(&static_local_src.src)))] =
+                    '\x00';
                 } else if (unnumbered != 0) {
                     _ = __strcpy_chk(@ptrCast(@alignCast(&static_local_src.src)),
                     "", __zibra_object_size(&static_local_src.src, if (@as(c_int, 2) > @as(c_int, 1)) @as(c_int, 1) else @as(c_int, 0)));
@@ -3477,7 +3478,8 @@ pub fn push_stack(arg_s: [*c]const u8) callconv(.c) c_int {
     {
         i = 0;
         while (i < NrArgs) : (i += 1) {
-            t.*.sa[@bitCast(@as(isize, @intCast(i)))] = ScriptArg[@bitCast(@as(isize, @intCast(i)))];
+            t.*.sa[@bitCast(@as(isize, @intCast(i)))] =
+            ScriptArg[@bitCast(@as(isize, @intCast(i)))];
         }
     }
     stack = t;
@@ -3500,7 +3502,8 @@ pub fn pop_stack(arg_s: [*c]const u8) callconv(.c) c_int {
     {
         i = 0;
         while (i < NrArgs) : (i += 1) {
-            ScriptArg[@bitCast(@as(isize, @intCast(i)))] = t.*.sa[@bitCast(@as(isize, @intCast(i)))];
+            ScriptArg[@bitCast(@as(isize, @intCast(i)))] =
+            t.*.sa[@bitCast(@as(isize, @intCast(i)))];
         }
     }
     t.*.nxt = free_stack;
@@ -9297,10 +9300,10 @@ pub const TARGET_OS_UIKITFORMAC = @as(c_int, 0);
 pub const TARGET_OS_UEFI = @as(c_int, 0);
 pub const __APPLE__ = @as(c_int, 1);
 pub const __APPLE_CC__ = @as(c_int, 6000);
-pub const __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ = __helpers.promoteIntLiteral(c_int,
-150000, .decimal);
-pub const __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__ = __helpers.promoteIntLiteral(c_int,
-150000, .decimal);
+pub const __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ =
+__helpers.promoteIntLiteral(c_int, 150000, .decimal);
+pub const __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__ =
+__helpers.promoteIntLiteral(c_int, 150000, .decimal);
 pub const __aarch64__ = @as(c_int, 1);
 pub const __ARM_64BIT_STATE = @as(c_int, 1);
 pub const __ARM_ARCH_ISA_A64 = @as(c_int, 1);

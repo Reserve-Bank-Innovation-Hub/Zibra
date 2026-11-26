@@ -1263,8 +1263,8 @@ pub inline fn __darwin_fd_set(arg__fd: c_int, _p: [*c]struct_fd_set) void {
     _ = &_fd;
     _ = &_p;
     if (__darwin_check_fd_set(_fd, @ptrCast(@alignCast(_p))) != 0) {
-        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] |= @as(__int32_t,
-        @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
+        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] |=
+        @as(__int32_t, @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
     }
 }
 pub inline fn __darwin_fd_clr(arg__fd: c_int, _p: [*c]struct_fd_set) void {
@@ -1272,8 +1272,8 @@ pub inline fn __darwin_fd_clr(arg__fd: c_int, _p: [*c]struct_fd_set) void {
     _ = &_fd;
     _ = &_p;
     if (__darwin_check_fd_set(_fd, @ptrCast(@alignCast(_p))) != 0) {
-        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] &= ~@as(__int32_t,
-        @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
+        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] &=
+        ~@as(__int32_t, @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
     }
 }
 pub const struct_timespec = extern struct {
@@ -1845,8 +1845,10 @@ pub export fn ini_heap() void {
         {
             i = 0;
             while (i < Ncore) : (i += 1) {
-                heap[@bitCast(@as(isize, @intCast(i)))] = @ptrCast(@alignCast(emalloc(HeapSz *% @sizeOf(u8), 39)));
-                heapsz[@bitCast(@as(isize, @intCast(i)))] = @bitCast(@as(c_uint, @truncate(HeapSz / @sizeOf(usize))));
+                heap[@bitCast(@as(isize, @intCast(i)))] =
+                @ptrCast(@alignCast(emalloc(HeapSz *% @sizeOf(u8), 39)));
+                heapsz[@bitCast(@as(isize, @intCast(i)))] =
+                @bitCast(@as(c_uint, @truncate(HeapSz / @sizeOf(usize))));
             }
         }
         if (Ncore > static_local_maxn.maxn) {
@@ -1881,7 +1883,8 @@ pub export fn hmalloc(arg_size: usize, ix: c_int, caller: c_int) [*c]usize {
             HeapSz = @as(c_ulong, @bitCast(@as(c_long, @as(c_int, @bitCast(@as(c_uint, @truncate(size))))))) *% @sizeOf(usize);
         }
         heap[@bitCast(@as(isize, @intCast(ix)))] = @ptrCast(@alignCast(emalloc(HeapSz *% @sizeOf(u8), caller)));
-        heapsz[@bitCast(@as(isize, @intCast(ix)))] = @bitCast(@as(c_uint, @truncate(HeapSz / @sizeOf(usize))));
+        heapsz[@bitCast(@as(isize, @intCast(ix)))] =
+        @bitCast(@as(c_uint, @truncate(HeapSz / @sizeOf(usize))));
         unlock_other(ix);
     }
     m = heap[@bitCast(@as(isize, @intCast(ix)))];
@@ -2050,9 +2053,10 @@ arg_unused_s: [*c]const u8) void {
         } else _ = @as(c_int, 0);
         do_lock(cid, 1);
         _ = gettimeofday(&stop_time[@bitCast(@as(isize, @intCast(cid)))], null);
-        delta_time[@bitCast(@as(isize, @intCast(cid)))] = @floatFromInt(stop_time[@bitCast(@as(isize, @intCast(cid)))].tv_sec - start_time[@bitCast(@as(isize, @intCast(cid)))].tv_sec);
-        delta_time[@bitCast(@as(isize, @intCast(cid)))] += @as(f64,
-        @floatFromInt(stop_time[@bitCast(@as(isize, @intCast(cid)))].tv_usec - start_time[@bitCast(@as(isize, @intCast(cid)))].tv_usec)) / @as(f64,
+        delta_time[@bitCast(@as(isize, @intCast(cid)))] =
+        @floatFromInt(stop_time[@bitCast(@as(isize, @intCast(cid)))].tv_sec - start_time[@bitCast(@as(isize, @intCast(cid)))].tv_sec);
+        delta_time[@bitCast(@as(isize, @intCast(cid)))] +=
+        @as(f64, @floatFromInt(stop_time[@bitCast(@as(isize, @intCast(cid)))].tv_usec - start_time[@bitCast(@as(isize, @intCast(cid)))].tv_usec)) / @as(f64,
         1000000.0);
         {
             if (Ncore > @as(c_int, 1)) {
@@ -2108,10 +2112,10 @@ pub const TARGET_OS_UIKITFORMAC = @as(c_int, 0);
 pub const TARGET_OS_UEFI = @as(c_int, 0);
 pub const __APPLE__ = @as(c_int, 1);
 pub const __APPLE_CC__ = @as(c_int, 6000);
-pub const __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ = __helpers.promoteIntLiteral(c_int,
-150000, .decimal);
-pub const __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__ = __helpers.promoteIntLiteral(c_int,
-150000, .decimal);
+pub const __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ =
+__helpers.promoteIntLiteral(c_int, 150000, .decimal);
+pub const __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__ =
+__helpers.promoteIntLiteral(c_int, 150000, .decimal);
 pub const __code_model_small__ = @as(c_int, 1);
 pub const __amd64__ = @as(c_int, 1);
 pub const __amd64 = @as(c_int, 1);

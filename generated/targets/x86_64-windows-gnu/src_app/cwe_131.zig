@@ -4418,7 +4418,8 @@ pub fn cwe131_report() callconv(.c) void {
                     if (((json_plus != 0) and (b != null)) and (strcmp(b.*.txt, "malloc") != @as(c_int, 0))) {
                         _ = strncpy(@ptrCast(@alignCast(&json_msg)),
                         @ptrCast(@alignCast(&ample)), @sizeOf(@TypeOf(json_msg)));
-                        json_msg[@intCast(@sizeOf(@TypeOf(json_msg)) -% @as(c_ulonglong, 1))] = '\x00';
+                        json_msg[@intCast(@sizeOf(@TypeOf(json_msg)) -% @as(c_ulonglong, 1))] =
+                        '\x00';
                         _ = sprintf(@ptrCast(@alignCast(&more)),
                         "%s<nl>array %s was allocated at %s:%d", @as([*c]u8, @ptrCast(@alignCast(&json_msg))),
                         b.*.txt, b.*.fnm, b.*.lnr);

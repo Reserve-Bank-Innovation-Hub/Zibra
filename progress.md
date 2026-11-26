@@ -368,3 +368,21 @@ over_len=380  over_cols=3193  low_assert=18084  uppercase=111
 lines_over_cols=20827
 ```
 Full Tiger Style conformance of the generated engine is still NOT achieved.
+
+### Generated width pass 2 — assignment splitting
+
+Extended `split_wide_line` in `tools/tiger_generated.zig` to split at a
+top-level assignment operator when no comma boundary exists (e.g. the repeated
+`pre[cid].lex_* = ...` lines). Regenerated all four targets. `generated/src`:
+```
+pass 1: over_cols=263  lines_over_cols=2054
+pass 2: over_cols=258  lines_over_cols=1833
+```
+All 15 steps green, replay 56/56, byte-exact differential parity.
+
+Attempts to add further assertion classes were rejected by the differential
+gate: both arbitrary C-pointer non-null and C-string-pointer non-null asserts
+fire on legitimate Cobra calls (`fix_while` recursion, `cpop(null, ix)`,
+`reverse_polish`). Only the context-id bounds invariant is safe to apply
+generically. Reaching two genuine assertions per generated function requires
+per-function semantic analysis, not a generic pass.

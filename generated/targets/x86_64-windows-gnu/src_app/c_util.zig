@@ -4360,7 +4360,8 @@ pub export fn set_multi() void {
         x = a;
         while (i < Ncore) : (i += 1) {
             if (!(tokrange[@bitCast(@as(isize, @intCast(i)))] != null)) {
-                tokrange[@bitCast(@as(isize, @intCast(i)))] = @ptrCast(@alignCast(emalloc(@sizeOf(TokRange), 9)));
+                tokrange[@bitCast(@as(isize, @intCast(i)))] =
+                @ptrCast(@alignCast(emalloc(@sizeOf(TokRange), 9)));
             }
             tokrange[@bitCast(@as(isize, @intCast(i)))].*.seq = i;
             tokrange[@bitCast(@as(isize, @intCast(i)))].*.from = x;

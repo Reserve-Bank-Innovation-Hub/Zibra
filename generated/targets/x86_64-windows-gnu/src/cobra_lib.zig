@@ -4965,7 +4965,8 @@ pub export fn reproduce(seq: c_int, arg_s: [*c]const u8) void {
                     cobra_fnm(), cobra_lnr(), if ((q.*.lnr == cur.*.lnr) and (n > @as(c_int, 1))) @as([*c]u8, @constCast("> ")) else @as([*c]u8, @constCast("  ")));
                     _ = memset(@ptrCast(@alignCast(@as([*c]u8, @ptrCast(@alignCast(&static_local_tag.tag))))),
                     ' ', strlen(@ptrCast(@alignCast(&static_local_src.src))));
-                    static_local_tag.tag[@intCast(strlen(@ptrCast(@alignCast(&static_local_src.src))))] = '\x00';
+                    static_local_tag.tag[@intCast(strlen(@ptrCast(@alignCast(&static_local_src.src))))] =
+                    '\x00';
                 } else if (unnumbered != 0) {
                     _ = strcpy(@ptrCast(@alignCast(&static_local_src.src)), "");
                     _ = strcpy(@ptrCast(@alignCast(&static_local_tag.tag)), "");
@@ -5537,7 +5538,8 @@ pub fn push_stack(arg_s: [*c]const u8) callconv(.c) c_int {
     {
         i = 0;
         while (i < NrArgs) : (i += 1) {
-            t.*.sa[@bitCast(@as(isize, @intCast(i)))] = ScriptArg[@bitCast(@as(isize, @intCast(i)))];
+            t.*.sa[@bitCast(@as(isize, @intCast(i)))] =
+            ScriptArg[@bitCast(@as(isize, @intCast(i)))];
         }
     }
     stack = t;
@@ -5560,7 +5562,8 @@ pub fn pop_stack(arg_s: [*c]const u8) callconv(.c) c_int {
     {
         i = 0;
         while (i < NrArgs) : (i += 1) {
-            ScriptArg[@bitCast(@as(isize, @intCast(i)))] = t.*.sa[@bitCast(@as(isize, @intCast(i)))];
+            ScriptArg[@bitCast(@as(isize, @intCast(i)))] =
+            t.*.sa[@bitCast(@as(isize, @intCast(i)))];
         }
     }
     t.*.nxt = free_stack;

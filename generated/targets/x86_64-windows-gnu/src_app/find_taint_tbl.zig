@@ -4263,7 +4263,8 @@ pub fn TaintedReturn(arg_s: [*c]const u8, cid: c_int) callconv(.c) void {
     _ = strcpy(t.*.fnm, s);
     if (@as(?*anyopaque, @ptrCast(@alignCast(prv))) == @as(?*anyopaque, null)) {
         t.*.nxt = thr[@bitCast(@as(isize, @intCast(cid)))].tainted_return[@bitCast(@as(isize, @intCast(h)))];
-        thr[@bitCast(@as(isize, @intCast(cid)))].tainted_return[@bitCast(@as(isize, @intCast(h)))] = t;
+        thr[@bitCast(@as(isize, @intCast(cid)))].tainted_return[@bitCast(@as(isize, @intCast(h)))] =
+        t;
     } else {
         t.*.nxt = prv.*.nxt;
         prv.*.nxt = t;
@@ -4332,7 +4333,8 @@ pub export fn param_is_tainted(arg_p: [*c]Prim, pos: c_int, arg_nm: [*c]Prim, ci
     t.*.pos = pos;
     if (@as(?*anyopaque, @ptrCast(@alignCast(prv))) == @as(?*anyopaque, null)) {
         t.*.nxt = thr[@bitCast(@as(isize, @intCast(cid)))].tainted_param[@bitCast(@as(isize, @intCast(h)))];
-        thr[@bitCast(@as(isize, @intCast(cid)))].tainted_param[@bitCast(@as(isize, @intCast(h)))] = t;
+        thr[@bitCast(@as(isize, @intCast(cid)))].tainted_param[@bitCast(@as(isize, @intCast(h)))] =
+        t;
     } else {
         t.*.nxt = prv.*.nxt;
         prv.*.nxt = t;

@@ -1645,8 +1645,8 @@ pub inline fn __darwin_fd_set(arg__fd: c_int, _p: [*c]struct_fd_set) void {
     _ = &_fd;
     _ = &_p;
     if (__darwin_check_fd_set(_fd, @ptrCast(@alignCast(_p))) != 0) {
-        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] |= @as(__int32_t,
-        @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
+        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] |=
+        @as(__int32_t, @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
     }
 }
 pub inline fn __darwin_fd_clr(arg__fd: c_int, _p: [*c]struct_fd_set) void {
@@ -1654,8 +1654,8 @@ pub inline fn __darwin_fd_clr(arg__fd: c_int, _p: [*c]struct_fd_set) void {
     _ = &_fd;
     _ = &_p;
     if (__darwin_check_fd_set(_fd, @ptrCast(@alignCast(_p))) != 0) {
-        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] &= ~@as(__int32_t,
-        @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
+        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] &=
+        ~@as(__int32_t, @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
     }
 }
 pub const struct_timespec = extern struct {
@@ -3954,19 +3954,24 @@ pub fn mk_states(arg_nr: c_int) callconv(.c) void {
         i = 0;
         while (i <= nr) : (i += 1) {
             states[@bitCast(@as(isize, @intCast(i)))].seq = i;
-            states[@bitCast(@as(isize, @intCast(i)))].bindings = @ptrCast(@alignCast(emalloc(@as(c_ulong, @bitCast(@as(c_long, Ncore))) *% @sizeOf([*c]Store), 98)));
+            states[@bitCast(@as(isize, @intCast(i)))].bindings =
+            @ptrCast(@alignCast(emalloc(@as(c_ulong, @bitCast(@as(c_long, Ncore))) *% @sizeOf([*c]Store), 98)));
         }
     }
     {
         ix = 0;
         while (ix < Ncore) : (ix += 1) {
-            thrl[@bitCast(@as(isize, @intCast(ix)))].snapshot = @ptrCast(@alignCast(emalloc(@sizeOf([*c]Snapshot) *% @as(c_ulong, @bitCast(@as(c_long, nr + @as(c_int, 1)))), 98)));
-            thrl[@bitCast(@as(isize, @intCast(ix)))].snap_pop = @ptrCast(@alignCast(emalloc(@sizeOf([*c]Snapshot) *% @as(c_ulong, @bitCast(@as(c_long, nr + @as(c_int, 1)))), 98)));
+            thrl[@bitCast(@as(isize, @intCast(ix)))].snapshot =
+            @ptrCast(@alignCast(emalloc(@sizeOf([*c]Snapshot) *% @as(c_ulong, @bitCast(@as(c_long, nr + @as(c_int, 1)))), 98)));
+            thrl[@bitCast(@as(isize, @intCast(ix)))].snap_pop =
+            @ptrCast(@alignCast(emalloc(@sizeOf([*c]Snapshot) *% @as(c_ulong, @bitCast(@as(c_long, nr + @as(c_int, 1)))), 98)));
             {
                 i = 0;
                 while (i < (nr + @as(c_int, 1))) : (i += 1) {
-                    thrl[@bitCast(@as(isize, @intCast(ix)))].snapshot[@bitCast(@as(isize, @intCast(i)))] = @ptrCast(@alignCast(emalloc(@sizeOf(Snapshot), 98)));
-                    thrl[@bitCast(@as(isize, @intCast(ix)))].snap_pop[@bitCast(@as(isize, @intCast(i)))] = @ptrCast(@alignCast(emalloc(@sizeOf(Snapshot), 98)));
+                    thrl[@bitCast(@as(isize, @intCast(ix)))].snapshot[@bitCast(@as(isize, @intCast(i)))] =
+                    @ptrCast(@alignCast(emalloc(@sizeOf(Snapshot), 98)));
+                    thrl[@bitCast(@as(isize, @intCast(ix)))].snap_pop[@bitCast(@as(isize, @intCast(i)))] =
+                    @ptrCast(@alignCast(emalloc(@sizeOf(Snapshot), 98)));
                 }
             }
         }
@@ -4163,7 +4168,8 @@ pub fn get_store(arg_n: [*c]Store, arg_ix: c_int) callconv(.c) [*c]Store {
     _ = &b;
     if (thrl[@bitCast(@as(isize, @intCast(ix)))].free_stored != null) {
         b = thrl[@bitCast(@as(isize, @intCast(ix)))].free_stored;
-        thrl[@bitCast(@as(isize, @intCast(ix)))].free_stored = thrl[@bitCast(@as(isize, @intCast(ix)))].free_stored.*.nxt;
+        thrl[@bitCast(@as(isize, @intCast(ix)))].free_stored =
+        thrl[@bitCast(@as(isize, @intCast(ix)))].free_stored.*.nxt;
         b.*.bdef = null;
         b.*.ref = null;
         b.*.aref = null;
@@ -4286,7 +4292,8 @@ pub fn leave_state(arg_src: c_int, arg_into: c_int, arg_ix: c_int) callconv(.c) 
             if (lc != null) {
                 lc.*.nxt = c.*.nxt;
             } else {
-                thrl[@bitCast(@as(isize, @intCast(ix)))].curstates[@bitCast(@as(isize, @intCast(into)))] = c.*.nxt;
+                thrl[@bitCast(@as(isize, @intCast(ix)))].curstates[@bitCast(@as(isize, @intCast(into)))] =
+                c.*.nxt;
             }
             c.*.nxt = thrl[@bitCast(@as(isize, @intCast(ix)))].freelist;
             thrl[@bitCast(@as(isize, @intCast(ix)))].freelist = c;
@@ -4387,7 +4394,8 @@ arg_orig: c_int, arg_src: c_int, arg_into: c_int, arg_ix: c_int) callconv(.c) vo
     }
     if (thrl[@bitCast(@as(isize, @intCast(ix)))].freelist != null) {
         c = thrl[@bitCast(@as(isize, @intCast(ix)))].freelist;
-        thrl[@bitCast(@as(isize, @intCast(ix)))].freelist = thrl[@bitCast(@as(isize, @intCast(ix)))].freelist.*.nxt;
+        thrl[@bitCast(@as(isize, @intCast(ix)))].freelist =
+        thrl[@bitCast(@as(isize, @intCast(ix)))].freelist.*.nxt;
         c.*.nxt = null;
     } else {
         c = @ptrCast(@alignCast(if (Ncore == @as(c_int, 1)) emalloc(@sizeOf(List), 103) else @as(?*anyopaque, @ptrCast(@alignCast(hmalloc(@sizeOf(List), ix, 103))))));
@@ -4399,7 +4407,8 @@ arg_orig: c_int, arg_src: c_int, arg_into: c_int, arg_ix: c_int) callconv(.c) vo
         _ = &ns;
         if (thrl[@bitCast(@as(isize, @intCast(ix)))].free_state != null) {
             c.*.s = thrl[@bitCast(@as(isize, @intCast(ix)))].free_state;
-            thrl[@bitCast(@as(isize, @intCast(ix)))].free_state = thrl[@bitCast(@as(isize, @intCast(ix)))].free_state.*.nxt;
+            thrl[@bitCast(@as(isize, @intCast(ix)))].free_state =
+            thrl[@bitCast(@as(isize, @intCast(ix)))].free_state.*.nxt;
             c.*.s.*.nxt = null;
         } else {
             c.*.s = @ptrCast(@alignCast(if (Ncore == @as(c_int, 1)) emalloc(@sizeOf(State), 104) else @as(?*anyopaque, @ptrCast(@alignCast(hmalloc(@sizeOf(State), ix, 104))))));
@@ -4410,7 +4419,8 @@ arg_orig: c_int, arg_src: c_int, arg_into: c_int, arg_ix: c_int) callconv(.c) vo
         c.*.s.*.accept = ns.*.accept;
         c.*.s.*.trans = ns.*.trans;
         c.*.s.*.nxt = ns.*.nxt;
-        c.*.s.*.bindings[@bitCast(@as(isize, @intCast(ix)))] = ns.*.bindings[@bitCast(@as(isize, @intCast(ix)))];
+        c.*.s.*.bindings[@bitCast(@as(isize, @intCast(ix)))] =
+        ns.*.bindings[@bitCast(@as(isize, @intCast(ix)))];
         if (new != null) {
             n = get_store(new, ix);
             n.*.nxt = c.*.s.*.bindings[@bitCast(@as(isize, @intCast(ix)))];
@@ -4681,8 +4691,10 @@ pub fn clr_stacks(arg_ix: c_int) callconv(.c) void {
                 __assert_rtn(@ptrCast(@alignCast(&static_local___func__.__func__)),
                 "cobra_te.c", 1690, "thrl[ix].snapshot[d] != NULL");
             } else _ = @as(c_int, 0);
-            thrl[@bitCast(@as(isize, @intCast(ix)))].snapshot[@bitCast(@as(isize, @intCast(d)))].*.p = null;
-            thrl[@bitCast(@as(isize, @intCast(ix)))].snapshot[@bitCast(@as(isize, @intCast(d)))].*.n = 0;
+            thrl[@bitCast(@as(isize, @intCast(ix)))].snapshot[@bitCast(@as(isize, @intCast(d)))].*.p =
+            null;
+            thrl[@bitCast(@as(isize, @intCast(ix)))].snapshot[@bitCast(@as(isize, @intCast(d)))].*.n =
+            0;
         }
     }
 }
@@ -4698,7 +4710,8 @@ pub fn get_prim(arg_ix: c_int) callconv(.c) [*c]PrimStack {
             n.*.i_state = tmp;
             break :blk tmp;
         };
-        thrl[@bitCast(@as(isize, @intCast(ix)))].prim_free = thrl[@bitCast(@as(isize, @intCast(ix)))].prim_free.*.nxt;
+        thrl[@bitCast(@as(isize, @intCast(ix)))].prim_free =
+        thrl[@bitCast(@as(isize, @intCast(ix)))].prim_free.*.nxt;
     } else {
         n = @ptrCast(@alignCast(if (Ncore == @as(c_int, 1)) emalloc(@sizeOf(PrimStack), 109) else @as(?*anyopaque, @ptrCast(@alignCast(hmalloc(@sizeOf(PrimStack), ix, 109))))));
     }
@@ -4725,7 +4738,8 @@ pub fn mark_prim(arg_d: c_int, arg_m: c_int, arg_ix: c_int) callconv(.c) void {
         __assert_rtn(@ptrCast(@alignCast(&static_local___func__.__func__)),
         "cobra_te.c", 1719, "thrl[ix].snapshot[d]->p != NULL");
     } else _ = @as(c_int, 0);
-    thrl[@bitCast(@as(isize, @intCast(ix)))].snapshot[@bitCast(@as(isize, @intCast(d)))].*.p.*.type |= @bitCast(@as(c_int, m));
+    thrl[@bitCast(@as(isize, @intCast(ix)))].snapshot[@bitCast(@as(isize, @intCast(d)))].*.p.*.type |=
+    @bitCast(@as(c_int, m));
 }
 pub fn check_match(arg_d: c_int, arg_m: c_int, arg_old: c_int, arg_ix: c_int) callconv(.c) c_int {
     var d = arg_d;
@@ -4798,8 +4812,10 @@ pub fn push_prim(arg_ix: c_int) callconv(.c) void {
                 } else _ = @as(c_int, 0);
                 n = get_prim(ix);
                 n.*.nxt = thrl[@bitCast(@as(isize, @intCast(ix)))].snapshot[@bitCast(@as(isize, @intCast(d)))].*.p;
-                thrl[@bitCast(@as(isize, @intCast(ix)))].snapshot[@bitCast(@as(isize, @intCast(d)))].*.p = n;
-                thrl[@bitCast(@as(isize, @intCast(ix)))].snapshot[@bitCast(@as(isize, @intCast(d)))].*.n += 1;
+                thrl[@bitCast(@as(isize, @intCast(ix)))].snapshot[@bitCast(@as(isize, @intCast(d)))].*.p =
+                n;
+                thrl[@bitCast(@as(isize, @intCast(ix)))].snapshot[@bitCast(@as(isize, @intCast(d)))].*.n +=
+                1;
                 if (verbose != 0) {
                     _ = printf("Push_prim %s >>> %d\n", n.*.t.*.txt, d);
                 }
@@ -4839,9 +4855,12 @@ pub fn pop_prim(arg_ix: c_int) callconv(.c) void {
                 } else _ = @as(c_int, 0);
                 n = thrl[@bitCast(@as(isize, @intCast(ix)))].snapshot[@bitCast(@as(isize, @intCast(d)))].*.p;
                 if (n != null) {
-                    thrl[@bitCast(@as(isize, @intCast(ix)))].snapshot[@bitCast(@as(isize, @intCast(d)))].*.p = n.*.nxt;
-                    thrl[@bitCast(@as(isize, @intCast(ix)))].snap_pop[@bitCast(@as(isize, @intCast(d)))].*.p = n;
-                    thrl[@bitCast(@as(isize, @intCast(ix)))].snapshot[@bitCast(@as(isize, @intCast(d)))].*.n -= 1;
+                    thrl[@bitCast(@as(isize, @intCast(ix)))].snapshot[@bitCast(@as(isize, @intCast(d)))].*.p =
+                    n.*.nxt;
+                    thrl[@bitCast(@as(isize, @intCast(ix)))].snap_pop[@bitCast(@as(isize, @intCast(d)))].*.p =
+                    n;
+                    thrl[@bitCast(@as(isize, @intCast(ix)))].snapshot[@bitCast(@as(isize, @intCast(d)))].*.n -=
+                    1;
                     if (verbose != 0) {
                         _ = printf("Pop_prim %s <<< %d\n", n.*.t.*.txt, d);
                     }
@@ -6600,14 +6619,16 @@ return;
 __zibra_pc = if ((thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].tcur != null) and (thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].tcur.*.seq <= __zibra_v28329_upto.*.seq)) 255 else 0; continue :__zibra_machine;
 },
 2 => {
-thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].tcur = thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].tcur.*.nxt;
+thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].tcur =
+thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].tcur.*.nxt;
 __zibra_pc = 1; continue :__zibra_machine;
 },
 3 => {
 __zibra_pc = if (thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].q_now != null) 243 else 2; continue :__zibra_machine;
 },
 4 => {
-thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].q_now = thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].q_now.*.nxt;
+thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].q_now =
+thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].q_now.*.nxt;
 __zibra_pc = 3; continue :__zibra_machine;
 },
 5 => {
@@ -6618,8 +6639,8 @@ __zibra_pc = 2; continue :__zibra_machine;
 __zibra_pc = if (thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].fullmatch != 0) 5 else 4; continue :__zibra_machine;
 },
 7 => {
-thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].current = @as(c_int,
-1) - thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].current;
+thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].current =
+@as(c_int, 1) - thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].current;
 __zibra_pc = 6; continue :__zibra_machine;
 },
 8 => {
@@ -7226,11 +7247,13 @@ __zibra_pc = 164; continue :__zibra_machine;
 __zibra_pc = if (!(__zibra_v28364_t.*.match != 0) and (__zibra_v28416_rx != 0)) 165 else 149; continue :__zibra_machine;
 },
 167 => {
-thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].prim_stack.*.i_state |= @bitCast(@as(c_int, @as(c_int, 1) << @intCast(__zibra_v28372_s.*.seq)));
+thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].prim_stack.*.i_state |=
+@bitCast(@as(c_int, @as(c_int, 1) << @intCast(__zibra_v28372_s.*.seq)));
 __zibra_pc = 166; continue :__zibra_machine;
 },
 168 => {
-thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].prim_stack.*.i_state = @bitCast(@as(c_int, __zibra_v28372_s.*.seq));
+thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].prim_stack.*.i_state =
+@bitCast(@as(c_int, __zibra_v28372_s.*.seq));
 __zibra_pc = 166; continue :__zibra_machine;
 },
 169 => {
@@ -7287,7 +7310,8 @@ __zibra_v28335_ix);
 __zibra_pc = 181; continue :__zibra_machine;
 },
 183 => {
-thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].q_now = thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].q_now.*.prv;
+thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].q_now =
+thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].q_now.*.prv;
 __zibra_pc = 182; continue :__zibra_machine;
 },
 184 => {
@@ -7301,11 +7325,13 @@ __zibra_pc = 12; continue :__zibra_machine;
 __zibra_pc = if (thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].q_now.*.prv != null) 183 else 184; continue :__zibra_machine;
 },
 186 => {
-thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].prim_stack.*.i_state |= @bitCast(@as(c_int, @as(c_int, 1) << @intCast(__zibra_v28372_s.*.seq)));
+thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].prim_stack.*.i_state |=
+@bitCast(@as(c_int, @as(c_int, 1) << @intCast(__zibra_v28372_s.*.seq)));
 __zibra_pc = 182; continue :__zibra_machine;
 },
 187 => {
-thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].prim_stack.*.i_state = @bitCast(@as(c_int, __zibra_v28372_s.*.seq));
+thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].prim_stack.*.i_state =
+@bitCast(@as(c_int, __zibra_v28372_s.*.seq));
 __zibra_pc = 182; continue :__zibra_machine;
 },
 188 => {
@@ -7433,7 +7459,8 @@ __zibra_pc = if (verbose != 0) 217 else 214; continue :__zibra_machine;
 __zibra_pc = if (!(evaluate(thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].q_now, constraints[@bitCast(@as(isize, @intCast(__zibra_v28364_t.*.cond)))], 1, __zibra_v28335_ix) != 0)) 216 else 218; continue :__zibra_machine;
 },
 220 => {
-thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].e_bindings = __zibra_v28372_s.*.bindings[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))];
+thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].e_bindings =
+__zibra_v28372_s.*.bindings[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))];
 __zibra_pc = 219; continue :__zibra_machine;
 },
 221 => {
@@ -7477,7 +7504,8 @@ __zibra_pc = if (verbose != 0) 228 else 12; continue :__zibra_machine;
 __zibra_pc = if (!(evaluate(thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].q_now, constraints[@bitCast(@as(isize, @intCast(__zibra_v28372_s.*.seq)))], 1, __zibra_v28335_ix) != 0)) 229 else 227; continue :__zibra_machine;
 },
 231 => {
-thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].e_bindings = __zibra_v28372_s.*.bindings[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))];
+thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].e_bindings =
+__zibra_v28372_s.*.bindings[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))];
 __zibra_pc = 230; continue :__zibra_machine;
 },
 232 => {
@@ -7524,7 +7552,8 @@ __zibra_pc = if (verbose != 0) 241 else 2; continue :__zibra_machine;
 __zibra_pc = if (!(across_file_match != 0) and (thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].q_now.*.fnm != thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].tcur.*.fnm)) 242 else 240; continue :__zibra_machine;
 },
 244 => {
-thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].q_now = thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].tcur;
+thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].q_now =
+thrl[@bitCast(@as(isize, @intCast(__zibra_v28335_ix)))].tcur;
 __zibra_pc = 3; continue :__zibra_machine;
 },
 245 => {
@@ -8639,10 +8668,10 @@ pub const TARGET_OS_UIKITFORMAC = @as(c_int, 0);
 pub const TARGET_OS_UEFI = @as(c_int, 0);
 pub const __APPLE__ = @as(c_int, 1);
 pub const __APPLE_CC__ = @as(c_int, 6000);
-pub const __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ = __helpers.promoteIntLiteral(c_int,
-150000, .decimal);
-pub const __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__ = __helpers.promoteIntLiteral(c_int,
-150000, .decimal);
+pub const __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ =
+__helpers.promoteIntLiteral(c_int, 150000, .decimal);
+pub const __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__ =
+__helpers.promoteIntLiteral(c_int, 150000, .decimal);
 pub const __code_model_small__ = @as(c_int, 1);
 pub const __amd64__ = @as(c_int, 1);
 pub const __amd64 = @as(c_int, 1);

@@ -4653,7 +4653,8 @@ pub fn newlist(arg_nm: [*c]const u8, arg_n: [*c]Prim, ix: c_int) callconv(.c) vo
     };
     if (freed_tlists[@bitCast(@as(isize, @intCast(ix)))] != null) {
         t = freed_tlists[@bitCast(@as(isize, @intCast(ix)))];
-        freed_tlists[@bitCast(@as(isize, @intCast(ix)))] = freed_tlists[@bitCast(@as(isize, @intCast(ix)))].*.nxt;
+        freed_tlists[@bitCast(@as(isize, @intCast(ix)))] =
+        freed_tlists[@bitCast(@as(isize, @intCast(ix)))].*.nxt;
     } else {
         t = @ptrCast(@alignCast(hmalloc(@sizeOf(TList), ix, 122)));
         _ = memset(@ptrCast(@alignCast(t)), 0, @sizeOf(TList));

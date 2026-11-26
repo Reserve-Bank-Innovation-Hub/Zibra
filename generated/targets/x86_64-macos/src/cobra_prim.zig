@@ -1630,8 +1630,8 @@ pub inline fn __darwin_fd_set(arg__fd: c_int, _p: [*c]struct_fd_set) void {
     _ = &_fd;
     _ = &_p;
     if (__darwin_check_fd_set(_fd, @ptrCast(@alignCast(_p))) != 0) {
-        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] |= @as(__int32_t,
-        @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
+        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] |=
+        @as(__int32_t, @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
     }
 }
 pub inline fn __darwin_fd_clr(arg__fd: c_int, _p: [*c]struct_fd_set) void {
@@ -1639,8 +1639,8 @@ pub inline fn __darwin_fd_clr(arg__fd: c_int, _p: [*c]struct_fd_set) void {
     _ = &_fd;
     _ = &_p;
     if (__darwin_check_fd_set(_fd, @ptrCast(@alignCast(_p))) != 0) {
-        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] &= ~@as(__int32_t,
-        @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
+        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] &=
+        ~@as(__int32_t, @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
     }
 }
 pub const struct_timespec = extern struct {
@@ -2912,7 +2912,8 @@ pub fn single(arg_buf: [*c]const u8, arg_cid: c_int) callconv(.c) void {
             @as(c_int, '{') => {
                 {
                     if ((@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly) >= @as(c_int, 0)) and (@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly) < @as(c_int, 256))) {
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 0)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly)))] = pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
+                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 0)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly)))] =
+                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
                     }
                     pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly += 1;
                 }
@@ -2924,8 +2925,10 @@ pub fn single(arg_buf: [*c]const u8, arg_cid: c_int) callconv(.c) void {
                         pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly -= 1;
                     }
                     if (((@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly) >= @as(c_int, 0)) and (@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly) < @as(c_int, 256))) and (pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 0)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly)))] != null)) {
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 0)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly)))].*.jmp = pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst.*.jmp = pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 0)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly)))];
+                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 0)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly)))].*.jmp =
+                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
+                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst.*.jmp =
+                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 0)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly)))];
                     }
                 }
                 if (@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst.*.curly) > @as(c_int, 0)) {
@@ -2936,7 +2939,8 @@ pub fn single(arg_buf: [*c]const u8, arg_cid: c_int) callconv(.c) void {
             @as(c_int, '(') => {
                 {
                     if ((@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb) >= @as(c_int, 0)) and (@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb) < @as(c_int, 256))) {
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 1)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb)))] = pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
+                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 1)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb)))] =
+                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
                     }
                     pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb += 1;
                 }
@@ -2948,8 +2952,10 @@ pub fn single(arg_buf: [*c]const u8, arg_cid: c_int) callconv(.c) void {
                         pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb -= 1;
                     }
                     if (((@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb) >= @as(c_int, 0)) and (@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb) < @as(c_int, 256))) and (pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 1)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb)))] != null)) {
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 1)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb)))].*.jmp = pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst.*.jmp = pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 1)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb)))];
+                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 1)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb)))].*.jmp =
+                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
+                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst.*.jmp =
+                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 1)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb)))];
                     }
                 }
                 if (@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst.*.round) > @as(c_int, 0)) {
@@ -2960,7 +2966,8 @@ pub fn single(arg_buf: [*c]const u8, arg_cid: c_int) callconv(.c) void {
             @as(c_int, '[') => {
                 {
                     if ((@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket) >= @as(c_int, 0)) and (@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket) < @as(c_int, 256))) {
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 2)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket)))] = pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
+                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 2)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket)))] =
+                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
                     }
                     pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket += 1;
                 }
@@ -2972,8 +2979,10 @@ pub fn single(arg_buf: [*c]const u8, arg_cid: c_int) callconv(.c) void {
                         pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket -= 1;
                     }
                     if (((@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket) >= @as(c_int, 0)) and (@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket) < @as(c_int, 256))) and (pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 2)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket)))] != null)) {
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 2)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket)))].*.jmp = pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
-                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst.*.jmp = pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 2)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket)))];
+                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 2)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket)))].*.jmp =
+                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
+                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst.*.jmp =
+                        pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@as(c_int, 2)][@bitCast(@as(isize, @intCast(pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket)))];
                     }
                 }
                 if (@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst.*.bracket) > @as(c_int, 0)) {
@@ -3086,7 +3095,8 @@ pub export fn remember(arg_s: [*c]const u8, arg_imbalance: c_int, arg_cid: c_int
     } else {
         r.*.first_token = pre[@bitCast(@as(isize, @intCast(cid)))].lex_prim;
     }
-    pre[@bitCast(@as(isize, @intCast(cid)))].lex_last = pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
+    pre[@bitCast(@as(isize, @intCast(cid)))].lex_last =
+    pre[@bitCast(@as(isize, @intCast(cid)))].lex_plst;
     r.*.nxt = pre[@bitCast(@as(isize, @intCast(cid)))].lex_files[@bitCast(@as(isize, @intCast(n)))];
     if (__builtin.expect(@as(c_long, @intFromBool(!(n < @as(c_int, 256)))), @as(c_long, 0)) != 0) {
         __assert_rtn(@ptrCast(@alignCast(&static_local___func__.__func__)),
@@ -3128,7 +3138,8 @@ pub export fn sanitycheck(arg_cid: c_int) c_int {
         while (j < (@as(c_int, 2) + @as(c_int, 1))) : (j += 1) {
             i = 0;
             while (i < @as(c_int, 256)) : (i += 1) {
-                pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@bitCast(@as(isize, @intCast(j)))][@bitCast(@as(isize, @intCast(i)))] = null;
+                pre[@bitCast(@as(isize, @intCast(cid)))].lex_range[@bitCast(@as(isize, @intCast(j)))][@bitCast(@as(isize, @intCast(i)))] =
+                null;
             }
         }
     }
@@ -3383,7 +3394,8 @@ pub export fn post_process(arg_fromscratch: c_int) void {
                         }
                     }
                 }
-                pre[@bitCast(@as(isize, @intCast(cid)))].lex_files[@bitCast(@as(isize, @intCast(j)))] = null;
+                pre[@bitCast(@as(isize, @intCast(cid)))].lex_files[@bitCast(@as(isize, @intCast(j)))] =
+                null;
             }
         }
     }
@@ -3523,10 +3535,10 @@ pub const TARGET_OS_UIKITFORMAC = @as(c_int, 0);
 pub const TARGET_OS_UEFI = @as(c_int, 0);
 pub const __APPLE__ = @as(c_int, 1);
 pub const __APPLE_CC__ = @as(c_int, 6000);
-pub const __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ = __helpers.promoteIntLiteral(c_int,
-150000, .decimal);
-pub const __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__ = __helpers.promoteIntLiteral(c_int,
-150000, .decimal);
+pub const __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ =
+__helpers.promoteIntLiteral(c_int, 150000, .decimal);
+pub const __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__ =
+__helpers.promoteIntLiteral(c_int, 150000, .decimal);
 pub const __code_model_small__ = @as(c_int, 1);
 pub const __amd64__ = @as(c_int, 1);
 pub const __amd64 = @as(c_int, 1);

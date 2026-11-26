@@ -5275,9 +5275,12 @@ pub fn top_triple(arg_cid: c_int, arg_restore: c_int) callconv(.c) c_int {
         }
         return 0;
     } else if (restore != 0) {
-        pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket = pre[@bitCast(@as(isize, @intCast(cid)))].triples.*.lex_bracket;
-        pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly = pre[@bitCast(@as(isize, @intCast(cid)))].triples.*.lex_curly;
-        pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb = pre[@bitCast(@as(isize, @intCast(cid)))].triples.*.lex_roundb;
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_bracket =
+        pre[@bitCast(@as(isize, @intCast(cid)))].triples.*.lex_bracket;
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_curly =
+        pre[@bitCast(@as(isize, @intCast(cid)))].triples.*.lex_curly;
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_roundb =
+        pre[@bitCast(@as(isize, @intCast(cid)))].triples.*.lex_roundb;
     }
     return 1;
 }
@@ -5289,7 +5292,8 @@ pub fn pop_triple(arg_cid: c_int) callconv(.c) void {
     if (top_triple(cid, 0) != 0) {
         var t: [*c]Triple = pre[@bitCast(@as(isize, @intCast(cid)))].triples;
         _ = &t;
-        pre[@bitCast(@as(isize, @intCast(cid)))].triples = pre[@bitCast(@as(isize, @intCast(cid)))].triples.*.nxt;
+        pre[@bitCast(@as(isize, @intCast(cid)))].triples =
+        pre[@bitCast(@as(isize, @intCast(cid)))].triples.*.nxt;
         t.*.nxt = free_triples;
         free_triples = t;
     }
@@ -5364,7 +5368,8 @@ pub fn nextchar(arg_cid: c_int) callconv(.c) c_int {
     } else {
         if (pre[@bitCast(@as(isize, @intCast(cid)))].lex_put >= pre[@bitCast(@as(isize, @intCast(cid)))].lex_got) {
             pre[@bitCast(@as(isize, @intCast(cid)))].lex_put = 0;
-            pre[@bitCast(@as(isize, @intCast(cid)))].lex_got = read(pre[@bitCast(@as(isize, @intCast(cid)))].lex_yyin,
+            pre[@bitCast(@as(isize, @intCast(cid)))].lex_got =
+            read(pre[@bitCast(@as(isize, @intCast(cid)))].lex_yyin,
             @ptrCast(@alignCast(&pre[@bitCast(@as(isize, @intCast(cid)))].lex_in)),
             @truncate(@sizeOf(@TypeOf(pre[@bitCast(@as(isize, @intCast(cid)))].lex_in))));
             if (pre[@bitCast(@as(isize, @intCast(cid)))].lex_got <= @as(c_int, 0)) {
@@ -5498,7 +5503,8 @@ pub fn setlineno(arg_s: [*c]const u8, arg_cid: c_int) callconv(.c) void {
     }
     if (strcmp(pre[@bitCast(@as(isize, @intCast(cid)))].lex_fname, @ptrCast(@alignCast(&b))) != @as(c_int, 0)) {
         check_recall(cid);
-        pre[@bitCast(@as(isize, @intCast(cid)))].lex_fname = @ptrCast(@alignCast(hmalloc(@bitCast(@as(c_longlong, n + @as(c_int, 1))), cid, 118)));
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_fname =
+        @ptrCast(@alignCast(hmalloc(@bitCast(@as(c_longlong, n + @as(c_int, 1))), cid, 118)));
         _ = strcpy(pre[@bitCast(@as(isize, @intCast(cid)))].lex_fname, @ptrCast(@alignCast(&b)));
         if (seenbefore(@ptrCast(@alignCast(&b)), 0) != null) {
             pre[@bitCast(@as(isize, @intCast(cid)))].lex_dontcare = 1;
@@ -5543,7 +5549,8 @@ pub fn c_comment(arg_cid: c_int) callconv(.c) void {
                 _assert("m < MAXYYTEXT", "upstream/src/cobra_lex.c", 438);
                 break :blk 0;
             }) != 0);
-            pre[@bitCast(@as(isize, @intCast(cid)))].lex_yytext[@bitCast(@as(isize, @intCast(m)))] = '\x00';
+            pre[@bitCast(@as(isize, @intCast(cid)))].lex_yytext[@bitCast(@as(isize, @intCast(m)))] =
+            '\x00';
             show2("cmnt", @ptrCast(@alignCast(&pre[@bitCast(@as(isize, @intCast(cid)))].lex_yytext)),
             cid);
             break;
@@ -5591,7 +5598,8 @@ pub fn triple_quoted(arg_cid: c_int) callconv(.c) void {
             _assert("m < MAXYYTEXT", "upstream/src/cobra_lex.c", 467);
             break :blk 0;
         }) != 0);
-        pre[@bitCast(@as(isize, @intCast(cid)))].lex_yytext[@bitCast(@as(isize, @intCast(m)))] = '\x00';
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_yytext[@bitCast(@as(isize, @intCast(m)))] =
+        '\x00';
         show2("str", @ptrCast(@alignCast(&pre[@bitCast(@as(isize, @intCast(cid)))].lex_yytext)),
         cid);
         break;
@@ -5738,7 +5746,8 @@ unreachable;
 return __zibra_v19195_s;
 },
 2 => {
-pre[@bitCast(@as(isize, @intCast(__zibra_v19173_cid)))].lex_yytext[@bitCast(@as(isize, @intCast(__zibra_v19187_m)))] = '\x00';
+pre[@bitCast(@as(isize, @intCast(__zibra_v19173_cid)))].lex_yytext[@bitCast(@as(isize, @intCast(__zibra_v19187_m)))] =
+'\x00';
 __zibra_pc = 1; continue :__zibra_machine;
 },
 3 => {
@@ -5825,7 +5834,8 @@ __zibra_pc = if (!(isdigit(@as(uchar, @bitCast(@as(i8, @truncate(__zibra_v19180_
 return __zibra_v19195_s;
 },
 24 => {
-pre[@bitCast(@as(isize, @intCast(__zibra_v19173_cid)))].lex_yytext[@bitCast(@as(isize, @intCast(__zibra_v19187_m)))] = '\x00';
+pre[@bitCast(@as(isize, @intCast(__zibra_v19173_cid)))].lex_yytext[@bitCast(@as(isize, @intCast(__zibra_v19187_m)))] =
+'\x00';
 __zibra_pc = 23; continue :__zibra_machine;
 },
 25 => {
@@ -6031,7 +6041,8 @@ pub fn name(arg_c: c_int, arg_cid: c_int) callconv(.c) void {
             _assert("m < MAXYYTEXT", "upstream/src/cobra_lex.c", 678);
             break :blk 0;
         }) != 0);
-        pre[@bitCast(@as(isize, @intCast(cid)))].lex_yytext[@bitCast(@as(isize, @intCast(m)))] = '\x00';
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_yytext[@bitCast(@as(isize, @intCast(m)))] =
+        '\x00';
     }
     if (@as(c_int, pre[@bitCast(@as(isize, @intCast(cid)))].lex_preprocessing) == @as(c_int, 1)) {
         var a: c_int = isdirective(cid);
@@ -6370,7 +6381,8 @@ pub fn dodirective(arg_cid: c_int) callconv(.c) void {
     {
         i = 2;
         while ((n != -@as(c_int, 1)) and (n != @as(c_int, '\n'))) : (i += 1) {
-            pre[@bitCast(@as(isize, @intCast(cid)))].lex_yytext[@bitCast(@as(isize, @intCast(i)))] = @bitCast(@as(i8, @truncate(n)));
+            pre[@bitCast(@as(isize, @intCast(cid)))].lex_yytext[@bitCast(@as(isize, @intCast(i)))] =
+            @bitCast(@as(i8, @truncate(n)));
             lastn = n;
             n = nextchar(cid);
             if ((lastn == @as(c_int, '\\')) and (n == @as(c_int, '\n'))) {
@@ -6451,7 +6463,8 @@ __zibra_pc = 2; continue :__zibra_machine;
 __zibra_pc = if (Ctok != 0) 3 else 4; continue :__zibra_machine;
 },
 6 => {
-pre[@bitCast(@as(isize, @intCast(__zibra_v21603_cid)))].lex_yytext[@bitCast(@as(isize, @intCast(__zibra_v21610_m)))] = '\x00';
+pre[@bitCast(@as(isize, @intCast(__zibra_v21603_cid)))].lex_yytext[@bitCast(@as(isize, @intCast(__zibra_v21610_m)))] =
+'\x00';
 __zibra_pc = 5; continue :__zibra_machine;
 },
 7 => {
@@ -6509,14 +6522,16 @@ _ = strcpy(pre[@bitCast(@as(isize, @intCast(__zibra_v21603_cid)))].lex_fname,
 __zibra_pc = 17; continue :__zibra_machine;
 },
 19 => {
-pre[@bitCast(@as(isize, @intCast(__zibra_v21603_cid)))].lex_fname = @ptrCast(@alignCast(hmalloc(@bitCast(@as(c_longlong, __zibra_v21610_m + @as(c_int, 1))), __zibra_v21603_cid, 118)));
+pre[@bitCast(@as(isize, @intCast(__zibra_v21603_cid)))].lex_fname =
+@ptrCast(@alignCast(hmalloc(@bitCast(@as(c_longlong, __zibra_v21610_m + @as(c_int, 1))), __zibra_v21603_cid, 118)));
 __zibra_pc = 18; continue :__zibra_machine;
 },
 20 => {
 __zibra_pc = if (__zibra_v21610_m > @as(c_int, 0)) 19 else 16; continue :__zibra_machine;
 },
 21 => {
-pre[@bitCast(@as(isize, @intCast(__zibra_v21603_cid)))].lex_yytext[@bitCast(@as(isize, @intCast(__zibra_v21610_m)))] = '\x00';
+pre[@bitCast(@as(isize, @intCast(__zibra_v21603_cid)))].lex_yytext[@bitCast(@as(isize, @intCast(__zibra_v21610_m)))] =
+'\x00';
 __zibra_pc = 20; continue :__zibra_machine;
 },
 22 => {
@@ -6683,14 +6698,16 @@ _ = strcpy(pre[@bitCast(@as(isize, @intCast(__zibra_v22123_cid)))].lex_fname,
 __zibra_pc = 8; continue :__zibra_machine;
 },
 10 => {
-pre[@bitCast(@as(isize, @intCast(__zibra_v22123_cid)))].lex_fname = @ptrCast(@alignCast(hmalloc(@bitCast(@as(c_longlong, __zibra_v23228_m + @as(c_int, 1))), __zibra_v22123_cid, 118)));
+pre[@bitCast(@as(isize, @intCast(__zibra_v22123_cid)))].lex_fname =
+@ptrCast(@alignCast(hmalloc(@bitCast(@as(c_longlong, __zibra_v23228_m + @as(c_int, 1))), __zibra_v22123_cid, 118)));
 __zibra_pc = 9; continue :__zibra_machine;
 },
 11 => {
 __zibra_pc = if (__zibra_v23228_m > @as(c_int, 0)) 10 else 2; continue :__zibra_machine;
 },
 12 => {
-pre[@bitCast(@as(isize, @intCast(__zibra_v22123_cid)))].lex_yytext[@bitCast(@as(isize, @intCast(__zibra_v23228_m)))] = '\x00';
+pre[@bitCast(@as(isize, @intCast(__zibra_v22123_cid)))].lex_yytext[@bitCast(@as(isize, @intCast(__zibra_v23228_m)))] =
+'\x00';
 __zibra_pc = 11; continue :__zibra_machine;
 },
 13 => {
@@ -6744,7 +6761,8 @@ __zibra_pc = 23; continue :__zibra_machine;
 __zibra_pc = if (__zibra_v22130_n == @as(c_int, '@')) 24 else 7; continue :__zibra_machine;
 },
 26 => {
-pre[@bitCast(@as(isize, @intCast(__zibra_v22123_cid)))].lex_lineno = atoi(@ptrCast(@alignCast(&pre[@bitCast(@as(isize, @intCast(__zibra_v22123_cid)))].lex_yytext)));
+pre[@bitCast(@as(isize, @intCast(__zibra_v22123_cid)))].lex_lineno =
+atoi(@ptrCast(@alignCast(&pre[@bitCast(@as(isize, @intCast(__zibra_v22123_cid)))].lex_yytext)));
 __zibra_pc = 2; continue :__zibra_machine;
 },
 27 => {
@@ -7044,7 +7062,8 @@ __zibra_pc = if (true) 110 else 97; continue :__zibra_machine;
 __zibra_pc = if (!((__zibra_v22130_n != -@as(c_int, 1)) and (__zibra_v22130_n != @as(c_int, '\n')))) 97 else 101; continue :__zibra_machine;
 },
 103 => {
-pre[@bitCast(@as(isize, @intCast(__zibra_v22123_cid)))].lex_cpp[@bitCast(@as(isize, @intCast(__zibra_v22130_n - @as(c_int, '0'))))] = 1;
+pre[@bitCast(@as(isize, @intCast(__zibra_v22123_cid)))].lex_cpp[@bitCast(@as(isize, @intCast(__zibra_v22130_n - @as(c_int, '0'))))] =
+1;
 __zibra_pc = 102; continue :__zibra_machine;
 },
 104 => {

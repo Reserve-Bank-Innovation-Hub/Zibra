@@ -1021,7 +1021,8 @@ pub fn handle_args() callconv(.c) void {
                 while (options[@bitCast(@as(isize, @intCast(i)))].pattern != null) : (i += 1) {
                     n = @bitCast(@as(c_uint, @truncate(strlen(options[@bitCast(@as(isize, @intCast(i)))].pattern))));
                     if (strncmp(s, options[@bitCast(@as(isize, @intCast(i)))].pattern, @bitCast(@as(c_long, n))) == @as(c_int, 0)) {
-                        options[@bitCast(@as(isize, @intCast(i)))].target.* |= options[@bitCast(@as(isize, @intCast(i)))].orcode;
+                        options[@bitCast(@as(isize, @intCast(i)))].target.* |=
+                        options[@bitCast(@as(isize, @intCast(i)))].orcode;
                         found += 1;
                         s += @as(usize, @bitCast(@as(isize, @intCast(n))));
                         subset += 1;

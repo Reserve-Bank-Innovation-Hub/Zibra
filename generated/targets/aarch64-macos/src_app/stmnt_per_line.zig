@@ -1112,7 +1112,8 @@ pub export fn main(arg_argc: c_int, arg_argv: [*c][*c]u8) c_int {
                 } else _ = @as(c_int, 0);
                 counts[@bitCast(@as(isize, @intCast(cnt)))] += 1;
                 if (!(location[@bitCast(@as(isize, @intCast(cnt)))] != null)) {
-                    location[@bitCast(@as(isize, @intCast(cnt)))] = @ptrCast(@alignCast(malloc(strlen(argv[@bitCast(@as(isize, @intCast(i)))]) +% @as(usize, 1))));
+                    location[@bitCast(@as(isize, @intCast(cnt)))] =
+                    @ptrCast(@alignCast(malloc(strlen(argv[@bitCast(@as(isize, @intCast(i)))]) +% @as(usize, 1))));
                     _ = __strcpy_chk(location[@bitCast(@as(isize, @intCast(cnt)))],
                     argv[@bitCast(@as(isize, @intCast(i)))], __zibra_object_size(location[@bitCast(@as(isize, @intCast(cnt)))], if (@as(c_int, 2) > @as(c_int, 1)) @as(c_int, 1) else @as(c_int, 0)));
                     lno[@bitCast(@as(isize, @intCast(cnt)))] = lnr;
@@ -1177,10 +1178,10 @@ pub const TARGET_OS_UIKITFORMAC = @as(c_int, 0);
 pub const TARGET_OS_UEFI = @as(c_int, 0);
 pub const __APPLE__ = @as(c_int, 1);
 pub const __APPLE_CC__ = @as(c_int, 6000);
-pub const __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ = __helpers.promoteIntLiteral(c_int,
-150000, .decimal);
-pub const __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__ = __helpers.promoteIntLiteral(c_int,
-150000, .decimal);
+pub const __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ =
+__helpers.promoteIntLiteral(c_int, 150000, .decimal);
+pub const __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__ =
+__helpers.promoteIntLiteral(c_int, 150000, .decimal);
 pub const __aarch64__ = @as(c_int, 1);
 pub const __ARM_64BIT_STATE = @as(c_int, 1);
 pub const __ARM_ARCH_ISA_A64 = @as(c_int, 1);

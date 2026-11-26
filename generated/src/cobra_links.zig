@@ -1621,7 +1621,8 @@ __zibra_v5424_ptr.*.breakdest = __zibra_v5408_mycur.*.jmp.*.nxt;
 __zibra_pc = 15; continue :__zibra_machine;
 },
 17 => {
-__zibra_v5424_ptr.*.remem[@bitCast(@as(isize, @intCast(__zibra_v5424_ptr.*.n)))] = __zibra_v5424_ptr.*.breakdest;
+__zibra_v5424_ptr.*.remem[@bitCast(@as(isize, @intCast(__zibra_v5424_ptr.*.n)))] =
+__zibra_v5424_ptr.*.breakdest;
 __zibra_pc = 16; continue :__zibra_machine;
 },
 18 => {
@@ -1664,7 +1665,8 @@ __zibra_v5424_ptr.*.breakdest = __zibra_v5408_mycur.*.jmp.*.nxt;
 __zibra_pc = 27; continue :__zibra_machine;
 },
 29 => {
-__zibra_v5424_ptr.*.remem[@bitCast(@as(isize, @intCast(__zibra_v5424_ptr.*.n)))] = __zibra_v5424_ptr.*.breakdest;
+__zibra_v5424_ptr.*.remem[@bitCast(@as(isize, @intCast(__zibra_v5424_ptr.*.n)))] =
+__zibra_v5424_ptr.*.breakdest;
 __zibra_pc = 28; continue :__zibra_machine;
 },
 30 => {
@@ -2672,7 +2674,8 @@ __zibra_v10036_h += 1;
 __zibra_pc = 39; continue :__zibra_machine;
 },
 41 => {
-scope[@bitCast(@as(isize, @intCast(__zibra_v10043_level)))][@bitCast(@as(isize, @intCast(__zibra_v10036_h)))] = v_recycle(scope[@bitCast(@as(isize, @intCast(__zibra_v10043_level)))][@bitCast(@as(isize, @intCast(__zibra_v10036_h)))]);
+scope[@bitCast(@as(isize, @intCast(__zibra_v10043_level)))][@bitCast(@as(isize, @intCast(__zibra_v10036_h)))] =
+v_recycle(scope[@bitCast(@as(isize, @intCast(__zibra_v10043_level)))][@bitCast(@as(isize, @intCast(__zibra_v10036_h)))]);
 __zibra_pc = 40; continue :__zibra_machine;
 },
 42 => {
@@ -2744,7 +2747,8 @@ __zibra_v10036_h += 1;
 __zibra_pc = 57; continue :__zibra_machine;
 },
 59 => {
-scope[@bitCast(@as(isize, @intCast(__zibra_v10036_h)))] = @ptrCast(@alignCast(emalloc(@sizeOf([*c]V_ref) *% @as(c_ulong, 512), 116)));
+scope[@bitCast(@as(isize, @intCast(__zibra_v10036_h)))] =
+@ptrCast(@alignCast(emalloc(@sizeOf([*c]V_ref) *% @as(c_ulong, 512), 116)));
 __zibra_pc = 58; continue :__zibra_machine;
 },
 60 => {

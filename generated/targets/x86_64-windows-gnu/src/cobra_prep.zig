@@ -5871,7 +5871,8 @@ pub export fn set_ranges(arg_a: [*c]Prim, arg_b: [*c]Prim, arg_who: c_int) void 
         x = a;
         while (i < Ncore) : (i += 1) {
             if (!(tokrange[@bitCast(@as(isize, @intCast(i)))] != null)) {
-                tokrange[@bitCast(@as(isize, @intCast(i)))] = @ptrCast(@alignCast(emalloc(@sizeOf(TokRange), 19)));
+                tokrange[@bitCast(@as(isize, @intCast(i)))] =
+                @ptrCast(@alignCast(emalloc(@sizeOf(TokRange), 19)));
             }
             tokrange[@bitCast(@as(isize, @intCast(i)))].*.seq = i;
             tokrange[@bitCast(@as(isize, @intCast(i)))].*.from = x;
@@ -5999,7 +6000,8 @@ pub export fn Nthreads_set(arg_n: c_int) void {
         {
             i = 0;
             while (i < Ncore) : (i += 1) {
-                Npre[@bitCast(@as(isize, @intCast(i)))] = if (i < N_max) Preproc[@bitCast(@as(isize, @intCast(i)))] else @as([*c]u8,
+                Npre[@bitCast(@as(isize, @intCast(i)))] =
+                if (i < N_max) Preproc[@bitCast(@as(isize, @intCast(i)))] else @as([*c]u8,
                 @constCast(""));
             }
         }
@@ -6069,7 +6071,8 @@ pub fn record_typename(arg_c: [*c]Prim, arg_cid: c_int) callconv(.c) void {
     }) != 0);
     if ((pre[@bitCast(@as(isize, @intCast(cid)))].lex_tps[@bitCast(@as(isize, @intCast(nah)))] != null) and (pre[@bitCast(@as(isize, @intCast(cid)))].lex_tps[@bitCast(@as(isize, @intCast(nah)))].*.level == @as(c_int, level))) {
         n.*.nxt = pre[@bitCast(@as(isize, @intCast(cid)))].lex_tps[@bitCast(@as(isize, @intCast(nah)))].*.lst;
-        pre[@bitCast(@as(isize, @intCast(cid)))].lex_tps[@bitCast(@as(isize, @intCast(nah)))].*.lst = n;
+        pre[@bitCast(@as(isize, @intCast(cid)))].lex_tps[@bitCast(@as(isize, @intCast(nah)))].*.lst =
+        n;
     } else {
         t = @ptrCast(@alignCast(hmalloc(@sizeOf(Typedef), cid, 126)));
         t.*.level = level;
@@ -6137,7 +6140,8 @@ pub fn scope_up(arg_level: c_int, arg_cid: c_int) callconv(.c) void {
         nah = 0;
         while (nah < @as(c_int, 512)) : (nah += 1) {
             while ((pre[@bitCast(@as(isize, @intCast(cid)))].lex_tps[@bitCast(@as(isize, @intCast(nah)))] != null) and (pre[@bitCast(@as(isize, @intCast(cid)))].lex_tps[@bitCast(@as(isize, @intCast(nah)))].*.level > level)) {
-                pre[@bitCast(@as(isize, @intCast(cid)))].lex_tps[@bitCast(@as(isize, @intCast(nah)))] = pre[@bitCast(@as(isize, @intCast(cid)))].lex_tps[@bitCast(@as(isize, @intCast(nah)))].*.up;
+                pre[@bitCast(@as(isize, @intCast(cid)))].lex_tps[@bitCast(@as(isize, @intCast(nah)))] =
+                pre[@bitCast(@as(isize, @intCast(cid)))].lex_tps[@bitCast(@as(isize, @intCast(nah)))].*.up;
             }
         }
     }
@@ -6686,7 +6690,8 @@ pub fn prep_args(arg_f: [*c]const u8, arg_ac: [*c]c_int) callconv(.c) [*c][*c]u8
             }) != null)) {
                 q.* = '\x00';
             }
-            aa[@bitCast(@as(isize, @intCast(n)))] = @ptrCast(@alignCast(emalloc(strlen(@ptrCast(@alignCast(&buf))) +% @as(usize, 1), 111)));
+            aa[@bitCast(@as(isize, @intCast(n)))] =
+            @ptrCast(@alignCast(emalloc(strlen(@ptrCast(@alignCast(&buf))) +% @as(usize, 1), 111)));
             _ = strcpy(aa[@bitCast(@as(isize, @intCast(n)))], @ptrCast(@alignCast(&buf)));
         }
     }

@@ -1205,7 +1205,8 @@ pub export fn cobra_main() void {
     {
         i = 0;
         while (i < Ncore) : (i += 1) {
-            myrange[@bitCast(@as(isize, @intCast(i)))] = @ptrCast(@alignCast(malloc(@sizeOf(MyRange))));
+            myrange[@bitCast(@as(isize, @intCast(i)))] =
+            @ptrCast(@alignCast(malloc(@sizeOf(MyRange))));
             myrange[@bitCast(@as(isize, @intCast(i)))].*.seq = i;
             myrange[@bitCast(@as(isize, @intCast(i)))].*.fct_only = 0;
             myrange[@bitCast(@as(isize, @intCast(i)))].*.file_only = 0;

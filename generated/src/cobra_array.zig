@@ -2287,7 +2287,8 @@ pub export fn ini_arrays() void {
         {
             i = 0;
             while (i < (Ncore + @as(c_int, 1))) : (i += 1) {
-                statstring[@bitCast(@as(isize, @intCast(i)))] = @ptrCast(@alignCast(emalloc(@as(c_ulong, 512) *% @sizeOf(u8), 7)));
+                statstring[@bitCast(@as(isize, @intCast(i)))] =
+                @ptrCast(@alignCast(emalloc(@as(c_ulong, 512) *% @sizeOf(u8), 7)));
             }
         }
     }

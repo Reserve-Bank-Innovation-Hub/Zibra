@@ -3312,7 +3312,8 @@ pub export fn main(arg_argc: c_int, arg_argv: [*c][*c]u8) c_int {
                 }) != 0);
                 counts[@bitCast(@as(isize, @intCast(cnt)))] += 1;
                 if (!(location[@bitCast(@as(isize, @intCast(cnt)))] != null)) {
-                    location[@bitCast(@as(isize, @intCast(cnt)))] = @ptrCast(@alignCast(malloc(strlen(argv[@bitCast(@as(isize, @intCast(i)))]) +% @as(usize, 1))));
+                    location[@bitCast(@as(isize, @intCast(cnt)))] =
+                    @ptrCast(@alignCast(malloc(strlen(argv[@bitCast(@as(isize, @intCast(i)))]) +% @as(usize, 1))));
                     _ = strcpy(location[@bitCast(@as(isize, @intCast(cnt)))],
                     argv[@bitCast(@as(isize, @intCast(i)))]);
                     lno[@bitCast(@as(isize, @intCast(cnt)))] = lnr;

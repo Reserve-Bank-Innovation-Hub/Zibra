@@ -1640,8 +1640,8 @@ pub inline fn __darwin_fd_set(arg__fd: c_int, _p: [*c]struct_fd_set) void {
     _ = &_fd;
     _ = &_p;
     if (__darwin_check_fd_set(_fd, @ptrCast(@alignCast(_p))) != 0) {
-        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] |= @as(__int32_t,
-        @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
+        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] |=
+        @as(__int32_t, @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
     }
 }
 pub inline fn __darwin_fd_clr(arg__fd: c_int, _p: [*c]struct_fd_set) void {
@@ -1649,8 +1649,8 @@ pub inline fn __darwin_fd_clr(arg__fd: c_int, _p: [*c]struct_fd_set) void {
     _ = &_fd;
     _ = &_p;
     if (__darwin_check_fd_set(_fd, @ptrCast(@alignCast(_p))) != 0) {
-        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] &= ~@as(__int32_t,
-        @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
+        _p.*.fds_bits[@as(c_ulong, @bitCast(@as(c_long, _fd))) / (@sizeOf(__int32_t) *% @as(c_ulong, 8))] &=
+        ~@as(__int32_t, @bitCast(@as(c_uint, @truncate(@as(c_ulong, @bitCast(@as(c_long, @as(c_int, 1)))) << @intCast(@as(c_ulong, @bitCast(@as(c_long, _fd))) % (@sizeOf(__int32_t) *% @as(c_ulong, 8)))))));
     }
 }
 pub const suseconds_t = __darwin_suseconds_t;
@@ -2198,7 +2198,8 @@ __zibra_v7604_tt = __zibra_v7539_from.*.bound;
 __zibra_pc = 29; continue :__zibra_machine;
 },
 31 => {
-__zibra_v7652_my.*.t[@bitCast(@as(isize, @intCast(__zibra_v7652_my.*.depth)))] = __zibra_v7539_from.*.bound;
+__zibra_v7652_my.*.t[@bitCast(@as(isize, @intCast(__zibra_v7652_my.*.depth)))] =
+__zibra_v7539_from.*.bound;
 __zibra_pc = 30; continue :__zibra_machine;
 },
 32 => {
@@ -2262,7 +2263,8 @@ __zibra_v7604_tt = __zibra_v7539_from.*.bound;
 __zibra_pc = 47; continue :__zibra_machine;
 },
 49 => {
-__zibra_v7652_my.*.t[@bitCast(@as(isize, @intCast(__zibra_v7652_my.*.depth)))] = __zibra_v7539_from.*.bound;
+__zibra_v7652_my.*.t[@bitCast(@as(isize, @intCast(__zibra_v7652_my.*.depth)))] =
+__zibra_v7539_from.*.bound;
 __zibra_pc = 48; continue :__zibra_machine;
 },
 50 => {
@@ -2284,7 +2286,8 @@ __zibra_v7612_vv = __zibra_v7539_from.*.nxt;
 __zibra_pc = 53; continue :__zibra_machine;
 },
 55 => {
-__zibra_v7652_my.*.v[@bitCast(@as(isize, @intCast(__zibra_v7652_my.*.depth)))] = __zibra_v7539_from.*.nxt;
+__zibra_v7652_my.*.v[@bitCast(@as(isize, @intCast(__zibra_v7652_my.*.depth)))] =
+__zibra_v7539_from.*.nxt;
 __zibra_pc = 54; continue :__zibra_machine;
 },
 56 => {
@@ -2400,7 +2403,8 @@ __zibra_v7620_rr = __zibra_v7604_tt.*.prv;
 __zibra_pc = 85; continue :__zibra_machine;
 },
 87 => {
-__zibra_v7652_my.*.r[@bitCast(@as(isize, @intCast(__zibra_v7652_my.*.depth)))] = __zibra_v7604_tt.*.prv;
+__zibra_v7652_my.*.r[@bitCast(@as(isize, @intCast(__zibra_v7652_my.*.depth)))] =
+__zibra_v7604_tt.*.prv;
 __zibra_pc = 86; continue :__zibra_machine;
 },
 88 => {
@@ -2408,7 +2412,8 @@ __zibra_v7604_tt = __zibra_v7539_from.*.bound;
 __zibra_pc = 87; continue :__zibra_machine;
 },
 89 => {
-__zibra_v7652_my.*.t[@bitCast(@as(isize, @intCast(__zibra_v7652_my.*.depth)))] = __zibra_v7539_from.*.bound;
+__zibra_v7652_my.*.t[@bitCast(@as(isize, @intCast(__zibra_v7652_my.*.depth)))] =
+__zibra_v7539_from.*.bound;
 __zibra_pc = 88; continue :__zibra_machine;
 },
 90 => {
@@ -2441,7 +2446,8 @@ __zibra_v7612_vv = __zibra_v7612_vv.*.jmp;
 __zibra_pc = 96; continue :__zibra_machine;
 },
 98 => {
-__zibra_v7652_my.*.v[@bitCast(@as(isize, @intCast(__zibra_v7652_my.*.depth)))] = __zibra_v7539_from.*.nxt;
+__zibra_v7652_my.*.v[@bitCast(@as(isize, @intCast(__zibra_v7652_my.*.depth)))] =
+__zibra_v7539_from.*.nxt;
 __zibra_pc = 97; continue :__zibra_machine;
 },
 99 => {
@@ -2507,7 +2513,8 @@ __zibra_v7604_tt = __zibra_v7539_from.*.bound;
 __zibra_pc = 114; continue :__zibra_machine;
 },
 116 => {
-__zibra_v7652_my.*.t[@bitCast(@as(isize, @intCast(__zibra_v7652_my.*.depth)))] = __zibra_v7539_from.*.bound;
+__zibra_v7652_my.*.t[@bitCast(@as(isize, @intCast(__zibra_v7652_my.*.depth)))] =
+__zibra_v7539_from.*.bound;
 __zibra_pc = 115; continue :__zibra_machine;
 },
 117 => {
@@ -3212,10 +3219,10 @@ pub const TARGET_OS_UIKITFORMAC = @as(c_int, 0);
 pub const TARGET_OS_UEFI = @as(c_int, 0);
 pub const __APPLE__ = @as(c_int, 1);
 pub const __APPLE_CC__ = @as(c_int, 6000);
-pub const __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ = __helpers.promoteIntLiteral(c_int,
-150000, .decimal);
-pub const __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__ = __helpers.promoteIntLiteral(c_int,
-150000, .decimal);
+pub const __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ =
+__helpers.promoteIntLiteral(c_int, 150000, .decimal);
+pub const __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__ =
+__helpers.promoteIntLiteral(c_int, 150000, .decimal);
 pub const __aarch64__ = @as(c_int, 1);
 pub const __ARM_64BIT_STATE = @as(c_int, 1);
 pub const __ARM_ARCH_ISA_A64 = @as(c_int, 1);

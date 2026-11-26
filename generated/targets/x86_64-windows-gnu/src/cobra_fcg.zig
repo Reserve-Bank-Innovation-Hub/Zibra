@@ -5308,8 +5308,10 @@ pub export fn fct_defs() void {
         {
             i = 0;
             while (i < Ncore) : (i += 1) {
-                flist[@bitCast(@as(isize, @intCast(i)))] = @ptrCast(@alignCast(emalloc(@sizeOf(FHtab), 108)));
-                flist[@bitCast(@as(isize, @intCast(i)))].*.fht = @ptrCast(@alignCast(emalloc(@as(c_ulonglong, 512) *% @sizeOf([*c]FList), 108)));
+                flist[@bitCast(@as(isize, @intCast(i)))] =
+                @ptrCast(@alignCast(emalloc(@sizeOf(FHtab), 108)));
+                flist[@bitCast(@as(isize, @intCast(i)))].*.fht =
+                @ptrCast(@alignCast(emalloc(@as(c_ulonglong, 512) *% @sizeOf([*c]FList), 108)));
             }
         }
         if (Ncore > static_local_maxn.maxn) {

@@ -4302,7 +4302,8 @@ pub fn cwe170_range(arg_from: [*c]Prim, arg_upto: [*c]Prim, arg_cid: c_int) call
         break :blk tmp;
     }) != null)) {
         if (strcmp(mycur.*.txt, "{") == @as(c_int, 0)) {
-            thr[@bitCast(@as(isize, @intCast(cid)))].Curly[@bitCast(@as(isize, @intCast(@as(c_int, mycur.*.curly) + @as(c_int, 1))))] += 1;
+            thr[@bitCast(@as(isize, @intCast(cid)))].Curly[@bitCast(@as(isize, @intCast(@as(c_int, mycur.*.curly) + @as(c_int, 1))))] +=
+            1;
         }
         if (strcmp(mycur.*.txt, "char") == @as(c_int, 0)) {
             mycur = @ptrCast(@alignCast(if (mycur != null) @as(?*anyopaque, @ptrCast(@alignCast(mycur.*.nxt))) else @as(?*anyopaque, null)));

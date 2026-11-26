@@ -512,8 +512,10 @@ pub export fn ini_heap() void {
         {
             i = 0;
             while (i < Ncore) : (i += 1) {
-                heap[@bitCast(@as(isize, @intCast(i)))] = @ptrCast(@alignCast(emalloc(HeapSz *% @sizeOf(u8), 39)));
-                heapsz[@bitCast(@as(isize, @intCast(i)))] = @bitCast(@as(c_uint, @truncate(HeapSz / @sizeOf(usize))));
+                heap[@bitCast(@as(isize, @intCast(i)))] =
+                @ptrCast(@alignCast(emalloc(HeapSz *% @sizeOf(u8), 39)));
+                heapsz[@bitCast(@as(isize, @intCast(i)))] =
+                @bitCast(@as(c_uint, @truncate(HeapSz / @sizeOf(usize))));
             }
         }
         if (Ncore > static_local_maxn.maxn) {
@@ -550,7 +552,8 @@ pub export fn hmalloc(arg_size: usize, ix: c_int, caller: c_int) [*c]usize {
             HeapSz = @as(c_ulong, @bitCast(@as(c_long, @as(c_int, @bitCast(@as(c_uint, @truncate(size))))))) *% @sizeOf(usize);
         }
         heap[@bitCast(@as(isize, @intCast(ix)))] = @ptrCast(@alignCast(emalloc(HeapSz *% @sizeOf(u8), caller)));
-        heapsz[@bitCast(@as(isize, @intCast(ix)))] = @bitCast(@as(c_uint, @truncate(HeapSz / @sizeOf(usize))));
+        heapsz[@bitCast(@as(isize, @intCast(ix)))] =
+        @bitCast(@as(c_uint, @truncate(HeapSz / @sizeOf(usize))));
         unlock_other(ix);
     }
     m = heap[@bitCast(@as(isize, @intCast(ix)))];
@@ -719,9 +722,10 @@ arg_unused_s: [*c]const u8) void {
         }) != 0);
         do_lock(cid, 1);
         _ = gettimeofday(&stop_time[@bitCast(@as(isize, @intCast(cid)))], null);
-        delta_time[@bitCast(@as(isize, @intCast(cid)))] = @floatFromInt(stop_time[@bitCast(@as(isize, @intCast(cid)))].tv_sec - start_time[@bitCast(@as(isize, @intCast(cid)))].tv_sec);
-        delta_time[@bitCast(@as(isize, @intCast(cid)))] += @as(f64,
-        @floatFromInt(stop_time[@bitCast(@as(isize, @intCast(cid)))].tv_usec - start_time[@bitCast(@as(isize, @intCast(cid)))].tv_usec)) / @as(f64,
+        delta_time[@bitCast(@as(isize, @intCast(cid)))] =
+        @floatFromInt(stop_time[@bitCast(@as(isize, @intCast(cid)))].tv_sec - start_time[@bitCast(@as(isize, @intCast(cid)))].tv_sec);
+        delta_time[@bitCast(@as(isize, @intCast(cid)))] +=
+        @as(f64, @floatFromInt(stop_time[@bitCast(@as(isize, @intCast(cid)))].tv_usec - start_time[@bitCast(@as(isize, @intCast(cid)))].tv_usec)) / @as(f64,
         1000000.0);
         {
             if (Ncore > @as(c_int, 1)) {
