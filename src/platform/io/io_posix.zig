@@ -17,6 +17,8 @@ const assert = std.debug.assert;
 const posix = std.posix;
 const system = posix.system;
 
+const buffers = @import("buffer.zig");
+
 /// The name reported by `-verbose` and by `io.describe()`.
 pub const name = "posix";
 
@@ -55,6 +57,8 @@ pub const OpenOptions = struct {
 };
 
 pub fn map_errno(errno: posix.E) Error {
+    assert(errno != .SUCCESS);
+    assert(@backingInt(errno) > 0);
     return switch (errno) {
         .AGAIN => error.WouldBlock,
         .ACCES, .PERM => error.AccessDenied,
@@ -88,6 +92,9 @@ pub const Outcome = union(enum) {
 /// position; null reads from the descriptor's current position (sockets,
 /// pipes, terminals).
 pub fn read(fd: posix.fd_t, offset: ?u64, buffer: []u8) Error!usize {
+    assert(fd >= 0);
+    assert(buffer.len <= buffers.bytes_max_limit);
+    if (offset) |o| assert(o <= @as(u64, std.math.maxInt(posix.off_t)));
     return from_outcome(read_outcome(fd, offset, buffer));
 }
 
@@ -114,6 +121,11 @@ pub fn read_outcome(fd: posix.fd_t, offset: ?u64, buffer: []u8) Outcome {
 /// Writes all of `bytes`, looping over partial writes and retrying `EINTR`.
 /// Returns the number of bytes written, which is always `bytes.len`.
 pub fn write(fd: posix.fd_t, offset: ?u64, bytes: []const u8) Error!usize {
+    assert(fd >= 0);
+    assert(bytes.len <= buffers.bytes_max_limit);
+    if (offset) |o| {
+        assert(o <= @as(u64, std.math.maxInt(posix.off_t)) - @as(u64, @intCast(bytes.len)));
+    }
     return from_outcome(write_outcome(fd, offset, bytes));
 }
 
@@ -155,6 +167,8 @@ fn from_outcome(outcome: Outcome) Error!usize {
 /// Translates the portable options into `openat` flags, with `O_CLOEXEC`.
 /// Shared with the io_uring backend so both paths open a file identically.
 pub fn open_flags(options: OpenOptions) posix.O {
+    assert(options.read or options.write);
+    assert(!options.exclusive or options.create);
     var flags: posix.O = .{ .CLOEXEC = true };
     flags.ACCMODE = if (options.read and options.write)
         .RDWR

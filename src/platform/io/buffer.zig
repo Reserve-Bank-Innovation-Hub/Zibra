@@ -38,10 +38,8 @@ pub fn buffer_type(comptime capacity_max: usize) type {
 fn storage_type(comptime capacity_max: usize) type {
     return struct {
         const Self = @This();
-
         /// The capacity this type enforces, named wherever a length is checked.
         pub const bytes_max: usize = capacity_max;
-
         storage: [capacity_max]u8 = undefined,
         len: usize = 0,
 
@@ -52,7 +50,7 @@ fn storage_type(comptime capacity_max: usize) type {
         }
 
         pub fn capacity(self: *const Self) usize {
-            _ = self;
+            assert(self.len <= bytes_max);
             return bytes_max;
         }
 
@@ -73,6 +71,7 @@ fn storage_type(comptime capacity_max: usize) type {
         }
 
         pub fn is_full(self: *const Self) bool {
+            assert(self.len <= bytes_max);
             return self.len == bytes_max;
         }
 
@@ -91,6 +90,7 @@ fn storage_type(comptime capacity_max: usize) type {
         }
 
         pub fn reset(self: *Self) void {
+            assert(self.len <= bytes_max);
             self.len = 0;
         }
 

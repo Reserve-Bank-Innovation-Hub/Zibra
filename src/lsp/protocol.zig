@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 const std = @import("std");
+const assert = std.debug.assert;
 
 pub const message_bytes_max = 8 * 1024 * 1024;
 
 pub fn receive(reader: *std.Io.Reader, buffer: []u8) !?[]const u8 {
+    assert(buffer.len > 0);
+    assert(reader.seek <= reader.end);
+    assert(reader.end <= reader.buffer.len);
     var length: ?usize = null;
     var header_bytes: usize = 0;
     for (0..64) |_| {
@@ -29,6 +33,7 @@ pub fn receive(reader: *std.Io.Reader, buffer: []u8) !?[]const u8 {
 }
 
 pub fn send(io: std.Io, buffer: []u8, value: anytype) !void {
+    assert(buffer.len > 0);
     var writer = std.Io.Writer.fixed(buffer);
     try std.json.Stringify.value(value, .{}, &writer);
     var header: [64]u8 = undefined;
@@ -38,6 +43,7 @@ pub fn send(io: std.Io, buffer: []u8, value: anytype) !void {
 }
 
 pub fn check_depth(bytes: []const u8) !void {
+    assert(bytes.len <= message_bytes_max);
     var depth: u16 = 0;
     var quoted = false;
     var escaped = false;
@@ -67,16 +73,20 @@ pub fn check_depth(bytes: []const u8) !void {
 }
 
 pub fn get(value: std.json.Value, key: []const u8) !std.json.Value {
+    assert(key.len > 0);
     if (value != .object) return error.InvalidParams;
+    assert(value == .object);
     return value.object.get(key) orelse error.InvalidParams;
 }
 
 pub fn text(value: std.json.Value) ![]const u8 {
     if (value != .string) return error.InvalidParams;
+    assert(value == .string);
     return value.string;
 }
 
 pub fn integer(value: std.json.Value) !i64 {
     if (value != .integer) return error.InvalidParams;
+    assert(value == .integer);
     return value.integer;
 }

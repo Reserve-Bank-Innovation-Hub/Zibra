@@ -1930,11 +1930,14 @@ const zibra_libc = struct {
 //
 // Semantics are the C semantics: bytes compare as unsigned char, `n == 0`
 // compares equal, `strncpy` pads with zeros up to `n`, `strchr(s, 0)` finds the
-// terminator and `strstr` with an empty needle returns the haystack. Nothing
-// checks for a null argument; C passes such a pointer at its own risk.
+// terminator and `strstr` with an empty needle returns the haystack. The C
+// entry points assert non-null arguments; a null pointer is a caller bug, not
+// a case to define. Lengths are not bounded here: a size_t is valid at any
+// value, and an assert that fires on valid input would change behaviour.
 const zb_builtin = @import("builtin");
 const zb_std = @import("std");
 const zb_assert = zb_std.debug.assert;
+const assert = zb_std.debug.assert;
 
 /// Bytes per vector load.
 const zb_lanes = 16;
@@ -2005,6 +2008,7 @@ inline fn zb_order(zb_a: u8, zb_b: u8) c_int {
 
 /// The C `strlen`: the number of bytes before the terminating NUL.
 pub fn zb_strlen(zb_s: [*c]const u8) usize {
+    assert(zb_s != null);
     const zb_p: [*]const u8 = @ptrCast(zb_s);
     var zb_i: usize = 0;
     while (true) {
@@ -2022,6 +2026,8 @@ pub fn zb_strlen(zb_s: [*c]const u8) usize {
 /// The C `strncmp`: at most `zb_n` bytes, unsigned comparison, 0 when equal,
 /// including when `zb_n == 0`.
 pub fn zb_strncmp(zb_a: [*c]const u8, zb_b: [*c]const u8, zb_n: usize) c_int {
+    assert(zb_a != null);
+    assert(zb_b != null);
     const zb_x: [*]const u8 = @ptrCast(zb_a);
     const zb_y: [*]const u8 = @ptrCast(zb_b);
     var zb_i: usize = 0;
@@ -2047,12 +2053,15 @@ pub fn zb_strncmp(zb_a: [*c]const u8, zb_b: [*c]const u8, zb_n: usize) c_int {
 /// The C `strcmp`: compares two C strings as unsigned bytes. Like the Zig
 /// runtime shim it replaced, the result is exactly -1, 0 or 1.
 pub fn zb_strcmp(zb_a: [*c]const u8, zb_b: [*c]const u8) c_int {
+    assert(zb_a != null);
+    assert(zb_b != null);
     return zb_strncmp(zb_a, zb_b, zb_std.math.maxInt(usize));
 }
 
 /// The C `strchr`: the first byte equal to `zb_c` (its low byte, so `0` finds
 /// the terminating NUL) or null.
 pub fn zb_strchr(zb_s: [*c]const u8, zb_c: c_int) [*c]u8 {
+    assert(zb_s != null);
     const zb_p: [*]const u8 = @ptrCast(zb_s);
     const zb_target: u8 = @truncate(@as(c_uint, @bitCast(zb_c)));
     var zb_i: usize = 0;
@@ -2087,6 +2096,8 @@ fn zb_matches(zb_hay: [*]const u8, zb_pin: [*]const u8, zb_at: usize, zb_len: us
 /// The C `strstr`: the first occurrence of `zb_pin` in `zb_hay`, or null. An
 /// empty needle returns the haystack, as in C.
 pub fn zb_strstr(zb_hay_c: [*c]const u8, zb_pin_c: [*c]const u8) [*c]u8 {
+    assert(zb_hay_c != null);
+    assert(zb_pin_c != null);
     const zb_hay: [*]const u8 = @ptrCast(zb_hay_c);
     const zb_pin: [*]const u8 = @ptrCast(zb_pin_c);
     const zb_first_byte = zb_pin[0];
@@ -2121,6 +2132,8 @@ pub fn zb_strstr(zb_hay_c: [*c]const u8, zb_pin_c: [*c]const u8) [*c]u8 {
 /// rest of `zb_dest[0..zb_n]` when `zb_src` ends first. No terminator is
 /// written when `zb_src` is at least `zb_n` bytes long.
 pub fn zb_strncpy(zb_dest: [*c]u8, zb_src: [*c]const u8, zb_n: usize) [*c]u8 {
+    assert(zb_dest != null);
+    assert(zb_src != null);
     const zb_d: [*]u8 = @ptrCast(zb_dest);
     const zb_s: [*]const u8 = @ptrCast(zb_src);
     var zb_i: usize = 0;

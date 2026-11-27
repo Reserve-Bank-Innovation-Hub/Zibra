@@ -96,6 +96,7 @@ pub const Row = struct {
 pub const max_rows = 256;
 
 pub fn parseKeywordTable(source: []const u8, rows: *[max_rows]Row) !usize {
+    assert(source.len <= 64 * 1024 * 1024);
     const marker = "c_name[] = {";
     const start = std.mem.indexOf(u8, source, marker) orelse
         return error.KeywordTableMissing;
@@ -157,6 +158,7 @@ fn parseTags(column: []const u8) !Tags {
 }
 
 pub fn parseDirectiveTable(source: []const u8, names: *[max_rows][]const u8) !usize {
+    assert(source.len <= 64 * 1024 * 1024);
     const marker = "directive[] = {";
     const start = std.mem.indexOf(u8, source, marker) orelse
         return error.DirectiveTableMissing;
@@ -198,6 +200,8 @@ pub fn collectClasses(
     found: *[max_classes][]const u8,
     count: *usize,
 ) !void {
+    assert(source.len <= 64 * 1024 * 1024);
+    assert(count.* <= found.len);
     var lines = std.mem.splitScalar(u8, source, '\n');
     while (lines.next()) |line| {
         const trimmed = std.mem.trim(u8, line, " \t\r");

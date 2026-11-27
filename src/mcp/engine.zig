@@ -142,6 +142,7 @@ fn path_flag(language: ?Language, path: []const u8) ?[]const u8 {
 /// The language's token-map flag without a file behind it, for listings and
 /// descriptions. Per-extension nuance needs a path: see `path_flag`.
 pub fn language_flag(language: Language) ?[]const u8 {
+    assert(language.name.len > 0);
     const descriptor = advisory.lookup(language.name) orelse return null;
     return lang.engineFlag(descriptor);
 }

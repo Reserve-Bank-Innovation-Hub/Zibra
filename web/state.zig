@@ -45,10 +45,12 @@ pub const File = struct {
 
     /// The caveats this file's language reports; never used to filter results.
     pub fn advisories(file: File) []const core.Advisory {
+        assert(file.name.len > 0);
         return file.language.advisories;
     }
 
     pub fn line_count(file: File) usize {
+        assert(file.source.len <= engine.max_stdout);
         if (file.source.len == 0) return 1;
         var lines: usize = 0;
         for (file.source) |byte| {
@@ -65,6 +67,7 @@ pub const SetOrigin = enum { defined, file, operation };
 pub const SetOp = enum { set_union, set_difference, set_intersection };
 
 pub fn symbol(op: SetOp) []const u8 {
+    assert(@backingInt(op) <= @backingInt(SetOp.set_intersection));
     return switch (op) {
         .set_union => "+",
         .set_difference => "-",
@@ -73,6 +76,7 @@ pub fn symbol(op: SetOp) []const u8 {
 }
 
 pub fn parse_op(text: []const u8) ?SetOp {
+    assert(text.len <= engine.max_stdout);
     if (std.mem.eql(u8, text, "+") or std.mem.eql(u8, text, "union")) return .set_union;
     if (std.mem.eql(u8, text, "-") or std.mem.eql(u8, text, "difference")) return .set_difference;
     if (std.mem.eql(u8, text, "&") or std.mem.eql(u8, text, "intersection"))
@@ -119,6 +123,7 @@ pub const App = struct {
     current: ?[]const u8 = null,
 
     pub fn init(context: std.process.Init, engine_override: ?[]const u8) !App {
+        if (engine_override) |path| assert(path.len > 0);
         return .{
             .allocator = context.gpa,
             .engine = try engine.Engine.init(context, engine_override),
@@ -126,6 +131,9 @@ pub const App = struct {
     }
 
     pub fn deinit(app: *App) void {
+        assert(app.files.items.len <= app.files.capacity);
+        assert(app.patterns.items.len <= app.patterns.capacity);
+        assert(app.history.items.len <= app.history.capacity);
         app.engine.deinit();
         app.files.deinit(app.allocator);
         app.patterns.deinit(app.allocator);
@@ -133,6 +141,7 @@ pub const App = struct {
     }
 
     pub fn find_file(app: *App, name: []const u8) ?*File {
+        assert(name.len <= engine.max_stdout);
         for (app.files.items) |*file| {
             if (std.mem.eql(u8, file.name, name)) return file;
         }
@@ -173,6 +182,8 @@ pub const App = struct {
     }
 
     pub fn record(app: *App, command: []const u8) !void {
+        assert(app.history.items.len <= history_max);
+        assert(command.len <= engine.max_stdout);
         if (command.len == 0) return;
         if (app.history.items.len == history_max) {
             _ = app.history.orderedRemove(0);
@@ -181,10 +192,12 @@ pub const App = struct {
     }
 
     pub fn set_results(app: *App, text: []const u8) !void {
+        assert(text.len <= engine.max_stdout);
         app.results = try app.allocator.dupe(u8, text);
     }
 
     pub fn find_pattern(app: *App, name: []const u8) ?*PatternSet {
+        assert(name.len <= engine.max_stdout);
         for (app.patterns.items) |*set| {
             if (std.mem.eql(u8, set.name, name)) return set;
         }
@@ -253,16 +266,21 @@ pub const App = struct {
     }
 
     pub fn restore(app: *App, name: []const u8, saved: ?PatternSet) void {
+        assert(name.len <= engine.max_stdout);
+        if (saved) |set| assert(engine.valid_set_name(set.name));
         _ = app.delete_pattern(name);
         if (saved) |set| app.patterns.append(app.allocator, set) catch {};
     }
 
     pub fn retitle(app: *App, name: []const u8, title: []const u8) !void {
+        assert(name.len <= engine.max_stdout);
+        assert(title.len <= engine.max_stdout);
         const set = app.find_pattern(name) orelse return error.UnknownSet;
         set.title = try app.allocator.dupe(u8, if (title.len > 0) title else name);
     }
 
     pub fn delete_pattern(app: *App, name: []const u8) bool {
+        assert(name.len <= engine.max_stdout);
         for (app.patterns.items, 0..) |set, index| {
             if (!std.mem.eql(u8, set.name, name)) continue;
             _ = app.patterns.orderedRemove(index);
@@ -279,6 +297,7 @@ pub const App = struct {
         name: []const u8,
         view: engine.View,
     ) ![]const u8 {
+        assert(name.len <= engine.max_stdout);
         if (app.find_pattern(name) == null) return error.UnknownSet;
         var list: std.ArrayListUnmanaged(u8) = .empty;
         errdefer list.deinit(allocator);
@@ -295,6 +314,7 @@ pub const App = struct {
     }
 
     pub fn export_patterns(app: *App, allocator: std.mem.Allocator) ![]const u8 {
+        assert(app.patterns.items.len <= app.patterns.capacity);
         var list: std.ArrayListUnmanaged(u8) = .empty;
         errdefer list.deinit(allocator);
         for (app.patterns.items) |set| {
@@ -311,6 +331,7 @@ pub const App = struct {
     }
 
     pub fn export_history(app: *App, allocator: std.mem.Allocator) ![]const u8 {
+        assert(app.history.items.len <= history_max);
         var list: std.ArrayListUnmanaged(u8) = .empty;
         errdefer list.deinit(allocator);
         for (app.history.items) |command| {
@@ -352,6 +373,7 @@ pub const ParsedPattern = struct {
 /// `pe <name>: <pattern>`, `ps caption <name> <title>` and the set operation
 /// form `ps <target> = <lhs> <op> <rhs>`.
 pub fn parse_pattern_line(line: []const u8) ?ParsedPattern {
+    assert(line.len <= engine.max_stdout);
     const text = std.mem.trim(u8, line, " \t\r");
     if (text.len == 0 or text[0] == '#') return null;
     if (std.mem.startsWith(u8, text, "pe ")) return parse_definition(text["pe ".len..]);

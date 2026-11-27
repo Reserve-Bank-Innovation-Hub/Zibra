@@ -80,6 +80,8 @@ pub const Invocation = struct {
     script: ?[]u8 = null,
 
     pub fn deinit(invocation: Invocation, gpa: std.mem.Allocator) void {
+        assert(invocation.arguments.len >= 4);
+        assert(invocation.script == null or invocation.script.?.len > 0);
         gpa.free(invocation.arguments);
         if (invocation.script) |script| gpa.free(script);
     }

@@ -44,10 +44,12 @@ pub fn unlock_deinit(self: *StaticAllocator) void {
 }
 
 pub fn is_static(self: *const StaticAllocator) bool {
+    assert(self.state == .init or self.state == .static_ or self.state == .deinit);
     return self.state == .static_;
 }
 
 pub fn allocator(self: *StaticAllocator) mem.Allocator {
+    assert(self.state == .init or self.state == .static_ or self.state == .deinit);
     return .{ .ptr = self, .vtable = &vtable };
 }
 

@@ -47,6 +47,7 @@ pub fn main(init: std.process.Init) !void {
 /// already consumed the `mcp` word, so the standalone `zibra-mcp` binary and
 /// the subcommand share one implementation.
 pub fn run(init: std.process.Init, args: []const []const u8) !void {
+    assert(args.len <= argv_max);
     if (args.len > argv_max) return error.TooManyArguments;
     var options: Options = .{};
     options.parse(args) catch {

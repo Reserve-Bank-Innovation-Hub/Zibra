@@ -72,6 +72,7 @@ pub const View = enum {
     /// Accepts the API spellings `tokens`, `context`, `marked`, `json` and the
     /// script spelling `raw` (the old web enum), nothing else.
     pub fn parse(text: []const u8) ?View {
+        assert(text.len <= 64);
         if (std.mem.eql(u8, text, "raw")) return .none;
         const found = std.meta.stringToEnum(View, text) orelse return null;
         if (found == .none) return null;
@@ -82,6 +83,7 @@ pub const View = enum {
 /// The view command appended to a `command` script, exactly as the GUI's
 /// `changeformat 0..3` selects it. Empty for `none`.
 pub fn viewCommands(view: View) []const u8 {
+    assert(@backingInt(view) < @typeInfo(View).@"enum".field_names.len);
     return switch (view) {
         // View.. Tokens:  changeformat 0 -> mode tok + default command `l`
         .tokens => "mode tok; l",
@@ -131,6 +133,11 @@ pub const Response = struct {
     advisories: []const Advisory,
 
     pub fn deinit(response: *const Response, gpa: std.mem.Allocator) void {
+        assert(response.stderr_bytes == response.stderr.len);
+        // Items are derived by splitting the engine output, so they can never
+        // outnumber the bytes that produced them.
+        assert(response.items.len <= response.stdout.len + 1);
+        assert(response.diagnostics.len <= response.stderr.len + 1);
         for (response.items) |item| gpa.free(item.text);
         for (response.diagnostics) |diagnostic| gpa.free(diagnostic.message);
         gpa.free(response.items);
@@ -187,6 +194,7 @@ pub const Request = union(enum) {
     /// The language the request names, if any. Requests that name none are
     /// left to the engine's defaults and report no advisories.
     pub fn language(request: Request) ?[]const u8 {
+        assert(@backingInt(request) < @typeInfo(Request).@"union".field_names.len);
         return switch (request) {
             .analyze => |analyze| analyze.language,
             .command => |command| command.language,
@@ -276,6 +284,8 @@ pub const Outcome = struct {
     owns_output: bool = false,
 
     pub fn deinit(outcome: *const Outcome, gpa: std.mem.Allocator) void {
+        assert(outcome.stdout.len <= 64 * 1024 * 1024);
+        assert(outcome.stderr.len <= 64 * 1024 * 1024);
         if (!outcome.owns_output) return;
         gpa.free(outcome.stdout);
         gpa.free(outcome.stderr);
@@ -366,16 +376,17 @@ pub const Core = struct {
     /// Advisories for a language spelling, for adapters that enumerate
     /// metadata. Static data; empty for an unknown language.
     pub fn advisories(core: *const Core, language: []const u8) []const Advisory {
-        _ = core;
+        assert(core.config.item_max > 0);
+        assert(language.len <= 64);
         return lang.for_language(language);
     }
 
     pub fn deinit(core: *Core) void {
+        assert(core.config.item_max > 0);
         // Results belong to the caller and nothing is retained between
         // requests, so the core holds no memory to release today. The method
         // exists so that the inlined engine can own state without changing
         // any adapter.
-        _ = core;
     }
 };
 

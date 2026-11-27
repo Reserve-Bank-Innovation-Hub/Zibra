@@ -94,6 +94,7 @@ pub fn byName(name: []const u8) ?*const Language {
 /// compared case-insensitively; null if none. Extensions never collide: the
 /// registry test enforces uniqueness.
 pub fn byExtension(extension: []const u8) ?*const Language {
+    assert(extension.len <= std.fs.max_path_bytes);
     const stripped = if (std.mem.startsWith(u8, extension, "."))
         extension[1..]
     else
@@ -106,6 +107,8 @@ pub fn byExtension(extension: []const u8) ?*const Language {
 
 /// The Tiger Style ruleset this language selects, or null when it has none.
 pub fn tigerStyleRuleset(language: *const Language) ?[]const u8 {
+    assert(language.name.len > 0);
+    assert(language.name.len < 256);
     if (language.tiger_style_ruleset.len == 0) return null;
     return language.tiger_style_ruleset;
 }

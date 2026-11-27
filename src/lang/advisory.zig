@@ -60,6 +60,7 @@ pub fn lookup(name: []const u8) ?*const language.Language {
 /// The advisories for `name`, in descriptor order. Unknown languages have none:
 /// an unknown language is a registry question, not a caveat to invent.
 pub fn for_language(name: []const u8) []const Advisory {
+    assert(name.len <= std.fs.max_path_bytes);
     const found = lookup(name) orelse return &.{};
     return found.advisories;
 }
@@ -74,6 +75,8 @@ pub const known_rulesets = [_][]const u8{
 };
 
 pub fn for_ruleset(name: []const u8, ruleset: []const u8) []const Advisory {
+    assert(name.len <= std.fs.max_path_bytes);
+    assert(ruleset.len <= std.fs.max_path_bytes);
     const found = lookup(name) orelse return &.{};
     if (!is_known_ruleset(ruleset)) return found.advisories;
     // Returned by value so the slice borrows the caller's stack frame; front

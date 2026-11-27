@@ -117,6 +117,7 @@ comptime {
 }
 
 pub fn find_check(id: []const u8) ?Check {
+    assert(id.len <= max_stdout);
     for (checks) |check| if (std.mem.eql(u8, check.id, id)) return check;
     return null;
 }
@@ -124,6 +125,7 @@ pub fn find_check(id: []const u8) ?Check {
 /// Names are embedded in a Cobra command script, so only identifier-shaped
 /// text is accepted; this also keeps `with .txt == <name>` unambiguous.
 pub fn valid_name(name: []const u8) bool {
+    assert(name.len <= max_stdout);
     if (name.len == 0 or name.len > max_name) return false;
     for (name, 0..) |byte, index| {
         if (std.ascii.isAlphabetic(byte) or byte == '_') continue;
@@ -148,10 +150,12 @@ pub fn analysis(check: Check, name: []const u8, allocator: std.mem.Allocator) ![
 /// pattern must survive the command-line splitter (`;` is a separator, `#`
 /// starts a comment and newlines end the script).
 pub fn valid_set_name(name: []const u8) bool {
+    assert(name.len <= max_stdout);
     return valid_name(name);
 }
 
 pub fn valid_pattern(pattern: []const u8) bool {
+    assert(pattern.len <= max_stdout);
     if (pattern.len == 0 or pattern.len > max_analysis) return false;
     for (pattern, 0..) |byte, index| {
         if (byte == '\r' or byte == '\n' or byte == 0) return false;
@@ -185,6 +189,7 @@ pub const Output = struct {
     advisories: []const Advisory,
 
     pub fn deinit(output: Output) void {
+        assert(output.response.stderr_bytes == output.response.stderr.len);
         output.response.deinit(output.gpa);
     }
 };
@@ -206,6 +211,7 @@ pub const Engine = struct {
     directory_path: []const u8,
 
     pub fn init(context: std.process.Init, engine_override: ?[]const u8) !Engine {
+        if (engine_override) |path| assert(path.len > 0);
         const allocator = context.arena.allocator();
         const executable_directory = try std.process.executableDirPathAlloc(context.io, allocator);
         const executable = engine_override orelse try std.fs.path.join(allocator, &.{
@@ -243,6 +249,8 @@ pub const Engine = struct {
     }
 
     pub fn deinit(engine: *Engine) void {
+        assert(engine.directory_path.len > 0);
+        assert(engine.rules == null or engine.rules.?.len > 0);
         engine.instance.deinit();
         engine.environment.deinit();
         engine.arena.destroy(engine.environment);
@@ -259,6 +267,8 @@ pub const Engine = struct {
         name: []const u8,
         source: []const u8,
     ) ![]const u8 {
+        assert(name.len <= max_stdout);
+        assert(source.len <= max_stdout);
         const safe = try sanitize_name(allocator, name);
         const file = try engine.directory.createFile(engine.io, safe, .{
             .permissions = if (builtin.os.tag == .windows) .default_file else .fromMode(0o600),
@@ -328,6 +338,7 @@ fn exists(io: std.Io, path: []const u8) bool {
 }
 
 pub fn sanitize_name(allocator: std.mem.Allocator, name: []const u8) ![]const u8 {
+    assert(name.len <= max_stdout);
     const base = std.fs.path.basename(name);
     if (base.len == 0) return allocator.dupe(u8, "input");
     const safe = try allocator.alloc(u8, base.len);
@@ -341,6 +352,7 @@ pub fn sanitize_name(allocator: std.mem.Allocator, name: []const u8) ![]const u8
 /// Cobra's JSON view writes comma-less objects (`{ ... }\n  { ... }`), so the
 /// text is split on brace boundaries and each object parsed on its own.
 pub fn parse_matches(allocator: std.mem.Allocator, text: []const u8) ![]Match {
+    assert(text.len <= max_stdout);
     var matches: std.ArrayListUnmanaged(Match) = .empty;
     errdefer matches.deinit(allocator);
     var start: ?usize = null;

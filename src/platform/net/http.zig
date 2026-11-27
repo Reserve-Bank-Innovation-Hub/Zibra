@@ -48,12 +48,16 @@ pub const Status = enum(u16) {
     version_not_supported = 505,
 
     pub fn code(status: Status) u16 {
+        assert(@backingInt(status) >= @backingInt(Status.ok));
+        assert(@backingInt(status) <= @backingInt(Status.version_not_supported));
         return @backingInt(status);
     }
 
     /// The reason phrase sent on the status line. Fixed strings only: the
     /// response bytes a test compares must not depend on locale or input.
     pub fn reason(status: Status) []const u8 {
+        assert(@backingInt(status) >= @backingInt(Status.ok));
+        assert(@backingInt(status) <= @backingInt(Status.version_not_supported));
         return switch (status) {
             .ok => "OK",
             .no_content => "No Content",
@@ -108,6 +112,8 @@ pub const Storage = struct {
     count: usize = 0,
 
     pub fn reset(storage: *Storage) void {
+        assert(storage.count <= headers_max);
+        assert(storage.count <= storage.headers.len);
         storage.count = 0;
     }
 };

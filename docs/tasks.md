@@ -215,9 +215,10 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
 - [x] **Input-validation gate** (`TIGER_STYLE.md` §Codebase structure "Every function validates its
       own inputs"): `tools/tiger_style_scan.zig` gained an `unvalidated` count — public functions
       that take parameters and contain no assertion — and a `--gate` mode that exits 1. Wired as
-      `zig build style-gate`. Baseline on the authored tree: `unvalidated=118`. Being driven to
-      zero by area (src/lang, src/lsp, src/platform+src/workers, web+tools, src/core+mcp+stdx).
-      Attach to `test` once the count reaches zero.
+      `zig build style-gate`. Baseline on the authored tree: `unvalidated=118`; all five areas
+      (`src/lang`, `src/lsp`, `src/platform`+`src/workers`, `web`+`tools`, `src/core`+`src/mcp`+
+      `src/stdx`) are now at zero. The gate is attached to `test`; a tautological null check on a
+      Zig pointer does not count — the check must be about the argument's contents.
 - [ ] Generated engine still violates the Tiger Style numeric rules. Measured on the current
       tree with `tools/tiger_style_scan.zig`:
       `reference/generated/src` → `funcs=1031 over_len=85 low_assert=876`;

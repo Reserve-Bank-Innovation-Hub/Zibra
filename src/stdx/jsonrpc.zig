@@ -42,6 +42,7 @@ pub const Id = union(enum) {
 
     /// Returns null for a JSON `null` id, which is a request without an id.
     pub fn from_value(value: std.json.Value) error{InvalidRequest}!?Id {
+        assert(@backingInt(value) < @typeInfo(std.json.Value).@"union".field_names.len);
         return switch (value) {
             .null => null,
             .integer => |number| .{ .integer = number },
@@ -183,6 +184,7 @@ pub fn write_message(writer: *std.Io.Writer, value: anytype) !void {
 /// Writes `{"jsonrpc":"2.0","id":<id>,"result":<value>}` for any typed value,
 /// so handlers do not have to build `std.json.Value` trees for fixed shapes.
 pub fn write_result(writer: *std.Io.Writer, id: ?Id, value: anytype) !void {
+    assert(@TypeOf(value) != void);
     var stringify: std.json.Stringify = .{ .writer = writer };
     try stringify.beginObject();
     try stringify.objectField("jsonrpc");

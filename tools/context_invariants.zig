@@ -311,6 +311,7 @@ pub fn expected(path: []const u8) usize {
 
 /// Lower bound of the documented domain. Most domains start at zero.
 pub fn lower_text(bound: Bound) []const u8 {
+    assert(@backingInt(bound) <= @backingInt(Bound.program_rules));
     return switch (bound) {
         .program_rules => "1",
         else => "0",

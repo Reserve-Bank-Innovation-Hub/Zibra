@@ -78,6 +78,7 @@ pub const Rule = enum {
     unsafe_call,
 
     pub fn category(rule: Rule) Category {
+        assert(@backingInt(rule) < @typeInfo(Rule).@"enum".field_names.len);
         return switch (rule) {
             .allocation, .unsafe_call => .memory,
             .assertions => .assertions,
@@ -88,6 +89,7 @@ pub const Rule = enum {
     }
 
     pub fn message(rule: Rule) []const u8 {
+        assert(@backingInt(rule) < @typeInfo(Rule).@"enum".field_names.len);
         return switch (rule) {
             .allocation => "Review allocation lifetime: reserve memory during initialization.",
             .assertions => "Review function invariants: fewer than two direct assertions.",
@@ -129,6 +131,7 @@ pub const Document = struct {
     advisory_reported: bool = false,
 
     pub fn uri_slice(document: *const Document) []const u8 {
+        assert(document.uri_len <= uri_bytes_max);
         return document.uri[0..document.uri_len];
     }
 
@@ -196,6 +199,7 @@ pub const Store = struct {
     mode: Mode = .human,
 
     pub fn find_document(store: *const Store, uri: []const u8) ?u16 {
+        assert(uri.len <= uri_bytes_max);
         for (&store.documents, 0..) |*document, index| {
             if (document.used and std.mem.eql(u8, document.uri_slice(), uri))
                 return @intCast(index);
@@ -204,7 +208,9 @@ pub const Store = struct {
     }
 
     pub fn document_index(store: *Store, uri: []const u8) !u16 {
+        assert(store.documents.len > 0);
         if (uri.len == 0 or uri.len > uri_bytes_max) return error.InvalidUri;
+        assert(uri.len <= uri_bytes_max);
         var unused: ?u16 = null;
         for (&store.documents, 0..) |*document, index| {
             if (document.used) {
@@ -302,6 +308,7 @@ pub const Store = struct {
     }
 
     pub fn visible(store: *const Store, finding: Finding) bool {
+        assert(store.batch_len <= store.batch.len);
         if (store.mode == .agentic) return true;
         for (store.batch[0..store.batch_len]) |identity| {
             if (identity == finding.identity) return true;
@@ -335,6 +342,7 @@ fn finding_identity(document: *const Document, line: u32, rule: Rule) u64 {
 }
 
 pub fn source_line(source: []const u8, wanted: u32) []const u8 {
+    assert(source.len <= source_bytes_max);
     var lines = std.mem.splitScalar(u8, source, '\n');
     for (0..source.len + 1) |index| {
         const line = lines.next() orelse return "";
@@ -344,6 +352,7 @@ pub fn source_line(source: []const u8, wanted: u32) []const u8 {
 }
 
 pub fn utf16_length(source: []const u8) u32 {
+    assert(source.len <= source_bytes_max);
     var view = std.unicode.Utf8View.init(source) catch return 0;
     var iterator = view.iterator();
     var length: u32 = 0;

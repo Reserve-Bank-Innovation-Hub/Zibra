@@ -29,6 +29,7 @@
 
 const std = @import("std");
 const builtin = @import("builtin");
+const assert = std.debug.assert;
 const model = @import("model.zig");
 const rules = @import("rules.zig");
 const lang = @import("front").lang;
@@ -62,6 +63,7 @@ pub const Backend = struct {
     environment: *std.process.Environ.Map,
 
     pub fn init(context: std.process.Init, engine_override: ?[]const u8) !Backend {
+        assert(engine_override == null or engine_override.?.len > 0);
         const allocator = context.arena.allocator();
         const executable_directory = try std.process.executableDirPathAlloc(context.io, allocator);
         const engine = engine_override orelse try std.fs.path.join(allocator, &.{
@@ -100,6 +102,7 @@ pub const Backend = struct {
     }
 
     pub fn deinit(backend: *Backend) void {
+        assert(backend.directory_path.len > 0);
         for ([_][]const u8{ input_name, script_name }) |name| {
             backend.directory.deleteFile(backend.io, name) catch |err| {
                 if (err != error.FileNotFound)
@@ -120,6 +123,8 @@ pub const Backend = struct {
         index: u16,
         allocator: std.mem.Allocator,
     ) !void {
+        assert(index < model.document_max);
+        assert(store.documents[index].used);
         const language = store.documents[index].language;
         // The engine reads the copy as `input.c`; the token map is the
         // document's own, so `.mm` (Objective-C++) gets `-C++` and `.m` keeps

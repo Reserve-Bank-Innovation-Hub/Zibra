@@ -89,7 +89,12 @@ Three plan corrections come out of it:
      generated symbols they replace, measured inclusively on a corpus that
      exercises the unit; and
    - **the unit must be smaller or clearer per the structure rules**, not merely
-     equal in cost.
+     equal in cost; and
+   - **cost reductions must come from the algorithm or the structure, never from
+     deleting assertions.** Every function validates its own inputs at entry
+     (`TIGER_STYLE.md` §Codebase structure); a stream that removes a check to
+     lower Ir is rejected, and the measured cost of the checks is recorded
+     instead.
    A stream that regresses its own symbols is reverted. Whole-program Ir is
    recorded in `docs/perf/results.md` as information, never as a pass/fail gate,
    and any whole-program delta is attributed to a named symbol before it is

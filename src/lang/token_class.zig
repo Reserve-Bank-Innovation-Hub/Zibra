@@ -80,12 +80,14 @@ pub const TokenClass = enum {
 
     /// The exact bytes printed for this class in `-tok`, JSON and rules.
     pub fn wire(self: TokenClass) []const u8 {
+        assert(@backingInt(self) < all.len);
         return text(self);
     }
 
     /// True when the pinned lexer/preprocessor can actually produce this
     /// class; false only for the three accepted-but-unused names.
     pub fn emitted(self: TokenClass) bool {
+        assert(@backingInt(self) < all.len);
         return switch (self) {
             .@"if", .@"else", .elif => false,
             else => true,
@@ -99,6 +101,7 @@ pub const all = std.enums.values(TokenClass);
 
 /// The wire spelling of `class`; never allocated, never formatted.
 pub fn text(class: TokenClass) []const u8 {
+    assert(@backingInt(class) < all.len);
     return switch (class) {
         .key => "key",
         .type => "type",
@@ -126,6 +129,7 @@ pub fn text(class: TokenClass) []const u8 {
 
 /// Inverse of `text`; null for any string that is not a class.
 pub fn fromText(class: []const u8) ?TokenClass {
+    assert(class.len <= std.fs.max_path_bytes);
     for (all) |candidate| {
         if (std.mem.eql(u8, text(candidate), class)) return candidate;
     }

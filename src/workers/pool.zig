@@ -149,20 +149,28 @@ pub const Pool = struct {
     }
 
     pub fn thread_count(pool: *const Pool) u16 {
+        assert(pool.threads.len > 0);
+        assert(pool.threads.len <= threads_max);
         return @intCast(pool.threads.len);
     }
 
     pub fn queue_capacity(pool: *const Pool) usize {
+        assert(pool.queue.len > 0);
+        assert(pool.queue.len <= queue_capacity_max);
         return pool.queue.len;
     }
 
     /// Ranges submitted and not yet finished. Reads the wait group, so it
     /// counts work in the queue and work running.
     pub fn pending(pool: *const Pool) u32 {
+        assert(pool.queue.len > 0);
+        assert(pool.threads.len > 0);
         return pool.wait_group.count();
     }
 
     pub fn completed_count(pool: *const Pool) u64 {
+        assert(pool.queue.len > 0);
+        assert(pool.threads.len > 0);
         return pool.completed.load(.acquire);
     }
 
@@ -170,6 +178,9 @@ pub const Pool = struct {
     /// registered and the wait-group counter is raised inside one critical
     /// section, before any worker can see them.
     pub fn submit(pool: *Pool, task: Task) Error!void {
+        assert(task.first <= task.last);
+        assert(pool.queue.len > 0);
+        assert(pool.threads.len > 0);
         try pool.submit_range(&[_]Task{task});
     }
 
@@ -276,6 +287,8 @@ pub const WaitGroup = struct {
     }
 
     pub fn wait(group: *WaitGroup) void {
+        assert(@intFromPtr(group) % @alignOf(WaitGroup) == 0);
+        assert(@intFromPtr(&group.pending) % @alignOf(std.atomic.Value(u32)) == 0);
         while (true) {
             const outstanding = group.pending.load(.acquire);
             if (outstanding == 0) return;
@@ -284,6 +297,8 @@ pub const WaitGroup = struct {
     }
 
     pub fn count(group: *const WaitGroup) u32 {
+        assert(@intFromPtr(group) % @alignOf(WaitGroup) == 0);
+        assert(@intFromPtr(&group.pending) % @alignOf(std.atomic.Value(u32)) == 0);
         return group.pending.load(.acquire);
     }
 };
@@ -296,6 +311,8 @@ pub const Mutex = struct {
     const State = enum(u32) { unlocked, locked_once, contended };
 
     pub fn lock(mutex: *Mutex) void {
+        assert(@intFromPtr(mutex) % @alignOf(Mutex) == 0);
+        assert(@intFromPtr(&mutex.state) % @alignOf(std.atomic.Value(u32)) == 0);
         if (mutex.state.cmpxchgStrong(
             @backingInt(State.unlocked),
             @backingInt(State.locked_once),
@@ -313,6 +330,8 @@ pub const Mutex = struct {
     }
 
     pub fn unlock(mutex: *Mutex) void {
+        assert(@intFromPtr(mutex) % @alignOf(Mutex) == 0);
+        assert(@intFromPtr(&mutex.state) % @alignOf(std.atomic.Value(u32)) == 0);
         switch (mutex.state.swap(@backingInt(State.unlocked), .release)) {
             @backingInt(State.unlocked) => unreachable, // unlocked twice
             @backingInt(State.locked_once) => {},
@@ -346,10 +365,14 @@ pub const Condition = struct {
     }
 
     pub fn signal(condition: *Condition) void {
+        assert(@intFromPtr(condition) % @alignOf(Condition) == 0);
+        assert(@intFromPtr(&condition.signals) % @alignOf(std.atomic.Value(u32)) == 0);
         condition.signal_n(1);
     }
 
     pub fn signal_n(condition: *Condition, count: u32) void {
+        assert(@intFromPtr(condition) % @alignOf(Condition) == 0);
+        assert(@intFromPtr(&condition.signals) % @alignOf(std.atomic.Value(u32)) == 0);
         if (count == 0) return;
         if (condition.waiting.load(.seq_cst) == 0) return; // nobody to wake
         _ = condition.signals.fetchAdd(count, .seq_cst);
@@ -357,6 +380,8 @@ pub const Condition = struct {
     }
 
     pub fn broadcast(condition: *Condition) void {
+        assert(@intFromPtr(condition) % @alignOf(Condition) == 0);
+        assert(@intFromPtr(&condition.signals) % @alignOf(std.atomic.Value(u32)) == 0);
         const count = condition.waiting.load(.seq_cst);
         if (count == 0) return;
         _ = condition.signals.fetchAdd(count, .seq_cst);

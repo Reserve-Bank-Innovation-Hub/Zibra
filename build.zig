@@ -77,18 +77,16 @@ pub fn build(b: *std.Build) void {
     const tool_zig_help = "Zig executable used for translation-tool unit tests";
     const tool_zig = b.option([]const u8, "tool-zig", tool_zig_help) orelse b.graph.zig_exe;
     add_tools_step(b, test_step, tool_zig);
-    add_style_gate(b, tool_zig);
+    add_style_gate(b, tool_zig, test_step);
     add_schedules(b, target, optimize, launcher, trace, test_step, tool_zig, pattern);
     const apps_step = b.step("apps", "Build every translated auxiliary application and example");
     add_apps_step(b, target, optimize, distribution, opts, apps_step);
 }
 
-/// Wires the Tiger Style input-validation gate as its own step. Every public
-/// function that takes parameters must assert its own inputs at entry, even
-/// when its caller already checked them. The step is not attached to `test`
-/// yet: the authored tree still has violations to fix, and a gate that always
-/// fails is noise. Attach it to `test` once the count reaches zero.
-fn add_style_gate(b: *std.Build, tool_zig: []const u8) void {
+/// Wires the Tiger Style input-validation gate as its own step and as a
+/// dependency of `test`. Every public function that takes parameters must
+/// assert its inputs; the gate fails the build when one does not.
+fn add_style_gate(b: *std.Build, tool_zig: []const u8, test_step: *std.Build.Step) void {
     assert(tool_zig.len <= 64 * 1024 * 1024);
     const help = "Tiger Style gate: every public function validates its inputs";
     const step = b.step("style-gate", help);
@@ -99,6 +97,7 @@ fn add_style_gate(b: *std.Build, tool_zig: []const u8) void {
     });
     run.setCwd(b.path(""));
     step.dependOn(&run.step);
+    test_step.dependOn(&run.step);
 }
 
 /// Wires translation-tool unit tests, replay and platform-repair tests.

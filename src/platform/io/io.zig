@@ -60,6 +60,7 @@ pub const File = struct {
     pub const stderr: File = .{ .fd = posix.STDERR_FILENO };
 
     pub fn is_open(file: File) bool {
+        assert(file.fd >= -1 or file.fd == posix.AT.FDCWD);
         return file.fd >= 0;
     }
 
@@ -71,10 +72,14 @@ pub const File = struct {
     /// Same as `handle`; named for the batch path, which consumes the value
     /// once and must not keep the descriptor.
     pub fn take(file: File) posix.fd_t {
+        assert(file.fd >= 0);
+        assert(file.is_open());
         return file.handle();
     }
 
     pub fn eql(a: File, b: File) bool {
+        assert(a.fd >= -1 or a.fd == posix.AT.FDCWD);
+        assert(b.fd >= -1 or b.fd == posix.AT.FDCWD);
         return a.fd == b.fd;
     }
 };
@@ -134,6 +139,9 @@ pub const Io = struct {
     /// `.uring` reports the error instead, so a benchmark that asks for the
     /// fast path never silently measures the fallback.
     pub fn init(selection: Selection) InitError!Io {
+        assert(@backingInt(selection) <= @backingInt(Selection.posix));
+        assert(queue_depth_default >= io_uring.entries_min);
+        assert(queue_depth_default <= io_uring.entries_max);
         switch (selection) {
             .posix => return .{ .selection = selection, .backend = .posix },
             .uring => {
@@ -162,20 +170,27 @@ pub const Io = struct {
     }
 
     pub fn deinit(self: *Io) void {
+        assert((self.backend == .uring) == (self.uring != null));
+        assert(self.submitted <= queue_depth_max);
         if (self.uring) |*ring| ring.deinit();
         self.uring = null;
     }
 
     /// The backend name for `-verbose`, the web status line and benchmarks.
     pub fn describe(self: *const Io) []const u8 {
+        assert(self.selection != .posix or self.backend == .posix);
+        assert(self.uring == null or self.backend == .uring);
         return describe_backend(self.backend);
     }
 
     pub fn describe_backend(backend: Backend) []const u8 {
-        return switch (backend) {
+        const text = switch (backend) {
             .uring => io_uring.name,
             .posix => io_posix.name,
         };
+        assert(text.len > 0);
+        assert(text.len <= "io_uring".len);
+        return text;
     }
 
     /// One line naming the choice and, when `.auto` fell back, the reason.
@@ -193,6 +208,10 @@ pub const Io = struct {
 
     /// Reads once into `buffer`, up to `buffer.len` bytes; 0 is end of file.
     pub fn read(self: *Io, file: File, target: []u8, offset: ?u64) Error!usize {
+        assert(file.is_open());
+        assert(target.len <= buffer.bytes_max_limit);
+        if (offset) |o| assert(o <= @as(u64, std.math.maxInt(posix.off_t)));
+        assert(self.submitted == 0);
         var ops = [_]Op{.{ .kind = .read, .file = file, .offset = offset, .buffer = target }};
         var completions: [1]Completion = undefined;
         try self.execute(&ops, &completions);

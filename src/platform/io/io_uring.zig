@@ -98,7 +98,7 @@ pub const Reason = enum {
     other,
 
     pub fn describe(reason: Reason) []const u8 {
-        return switch (reason) {
+        const text = switch (reason) {
             .permission_denied => "EPERM",
             .kernel_too_old => "ENOSYS",
             .descriptor_limit => "EMFILE",
@@ -106,6 +106,9 @@ pub const Reason = enum {
             .unsupported_host => "non-Linux host",
             .other => "setup failed",
         };
+        assert(@backingInt(reason) <= @backingInt(Reason.other));
+        assert(text.len > 0);
+        return text;
     }
 };
 
@@ -159,7 +162,7 @@ pub fn probe(entries: u32) Probe {
 
 /// Maps an error from `Uring.init` back to a printable reason.
 pub fn reason_for(err: anyerror) Reason {
-    return switch (err) {
+    const reason: Reason = switch (err) {
         error.PermissionDenied => .permission_denied,
         error.SystemOutdated => .kernel_too_old,
         error.ProcessFdQuotaExceeded, error.SystemFdQuotaExceeded => .descriptor_limit,
@@ -167,6 +170,9 @@ pub fn reason_for(err: anyerror) Reason {
         error.UnsupportedPlatform => .unsupported_host,
         else => .other,
     };
+    assert(@backingInt(reason) <= @backingInt(Reason.other));
+    assert(reason != .permission_denied or err == error.PermissionDenied);
+    return reason;
 }
 
 /// An owned io_uring instance: one ring fd, two mappings, no allocator.

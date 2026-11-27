@@ -132,12 +132,14 @@ pub fn flag(language: *const Language, path: []const u8) ?[]const u8 {
 
 /// The default review script for a reviewed language.
 pub fn text(language: *const Language) []const u8 {
+    assert(language.name.len > 0);
     return invocation(language).script;
 }
 
 /// Whether a rule script can report `rule`: it names the rule's set in a
 /// `ps json` command.
 pub fn reports(script: []const u8, rule: model.Rule) bool {
+    assert(script.len > 0);
     var lines = std.mem.splitScalar(u8, script, '\n');
     while (lines.next()) |line| {
         const command = "ps json ";

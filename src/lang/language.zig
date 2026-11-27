@@ -85,6 +85,8 @@ pub const Advisory = struct {
     /// True when this caveat is relevant to `named`; an empty `affects` list
     /// applies everywhere.
     pub fn appliesTo(self: Advisory, named: []const u8) bool {
+        assert(self.label.len > 0);
+        assert(named.len <= std.fs.max_path_bytes);
         if (self.affects.len == 0) return true;
         for (self.affects) |candidate| {
             if (std.mem.eql(u8, candidate, named)) return true;
@@ -201,6 +203,8 @@ pub const Language = struct {
 
     /// True when `text` is a keyword of this language.
     pub fn hasKeyword(self: *const Language, text: []const u8) bool {
+        assert(self.keywords.len <= 4096);
+        assert(text.len <= std.fs.max_path_bytes);
         return self.keyword(text) != null;
     }
 

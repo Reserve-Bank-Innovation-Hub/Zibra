@@ -93,23 +93,35 @@ pub const Address = struct {
     port: u16 = 0,
 
     pub fn loopback(port: u16) Address {
-        return .{ .host = .{ 127, 0, 0, 1 }, .port = port };
+        const address: Address = .{ .host = .{ 127, 0, 0, 1 }, .port = port };
+        assert(address.host[0] == 127);
+        assert(address.port == port);
+        return address;
     }
 
     pub fn any(port: u16) Address {
-        return .{ .host = .{ 0, 0, 0, 0 }, .port = port };
+        const address: Address = .{ .host = .{ 0, 0, 0, 0 }, .port = port };
+        assert(address.host[0] == 0);
+        assert(address.port == port);
+        return address;
     }
 
     pub fn is_loopback(address: Address) bool {
+        const wire = address.to_sockaddr();
+        assert(wire.family == posix.AF.INET);
+        assert(Address.from_sockaddr(wire).eql(address));
         return address.host[0] == 127;
     }
 
     pub fn eql(a: Address, b: Address) bool {
+        assert(a.to_sockaddr().family == posix.AF.INET);
+        assert(b.to_sockaddr().family == posix.AF.INET);
         return std.mem.eql(u8, &a.host, &b.host) and a.port == b.port;
     }
 
     /// `127.0.0.1:8080`, for `-verbose` output and for the tests.
     pub fn render(address: Address, scratch: []u8) []const u8 {
+        assert(address.to_sockaddr().family == posix.AF.INET);
         return std.fmt.bufPrint(
             scratch,
             "{d}.{d}.{d}.{d}:{d}",
@@ -364,6 +376,7 @@ pub const Server = struct {
 /// Dials `address`. Used by the listener's tests and by local tooling; the
 /// analysis engine has no outbound networking.
 pub fn connect(address: Address) Error!Connection {
+    assert(address.to_sockaddr().family == posix.AF.INET);
     if (!supported) return error.UnsupportedPlatform;
     const fd = try socket(posix.AF.INET, posix.SOCK.STREAM | posix.SOCK.CLOEXEC);
     errdefer _ = posix.system.close(fd);
