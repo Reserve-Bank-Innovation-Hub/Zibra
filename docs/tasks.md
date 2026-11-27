@@ -202,8 +202,11 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       page-safe scanners (comptime vector path on x86_64, scalar on aarch64), equivalence tested
 - [x] Worker pool `src/workers/pool.zig`: bounded queue, futex park (no spin), wait group,
       output order independent of thread count; measured 39,723 → 321,415 chunks/s at `-N1` → `-N16`
-- [ ] Wire the pool into the engine's token scan (blocked on the engine rewrite: the translated
-      scheduler is Cobra's own)
+- [x] Wire the pool into the engine's token scan: `run_threads` in the generated
+      `cobra_lib` is replaced by a patched intermediate copy that calls
+      `zibra_workers.run`; bounded queue, futex parking, chunked submission and
+      wait-group completion. Output identical at `-N1`/`-N4`/`-N16`/`-N64`
+      (SHA-256 `cd07dc46…`). Recorded in `docs/stream9.md`
 - [ ] No allocation after init proven under a run (static allocator already in place)
 
 ## F. Correctness gates that must stay green throughout
