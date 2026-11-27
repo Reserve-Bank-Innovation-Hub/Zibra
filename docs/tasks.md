@@ -244,12 +244,12 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       Zig pointer does not count — the check must be about the argument's contents.
 - [ ] Generated engine still violates the Tiger Style numeric rules. Measured on the current
       tree with `tools/tiger_style_scan.zig`:
-      `reference/generated/src` → `funcs=1031 over_len=85 low_assert=876`;
-      shared `src` plus the three target trees → `funcs=8230 over_len=337 low_assert=7602`.
-      (The earlier 438 / 17,756 figures counted every unit of every target including
-      `src_app`.) This moves only by the per-function rewrite (P6): 85 functions exceed 70
-      lines and 876 of 1,031 carry fewer than two assertions, and neither number can be
-      improved by a formatter or by inventing asserts.
+      `reference/generated/src` → `funcs=1031 over_len=85 low_assert=808`;
+      `reference/generated/targets` → `funcs=20494 over_len=328 low_assert=19278`.
+      This moves only by the per-function rewrite (P6): 85 functions exceed 70 lines and 808
+      of 1,031 carry fewer than two assertions, and neither number can be improved by a
+      formatter or by inventing asserts. The replaced units (`src/lex`, `src/pattern`,
+      `src/output`, the worker body) are already at zero violations.
 - [x] `src/lang/registry.zig` reads `reference/upstream/src/cobra_lex.c` by relative path; the P2
       move updated that one constant.
 - [x] `zig build test-src` no longer prints the spurious `failed command:` line: the
