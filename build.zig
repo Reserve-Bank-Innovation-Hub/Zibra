@@ -38,11 +38,11 @@ pub fn build(b: *std.Build) void {
         .linkage = .static,
     });
     b.installArtifact(exe);
-    // `cobra_list.c` and `cobra_match.c` are hand-written now. They are reached
-    // through a named module instead of a relative path because the diagnostic
-    // trace step recompiles a copy of `main.zig` from another directory, where
-    // `src/pattern/...` would not resolve; the module keeps both trees on the
-    // same sources.
+    // `cobra_list.c`, `cobra_match.c` and `cobra_array.c` are hand-written now.
+    // They are reached through a named module instead of a relative path because
+    // the diagnostic trace step recompiles a copy of `main.zig` from another
+    // directory, where `src/pattern/...` would not resolve; the module keeps
+    // both trees on the same sources.
     const pattern = b.createModule(.{
         .root_source_file = b.path("src/pattern_entry.zig"),
         .target = target,

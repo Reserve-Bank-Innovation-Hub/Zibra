@@ -24,6 +24,8 @@ test {
     _ = @import("pattern/pattern_tests.zig");
     _ = @import("pattern/list_tests.zig");
     _ = @import("pattern/match_tests.zig");
+    _ = @import("pattern/array_tests.zig");
+    _ = @import("pattern/variable_tests.zig");
     _ = @import("mcp/mcp_tests.zig");
     _ = @import("lang/registry.zig");
     _ = @import("lang/advisory.zig");

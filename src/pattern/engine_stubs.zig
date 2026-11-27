@@ -36,6 +36,7 @@ pub const workers = 40;
 /// The engine globals `list.zig` and `match.zig` read.
 pub export var Ncore: c_int = workers;
 pub export var verbose: c_int = 0;
+pub export var Cdepth: [*c]c_int = null;
 pub export var stream: c_int = 0;
 pub export var json_format: c_int = 0;
 pub export var nr_json: c_int = 0;
@@ -53,6 +54,105 @@ var stderr_marker: u8 = 0;
 var track_marker: u8 = 0;
 pub export var stdout: [*c]u8 = null;
 pub export var stderr: [*c]u8 = null;
+
+/// The call-depth vector `array.zig` reads, one integer per worker.
+var depths: [workers]c_int = @splat(0);
+
+/// `rm_var` calls the array unit falls back to; the array tests assert that a
+/// missing array name reaches it, and that an existing one does not.
+pub var rm_var_calls: usize = 0;
+
+/// `hasher`, copied from `cobra_links.c` so the unit's hash chains are the
+/// arrays' own and not an accident of the fake.
+pub export fn hasher(text: [*c]const u8) callconv(.c) c_uint {
+    assert(text != null);
+    const bytes = std.mem.span(@as([*:0]const u8, @ptrCast(text)));
+    var h: u32 = @intCast(bytes.len);
+    var len = bytes.len >> 2;
+    var at: usize = 0;
+    while (len > 0) : (len -= 1) {
+        h +%= get16(bytes, at);
+        const tmp = (get16(bytes, at + 2) << 11) ^ h;
+        h = (h << 16) ^ tmp;
+        at += 4;
+        h +%= h >> 11;
+    }
+    switch (bytes.len & 3) {
+        3 => {
+            h +%= get16(bytes, at);
+            h ^= h << 16;
+            h ^= @as(u32, bytes[at + 2]) << 18;
+            h +%= h >> 11;
+        },
+        2 => {
+            h +%= get16(bytes, at);
+            h ^= h << 11;
+            h +%= h >> 17;
+        },
+        1 => {
+            h +%= bytes[at];
+            h ^= h << 10;
+            h +%= h >> 1;
+        },
+        else => {},
+    }
+    h ^= h << 3;
+    h +%= h >> 5;
+    h ^= h << 4;
+    h +%= h >> 17;
+    h ^= h << 25;
+    h +%= h >> 6;
+    return h;
+}
+
+fn get16(bytes: []const u8, at: usize) u32 {
+    assert(at + 1 < bytes.len);
+    return (@as(u32, bytes[at + 1]) << 8) + bytes[at];
+}
+
+/// The C `derive_string` for the tests: an index expression with a literal text
+/// copies it through the scratch buffer and returns it, which is the only shape
+/// the array unit needs for `rm_aname_el`'s index.
+pub export fn derive_string(
+    ref_p: [*c][*c]abi.prim,
+    t: [*c]abi.lextok,
+    ix: c_int,
+    scratch: [*c]const u8,
+) callconv(.c) [*c]u8 {
+    _ = ref_p;
+    assert(ix >= 0 and ix < workers);
+    assert(scratch != null);
+    if (t == null or t.*.s == null) return @constCast("");
+    const text = std.mem.span(@as([*:0]const u8, @ptrCast(t.*.s)));
+    const buffer: [*]u8 = @ptrCast(@constCast(scratch));
+    assert(text.len + 1 <= 512);
+    @memcpy(buffer[0..text.len], text);
+    buffer[text.len] = 0;
+    return @ptrCast(buffer);
+}
+
+/// The C `eval_prog` for the tests: a qualifier node carries its value in
+/// `val`, so `array_unify`'s and `eval_aname`'s `core` path can be exercised.
+pub export fn eval_prog(
+    ref_p: [*c][*c]abi.prim,
+    q: [*c]abi.lextok,
+    rv: [*c]abi.rtype,
+    ix: c_int,
+) callconv(.c) void {
+    _ = ref_p;
+    assert(q != null and rv != null);
+    assert(ix >= 0 and ix < workers);
+    rv.*.rtyp = 1; // VAL
+    rv.*.val = @floatFromInt(q.*.val);
+}
+
+/// C `rm_var`: the array unit calls it when a name is not an array.
+pub export fn rm_var(s: [*c]const u8, one: c_int, ix: c_int) callconv(.c) void {
+    _ = s;
+    _ = one;
+    assert(ix >= 0 and ix < workers);
+    rm_var_calls += 1;
+}
 
 /// A capture buffer, written by the fake `printf`/`fprintf`.
 const capture = struct {
@@ -109,8 +209,10 @@ pub fn allocations() []const allocation {
 
 /// The fake heap. It is never rewound: `list.zig` keeps list headers, names and
 /// free chains across tests, and those live here, so a reset that reused the
-/// buffer would hand the unit memory that its own state now points into.
-var heap: [1 << 20]u8 align(16) = undefined;
+/// buffer would hand the unit memory that its own state now points into. The
+/// array unit's `ini_arrays` reserves a production-sized worker block, hence
+/// the larger budget than the list/match tests need.
+var heap: [1 << 26]u8 align(16) = undefined;
 var heap_used: usize = 0;
 
 fn allocate(size: usize, caller: c_int, worker: c_int, zeroed: bool) ?*anyopaque {
@@ -399,6 +501,9 @@ pub fn reset() void {
     locked = @splat(false);
     locks_taken = 0;
     unlocks_taken = 0;
+    depths = @splat(0);
+    Cdepth = &depths[0];
+    rm_var_calls = 0;
 }
 
 test "the fake heap zeroes emalloc and poisons hmalloc" {

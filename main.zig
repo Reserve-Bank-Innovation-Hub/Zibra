@@ -29,8 +29,7 @@ comptime {
     _ = @import("reference/generated/src/cobra_sym.zig");
     _ = @import("reference/generated/src/cobra_cfg.zig");
     _ = @import("reference/generated/src/cobra_links.zig");
-    _ = @import("reference/generated/src/cobra_array.zig");
-    _ = @import("zibra_pattern"); // cobra_list.c and cobra_match.c, hand-written
+    _ = @import("zibra_pattern"); // cobra_list.c, cobra_match.c and cobra_array.c, hand-written
     _ = @import("reference/generated/src/cobra_eval.zig");
     _ = @import("reference/generated/src/cobra_prog.zig");
     _ = @import("reference/generated/src/cobra_json.zig");

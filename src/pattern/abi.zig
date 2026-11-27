@@ -117,6 +117,35 @@ pub const thread_local = extern struct {
     t_matches: ?*match,
 };
 
+/// The parser's expression node: `struct Lextok` from `cobra.h`. The array unit
+/// reads `typ`, `s`, `val`, `core`, `lft` and `rgt`; the rest is here so the
+/// offsets are checked rather than guessed. `f` is a `Function *`, opaque to
+/// this directory.
+pub const lextok = extern struct {
+    typ: c_int,
+    val: c_int,
+    lnr: c_int,
+    tag: c_ushort,
+    visit: c_ushort,
+    s: [*c]u8,
+    a: [*c]lextok,
+    b: [*c]lextok,
+    c: [*c]lextok,
+    core: [*c]lextok,
+    f: ?*anyopaque,
+    lft: [*c]lextok,
+    rgt: [*c]lextok,
+};
+
+/// A value and its type: `struct Rtype` from `cobra.h`. `val` is `float` in the
+/// pinned build (`C_FLOAT` under `#ifndef NOFLOAT`), not `int`.
+pub const rtype = extern struct {
+    rtyp: c_uint,
+    val: f32,
+    s: [*c]u8,
+    ptr: [*c]prim,
+};
+
 comptime {
     assert(@sizeOf(prim) == 120);
     assert(@offsetOf(prim, "txt") == 16);
@@ -142,4 +171,15 @@ comptime {
 
     assert(@sizeOf(thread_local) == 120);
     assert(@offsetOf(thread_local, "t_matches") == 112);
+
+    assert(@sizeOf(lextok) == 80);
+    assert(@offsetOf(lextok, "s") == 16);
+    assert(@offsetOf(lextok, "core") == 48);
+    assert(@offsetOf(lextok, "lft") == 64);
+    assert(@offsetOf(lextok, "rgt") == 72);
+
+    assert(@sizeOf(rtype) == 24);
+    assert(@offsetOf(rtype, "val") == 4);
+    assert(@offsetOf(rtype, "s") == 8);
+    assert(@offsetOf(rtype, "ptr") == 16);
 }

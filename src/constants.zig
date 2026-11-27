@@ -53,6 +53,33 @@ pub const name_length_max: usize = 256;
 /// arena is one buffer so a long path cannot starve short class names.
 pub const name_bytes_max: usize = 1 << 20;
 
+/// Named associative arrays one worker may hold at once. Cobra grows
+/// `arr_vars[ix]` without a bound; the rewrite reserves the slots at start-up
+/// and reports exhaustion as a handled `null` (`src/pattern/array_store.zig`).
+pub const array_count_max: usize = 1 << 10;
+
+/// Elements across all arrays of one worker. Cobra's elements come from an
+/// unbounded heap; this is the fixed residue per worker, and acquiring past it
+/// is a handled `null`, never a crash.
+pub const array_element_count_max: usize = 1 << 15;
+
+/// Hash buckets per array. Cobra starts at 512 and doubles; the fixed count is
+/// invisible to callers because lookup is by full hash and name, and the only
+/// iteration that crosses buckets (`a_unify`) is order-independent.
+pub const array_bucket_count: usize = 2048;
+
+/// Bytes of array basenames, element indices and split fields one worker may
+/// hold. The C copies each into the worker heap and never frees it; the rewrite
+/// keeps the same monotonic lifetime in one reserved arena.
+pub const array_name_bytes_max: usize = 1 << 20;
+
+/// Scratch buffer `derive_string` writes an element index through, C's
+/// `SZ_STATS` (`cobra_array.h`).
+pub const array_index_text_max: usize = 512;
+
+/// Variables one worker may hold at once (`src/pattern/variable.zig`).
+pub const variable_count_max: usize = 1 << 14;
+
 /// Regex slots Cobra exposes (MAX_RE).
 pub const regex_slot_count: usize = 16;
 
@@ -78,6 +105,15 @@ comptime {
     assert(te_state_count_max <= std.math.maxInt(u32));
     // Cobra's regex slot count is a small fixed table.
     assert(regex_slot_count == 16);
+    // Fixed array capacities: a power-of-two bucket count keeps `h & mask` an
+    // index; every array's bucket slice is one contiguous run.
+    assert(array_bucket_count > 0);
+    assert(std.math.isPowerOfTwo(array_bucket_count));
+    assert(array_count_max > 0);
+    assert(array_element_count_max > 0);
+    assert(array_count_max * array_bucket_count <= std.math.maxInt(u32));
+    assert(array_name_bytes_max >= array_index_text_max);
+    assert(variable_count_max > 0);
     // A nesting level is stored in an `i16` field on every token, and the
     // opener stack indexes its columns by level.
     assert(nesting_depth_max > 0);

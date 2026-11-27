@@ -66,6 +66,9 @@ pub const Holder = enum {
     interned,
     /// A `memory/pool.zig` slot; lives until the slot is released.
     pool,
+    /// A fixed arena owned by the module that handed the slice out; lives until
+    /// the worker or the run ends (array names and indices here).
+    arena,
 };
 
 /// One row of the table in this file's header.
@@ -95,6 +98,34 @@ pub const pattern_rows = [_]Row{
     .{ .field = "first", .holder = .pool, .c_name = "prim" },
     .{ .field = "last", .holder = .pool, .c_name = "plst" },
     .{ .field = "cursor", .holder = .pool, .c_name = "cur" },
+};
+
+/// Every reference field of `array_store.Array_var` (`cobra_array.c:Arr_var`).
+pub const array_rows = [_]Row{
+    .{ .field = "name", .holder = .arena, .c_name = "name" },
+    .{ .field = "all", .holder = .pool, .c_name = "all" },
+    .{ .field = "buckets", .holder = .arena, .c_name = "ht" },
+    .{ .field = "next", .holder = .pool, .c_name = "nxt" },
+    .{ .field = "free_next", .holder = .pool, .c_name = "nxt (free_arr)" },
+};
+
+/// Every reference field of `array_store.Array_element` (`cobra_array.c:Arr_el`).
+pub const array_element_rows = [_]Row{
+    .{ .field = "index", .holder = .arena, .c_name = "a_index" },
+    .{ .field = "text", .holder = .source, .c_name = "s" },
+    .{ .field = "pointer", .holder = .pool, .c_name = "p" },
+    .{ .field = "forward", .holder = .pool, .c_name = "forw" },
+    .{ .field = "backward", .holder = .pool, .c_name = "back" },
+    .{ .field = "next", .holder = .pool, .c_name = "nxt" },
+};
+
+/// Every reference field of `variable.Variable` (`cobra_prog.c:Var_nm`).
+pub const variable_rows = [_]Row{
+    .{ .field = "name", .holder = .source, .c_name = "nm" },
+    .{ .field = "text", .holder = .source, .c_name = "s" },
+    .{ .field = "token", .holder = .pool, .c_name = "pm" },
+    .{ .field = "next", .holder = .pool, .c_name = "nxt" },
+    .{ .field = "free_next", .holder = .pool, .c_name = "nxt (v_free)" },
 };
 
 /// True when a value of `T` holds a reference: a pointer, an optional pointer,

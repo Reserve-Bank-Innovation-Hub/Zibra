@@ -168,3 +168,24 @@ because it did not beat the baseline, not because it was wrong.
 | `printf_core` / `__fwritex` / `pad` | 16.0 % | output formatting goes through musl `vfprintf`; any change must keep every output byte identical |
 | `memset` | 6.7 % | bulk zeroing of engine tables |
 | `c_lex` | 7.2 % (before inlining) | the lexer itself; the scanners now sit inside it |
+
+## Stream 3 — `cobra_array.c` (2026-11-27)
+
+Baseline `f6e6cfe8` (generated `cobra_array`) vs the hand-written
+`src/pattern/{array,array_store}.zig`, same relative corpus path:
+
+```
+$ valgrind --tool=callgrind ./zig-out/bin/zibra -n -c 'm int; p' reference/upstream/src/cobra_lib.c
+baseline:  181,006,803 Ir
+candidate: 181,452,235 Ir   (+445,432, +0.246 %)
+$ sh tools/bench.sh reference/upstream/src/cobra_lib.c 9
+baseline median_ms:16 (cold first run); candidate median_ms:12
+41 interleaved runs each: baseline 14 ms, candidate 14 ms
+```
+
+On a synthetic 20,000-element array path (`A[i]=i` loop, `size`, one read):
+baseline 158,206,815 Ir, candidate 158,130,554 Ir (−0.05 %); inclusive
+`set_aname` 11,438,005 → 11,360,954, `set_array_element` 8,817,938 →
+`set_element` 7,305,921, `get_array_element` 8,038,185 → 6,545,921. The
+cumulative candidate total is inside the 0.5 % budget. Full gate output and the
+symbol table are in `docs/stream3.md`.
