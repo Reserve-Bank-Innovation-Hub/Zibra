@@ -44,7 +44,7 @@ pub fn build(b: *std.Build) void {
     // `src/pattern/...` would not resolve; the module keeps both trees on the
     // same sources.
     const pattern = b.createModule(.{
-        .root_source_file = b.path("src/pattern/pattern.zig"),
+        .root_source_file = b.path("src/pattern_entry.zig"),
         .target = target,
         .optimize = optimize,
     });
