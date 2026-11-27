@@ -153,7 +153,9 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
             `tools/libc_scanners.zig`: 216,399,776 → 178,409,392 Ir (−17.56 %), output identical
       - [x] `mem.eqlBytes` and `mem.find__func_*` (the std paths behind `strstr`/`strcmp`) — subsumed
       - [ ] `c_lex` own cost (7.2 % before the scanners inlined into it)
-      - [ ] `memset` (6.7 %)
+      - [x] `memset`: investigated and **rejected** — a vectorised per-unit replacement rises Ir because LLVM
+            rewrites the fill back into `compiler_rt.fastMemset`; the lever is the traffic
+            (`process_line` resets a 116-byte `Prim` 28,259 times), which is P6 work. Recorded in `docs/perf/results.md`
       - [ ] `printf_core` + `__fwritex` + `pad` (16.0 %)
 - [x] Hot loops are free functions with primitive arguments: the generated scanners (`tools/libc_scanners_impl.zig`) take `[*c]const u8`/`usize`, never a `self`, which is why the compiler keeps them in registers across `c_lex` (Ir −17.9 %)
 - [x] I/O layer `src/platform/io/`: io_uring fast path + posix fallback, probed once at startup,

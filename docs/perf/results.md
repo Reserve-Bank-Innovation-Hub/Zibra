@@ -129,6 +129,38 @@ Measured while one agent was working on the same host, so these are not yet the
 "quiet host" numbers the playbook asks for; they are, however, a like-for-like
 comparison because both binaries ran interleaved under the same conditions.
 
+## Rejected optimisation: replacing `memset`/`memcpy`/`memmove`
+
+A count-checked pass extension replacing the three memory primitives in the same
+way as the string scanners was built, tested and **reverted**, because it made
+the program slower:
+
+| build | total Ir | `compiler_rt.zig:memset` |
+|---|---:|---:|
+| pre-change | 203,080,940 | 15,924,342 (7.8 %) |
+| safe-indexed 4-block fill | 208,158,142 | 11,322,036 |
+| unchecked 8-block fill | 203,765,197 | 16,122,968 |
+
+Measured cause: LLVM's loop-idiom pass rewrites a vector splat-store fill back
+into a call to `compiler_rt.fastMemset`, so the replacement is a fixed point —
+`emalloc`'s binary still contains `call compiler_rt.fastMemset`. `memcpy`'s
+4.23 M Ir is called from musl `vfprintf`/`__fwritex`/`snprintf` and `std`, never
+through the units' own declarations, and `memmove` has zero call sites.
+
+Where the traffic actually comes from (caller counts from the same profile), which
+is what the rewrite has to change rather than the primitive:
+
+| caller | calls | Ir |
+|---|---:|---:|
+| `cobra_prim.process_line` (116-byte `Prim` reset per line) | 28,259 | 9.07 M |
+| `cobra_heap.emalloc` (reclaimed-chunk zeroing) | 18 | 3.15 M |
+| the old `strncpy` zero padding | 4,454 | 1.41 M |
+| musl `vsnprintf`/`vfscanf` | — | ≈2.6 M |
+
+The pass itself worked (10/10 unit tests, 12,000 randomised cases per primitive,
+page-boundary and overlap proofs, replay 56/56 × four targets); it was dropped
+because it did not beat the baseline, not because it was wrong.
+
 ## Still to optimise (from the baseline table)
 
 | Function | Share of baseline | Why it is still open |
