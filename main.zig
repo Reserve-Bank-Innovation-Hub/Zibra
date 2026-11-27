@@ -30,7 +30,7 @@ comptime {
     _ = @import("reference/generated/src/cobra_eval.zig");
     _ = @import("reference/generated/src/cobra_prog.zig");
     _ = @import("zibra_output"); // cobra_json.c, hand-written
-    _ = @import("reference/generated/src/cobra_te.zig");
+    _ = @import("zibra_te"); // cobra_te.c, hand-written
 }
 
 /// Cobra sometimes dies by signal on malformed input (a missing option value

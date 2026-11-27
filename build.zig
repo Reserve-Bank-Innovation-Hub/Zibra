@@ -163,7 +163,17 @@ pub fn build(b: *std.Build) void {
     // the analysis sources name neither directly.
     units.attach(analysis, shared);
     exe.root_module.addImport("zibra_analysis", analysis);
-
+    // The Thompson-NFA engine is a named module for the same reason as the
+    // pattern and lexer units: its ABI types live in `zibra_pattern`, and the
+    // trace target needs the same module without a `src/pattern/` tree of its
+    // own. `main.zig` imports it as `zibra_te`.
+    const te = b.createModule(.{
+        .root_source_file = b.path("src/te_entry.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    te.addImport("zibra_pattern", pattern);
+    exe.root_module.addImport("zibra_te", te);
     const distribution = @import("src/build/distribution.zig").add_distribution(b, exe);
     distribution.dependOn(@import("src/build/editors.zig").add_editors(b, exe, shared));
     _ = @import("src/build/web.zig").add_web(b, exe, shared);
@@ -206,6 +216,7 @@ pub fn build(b: *std.Build) void {
         lexer,
         output,
         heap,
+        te,
         profile,
         analysis,
         shared,
@@ -301,6 +312,7 @@ fn add_schedules(
     lexer: *std.Build.Module,
     output: *std.Build.Module,
     heap: *std.Build.Module,
+    te: *std.Build.Module,
     profile: *std.Build.Module,
     analysis: *std.Build.Module,
     shared: @import("src/build/units.zig").Units,
@@ -310,6 +322,7 @@ fn add_schedules(
     assert(lexer.root_source_file != null);
     assert(output.root_source_file != null);
     assert(heap.root_source_file != null);
+    assert(te.root_source_file != null);
     assert(profile.root_source_file != null);
     assert(analysis.root_source_file != null);
     assert(shared.profile.root_source_file != null);
@@ -340,6 +353,7 @@ fn add_schedules(
     translated_trace.root_module.addImport("zibra_output", output);
     translated_trace.root_module.addImport("zibra_heap", heap);
     translated_trace.root_module.addImport("zibra_analysis", analysis);
+    translated_trace.root_module.addImport("zibra_te", te);
     // The trace build keeps the generated pthread layer: the forced-schedule
     // tests rewrite pthread_create/join and need the original handoff. The
     // instrumented main.zig imports that file directly, so no named module is

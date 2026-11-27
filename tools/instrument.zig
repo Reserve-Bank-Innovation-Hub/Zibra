@@ -24,9 +24,10 @@ pub fn main(init: std.process.Init) !void {
     try instrument_generated(io, allocator);
     // The CLI dispatches `zibra mcp` before Cobra runs, so the trace tree needs
     // the same `src/` modules to link; copy them verbatim.
-    for ([_][]const u8{ "core", "lang", "mcp", "stdx" }) |dir| {
+    for ([_][]const u8{ "core", "lang", "mcp", "stdx", "te" }) |dir| {
         try copy_module_tree(io, allocator, dir);
     }
+    try std.Io.Dir.cwd().copyFile("src/te_entry.zig", std.Io.Dir.cwd(), root ++ "/src/te_entry.zig", io, .{});
     try instrument_main(io, allocator);
     const cwd = std.Io.Dir.cwd();
     try cwd.copyFile("src/testing/thread_trace.zig", cwd, root ++ "/thread_trace.zig", io, .{});
