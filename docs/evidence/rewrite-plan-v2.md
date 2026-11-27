@@ -1,6 +1,48 @@
 # Zibra rewrite plan, modelled on TigerBeetle
 
-Status: **plan only — no agents launched, awaiting approval.**
+Status: **plan only — awaiting approval to start stream 1.** The paths below were
+written before the restructure; §"Update 2026-11-27" maps every one onto the
+current tree and records what has already landed.
+
+## Update 2026-11-27 — paths, state, and what approval unlocks
+
+The tree moved since this plan was written: `upstream/` → `reference/upstream/`,
+`generated/` → `reference/generated/`, `tooling/` → `deps/`, `tests/` →
+`src/testing/`, `runtime/` → `src/platform/`, `evidence/` → `docs/evidence/`.
+The module names are unchanged, so read `token/`, `lex/`, … as `src/token/`,
+`src/lex/`, … and `constants.zig` as `src/constants.zig`.
+
+Already landed and tested (stream 0 is done):
+
+| Piece | Where | Evidence |
+|---|---|---|
+| limits, with comptime relationship asserts | `src/constants.zig` | compiled into every `test-src` run |
+| immutable `Config` from the command line | `src/config.zig` | 8 tests in the foundation commit |
+| allocator locked after startup | `src/static_allocator.zig` | tests |
+| fixed-capacity object pool | `src/memory/pool.zig` | 3 tests |
+| worker pool (bounded queue, futex park, wait group, order-independent merge) | `src/workers/pool.zig` | 38 tests in `src/platform/platform_tests.zig`, 39,723 → 321,415 chunks/s at `-N1` → `-N16` |
+| host-adaptive I/O (io_uring + posix fallback) and HTTP | `src/platform/{io,net}` | 38 tests; EMFILE fallback proven |
+| runtime CPU probe | `src/platform/cpu.zig` | 3 tests, agrees with the compiler's host features |
+
+Current engine shape to be replaced (measured, `tools/tiger_style_scan.zig`):
+
+```
+reference/generated/src                 funcs=1031  over_len=85   low_assert=876
+src + three target trees                funcs=8230  over_len=337  low_assert=7602
+```
+
+Approving this plan authorises exactly the streams in §"Workstreams for agents",
+one unit at a time, behind the existing `@export` symbol seam, with these
+invariants:
+
+- `reference/upstream/**` stays pinned and untouched — it is the parity oracle.
+- `reference/generated/**` stays generated and regenerable; the generator keeps
+  working as the fallback and as the replay oracle (`test-replay` 56/56 × four
+  targets).
+- After each stream: differential suite green, replay green, `Ir` and wall clock
+  not worse; a stream that does not beat its generated unit is reverted.
+- The style counts fall because the code is authored to the style, never because
+  assertions were padded.
 
 Derived from reading the TigerBeetle tree (`git clone --depth 1`,
 `/tmp/opencode/tigerbeetle`) and its `docs/TIGER_STYLE.md`, plus measurements
