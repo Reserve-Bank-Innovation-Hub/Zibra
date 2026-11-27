@@ -42,5 +42,19 @@ pub fn add_src(
     run.setCwd(b.path(""));
     run.has_side_effects = true;
     test_step.dependOn(&run.step);
+    // The heap is a named module in the engine build, so its tests live in a
+    // root of their own: linking the engine globals into the source-tree test
+    // binary would duplicate the generated engine's definitions. This root
+    // defines the four globals the heap reads and links libc for the C calls.
+    const heap_tests = b.addTest(.{ .root_module = b.createModule(.{
+        .root_source_file = b.path("src/heap_test.zig"),
+        .target = b.graph.host,
+        .optimize = .ReleaseSafe,
+        .link_libc = true,
+    }) });
+    const run_heap = b.addRunArtifact(heap_tests);
+    run_heap.setCwd(b.path(""));
+    run_heap.has_side_effects = true;
+    test_step.dependOn(&run_heap.step);
     return step;
 }

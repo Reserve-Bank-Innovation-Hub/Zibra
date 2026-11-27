@@ -53,6 +53,13 @@ pub const name_length_max: usize = 256;
 /// arena is one buffer so a long path cannot starve short class names.
 pub const name_bytes_max: usize = 1 << 20;
 
+/// Fixed arena backing Cobra's `emalloc`/`hmalloc` after start-up. The C unit
+/// grows its heap with `malloc`; the rewrite reserves this range once and only
+/// hands out sub-ranges. Exhaustion is a reported abort, never a silent growth.
+/// One 32 MiB worker heap plus the C allocator's 32 MiB chunk fits easily; the
+/// bound leaves room for the per-worker heaps and the timer arrays.
+pub const heap_arena_bytes_max: usize = 1 << 30;
+
 /// Named associative arrays one worker may hold at once. Cobra grows
 /// `arr_vars[ix]` without a bound; the rewrite reserves the slots at start-up
 /// and reports exhaustion as a handled `null` (`src/pattern/array_store.zig`).
@@ -124,4 +131,8 @@ comptime {
     assert(name_bytes_max >= file_count_max * path_max);
     assert(name_bytes_max <= std.math.maxInt(u32));
     assert(name_count_max > file_count_max);
+    // The fixed heap arena must hold at least one C chunk and one worker heap;
+    // its address arithmetic stays inside a 32-bit size on the supported targets.
+    assert(heap_arena_bytes_max >= 32 * 1024 * 1024);
+    assert(heap_arena_bytes_max <= std.math.maxInt(u32));
 }

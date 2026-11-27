@@ -76,6 +76,17 @@ pub fn build(b: *std.Build) void {
     output.addImport("zibra_pattern", pattern);
     units.attach(output, shared);
     exe.root_module.addImport("zibra_output", output);
+    // `cobra_heap.c` is hand-written now. It is a leaf: it declares the engine
+    // globals it reads and exports the allocator, lock and timer symbols, so it
+    // travels as its own module to the executable and the trace target. The
+    // module root sits in `src/` so `memory/heap.zig` can keep its relative
+    // imports; the fixed arena is reserved in the module's `.bss`.
+    const heap = b.createModule(.{
+        .root_source_file = b.path("src/heap_entry.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    exe.root_module.addImport("zibra_heap", heap);
     units.attach(exe.root_module, shared);
     // `cobra_lib.c`'s threading layer is hand-written now. The generated unit
     // is copied under `intermediate/` and only `run_threads` is replaced; the
@@ -178,6 +189,7 @@ pub fn build(b: *std.Build) void {
         pattern,
         lexer,
         output,
+        heap,
         profile,
         shared,
     );
@@ -271,6 +283,7 @@ fn add_schedules(
     pattern: *std.Build.Module,
     lexer: *std.Build.Module,
     output: *std.Build.Module,
+    heap: *std.Build.Module,
     profile: *std.Build.Module,
     shared: @import("src/build/units.zig").Units,
 ) void {
@@ -278,6 +291,7 @@ fn add_schedules(
     assert(pattern.root_source_file != null);
     assert(lexer.root_source_file != null);
     assert(output.root_source_file != null);
+    assert(heap.root_source_file != null);
     assert(profile.root_source_file != null);
     assert(shared.profile.root_source_file != null);
     // The cache flag must precede the script path; after it, zig would treat it as
@@ -305,6 +319,7 @@ fn add_schedules(
     translated_trace.root_module.addImport("zibra_pattern", pattern);
     translated_trace.root_module.addImport("zibra_lex", lexer);
     translated_trace.root_module.addImport("zibra_output", output);
+    translated_trace.root_module.addImport("zibra_heap", heap);
     // The trace build keeps the generated pthread layer: the forced-schedule
     // tests rewrite pthread_create/join and need the original handoff. The
     // instrumented main.zig imports that file directly, so no named module is
