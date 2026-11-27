@@ -37,7 +37,10 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       (the five root `build_*.zig` are gone) and the foundation modules moved to
       `src/{constants,config,static_allocator}.zig`, `src/memory/pool.zig`
       — gate: build, apps, distribution, editors, test-editors, test-tools, test-src, test-web
-- [x] **P2** `reference/` move (`reference/upstream/`, `reference/generated/`, `reference/rules/`) — path contracts isolated
+- [x] **P2** `reference/` move (`reference/upstream/`, `reference/generated/`, `reference/rules/`), 666 paths
+      — gate: all four targets regenerated, replay 56/56 × four targets, and `test`, `test-modes`,
+      `test-boundaries`, `test-numeric`, `test-extensions`, `test-platform-repairs`, `test-tools`,
+      `apps`, `distribution`, `editors`, `test-editors`, `test-src`, `test-web`, `test-schedules` pass
 - [ ] **P3** `deps/` move (`tooling/` → `deps/`)
 - [ ] **P4** `src/platform/` move (`runtime/`), `src/testing/` move (`tests/`)
 - [ ] **P5** `docs/` move, `docs/evidence/`
