@@ -20,7 +20,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const lang = @import("language.zig");
-const token_class = @import("token_class.zig");
+const token_class = @import("zibra_token_class");
 
 pub const Language = lang.Language;
 pub const TokenClass = token_class.TokenClass;

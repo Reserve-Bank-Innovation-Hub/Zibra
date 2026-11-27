@@ -6,7 +6,12 @@ const assert = std.debug.assert;
 /// stdx). The new tree compiles as one module rooted at `src/zibra.zig` so
 /// relative imports across directories resolve without symlinks; macOS and
 /// Windows checkouts therefore need no special git configuration.
-pub fn add_src(b: *std.Build, engine: *std.Build.Step.Compile) *std.Build.Step {
+pub fn add_src(
+    b: *std.Build,
+    engine: *std.Build.Step.Compile,
+    shared: @import("units.zig").Units,
+) *std.Build.Step {
+    assert(shared.profile.root_source_file != null);
     assert(b.graph.zig_exe.len > 0);
     assert(engine.root_module.resolved_target != null);
     const step = b.step("src", "Build the Zig source tree artifacts (MCP server)");
@@ -18,6 +23,7 @@ pub fn add_src(b: *std.Build, engine: *std.Build.Step.Compile) *std.Build.Step {
             .optimize = .ReleaseSafe,
         }),
     });
+    @import("units.zig").attach(mcp.root_module, shared);
     step.dependOn(&b.addInstallArtifact(mcp, .{}).step);
 
     const test_help = "Run the Zig source tree unit tests (core, MCP, languages, stdx)";
@@ -29,6 +35,9 @@ pub fn add_src(b: *std.Build, engine: *std.Build.Step.Compile) *std.Build.Step {
             .optimize = .ReleaseSafe,
         }),
     });
+    // The profile and the token classes are modules of their own (`units.zig`
+    // explains why); the test root names both.
+    @import("units.zig").attach(tests.root_module, shared);
     const run = b.addRunArtifact(tests);
     run.setCwd(b.path(""));
     run.has_side_effects = true;

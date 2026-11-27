@@ -140,7 +140,8 @@ fn build_cross(
     const exe = b.addExecutable(.{ .name = "zibra", .root_module = main, .linkage = linkage });
     b.installArtifact(exe);
     const distribution = @import("distribution.zig").add_distribution(b, exe);
-    distribution.dependOn(@import("editors.zig").add_editors(b, exe));
+    const shared = @import("units.zig").add(b, target, optimize);
+    distribution.dependOn(@import("editors.zig").add_editors(b, exe, shared));
     const ref_help = "Build original C executables for native differential comparison";
     const reference_step = b.step("references", ref_help);
     const reference = c_reference(b, target, "cobra", &core_parts);

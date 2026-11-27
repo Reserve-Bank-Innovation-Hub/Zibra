@@ -25,7 +25,7 @@ comptime {
     _ = @import("reference/generated/src/cobra_heap.zig");
     _ = @import("reference/generated/src/cobra_lib.zig");
     _ = @import("reference/generated/src/cobra_fcg.zig");
-    _ = @import("reference/generated/src/cobra_lex.zig");
+    _ = @import("zibra_lex"); // cobra_lex.c, hand-written
     _ = @import("reference/generated/src/cobra_sym.zig");
     _ = @import("reference/generated/src/cobra_cfg.zig");
     _ = @import("reference/generated/src/cobra_links.zig");
@@ -48,6 +48,10 @@ pub const std_options: std.Options = .{ .enable_segfault_handler = false };
 pub const mcp_command = "mcp";
 
 pub fn main(init: std.process.Init) !void {
+    // The lexer reads one resolved language profile (`src/lex/profile.zig`).
+    // The engine parses its own command line inside `engine_main`, so the
+    // profile is resolved from the flags on the first token, not here.
+    @import("zibra_lex").resolve_with(&@import("src/lang/engine_map.zig").engine_profile);
     const arena = init.arena.allocator();
     const args = try init.minimal.args.toSlice(arena);
     assert(args.len >= 1);

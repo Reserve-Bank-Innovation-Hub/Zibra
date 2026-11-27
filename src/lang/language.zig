@@ -35,7 +35,8 @@
 
 const std = @import("std");
 const assert = std.debug.assert;
-const token_class = @import("token_class.zig");
+const token_class = @import("zibra_token_class");
+const profile_mod = @import("zibra_profile");
 
 pub const TokenClass = token_class.TokenClass;
 
@@ -68,10 +69,11 @@ pub const ruleset = struct {
 };
 
 /// One keyword: its text and the class Cobra assigns to it.
-pub const Keyword = struct {
-    text: []const u8,
-    class: TokenClass,
-};
+///
+/// Declared in `src/lex/profile.zig` (the `zibra_profile` module) and re-exported
+/// here: the lexer is a module of its own, so the descriptor tables and the
+/// profile's tables must be one type, and a type has one declaration.
+pub const Keyword = profile_mod.Keyword;
 
 /// A caveat that travels with a language definition (approved additions §B).
 pub const Advisory = struct {
@@ -126,11 +128,9 @@ pub const ExtensionInvocation = struct {
 
 /// Block comment delimiters; `nested` records languages where `open` inside a
 /// comment starts another comment (Rust), which a flat scan gets wrong.
-pub const BlockComment = struct {
-    open: []const u8,
-    close: []const u8,
-    nested: bool = false,
-};
+/// Declared in `src/lex/profile.zig` and re-exported for the same reason as
+/// `Keyword`.
+pub const BlockComment = profile_mod.BlockComment;
 
 /// String literal syntax. `delimiters` holds every opening quote form the
 /// language accepts; `triple_quotes` covers Python-style `"""`/`'''`;

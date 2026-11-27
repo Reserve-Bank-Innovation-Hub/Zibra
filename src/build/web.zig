@@ -6,9 +6,14 @@ const assert = std.debug.assert;
 /// default `install` and `distribution` builds remain CLI-only; this step
 /// produces `zibra-web` (and its bundled frontend) for people who want the
 /// web review interface.
-pub fn add_web(b: *std.Build, engine: *std.Build.Step.Compile) *std.Build.Step {
+pub fn add_web(
+    b: *std.Build,
+    engine: *std.Build.Step.Compile,
+    shared: @import("units.zig").Units,
+) *std.Build.Step {
     assert(b.graph.zig_exe.len > 0);
     assert(@intFromPtr(engine) != 0);
+    assert(shared.profile.root_source_file != null);
     const step = b.step("web", "Build the localhost web UI (separate artifact set)");
     step.dependOn(&b.addInstallArtifact(engine, .{}).step);
     const front_module = b.createModule(.{
@@ -16,6 +21,7 @@ pub fn add_web(b: *std.Build, engine: *std.Build.Step.Compile) *std.Build.Step {
         .target = b.graph.host,
         .optimize = .ReleaseSafe,
     });
+    @import("units.zig").attach(front_module, shared);
     const backend_module = b.createModule(.{
         .root_source_file = b.path("src/lsp/backend.zig"),
         .target = b.graph.host,

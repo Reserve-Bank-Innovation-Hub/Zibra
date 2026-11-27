@@ -28,6 +28,8 @@ test {
     _ = @import("pattern/variable_tests.zig");
     _ = @import("mcp/mcp_tests.zig");
     _ = @import("lang/registry.zig");
+    _ = @import("lang/engine_map.zig");
+    _ = @import("lex/lex_tests.zig");
     _ = @import("lang/advisory.zig");
     _ = @import("stdx/jsonrpc.zig");
 }

@@ -2,9 +2,14 @@
 const std = @import("std");
 const assert = std.debug.assert;
 
-pub fn add_editors(b: *std.Build, engine: *std.Build.Step.Compile) *std.Build.Step {
+pub fn add_editors(
+    b: *std.Build,
+    engine: *std.Build.Step.Compile,
+    shared: @import("units.zig").Units,
+) *std.Build.Step {
     assert(b.graph.zig_exe.len > 0);
     assert(@intFromPtr(engine) != 0);
+    assert(shared.profile.root_source_file != null);
     const step = b.step("editors", "Build the shared review server and editor integration sources");
     // `src/front.zig` is the one module holding the language registry and the
     // core; the language server lives in `src/lsp/`, so a relative import into
@@ -16,6 +21,7 @@ pub fn add_editors(b: *std.Build, engine: *std.Build.Step.Compile) *std.Build.St
         .target = target,
         .optimize = .ReleaseSafe,
     });
+    @import("units.zig").attach(server_front, shared);
     const server = b.addExecutable(.{
         .name = "zibra-lsp",
         .root_module = b.createModule(.{
@@ -38,6 +44,7 @@ pub fn add_editors(b: *std.Build, engine: *std.Build.Step.Compile) *std.Build.St
         .target = b.graph.host,
         .optimize = .ReleaseSafe,
     });
+    @import("units.zig").attach(test_front, shared);
     const tests = b.addTest(.{ .root_module = b.createModule(.{
         .root_source_file = b.path("src/lsp/tests.zig"),
         .target = b.graph.host,

@@ -49,10 +49,27 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
     exe.root_module.addImport("zibra_pattern", pattern);
+    // `cobra_lex.c` is hand-written now, wired the same way and for the same
+    // reason: the trace target has no `src/` tree of its own. The profile the
+    // lexer reads is its own module, because the descriptor side and the lexer
+    // are two modules and a Zig file belongs to one.
+    // The two shared modules: the engine's token classes and the lexer's
+    // profile, each a file that more than one module names.
+    const units = @import("src/build/units.zig");
+    const shared = units.add(b, target, optimize);
+    const profile = shared.profile;
+    const lexer = b.createModule(.{
+        .root_source_file = b.path("src/lex_entry.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    units.attach(lexer, shared);
+    exe.root_module.addImport("zibra_lex", lexer);
+    units.attach(exe.root_module, shared);
     const distribution = @import("src/build/distribution.zig").add_distribution(b, exe);
-    distribution.dependOn(@import("src/build/editors.zig").add_editors(b, exe));
-    _ = @import("src/build/web.zig").add_web(b, exe);
-    _ = @import("src/build/sources.zig").add_src(b, exe);
+    distribution.dependOn(@import("src/build/editors.zig").add_editors(b, exe, shared));
+    _ = @import("src/build/web.zig").add_web(b, exe, shared);
+    _ = @import("src/build/sources.zig").add_src(b, exe, shared);
     const opts = b.addOptions();
     const refs = add_references(b, target, optimize, exe, opts);
     const reference = refs.reference;
@@ -78,7 +95,19 @@ pub fn build(b: *std.Build) void {
     const tool_zig = b.option([]const u8, "tool-zig", tool_zig_help) orelse b.graph.zig_exe;
     add_tools_step(b, test_step, tool_zig);
     add_style_gate(b, tool_zig, test_step);
-    add_schedules(b, target, optimize, launcher, trace, test_step, tool_zig, pattern);
+    add_schedules(
+        b,
+        target,
+        optimize,
+        launcher,
+        trace,
+        test_step,
+        tool_zig,
+        pattern,
+        lexer,
+        profile,
+        shared,
+    );
     const apps_step = b.step("apps", "Build every translated auxiliary application and example");
     add_apps_step(b, target, optimize, distribution, opts, apps_step);
 }
@@ -167,9 +196,15 @@ fn add_schedules(
     test_step: *std.Build.Step,
     tool_zig: []const u8,
     pattern: *std.Build.Module,
+    lexer: *std.Build.Module,
+    profile: *std.Build.Module,
+    shared: @import("src/build/units.zig").Units,
 ) void {
     assert(tool_zig.len <= 64 * 1024 * 1024);
     assert(pattern.root_source_file != null);
+    assert(lexer.root_source_file != null);
+    assert(profile.root_source_file != null);
+    assert(shared.profile.root_source_file != null);
     // The cache flag must precede the script path; after it, zig would treat it as
     // a program argument.
     const instrumentation = b.addSystemCommand(&.{
@@ -193,6 +228,8 @@ fn add_schedules(
     // copy has no `src/pattern/` of its own by design (only `src/` trees the MCP
     // dispatch needs are copied), so the modules are attached here.
     translated_trace.root_module.addImport("zibra_pattern", pattern);
+    translated_trace.root_module.addImport("zibra_lex", lexer);
+    @import("src/build/units.zig").attach(translated_trace.root_module, shared);
     const paths = b.addOptions();
     paths.addOptionPath("launcher", launcher.getEmittedBin());
     paths.addOptionPath("reference", trace.getEmittedBin());

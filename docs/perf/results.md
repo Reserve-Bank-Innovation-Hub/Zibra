@@ -103,6 +103,22 @@ time is identical to the pinned C reference on this corpus (12 ms vs 12 ms,
 one CPU, nine runs). The difference from the scanner report's 178,409,392 is
 alignment noise between builds, not a code difference.
 
+## Stream replacements (per-stream gate)
+
+The plan's gate tracks each rewrite stream's own symbols and the cumulative total.
+Both binaries are `--release=safe`; the corpus and flags are identical
+(`-n -c 'm int; p' reference/upstream/src/cobra_lib.c`).
+
+| Stream | Unit | Ir before | Ir after | Δ | Unit frame before | Unit frame after | Wall before | Wall after | Parity |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| 2 | `cobra_lex.c` → `src/lex/` | 181,007,372 | 96,808,519 | −84,198,853 (−46.52 %) | 55,109,225 (`cobra_lex.zig:c_lex`) | 7,980,734 (all `c_lex` frames) | 23 ms | 18 ms | stdout identical; `test` 31/31; replay 56/56 × four targets |
+
+The unit's own symbols cost less (55.1 M → 8.0 M inclusive), and the cumulative
+total falls 46.52 %, well inside the 0.5 % regression budget. The five exported
+names (`c_lex`, `t_lex`, `line`, `add_eof`, `zibra_lex_ticks`) are identical
+between the generated object and the hand-written one. Full detail:
+`docs/stream2.md`.
+
 ### Quiet-host baseline (2026-11-27, no agent running, `taskset -c 0`, 9 runs)
 
 | Corpus | Lines | Zibra median | C reference median | Ratio |
