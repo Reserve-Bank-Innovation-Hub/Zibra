@@ -431,3 +431,17 @@ with five camelCase names (`PoolType`, `isStatic`, `unlockDeinit`,
 `allocGrowthAllowed`, `freeAllowed`); all renamed to snake_case. TigerBeetle
 uses `FooType` factories, our local ruleset forbids CamelCase, so the local
 rule wins.
+
+## Rejected: a generated unit copied into the seam (2026-11-27)
+
+Stream 4's first attempt produced a verbatim copy of the generated
+`cobra_prog.zig` behind the module seam. It proved the seam (17 symbols
+identical, differential 31/31, replay 56/56 × four targets) and then failed the
+plan's own gate: `over_len=27`, `over_cols=98`, `low_assert=179`,
+`unvalidated=124`, and no reduction in translated code. It was reverted.
+
+The lesson is in the gate, not in the copy: a unit that is byte-identical to
+the generated one proves nothing about the rewrite. The gate already said "the
+unit must be smaller or clearer per the structure rules"; the copy is neither.
+The retry is instructed to write the parser from the `.y` grammar and to report
+partial progress rather than ship a copy to make the gate pass.
