@@ -627,3 +627,9 @@ Verified in this session, each with the command output recorded here or in
 - P1a: build system under `src/build/`, foundation modules under `src/`.
 - P2: `reference/{upstream,generated,rules}` (666 paths), regenerated on all
   four targets, replay 56/56 × four targets.
+- 2026-11-27: full 15-step gate green on `9a9aeb9e` after the stream 2 lexer
+  merge (`test-replay`, `test`, `test-src`, `test-web`, `test-editors`,
+  `test-schedules`, `test-tools`, `test-modes`, `test-boundaries`,
+  `test-numeric`, `test-extensions`, `test-platform-repairs`, `apps`,
+  `distribution`, `editors`). Stream 2 replaced `cobra_lex.c` with `src/lex/`
+  (five symbols identical, `Ir` 181.0 M → 96.8 M on the corpus).
