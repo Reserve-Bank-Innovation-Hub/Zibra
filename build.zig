@@ -101,6 +101,42 @@ pub fn build(b: *std.Build) void {
     patch_workers.setCwd(b.path(""));
     patch_workers.has_side_effects = true;
     exe.step.dependOn(&patch_workers.step);
+    // The hand-written inline-program parser. It is not linked into the main
+    // binary yet: the evaluator half of `cobra_prog.y` is still the translated
+    // unit, and the two define the same C symbols. `parse-check` compiles the
+    // parser module on its own so its grammar and tree actions stay buildable.
+    const zibra_parse = b.createModule(.{
+        .root_source_file = b.path("src/parse_entry.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    zibra_parse.addImport("zibra_pattern", pattern);
+    units.attach(zibra_parse, shared);
+    const parse_check_lib = b.addLibrary(.{
+        .name = "zibra_parse_check",
+        .linkage = .static,
+        .root_module = zibra_parse,
+    });
+    const parse_check_step = b.step("parse-check", "Compile the hand-written inline-program parser");
+    parse_check_step.dependOn(&parse_check_lib.step);
+    // Focused smoke tests for the parser. They use a test-only pattern shim so
+    // the parser can run without the evaluator or the pattern engine.
+    const parse_shim = b.createModule(.{
+        .root_source_file = b.path("src/parse_pattern_shim.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    const parse_test_module = b.createModule(.{
+        .root_source_file = b.path("src/parse_tests.zig"),
+        .target = target,
+        .optimize = optimize,
+        .link_libc = true,
+    });
+    parse_test_module.addImport("zibra_pattern", parse_shim);
+    units.attach(parse_test_module, shared);
+    const parse_test = b.addTest(.{ .root_module = parse_test_module });
+    const parse_test_step = b.step("parse-test", "Run the hand-written parser's focused tests");
+    parse_test_step.dependOn(&b.addRunArtifact(parse_test).step);
     const distribution = @import("src/build/distribution.zig").add_distribution(b, exe);
     distribution.dependOn(@import("src/build/editors.zig").add_editors(b, exe, shared));
     _ = @import("src/build/web.zig").add_web(b, exe, shared);
@@ -123,6 +159,7 @@ pub fn build(b: *std.Build) void {
     run.setEnvironmentVariable("C_BASE", "reference/upstream/rules");
     const test_step = b.step("test", "Differential tests against pinned original Cobra C");
     test_step.dependOn(&run.step);
+    test_step.dependOn(parse_test_step);
     add_focused_tests(b, launcher, exe, reference);
     // The translation tools now target 0.17.1 like the rest of the tree. The
     // old name is kept as an override so a pinned compiler can still be tested.
