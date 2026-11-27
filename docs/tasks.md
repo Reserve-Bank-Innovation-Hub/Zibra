@@ -124,8 +124,9 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
 - [x] **P6 (stream 8)** `src/output/` replaces `cobra_json.c`: 26/26 symbols identical,
       `-json` and `-json+` output byte-identical (77,909 / 101,270 bytes), `Ir` −0.13 % and
       −1.64 %, style scan zero violations. Recorded in `docs/stream8.md`
-- [ ] **P6** remaining streams: parser, evaluation, regex, analyses,
-      workers, library/CLI (see `docs/evidence/rewrite-plan-v2.md` §Workstreams)
+- [ ] **P6** remaining streams: parser (partial module merged, not yet linked),
+      evaluation, regex, analyses, library/CLI
+      (see `docs/evidence/rewrite-plan-v2.md` §Workstreams)
 - [x] **P7** final byte-identical parity sweep on the restructured tree: 15/15 gate steps pass
       (`test-replay` 56/56 × four targets, `test`, `apps`, `distribution`, `editors`, `test-src` 80/80,
       `test-web` 17/17, `test-editors`, `test-schedules`, `test-tools`, `test-platform-repairs`,
