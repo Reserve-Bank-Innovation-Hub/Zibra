@@ -48,6 +48,28 @@ Derived from reading the TigerBeetle tree (`git clone --depth 1`,
 `/tmp/opencode/tigerbeetle`) and its `docs/TIGER_STYLE.md`, plus measurements
 taken on our own sources.
 
+## Review 2026-11-27, after stream 1a — what the plan got wrong
+
+Stream 1a landed (`src/token/{token,token_pool}.zig`, `src/pattern/{pattern,pattern_pool}.zig`,
+`src/memory/pool_chunked.zig`; 885 production lines, 48 functions, 171 assertions,
+25 tests, `tiger_style_scan over_len=0 low_assert=0`). Its measurements contradict
+four assumptions below, so the plan is amended rather than defended:
+
+| Assumption in this plan | Measured | Correction |
+|---|---|---|
+| ≈0.87× of C, ±20 % | **2.43×** on the token+pattern code actually mapped (707 vs 291 C lines); 0.87× only if credited against all 1,012 lines of `cobra_prim.c`, most of which is still unwritten | The 0.87× target is withdrawn. The honest figure after stream 1a is **1.6–2.4×** until the shared ownership layer exists, and no line-ratio promise is made for later streams until it does |
+| `memory/pool.zig` (`std.bit_set.Integer`) can hold any capacity | `Integer`'s size parameter is `u16`, so 4,194,304 bits is a compile error | The foundation pool is chunked: `src/memory/pool_chunked.zig` composes `pool.zig` into fixed chunks with one exact `in_use` cap (5 functions, 26 assertions, tests), and is now the pool the engine uses. Either `pool.zig` moves to `std.bit_set.Static` or the helper stays; the chunked helper is not a workaround to delete blindly |
+| each module can be tested with `zig test src/<module>/x_tests.zig` | a test root may not import outside its own directory, so every `src/*/…_tests.zig` fails with `import of file outside module path` under 0.17.1 | Gate 1 becomes: tests live in the module and are run through `src/zibra.zig` with `--test-filter "<module>:"` (proved: 12/12 token, 13/13 pattern), plus `zig build test-src` |
+| streams 1–3 and 6 can start once stream 0 lands | stream 1a had to invent its own type/ownership conventions because nothing above it exists yet | **New stream 0.5 — types and ownership**, landed before any further stream: the shared `Token`/`Pattern`/`Value` declarations, string interning for `class`/`text`/`filename`, and the rules for when a slice is borrowed versus owned. Streams 2, 3 and 6 wait for it; otherwise each pays the 2.4× duplication stream 1a paid |
+
+Still unproven, and the reason stream 1b is the decision point: whether a rewritten
+module can replace a generated unit **behind the `@export` seam** with an identical
+symbol set and no behaviour change. Stream 1a deliberately did not attempt the swap
+(`Token` is an auto struct with borrowed slices; the generated `struct_Prim` is still
+the seam). Until stream 1b reports, §"Workstreams" is a hypothesis for streams 2–10,
+not a schedule; if the seam cannot carry a unit this small, the plan changes to a
+parallel engine selected by a flag, and the per-stream gate stays the same.
+
 ## Conventions adopted from TigerBeetle (with the evidence)
 
 | Convention | TigerBeetle evidence | What Zibra does |
