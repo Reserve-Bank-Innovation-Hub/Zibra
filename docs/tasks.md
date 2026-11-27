@@ -109,8 +109,10 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       differential 31/31, test-src 169/169, replay 56/56 × 4, wall clock equal;
       **own symbols −8.67 % (−2,620,461 Ir)** on the 20,000-element path; the +0.246 %
       whole-program figure was traced entirely to `c_lex` self cost and is not a gate
-- [x] **P6 (stream 3, follow-up)** `find_array` redundant asserts removed: 158,180,014 →
-      157,960,042 Ir (−0.14 %) on the array path, differential 31/31, replay 56/56 × 4
+- [x] **P6 (stream 3, follow-up)** `find_array` redundant asserts removed and then **restored**:
+      the removal saved 158,180,014 → 157,960,042 Ir (−0.14 %) but deleted checks that
+      `TIGER_STYLE.md` §Codebase structure now requires at every function boundary. The 0.14 %
+      is the accepted cost of catching mistakes made elsewhere in the tree.
 - [x] **Performance gate corrected** to per-unit own-symbol cost plus byte-identical behaviour;
       whole-program Ir is recorded as information only (`docs/evidence/rewrite-plan-v2.md` §Gate,
       `docs/perf/results.md` 2026-11-27 entries)
@@ -210,6 +212,12 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       iteration, which made regeneration segfault on the third unit; the report now uses
       a long-lived allocator. `tools/instrument.zig` also copies `src/{core,lang,mcp,stdx}`
       so the thread-trace CLI links the MCP dispatch.
+- [x] **Input-validation gate** (`TIGER_STYLE.md` §Codebase structure "Every function validates its
+      own inputs"): `tools/tiger_style_scan.zig` gained an `unvalidated` count — public functions
+      that take parameters and contain no assertion — and a `--gate` mode that exits 1. Wired as
+      `zig build style-gate`. Baseline on the authored tree: `unvalidated=118`. Being driven to
+      zero by area (src/lang, src/lsp, src/platform+src/workers, web+tools, src/core+mcp+stdx).
+      Attach to `test` once the count reaches zero.
 - [ ] Generated engine still violates the Tiger Style numeric rules. Measured on the current
       tree with `tools/tiger_style_scan.zig`:
       `reference/generated/src` → `funcs=1031 over_len=85 low_assert=876`;

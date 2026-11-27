@@ -217,12 +217,18 @@ therefore the unit's own symbols (strictly cheaper) plus byte-identical
 behaviour, and whole-program Ir is recorded as information only. This is now
 §"Gate" in `docs/evidence/rewrite-plan-v2.md`.
 
-### 2026-11-27 — redundant asserts in `find_array` removed
+### 2026-11-27 — redundant asserts in `find_array` removed, then restored
 
-`find_array` re-proved invariants that `worker_state` and the loop guard already
-enforce (`worker.arrays.len > 0`, `ix < Ncore`, `Cdepth != null`,
+I removed four asserts from `find_array` that `worker_state` and the loop guard
+already enforce (`worker.arrays.len > 0`, `ix < Ncore`, `Cdepth != null`,
 `best.?.cdepth <= level`). Removing them: **158,180,014 → 157,960,042 Ir**
 (−219,972, −0.14 %) on the 20,000-element path, `find_array` inclusive
-2,381,931 → 2,161,919. Behaviour unchanged: differential suite exit 0, replay
-56/56 × four targets. The invariants remain enforced by `worker_state`'s checks
-and by the loop's `array.cdepth <= level` guard.
+2,381,931 → 2,161,919. Behaviour was identical (differential suite exit 0,
+replay 56/56 × four targets).
+
+The change was then **reverted**, and the principle is now in `TIGER_STYLE.md`
+§Codebase structure: every function validates its own inputs even when its
+caller already did, because a mistake made elsewhere in the tree must be caught
+at the boundary that would consume it. Redundant checks are the point, and an
+assertion is never deleted to reduce instruction count. The 0.14 % is the
+accepted cost of that protection, recorded here rather than absorbed silently.

@@ -222,10 +222,17 @@ pub const Store = struct {
         name: []const u8,
         make: bool,
     ) ?*Array_var {
+        // Every argument is validated here even though `worker_state` also
+        // checks `ix`: a caller elsewhere in the tree may be wrong, and this
+        // function is the boundary that must catch it. The cost is measured and
+        // accepted; safety is not traded for Ir.
+        assert(store.workers.len > 0);
+        assert(ix >= 0 and ix < Ncore);
+        assert(Cdepth != null);
         const worker = store.worker_state(ix) orelse return null;
-        // Inlined `depth(ix)`: this is the hot lookup path. `worker_state`
-        // already proved `ix` is a valid worker slot, and `Ncore` is the
-        // worker count, so the extra asserts only re-prove it per call.
+        assert(worker.arrays.len > 0);
+        // Inlined `depth(ix)`: this is the hot lookup path, and the call plus
+        // its assertions cost more than the two loads it wraps.
         const level = Cdepth[@intCast(ix)];
         var best: ?*Array_var = null;
         var best_level: i32 = -1;
@@ -238,6 +245,10 @@ pub const Store = struct {
                 best_level = array.cdepth;
             }
         }
+        // The loop only records a candidate whose depth is within the level, so
+        // this cannot fail; it is checked anyway because a future edit to the
+        // condition must not be able to break the invariant silently.
+        assert(best == null or best.?.cdepth <= level);
         if (best) |found| return found;
         if (!make) return null;
         return store.open_array(worker, ix, name, level);

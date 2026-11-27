@@ -147,6 +147,21 @@ Text, memory and file handles have exactly one owner; a borrowed slice is
 documented in the field or parameter that receives it.
 Example: `src/token/token.zig` (borrowed `text`/`class` documented per field).
 
+**Every function validates its own inputs, even when its caller already did.**
+The first statements of a function assert its preconditions: pointer not null,
+index within range, slice length within its bound, enum value within its set,
+and the invariants of the type it receives. Redundancy with the caller is the
+point: a mistake made elsewhere in the tree must be caught at the boundary that
+would consume it, not blamed on a distant caller. Validate every interaction
+with an outside element the same way — bytes read from a file or the network, a
+pointer received from C, an argument parsed from `argv`, a value returned by an
+external process. Expected failure returns an error; something that must never
+happen is an `assert`. An assertion is never deleted to reduce instruction
+count: measure its cost, record it, and keep the check.
+Example: `src/pattern/array_store.zig` `find_array` asserts `store.workers.len > 0`,
+`ix >= 0 and ix < Ncore`, `Cdepth != null`, `worker.arrays.len > 0` and the depth
+invariant, even though `worker_state` re-checks `ix`.
+
 **Process spawning and I/O are confined to named seams.**
 Exactly one file may start a process, one layer may touch the network. Everything
 above it is testable without either.
@@ -164,7 +179,10 @@ Example: `src/workers/pool.zig` (futex park/wake, no `yield`).
 
 **Control plane and data plane are separate.**
 Assertions, validation and error construction live in the control plane; the hot
-loop carries none and processes data in batches whose size is stated.
+loop carries none and processes data in batches whose size is stated. "The hot
+loop carries none" means no check repeated per element inside a batch — not that
+the function's entry checks are dropped. Every function still validates its
+inputs once, at entry, as the rule above requires.
 Example: `src/platform/io/io.zig` (batch submit, batch collect),
 `tools/libc_scanners_impl.zig` (hot loop without assertions).
 
