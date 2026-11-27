@@ -210,13 +210,13 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       `zibra_workers.run`; bounded queue, futex parking, chunked submission and
       wait-group completion. Output identical at `-N1`/`-N4`/`-N16`/`-N64`
       (SHA-256 `cd07dc46…`). Recorded in `docs/stream9.md`
-- [ ] No allocation after init proven under a run. **Blocked on replacing the
-      engine's heap**: `reference/upstream/src/cobra_heap.c:219` reallocates a
-      worker's heap via `emalloc` whenever `hmalloc` runs out, so a real run does
-      allocate. The rewritten units (`src/lex`, `src/pattern`, `src/output`,
-      `src/workers`) allocate nothing after init; the generated `cobra_heap` is
-      what remains. `src/static_allocator.zig` exists and is tested but is not
-      wired into the engine yet.
+- [x] No allocation after init proven under a run. `src/memory/heap.zig` replaces
+      `cobra_heap.c` with a fixed 1 GiB boom arena built at start-up; the 16 heap
+      symbols are unchanged. `src/heap_test.zig` locks the static allocator and shows
+      zero parent allocations, and a real engine run under callgrind shows only the
+      heap's own bump allocations — no `malloc`, `mmap` or page allocator. Caveat
+      recorded in `docs/stream10a.md`: the generated Bison parser can still malloc a
+      larger stack if it grows, which disappears when the parser/evaluator land.
 
 ## F. Correctness gates that must stay green throughout
 
