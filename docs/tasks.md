@@ -207,7 +207,13 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       `zibra_workers.run`; bounded queue, futex parking, chunked submission and
       wait-group completion. Output identical at `-N1`/`-N4`/`-N16`/`-N64`
       (SHA-256 `cd07dc46…`). Recorded in `docs/stream9.md`
-- [ ] No allocation after init proven under a run (static allocator already in place)
+- [ ] No allocation after init proven under a run. **Blocked on replacing the
+      engine's heap**: `reference/upstream/src/cobra_heap.c:219` reallocates a
+      worker's heap via `emalloc` whenever `hmalloc` runs out, so a real run does
+      allocate. The rewritten units (`src/lex`, `src/pattern`, `src/output`,
+      `src/workers`) allocate nothing after init; the generated `cobra_heap` is
+      what remains. `src/static_allocator.zig` exists and is tested but is not
+      wired into the engine yet.
 
 ## F. Correctness gates that must stay green throughout
 
