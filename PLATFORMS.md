@@ -4,14 +4,14 @@ Use Zig `0.17.1`. All authored build, repair, audit and test tools
 are Zig. No original Cobra C is compiled into production application targets.
 Historical accepted source archives and artifact manifests remain intact.
 The current targets also incorporate the later signed-byte input/hash repairs;
-their separate rebuild and validation records are in `evidence/char-validation.md`.
+their separate rebuild and validation records are in `docs/evidence/char-validation.md`.
 The current follow-up numeric repairs and their separate target rebuild results
-are tracked in `evidence/numeric-validation.md`; Linux execution evidence does
+are tracked in `docs/evidence/numeric-validation.md`; Linux execution evidence does
 not establish native macOS/Windows behavior for out-of-range conversions.
 
 | Target | Production executables | Original C references | Executed application comparisons |
 | --- | ---: | ---: | --- |
-| x86_64 Linux musl | 27, static | 27 | See `evidence/validation.md` and the parent project's independent review |
+| x86_64 Linux musl | 27, static | 27 | See `docs/evidence/validation.md` and the parent project's independent review |
 | x86_64 macOS | 27, system libSystem | 27 | Native execution pending; target-specific cross-link and repair tests pass |
 | aarch64 macOS | 27, system libSystem | 27 | Native execution pending; target-specific cross-link and repair tests pass |
 | x86_64 Windows GNU | 27, Windows system DLLs | 27 | Host ABI and regex comparisons pass; native tests cross-build but Wine cannot start in this sandbox |
@@ -93,7 +93,7 @@ architectures and require a compiler failure when an unsupported Blocks prototyp
 is referenced. These are distinct from full native macOS application comparisons.
 
 Per-target mappings, body lists, imported symbols, artifact hashes and build logs
-are under `evidence/platforms/`. A cross-build and ABI audit do not establish
+are under `docs/evidence/platforms/`. A cross-build and ABI audit do not establish
 native runtime equivalence. The C references are retained for that next validation.
 
 ## Windows
@@ -184,7 +184,7 @@ The PE audit checks all 54 application/reference executables and seven test tool
 including every imported symbol against the architecture-selected pinned MinGW
 definitions. This is distinct from executing those imports. Wine 11.20 is installed
 but fails before application startup: `wineserver: bind: Operation not permitted`.
-The actual attempt is retained in `evidence/platforms/windows-runtime-tests-wine.stderr`.
+The actual attempt is retained in `docs/evidence/platforms/windows-runtime-tests-wine.stderr`.
 Native Windows execution and application parity remain outstanding; no Windows
 test is reported as passing merely because it cross-links. External Cobra shell,
 preprocessor, graph and terminal commands still require their named programs.

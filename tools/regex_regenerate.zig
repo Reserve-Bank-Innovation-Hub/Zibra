@@ -71,7 +71,7 @@ pub fn main(init: std.process.Init) !void {
     }
     const report_path = try print(
         allocator,
-        "evidence/platforms/regex-translation-{s}.tsv",
+        "docs/evidence/platforms/regex-translation-{s}.tsv",
         .{config.target},
     );
     try cwd.writeFile(run.io, .{ .sub_path = report_path, .data = report.bytes.items });

@@ -11,7 +11,7 @@ const print = std.fmt.allocPrint;
 const windows = @import("windows.zig");
 const restore_coff_aliases = @import("darwin.zig").restore_coff_aliases;
 
-const root = "evidence/platforms/windows-abi";
+const root = "docs/evidence/platforms/windows-abi";
 
 /// The test runner supplies the process io implementation and environment.
 fn test_io() Io {

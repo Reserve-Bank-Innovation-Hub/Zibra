@@ -1,0 +1,23 @@
+line	1	docs/evidence/boundary-source-cpp.txt
+key	9	namespace
+ident	4	demo
+{
+key	8	template
+oper	1	<
+key	5	class
+ident	1	T
+oper	1	>
+ident	1	T
+ident	6	answer
+(
+ident	1	T
+ident	1	x
+)
+{
+key	6	return
+ident	1	x
+;
+}
+}
+line	2	docs/evidence/boundary-source-cpp.txt
+cpp	3	EOF

@@ -1,4 +1,0 @@
-1 pattern matched
-./evidence/cli-recursive-fixture.c:1..1
-     1  int recurse_fixture(void) { return 7; }
-1 of 1 patterns printed

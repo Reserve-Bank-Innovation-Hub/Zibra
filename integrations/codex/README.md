@@ -6,7 +6,7 @@ registering the MCP server, one set of project instructions, one skill, two
 custom prompts and this README. It runs no script, embeds no Node, Python or
 shell, and implements no analysis of its own. All work happens in the local
 `zibra mcp` process. That is deliberate (see the "Interfacing layer" section of
-`evidence/tigerbeetle-restructure-plan.md`): the package stays self-contained
+`docs/evidence/tigerbeetle-restructure-plan.md`): the package stays self-contained
 and ships in lockstep with the binary.
 
 ## Requirements
@@ -176,7 +176,7 @@ Checked on 2026-11-26/27. Where a page moved, the cited URL is the one fetched.
   but still described, including `/prompts:<name>`; if a future Codex removes
   it, the skill and `AGENTS.md` carry the same guidance.
 - **The installed `zibra mcp` tool set.** The seven tool names come from
-  `evidence/tigerbeetle-restructure-plan.md` and the Claude Code package. The
+  `docs/evidence/tigerbeetle-restructure-plan.md` and the Claude Code package. The
   language registry (`src/lang/registry.zig`) is not present in this worktree,
   so this package deliberately does not enumerate languages: `AGENTS.md` defers
   to `list_languages`, and the advisory examples (Java, Python, Rust, C/C++) are

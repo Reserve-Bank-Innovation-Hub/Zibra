@@ -6,7 +6,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const io = std.testing.io;
 const a = std.testing.allocator;
-const root = "evidence/platforms/windows-native";
+const root = "docs/evidence/platforms/windows-native";
 const source = "reference/upstream/src/cobra_sym.c";
 const fixture = root ++ "/fixture.c";
 extern "kernel32" fn GetModuleFileNameW(?*anyopaque, [*]u16, u32) callconv(.c) u32;

@@ -44,7 +44,7 @@ pub fn main(init: std.process.Init) !void {
     try report.print(allocator, "cases={d} mismatches={d} single_cpu={s}\n", .{
         options.count, mismatches, options.single_cpu,
     });
-    const path = try std.fmt.allocPrint(allocator, "evidence/repeat-{s}.tsv", .{options.label});
+    const path = try std.fmt.allocPrint(allocator, "docs/evidence/repeat-{s}.tsv", .{options.label});
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = path, .data = report.items });
     std.debug.print("{s}: {d}/{d} mismatches\n", .{ options.label, mismatches, options.count });
 }
@@ -114,7 +114,7 @@ fn compare_once(
             .stderr_limit = .limited(output_bytes_max),
         });
         const kind = if (side == 0) "original" else "candidate";
-        const stem = try std.fmt.allocPrint(allocator, "evidence/repeat-{s}-{d}.{s}", .{
+        const stem = try std.fmt.allocPrint(allocator, "docs/evidence/repeat-{s}-{d}.{s}", .{
             options.label, iteration, kind,
         });
         try write_output(io, allocator, stem, ".stdout", results[side].stdout);
@@ -146,7 +146,7 @@ fn write_output(
     extension: []const u8,
     data: []const u8,
 ) !void {
-    assert(std.mem.startsWith(u8, stem, "evidence/repeat-"));
+    assert(std.mem.startsWith(u8, stem, "docs/evidence/repeat-"));
     const path = try std.mem.concat(allocator, u8, &.{ stem, extension });
     assert(std.mem.endsWith(u8, path, extension));
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = path, .data = data });

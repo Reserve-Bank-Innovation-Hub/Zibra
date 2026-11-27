@@ -1,0 +1,10 @@
+line	1	docs/evidence/boundary-source-nul.txt
+type	3	int
+ident	6	before
+;
+
+type	3	int
+ident	5	after
+;
+line	2	docs/evidence/boundary-source-nul.txt
+cpp	3	EOF

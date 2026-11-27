@@ -8,7 +8,7 @@ const linux = std.os.linux;
 const assert = std.debug.assert;
 
 /// Path of the environment record written for every launched comparison.
-const record_path = "evidence/launcher-environment.txt";
+const record_path = "docs/evidence/launcher-environment.txt";
 
 /// Format of the stable environment record (split for line width).
 const record_format = "cpu={d}\nargv0={s}\nworking_directory=project_root\n" ++

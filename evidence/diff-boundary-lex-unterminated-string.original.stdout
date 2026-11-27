@@ -1,8 +1,0 @@
-line	1	evidence/boundary-source-unterminated-string.txt
-type	4	char
-oper	1	*
-ident	1	s
-oper	1	=
-str	14	"unterminated
-
-cpp	3	EOF

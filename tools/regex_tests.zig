@@ -8,7 +8,7 @@ const Allocator = std.mem.Allocator;
 const Io = std.Io;
 const print = std.fmt.allocPrint;
 
-const root = "evidence/platforms/regex-host";
+const root = "docs/evidence/platforms/regex-host";
 const units = [_][]const u8{ "regcomp", "regexec", "regerror", "tre-mem" };
 
 /// The test runner supplies the process io implementation and environment.

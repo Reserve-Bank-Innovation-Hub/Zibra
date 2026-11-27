@@ -13,9 +13,9 @@ building it does not read files from the parent documentation-checker project.
 | Aro | `https://codeberg.org/ziglang/arocc`, revision `630d99ed60fe61ccabe721f1af60881f8b2adde3` | Vendored C frontend used by translate-c, not linked into Zibra. MIT and Unicode notices retained in the package and `LICENSES/`. |
 | Zig compiler and standard library | Application, preprocessing and C references: `0.17.0-dev.2320+1e770dbef`; authored AST tools: `0.14.1` | Toolchains are not bundled. Zig standard-library and compiler-runtime code is linked where needed. MIT notice retained in `LICENSES/zig-MIT`. |
 | musl libc | Sources shipped with the pinned Zig 0.17 toolchain | Statically linked C/POSIX runtime, including stdio, allocation, pthreads and regex. It remains C code. The toolchain's complete musl copyright notice and TRE notice are in `LICENSES/`. |
-| Darwin headers and libSystem declarations | Sources and `libc/darwin/libSystem.tbd` shipped with the pinned Zig 0.17 toolchain | Target-specific translated declarations and inline functions; macOS runtime supplied by the operating system. `LICENSES/Darwin-header-NOTICES` retains 111 distinct copyright/license comments from 183 actually used headers, and `LICENSES/Apple-APSL-2.0` retains the full Apple license. Header hashes are in `evidence/platforms/darwin-headers.sha256`. |
+| Darwin headers and libSystem declarations | Sources and `libc/darwin/libSystem.tbd` shipped with the pinned Zig 0.17 toolchain | Target-specific translated declarations and inline functions; macOS runtime supplied by the operating system. `LICENSES/Darwin-header-NOTICES` retains 111 distinct copyright/license comments from 183 actually used headers, and `LICENSES/Apple-APSL-2.0` retains the full Apple license. Header hashes are in `docs/evidence/platforms/darwin-headers.sha256`. |
 | Windows regex provider | Four implementation files and two headers from the same pinned musl/TRE sources | Unchanged references under `runtime/windows/reference/regex/`; production officially translated Zig in `runtime/windows/generated/`. Complete musl/TRE notices retained. |
-| MinGW runtime and headers | Sources shipped with the pinned Zig 0.17 toolchain | Target declarations/inline bodies translated into Zig; static C CRT support and winpthreads remain C. Windows system DLLs supply UCRT/kernel services. `LICENSES/MinGW-w64-COPYING`, `MinGW-header-NOTICES` and `MinGW-winpthreads-NOTICES` retain notices; hashes are under `evidence/platforms/windows-*.sha256`. |
+| MinGW runtime and headers | Sources shipped with the pinned Zig 0.17 toolchain | Target declarations/inline bodies translated into Zig; static C CRT support and winpthreads remain C. Windows system DLLs supply UCRT/kernel services. `LICENSES/MinGW-w64-COPYING`, `MinGW-header-NOTICES` and `MinGW-winpthreads-NOTICES` retain notices; hashes are under `docs/evidence/platforms/windows-*.sha256`. |
 
 The translator and Aro source copies were taken from clean local checkouts at
 the recorded revisions. The only translator-package patch replaces its remote
@@ -27,12 +27,12 @@ retain the dependencies listed in `README.md`.
 
 All 56 Cobra `.c` translation units present in the pinned source checkout,
 including generated parsers and the two sorting examples, have corresponding
-translated `.zig` files. `evidence/translation.tsv` lists the mapping. Headers
+translated `.zig` files. `docs/evidence/translation.tsv` lists the mapping. Headers
 are preprocessed into the translation units. `.y` grammar files are retained as
 provenance; they are not runtime C implementations.
 The C-source translation scope is distinct from distribution packaging. All 361
 tracked files from the pinned Cobra revision are now retained, including GUI,
-wrappers and manuals; `evidence/distribution-source.sha256` records their hashes.
+wrappers and manuals; `docs/evidence/distribution-source.sha256` records their hashes.
 The `distribution` build installs CLI resources, editor integrations, and command-name
 aliases. The GUI launcher was removed at the user's request. Its upstream sources
 and embedded BWidget notices remain unchanged as reference material. Original
@@ -88,7 +88,7 @@ and only the two selected array updates use wrapping arithmetic. The original C
 and official translator packages remain unchanged. Out-of-range cases have
 undefined behavior in portable C; executed comparisons establish the recorded
 compiler/runtime observations, not a universal C guarantee. See
-`evidence/numeric-validation.md` for raw failures, positive/error oracles,
+`docs/evidence/numeric-validation.md` for raw failures, positive/error oracles,
 executed negative controls, and platform verification scope.
 
 - Make C string-literal pointer decay explicit in expressions and varargs calls.
@@ -235,7 +235,7 @@ behavioral verification remains active work.
 The launcher checks the permitted CPU mask, applies the same one-CPU mask to both
 programs and verifies it again, then supplies identical arguments, environment,
 working directory and controlled stdin where requested. It does not alter output.
-The selected CPU is recorded in `evidence/launcher-environment.txt`. Separate tests
+The selected CPU is recorded in `docs/evidence/launcher-environment.txt`. Separate tests
 also invoke the actual `zibra` name to exercise renamed dispatch.
 
 Upstream `cobra_prim.c` initializes its merged token list from worker 0 and only
@@ -262,21 +262,21 @@ That undefined C behavior is an observed result for this compiler/runtime, not
 a portable requirement of C. Debug compilation changes those observations and
 the incidental return register of the original `void main` random utility; a
 cross-optimization equivalence claim is not made. Original failed captures are
-retained under `evidence/linux-boundary-before/` and the first-run logs.
+retained under `docs/evidence/linux-boundary-before/` and the first-run logs.
 
 ## Reproduction records
 
-`evidence/source.sha256` preserves the independently reviewed Linux checkpoint's source, generated Zig,
-licenses and bundled translator sources. `evidence/artifacts.sha256` inventories
-the 27 installed Linux executables. `evidence/toolchains.sha256` identifies the
-compiler binaries used locally. `evidence/artifact-inspection.txt` records ELF
-inspection. Validation results and remaining gaps are in `evidence/validation.md`.
-Later platform work has separate manifests and evidence under `evidence/platforms/`;
+`docs/evidence/source.sha256` preserves the independently reviewed Linux checkpoint's source, generated Zig,
+licenses and bundled translator sources. `docs/evidence/artifacts.sha256` inventories
+the 27 installed Linux executables. `docs/evidence/toolchains.sha256` identifies the
+compiler binaries used locally. `docs/evidence/artifact-inspection.txt` records ELF
+inspection. Validation results and remaining gaps are in `docs/evidence/validation.md`.
+Later platform work has separate manifests and evidence under `docs/evidence/platforms/`;
 the historical Linux source manifest is not rewritten to conceal subsequent changes.
-`evidence/translation.tsv` records per-unit source/output hashes and all root Zig
-function bodies, including generated macro wrappers. `evidence/function-coverage.tsv`
+`docs/evidence/translation.tsv` records per-unit source/output hashes and all root Zig
+function bodies, including generated macro wrappers. `docs/evidence/function-coverage.tsv`
 independently matches C AST function definitions to actual Zig bodies; the totals
-in `evidence/translation-coverage.txt` distinguish C functions, macro wrappers and
+in `docs/evidence/translation-coverage.txt` distinguish C functions, macro wrappers and
 the two authored compatibility helpers. Header inline C definitions count once
 per translation unit. Clang is used only for this audit, not production compilation.
 

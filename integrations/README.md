@@ -212,7 +212,7 @@ closing a tab; restart to begin a new session. Each rule reports at most one
 candidate per source line. Unicode positions use UTF-16 code units.
 
 Executed checks and editor-host limitations are recorded in
-[the validation report](../evidence/editor-review-2026-11-08/README.md).
+[the validation report](../docs/evidence/editor-review-2026-11-08/README.md).
 
 Original integration code is Apache-2.0. Bundled engine binaries retain Cobra
 and linked-component terms; packaged extensions include the repository's license

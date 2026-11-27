@@ -1,8 +1,0 @@
-line	1	evidence/boundary-python-newline.txt
-line	1	evidence/boundary-python-newline.txt
-cpp	3	EOL
-cpp	2	""
-line	2	evidence/boundary-python-newline.txt
-cpp	3	EOL
-cpp	2	""
-cpp	3	EOF

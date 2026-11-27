@@ -6,7 +6,7 @@ MCP declaration, one plugin (manifest, MCP declaration, rule) and one rule
 usable as a workspace or global rule. It runs no script, embeds no Node, Python
 or shell, and implements no analysis itself. All work happens in the local
 `zibra mcp` process declared in `mcp_config.json`. That is deliberate (see the
-"Interfacing layer" section of `evidence/tigerbeetle-restructure-plan.md`): the
+"Interfacing layer" section of `docs/evidence/tigerbeetle-restructure-plan.md`): the
 package stays self-contained and ships in lockstep with the binary.
 
 ## Requirements
@@ -140,7 +140,7 @@ rather than assume parameter names.
 
 `list_languages` returns per-language advisories, and the rule requires the
 agent to read them before quoting a finding as a defect. The shipped families
-(per `evidence/tigerbeetle-restructure-plan.md`, section B):
+(per `docs/evidence/tigerbeetle-restructure-plan.md`, section B):
 
 | Language family | Advisory |
 | --- | --- |
@@ -242,6 +242,6 @@ silently:
    names as the single source for languages and advisories, does not exist in
    this tree yet. The language list here comes from `integrations/README.md` and
    the per-language fixture set; the advisory families come from section B of
-   `evidence/tigerbeetle-restructure-plan.md`. If the registry lands with
+   `docs/evidence/tigerbeetle-restructure-plan.md`. If the registry lands with
    different names or advisories, update `rules/zibra.md` (both copies) and this
    section.
