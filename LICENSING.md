@@ -51,7 +51,7 @@ nor offers Apache-2.0 as an alternative license for Cobra code.
 
 Non-Cobra third-party code retains its existing licenses. In particular:
 
-- `tooling/packages/` and other bundled translator copies retain the translate-c
+- `deps/packages/` and other bundled translator copies retain the translate-c
   and Aro licenses. The copied `helpers.zig` and `c_builtins.zig`, including the
   repository-root copies and copies in generated directories, retain translate-c's
   MIT license.

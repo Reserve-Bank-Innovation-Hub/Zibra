@@ -99,8 +99,8 @@ build with the same Zig 0.17 toolchain; there is no second compiler to install.
 Test executions are rerun on every invocation.
 
 The original accepted differential checkpoint is recorded in
-`docs/evidence/validation.md`; later signed-byte and boundary coverage is recorded in
-`docs/evidence/char-validation.md`. The focused `test-boundaries` step runs 203
+`evidence/validation.md`; later signed-byte and boundary coverage is recorded in
+`evidence/char-validation.md`. The focused `test-boundaries` step runs 203
 additional whole-application comparisons without rebuilding the auxiliary tools.
 Cobra can reorder findings with unrestricted scheduling, and can lose all tokens
 when worker 0 receives no files. Diagnostic builds recorded successful thread
@@ -108,7 +108,7 @@ creation and joins during these failures; the defect is in upstream token-list
 merging. Production code retains that behavior. The default suite compares raw
 outputs under the controlled CPU environment and separately forces four work
 assignments, including both successful finding orders and worker-0-empty failure.
-Unrestricted failure captures remain in `docs/evidence/strict-n2-failure/` and the
+Unrestricted failure captures remain in `evidence/strict-n2-failure/` and the
 `repeat-*` records. This establishes tested observations under specified conditions,
 not equivalence under every possible scheduler trace.
 
@@ -136,7 +136,7 @@ that directory when moving the tool.
 ## Regeneration
 
 The official **translate-c 2.0.1 package** and Aro are pinned under
-`tooling/packages/`. Their revisions are recorded in `docs/evidence/`. The package's Aro
+`deps/packages/`. Their revisions are recorded in `evidence/`. The package's Aro
 dependency is changed to a local relative path, so the translator build is offline.
 
 translate-c does not translate C goto statements directly. Authored Zig tools:
@@ -167,12 +167,12 @@ The control-flow pass remains experimental; successful translation does not prov
 equivalence.
 
 ```sh
-cd tooling/packages/translate-c
+cd deps/packages/translate-c
 zig build --release=safe -j1
 cd ../../..
-zig build-exe tools/regenerate.zig -femit-bin=tooling/regenerate
-./tooling/regenerate /path/to/zig-0.17 \
-  ./tooling/packages/translate-c/zig-out/bin/translate-c /path/to/zig-0.17/lib
+zig build-exe tools/regenerate.zig -femit-bin=deps/regenerate
+./deps/regenerate /path/to/zig-0.17 \
+  ./deps/packages/translate-c/zig-out/bin/translate-c /path/to/zig-0.17/lib
 ```
 
 An optional final argument selects `x86_64-macos`, `aarch64-macos` or
@@ -207,13 +207,13 @@ grep exits, output modes, script parameter substitution, bounded stdin streams,
 cross-file patterns, JSON seed import, preprocessing options and recursive
 discovery. Each also has a concrete result oracle;
 the input fixtures are verified unchanged. See
-[`docs/evidence/mode-validation.md`](docs/evidence/mode-validation.md).
+[`evidence/mode-validation.md`](evidence/mode-validation.md).
 `zig build test-numeric --release=safe` runs 63 strict comparisons with explicit
 outcome oracles for numeric conversion/formatting, shifts, remainder, array
 overflow, interpreter state, strings, regex operations and 96 generated integer
 expressions. The numeric repair
 record, raw pre-repair differences and compiler/runtime scope are documented in
-[`docs/evidence/numeric-validation.md`](docs/evidence/numeric-validation.md).
+[`evidence/numeric-validation.md`](evidence/numeric-validation.md).
 The real random-generator CLI is compared at three fixed clock values over
 36 count/modulus combinations and an output-failure path, including its original
 exit statuses. Clock replacement exists only in the test binaries.
@@ -229,15 +229,15 @@ boundaries. Parser-diagnostic and typedef-depth fixtures check another 256 and
 Three numeric fixtures add 170 scalar conversions, 1,024 operator rows and 88
 steps through the unchanged array-update function. Each also executes a negative
 control that must fail without the corresponding repair.
-`docs/evidence/function-coverage.tsv` lists the body matches. Ordinary builds and
+`evidence/function-coverage.tsv` lists the body matches. Ordinary builds and
 the default test suite do not require this additional audit tool.
 
 Adversarial corpora, fuzzing, terminal-emulator tests, broader external-command rules,
 native macOS/Windows runs and broader differential cases remain necessary before
-publication as a production replacement. Consult the actual `docs/evidence/` logs for
+publication as a production replacement. Consult the actual `evidence/` logs for
 pass/fail status; the existence of a test is not evidence that it passed.
 
-The [2026-11-08 parity and Tiger Style review](docs/evidence/parity-style-review-2026-11-08.md)
+The [2026-11-08 parity and Tiger Style review](evidence/parity-style-review-2026-11-08.md)
 records the checked compatibility scope, remaining platform/distribution gaps,
 and measured style violations in authored code.
 

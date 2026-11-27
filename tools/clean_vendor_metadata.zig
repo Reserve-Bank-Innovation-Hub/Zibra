@@ -33,13 +33,13 @@ fn check_revision(io: std.Io, name: []const u8) !void {
     }
 }
 
-/// Deletes tooling/packages/<name>/.git and nothing else.
+/// Deletes deps/packages/<name>/.git and nothing else.
 fn delete_metadata(io: std.Io, name: []const u8) !void {
     // A separator in the name could direct the deletion outside the package.
     assert(name.len > 0 and std.mem.findScalar(u8, name, '/') == null);
     var path_buffer: [path_bytes_max]u8 = undefined;
-    const metadata = try std.fmt.bufPrint(&path_buffer, "tooling/packages/{s}/.git", .{name});
-    assert(std.mem.startsWith(u8, metadata, "tooling/packages/"));
+    const metadata = try std.fmt.bufPrint(&path_buffer, "deps/packages/{s}/.git", .{name});
+    assert(std.mem.startsWith(u8, metadata, "deps/packages/"));
     assert(std.mem.endsWith(u8, metadata, "/.git"));
     try std.Io.Dir.cwd().deleteTree(io, metadata);
 }

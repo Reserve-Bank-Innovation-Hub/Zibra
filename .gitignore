@@ -2,29 +2,55 @@
 .zig-global-cache/
 zig-out/
 intermediate/
-tooling/cache*/
-tooling/global-cache/
-tooling/windows-*/
-tooling/wine-prefix/
-tooling/prepare
-tooling/lower
-tooling/fix
-tooling/regenerate
-tooling/replay
-tooling/compare-tree
-tooling/inventory
-tooling/coverage
-tooling/repeat
-tooling/clean_vendor_metadata
-tooling/*.o
-tooling/translate-c-main/
-tooling/translate-c.tar.gz
-tooling/packages/*/zig-out/
-tooling/packages/*/.zig-cache/
-docs/evidence/*.o
+deps/cache*/
+deps/global-cache/
+deps/windows-*/
+deps/wine-prefix/
+deps/prepare
+deps/lower
+deps/fix
+deps/regenerate
+deps/replay
+deps/compare-tree
+deps/inventory
+deps/coverage
+deps/repeat
+deps/clean_vendor_metadata
+deps/*.o
+deps/translate-c-main/
+deps/translate-c.tar.gz
+deps/packages/*/zig-out/
+deps/packages/*/.zig-cache/
+evidence/*.o
 integrations/zed/target/
 
 # Per-run records rewritten by the differential/repair test harnesses.
+evidence/platforms/windows-native/
+evidence/platforms/windows-wine-direct/results.csv
+evidence/launcher-environment.txt
+evidence/numeric-array-boundaries/unrepaired.stderr
+evidence/numeric-cast-boundaries/unrepaired.stderr
+evidence/numeric-operator-boundaries/unrepaired.stderr
+evidence/platforms/windows-abi/original.obj
+evidence/platforms/windows-abi/original.ll
+evidence/platforms/windows-abi/original.exe
+evidence/platforms/windows-abi/translated.obj
+evidence/platforms/windows-abi/translated.ll
+evidence/platforms/windows-abi/translated.exe
+
+# Transient test-harness binaries built during differential runs.
+evidence/**/*.o
+evidence/**/original
+evidence/**/translated
+evidence/**/unrepaired
+evidence/**/candidate
+evidence/**/unsigned-control
+evidence/**/*.tmp*
+deps/zibra-thread-trace
+
+# Stray tool output / local scratch
+session
+docs/evidence/*.o
 docs/evidence/platforms/windows-native/
 docs/evidence/platforms/windows-wine-direct/results.csv
 docs/evidence/launcher-environment.txt
@@ -37,8 +63,6 @@ docs/evidence/platforms/windows-abi/original.exe
 docs/evidence/platforms/windows-abi/translated.obj
 docs/evidence/platforms/windows-abi/translated.ll
 docs/evidence/platforms/windows-abi/translated.exe
-
-# Transient test-harness binaries built during differential runs.
 docs/evidence/**/*.o
 docs/evidence/**/original
 docs/evidence/**/translated
@@ -46,7 +70,3 @@ docs/evidence/**/unrepaired
 docs/evidence/**/candidate
 docs/evidence/**/unsigned-control
 docs/evidence/**/*.tmp*
-tooling/zibra-thread-trace
-
-# Stray tool output / local scratch
-session

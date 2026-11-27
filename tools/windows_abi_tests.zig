@@ -131,7 +131,7 @@ fn write_translation(allocator: Allocator, io: Io, tools: Tools) !void {
     const output = try windows.fix(allocator, renamed_z, prepared.functions);
     try cwd.writeFile(io, .{ .sub_path = root ++ "/translated.zig", .data = output });
     for ([_][]const u8{ "helpers.zig", "c_builtins.zig" }) |name| {
-        const helper = try print(allocator, "tooling/packages/translate-c/lib/{s}", .{name});
+        const helper = try print(allocator, "deps/packages/translate-c/lib/{s}", .{name});
         const destination = try print(allocator, root ++ "/{s}", .{name});
         try cwd.copyFile(helper, cwd, destination, io, .{});
     }

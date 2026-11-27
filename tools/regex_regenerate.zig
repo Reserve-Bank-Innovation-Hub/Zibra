@@ -65,7 +65,7 @@ pub fn main(init: std.process.Init) !void {
     }
     assert(std.mem.count(u8, report.bytes.items, "\n") == units.len);
     for ([_][]const u8{ "helpers.zig", "c_builtins.zig" }) |name| {
-        const source = try print(allocator, "tooling/packages/translate-c/lib/{s}", .{name});
+        const source = try print(allocator, "deps/packages/translate-c/lib/{s}", .{name});
         const destination = try print(allocator, "{s}/{s}", .{ config.generated, name });
         try cwd.copyFile(source, cwd, destination, run.io, .{});
     }

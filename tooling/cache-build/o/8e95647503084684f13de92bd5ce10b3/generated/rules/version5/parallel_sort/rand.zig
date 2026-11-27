@@ -1,0 +1,1552 @@
+const __root = @This();
+pub const __builtin = @import("c_builtins.zig");
+pub const __helpers = @import("helpers.zig");
+
+pub const __int8_t = i8;
+pub const __uint8_t = u8;
+pub const __int16_t = c_short;
+pub const __uint16_t = c_ushort;
+pub const __int32_t = c_int;
+pub const __uint32_t = c_uint;
+pub const __int64_t = c_longlong;
+pub const __uint64_t = c_ulonglong;
+pub const __darwin_intptr_t = c_long;
+pub const __darwin_natural_t = c_uint;
+pub const __darwin_ct_rune_t = c_int;
+pub const __mbstate_t = extern union {
+    __mbstate8: [128]u8,
+    _mbstateL: c_longlong,
+};
+pub const __darwin_mbstate_t = __mbstate_t;
+pub const __darwin_ptrdiff_t = c_long;
+pub const __darwin_size_t = c_ulong;
+pub const struct___va_list_tag_1 = extern struct {
+    unnamed_0: c_uint,
+    unnamed_1: c_uint,
+    unnamed_2: ?*anyopaque,
+    unnamed_3: ?*anyopaque,
+};
+pub const __builtin_va_list = [1]struct___va_list_tag_1;
+pub const __darwin_va_list = __builtin_va_list;
+pub const __darwin_wchar_t = c_int;
+pub const __darwin_rune_t = __darwin_wchar_t;
+pub const __darwin_wint_t = c_int;
+pub const __darwin_clock_t = c_ulong;
+pub const __darwin_socklen_t = __uint32_t;
+pub const __darwin_ssize_t = c_long;
+pub const __darwin_time_t = c_long;
+pub const __darwin_blkcnt_t = __int64_t;
+pub const __darwin_blksize_t = __int32_t;
+pub const __darwin_dev_t = __int32_t;
+pub const __darwin_fsblkcnt_t = c_uint;
+pub const __darwin_fsfilcnt_t = c_uint;
+pub const __darwin_gid_t = __uint32_t;
+pub const __darwin_id_t = __uint32_t;
+pub const __darwin_ino64_t = __uint64_t;
+pub const __darwin_ino_t = __darwin_ino64_t;
+pub const __darwin_mach_port_name_t = __darwin_natural_t;
+pub const __darwin_mach_port_t = __darwin_mach_port_name_t;
+pub const __darwin_mode_t = __uint16_t;
+pub const __darwin_off_t = __int64_t;
+pub const __darwin_pid_t = __int32_t;
+pub const __darwin_sigset_t = __uint32_t;
+pub const __darwin_suseconds_t = __int32_t;
+pub const __darwin_uid_t = __uint32_t;
+pub const __darwin_useconds_t = __uint32_t;
+pub const __darwin_uuid_t = [16]u8;
+pub const __darwin_uuid_string_t = [37]u8;
+pub const struct___darwin_pthread_handler_rec = extern struct {
+    __routine: ?*const fn (?*anyopaque) callconv(.c) void,
+    __arg: ?*anyopaque,
+    __next: [*c]struct___darwin_pthread_handler_rec,
+};
+pub const struct__opaque_pthread_attr_t = extern struct {
+    __sig: c_long,
+    __opaque: [56]u8,
+};
+pub const struct__opaque_pthread_cond_t = extern struct {
+    __sig: c_long,
+    __opaque: [40]u8,
+};
+pub const struct__opaque_pthread_condattr_t = extern struct {
+    __sig: c_long,
+    __opaque: [8]u8,
+};
+pub const struct__opaque_pthread_mutex_t = extern struct {
+    __sig: c_long,
+    __opaque: [56]u8,
+};
+pub const struct__opaque_pthread_mutexattr_t = extern struct {
+    __sig: c_long,
+    __opaque: [8]u8,
+};
+pub const struct__opaque_pthread_once_t = extern struct {
+    __sig: c_long,
+    __opaque: [8]u8,
+};
+pub const struct__opaque_pthread_rwlock_t = extern struct {
+    __sig: c_long,
+    __opaque: [192]u8,
+};
+pub const struct__opaque_pthread_rwlockattr_t = extern struct {
+    __sig: c_long,
+    __opaque: [16]u8,
+};
+pub const struct__opaque_pthread_t = extern struct {
+    __sig: c_long,
+    __cleanup_stack: [*c]struct___darwin_pthread_handler_rec,
+    __opaque: [8176]u8,
+};
+pub const __darwin_pthread_attr_t = struct__opaque_pthread_attr_t;
+pub const __darwin_pthread_cond_t = struct__opaque_pthread_cond_t;
+pub const __darwin_pthread_condattr_t = struct__opaque_pthread_condattr_t;
+pub const __darwin_pthread_key_t = c_ulong;
+pub const __darwin_pthread_mutex_t = struct__opaque_pthread_mutex_t;
+pub const __darwin_pthread_mutexattr_t = struct__opaque_pthread_mutexattr_t;
+pub const __darwin_pthread_once_t = struct__opaque_pthread_once_t;
+pub const __darwin_pthread_rwlock_t = struct__opaque_pthread_rwlock_t;
+pub const __darwin_pthread_rwlockattr_t = struct__opaque_pthread_rwlockattr_t;
+pub const __darwin_pthread_t = [*c]struct__opaque_pthread_t;
+pub const __darwin_nl_item = c_int;
+pub const __darwin_wctrans_t = c_int;
+pub const __darwin_wctype_t = __uint32_t;
+pub const u_int8_t = u8;
+pub const u_int16_t = c_ushort;
+pub const u_int32_t = c_uint;
+pub const u_int64_t = c_ulonglong;
+pub const register_t = i64;
+pub const user_addr_t = u_int64_t;
+pub const user_size_t = u_int64_t;
+pub const user_ssize_t = i64;
+pub const user_long_t = i64;
+pub const user_ulong_t = u_int64_t;
+pub const user_time_t = i64;
+pub const user_off_t = i64;
+pub const syscall_arg_t = u_int64_t;
+pub const va_list = __darwin_va_list;
+pub extern fn renameat(c_int, [*c]const u8, c_int, [*c]const u8) c_int;
+pub extern fn renamex_np([*c]const u8, [*c]const u8, c_uint) c_int;
+pub extern fn renameatx_np(c_int, [*c]const u8, c_int, [*c]const u8, c_uint) c_int;
+pub extern fn printf(noalias [*c]const u8, ...) c_int;
+pub const fpos_t = __darwin_off_t;
+pub const struct___sbuf = extern struct {
+    _base: [*c]u8,
+    _size: c_int,
+};
+pub const struct___sFILEX = opaque {};
+pub const struct___sFILE = extern struct {
+    _p: [*c]u8,
+    _r: c_int,
+    _w: c_int,
+    _flags: c_short,
+    _file: c_short,
+    _bf: struct___sbuf,
+    _lbfsize: c_int,
+    _cookie: ?*anyopaque,
+    _close: ?*const fn (?*anyopaque) callconv(.c) c_int,
+    _read: ?*const fn (?*anyopaque, [*c]u8, __n: c_int) callconv(.c) c_int,
+    _seek: ?*const fn (?*anyopaque, fpos_t, c_int) callconv(.c) fpos_t,
+    _write: ?*const fn (?*anyopaque, [*c]const u8, __n: c_int) callconv(.c) c_int,
+    _ub: struct___sbuf,
+    _extra: ?*struct___sFILEX,
+    _ur: c_int,
+    _ubuf: [3]u8,
+    _nbuf: [1]u8,
+    _lb: struct___sbuf,
+    _blksize: c_int,
+    _offset: fpos_t,
+    pub const clearerr = __root.clearerr;
+    pub const fclose = __root.fclose;
+    pub const feof = __root.feof;
+    pub const ferror = __root.ferror;
+    pub const fflush = __root.fflush;
+    pub const fgetc = __root.fgetc;
+    pub const fgetpos = __root.fgetpos;
+    pub const fprintf = __root.fprintf;
+    pub const fscanf = __root.fscanf;
+    pub const fseek = __root.fseek;
+    pub const fsetpos = __root.fsetpos;
+    pub const ftell = __root.ftell;
+    pub const getc = __root.getc;
+    pub const rewind = __root.rewind;
+    pub const setbuf = __root.setbuf;
+    pub const setvbuf = __root.setvbuf;
+    pub const vfprintf = __root.vfprintf;
+    pub const fileno = __root.fileno;
+    pub const pclose = __root.pclose;
+    pub const __srget = __root.__srget;
+    pub const __svfscanf = __root.__svfscanf;
+    pub const flockfile = __root.flockfile;
+    pub const ftrylockfile = __root.ftrylockfile;
+    pub const funlockfile = __root.funlockfile;
+    pub const getc_unlocked = __root.getc_unlocked;
+    pub const getw = __root.getw;
+    pub const fseeko = __root.fseeko;
+    pub const ftello = __root.ftello;
+    pub const vfscanf = __root.vfscanf;
+    pub const fgetln = __root.fgetln;
+    pub const fpurge = __root.fpurge;
+    pub const setbuffer = __root.setbuffer;
+    pub const setlinebuf = __root.setlinebuf;
+    pub const srget = __root.__srget;
+    pub const svfscanf = __root.__svfscanf;
+    pub const unlocked = __root.getc_unlocked;
+};
+pub const FILE = struct___sFILE;
+pub extern var __stdinp: [*c]FILE;
+pub extern var __stdoutp: [*c]FILE;
+pub extern var __stderrp: [*c]FILE;
+pub extern fn clearerr([*c]FILE) void;
+pub extern fn fclose([*c]FILE) c_int;
+pub extern fn feof([*c]FILE) c_int;
+pub extern fn ferror([*c]FILE) c_int;
+pub extern fn fflush([*c]FILE) c_int;
+pub extern fn fgetc([*c]FILE) c_int;
+pub extern fn fgetpos(noalias [*c]FILE, [*c]fpos_t) c_int;
+pub extern fn fgets(noalias [*c]u8, __size: c_int, [*c]FILE) [*c]u8;
+pub extern fn fopen(noalias __filename: [*c]const u8, noalias __mode: [*c]const u8) [*c]FILE;
+pub extern fn fprintf(noalias [*c]FILE, noalias [*c]const u8, ...) c_int;
+pub extern fn fputc(c_int, [*c]FILE) c_int;
+pub extern fn fputs(noalias [*c]const u8, noalias [*c]FILE) c_int;
+pub extern fn fread(noalias __ptr: ?*anyopaque, __size: usize, __nitems: usize, noalias __stream: [*c]FILE) usize;
+pub extern fn freopen(noalias [*c]const u8, noalias [*c]const u8, noalias [*c]FILE) [*c]FILE;
+pub extern fn fscanf(noalias [*c]FILE, noalias [*c]const u8, ...) c_int;
+pub extern fn fseek([*c]FILE, c_long, c_int) c_int;
+pub extern fn fsetpos([*c]FILE, [*c]const fpos_t) c_int;
+pub extern fn ftell([*c]FILE) c_long;
+pub extern fn fwrite(noalias __ptr: ?*const anyopaque, __size: usize, __nitems: usize, noalias __stream: [*c]FILE) usize;
+pub extern fn getc([*c]FILE) c_int;
+pub extern fn getchar() c_int;
+pub extern fn gets([*c]u8) [*c]u8;
+pub extern fn perror([*c]const u8) void;
+pub extern fn putc(c_int, [*c]FILE) c_int;
+pub extern fn putchar(c_int) c_int;
+pub extern fn puts([*c]const u8) c_int;
+pub extern fn remove([*c]const u8) c_int;
+pub extern fn rename(__old: [*c]const u8, __new: [*c]const u8) c_int;
+pub extern fn rewind([*c]FILE) void;
+pub extern fn scanf(noalias [*c]const u8, ...) c_int;
+pub extern fn setbuf(noalias [*c]FILE, noalias [*c]u8) void;
+pub extern fn setvbuf(noalias [*c]FILE, noalias [*c]u8, c_int, __size: usize) c_int;
+pub extern fn sprintf(noalias [*c]u8, noalias [*c]const u8, ...) c_int;
+pub extern fn sscanf(noalias [*c]const u8, noalias [*c]const u8, ...) c_int;
+pub extern fn tmpfile() [*c]FILE;
+pub extern fn tmpnam([*c]u8) [*c]u8;
+pub extern fn ungetc(c_int, [*c]FILE) c_int;
+pub extern fn vfprintf(noalias [*c]FILE, noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
+pub extern fn vprintf(noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
+pub extern fn vsprintf(noalias [*c]u8, noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
+pub extern fn ctermid([*c]u8) [*c]u8;
+pub extern fn fdopen(c_int, [*c]const u8) [*c]FILE;
+pub extern fn fileno([*c]FILE) c_int;
+pub extern fn pclose([*c]FILE) c_int;
+pub extern fn popen([*c]const u8, [*c]const u8) [*c]FILE;
+pub extern fn __srget([*c]FILE) c_int;
+pub extern fn __svfscanf([*c]FILE, [*c]const u8, [*c]struct___va_list_tag_1) c_int;
+pub extern fn __swbuf(c_int, [*c]FILE) c_int;
+pub inline fn __sputc(arg__c: c_int, arg__p: [*c]FILE) c_int {
+    var _c = arg__c;
+    _ = &_c;
+    var _p = arg__p;
+    _ = &_p;
+    if (((blk: {
+        const ref = &_p.*._w;
+        ref.* -= 1;
+        break :blk ref.*;
+    }) >= @as(c_int, 0)) or ((_p.*._w >= _p.*._lbfsize) and (@as(c_int, @as(u8, @bitCast(@as(i8, @truncate(_c))))) != @as(c_int, '\n')))) return blk: {
+        const tmp = @as(u8, @bitCast(@as(i8, @truncate(_c))));
+        (blk_1: {
+            const ref = &_p.*._p;
+            const tmp_2 = ref.*;
+            ref.* += 1;
+            break :blk_1 tmp_2;
+        }).* = tmp;
+        break :blk tmp;
+    } else return __swbuf(_c, _p);
+}
+pub extern fn flockfile([*c]FILE) void;
+pub extern fn ftrylockfile([*c]FILE) c_int;
+pub extern fn funlockfile([*c]FILE) void;
+pub extern fn getc_unlocked([*c]FILE) c_int;
+pub extern fn getchar_unlocked() c_int;
+pub extern fn putc_unlocked(c_int, [*c]FILE) c_int;
+pub extern fn putchar_unlocked(c_int) c_int;
+pub extern fn getw([*c]FILE) c_int;
+pub extern fn putw(c_int, [*c]FILE) c_int;
+pub extern fn tempnam(__dir: [*c]const u8, __prefix: [*c]const u8) [*c]u8;
+pub const off_t = __darwin_off_t;
+pub extern fn fseeko(__stream: [*c]FILE, __offset: off_t, __whence: c_int) c_int;
+pub extern fn ftello(__stream: [*c]FILE) off_t;
+pub extern fn snprintf(noalias __str: [*c]u8, __size: usize, noalias __format: [*c]const u8, ...) c_int;
+pub extern fn vfscanf(noalias __stream: [*c]FILE, noalias __format: [*c]const u8, [*c]struct___va_list_tag_1) c_int;
+pub extern fn vscanf(noalias __format: [*c]const u8, [*c]struct___va_list_tag_1) c_int;
+pub extern fn vsnprintf(noalias __str: [*c]u8, __size: usize, noalias __format: [*c]const u8, [*c]struct___va_list_tag_1) c_int;
+pub extern fn vsscanf(noalias __str: [*c]const u8, noalias __format: [*c]const u8, [*c]struct___va_list_tag_1) c_int;
+pub extern fn dprintf(c_int, noalias [*c]const u8, ...) c_int;
+pub extern fn vdprintf(c_int, noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
+pub extern fn getdelim(noalias __linep: [*c][*c]u8, noalias __linecapp: [*c]usize, __delimiter: c_int, noalias __stream: [*c]FILE) isize;
+pub extern fn getline(noalias __linep: [*c][*c]u8, noalias __linecapp: [*c]usize, noalias __stream: [*c]FILE) isize;
+pub extern fn fmemopen(noalias __buf: ?*anyopaque, __size: usize, noalias __mode: [*c]const u8) [*c]FILE;
+pub extern fn open_memstream(__bufp: [*c][*c]u8, __sizep: [*c]usize) [*c]FILE;
+pub extern const sys_nerr: c_int;
+pub const sys_errlist: [*c]const [*c]const u8 = @extern([*c]const [*c]const u8, .{
+    .name = "sys_errlist",
+});
+pub extern fn asprintf(noalias [*c][*c]u8, noalias [*c]const u8, ...) c_int;
+pub extern fn ctermid_r([*c]u8) [*c]u8;
+pub extern fn fgetln([*c]FILE, __len: [*c]usize) [*c]u8;
+pub extern fn fmtcheck([*c]const u8, [*c]const u8) [*c]const u8;
+pub extern fn fpurge([*c]FILE) c_int;
+pub extern fn setbuffer([*c]FILE, [*c]u8, __size: c_int) void;
+pub extern fn setlinebuf([*c]FILE) c_int;
+pub extern fn vasprintf(noalias [*c][*c]u8, noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
+pub extern fn funopen(?*const anyopaque, ?*const fn (?*anyopaque, [*c]u8, __n: c_int) callconv(.c) c_int, ?*const fn (?*anyopaque, [*c]const u8, __n: c_int) callconv(.c) c_int, ?*const fn (?*anyopaque, fpos_t, c_int) callconv(.c) fpos_t, ?*const fn (?*anyopaque) callconv(.c) c_int) [*c]FILE;
+pub extern fn __snprintf_chk(noalias [*c]u8, __maxlen: usize, c_int, usize, noalias [*c]const u8, ...) c_int;
+pub extern fn __vsnprintf_chk(noalias [*c]u8, __maxlen: usize, c_int, usize, noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
+pub extern fn __sprintf_chk(noalias [*c]u8, c_int, usize, noalias [*c]const u8, ...) c_int;
+pub extern fn __vsprintf_chk(noalias [*c]u8, c_int, usize, noalias [*c]const u8, [*c]struct___va_list_tag_1) c_int;
+pub const P_ALL: c_int = 0;
+pub const P_PID: c_int = 1;
+pub const P_PGID: c_int = 2;
+pub const idtype_t = c_uint;
+pub const pid_t = __darwin_pid_t;
+pub const id_t = __darwin_id_t;
+pub const sig_atomic_t = c_int;
+pub const struct___darwin_i386_thread_state = extern struct {
+    __eax: c_uint,
+    __ebx: c_uint,
+    __ecx: c_uint,
+    __edx: c_uint,
+    __edi: c_uint,
+    __esi: c_uint,
+    __ebp: c_uint,
+    __esp: c_uint,
+    __ss: c_uint,
+    __eflags: c_uint,
+    __eip: c_uint,
+    __cs: c_uint,
+    __ds: c_uint,
+    __es: c_uint,
+    __fs: c_uint,
+    __gs: c_uint,
+};
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:305:20: warning: struct demoted to opaque type - has bitfield
+pub const struct___darwin_fp_control = opaque {};
+pub const __darwin_fp_control_t = struct___darwin_fp_control;
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:320:20: warning: struct demoted to opaque type - has bitfield
+pub const struct___darwin_fp_status = opaque {};
+pub const __darwin_fp_status_t = struct___darwin_fp_status;
+pub const struct___darwin_mmst_reg = extern struct {
+    __mmst_reg: [10]u8,
+    __mmst_rsrv: [6]u8,
+};
+pub const struct___darwin_xmm_reg = extern struct {
+    __xmm_reg: [16]u8,
+};
+pub const struct___darwin_ymm_reg = extern struct {
+    __ymm_reg: [32]u8,
+};
+pub const struct___darwin_zmm_reg = extern struct {
+    __zmm_reg: [64]u8,
+};
+pub const struct___darwin_opmask_reg = extern struct {
+    __opmask_reg: [8]u8,
+};
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:360:29: warning: struct demoted to opaque type - has opaque field
+pub const struct___darwin_i386_float_state = opaque {};
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:395:29: warning: struct demoted to opaque type - has opaque field
+pub const struct___darwin_i386_avx_state = opaque {};
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:439:29: warning: struct demoted to opaque type - has opaque field
+pub const struct___darwin_i386_avx512_state = opaque {};
+pub const struct___darwin_i386_exception_state = extern struct {
+    __trapno: __uint16_t,
+    __cpu: __uint16_t,
+    __err: __uint32_t,
+    __faultvaddr: __uint32_t,
+};
+pub const struct___darwin_x86_debug_state32 = extern struct {
+    __dr0: c_uint,
+    __dr1: c_uint,
+    __dr2: c_uint,
+    __dr3: c_uint,
+    __dr4: c_uint,
+    __dr5: c_uint,
+    __dr6: c_uint,
+    __dr7: c_uint,
+};
+pub const struct___x86_instruction_state = extern struct {
+    __insn_stream_valid_bytes: c_int,
+    __insn_offset: c_int,
+    __out_of_synch: c_int,
+    __insn_bytes: [2380]__uint8_t,
+    __insn_cacheline: [64]__uint8_t,
+};
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:526:13: warning: struct demoted to opaque type - has bitfield
+pub const struct___last_branch_record = opaque {};
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:535:13: warning: struct demoted to opaque type - has bitfield
+pub const struct___last_branch_state = opaque {};
+pub const struct___x86_pagein_state = extern struct {
+    __pagein_error: c_int,
+};
+pub const struct___darwin_x86_thread_state64 = extern struct {
+    __rax: __uint64_t,
+    __rbx: __uint64_t,
+    __rcx: __uint64_t,
+    __rdx: __uint64_t,
+    __rdi: __uint64_t,
+    __rsi: __uint64_t,
+    __rbp: __uint64_t,
+    __rsp: __uint64_t,
+    __r8: __uint64_t,
+    __r9: __uint64_t,
+    __r10: __uint64_t,
+    __r11: __uint64_t,
+    __r12: __uint64_t,
+    __r13: __uint64_t,
+    __r14: __uint64_t,
+    __r15: __uint64_t,
+    __rip: __uint64_t,
+    __rflags: __uint64_t,
+    __cs: __uint64_t,
+    __fs: __uint64_t,
+    __gs: __uint64_t,
+};
+pub const struct___darwin_x86_thread_full_state64 = extern struct {
+    __ss64: struct___darwin_x86_thread_state64,
+    __ds: __uint64_t,
+    __es: __uint64_t,
+    __ss: __uint64_t,
+    __gsbase: __uint64_t,
+};
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:579:29: warning: struct demoted to opaque type - has opaque field
+pub const struct___darwin_x86_float_state64 = opaque {};
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:622:29: warning: struct demoted to opaque type - has opaque field
+pub const struct___darwin_x86_avx_state64 = opaque {};
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:682:29: warning: struct demoted to opaque type - has opaque field
+pub const struct___darwin_x86_avx512_state64 = opaque {};
+pub const struct___darwin_x86_exception_state64 = extern struct {
+    __trapno: __uint16_t,
+    __cpu: __uint16_t,
+    __err: __uint32_t,
+    __faultvaddr: __uint64_t,
+};
+pub const struct___darwin_x86_debug_state64 = extern struct {
+    __dr0: __uint64_t,
+    __dr1: __uint64_t,
+    __dr2: __uint64_t,
+    __dr3: __uint64_t,
+    __dr4: __uint64_t,
+    __dr5: __uint64_t,
+    __dr6: __uint64_t,
+    __dr7: __uint64_t,
+};
+pub const struct___darwin_x86_cpmu_state64 = extern struct {
+    __ctrs: [16]__uint64_t,
+};
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:805:35: warning: struct demoted to opaque type - has opaque field
+pub const struct___darwin_mcontext32 = opaque {};
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:811:33: warning: struct demoted to opaque type - has opaque field
+pub const struct___darwin_mcontext_avx32 = opaque {};
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:817:36: warning: struct demoted to opaque type - has opaque field
+pub const struct___darwin_mcontext_avx512_32 = opaque {};
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:823:36: warning: struct demoted to opaque type - has opaque field
+pub const struct___darwin_mcontext64 = opaque {};
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:829:36: warning: struct demoted to opaque type - has opaque field
+pub const struct___darwin_mcontext64_full = opaque {};
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:835:34: warning: struct demoted to opaque type - has opaque field
+pub const struct___darwin_mcontext_avx64 = opaque {};
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:841:34: warning: struct demoted to opaque type - has opaque field
+pub const struct___darwin_mcontext_avx64_full = opaque {};
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:847:37: warning: struct demoted to opaque type - has opaque field
+pub const struct___darwin_mcontext_avx512_64 = opaque {};
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:853:37: warning: struct demoted to opaque type - has opaque field
+pub const struct___darwin_mcontext_avx512_64_full = opaque {};
+pub const mcontext_t = ?*struct___darwin_mcontext64;
+pub const pthread_attr_t = __darwin_pthread_attr_t;
+pub const struct___darwin_sigaltstack = extern struct {
+    ss_sp: ?*anyopaque,
+    ss_size: __darwin_size_t,
+    ss_flags: c_int,
+};
+pub const stack_t = struct___darwin_sigaltstack;
+pub const struct___darwin_ucontext = extern struct {
+    uc_onstack: c_int,
+    uc_sigmask: __darwin_sigset_t,
+    uc_stack: struct___darwin_sigaltstack,
+    uc_link: [*c]struct___darwin_ucontext,
+    uc_mcsize: __darwin_size_t,
+    uc_mcontext: ?*struct___darwin_mcontext64,
+};
+pub const ucontext_t = struct___darwin_ucontext;
+pub const sigset_t = __darwin_sigset_t;
+pub const uid_t = __darwin_uid_t;
+pub const union_sigval = extern union {
+    sival_int: c_int,
+    sival_ptr: ?*anyopaque,
+};
+pub const struct_sigevent = extern struct {
+    sigev_notify: c_int,
+    sigev_signo: c_int,
+    sigev_value: union_sigval,
+    sigev_notify_function: ?*const fn (union_sigval) callconv(.c) void,
+    sigev_notify_attributes: [*c]pthread_attr_t,
+};
+pub const struct___siginfo = extern struct {
+    si_signo: c_int,
+    si_errno: c_int,
+    si_code: c_int,
+    si_pid: pid_t,
+    si_uid: uid_t,
+    si_status: c_int,
+    si_addr: ?*anyopaque,
+    si_value: union_sigval,
+    si_band: c_long,
+    __pad: [7]c_ulong,
+};
+pub const siginfo_t = struct___siginfo;
+pub const union___sigaction_u = extern union {
+    __sa_handler: ?*const fn (c_int) callconv(.c) void,
+    __sa_sigaction: ?*const fn (c_int, [*c]struct___siginfo, ?*anyopaque) callconv(.c) void,
+};
+pub const struct___sigaction = extern struct {
+    __sigaction_u: union___sigaction_u,
+    sa_tramp: ?*const fn (?*anyopaque, c_int, c_int, [*c]siginfo_t, ?*anyopaque) callconv(.c) void,
+    sa_mask: sigset_t,
+    sa_flags: c_int,
+};
+pub const struct_sigaction = extern struct {
+    __sigaction_u: union___sigaction_u,
+    sa_mask: sigset_t,
+    sa_flags: c_int,
+};
+pub const sig_t = ?*const fn (c_int) callconv(.c) void;
+pub const struct_sigvec = extern struct {
+    sv_handler: ?*const fn (c_int) callconv(.c) void,
+    sv_mask: c_int,
+    sv_flags: c_int,
+};
+pub const struct_sigstack = extern struct {
+    ss_sp: [*c]u8,
+    ss_onstack: c_int,
+};
+pub extern fn signal(c_int, ?*align(1) const fn (c_int) callconv(.c) void) ?*align(1) const fn (c_int) callconv(.c) void;
+pub const int_least64_t = i64;
+pub const uint_least64_t = u64;
+pub const int_fast64_t = i64;
+pub const uint_fast64_t = u64;
+pub const int_least32_t = i32;
+pub const uint_least32_t = u32;
+pub const int_fast32_t = i32;
+pub const uint_fast32_t = u32;
+pub const int_least16_t = i16;
+pub const uint_least16_t = u16;
+pub const int_fast16_t = i16;
+pub const uint_fast16_t = u16;
+pub const int_least8_t = i8;
+pub const uint_least8_t = u8;
+pub const int_fast8_t = i8;
+pub const uint_fast8_t = u8;
+pub const intmax_t = c_long;
+pub const uintmax_t = c_ulong;
+pub const struct_timeval = extern struct {
+    tv_sec: __darwin_time_t,
+    tv_usec: __darwin_suseconds_t,
+};
+pub const rlim_t = __uint64_t;
+pub const struct_rusage = extern struct {
+    ru_utime: struct_timeval,
+    ru_stime: struct_timeval,
+    ru_maxrss: c_long,
+    ru_ixrss: c_long,
+    ru_idrss: c_long,
+    ru_isrss: c_long,
+    ru_minflt: c_long,
+    ru_majflt: c_long,
+    ru_nswap: c_long,
+    ru_inblock: c_long,
+    ru_oublock: c_long,
+    ru_msgsnd: c_long,
+    ru_msgrcv: c_long,
+    ru_nsignals: c_long,
+    ru_nvcsw: c_long,
+    ru_nivcsw: c_long,
+};
+pub const rusage_info_t = ?*anyopaque;
+pub const struct_rusage_info_v0 = extern struct {
+    ri_uuid: [16]u8,
+    ri_user_time: u64,
+    ri_system_time: u64,
+    ri_pkg_idle_wkups: u64,
+    ri_interrupt_wkups: u64,
+    ri_pageins: u64,
+    ri_wired_size: u64,
+    ri_resident_size: u64,
+    ri_phys_footprint: u64,
+    ri_proc_start_abstime: u64,
+    ri_proc_exit_abstime: u64,
+};
+pub const struct_rusage_info_v1 = extern struct {
+    ri_uuid: [16]u8,
+    ri_user_time: u64,
+    ri_system_time: u64,
+    ri_pkg_idle_wkups: u64,
+    ri_interrupt_wkups: u64,
+    ri_pageins: u64,
+    ri_wired_size: u64,
+    ri_resident_size: u64,
+    ri_phys_footprint: u64,
+    ri_proc_start_abstime: u64,
+    ri_proc_exit_abstime: u64,
+    ri_child_user_time: u64,
+    ri_child_system_time: u64,
+    ri_child_pkg_idle_wkups: u64,
+    ri_child_interrupt_wkups: u64,
+    ri_child_pageins: u64,
+    ri_child_elapsed_abstime: u64,
+};
+pub const struct_rusage_info_v2 = extern struct {
+    ri_uuid: [16]u8,
+    ri_user_time: u64,
+    ri_system_time: u64,
+    ri_pkg_idle_wkups: u64,
+    ri_interrupt_wkups: u64,
+    ri_pageins: u64,
+    ri_wired_size: u64,
+    ri_resident_size: u64,
+    ri_phys_footprint: u64,
+    ri_proc_start_abstime: u64,
+    ri_proc_exit_abstime: u64,
+    ri_child_user_time: u64,
+    ri_child_system_time: u64,
+    ri_child_pkg_idle_wkups: u64,
+    ri_child_interrupt_wkups: u64,
+    ri_child_pageins: u64,
+    ri_child_elapsed_abstime: u64,
+    ri_diskio_bytesread: u64,
+    ri_diskio_byteswritten: u64,
+};
+pub const struct_rusage_info_v3 = extern struct {
+    ri_uuid: [16]u8,
+    ri_user_time: u64,
+    ri_system_time: u64,
+    ri_pkg_idle_wkups: u64,
+    ri_interrupt_wkups: u64,
+    ri_pageins: u64,
+    ri_wired_size: u64,
+    ri_resident_size: u64,
+    ri_phys_footprint: u64,
+    ri_proc_start_abstime: u64,
+    ri_proc_exit_abstime: u64,
+    ri_child_user_time: u64,
+    ri_child_system_time: u64,
+    ri_child_pkg_idle_wkups: u64,
+    ri_child_interrupt_wkups: u64,
+    ri_child_pageins: u64,
+    ri_child_elapsed_abstime: u64,
+    ri_diskio_bytesread: u64,
+    ri_diskio_byteswritten: u64,
+    ri_cpu_time_qos_default: u64,
+    ri_cpu_time_qos_maintenance: u64,
+    ri_cpu_time_qos_background: u64,
+    ri_cpu_time_qos_utility: u64,
+    ri_cpu_time_qos_legacy: u64,
+    ri_cpu_time_qos_user_initiated: u64,
+    ri_cpu_time_qos_user_interactive: u64,
+    ri_billed_system_time: u64,
+    ri_serviced_system_time: u64,
+};
+pub const struct_rusage_info_v4 = extern struct {
+    ri_uuid: [16]u8,
+    ri_user_time: u64,
+    ri_system_time: u64,
+    ri_pkg_idle_wkups: u64,
+    ri_interrupt_wkups: u64,
+    ri_pageins: u64,
+    ri_wired_size: u64,
+    ri_resident_size: u64,
+    ri_phys_footprint: u64,
+    ri_proc_start_abstime: u64,
+    ri_proc_exit_abstime: u64,
+    ri_child_user_time: u64,
+    ri_child_system_time: u64,
+    ri_child_pkg_idle_wkups: u64,
+    ri_child_interrupt_wkups: u64,
+    ri_child_pageins: u64,
+    ri_child_elapsed_abstime: u64,
+    ri_diskio_bytesread: u64,
+    ri_diskio_byteswritten: u64,
+    ri_cpu_time_qos_default: u64,
+    ri_cpu_time_qos_maintenance: u64,
+    ri_cpu_time_qos_background: u64,
+    ri_cpu_time_qos_utility: u64,
+    ri_cpu_time_qos_legacy: u64,
+    ri_cpu_time_qos_user_initiated: u64,
+    ri_cpu_time_qos_user_interactive: u64,
+    ri_billed_system_time: u64,
+    ri_serviced_system_time: u64,
+    ri_logical_writes: u64,
+    ri_lifetime_max_phys_footprint: u64,
+    ri_instructions: u64,
+    ri_cycles: u64,
+    ri_billed_energy: u64,
+    ri_serviced_energy: u64,
+    ri_interval_max_phys_footprint: u64,
+    ri_runnable_time: u64,
+};
+pub const struct_rusage_info_v5 = extern struct {
+    ri_uuid: [16]u8,
+    ri_user_time: u64,
+    ri_system_time: u64,
+    ri_pkg_idle_wkups: u64,
+    ri_interrupt_wkups: u64,
+    ri_pageins: u64,
+    ri_wired_size: u64,
+    ri_resident_size: u64,
+    ri_phys_footprint: u64,
+    ri_proc_start_abstime: u64,
+    ri_proc_exit_abstime: u64,
+    ri_child_user_time: u64,
+    ri_child_system_time: u64,
+    ri_child_pkg_idle_wkups: u64,
+    ri_child_interrupt_wkups: u64,
+    ri_child_pageins: u64,
+    ri_child_elapsed_abstime: u64,
+    ri_diskio_bytesread: u64,
+    ri_diskio_byteswritten: u64,
+    ri_cpu_time_qos_default: u64,
+    ri_cpu_time_qos_maintenance: u64,
+    ri_cpu_time_qos_background: u64,
+    ri_cpu_time_qos_utility: u64,
+    ri_cpu_time_qos_legacy: u64,
+    ri_cpu_time_qos_user_initiated: u64,
+    ri_cpu_time_qos_user_interactive: u64,
+    ri_billed_system_time: u64,
+    ri_serviced_system_time: u64,
+    ri_logical_writes: u64,
+    ri_lifetime_max_phys_footprint: u64,
+    ri_instructions: u64,
+    ri_cycles: u64,
+    ri_billed_energy: u64,
+    ri_serviced_energy: u64,
+    ri_interval_max_phys_footprint: u64,
+    ri_runnable_time: u64,
+    ri_flags: u64,
+};
+pub const struct_rusage_info_v6 = extern struct {
+    ri_uuid: [16]u8,
+    ri_user_time: u64,
+    ri_system_time: u64,
+    ri_pkg_idle_wkups: u64,
+    ri_interrupt_wkups: u64,
+    ri_pageins: u64,
+    ri_wired_size: u64,
+    ri_resident_size: u64,
+    ri_phys_footprint: u64,
+    ri_proc_start_abstime: u64,
+    ri_proc_exit_abstime: u64,
+    ri_child_user_time: u64,
+    ri_child_system_time: u64,
+    ri_child_pkg_idle_wkups: u64,
+    ri_child_interrupt_wkups: u64,
+    ri_child_pageins: u64,
+    ri_child_elapsed_abstime: u64,
+    ri_diskio_bytesread: u64,
+    ri_diskio_byteswritten: u64,
+    ri_cpu_time_qos_default: u64,
+    ri_cpu_time_qos_maintenance: u64,
+    ri_cpu_time_qos_background: u64,
+    ri_cpu_time_qos_utility: u64,
+    ri_cpu_time_qos_legacy: u64,
+    ri_cpu_time_qos_user_initiated: u64,
+    ri_cpu_time_qos_user_interactive: u64,
+    ri_billed_system_time: u64,
+    ri_serviced_system_time: u64,
+    ri_logical_writes: u64,
+    ri_lifetime_max_phys_footprint: u64,
+    ri_instructions: u64,
+    ri_cycles: u64,
+    ri_billed_energy: u64,
+    ri_serviced_energy: u64,
+    ri_interval_max_phys_footprint: u64,
+    ri_runnable_time: u64,
+    ri_flags: u64,
+    ri_user_ptime: u64,
+    ri_system_ptime: u64,
+    ri_pinstructions: u64,
+    ri_pcycles: u64,
+    ri_energy_nj: u64,
+    ri_penergy_nj: u64,
+    ri_secure_time_in_system: u64,
+    ri_secure_ptime_in_system: u64,
+    ri_neural_footprint: u64,
+    ri_lifetime_max_neural_footprint: u64,
+    ri_interval_max_neural_footprint: u64,
+    ri_conclave_footprint: u64,
+    ri_page_wait_time_mach: u64,
+    ri_page_cache_hits: u64,
+    ri_reserved: [6]u64,
+};
+pub const rusage_info_current = struct_rusage_info_v6;
+pub const struct_rlimit = extern struct {
+    rlim_cur: rlim_t,
+    rlim_max: rlim_t,
+};
+pub const struct_proc_rlimit_control_wakeupmon = extern struct {
+    wm_flags: u32,
+    wm_rate: i32,
+};
+pub extern fn getpriority(c_int, id_t) c_int;
+pub extern fn getiopolicy_np(c_int, c_int) c_int;
+pub extern fn getrlimit(c_int, [*c]struct_rlimit) c_int;
+pub extern fn getrusage(c_int, [*c]struct_rusage) c_int;
+pub extern fn setpriority(c_int, id_t, c_int) c_int;
+pub extern fn setiopolicy_np(c_int, c_int, c_int) c_int;
+pub extern fn setrlimit(c_int, [*c]const struct_rlimit) c_int;
+pub fn _OSSwapInt16(arg__data: __uint16_t) callconv(.c) __uint16_t {
+    var _data = arg__data;
+    _ = &_data;
+    return @bitCast(@as(c_short, @truncate((@as(c_int, _data) << @intCast(@as(c_int, 8))) | (@as(c_int, _data) >> @intCast(@as(c_int, 8))))));
+}
+pub fn _OSSwapInt32(arg__data: __uint32_t) callconv(.c) __uint32_t {
+    var _data = arg__data;
+    _ = &_data;
+    return @byteSwap(@as(__uint32_t, _data));
+}
+pub fn _OSSwapInt64(arg__data: __uint64_t) callconv(.c) __uint64_t {
+    var _data = arg__data;
+    _ = &_data;
+    return @byteSwap(@as(c_ulong, @truncate(_data)));
+}
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:1237:16: warning: struct demoted to opaque type - has bitfield
+const struct_unnamed_2 = opaque {};
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:1241:4: warning: union demoted to opaque type - has opaque field
+pub const union_wait = opaque {};
+pub extern fn wait([*c]c_int) pid_t;
+pub extern fn waitpid(pid_t, [*c]c_int, c_int) pid_t;
+pub extern fn waitid(idtype_t, id_t, [*c]siginfo_t, c_int) c_int;
+pub extern fn wait3([*c]c_int, c_int, [*c]struct_rusage) pid_t;
+pub extern fn wait4(pid_t, [*c]c_int, c_int, [*c]struct_rusage) pid_t;
+pub extern fn alloca(__size: usize) ?*anyopaque;
+pub const ct_rune_t = __darwin_ct_rune_t;
+pub const rune_t = __darwin_rune_t;
+pub const wchar_t = __darwin_wchar_t;
+pub const div_t = extern struct {
+    quot: c_int,
+    rem: c_int,
+};
+pub const ldiv_t = extern struct {
+    quot: c_long,
+    rem: c_long,
+};
+pub const lldiv_t = extern struct {
+    quot: c_longlong,
+    rem: c_longlong,
+};
+pub extern var __mb_cur_max: c_int;
+pub const malloc_type_id_t = c_ulonglong;
+pub extern fn malloc_type_malloc(size: usize, type_id: malloc_type_id_t) ?*anyopaque;
+pub extern fn malloc_type_calloc(count: usize, size: usize, type_id: malloc_type_id_t) ?*anyopaque;
+pub extern fn malloc_type_free(ptr: ?*anyopaque, type_id: malloc_type_id_t) void;
+pub extern fn malloc_type_realloc(ptr: ?*anyopaque, size: usize, type_id: malloc_type_id_t) ?*anyopaque;
+pub extern fn malloc_type_valloc(size: usize, type_id: malloc_type_id_t) ?*anyopaque;
+pub extern fn malloc_type_aligned_alloc(alignment: usize, size: usize, type_id: malloc_type_id_t) ?*anyopaque;
+pub extern fn malloc_type_posix_memalign(memptr: [*c]?*anyopaque, alignment: usize, size: usize, type_id: malloc_type_id_t) c_int;
+pub const struct__malloc_zone_t = opaque {
+    pub const malloc_type_zone_malloc = __root.malloc_type_zone_malloc;
+    pub const malloc_type_zone_calloc = __root.malloc_type_zone_calloc;
+    pub const malloc_type_zone_free = __root.malloc_type_zone_free;
+    pub const malloc_type_zone_realloc = __root.malloc_type_zone_realloc;
+    pub const malloc_type_zone_valloc = __root.malloc_type_zone_valloc;
+    pub const malloc_type_zone_memalign = __root.malloc_type_zone_memalign;
+    pub const memalign = __root.malloc_type_zone_memalign;
+};
+pub const malloc_zone_t = struct__malloc_zone_t;
+pub extern fn malloc_type_zone_malloc(zone: ?*malloc_zone_t, size: usize, type_id: malloc_type_id_t) ?*anyopaque;
+pub extern fn malloc_type_zone_calloc(zone: ?*malloc_zone_t, count: usize, size: usize, type_id: malloc_type_id_t) ?*anyopaque;
+pub extern fn malloc_type_zone_free(zone: ?*malloc_zone_t, ptr: ?*anyopaque, type_id: malloc_type_id_t) void;
+pub extern fn malloc_type_zone_realloc(zone: ?*malloc_zone_t, ptr: ?*anyopaque, size: usize, type_id: malloc_type_id_t) ?*anyopaque;
+pub extern fn malloc_type_zone_valloc(zone: ?*malloc_zone_t, size: usize, type_id: malloc_type_id_t) ?*anyopaque;
+pub extern fn malloc_type_zone_memalign(zone: ?*malloc_zone_t, alignment: usize, size: usize, type_id: malloc_type_id_t) ?*anyopaque;
+pub extern fn malloc(__size: usize) ?*anyopaque;
+pub extern fn calloc(__count: usize, __size: usize) ?*anyopaque;
+pub extern fn free(?*anyopaque) void;
+pub extern fn realloc(__ptr: ?*anyopaque, __size: usize) ?*anyopaque;
+pub extern fn reallocf(__ptr: ?*anyopaque, __size: usize) ?*anyopaque;
+pub extern fn valloc(__size: usize) ?*anyopaque;
+pub extern fn aligned_alloc(__alignment: usize, __size: usize) ?*anyopaque;
+pub extern fn posix_memalign(__memptr: [*c]?*anyopaque, __alignment: usize, __size: usize) c_int;
+pub extern fn abort() noreturn;
+pub extern fn abs(c_int) c_int;
+pub extern fn atexit(?*const fn () callconv(.c) void) c_int;
+pub extern fn at_quick_exit(?*const fn () callconv(.c) void) c_int;
+pub extern fn atof([*c]const u8) f64;
+pub extern fn atoi([*c]const u8) c_int;
+pub extern fn atol([*c]const u8) c_long;
+pub extern fn atoll([*c]const u8) c_longlong;
+pub extern fn bsearch(__key: ?*const anyopaque, __base: ?*const anyopaque, __nel: usize, __width: usize, __compar: ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) ?*anyopaque;
+pub extern fn div(c_int, c_int) div_t;
+pub extern fn exit(c_int) noreturn;
+pub extern fn getenv([*c]const u8) [*c]u8;
+pub extern fn labs(c_long) c_long;
+pub extern fn ldiv(c_long, c_long) ldiv_t;
+pub extern fn llabs(c_longlong) c_longlong;
+pub extern fn lldiv(c_longlong, c_longlong) lldiv_t;
+pub extern fn mblen(__s: [*c]const u8, __n: usize) c_int;
+pub extern fn mbstowcs(noalias [*c]wchar_t, noalias [*c]const u8, __n: usize) usize;
+pub extern fn mbtowc(noalias [*c]wchar_t, noalias [*c]const u8, __n: usize) c_int;
+pub extern fn qsort(__base: ?*anyopaque, __nel: usize, __width: usize, __compar: ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) void;
+pub extern fn quick_exit(c_int) noreturn;
+pub extern fn rand() c_int;
+pub extern fn srand(c_uint) void;
+pub extern fn strtod([*c]const u8, [*c][*c]u8) f64;
+pub extern fn strtof([*c]const u8, [*c][*c]u8) f32;
+pub extern fn strtol(__str: [*c]const u8, __endptr: [*c][*c]u8, __base: c_int) c_long;
+pub extern fn strtold([*c]const u8, [*c][*c]u8) c_longdouble;
+pub extern fn strtoll(__str: [*c]const u8, __endptr: [*c][*c]u8, __base: c_int) c_longlong;
+pub extern fn strtoul(__str: [*c]const u8, __endptr: [*c][*c]u8, __base: c_int) c_ulong;
+pub extern fn strtoull(__str: [*c]const u8, __endptr: [*c][*c]u8, __base: c_int) c_ulonglong;
+pub extern fn system([*c]const u8) c_int;
+pub extern fn wcstombs(noalias [*c]u8, noalias [*c]const wchar_t, __n: usize) usize;
+pub extern fn wctomb([*c]u8, wchar_t) c_int;
+pub extern fn _Exit(c_int) noreturn;
+pub extern fn a64l([*c]const u8) c_long;
+pub extern fn drand48() f64;
+pub extern fn ecvt(f64, c_int, noalias [*c]c_int, noalias [*c]c_int) [*c]u8;
+pub extern fn erand48([*c]c_ushort) f64;
+pub extern fn fcvt(f64, c_int, noalias [*c]c_int, noalias [*c]c_int) [*c]u8;
+pub extern fn gcvt(f64, c_int, [*c]u8) [*c]u8;
+pub extern fn getsubopt([*c][*c]u8, [*c]const [*c]u8, [*c][*c]u8) c_int;
+pub extern fn grantpt(c_int) c_int;
+pub extern fn initstate(c_uint, [*c]u8, __size: usize) [*c]u8;
+pub extern fn jrand48([*c]c_ushort) c_long;
+pub extern fn l64a(c_long) [*c]u8;
+pub extern fn lcong48([*c]c_ushort) void;
+pub extern fn lrand48() c_long;
+pub extern fn mktemp([*c]u8) [*c]u8;
+pub extern fn mkstemp([*c]u8) c_int;
+pub extern fn mrand48() c_long;
+pub extern fn nrand48([*c]c_ushort) c_long;
+pub extern fn posix_openpt(c_int) c_int;
+pub extern fn ptsname(c_int) [*c]u8;
+pub extern fn ptsname_r(fildes: c_int, buffer: [*c]u8, buflen: usize) c_int;
+pub extern fn putenv([*c]u8) c_int;
+pub extern fn random() c_long;
+pub extern fn rand_r([*c]c_uint) c_int;
+pub extern fn @"realpath$DARWIN_EXTSN"(noalias [*c]const u8, noalias [*c]u8) [*c]u8;
+pub extern fn seed48([*c]c_ushort) [*c]c_ushort;
+pub extern fn setenv(__name: [*c]const u8, __value: [*c]const u8, __overwrite: c_int) c_int;
+pub extern fn setkey([*c]const u8) void;
+pub extern fn setstate([*c]const u8) [*c]u8;
+pub extern fn srand48(c_long) void;
+pub extern fn srandom(c_uint) void;
+pub extern fn unlockpt(c_int) c_int;
+pub extern fn unsetenv([*c]const u8) c_int;
+pub const dev_t = __darwin_dev_t;
+pub const mode_t = __darwin_mode_t;
+pub extern fn arc4random() u32;
+pub extern fn arc4random_addrandom([*c]u8, __datlen: c_int) void;
+pub extern fn arc4random_buf(__buf: ?*anyopaque, __nbytes: usize) void;
+pub extern fn arc4random_stir() void;
+pub extern fn arc4random_uniform(__upper_bound: u32) u32;
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:1399:14: warning: unsupported type: 'void (^)(void)'
+pub const atexit_b = @compileError("unable to resolve prototype of function");
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:1399:5
+
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:1401:38: warning: unsupported type: 'int (^)(const void *, const void *)'
+pub const bsearch_b = @compileError("unable to resolve prototype of function");
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:1400:7
+pub extern fn cgetcap([*c]u8, [*c]const u8, c_int) [*c]u8;
+pub extern fn cgetclose() c_int;
+pub extern fn cgetent([*c][*c]u8, [*c][*c]u8, [*c]const u8) c_int;
+pub extern fn cgetfirst([*c][*c]u8, [*c][*c]u8) c_int;
+pub extern fn cgetmatch([*c]const u8, [*c]const u8) c_int;
+pub extern fn cgetnext([*c][*c]u8, [*c][*c]u8) c_int;
+pub extern fn cgetnum([*c]u8, [*c]const u8, [*c]c_long) c_int;
+pub extern fn cgetset([*c]const u8) c_int;
+pub extern fn cgetstr([*c]u8, [*c]const u8, [*c][*c]u8) c_int;
+pub extern fn cgetustr([*c]u8, [*c]const u8, [*c][*c]u8) c_int;
+pub extern fn @"daemon$1050"(c_int, c_int) c_int;
+pub extern fn devname(dev_t, mode_t) [*c]u8;
+pub extern fn devname_r(dev_t, mode_t, buf: [*c]u8, len: c_int) [*c]u8;
+pub extern fn getbsize([*c]c_int, [*c]c_long) [*c]u8;
+pub extern fn getloadavg([*c]f64, __nelem: c_int) c_int;
+pub extern fn getprogname() [*c]const u8;
+pub extern fn setprogname([*c]const u8) void;
+pub extern fn heapsort(__base: ?*anyopaque, __nel: usize, __width: usize, __compar: ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) c_int;
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:1424:22: warning: unsupported type: 'int (^)(const void *, const void *)'
+pub const heapsort_b = @compileError("unable to resolve prototype of function");
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:1423:5
+pub extern fn mergesort(__base: ?*anyopaque, __nel: usize, __width: usize, __compar: ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) c_int;
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:1429:22: warning: unsupported type: 'int (^)(const void *, const void *)'
+pub const mergesort_b = @compileError("unable to resolve prototype of function");
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:1428:5
+pub extern fn psort(__base: ?*anyopaque, __nel: usize, __width: usize, __compar: ?*const fn (?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) void;
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:1435:22: warning: unsupported type: 'int (^)(const void *, const void *)'
+pub const psort_b = @compileError("unable to resolve prototype of function");
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:1434:6
+pub extern fn psort_r(__base: ?*anyopaque, __nel: usize, __width: usize, ?*anyopaque, __compar: ?*const fn (?*anyopaque, ?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) void;
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:1441:22: warning: unsupported type: 'int (^)(const void *, const void *)'
+pub const qsort_b = @compileError("unable to resolve prototype of function");
+// intermediate/targets/x86_64-macos/rules/version5/parallel_sort/rand.c:1440:6
+pub extern fn qsort_r(__base: ?*anyopaque, __nel: usize, __width: usize, ?*anyopaque, __compar: ?*const fn (?*anyopaque, ?*const anyopaque, ?*const anyopaque) callconv(.c) c_int) void;
+pub extern fn radixsort(__base: [*c][*c]const u8, __nel: c_int, __table: [*c]const u8, __endbyte: c_uint) c_int;
+pub extern fn rpmatch([*c]const u8) c_int;
+pub extern fn sradixsort(__base: [*c][*c]const u8, __nel: c_int, __table: [*c]const u8, __endbyte: c_uint) c_int;
+pub extern fn sranddev() void;
+pub extern fn srandomdev() void;
+pub extern fn strtonum(__numstr: [*c]const u8, __minval: c_longlong, __maxval: c_longlong, __errstrp: [*c][*c]const u8) c_longlong;
+pub extern fn strtoq(__str: [*c]const u8, __endptr: [*c][*c]u8, __base: c_int) c_longlong;
+pub extern fn strtouq(__str: [*c]const u8, __endptr: [*c][*c]u8, __base: c_int) c_ulonglong;
+pub extern var suboptarg: [*c]u8;
+pub const clock_t = __darwin_clock_t;
+pub const time_t = __darwin_time_t;
+pub const struct_timespec = extern struct {
+    tv_sec: __darwin_time_t,
+    tv_nsec: c_long,
+    pub const nanosleep = __root.nanosleep;
+    pub const timespec_get = __root.timespec_get;
+    pub const get = __root.timespec_get;
+};
+pub const struct_tm = extern struct {
+    tm_sec: c_int,
+    tm_min: c_int,
+    tm_hour: c_int,
+    tm_mday: c_int,
+    tm_mon: c_int,
+    tm_year: c_int,
+    tm_wday: c_int,
+    tm_yday: c_int,
+    tm_isdst: c_int,
+    tm_gmtoff: c_long,
+    tm_zone: [*c]u8,
+    pub const asctime = __root.asctime;
+    pub const mktime = __root.mktime;
+    pub const asctime_r = __root.asctime_r;
+    pub const timelocal = __root.timelocal;
+    pub const timegm = __root.timegm;
+    pub const r = __root.asctime_r;
+};
+pub const tzname: [*c][*c]u8 = @extern([*c][*c]u8, .{
+    .name = "tzname",
+});
+pub extern var getdate_err: c_int;
+pub extern var timezone: c_long;
+pub extern var daylight: c_int;
+pub extern fn asctime([*c]const struct_tm) [*c]u8;
+pub extern fn clock() clock_t;
+pub extern fn ctime([*c]const time_t) [*c]u8;
+pub extern fn difftime(time_t, time_t) f64;
+pub extern fn getdate([*c]const u8) [*c]struct_tm;
+pub extern fn gmtime([*c]const time_t) [*c]struct_tm;
+pub extern fn localtime([*c]const time_t) [*c]struct_tm;
+pub extern fn mktime([*c]struct_tm) time_t;
+pub extern fn strftime(noalias [*c]u8, __maxsize: usize, noalias [*c]const u8, noalias [*c]const struct_tm) usize;
+pub extern fn strptime(noalias [*c]const u8, noalias [*c]const u8, noalias [*c]struct_tm) [*c]u8;
+pub extern fn time([*c]time_t) time_t;
+pub extern fn tzset() void;
+pub extern fn asctime_r(noalias [*c]const struct_tm, noalias [*c]u8) [*c]u8;
+pub extern fn ctime_r([*c]const time_t, [*c]u8) [*c]u8;
+pub extern fn gmtime_r(noalias [*c]const time_t, noalias [*c]struct_tm) [*c]struct_tm;
+pub extern fn localtime_r(noalias [*c]const time_t, noalias [*c]struct_tm) [*c]struct_tm;
+pub extern fn posix2time(time_t) time_t;
+pub extern fn tzsetwall() void;
+pub extern fn time2posix(time_t) time_t;
+pub extern fn timelocal([*c]struct_tm) time_t;
+pub extern fn timegm([*c]struct_tm) time_t;
+pub extern fn nanosleep(__rqtp: [*c]const struct_timespec, __rmtp: [*c]struct_timespec) c_int;
+pub const _CLOCK_REALTIME: c_int = 0;
+pub const _CLOCK_MONOTONIC: c_int = 6;
+pub const _CLOCK_MONOTONIC_RAW: c_int = 4;
+pub const _CLOCK_MONOTONIC_RAW_APPROX: c_int = 5;
+pub const _CLOCK_UPTIME_RAW: c_int = 8;
+pub const _CLOCK_UPTIME_RAW_APPROX: c_int = 9;
+pub const _CLOCK_PROCESS_CPUTIME_ID: c_int = 12;
+pub const _CLOCK_THREAD_CPUTIME_ID: c_int = 16;
+pub const clockid_t = c_uint;
+pub extern fn clock_getres(__clock_id: clockid_t, __res: [*c]struct_timespec) c_int;
+pub extern fn clock_gettime(__clock_id: clockid_t, __tp: [*c]struct_timespec) c_int;
+pub extern fn clock_gettime_nsec_np(__clock_id: clockid_t) __uint64_t;
+pub extern fn clock_settime(__clock_id: clockid_t, __tp: [*c]const struct_timespec) c_int;
+pub extern fn timespec_get(ts: [*c]struct_timespec, base: c_int) c_int;
+pub export fn main(arg_argc: c_int, arg_argv: [*c][*c]u8) void {
+    var argc = arg_argc;
+    _ = &argc;
+    var argv = arg_argv;
+    _ = &argv;
+    var i: c_int = undefined;
+    _ = &i;
+    var nr: c_int = undefined;
+    _ = &nr;
+    var mod: c_int = undefined;
+    _ = &mod;
+    if (argc != @as(c_int, 3)) {
+        _ = fprintf(__stderrp, "usage: rand nr mod\n");
+        exit(1);
+    }
+    nr = atoi(argv[@as(c_int, 1)]);
+    mod = atoi(argv[@as(c_int, 2)]);
+    srand(@bitCast(@as(c_int, @truncate(time(null)))));
+    {
+        i = 0;
+        while (i < nr) : (i += 1) {
+            _ = printf("%d\n", __helpers.signedRemainder(rand(), mod));
+        }
+    }
+}
+
+pub const __VERSION__ = "Aro 0.0.0";
+pub const __Aro__ = "";
+pub const __STDC__ = @as(c_int, 1);
+pub const __STDC_HOSTED__ = @as(c_int, 1);
+pub const __STDC_UTF_16__ = @as(c_int, 1);
+pub const __STDC_UTF_32__ = @as(c_int, 1);
+pub const __STDC_EMBED_NOT_FOUND__ = @as(c_int, 0);
+pub const __STDC_EMBED_FOUND__ = @as(c_int, 1);
+pub const __STDC_EMBED_EMPTY__ = @as(c_int, 2);
+pub const __STDC_NO_THREADS__ = @as(c_int, 1);
+pub const __STDC_VERSION__ = @as(c_long, 201710);
+pub const __GNUC__ = @as(c_int, 4);
+pub const __GNUC_MINOR__ = @as(c_int, 2);
+pub const __GNUC_PATCHLEVEL__ = @as(c_int, 1);
+pub const __ARO_EMULATE_NO__ = @as(c_int, 0);
+pub const __ARO_EMULATE_CLANG__ = @as(c_int, 1);
+pub const __ARO_EMULATE_GCC__ = @as(c_int, 2);
+pub const __ARO_EMULATE_MSVC__ = @as(c_int, 3);
+pub const __ARO_EMULATE__ = __ARO_EMULATE_CLANG__;
+pub inline fn __building_module(x: anytype) @TypeOf(@as(c_int, 0)) {
+    _ = &x;
+    return @as(c_int, 0);
+}
+pub const TARGET_OS_WIN32 = @as(c_int, 0);
+pub const TARGET_OS_WINDOWS = @as(c_int, 0);
+pub const TARGET_OS_LINUX = @as(c_int, 0);
+pub const TARGET_OS_UNIX = @as(c_int, 0);
+pub const TARGET_OS_MAC = @as(c_int, 1);
+pub const TARGET_OS_OSX = @as(c_int, 1);
+pub const TARGET_OS_IPHONE = @as(c_int, 0);
+pub const TARGET_OS_IOS = @as(c_int, 0);
+pub const TARGET_OS_TV = @as(c_int, 0);
+pub const TARGET_OS_WATCH = @as(c_int, 0);
+pub const TARGET_OS_VISION = @as(c_int, 0);
+pub const TARGET_OS_DRIVERKIT = @as(c_int, 0);
+pub const TARGET_OS_MACCATALYST = @as(c_int, 0);
+pub const TARGET_OS_SIMULATOR = @as(c_int, 0);
+pub const TARGET_OS_EMBEDDED = @as(c_int, 0);
+pub const TARGET_OS_NANO = @as(c_int, 0);
+pub const TARGET_IPHONE_SIMULATOR = @as(c_int, 0);
+pub const TARGET_OS_UIKITFORMAC = @as(c_int, 0);
+pub const TARGET_OS_UEFI = @as(c_int, 0);
+pub const __APPLE__ = @as(c_int, 1);
+pub const __APPLE_CC__ = @as(c_int, 6000);
+pub const __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ = __helpers.promoteIntLiteral(c_int, 150000, .decimal);
+pub const __ENVIRONMENT_OS_VERSION_MIN_REQUIRED__ = __helpers.promoteIntLiteral(c_int, 150000, .decimal);
+pub const __code_model_small__ = @as(c_int, 1);
+pub const __amd64__ = @as(c_int, 1);
+pub const __amd64 = @as(c_int, 1);
+pub const __x86_64__ = @as(c_int, 1);
+pub const __x86_64 = @as(c_int, 1);
+pub const __SEG_GS = @as(c_int, 1);
+pub const __SEG_FS = @as(c_int, 1);
+pub const __seg_gs = @compileError("unable to translate macro: undefined identifier `address_space`");
+// <builtin>:51:9
+pub const __seg_fs = @compileError("unable to translate macro: undefined identifier `address_space`");
+// <builtin>:52:9
+pub const __LAHF_SAHF__ = @as(c_int, 1);
+pub const __FXSR__ = @as(c_int, 1);
+pub const __SSSE3__ = @as(c_int, 1);
+pub const __SSE3__ = @as(c_int, 1);
+pub const __SSE2__ = @as(c_int, 1);
+pub const __SSE__ = @as(c_int, 1);
+pub const __SSE_MATH__ = @as(c_int, 1);
+pub const __MMX__ = @as(c_int, 1);
+pub const __GCC_HAVE_SYNC_COMPARE_AND_SWAP_8 = @as(c_int, 1);
+pub const _LP64 = @as(c_int, 1);
+pub const __LP64__ = @as(c_int, 1);
+pub const __ORDER_LITTLE_ENDIAN__ = @as(c_int, 1234);
+pub const __ORDER_BIG_ENDIAN__ = @as(c_int, 4321);
+pub const __ORDER_PDP_ENDIAN__ = @as(c_int, 3412);
+pub const __BYTE_ORDER__ = __ORDER_LITTLE_ENDIAN__;
+pub const __LITTLE_ENDIAN__ = @as(c_int, 1);
+pub const __MACH__ = @as(c_int, 1);
+pub const __nonnull = @compileError("unable to translate C expr: unexpected token '_Nonnull'");
+// <builtin>:71:9
+pub const __null_unspecified = @compileError("unable to translate C expr: unexpected token '_Null_unspecified'");
+// <builtin>:72:9
+pub const __nullable = @compileError("unable to translate C expr: unexpected token '_Nullable'");
+// <builtin>:73:9
+pub const __ATOMIC_RELAXED = @as(c_int, 0);
+pub const __ATOMIC_CONSUME = @as(c_int, 1);
+pub const __ATOMIC_ACQUIRE = @as(c_int, 2);
+pub const __ATOMIC_RELEASE = @as(c_int, 3);
+pub const __ATOMIC_ACQ_REL = @as(c_int, 4);
+pub const __ATOMIC_SEQ_CST = @as(c_int, 5);
+pub const __ATOMIC_BOOL_LOCK_FREE = @as(c_int, 1);
+pub const __ATOMIC_CHAR_LOCK_FREE = @as(c_int, 1);
+pub const __ATOMIC_CHAR16_T_LOCK_FREE = @as(c_int, 1);
+pub const __ATOMIC_CHAR32_T_LOCK_FREE = @as(c_int, 1);
+pub const __ATOMIC_WCHAR_T_LOCK_FREE = @as(c_int, 1);
+pub const __ATOMIC_WINT_T_LOCK_FREE = @as(c_int, 1);
+pub const __ATOMIC_SHORT_LOCK_FREE = @as(c_int, 1);
+pub const __ATOMIC_INT_LOCK_FREE = @as(c_int, 1);
+pub const __ATOMIC_LONG_LOCK_FREE = @as(c_int, 1);
+pub const __ATOMIC_LLONG_LOCK_FREE = @as(c_int, 1);
+pub const __ATOMIC_POINTER_LOCK_FREE = @as(c_int, 1);
+pub const __CHAR_BIT__ = @as(c_int, 8);
+pub const __BOOL_WIDTH__ = @as(c_int, 8);
+pub const __SCHAR_MAX__ = @as(c_int, 127);
+pub const __SCHAR_WIDTH__ = @as(c_int, 8);
+pub const __SHRT_MAX__ = @as(c_int, 32767);
+pub const __SHRT_WIDTH__ = @as(c_int, 16);
+pub const __INT_MAX__ = __helpers.promoteIntLiteral(c_int, 2147483647, .decimal);
+pub const __INT_WIDTH__ = @as(c_int, 32);
+pub const __LONG_MAX__ = __helpers.promoteIntLiteral(c_long, 9223372036854775807, .decimal);
+pub const __LONG_WIDTH__ = @as(c_int, 64);
+pub const __LONG_LONG_MAX__ = @as(c_longlong, 9223372036854775807);
+pub const __LONG_LONG_WIDTH__ = @as(c_int, 64);
+pub const __WCHAR_MAX__ = __helpers.promoteIntLiteral(c_int, 2147483647, .decimal);
+pub const __WCHAR_WIDTH__ = @as(c_int, 32);
+pub const __WINT_MAX__ = __helpers.promoteIntLiteral(c_int, 2147483647, .decimal);
+pub const __WINT_WIDTH__ = @as(c_int, 32);
+pub const __INTMAX_MAX__ = __helpers.promoteIntLiteral(c_long, 9223372036854775807, .decimal);
+pub const __INTMAX_WIDTH__ = @as(c_int, 64);
+pub const __SIZE_MAX__ = __helpers.promoteIntLiteral(c_ulong, 18446744073709551615, .decimal);
+pub const __SIZE_WIDTH__ = @as(c_int, 64);
+pub const __UINTMAX_MAX__ = __helpers.promoteIntLiteral(c_ulong, 18446744073709551615, .decimal);
+pub const __UINTMAX_WIDTH__ = @as(c_int, 64);
+pub const __PTRDIFF_MAX__ = __helpers.promoteIntLiteral(c_long, 9223372036854775807, .decimal);
+pub const __PTRDIFF_WIDTH__ = @as(c_int, 64);
+pub const __INTPTR_MAX__ = __helpers.promoteIntLiteral(c_long, 9223372036854775807, .decimal);
+pub const __INTPTR_WIDTH__ = @as(c_int, 64);
+pub const __UINTPTR_MAX__ = __helpers.promoteIntLiteral(c_ulong, 18446744073709551615, .decimal);
+pub const __UINTPTR_WIDTH__ = @as(c_int, 64);
+pub const __SIG_ATOMIC_MAX__ = __helpers.promoteIntLiteral(c_int, 2147483647, .decimal);
+pub const __SIG_ATOMIC_WIDTH__ = @as(c_int, 32);
+pub const __BITINT_MAXWIDTH__ = __helpers.promoteIntLiteral(c_int, 65535, .decimal);
+pub const __SIZEOF_FLOAT__ = @as(c_int, 4);
+pub const __SIZEOF_DOUBLE__ = @as(c_int, 8);
+pub const __SIZEOF_LONG_DOUBLE__ = @as(c_int, 10);
+pub const __SIZEOF_SHORT__ = @as(c_int, 2);
+pub const __SIZEOF_INT__ = @as(c_int, 4);
+pub const __SIZEOF_LONG__ = @as(c_int, 8);
+pub const __SIZEOF_LONG_LONG__ = @as(c_int, 8);
+pub const __SIZEOF_POINTER__ = @as(c_int, 8);
+pub const __SIZEOF_PTRDIFF_T__ = @as(c_int, 8);
+pub const __SIZEOF_SIZE_T__ = @as(c_int, 8);
+pub const __SIZEOF_WCHAR_T__ = @as(c_int, 4);
+pub const __SIZEOF_WINT_T__ = @as(c_int, 4);
+pub const __SIZEOF_INT128__ = @as(c_int, 16);
+pub const __INTPTR_TYPE__ = c_long;
+pub const __UINTPTR_TYPE__ = c_ulong;
+pub const __INTMAX_TYPE__ = c_long;
+pub const __INTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `L`");
+// <builtin>:138:9
+pub const __INTMAX_C = __helpers.L_SUFFIX;
+pub const __UINTMAX_TYPE__ = c_ulong;
+pub const __UINTMAX_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `UL`");
+// <builtin>:141:9
+pub const __UINTMAX_C = __helpers.UL_SUFFIX;
+pub const __PTRDIFF_TYPE__ = c_long;
+pub const __SIZE_TYPE__ = c_ulong;
+pub const __WCHAR_TYPE__ = c_int;
+pub const __WINT_TYPE__ = c_int;
+pub const __CHAR16_TYPE__ = c_ushort;
+pub const __CHAR32_TYPE__ = c_uint;
+pub const __INT8_TYPE__ = i8;
+pub const __INT8_FMTd__ = "hhd";
+pub const __INT8_FMTi__ = "hhi";
+pub const __INT8_C_SUFFIX__ = "";
+pub inline fn __INT8_C(c: anytype) @TypeOf(c) {
+    _ = &c;
+    return c;
+}
+pub const __INT16_TYPE__ = c_short;
+pub const __INT16_FMTd__ = "hd";
+pub const __INT16_FMTi__ = "hi";
+pub const __INT16_C_SUFFIX__ = "";
+pub inline fn __INT16_C(c: anytype) @TypeOf(c) {
+    _ = &c;
+    return c;
+}
+pub const __INT32_TYPE__ = c_int;
+pub const __INT32_FMTd__ = "d";
+pub const __INT32_FMTi__ = "i";
+pub const __INT32_C_SUFFIX__ = "";
+pub inline fn __INT32_C(c: anytype) @TypeOf(c) {
+    _ = &c;
+    return c;
+}
+pub const __INT64_TYPE__ = c_longlong;
+pub const __INT64_FMTd__ = "lld";
+pub const __INT64_FMTi__ = "lli";
+pub const __INT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `LL`");
+// <builtin>:167:9
+pub const __INT64_C = __helpers.LL_SUFFIX;
+pub const __UINT8_TYPE__ = u8;
+pub const __UINT8_FMTo__ = "hho";
+pub const __UINT8_FMTu__ = "hhu";
+pub const __UINT8_FMTx__ = "hhx";
+pub const __UINT8_FMTX__ = "hhX";
+pub const __UINT8_C_SUFFIX__ = "";
+pub inline fn __UINT8_C(c: anytype) @TypeOf(c) {
+    _ = &c;
+    return c;
+}
+pub const __UINT8_MAX__ = @as(c_int, 255);
+pub const __INT8_MAX__ = @as(c_int, 127);
+pub const __UINT16_TYPE__ = c_ushort;
+pub const __UINT16_FMTo__ = "ho";
+pub const __UINT16_FMTu__ = "hu";
+pub const __UINT16_FMTx__ = "hx";
+pub const __UINT16_FMTX__ = "hX";
+pub const __UINT16_C_SUFFIX__ = "";
+pub inline fn __UINT16_C(c: anytype) @TypeOf(c) {
+    _ = &c;
+    return c;
+}
+pub const __UINT16_MAX__ = __helpers.promoteIntLiteral(c_int, 65535, .decimal);
+pub const __INT16_MAX__ = @as(c_int, 32767);
+pub const __UINT32_TYPE__ = c_uint;
+pub const __UINT32_FMTo__ = "o";
+pub const __UINT32_FMTu__ = "u";
+pub const __UINT32_FMTx__ = "x";
+pub const __UINT32_FMTX__ = "X";
+pub const __UINT32_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `U`");
+// <builtin>:192:9
+pub const __UINT32_C = __helpers.U_SUFFIX;
+pub const __UINT32_MAX__ = __helpers.promoteIntLiteral(c_uint, 4294967295, .decimal);
+pub const __INT32_MAX__ = __helpers.promoteIntLiteral(c_int, 2147483647, .decimal);
+pub const __UINT64_TYPE__ = c_ulonglong;
+pub const __UINT64_FMTo__ = "llo";
+pub const __UINT64_FMTu__ = "llu";
+pub const __UINT64_FMTx__ = "llx";
+pub const __UINT64_FMTX__ = "llX";
+pub const __UINT64_C_SUFFIX__ = @compileError("unable to translate macro: undefined identifier `ULL`");
+// <builtin>:201:9
+pub const __UINT64_C = __helpers.ULL_SUFFIX;
+pub const __UINT64_MAX__ = @as(c_ulonglong, 18446744073709551615);
+pub const __INT64_MAX__ = @as(c_longlong, 9223372036854775807);
+pub const __INT_LEAST8_TYPE__ = i8;
+pub const __INT_LEAST8_MAX__ = @as(c_int, 127);
+pub const __INT_LEAST8_WIDTH__ = @as(c_int, 8);
+pub const INT_LEAST8_FMTd__ = "hhd";
+pub const INT_LEAST8_FMTi__ = "hhi";
+pub const __UINT_LEAST8_TYPE__ = u8;
+pub const __UINT_LEAST8_MAX__ = @as(c_int, 255);
+pub const UINT_LEAST8_FMTo__ = "hho";
+pub const UINT_LEAST8_FMTu__ = "hhu";
+pub const UINT_LEAST8_FMTx__ = "hhx";
+pub const UINT_LEAST8_FMTX__ = "hhX";
+pub const __INT_FAST8_TYPE__ = i8;
+pub const __INT_FAST8_MAX__ = @as(c_int, 127);
+pub const __INT_FAST8_WIDTH__ = @as(c_int, 8);
+pub const INT_FAST8_FMTd__ = "hhd";
+pub const INT_FAST8_FMTi__ = "hhi";
+pub const __UINT_FAST8_TYPE__ = u8;
+pub const __UINT_FAST8_MAX__ = @as(c_int, 255);
+pub const UINT_FAST8_FMTo__ = "hho";
+pub const UINT_FAST8_FMTu__ = "hhu";
+pub const UINT_FAST8_FMTx__ = "hhx";
+pub const UINT_FAST8_FMTX__ = "hhX";
+pub const __INT_LEAST16_TYPE__ = c_short;
+pub const __INT_LEAST16_MAX__ = @as(c_int, 32767);
+pub const __INT_LEAST16_WIDTH__ = @as(c_int, 16);
+pub const INT_LEAST16_FMTd__ = "hd";
+pub const INT_LEAST16_FMTi__ = "hi";
+pub const __UINT_LEAST16_TYPE__ = c_ushort;
+pub const __UINT_LEAST16_MAX__ = __helpers.promoteIntLiteral(c_int, 65535, .decimal);
+pub const UINT_LEAST16_FMTo__ = "ho";
+pub const UINT_LEAST16_FMTu__ = "hu";
+pub const UINT_LEAST16_FMTx__ = "hx";
+pub const UINT_LEAST16_FMTX__ = "hX";
+pub const __INT_FAST16_TYPE__ = c_short;
+pub const __INT_FAST16_MAX__ = @as(c_int, 32767);
+pub const __INT_FAST16_WIDTH__ = @as(c_int, 16);
+pub const INT_FAST16_FMTd__ = "hd";
+pub const INT_FAST16_FMTi__ = "hi";
+pub const __UINT_FAST16_TYPE__ = c_ushort;
+pub const __UINT_FAST16_MAX__ = __helpers.promoteIntLiteral(c_int, 65535, .decimal);
+pub const UINT_FAST16_FMTo__ = "ho";
+pub const UINT_FAST16_FMTu__ = "hu";
+pub const UINT_FAST16_FMTx__ = "hx";
+pub const UINT_FAST16_FMTX__ = "hX";
+pub const __INT_LEAST32_TYPE__ = c_int;
+pub const __INT_LEAST32_MAX__ = __helpers.promoteIntLiteral(c_int, 2147483647, .decimal);
+pub const __INT_LEAST32_WIDTH__ = @as(c_int, 32);
+pub const INT_LEAST32_FMTd__ = "d";
+pub const INT_LEAST32_FMTi__ = "i";
+pub const __UINT_LEAST32_TYPE__ = c_uint;
+pub const __UINT_LEAST32_MAX__ = __helpers.promoteIntLiteral(c_uint, 4294967295, .decimal);
+pub const UINT_LEAST32_FMTo__ = "o";
+pub const UINT_LEAST32_FMTu__ = "u";
+pub const UINT_LEAST32_FMTx__ = "x";
+pub const UINT_LEAST32_FMTX__ = "X";
+pub const __INT_FAST32_TYPE__ = c_int;
+pub const __INT_FAST32_MAX__ = __helpers.promoteIntLiteral(c_int, 2147483647, .decimal);
+pub const __INT_FAST32_WIDTH__ = @as(c_int, 32);
+pub const INT_FAST32_FMTd__ = "d";
+pub const INT_FAST32_FMTi__ = "i";
+pub const __UINT_FAST32_TYPE__ = c_uint;
+pub const __UINT_FAST32_MAX__ = __helpers.promoteIntLiteral(c_uint, 4294967295, .decimal);
+pub const UINT_FAST32_FMTo__ = "o";
+pub const UINT_FAST32_FMTu__ = "u";
+pub const UINT_FAST32_FMTx__ = "x";
+pub const UINT_FAST32_FMTX__ = "X";
+pub const __INT_LEAST64_TYPE__ = c_longlong;
+pub const __INT_LEAST64_MAX__ = @as(c_longlong, 9223372036854775807);
+pub const __INT_LEAST64_WIDTH__ = @as(c_int, 64);
+pub const INT_LEAST64_FMTd__ = "lld";
+pub const INT_LEAST64_FMTi__ = "lli";
+pub const __UINT_LEAST64_TYPE__ = c_ulonglong;
+pub const __UINT_LEAST64_MAX__ = @as(c_ulonglong, 18446744073709551615);
+pub const UINT_LEAST64_FMTo__ = "llo";
+pub const UINT_LEAST64_FMTu__ = "llu";
+pub const UINT_LEAST64_FMTx__ = "llx";
+pub const UINT_LEAST64_FMTX__ = "llX";
+pub const __INT_FAST64_TYPE__ = c_longlong;
+pub const __INT_FAST64_MAX__ = @as(c_longlong, 9223372036854775807);
+pub const __INT_FAST64_WIDTH__ = @as(c_int, 64);
+pub const INT_FAST64_FMTd__ = "lld";
+pub const INT_FAST64_FMTi__ = "lli";
+pub const __UINT_FAST64_TYPE__ = c_ulonglong;
+pub const __UINT_FAST64_MAX__ = @as(c_ulonglong, 18446744073709551615);
+pub const UINT_FAST64_FMTo__ = "llo";
+pub const UINT_FAST64_FMTu__ = "llu";
+pub const UINT_FAST64_FMTx__ = "llx";
+pub const UINT_FAST64_FMTX__ = "llX";
+pub const __FLT16_DENORM_MIN__ = @as(f16, 5.9604644775390625e-8);
+pub const __FLT16_HAS_DENORM__ = "";
+pub const __FLT16_DIG__ = @as(c_int, 3);
+pub const __FLT16_DECIMAL_DIG__ = @as(c_int, 5);
+pub const __FLT16_EPSILON__ = @as(f16, 9.765625e-4);
+pub const __FLT16_HAS_INFINITY__ = "";
+pub const __FLT16_HAS_QUIET_NAN__ = "";
+pub const __FLT16_MANT_DIG__ = @as(c_int, 11);
+pub const __FLT16_MAX_10_EXP__ = @as(c_int, 4);
+pub const __FLT16_MAX_EXP__ = @as(c_int, 16);
+pub const __FLT16_MAX__ = @as(f16, 6.5504e+4);
+pub const __FLT16_MIN_10_EXP__ = -@as(c_int, 4);
+pub const __FLT16_MIN_EXP__ = -@as(c_int, 13);
+pub const __FLT16_MIN__ = @as(f16, 6.103515625e-5);
+pub const __FLT_DENORM_MIN__ = @as(f32, 1.40129846e-45);
+pub const __FLT_HAS_DENORM__ = "";
+pub const __FLT_DIG__ = @as(c_int, 6);
+pub const __FLT_DECIMAL_DIG__ = @as(c_int, 9);
+pub const __FLT_EPSILON__ = @as(f32, 1.19209290e-7);
+pub const __FLT_HAS_INFINITY__ = "";
+pub const __FLT_HAS_QUIET_NAN__ = "";
+pub const __FLT_MANT_DIG__ = @as(c_int, 24);
+pub const __FLT_MAX_10_EXP__ = @as(c_int, 38);
+pub const __FLT_MAX_EXP__ = @as(c_int, 128);
+pub const __FLT_MAX__ = @as(f32, 3.40282347e+38);
+pub const __FLT_MIN_10_EXP__ = -@as(c_int, 37);
+pub const __FLT_MIN_EXP__ = -@as(c_int, 125);
+pub const __FLT_MIN__ = @as(f32, 1.17549435e-38);
+pub const __DBL_DENORM_MIN__ = @as(f64, 4.9406564584124654e-324);
+pub const __DBL_HAS_DENORM__ = "";
+pub const __DBL_DIG__ = @as(c_int, 15);
+pub const __DBL_DECIMAL_DIG__ = @as(c_int, 17);
+pub const __DBL_EPSILON__ = @as(f64, 2.2204460492503131e-16);
+pub const __DBL_HAS_INFINITY__ = "";
+pub const __DBL_HAS_QUIET_NAN__ = "";
+pub const __DBL_MANT_DIG__ = @as(c_int, 53);
+pub const __DBL_MAX_10_EXP__ = @as(c_int, 308);
+pub const __DBL_MAX_EXP__ = @as(c_int, 1024);
+pub const __DBL_MAX__ = @as(f64, 1.7976931348623157e+308);
+pub const __DBL_MIN_10_EXP__ = -@as(c_int, 307);
+pub const __DBL_MIN_EXP__ = -@as(c_int, 1021);
+pub const __DBL_MIN__ = @as(f64, 2.2250738585072014e-308);
+pub const __LDBL_DENORM_MIN__ = @as(c_longdouble, 3.64519953188247460253e-4951);
+pub const __LDBL_HAS_DENORM__ = "";
+pub const __LDBL_DIG__ = @as(c_int, 18);
+pub const __LDBL_DECIMAL_DIG__ = @as(c_int, 21);
+pub const __LDBL_EPSILON__ = @as(c_longdouble, 1.08420217248550443401e-19);
+pub const __LDBL_HAS_INFINITY__ = "";
+pub const __LDBL_HAS_QUIET_NAN__ = "";
+pub const __LDBL_MANT_DIG__ = @as(c_int, 64);
+pub const __LDBL_MAX_10_EXP__ = @as(c_int, 4932);
+pub const __LDBL_MAX_EXP__ = @as(c_int, 16384);
+pub const __LDBL_MAX__ = @as(c_longdouble, 1.18973149535723176502e+4932);
+pub const __LDBL_MIN_10_EXP__ = -@as(c_int, 4931);
+pub const __LDBL_MIN_EXP__ = -@as(c_int, 16381);
+pub const __LDBL_MIN__ = @as(c_longdouble, 3.36210314311209350626e-4932);
+pub const __FLT_EVAL_METHOD__ = @as(c_int, 0);
+pub const __FLT_RADIX__ = @as(c_int, 2);
+pub const __DECIMAL_DIG__ = __LDBL_DECIMAL_DIG__;
+pub const __pic__ = @as(c_int, 2);
+pub const __PIC__ = @as(c_int, 2);
+pub const __BLOCKS__ = @as(c_int, 1);
+pub const __darwin_pthread_handler_rec = struct___darwin_pthread_handler_rec;
+pub const _opaque_pthread_attr_t = struct__opaque_pthread_attr_t;
+pub const _opaque_pthread_cond_t = struct__opaque_pthread_cond_t;
+pub const _opaque_pthread_condattr_t = struct__opaque_pthread_condattr_t;
+pub const _opaque_pthread_mutex_t = struct__opaque_pthread_mutex_t;
+pub const _opaque_pthread_mutexattr_t = struct__opaque_pthread_mutexattr_t;
+pub const _opaque_pthread_once_t = struct__opaque_pthread_once_t;
+pub const _opaque_pthread_rwlock_t = struct__opaque_pthread_rwlock_t;
+pub const _opaque_pthread_rwlockattr_t = struct__opaque_pthread_rwlockattr_t;
+pub const _opaque_pthread_t = struct__opaque_pthread_t;
+pub const __sbuf = struct___sbuf;
+pub const __sFILEX = struct___sFILEX;
+pub const __sFILE = struct___sFILE;
+pub const __darwin_i386_thread_state = struct___darwin_i386_thread_state;
+pub const __darwin_fp_control = struct___darwin_fp_control;
+pub const __darwin_fp_status = struct___darwin_fp_status;
+pub const __darwin_mmst_reg = struct___darwin_mmst_reg;
+pub const __darwin_xmm_reg = struct___darwin_xmm_reg;
+pub const __darwin_ymm_reg = struct___darwin_ymm_reg;
+pub const __darwin_zmm_reg = struct___darwin_zmm_reg;
+pub const __darwin_opmask_reg = struct___darwin_opmask_reg;
+pub const __darwin_i386_float_state = struct___darwin_i386_float_state;
+pub const __darwin_i386_avx_state = struct___darwin_i386_avx_state;
+pub const __darwin_i386_avx512_state = struct___darwin_i386_avx512_state;
+pub const __darwin_i386_exception_state = struct___darwin_i386_exception_state;
+pub const __darwin_x86_debug_state32 = struct___darwin_x86_debug_state32;
+pub const __x86_instruction_state = struct___x86_instruction_state;
+pub const __last_branch_record = struct___last_branch_record;
+pub const __last_branch_state = struct___last_branch_state;
+pub const __x86_pagein_state = struct___x86_pagein_state;
+pub const __darwin_x86_thread_state64 = struct___darwin_x86_thread_state64;
+pub const __darwin_x86_thread_full_state64 = struct___darwin_x86_thread_full_state64;
+pub const __darwin_x86_float_state64 = struct___darwin_x86_float_state64;
+pub const __darwin_x86_avx_state64 = struct___darwin_x86_avx_state64;
+pub const __darwin_x86_avx512_state64 = struct___darwin_x86_avx512_state64;
+pub const __darwin_x86_exception_state64 = struct___darwin_x86_exception_state64;
+pub const __darwin_x86_debug_state64 = struct___darwin_x86_debug_state64;
+pub const __darwin_x86_cpmu_state64 = struct___darwin_x86_cpmu_state64;
+pub const __darwin_mcontext32 = struct___darwin_mcontext32;
+pub const __darwin_mcontext_avx32 = struct___darwin_mcontext_avx32;
+pub const __darwin_mcontext_avx512_32 = struct___darwin_mcontext_avx512_32;
+pub const __darwin_mcontext64 = struct___darwin_mcontext64;
+pub const __darwin_mcontext64_full = struct___darwin_mcontext64_full;
+pub const __darwin_mcontext_avx64 = struct___darwin_mcontext_avx64;
+pub const __darwin_mcontext_avx64_full = struct___darwin_mcontext_avx64_full;
+pub const __darwin_mcontext_avx512_64 = struct___darwin_mcontext_avx512_64;
+pub const __darwin_mcontext_avx512_64_full = struct___darwin_mcontext_avx512_64_full;
+pub const __darwin_sigaltstack = struct___darwin_sigaltstack;
+pub const __darwin_ucontext = struct___darwin_ucontext;
+pub const sigval = union_sigval;
+pub const sigevent = struct_sigevent;
+pub const __siginfo = struct___siginfo;
+pub const __sigaction_u = union___sigaction_u;
+pub const __sigaction = struct___sigaction;
+pub const sigaction = struct_sigaction;
+pub const sigvec = struct_sigvec;
+pub const sigstack = struct_sigstack;
+pub const timeval = struct_timeval;
+pub const rusage = struct_rusage;
+pub const rusage_info_v0 = struct_rusage_info_v0;
+pub const rusage_info_v1 = struct_rusage_info_v1;
+pub const rusage_info_v2 = struct_rusage_info_v2;
+pub const rusage_info_v3 = struct_rusage_info_v3;
+pub const rusage_info_v4 = struct_rusage_info_v4;
+pub const rusage_info_v5 = struct_rusage_info_v5;
+pub const rusage_info_v6 = struct_rusage_info_v6;
+pub const rlimit = struct_rlimit;
+pub const proc_rlimit_control_wakeupmon = struct_proc_rlimit_control_wakeupmon;
+pub const _malloc_zone_t = struct__malloc_zone_t;
+pub const timespec = struct_timespec;
+pub const tm = struct_tm;
+
+pub const realpath = @"realpath$DARWIN_EXTSN";
+
+pub const daemon = @"daemon$1050";

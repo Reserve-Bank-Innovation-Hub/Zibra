@@ -567,7 +567,7 @@ fn copy_helpers(allocator: std.mem.Allocator, io: std.Io, config: *const Config)
         for ([_][]const u8{ "helpers.zig", "c_builtins.zig" }) |name| {
             const source = try std.fmt.allocPrint(
                 allocator,
-                "tooling/packages/translate-c/lib/{s}",
+                "deps/packages/translate-c/lib/{s}",
                 .{name},
             );
             const destination = try std.fmt.allocPrint(

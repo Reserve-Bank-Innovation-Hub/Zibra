@@ -79,7 +79,7 @@ fn copy_translator_helpers(allocator: Allocator, io: Io, root: []const u8) !void
     assert(root.len != 0);
     const cwd = std.Io.Dir.cwd();
     for ([_][]const u8{ "helpers.zig", "c_builtins.zig" }) |name| {
-        const source = try print(allocator, "tooling/packages/translate-c/lib/{s}", .{name});
+        const source = try print(allocator, "deps/packages/translate-c/lib/{s}", .{name});
         const destination = try print(allocator, "{s}/{s}", .{ root, name });
         try cwd.copyFile(source, cwd, destination, io, .{});
     }

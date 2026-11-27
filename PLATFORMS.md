@@ -53,11 +53,11 @@ Regeneration uses the same official translator and common goto/control-flow
 repairs as Linux, followed by checked Darwin ABI repairs:
 
 ```sh
-./tooling/regenerate /path/to/zig-0.17 \
-  ./tooling/packages/translate-c/zig-out/bin/translate-c \
+./deps/regenerate /path/to/zig-0.17 \
+  ./deps/packages/translate-c/zig-out/bin/translate-c \
   /path/to/zig-0.17/lib x86_64-macos
-./tooling/regenerate /path/to/zig-0.17 \
-  ./tooling/packages/translate-c/zig-out/bin/translate-c \
+./deps/regenerate /path/to/zig-0.17 \
+  ./deps/packages/translate-c/zig-out/bin/translate-c \
   /path/to/zig-0.17/lib aarch64-macos
 ```
 
@@ -161,10 +161,10 @@ or control-flow repairs. External declarations are never counted as bodies.
 
 ```sh
 zig run tools/regenerate.zig -- /path/to/zig-0.17 \
-  ./tooling/packages/translate-c/zig-out/bin/translate-c \
+  ./deps/packages/translate-c/zig-out/bin/translate-c \
   /path/to/zig-0.17/lib x86_64-windows-gnu
 zig run tools/regex_regenerate.zig -- /path/to/zig-0.17 \
-  ./tooling/packages/translate-c/zig-out/bin/translate-c /path/to/zig-0.17/lib
+  ./deps/packages/translate-c/zig-out/bin/translate-c /path/to/zig-0.17/lib
 zig run tools/coverage.zig -- /usr/bin/clang x86_64-windows-gnu
 zig run tools/coverage.zig -- /usr/bin/clang x86_64-windows-gnu regex
 zig run tools/pe_audit.zig -- /path/to/zig-0.17/lib

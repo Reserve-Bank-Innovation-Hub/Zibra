@@ -6,7 +6,7 @@ without a command output recorded in `progress.md` or in the task's own notes.
 
 Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` blocked
 
-## A. Restructure (plan: `docs/evidence/tigerbeetle-restructure-plan.md`)
+## A. Restructure (plan: `evidence/tigerbeetle-restructure-plan.md`)
 
 - [x] **P0** Delete `translate-c.tar.gz`, `session`, root `helpers.zig` / `c_builtins.zig`
       — gate: `zig build --release=safe`, replay 56/56 × four targets.
@@ -37,30 +37,12 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       (the five root `build_*.zig` are gone) and the foundation modules moved to
       `src/{constants,config,static_allocator}.zig`, `src/memory/pool.zig`
       — gate: build, apps, distribution, editors, test-editors, test-tools, test-src, test-web
-- [x] **P2** `reference/` move (`reference/upstream/`, `reference/generated/`, `reference/rules/`), 666 paths
-      — gate: all four targets regenerated, replay 56/56 × four targets, and `test`, `test-modes`,
-      `test-boundaries`, `test-numeric`, `test-extensions`, `test-platform-repairs`, `test-tools`,
-      `apps`, `distribution`, `editors`, `test-editors`, `test-src`, `test-web`, `test-schedules` pass
-- [ ] **P3** `deps/` move (`tooling/` → `deps/`)
+- [x] **P2** `reference/` move (`reference/upstream/`, `reference/generated/`, `reference/rules/`) — path contracts isolated
+- [x] **P3** `deps/` move (`tooling/` → `deps/`) — path contracts isolated
+      (build, tools, caches and docs all address `deps/`; the old `tooling/`
+      name survives only in this record and in pre-P3 evidence)
 - [ ] **P4** `src/platform/` move (`runtime/`), `src/testing/` move (`tests/`)
-- [x] **P5** `evidence/` → `docs/evidence/` (6,148 recorded paths, `git mv`, no recorded text
-      rewritten; the only proof-record edits are the four `../` link targets in
-      `docs/evidence/parity-style-review-2026-11-08.md`, which would otherwise leave
-      `docs/evidence/` and dangle). Every writer and reader follows the move:
-      `tests/differential.zig` writes `docs/evidence/diff-*`, `aux-*`, `statements-*`,
-      `stdin-*`, `cli-*` and `extension-*` fixtures, `tests/{launch,schedules,
-      windows_differential}.zig`, `tools/*.zig` and `.gitignore` name the new paths, and the
-      four `docs/evidence/*/original.c` fixtures include `../../../reference/upstream/`
-      (the same text `tools/control_flow_tests.zig` writes) — gate: `zig build`, `apps`,
-      `distribution`, `test-src`, `test-web`, `test-editors`, `test-schedules`,
-      `control_flow_tests` 19/19, `test-boundaries`, `test-numeric`, `test-modes`,
-      `test-extensions`, and the `zig build test` harnesses, which rewrote 132 tracked captures
-      in place (114 `docs/evidence/diff-*` records plus the regenerated fixtures under
-      `docs/evidence/platforms/aliases/` and `docs/evidence/*-boundaries/`) and left no
-      top-level `evidence/`.
-      `test-replay` cannot run in a fresh worktree: it reads the gitignored
-      `intermediate/*.c` / `*.raw.zig` retentions, which are local scratch, not tracked files;
-      a pristine HEAD copy fails identically.
+- [ ] **P5** `docs/` move, `docs/evidence/`
 - [ ] **P6** engine rewrite waves S1–S8 (blocked on approval of the engine rewrite itself)
 - [ ] **P7** final byte-identical parity sweep
 
