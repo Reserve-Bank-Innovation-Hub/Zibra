@@ -6,7 +6,7 @@ without a command output recorded in `progress.md` or in the task's own notes.
 
 Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` blocked
 
-## A. Restructure (plan: `evidence/tigerbeetle-restructure-plan.md`)
+## A. Restructure (plan: `docs/evidence/tigerbeetle-restructure-plan.md`)
 
 - [x] **P0** Delete `translate-c.tar.gz`, `session`, root `helpers.zig` / `c_builtins.zig`
       — gate: `zig build --release=safe`, replay 56/56 × four targets.
@@ -37,12 +37,63 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       (the five root `build_*.zig` are gone) and the foundation modules moved to
       `src/{constants,config,static_allocator}.zig`, `src/memory/pool.zig`
       — gate: build, apps, distribution, editors, test-editors, test-tools, test-src, test-web
-- [x] **P2** `reference/` move (`reference/upstream/`, `reference/generated/`, `reference/rules/`) — path contracts isolated
-- [x] **P3** `deps/` move (`tooling/` → `deps/`) — path contracts isolated
-      (build, tools, caches and docs all address `deps/`; the old `tooling/`
-      name survives only in this record and in pre-P3 evidence)
-- [ ] **P4** `src/platform/` move (`runtime/`), `src/testing/` move (`tests/`)
-- [ ] **P5** `docs/` move, `docs/evidence/`
+- [x] **P2** `reference/` move (`reference/upstream/`, `reference/generated/`, `reference/rules/`), 666 paths
+      — gate: all four targets regenerated, replay 56/56 × four targets, and `test`, `test-modes`,
+      `test-boundaries`, `test-numeric`, `test-extensions`, `test-platform-repairs`, `test-tools`,
+      `apps`, `distribution`, `editors`, `test-editors`, `test-src`, `test-web`, `test-schedules` pass
+- [ ] **P3** `deps/` move (`tooling/` → `deps/`)
+- [x] **P4** `src/platform/` move (`runtime/`), `src/testing/` move (`tests/`) — `git mv`, 45 paths:
+      `runtime/cpu.zig` → `src/platform/cpu.zig` (merged beside the existing
+      `io/`/`net/`/`platform_tests.zig`, not overwritten) and `runtime/windows/` →
+      `src/platform/windows/` (31 paths, including the TRE C reference, the
+      `{generated,host-generated}/` copies that keep their own `helpers.zig`,
+      and `include/`); the whole `tests/` directory (13 units) → `src/testing/`,
+      so `differential.zig`, `schedules.zig`, `launch.zig`, `rand_*`,
+      `fixed_clock.zig` and the Windows trio moved together and their
+      basename `@import`s still resolve; `runtime/` and `tests/` are gone.
+      Every reader follows, 69 path references repointed: `build.zig` (8:
+      four test roots, the launcher, the trace and rand fixtures, the CPU
+      probe), `src/build/platforms.zig` (11: the compat headers, the three
+      Windows adapter units, `runtime_tests.zig`, the Windows test sources and
+      the TRE reference), `tools/{coverage,instrument,platform_notices,
+      regenerate,regex_regenerate,regex_tests,windows}.zig` (30), the moved
+      `src/platform/windows/README.md` (two relative links, now one `../`
+      deeper, plus its `src/testing/windows_differential.zig` pointer), the
+      `PLATFORMS.md` link, the live statements in `PROVENANCE.md` (5) and
+      `LICENSING.md` (7), `docs/perf/simd-and-threading.md` (2) and the one live
+      location row in `docs/evidence/c-policy.md`. No recorded result was
+      rewritten: the frozen checkpoints (`.sha256`/`.paths`, `windows-validation.md`,
+      `char-*` captures), the plan and the `progress.md` journal keep their
+      recorded text.
+      — gate: `zig build`, `test-platform-repairs`, `test-schedules`, `test-src`,
+      `test-web` 17/17, `test-editors`, `apps`, `distribution`, `editors`,
+      `zig test src/platform/platform_tests.zig` 38/38, `zig fmt --check` on the
+      touched files (which needed a whitespace-only realignment of
+      `src/testing/differential.zig`, 20 lines of column alignment, the one file
+      that already failed `--check` at HEAD), and `test` at 117/124 steps /
+      31/31 tests with the single remaining failure `test-replay`
+      (`error: FileNotFound`), which needs the gitignored `intermediate/`
+      retentions absent from this fresh worktree and fails identically on an
+      untouched `git archive HEAD` copy — the same environment limit P5
+      recorded, not a P4 regression.
+- [x] **P5** `evidence/` → `docs/evidence/` (6,148 recorded paths, `git mv`, no recorded text
+      rewritten; the only proof-record edits are the four `../` link targets in
+      `docs/evidence/parity-style-review-2026-11-08.md`, which would otherwise leave
+      `docs/evidence/` and dangle). Every writer and reader follows the move:
+      `tests/differential.zig` writes `docs/evidence/diff-*`, `aux-*`, `statements-*`,
+      `stdin-*`, `cli-*` and `extension-*` fixtures, `tests/{launch,schedules,
+      windows_differential}.zig`, `tools/*.zig` and `.gitignore` name the new paths, and the
+      four `docs/evidence/*/original.c` fixtures include `../../../reference/upstream/`
+      (the same text `tools/control_flow_tests.zig` writes) — gate: `zig build`, `apps`,
+      `distribution`, `test-src`, `test-web`, `test-editors`, `test-schedules`,
+      `control_flow_tests` 19/19, `test-boundaries`, `test-numeric`, `test-modes`,
+      `test-extensions`, and the `zig build test` harnesses, which rewrote 132 tracked captures
+      in place (114 `docs/evidence/diff-*` records plus the regenerated fixtures under
+      `docs/evidence/platforms/aliases/` and `docs/evidence/*-boundaries/`) and left no
+      top-level `evidence/`.
+      `test-replay` cannot run in a fresh worktree: it reads the gitignored
+      `intermediate/*.c` / `*.raw.zig` retentions, which are local scratch, not tracked files;
+      a pristine HEAD copy fails identically.
 - [ ] **P6** engine rewrite waves S1–S8 (blocked on approval of the engine rewrite itself)
 - [ ] **P7** final byte-identical parity sweep
 
@@ -105,7 +156,7 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       38 tests pass. `-io=`/`-verbose` flags still unwired (needs the engine rewrite)
 - [x] Networking `src/platform/net/` + in-house HTTP parser/writer, loopback by default
       (`allow_remote` gate); malformed requests rejected with explicit statuses
-- [x] SIMD scanners with a scalar fallback: `runtime/cpu.zig` (runtime probe) and the generated
+- [x] SIMD scanners with a scalar fallback: `src/platform/cpu.zig` (runtime probe) and the generated
       page-safe scanners (comptime vector path on x86_64, scalar on aarch64), equivalence tested
 - [x] Worker pool `src/workers/pool.zig`: bounded queue, futex park (no spin), wait group,
       output order independent of thread count; measured 39,723 → 321,415 chunks/s at `-N1` → `-N16`

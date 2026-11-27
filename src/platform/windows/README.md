@@ -5,7 +5,7 @@ Production Windows tools link the four officially translated regex units in
 support. The original-C references link the same OS adapters and the unchanged
 regex C instead. No original Cobra C is compiled into production tools. MinGW
 thread and CRT support remain C libraries; UCRT and kernel functions are Windows
-system DLL imports. See [../../PLATFORMS.md](../../PLATFORMS.md) for build commands.
+system DLL imports. See [../../../PLATFORMS.md](../../../PLATFORMS.md) for build commands.
 
 All 27 applications and their 27 C references cross-build. Native behavior is not
 yet verified: Wine 11.20 fails at `wineserver: bind: Operation not permitted`
@@ -55,7 +55,7 @@ Cobra path does not use fork/wait. Other sysconf names fail with `EINVAL`.
 
 `reference/regex/` contains unchanged `regcomp.c`, `regexec.c`, `regerror.c`,
 `tre-mem.c`, `tre.h` and `regex.h` from the musl/TRE sources in Zig
-`0.17.0-dev.2320+1e770dbef`. Complete musl and TRE notices are in `../../LICENSES/`.
+`0.17.0-dev.2320+1e770dbef`. Complete musl and TRE notices are in `../../../LICENSES/`.
 `tools/regex_regenerate.zig` uses official translate-c and the common checked
 control-flow repairs. `tools/windows_regex.zig` handles the private one-bit member
 and preservation of an error-cleanup label; success and error cases are both tested.
@@ -87,7 +87,7 @@ test source is linked once with C regex and once with translated regex. The cons
 group explicitly skips without an attached console. `semaphore_child.zig` is the
 actual second-process worker, not a mocked system call.
 
-`tests/windows_differential.zig` compares all 27 original/translated applications,
+`src/testing/windows_differential.zig` compares all 27 original/translated applications,
 with mandatory successful main, graph, identifier, function, taint and conversion
 controls. It preserves raw status/stdout/stderr in `docs/evidence/platforms/windows-native/`.
 The test-only Windows launcher sets and checks the same permitted CPU affinity and

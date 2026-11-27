@@ -562,7 +562,7 @@ const json_cases = [_]struct { name: []const u8, args: []const []const u8 }{
     .{
         .name = "convert-sarif-alternate", //
         .args = &.{
-            "-sarif", "-a",                             "-base=/src/", //
+            "-sarif", "-a",                                  "-base=/src/", //
             "-f",     "docs/evidence/conversion-valid.json",
         },
     },
@@ -1425,7 +1425,7 @@ const mode_cases = [_]struct {
     .{
         .name = "mode-var",
         .args = &.{
-            "-n", "-var",                   "TARGET=alpha", //
+            "-n", "-var",                        "TARGET=alpha", //
             "-f", "docs/evidence/cli-var.cobra", "docs/evidence/cli-mode-source.c",
         }, //
         .term = .{ .exited = 0 },
@@ -1435,7 +1435,7 @@ const mode_cases = [_]struct {
         .name = "mode-var-override-hit",
         .args = &.{
             "-n", "-var", "TARGET=missing", //
-            "-var",                       "TARGET=alpha", "-f", "docs/evidence/cli-var.cobra", //
+            "-var",                            "TARGET=alpha", "-f", "docs/evidence/cli-var.cobra", //
             "docs/evidence/cli-mode-source.c",
         }, //
         .term = .{ .exited = 0 },
@@ -1445,7 +1445,7 @@ const mode_cases = [_]struct {
         .name = "mode-var-override-miss",
         .args = &.{
             "-n", "-var", "TARGET=alpha", //
-            "-var",                       "TARGET=missing", "-f", "docs/evidence/cli-var.cobra", //
+            "-var",                            "TARGET=missing", "-f", "docs/evidence/cli-var.cobra", //
             "docs/evidence/cli-mode-source.c",
         }, //
         .term = .{ .exited = 0 },
@@ -1454,7 +1454,7 @@ const mode_cases = [_]struct {
     .{
         .name = "mode-var-empty",
         .args = &.{
-            "-n", "-var",                   "TARGET=", //
+            "-n", "-var",                        "TARGET=", //
             "-f", "docs/evidence/cli-var.cobra", "docs/evidence/cli-mode-source.c",
         }, //
         .term = .{ .exited = 0 },
@@ -1464,7 +1464,7 @@ const mode_cases = [_]struct {
     .{
         .name = "mode-var-malformed",
         .args = &.{
-            "-n", "-var",                   "TARGET", //
+            "-n", "-var",                        "TARGET", //
             "-f", "docs/evidence/cli-var.cobra", "docs/evidence/cli-mode-source.c",
         }, //
         .term = .{ .exited = 1 },
@@ -1609,7 +1609,7 @@ test "mode-extension seed files preserve exact import and absence behavior" {
     try check("mode-preproc-defined", &.{
         "-cpp=clang", //
         "-Idocs/evidence/cli-includes", "-DFEATURE=1", //
-        "-c",                      "m enabled; p",
+        "-c",                           "m enabled; p",
         preproc_path,
     });
     try require_outcome("mode-preproc-defined", .{ .exited = 0 }, //
@@ -1619,8 +1619,8 @@ test "mode-extension seed files preserve exact import and absence behavior" {
     try check("mode-preproc-undefined", &.{
         "-cpp=clang", //
         "-Idocs/evidence/cli-includes", "-DFEATURE=1", //
-        "-UFEATURE",               "-c",
-        "m disabled; p",           preproc_path,
+        "-UFEATURE",                    "-c",
+        "m disabled; p",                preproc_path,
     });
     try require_outcome("mode-preproc-undefined", .{ .exited = 0 }, //
         null, "setting preprocessor to 'clang'");
@@ -1762,7 +1762,7 @@ test "zibra-extension ticks on reads Rust lifetimes and Ada attributes as tick t
         "1:oper=' 1:ident=outer 1:=; 1:=} 1:chr='x' 1:=} 2:cpp=EOF ", rust.stdout);
     const ada = try run_extension(paths.candidate, //
         &.{
-            "-n",                                "-Ada", "-f", "docs/evidence/extension-ticks.cobra", //
+            "-n",                                     "-Ada", "-f", "docs/evidence/extension-ticks.cobra", //
             "docs/evidence/extension-attributes.adb",
         });
     defer a.free(ada.stdout);

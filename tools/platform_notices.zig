@@ -120,9 +120,11 @@ fn collect_sources(
     }
     if (sources.items.len != source_unit_count) return error.SourceUnitSetChanged;
     if (windows) for (regex_units) |name| {
-        const path = try std.fmt.allocPrint(allocator, "runtime/windows/reference/regex/{s}.c", .{
-            name,
-        });
+        const path = try std.fmt.allocPrint(
+            allocator,
+            "src/platform/windows/reference/regex/{s}.c",
+            .{name},
+        );
         try sources.append(allocator, path);
     };
     assert(sources.items.len == source_unit_count + if (windows) regex_units.len else 0);
@@ -149,15 +151,17 @@ fn scan_dependencies(
 ) !void {
     assert(std.mem.endsWith(u8, scan.prefix, "/"));
     const paths_count_before = paths.count();
-    const compat = if (std.mem.startsWith(u8, source, "runtime/"))
-        "runtime/windows/include/regex_compat.h"
+    const compat = if (std.mem.startsWith(u8, source, "src/platform/"))
+        "src/platform/windows/include/regex_compat.h"
     else
-        "runtime/windows/include/cobra_compat.h";
+        "src/platform/windows/include/cobra_compat.h";
+    const include = "-Isrc/platform/windows/include";
     const argv: []const []const u8 = if (scan.windows) &.{
-        scan.zig,   "cc",       "-target",                  scan.target,                    "-std=c99",
-        "-O2",      "-UNDEBUG", "-DYY_NO_INPUT",            "-DNO_SBRK",                    "-Iruntime/windows/include",
-        "-include", compat,     "-Ireference/upstream/src", "-Ireference/upstream/src_app", "-M",
-        "-MTunit",  source,
+        scan.zig,                   "cc",                           "-target",  scan.target,
+        "-std=c99",                 "-O2",                          "-UNDEBUG", "-DYY_NO_INPUT",
+        "-DNO_SBRK",                include,                        "-include", compat,
+        "-Ireference/upstream/src", "-Ireference/upstream/src_app", "-M",       "-MTunit",
+        source,
     } else &.{
         scan.zig, "cc",       "-target",       scan.target,                "-std=c99",
         "-O2",    "-UNDEBUG", "-DYY_NO_INPUT", "-Ireference/upstream/src", "-Ireference/upstream/src_app",

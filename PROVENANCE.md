@@ -14,7 +14,7 @@ building it does not read files from the parent documentation-checker project.
 | Zig compiler and standard library | Application, preprocessing and C references: `0.17.0-dev.2320+1e770dbef`; authored AST tools: `0.14.1` | Toolchains are not bundled. Zig standard-library and compiler-runtime code is linked where needed. MIT notice retained in `LICENSES/zig-MIT`. |
 | musl libc | Sources shipped with the pinned Zig 0.17 toolchain | Statically linked C/POSIX runtime, including stdio, allocation, pthreads and regex. It remains C code. The toolchain's complete musl copyright notice and TRE notice are in `LICENSES/`. |
 | Darwin headers and libSystem declarations | Sources and `libc/darwin/libSystem.tbd` shipped with the pinned Zig 0.17 toolchain | Target-specific translated declarations and inline functions; macOS runtime supplied by the operating system. `LICENSES/Darwin-header-NOTICES` retains 111 distinct copyright/license comments from 183 actually used headers, and `LICENSES/Apple-APSL-2.0` retains the full Apple license. Header hashes are in `docs/evidence/platforms/darwin-headers.sha256`. |
-| Windows regex provider | Four implementation files and two headers from the same pinned musl/TRE sources | Unchanged references under `runtime/windows/reference/regex/`; production officially translated Zig in `runtime/windows/generated/`. Complete musl/TRE notices retained. |
+| Windows regex provider | Four implementation files and two headers from the same pinned musl/TRE sources | Unchanged references under `src/platform/windows/reference/regex/`; production officially translated Zig in `src/platform/windows/generated/`. Complete musl/TRE notices retained. |
 | MinGW runtime and headers | Sources shipped with the pinned Zig 0.17 toolchain | Target declarations/inline bodies translated into Zig; static C CRT support and winpthreads remain C. Windows system DLLs supply UCRT/kernel services. `LICENSES/MinGW-w64-COPYING`, `MinGW-header-NOTICES` and `MinGW-winpthreads-NOTICES` retain notices; hashes are under `docs/evidence/platforms/windows-*.sha256`. |
 
 The translator and Aro source copies were taken from clean local checkouts at
@@ -177,7 +177,7 @@ but not inside inline programs or `def` bodies, and `cobra_prep` re-reads every
 input file exactly as a first read does (comment streams, Python and HTML
 handling) when the setting changes. `regenerate.zig` and `replay.zig` apply
 `extend` as the last stage of `finish_unit`. Differential expectations for the
-extension are in `tests/differential.zig` under the `zibra-extension` filter
+extension are in `src/testing/differential.zig` under the `zibra-extension` filter
 (`zig build test-extensions`); the interactive command-session comparison
 allows exactly the one documented `ticks` help entry in the candidate.
 
@@ -223,7 +223,7 @@ keeps an error-cleanup label visible to translate-c until goto edges are restore
 the final inline guard returns one. Actual success and malformed-regex host tests
 compare both original and translated implementations, including cleanup paths.
 
-Authored console, clock and named semaphore adapters are under `runtime/windows/`.
+Authored console, clock and named semaphore adapters are under `src/platform/windows/`.
 They are linked identically into C references and translated Windows tools. They
 do not masquerade as an independent reference for their own OS semantics: separate
 positive Windows tests are required. Their cross-builds pass, but native execution
@@ -251,7 +251,7 @@ production merge nor scheduler was changed to make comparisons pass.
 Three fixed-clock values control the actual `rand` CLI tests; original status,
 stdout and stderr remain part of the comparison. No sorted output, timestamp
 normalization, status masking or alternate defined-return driver substitutes for
-the original CLI. `tests/fixed_clock.zig` is linked only into test variants.
+the original CLI. `src/testing/fixed_clock.zig` is linked only into test variants.
 
 The documented whole-application comparison configuration is `--release=safe`.
 The expanded boundary suite also records upstream error paths that terminate by

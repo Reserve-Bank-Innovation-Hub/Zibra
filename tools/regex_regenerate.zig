@@ -101,9 +101,9 @@ fn parse_arguments(args: []const [:0]const u8) !Config {
         else
             "intermediate/windows-regex-host",
         .generated = if (is_windows)
-            "runtime/windows/generated"
+            "src/platform/windows/generated"
         else
-            "runtime/windows/host-generated",
+            "src/platform/windows/host-generated",
     };
     assert(config.is_windows == std.mem.eql(u8, config.target, "x86_64-windows-gnu"));
     return config;
@@ -122,7 +122,7 @@ fn translate_unit(
     assert(name.len != 0);
     const cwd = Io.Dir.cwd();
     const directory = config.intermediate;
-    const source = try print(allocator, "runtime/windows/reference/regex/{s}.c", .{name});
+    const source = try print(allocator, "src/platform/windows/reference/regex/{s}.c", .{name});
     const original_path = try print(allocator, "{s}/{s}.original.c", .{ directory, name });
     const original = try preprocess(allocator, run, config, source);
     try cwd.writeFile(run.io, .{ .sub_path = original_path, .data = original });
@@ -193,8 +193,8 @@ fn preprocess(allocator: Allocator, run: Run, config: Config, source: []const u8
     return command(allocator, run.io, &.{
         config.zig, "cc",
         "-target",  config.target,
-        "-I",       "runtime/windows/include",
-        "-include", "runtime/windows/include/regex_compat.h",
+        "-I",       "src/platform/windows/include",
+        "-include", "src/platform/windows/include/regex_compat.h",
         "-std=c99", "-O2",
         "-UNDEBUG", "-E",
         "-P",       source,

@@ -23,9 +23,10 @@ This includes:
   and `taint.zig`.
 - Original editor adapters and review server, Tiger Style review rules, and Zibra logo assets.
 - Authored translation, repair, inventory, and audit tools in `tools/*.zig`.
-- Authored test harnesses in `tests/*.zig`.
-- Authored Windows adapters and tests in `runtime/windows/*.zig` and compatibility
-  headers in `runtime/windows/include/`, except the copied musl `regex.h`.
+- Authored test harnesses in `src/testing/*.zig`.
+- Authored platform adapters and tests in `src/platform/*.zig` and
+  `src/platform/windows/*.zig`, and compatibility headers in
+  `src/platform/windows/include/`, except the copied musl `regex.h`.
 - Original project documentation, configuration, and authored test fixtures.
 - Original Zibra helper and repair code emitted by the translation tools, only
   to the extent of those original contributions.
@@ -55,10 +56,10 @@ Non-Cobra third-party code retains its existing licenses. In particular:
   and Aro licenses. The copied `helpers.zig` and `c_builtins.zig`, including the
   repository-root copies and copies in generated directories, retain translate-c's
   MIT license.
-- `runtime/windows/reference/`, `runtime/windows/generated/`,
-  `runtime/windows/host-generated/`, and `runtime/windows/include/regex.h` contain
-  musl/TRE-derived material and translated platform declarations. Their existing
-  musl, TRE, translator, and platform notices remain applicable.
+- `src/platform/windows/reference/`, `src/platform/windows/generated/`,
+  `src/platform/windows/host-generated/`, and `src/platform/windows/include/regex.h`
+  contain musl/TRE-derived material and translated platform declarations. Their
+  existing musl, TRE, translator, and platform notices remain applicable.
 - Imported or translated system headers, generated Bison parser skeletons, and
   linked runtime components retain their respective notices under `LICENSES/`.
 - Cobra's GUI embeds BWidget code with its own notice; that notice remains in the

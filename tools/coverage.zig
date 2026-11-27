@@ -81,7 +81,7 @@ fn parse_config(allocator: std.mem.Allocator, args: []const []const u8) !Config 
         .linux = linux,
         .windows = windows,
         .regex = regex,
-        .source_root = if (regex) "runtime/windows/reference/regex" else "reference/upstream",
+        .source_root = if (regex) "src/platform/windows/reference/regex" else "reference/upstream",
         .intermediate_root = if (regex)
             (if (windows) "intermediate/windows-regex" else "intermediate/windows-regex-host")
         else if (linux)
@@ -89,7 +89,10 @@ fn parse_config(allocator: std.mem.Allocator, args: []const []const u8) !Config 
         else
             try std.fmt.allocPrint(allocator, "intermediate/targets/{s}", .{target}),
         .generated_root = if (regex)
-            (if (windows) "runtime/windows/generated" else "runtime/windows/host-generated")
+            (if (windows)
+                "src/platform/windows/generated"
+            else
+                "src/platform/windows/host-generated")
         else if (linux)
             "reference/generated"
         else
