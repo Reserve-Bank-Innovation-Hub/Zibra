@@ -30,12 +30,11 @@ comptime {
     _ = @import("reference/generated/src/cobra_cfg.zig");
     _ = @import("reference/generated/src/cobra_links.zig");
     _ = @import("reference/generated/src/cobra_array.zig");
-    _ = @import("reference/generated/src/cobra_list.zig");
+    _ = @import("zibra_pattern"); // cobra_list.c and cobra_match.c, hand-written
     _ = @import("reference/generated/src/cobra_eval.zig");
     _ = @import("reference/generated/src/cobra_prog.zig");
     _ = @import("reference/generated/src/cobra_json.zig");
     _ = @import("reference/generated/src/cobra_te.zig");
-    _ = @import("reference/generated/src/cobra_match.zig");
 }
 
 /// Cobra sometimes dies by signal on malformed input (a missing option value

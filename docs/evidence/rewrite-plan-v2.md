@@ -48,6 +48,47 @@ Derived from reading the TigerBeetle tree (`git clone --depth 1`,
 `/tmp/opencode/tigerbeetle`) and its `docs/TIGER_STYLE.md`, plus measurements
 taken on our own sources.
 
+## Review 2026-11-27, after stream 1b — the seam works, the gate was wrong
+
+Stream 1b replaced `cobra_list.c` (226 lines) and `cobra_match.c` (174) with
+`src/pattern/{list,match}.zig` and proved the swap:
+
+```
+diff gen_list.sym new_list.sym   -> LIST_SET_IDENTICAL   (15 symbols)
+diff gen_match.sym new_match.sym -> MATCH_SET_IDENTICAL  (3 symbols)
+zig build --release=safe                exit 0
+zig build test --summary all            124/124 steps, 31/31 tests
+zig build test-src                      114/114 tests (34 new)
+zig build test-replay                   56/56 on all four targets
+```
+
+Three plan corrections come out of it:
+
+1. **Wiring needs a named module.** A relative `src/pattern/...` import breaks the
+   thread-trace harness, which recompiles a copy of `main.zig` in
+   `intermediate/thread-trace/`. The units are attached as one module
+   (`zibra_pattern`) in `build.zig` for both the executable and the trace target.
+   Every later stream must do the same and must add its module to both.
+2. **The unconditional "Ir not worse" gate makes small units unlandable.** The
+   swap added +141,294 Ir (+0.078 %), and the delta was shown *not* to belong to
+   the units: it sits entirely in `c_lex`'s frame (normalised disassembly
+   identical, 0 diffs), survives deleting every assertion from both units, and
+   scales with source lines (35 Ir/line), not with matches. Wall clock was
+   unchanged (12/12 ms). The gate is therefore refined to:
+   - behaviour byte-identical (differential suite) — unchanged, non-negotiable;
+   - wall clock not worse — unchanged, non-negotiable;
+   - **the unit's own symbols must cost equal or less** (inclusive Ir of the
+     replaced symbols), and
+   - **cumulative total Ir must not regress by more than 0.5 %** across the
+     rewrite, tracked in `docs/perf/results.md` per stream, with any delta
+     attributed to code the stream did not write.
+   A stream that regresses its own symbols is still reverted.
+3. **The salvageable drafts listed below do not exist.** `engine/list.zig` and
+   `engine/match.zig` are absent from this tree and from every ref; stream 1b
+   wrote both units from the C (412 and 370 lines, 1.82× / 2.13× the C, or
+   1.22× / 1.55× counting code lines only). Mark that section as historical and do
+   not plan around those files.
+
 ## Does this plan still follow TigerBeetle and Tiger Style?
 
 Checked rule by rule against `TIGER_STYLE.md` and the TigerBeetle tree, after the

@@ -38,6 +38,17 @@ pub fn build(b: *std.Build) void {
         .linkage = .static,
     });
     b.installArtifact(exe);
+    // `cobra_list.c` and `cobra_match.c` are hand-written now. They are reached
+    // through a named module instead of a relative path because the diagnostic
+    // trace step recompiles a copy of `main.zig` from another directory, where
+    // `src/pattern/...` would not resolve; the module keeps both trees on the
+    // same sources.
+    const pattern = b.createModule(.{
+        .root_source_file = b.path("src/pattern/pattern.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    exe.root_module.addImport("zibra_pattern", pattern);
     const distribution = @import("src/build/distribution.zig").add_distribution(b, exe);
     distribution.dependOn(@import("src/build/editors.zig").add_editors(b, exe));
     _ = @import("src/build/web.zig").add_web(b, exe);
@@ -66,7 +77,7 @@ pub fn build(b: *std.Build) void {
     const tool_zig_help = "Zig executable used for translation-tool unit tests";
     const tool_zig = b.option([]const u8, "tool-zig", tool_zig_help) orelse b.graph.zig_exe;
     add_tools_step(b, test_step, tool_zig);
-    add_schedules(b, target, optimize, launcher, trace, test_step, tool_zig);
+    add_schedules(b, target, optimize, launcher, trace, test_step, tool_zig, pattern);
     const apps_step = b.step("apps", "Build every translated auxiliary application and example");
     add_apps_step(b, target, optimize, distribution, opts, apps_step);
 }
@@ -137,8 +148,10 @@ fn add_schedules(
     trace: *std.Build.Step.Compile,
     test_step: *std.Build.Step,
     tool_zig: []const u8,
+    pattern: *std.Build.Module,
 ) void {
     assert(tool_zig.len <= 64 * 1024 * 1024);
+    assert(pattern.root_source_file != null);
     // The cache flag must precede the script path; after it, zig would treat it as
     // a program argument.
     const instrumentation = b.addSystemCommand(&.{
@@ -158,6 +171,10 @@ fn add_schedules(
         }),
     });
     translated_trace.step.dependOn(&instrumentation.step);
+    // The traced `main.zig` imports the same hand-written units; the traced
+    // copy has no `src/pattern/` of its own by design (only `src/` trees the MCP
+    // dispatch needs are copied), so the modules are attached here.
+    translated_trace.root_module.addImport("zibra_pattern", pattern);
     const paths = b.addOptions();
     paths.addOptionPath("launcher", launcher.getEmittedBin());
     paths.addOptionPath("reference", trace.getEmittedBin());
