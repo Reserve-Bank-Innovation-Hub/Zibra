@@ -1,24 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
 
-//! The primitive pattern chain: Cobra's `prim`/`plst`/`cur` globals, reshaped.
+//! The primitive pattern compiler: Cobra's `Put`/`Lnk` brackets, reshaped.
 //!
-//! `cobra_prim.c` keeps one flat, doubly linked chain of `Prim` nodes per run
-//! (`prim`, `plst`, `count`) plus a cursor `cur`. The pattern language is
-//! compiled onto that same chain: `{`/`}` group a sequence, `(`/`)` and `[`/`]`
-//! group alternatives, and the `Put`/`Lnk` macros in the C record each opener
-//! in a per-worker stack (`Pre.lex_range`) and set `jmp` on both ends when the
-//! closer arrives. Later passes walk `nxt`/`prv` and jump over balanced spans,
-//! which is why the links and the nesting levels are data, not a separate tree
-//! allocation.
+//! `cobra_prim.c:single` walks one token at a time and keeps a per-worker
+//! opener stack (`Pre.lex_range` plus `lex_curly`/`lex_roundb`/`lex_bracket`):
+//! an opener is recorded at its level and raises the level (`Put`), a closer
+//! lowers the level and links to whatever opener sits there (`Lnk`). Later
+//! passes walk the chain and jump over balanced spans, which is why the
+//! nesting levels and the `jmp` links are data rather than a separate tree.
 //!
-//! This file owns three things:
+//! This file owns two things that are algorithms, not types:
 //!
-//!   * `Pattern` (C's chain root and cursor), with the accessors the rest of
-//!     the engine calls (`cobra_nxt`, `cobra_prv`, `cobra_txt`, `cobra_fnm`,
-//!     `cobra_lnr`, `cobra_typ`, `cobra_rewind`).
-//!   * `PrimitiveStack`, the per-worker opener stack that replaces
-//!     `Pre.lex_range` and the `Put`/`Lnk` macros.
-//!   * `rebind_curly`, the tree repair the C performs after an imbalance.
+//!   * `PrimitiveStack`, the per-worker opener stack replacing `Pre.lex_range`
+//!     and the `Put`/`Lnk` macros, including Cobra's `sanitycheck` imbalance
+//!     mask.
+//!   * `rebind_curly`, the part of the C's tree repair that acts only on
+//!     tokens, plus `range_count`/`range_at`, the allocation-free form of
+//!     `cobra_range` for output code to drive.
+//!
+//! The shared records themselves (`Token`, `Pattern`, the operator and kind
+//! enums) live in `src/types.zig` and are imported: stream 1a declared them
+//! here and re-exported them, which is exactly the duplication stream 0.5
+//! removed.
 //!
 //! Layout facts that a later stream must preserve:
 //!
@@ -27,172 +30,31 @@
 //!     bitmask `1 << operator`.
 //!   * Each opener column has exactly `nesting_depth_max` (C `NDEPTH`) slots,
 //!     indexed by the level *before* the opener increments it.
-//!   * A closer does not clear the slot it used. Cobra's `Lnk` therefore links
-//!     an extra closer at level 0 to the most recent stale opener; this file
-//!     reproduces that (see the property test), because `cobra_cfg.c` and
+//!   * A closer does not clear the slot it used. Cobra's `Lnk`, therefore, can
+//!     link an extra closer at level 0 to the most recent stale opener; this
+//!     file reproduces that (see the property test), because `cobra_cfg.c` and
 //!     `cobra_eval.c` were written against it.
 //!
 //! `try_fix`/`fix_imbalance` are not here: they need the file registry
-//! (`Files`) and the type table, which belong to a later stream. `rebind_curly`
-//! is the part of the repair that acts only on tokens.
+//! (`Files`) and the type table, which belong to a later stream.
 
 const std = @import("std");
 const assert = std.debug.assert;
 const constants = @import("../constants.zig");
-const token_mod = @import("../token/token.zig");
+const types = @import("../types.zig");
 
-pub const Token = token_mod.Token;
-pub const Operator = token_mod.Operator;
-pub const Side = token_mod.Side;
-pub const Kind = token_mod.Kind;
+const Token = types.Token;
+const Operator = types.Operator;
 
-/// C `NDEPTH`: each opener column holds this many levels.
-pub const nesting_depth_max: usize = token_mod.nesting_depth_max;
+/// C `NDEPTH` as this module names it; the limit itself lives in
+/// `constants.zig` and is re-exported by `types.zig`.
+pub const nesting_depth_max: usize = types.nesting_depth_max;
 
-pub const operator_count: usize = token_mod.operator_count;
+/// Number of bracket families, re-exported for the opener-stack arithmetic.
+pub const operator_count: usize = types.operator_count;
 
 /// Handled failure replacing the C's silent link loss past `NDEPTH`.
 pub const Error = error{NestingTooDeep};
-
-/// C `prim` + `plst` + `count` + `cur`: one chain, its ends, its length and the
-/// walk cursor. The C keeps these as globals; one `Pattern` per worker keeps
-/// them from leaking between workers while preserving the same shape.
-pub const Pattern = struct {
-    first: ?*Token = null,
-    last: ?*Token = null,
-    cursor: ?*Token = null,
-    count: u32 = 0,
-
-    pub fn init() Pattern {
-        assert(nesting_depth_max > 0);
-        const pattern = Pattern{};
-        assert(pattern.count == 0);
-        assert(pattern.first == null and pattern.last == null);
-        return pattern;
-    }
-
-    /// C `new_prim`'s list half: link the token after `plst`, or make it the
-    /// first token. `new_prim` also resets `nxt`, `jmp` and `bound`, which is
-    /// repeated here so a recycled token cannot smuggle old links in.
-    pub fn append(pattern: *Pattern, token: *Token) void {
-        assert(pattern.count < std.math.maxInt(u32));
-        assert(token.next == null);
-        token.previous = pattern.last;
-        token.jump = null;
-        token.bound = null;
-        if (pattern.last) |last| {
-            assert(last.next == null);
-            last.next = token;
-        } else {
-            assert(pattern.first == null);
-            pattern.first = token;
-        }
-        pattern.last = token;
-        pattern.count += 1;
-        assert(pattern.last == token);
-    }
-
-    pub fn current(pattern: *const Pattern) ?*Token {
-        assert(pattern.count <= std.math.maxInt(u32));
-        assert(pattern.cursor == null or pattern.first != null);
-        return pattern.cursor;
-    }
-
-    /// C `cobra_nxt`: advance one token, false at the end.
-    pub fn next(pattern: *Pattern) bool {
-        assert(pattern.count <= std.math.maxInt(u32));
-        assert(pattern.cursor == null or pattern.last != null);
-        pattern.cursor = if (pattern.cursor) |token| token.next else null;
-        assert(pattern.cursor == null or pattern.count != 0);
-        return pattern.cursor != null;
-    }
-
-    /// C `cobra_prv`: step back one token, false at the start.
-    pub fn previous(pattern: *Pattern) bool {
-        assert(pattern.count <= std.math.maxInt(u32));
-        assert(pattern.cursor == null or pattern.first != null);
-        pattern.cursor = if (pattern.cursor) |token| token.previous else null;
-        assert(pattern.cursor == null or pattern.count != 0);
-        return pattern.cursor != null;
-    }
-
-    /// C `cobra_rewind`: put the cursor back on the first token.
-    pub fn rewind(pattern: *Pattern) bool {
-        assert(pattern.first != null or pattern.count == 0);
-        pattern.cursor = pattern.first;
-        assert((pattern.cursor != null) == (pattern.count != 0));
-        return pattern.cursor != null;
-    }
-
-    /// C `cobra_txt`: the current token's text, `""` when there is no cursor.
-    pub fn text(pattern: *const Pattern) []const u8 {
-        assert(pattern.count <= std.math.maxInt(u32));
-        assert(pattern.cursor == null or pattern.cursor.?.text.len <= constants.token_text_max);
-        return if (pattern.cursor) |token| token.text else "";
-    }
-
-    /// C `cobra_fnm`: the current token's file, `""` when unknown.
-    pub fn filename(pattern: *const Pattern) []const u8 {
-        assert(pattern.count <= std.math.maxInt(u32));
-        assert(pattern.cursor == null or pattern.first != null);
-        const token = pattern.cursor orelse return "";
-        return token.filename orelse "";
-    }
-
-    /// C `cobra_lnr`: the current token's line, 0 without a cursor.
-    pub fn line(pattern: *const Pattern) i32 {
-        assert(pattern.count <= std.math.maxInt(u32));
-        assert(pattern.cursor == null or pattern.cursor.?.line >= 0);
-        return if (pattern.cursor) |token| token.line else 0;
-    }
-
-    /// C `cobra_typ`: the current token's class, `""` without a cursor.
-    pub fn class_name(pattern: *const Pattern) []const u8 {
-        assert(pattern.count <= std.math.maxInt(u32));
-        assert(pattern.cursor == null or pattern.cursor.?.text.len <= constants.token_text_max);
-        return if (pattern.cursor) |token| token.class else "";
-    }
-
-    /// C `cobra_lnr`'s sibling for the sequence number, used by `-tok` output.
-    pub fn sequence(pattern: *const Pattern) i32 {
-        assert(pattern.count <= std.math.maxInt(u32));
-        assert(pattern.cursor == null or pattern.cursor.?.sequence >= 0);
-        return if (pattern.cursor) |token| token.sequence else 0;
-    }
-
-    /// Checks the chain Cobra assumes: ends, length, back links and the
-    /// non-decreasing `seq` order `post_process` relies on.
-    pub fn validate(pattern: *const Pattern) void {
-        assert(pattern.count <= std.math.maxInt(u32));
-        if (pattern.first) |first| {
-            assert(first.previous == null);
-        } else {
-            assert(pattern.last == null);
-            assert(pattern.count == 0);
-        }
-        var seen: u32 = 0;
-        var prior: ?*Token = null;
-        var cursor = pattern.first;
-        while (cursor) |token| {
-            token.validate();
-            assert(token.previous == prior);
-            if (prior) |before| {
-                assert(before.next == token);
-                assert(before.sequence <= token.sequence);
-            }
-            prior = token;
-            cursor = token.next;
-            seen += 1;
-            assert(seen <= pattern.count);
-        }
-        assert(seen == pattern.count);
-        assert(prior == pattern.last);
-    }
-};
-
-/// The C name for the same object (`Prim`); kept as an alias so later streams
-/// can use whichever name the surrounding code uses without a second type.
-pub const Prim = Pattern;
 
 /// Counts tokens from `from` through `upto` inclusive; null when `upto` is not
 /// reachable from `from` in the same chain. C `cobra_range` walks until the
@@ -256,12 +118,12 @@ pub const PrimitiveStack = struct {
         token.set_depth(.round, stack.depth[@backingInt(Operator.round)]);
         token.set_depth(.bracket, stack.depth[@backingInt(Operator.bracket)]);
         const kind = token.kind();
-        const op = token_mod.operator_of(kind) orelse {
-            assert(token_mod.side_of(kind) == null);
+        const op = types.operator_of(kind) orelse {
+            assert(types.side_of(kind) == null);
             assert(token.jump == null);
             return;
         };
-        switch (token_mod.side_of(kind).?) {
+        switch (types.side_of(kind).?) {
             .open => try stack.open(op, token),
             .close => stack.close(op, token),
         }
@@ -324,9 +186,9 @@ pub const PrimitiveStack = struct {
 /// C `link`: both ends of a pair point at each other.
 pub fn link(opener: *Token, closer: *Token) void {
     assert(opener != closer);
-    assert(token_mod.operator_of(opener.kind()) != null);
-    assert(token_mod.operator_of(opener.kind()) == token_mod.operator_of(closer.kind()));
-    assert(token_mod.side_of(opener.kind()) != token_mod.side_of(closer.kind()));
+    assert(types.operator_of(opener.kind()) != null);
+    assert(types.operator_of(opener.kind()) == types.operator_of(closer.kind()));
+    assert(types.side_of(opener.kind()) != types.side_of(closer.kind()));
     opener.jump = closer;
     closer.jump = opener;
     assert(opener.jump == closer);

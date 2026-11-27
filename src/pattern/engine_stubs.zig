@@ -27,7 +27,7 @@
 
 const std = @import("std");
 const assert = std.debug.assert;
-const types = @import("types.zig");
+const abi = @import("abi.zig");
 
 /// Workers the tests may address. Each test takes its own index because the
 /// list unit's free chains are per worker and deliberately survive a reset.
@@ -40,9 +40,9 @@ pub export var stream: c_int = 0;
 pub export var json_format: c_int = 0;
 pub export var nr_json: c_int = 0;
 pub export var p_matched: c_int = 0;
-pub export var matches: ?*types.match = null;
-pub export var namedset: ?*types.named = null;
-pub export var thrl: [*c]types.thread_local = null;
+pub export var matches: ?*abi.match = null;
+pub export var namedset: ?*abi.named = null;
+pub export var thrl: [*c]abi.thread_local = null;
 pub export var track_fd: [*c]u8 = null;
 pub export var glob_te: [*c]u8 = null;
 pub export var json_msg: [1024]u8 = @splat(0);
@@ -168,14 +168,14 @@ pub fn worker_held(ix: c_int) bool {
 }
 
 /// The automaton's bound pool, recycled like `cobra_json.c` does.
-var bound_storage: [64]types.bound = undefined;
+var bound_storage: [64]abi.bound = undefined;
 var bound_used: usize = 0;
-var bound_free: [*c]types.bound = null;
+var bound_free: [*c]abi.bound = null;
 pub var bounds_acquired: usize = 0;
 pub var bounds_released: usize = 0;
 pub var bounds_cleared: usize = 0;
 
-pub export fn get_bound() callconv(.c) [*c]types.bound {
+pub export fn get_bound() callconv(.c) [*c]abi.bound {
     bounds_acquired += 1;
     if (bound_free != null) {
         const reused = bound_free;
@@ -187,7 +187,7 @@ pub export fn get_bound() callconv(.c) [*c]types.bound {
     return &bound_storage[bound_used];
 }
 
-pub export fn put_bound(element: [*c]types.bound) callconv(.c) void {
+pub export fn put_bound(element: [*c]abi.bound) callconv(.c) void {
     assert(element != null);
     element.*.bdef = null;
     element.*.ref = null;
@@ -199,8 +199,8 @@ pub export fn put_bound(element: [*c]types.bound) callconv(.c) void {
 
 /// C's `clear_bounds`, iterative: the C recurses down the `bound` chain, which
 /// is the same sequence of stores in the same order.
-pub export fn clear_bounds(element: [*c]types.prim) callconv(.c) void {
-    var item: [*c]types.prim = element;
+pub export fn clear_bounds(element: [*c]abi.prim) callconv(.c) void {
+    var item: [*c]abi.prim = element;
     while (item != null) {
         const next = item.*.bound;
         item.*.bound = null;
@@ -210,7 +210,7 @@ pub export fn clear_bounds(element: [*c]types.prim) callconv(.c) void {
 }
 
 /// The named-set table, pushed at the head like `new_named_set`.
-var set_storage: [16]types.named = undefined;
+var set_storage: [16]abi.named = undefined;
 var set_names: [16][64]u8 = undefined;
 var set_used: usize = 0;
 
@@ -218,7 +218,7 @@ pub export fn new_named_set(name: [*c]const u8) callconv(.c) void {
     assert(name != null);
     assert(set_used < set_storage.len);
     const set = &set_storage[set_used];
-    set.* = std.mem.zeroes(types.named);
+    set.* = std.mem.zeroes(abi.named);
     const text = std.mem.span(name);
     assert(text.len < set_names[set_used].len);
     @memcpy(set_names[set_used][0..text.len], text);
@@ -230,11 +230,11 @@ pub export fn new_named_set(name: [*c]const u8) callconv(.c) void {
     set_used += 1;
 }
 
-pub export fn findset(name: [*c]const u8, complain: c_int) callconv(.c) [*c]types.named {
+pub export fn findset(name: [*c]const u8, complain: c_int) callconv(.c) [*c]abi.named {
     _ = complain;
     assert(name != null);
     const wanted = std.mem.span(name);
-    var entry: [*c]types.named = namedset;
+    var entry: [*c]abi.named = namedset;
     while (entry != null) : (entry = entry.*.nxt) {
         const stored = entry.*.nm orelse @panic("stub: set without a name");
         if (std.mem.eql(u8, std.mem.span(stored), wanted)) return entry;
@@ -247,8 +247,8 @@ pub const json_call = struct {
     name: [16]u8 = @splat(0),
     mode: [16]u8 = @splat(0),
     message: [256]u8 = @splat(0),
-    from: ?*types.prim = null,
-    upto: ?*types.prim = null,
+    from: ?*abi.prim = null,
+    upto: ?*abi.prim = null,
     flag: c_int = 0,
 };
 
@@ -270,8 +270,8 @@ pub export fn json_match(
     name: [*c]const u8,
     mode: [*c]const u8,
     message: [*c]const u8,
-    from: [*c]const types.prim,
-    upto: [*c]const types.prim,
+    from: [*c]const abi.prim,
+    upto: [*c]const abi.prim,
     flag: c_int,
 ) callconv(.c) void {
     assert(json_len < json_log.len);

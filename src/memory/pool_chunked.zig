@@ -1,30 +1,37 @@
 // SPDX-License-Identifier: Apache-2.0
 
-//! Fixed-capacity pools for capacities larger than one `memory.pool_type`.
+//! Fixed-capacity pools for capacities larger than one flat free set.
 //!
-//! `memory/pool.zig` backs its free set with `std.bit_set.Integer`, whose size
-//! parameter is a `u16`, so a single foundation pool cannot exceed 65,535
-//! slots. The token pool (4,194,304 slots) and the pattern pool (2,097,152
-//! slots) are both larger. Rather than change the foundation (out of this
-//! stream's scope), this module composes foundation pools into fixed chunks of
-//! at most `chunk_size_max` slots and keeps a single `in_use` counter for the
-//! exact capacity. Nothing is allocated after the value is created.
+//! `memory/pool.zig` backs its free set with `std.bit_set.Static(count_max)`, a
+//! fixed array of `count_max / 64` words inside the pool object. That array is
+//! not limited by a type parameter (the old `std.bit_set.Integer` took a `u16`,
+//! which is why this helper was written), so the only reason to split a pool is
+//! the mask budget: `memory.static_slot_count_max` is 2^24 slots, 2 MiB of
+//! masks. This module composes flat pools into chunks of at most that size and
+//! keeps one exact `in_use` counter for the requested capacity.
+//!
+//! Measured with Zig 0.17.1 on this tree: `std.bit_set.Static` compiles at
+//! every capacity tried up to 2^32 bits (512 MiB of masks), so the threshold is
+//! a budget this file chooses, not a compiler ceiling. No capacity in
+//! `constants.zig` exceeds it — the token pool is 2^22 slots, the pattern pool
+//! 2^21 — so the engine instantiates the flat pool directly
+//! (`token/token_pool.zig`, `pattern/pattern_pool.zig`) and this helper serves
+//! only a hypothetical larger pool, plus the chunked pool tests.
 //!
 //! The last chunk is rounded up so every chunk has the same type; its padding
 //! slots are never handed out because `acquire` stops at `count_max`. Releasing
-//! scans at most `chunk_count` chunk ranges, which is 65 for the token pool and
-//! 33 for the pattern pool: bounded, and off the hot path compared with a
-//! token's lifetime.
+//! scans at most `chunk_count` chunk ranges, which is bounded and off the hot
+//! path compared with a token's lifetime.
 
 const std = @import("std");
 const assert = std.debug.assert;
 const memory = @import("pool.zig");
 
-/// Largest free set a foundation pool can hold (`u16` size parameter).
-pub const chunk_size_max: usize = std.math.maxInt(u16);
+/// Largest chunk a flat free set holds (`memory.static_slot_count_max`).
+pub const chunk_size_max: usize = memory.static_slot_count_max;
 
 /// A pool of exactly `count_max` items of `T`, split into chunks of at most
-/// `chunk_size_max` slots.
+/// `chunk_size_limit` slots.
 pub fn pool_type(
     comptime T: type,
     comptime count_max: usize,

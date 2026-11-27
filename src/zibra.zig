@@ -9,6 +9,8 @@
 //! Directories are added here as they land; see docs/tasks.md.
 
 pub const core = @import("core/core.zig");
+pub const types = @import("types.zig");
+pub const owner = @import("owner.zig");
 pub const lang = @import("lang/registry.zig");
 pub const advisory = @import("lang/advisory.zig");
 pub const jsonrpc = @import("stdx/jsonrpc.zig");
@@ -16,10 +18,14 @@ pub const mcp = @import("mcp/main.zig");
 
 test {
     _ = @import("core/core_tests.zig");
+    _ = @import("types_tests.zig");
+    _ = @import("owner_tests.zig");
+    _ = @import("token/token_pool_tests.zig");
+    _ = @import("pattern/pattern_tests.zig");
+    _ = @import("pattern/list_tests.zig");
+    _ = @import("pattern/match_tests.zig");
     _ = @import("mcp/mcp_tests.zig");
     _ = @import("lang/registry.zig");
     _ = @import("lang/advisory.zig");
     _ = @import("stdx/jsonrpc.zig");
-    _ = @import("token/token_tests.zig");
-    _ = @import("pattern/pattern_tests.zig");
 }

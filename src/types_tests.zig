@@ -1,21 +1,26 @@
 // SPDX-License-Identifier: Apache-2.0
 
-//! Contract tests for the token foundation.
+//! Contract tests for the shared engine types and their ownership rows.
 //!
-//! Covers construction, the `struct Prim` field mapping, every invariant
-//! `Token.validate` asserts (through the non-fatal `is_valid`), classification
-//! for all six bracket operators plus non-operators, and the pool's exhaustion
-//! and reuse behaviour. Gate: `zig test src/token/token_tests.zig`.
+//! Covers the `Token` record's construction, defaults, C field order,
+//! classification for all six bracket operators plus non-operators, the
+//! operator numeric values, one negative case per `is_valid` invariant, and
+//! the depth accessors. These are stream 1a's token-record tests, moved here
+//! when the record moved into `src/types.zig`; every assertion is unchanged.
+//!
+//! It also enforces the ownership table: `owner.require_complete` refuses to
+//! compile when a reference field of `Token` or `Pattern` has no row in
+//! `src/owner.zig`. Gate: run through `src/zibra.zig` (`zig build test-src`).
 
 const std = @import("std");
 const assert = std.debug.assert;
 const testing = std.testing;
 
-const constants = @import("../constants.zig");
-const token_mod = @import("token.zig");
-const token_pool = @import("token_pool.zig");
+const constants = @import("constants.zig");
+const owner = @import("owner.zig");
+const types = @import("types.zig");
 
-const Token = token_mod.Token;
+const Token = types.Token;
 
 /// Builds a token at `store[index]` with an increasing sequence number.
 fn make_token(store: []Token, index: usize, text: []const u8) *Token {
@@ -62,7 +67,7 @@ test "token: field order matches struct Prim" {
 }
 
 test "token: kind classifies every operator the C switch knows" {
-    const Case = struct { text: []const u8, kind: token_mod.Kind };
+    const Case = struct { text: []const u8, kind: types.Kind };
     const cases = [_]Case{
         .{ .text = "{", .kind = .curly_open },
         .{ .text = "}", .kind = .curly_close },
@@ -80,8 +85,8 @@ test "token: kind classifies every operator the C switch knows" {
     for (cases) |case| {
         var token = Token.init(case.text, "oper", null, 1, 0);
         try testing.expectEqual(case.kind, token.kind());
-        const op = token_mod.operator_of(case.kind);
-        const side = token_mod.side_of(case.kind);
+        const op = types.operator_of(case.kind);
+        const side = types.side_of(case.kind);
         try testing.expectEqual(case.kind == .other, op == null);
         try testing.expectEqual(case.kind == .other, side == null);
         token.validate();
@@ -89,17 +94,17 @@ test "token: kind classifies every operator the C switch knows" {
 }
 
 test "token: operator families keep the C numeric values" {
-    try testing.expectEqual(@as(u2, 0), @backingInt(token_mod.Operator.curly));
-    try testing.expectEqual(@as(u2, 1), @backingInt(token_mod.Operator.round));
-    try testing.expectEqual(@as(u2, 2), @backingInt(token_mod.Operator.bracket));
-    try testing.expectEqual(@as(usize, 3), token_mod.operator_count);
-    try testing.expectEqual(@as(usize, 256), token_mod.nesting_depth_max);
+    try testing.expectEqual(@as(u2, 0), @backingInt(types.Operator.curly));
+    try testing.expectEqual(@as(u2, 1), @backingInt(types.Operator.round));
+    try testing.expectEqual(@as(u2, 2), @backingInt(types.Operator.bracket));
+    try testing.expectEqual(@as(usize, 3), types.operator_count);
+    try testing.expectEqual(@as(usize, 256), types.nesting_depth_max);
     const open = Token.init("{", "oper", null, 1, 0);
     const middle = Token.init("x", "ident", null, 1, 1);
     const close = Token.init("}", "oper", null, 1, 2);
-    try testing.expectEqual(token_mod.Side.open, token_mod.side_of(open.kind()).?);
-    try testing.expectEqual(token_mod.Side.close, token_mod.side_of(close.kind()).?);
-    try testing.expect(token_mod.side_of(middle.kind()) == null);
+    try testing.expectEqual(types.Side.open, types.side_of(open.kind()).?);
+    try testing.expectEqual(types.Side.close, types.side_of(close.kind()).?);
+    try testing.expect(types.side_of(middle.kind()) == null);
 }
 
 test "token: is_valid rejects each invariant violation" {
@@ -119,7 +124,7 @@ test "token: is_valid rejects each invariant violation" {
     try testing.expect(!negative_depth.is_valid());
 
     var deep = base;
-    deep.curly = @intCast(token_mod.nesting_depth_max + 1);
+    deep.curly = @intCast(types.nesting_depth_max + 1);
     try testing.expect(!deep.is_valid());
 
     var long = base;
@@ -156,7 +161,7 @@ test "token: validate accepts a matched pair" {
 
 test "token: depth accessors round-trip every family" {
     var token = Token.init("x", "ident", null, 1, 0);
-    const ops = [_]token_mod.Operator{ .curly, .round, .bracket };
+    const ops = [_]types.Operator{ .curly, .round, .bracket };
     for (ops, 0..) |op, index| {
         const value = index + 1;
         token.set_depth(op, @intCast(value));
@@ -167,63 +172,34 @@ test "token: depth accessors round-trip every family" {
     try testing.expectEqual(@as(i16, 3), token.bracket);
 }
 
-test "token: token pool hands out distinct slots until exhausted" {
-    const Pool = token_pool.token_pool_type(3);
-    var pool: Pool = .{};
-    const first = pool.acquire().?;
-    const second = pool.acquire().?;
-    const third = pool.acquire().?;
-    try testing.expect(first != second and second != third and first != third);
-    first.text = "alpha";
-    try testing.expectEqualStrings("alpha", first.text);
-    try testing.expectEqual(@as(?*Token, null), pool.acquire());
-    try testing.expectEqual(@as(usize, 0), pool.available());
-    try testing.expectEqual(@as(usize, 3), pool.capacity());
+test "types: every reference field of Token and Pattern has an ownership row" {
+    owner.require_complete(Token, &owner.token_rows);
+    owner.require_complete(types.Pattern, &owner.pattern_rows);
+    // The predicate itself: slices, pointers and arrays of pointers hold
+    // references; scalars and arrays of scalars do not.
+    try testing.expect(owner.holds_reference([]const u8));
+    try testing.expect(owner.holds_reference(?[]const u8));
+    try testing.expect(owner.holds_reference(?*Token));
+    try testing.expect(owner.holds_reference([4]?*Token));
+    try testing.expect(!owner.holds_reference(i32));
+    try testing.expect(!owner.holds_reference([4]i16));
 }
 
-test "token: token pool clears and reuses a released slot" {
-    const Pool = token_pool.token_pool_type(2);
-    var pool: Pool = .{};
-    const held = pool.acquire().?;
-    const other = pool.acquire().?;
-    held.text = "stale";
-    held.jump = other;
-    pool.release(held);
-    try testing.expectEqualStrings("", held.text);
-    try testing.expect(held.jump == null);
-    try testing.expectEqual(@as(usize, 1), pool.available());
-    const reused = pool.acquire().?;
-    try testing.expectEqual(held, reused);
-    try testing.expectEqualStrings("", reused.text);
-    try testing.expectEqual(@as(usize, 0), pool.available());
-    pool.release(other);
-    pool.release(reused);
-    try testing.expectEqual(@as(usize, 2), pool.available());
-}
-
-test "token: the production token pool reserves token_count_max slots" {
-    try testing.expect(constants.token_count_max > 0);
-    try testing.expect(@sizeOf(token_pool.TokenPool) >=
-        constants.token_count_max * @sizeOf(Token));
-}
-
-test "token: the chunked pool spans chunks and caps capacity" {
-    const Pool = token_pool.token_pool_chunked_type(5, 2);
-    var pool: Pool = .{};
-    var held: [5]*Token = undefined;
-    for (&held) |*slot| slot.* = pool.acquire().?;
-    try testing.expectEqual(@as(usize, 5), pool.capacity());
-    try testing.expectEqual(@as(usize, 0), pool.available());
-    for (held, 0..) |first, outer| {
-        for (held, 0..) |second, inner| {
-            if (outer != inner) try testing.expect(first != second);
+test "types: the text row borrows the source, the class row is interned" {
+    var found_text = false;
+    var found_class = false;
+    for (owner.token_rows) |row| {
+        assert(row.field.len > 0);
+        if (std.mem.eql(u8, row.field, "text")) {
+            found_text = true;
+            try testing.expectEqual(owner.Holder.source, row.holder);
+        }
+        if (std.mem.eql(u8, row.field, "class")) {
+            found_class = true;
+            try testing.expectEqual(owner.Holder.interned, row.holder);
         }
     }
-    try testing.expect(pool.acquire() == null);
-    // The fifth slot lives in the third chunk; releasing it must find it.
-    pool.release(held[4]);
-    try testing.expectEqual(@as(usize, 1), pool.available());
-    const reused = pool.acquire().?;
-    try testing.expectEqual(held[4], reused);
-    try testing.expect(pool.acquire() == null);
+    try testing.expect(found_text and found_class);
+    try testing.expectEqual(owner.token_rows.len, 8);
+    try testing.expectEqual(owner.pattern_rows.len, 3);
 }

@@ -16,13 +16,13 @@ const std = @import("std");
 const assert = std.debug.assert;
 // The module is `matcher` because `match` is also the record type below.
 const matcher = @import("match.zig");
-const types = @import("types.zig");
+const abi = @import("abi.zig");
 const stubs = @import("engine_stubs.zig");
 
-const prim = types.prim;
-const match_record = types.match;
-const bound = types.bound;
-const store = types.store;
+const prim = abi.prim;
+const match_record = abi.match;
+const bound = abi.bound;
+const store = abi.store;
 
 fn token_of(text: [:0]const u8, file: [:0]const u8, line: c_int) prim {
     var token = std.mem.zeroes(prim);
@@ -167,8 +167,8 @@ test "put_match: a self-linked binding is reported and the walk stops" {
 test "add_match: parallel results go to the worker's own chain" {
     stubs.reset();
     const ix = 21;
-    var workers: [stubs.workers]types.thread_local = undefined;
-    for (&workers) |*worker| worker.* = std.mem.zeroes(types.thread_local);
+    var workers: [stubs.workers]abi.thread_local = undefined;
+    for (&workers) |*worker| worker.* = std.mem.zeroes(abi.thread_local);
     stubs.thrl = &workers;
     var from = token_of("a", "t.c", 1);
     var upto = token_of("b", "t.c", 2);

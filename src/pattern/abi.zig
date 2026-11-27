@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 
-//! The engine records the pattern units have to agree on, in one place.
+//! The C ABI records the hand-written pattern units have to agree on.
 //!
 //! The engine is still translated, and it passes pointers to these records
 //! across module boundaries, so every field, offset and size here is an ABI.
-//! The rewrite plan calls for one owner of the shared types ("types live in a
-//! single root file"); `src/zibra.zig` cannot hold them yet because it is
-//! compiled without the C ABI these records describe, so the pattern directory
-//! owns them until the token and pattern units move the definitions up.
+//! They are deliberately *not* `src/types.zig`'s `Token`/`Pattern`: those are
+//! the rewrite's own records, with slices and Zig field names, and the two must
+//! not be confused. This file holds the C spelling (`Prim`, `TList`, `Bound`,
+//! `Match`, `Store`, `Named`, `ThreadLocal_te`) for as long as the translated
+//! units are linked in; when the last of them is hand-written, the file goes.
+//! It was called `src/pattern/types.zig` in stream 1b; stream 0.5's
+//! `src/types.zig` is the shared rewrite type, so the ABI file was renamed to
+//! keep one `types.zig` in the tree (`docs/merge05.md`).
 //!
 //! Each record is followed by its size and offset from `gcc` on x86_64-linux
 //! against the pinned headers; the comptime block below makes a drift a build

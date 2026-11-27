@@ -34,12 +34,12 @@
 
 const std = @import("std");
 const assert = std.debug.assert;
-const types = @import("types.zig");
+const abi = @import("abi.zig");
 
-/// A source token and a list header, owned by `types.zig` so `match.zig` reads
+/// A source token and a list header, owned by `abi.zig` so `match.zig` reads
 /// the same layout. Re-exported for the tests and for `match.zig`.
-pub const prim = types.prim;
-pub const node = types.node;
+pub const prim = abi.prim;
+pub const node = abi.node;
 
 /// Caller tags. They only label `emalloc`/`hmalloc` traffic in a memory report,
 /// and keep the numbers the C used so a report stays comparable.

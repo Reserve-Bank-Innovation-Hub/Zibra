@@ -24,10 +24,10 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const list = @import("list.zig");
-const types = @import("types.zig");
+const abi = @import("abi.zig");
 const stubs = @import("engine_stubs.zig");
 
-const prim = types.prim;
+const prim = abi.prim;
 
 fn text_of(literal: [:0]const u8) [*:0]u8 {
     return @constCast(literal.ptr);

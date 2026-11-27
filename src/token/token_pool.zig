@@ -8,42 +8,58 @@
 //! tokenizing and only ever acquires and releases them. Exhaustion is the
 //! handled `null` from the pool, never a crash.
 //!
-//! Ownership and lifetime: the pool owns the `Token` records, not their text.
-//! `Token.text`, `.class` and `.filename` are slices borrowed from the lexer's
-//! source buffer and must outlive every token that points at them. Releasing a
+//! Ownership, in full: the pool owns the `Token` records and nothing else.
+//! `Token.text` borrows the lexer's source buffer and must not outlive it;
+//! `Token.class` and `Token.filename` are interned in `src/owner.zig`'s name
+//! table, which `acquire_interned` is the production path through. Releasing a
 //! token clears the record, which is the rewrite's replacement for the C
-//! `memset(w, 0, sizeof(Prim))`; unlike C we do not keep the text buffer,
-//! because no buffer was copied in the first place.
+//! `memset(w, 0, sizeof(Prim))`; unlike C we do not keep a text buffer, because
+//! no buffer was copied in the first place. `src/owner.zig`'s table is the
+//! authority; this file only obeys it.
 //!
 //! Capacity is fixed at comptime so the tests can use a handful of slots;
 //! `TokenPool` below is the production instantiation sized by
-//! `constants.zig`. Slots come from `memory/pool_chunked.zig`, which composes
-//! foundation pools because a single `memory.pool_type` free set is limited to
-//! 65,535 slots while `token_count_max` is 4,194,304.
+//! `constants.zig`. `token_count_max` (2^22) is a quarter of
+//! `memory.static_slot_count_max`, so the production pool is one flat
+//! `std.bit_set.Static` free set (512 KiB of masks) with no chunk scan. The
+//! chunked form is kept for a capacity above that budget and is exercised by
+//! the tests at small chunk sizes.
 
 const std = @import("std");
 const assert = std.debug.assert;
 const constants = @import("../constants.zig");
+const memory = @import("../memory/pool.zig");
 const pool_chunked = @import("../memory/pool_chunked.zig");
-const token_mod = @import("token.zig");
+const owner = @import("../owner.zig");
+const types = @import("../types.zig");
 
-const Token = token_mod.Token;
+const Token = types.Token;
 
 /// A pool of `count_max` tokens, created empty (all slots free).
 pub fn token_pool_type(comptime count_max: usize) type {
     assert(count_max > 0);
-    assert(pool_chunked.chunk_size_max > 0);
-    return token_pool_chunked_type(count_max, pool_chunked.chunk_size_max);
+    assert(count_max <= memory.static_slot_count_max);
+    return token_pool_over(memory.pool_type(Token, count_max), count_max);
 }
 
-/// The chunk-size-parameterised form, so tests can force several chunks.
+/// The chunked form, for a capacity above `memory.static_slot_count_max`, and
+/// the form that lets tests force several chunks.
 pub fn token_pool_chunked_type(
     comptime count_max: usize,
     comptime chunk_size_limit: usize,
 ) type {
     assert(count_max > 0);
     assert(count_max <= std.math.maxInt(u32));
-    const Inner = pool_chunked.pool_type(Token, count_max, chunk_size_limit);
+    return token_pool_over(
+        pool_chunked.pool_type(Token, count_max, chunk_size_limit),
+        count_max,
+    );
+}
+
+/// The pool operations every backend shares, so the flat and chunked forms
+/// cannot drift apart.
+fn token_pool_over(comptime Inner: type, comptime count_max: usize) type {
+    assert(count_max > 0);
     return struct {
         const Self = @This();
 
@@ -54,7 +70,30 @@ pub fn token_pool_chunked_type(
             const token = token_pool.pool.acquire() orelse return null;
             token.* = .{};
             assert(token.next == null and token.previous == null);
-            assert(token_pool.pool.in_use > 0);
+            assert(token_pool.pool.available() < token_pool.pool.capacity());
+            return token;
+        }
+
+        /// The production path: takes a slot and interns the class and file
+        /// name, then clears the slot again on an intern failure so a caller's
+        /// error never leaks capacity. `text` stays borrowed from the source.
+        pub fn acquire_interned(
+            token_pool: *Self,
+            names: *owner.NameTable,
+            text: []const u8,
+            class: []const u8,
+            filename: ?[]const u8,
+            line: i32,
+            sequence: i32,
+        ) owner.Error!?*Token {
+            assert(text.len <= constants.token_text_max);
+            const token = token_pool.acquire() orelse return null;
+            token.* = owner.intern_token(names, text, class, filename, line, sequence) catch |err| {
+                token_pool.release(token);
+                return err;
+            };
+            assert(owner.holds(names, token.class));
+            assert(token.next == null and token.previous == null);
             return token;
         }
 
@@ -67,7 +106,7 @@ pub fn token_pool_chunked_type(
         }
 
         pub fn available(token_pool: *const Self) usize {
-            assert(token_pool.pool.in_use <= count_max);
+            assert(token_pool.pool.available() <= count_max);
             assert(count_max > 0);
             return token_pool.pool.available();
         }

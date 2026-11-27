@@ -6,18 +6,19 @@
 //! the C's stale-opener relink, the `NDEPTH` overflow error, `rebind_curly`,
 //! pool exhaustion/reuse, and a seeded property test that compares the stack
 //! with an independent level-history model of the C macros.
-//! Gate: `zig test src/pattern/pattern_tests.zig`.
+//! Gate: run through `src/zibra.zig` (`zig build test-src`); a test root may
+//! not import outside its own directory under Zig 0.17.1.
 
 const std = @import("std");
 const assert = std.debug.assert;
 const testing = std.testing;
 
-const token_mod = @import("../token/token.zig");
+const types = @import("../types.zig");
 const pattern_mod = @import("pattern.zig");
 const pattern_pool = @import("pattern_pool.zig");
 
-const Token = token_mod.Token;
-const Pattern = pattern_mod.Pattern;
+const Token = types.Token;
+const Pattern = types.Pattern;
 const PrimitiveStack = pattern_mod.PrimitiveStack;
 
 /// Builds a token at `store[index]` with an increasing sequence number.
@@ -87,7 +88,7 @@ test "pattern: every operator family places and links a matched pair" {
 test "pattern: an unmatched closer links nothing and keeps level zero" {
     var store: [3]Token = undefined;
     var stack = PrimitiveStack.init();
-    const Case = struct { text: []const u8, op: token_mod.Operator };
+    const Case = struct { text: []const u8, op: types.Operator };
     const cases = [_]Case{
         .{ .text = "}", .op = .curly },
         .{ .text = "]", .op = .bracket },
@@ -196,25 +197,25 @@ test "pattern: randomised Put/Lnk matches an independent level-history model" {
     const choices = [_][]const u8{ "{", "}", "(", ")", "[", "]", "x", "+" };
     var store: [512]Token = undefined;
     var stack = PrimitiveStack.init();
-    var history: [token_mod.operator_count][512]?*Token = @splat(@splat(null));
-    var depth: [token_mod.operator_count]usize = @splat(0);
+    var history: [types.operator_count][512]?*Token = @splat(@splat(null));
+    var depth: [types.operator_count]usize = @splat(0);
     for (0..store.len) |index| {
         const choice = random.uintLessThan(usize, choices.len);
         var token = make_token(&store, index, choices[choice]);
-        if (token_mod.operator_of(token.kind())) |family| {
+        if (types.operator_of(token.kind())) |family| {
             const full = depth[@backingInt(family)] >= pattern_mod.nesting_depth_max;
-            if (token_mod.side_of(token.kind()).? == .open and full) {
+            if (types.side_of(token.kind()).? == .open and full) {
                 token = make_token(&store, index, "x");
             }
         }
         const kind = token.kind();
-        const family = token_mod.operator_of(kind);
+        const family = types.operator_of(kind);
         var expected_level: i16 = 0;
         var expected_jump: ?*Token = null;
         if (family) |op| {
             const slot = @backingInt(op);
             const before = depth[slot];
-            if (token_mod.side_of(kind).? == .open) {
+            if (types.side_of(kind).? == .open) {
                 expected_level = @intCast(before);
                 history[slot][before] = token;
                 depth[slot] = before + 1;
@@ -233,14 +234,14 @@ test "pattern: randomised Put/Lnk matches an independent level-history model" {
             }
         } else {
             try testing.expect(token.jump == null);
-            inline for (0..token_mod.operator_count) |slot| {
-                const op: token_mod.Operator = @fromBackingInt(@intCast(@as(u2, @intCast(slot))));
+            inline for (0..types.operator_count) |slot| {
+                const op: types.Operator = @fromBackingInt(@intCast(@as(u2, @intCast(slot))));
                 try testing.expectEqual(@as(i16, @intCast(depth[slot])), token.depth(op));
             }
         }
     }
-    inline for (0..token_mod.operator_count) |slot| {
-        const op: token_mod.Operator = @fromBackingInt(@intCast(@as(u2, @intCast(slot))));
+    inline for (0..types.operator_count) |slot| {
+        const op: types.Operator = @fromBackingInt(@intCast(@as(u2, @intCast(slot))));
         try testing.expectEqual(depth[slot], stack.depth_for(op));
     }
     var expected_mask: u8 = 0;

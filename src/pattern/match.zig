@@ -31,16 +31,16 @@
 
 const std = @import("std");
 const assert = std.debug.assert;
-const types = @import("types.zig");
+const abi = @import("abi.zig");
 
-/// The records this unit reads and writes, owned by `types.zig` so `list.zig`
+/// The records this unit reads and writes, owned by `abi.zig` so `list.zig`
 /// and `match.zig` cannot disagree about the layout of a shared pointer.
-pub const prim = types.prim;
-pub const bound = types.bound;
-pub const match = types.match;
-pub const store = types.store;
-pub const named = types.named;
-pub const thread_local = types.thread_local;
+pub const prim = abi.prim;
+pub const bound = abi.bound;
+pub const match = abi.match;
+pub const store = abi.store;
+pub const named = abi.named;
+pub const thread_local = abi.thread_local;
 
 /// Caller tags for `emalloc`, kept from the C so a memory report stays
 /// comparable.
