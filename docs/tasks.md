@@ -96,7 +96,10 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       `intermediate/*.c` / `*.raw.zig` retentions, which are local scratch, not tracked files;
       a pristine HEAD copy fails identically.
 - [ ] **P6** engine rewrite waves S1–S8 (blocked on approval of the engine rewrite itself)
-- [ ] **P7** final byte-identical parity sweep
+- [x] **P7** final byte-identical parity sweep on the restructured tree: 15/15 gate steps pass
+      (`test-replay` 56/56 × four targets, `test`, `apps`, `distribution`, `editors`, `test-src` 80/80,
+      `test-web` 17/17, `test-editors`, `test-schedules`, `test-tools`, `test-platform-repairs`,
+      `test-modes`, `test-boundaries`, `test-numeric`, `test-extensions`)
 
 ## B. Rulesets
 
@@ -141,8 +144,9 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
 
 - [x] Baseline harness `tools/bench.sh` (median of N, `taskset -c 0` when available, C-reference ratio)
 - [x] callgrind baseline recorded in `docs/perf/results.md` (216,400,939 Ir on the 4.1k corpus)
-- [ ] Wall-clock baseline on a quiet host for the three corpora
-- [ ] Quiet-host wall-clock parity run (previous attempts were contaminated by agent contention)
+- [x] Wall-clock baseline on a quiet host for the three corpora: 12/11 ms, 59/60 ms, 61/61 ms
+      (ratios 1.091, 0.983, 1.000) recorded in `docs/perf/results.md`
+- [x] Quiet-host wall-clock parity run (no agent active, `taskset -c 0`, 9 runs each)
 - [x] callgrind profile recorded into `docs/perf/results.md`; `Ir` used as the primary signal
 - [ ] Optimise the recorded hot spots, one at a time, each with before/after `Ir` + wall time:
       - [x] `strcmp` / `strncmp` / `strlen` / `strchr` / `strstr` / `strncpy` →

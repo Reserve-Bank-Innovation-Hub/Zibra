@@ -103,7 +103,21 @@ time is identical to the pinned C reference on this corpus (12 ms vs 12 ms,
 one CPU, nine runs). The difference from the scanner report's 178,409,392 is
 alignment noise between builds, not a code difference.
 
-### Wall-clock parity on three corpora (same tree, `taskset -c 0`)
+### Quiet-host baseline (2026-11-27, no agent running, `taskset -c 0`, 9 runs)
+
+| Corpus | Lines | Zibra median | C reference median | Ratio |
+|---|---:|---:|---:|---:|
+| `reference/upstream/src/cobra_lib.c` | 4,152 | 12 ms | 11 ms | 1.091 |
+| lib + lex + te, three times | 29,769 | 59 ms | 60 ms | 0.983 |
+| every `reference/upstream/src/*.c` concatenated | 29,662 | 61 ms | 61 ms | 1.000 |
+
+The small corpus is the only one where we are slower (12 vs 11 ms), and the
+difference is fixed startup cost: the CLI now builds a `std.process.Init`
+(general-purpose allocator, arena, I/O thread pool) before it calls the engine,
+which the C binary does not pay. On the two realistic corpora we are at or
+below the reference (0.983, 1.000).
+
+### Earlier interleaved comparison (one agent active)
 
 | Corpus | Lines | Zibra median | C reference median | Ratio |
 |---|---:|---:|---:|---:|
