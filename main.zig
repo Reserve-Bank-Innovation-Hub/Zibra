@@ -23,7 +23,7 @@ pub const engine_main = @import("reference/generated/src/cobra_prep.zig").zibra_
 comptime {
     _ = @import("reference/generated/src/cobra_prim.zig");
     _ = @import("reference/generated/src/cobra_heap.zig");
-    _ = @import("reference/generated/src/cobra_lib.zig");
+    _ = @import("zibra_engine_lib");
     _ = @import("reference/generated/src/cobra_fcg.zig");
     _ = @import("zibra_lex"); // cobra_lex.c, hand-written
     _ = @import("reference/generated/src/cobra_sym.zig");

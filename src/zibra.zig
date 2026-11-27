@@ -11,6 +11,7 @@
 pub const core = @import("core/core.zig");
 pub const types = @import("types.zig");
 pub const owner = @import("owner.zig");
+pub const workers = @import("workers_entry.zig");
 pub const lang = @import("lang/registry.zig");
 pub const advisory = @import("lang/advisory.zig");
 pub const jsonrpc = @import("stdx/jsonrpc.zig");

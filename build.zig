@@ -77,6 +77,30 @@ pub fn build(b: *std.Build) void {
     units.attach(output, shared);
     exe.root_module.addImport("zibra_output", output);
     units.attach(exe.root_module, shared);
+    // `cobra_lib.c`'s threading layer is hand-written now. The generated unit
+    // is copied under `intermediate/` and only `run_threads` is replaced; the
+    // reference tree stays byte-identical for replay. The copy is a module of
+    // its own so the named worker module can be attached without changing the
+    // generated file's relative imports.
+    const workers = b.createModule(.{
+        .root_source_file = b.path("src/workers_entry.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    const engine_lib = b.createModule(.{
+        .root_source_file = b.path("intermediate/generated/src/cobra_lib.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    engine_lib.addImport("zibra_workers", workers);
+    exe.root_module.addImport("zibra_engine_lib", engine_lib);
+    const patch_workers = b.addSystemCommand(&.{
+        b.graph.zig_exe,           "run", "--global-cache-dir", "deps/cache14",
+        "tools/patch_workers.zig",
+    });
+    patch_workers.setCwd(b.path(""));
+    patch_workers.has_side_effects = true;
+    exe.step.dependOn(&patch_workers.step);
     const distribution = @import("src/build/distribution.zig").add_distribution(b, exe);
     distribution.dependOn(@import("src/build/editors.zig").add_editors(b, exe, shared));
     _ = @import("src/build/web.zig").add_web(b, exe, shared);
@@ -244,6 +268,10 @@ fn add_schedules(
     translated_trace.root_module.addImport("zibra_pattern", pattern);
     translated_trace.root_module.addImport("zibra_lex", lexer);
     translated_trace.root_module.addImport("zibra_output", output);
+    // The trace build keeps the generated pthread layer: the forced-schedule
+    // tests rewrite pthread_create/join and need the original handoff. The
+    // instrumented main.zig imports that file directly, so no named module is
+    // attached here; the production build uses the hand-written pool.
     @import("src/build/units.zig").attach(translated_trace.root_module, shared);
     const paths = b.addOptions();
     paths.addOptionPath("launcher", launcher.getEmittedBin());

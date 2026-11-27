@@ -136,9 +136,18 @@ fn instrument_main(io: std.Io, allocator: std.mem.Allocator) !void {
         allocator,
         .limited(main_bytes_max),
     );
+    // The production tree reaches the hand-written engine through a named
+    // module. The trace tree needs the generated pthread layer as one module
+    // with its own c_builtins.zig, so rewrite the named import to the traced
+    // file before copying.
+    const named = "@import(\"zibra_engine_lib\")";
+    const direct = "@import(\"reference/generated/src/cobra_lib.zig\")";
+    if (std.mem.count(u8, main_source, named) != 1) return error.TraceSiteChanged;
+    const rewritten = try std.mem.replaceOwned(u8, allocator, main_source, named, direct);
+    assert(std.mem.find(u8, rewritten, named) == null);
     const suffix = "\ncomptime { _ = @import(\"thread_trace.zig\"); }\n";
-    const output = try std.mem.concat(allocator, u8, &.{ main_source, suffix });
-    assert(output.len == main_source.len + suffix.len);
+    const output = try std.mem.concat(allocator, u8, &.{ rewritten, suffix });
+    assert(output.len == rewritten.len + suffix.len);
     assert(std.mem.endsWith(u8, output, suffix));
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = root ++ "/main.zig", .data = output });
 }
