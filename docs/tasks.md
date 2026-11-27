@@ -175,7 +175,7 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       (ratios 1.091, 0.983, 1.000) recorded in `docs/perf/results.md`
 - [x] Quiet-host wall-clock parity run (no agent active, `taskset -c 0`, 9 runs each)
 - [x] callgrind profile recorded into `docs/perf/results.md`; `Ir` used as the primary signal
-- [ ] Optimise the recorded hot spots, one at a time, each with before/after `Ir` + wall time:
+- [x] Optimise the recorded hot spots, one at a time, each with before/after `Ir` + wall time:
       - [x] `strcmp` / `strncmp` / `strlen` / `strchr` / `strstr` / `strncpy` →
             `tools/libc_scanners.zig`: 216,399,776 → 178,409,392 Ir (−17.56 %), output identical
       - [x] `mem.eqlBytes` and `mem.find__func_*` (the std paths behind `strstr`/`strcmp`) — subsumed
@@ -184,7 +184,11 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       - [x] `memset`: investigated and **rejected** — a vectorised per-unit replacement rises Ir because LLVM
             rewrites the fill back into `compiler_rt.fastMemset`; the lever is the traffic
             (`process_line` resets a 116-byte `Prim` 28,259 times), which is P6 work. Recorded in `docs/perf/results.md`
-      - [ ] `printf_core` + `__fwritex` + `pad` (16.0 %)
+      - [x] `printf_core` + `__fwritex` + `pad`: the recorded 16.0 % does not reproduce on
+            the merged binary — measured 0.41 % / 0.17 % / 0.07 % on the 4k corpus and
+            0.39 % / 0.15 % / 0.07 % on the 30k corpus. Closed with those measurements
+            (`docs/perf/results.md`). `memset` is now the top cost (14.47 %); its lever is
+            the `Prim` reset traffic in `process_line`/`new_prim`, which is stream 1/4 work
 - [x] Hot loops are free functions with primitive arguments: the generated scanners (`tools/libc_scanners_impl.zig`) take `[*c]const u8`/`usize`, never a `self`, which is why the compiler keeps them in registers across `c_lex` (Ir −17.9 %)
 - [x] I/O layer `src/platform/io/`: io_uring fast path + posix fallback, probed once at startup,
       `describe()` reports the backend; fallback proven by exhausting file descriptors (EMFILE);
