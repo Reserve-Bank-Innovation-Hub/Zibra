@@ -136,7 +136,7 @@ that directory when moving the tool.
 ## Regeneration
 
 The official **translate-c 2.0.1 package** and Aro are pinned under
-`tooling/packages/`. Their revisions are recorded in `evidence/`. The package's Aro
+`deps/packages/`. Their revisions are recorded in `evidence/`. The package's Aro
 dependency is changed to a local relative path, so the translator build is offline.
 
 translate-c does not translate C goto statements directly. Authored Zig tools:
@@ -167,12 +167,12 @@ The control-flow pass remains experimental; successful translation does not prov
 equivalence.
 
 ```sh
-cd tooling/packages/translate-c
+cd deps/packages/translate-c
 zig build --release=safe -j1
 cd ../../..
-zig build-exe tools/regenerate.zig -femit-bin=tooling/regenerate
-./tooling/regenerate /path/to/zig-0.17 \
-  ./tooling/packages/translate-c/zig-out/bin/translate-c /path/to/zig-0.17/lib
+zig build-exe tools/regenerate.zig -femit-bin=deps/regenerate
+./deps/regenerate /path/to/zig-0.17 \
+  ./deps/packages/translate-c/zig-out/bin/translate-c /path/to/zig-0.17/lib
 ```
 
 An optional final argument selects `x86_64-macos`, `aarch64-macos` or

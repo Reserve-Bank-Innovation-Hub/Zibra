@@ -87,7 +87,7 @@ fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, tool_zig: []const u
     for (tool_units) |name| {
         const unit = b.addSystemCommand(&.{ tool_zig, "test" });
         unit.addFileArg(b.path(b.fmt("tools/{s}.zig", .{name})));
-        unit.addArgs(&.{ "--global-cache-dir", "tooling/cache14" });
+        unit.addArgs(&.{ "--global-cache-dir", "deps/cache14" });
         unit.setCwd(b.path(""));
         if (previous) |dependency| unit.step.dependOn(dependency);
         previous = &unit.step;
@@ -96,18 +96,18 @@ fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, tool_zig: []const u
     // Runtime CPU probe and SIMD kernel dispatch.
     const cpu_unit = b.addSystemCommand(&.{ tool_zig, "test" });
     cpu_unit.addFileArg(b.path("runtime/cpu.zig"));
-    cpu_unit.addArgs(&.{ "--global-cache-dir", "tooling/cache14" });
+    cpu_unit.addArgs(&.{ "--global-cache-dir", "deps/cache14" });
     cpu_unit.setCwd(b.path(""));
     if (previous) |dependency| cpu_unit.step.dependOn(dependency);
     tools_step.dependOn(&cpu_unit.step);
     const translator_build = b.addSystemCommand(&.{
         b.graph.zig_exe, "build", "--release=safe", "-j1",
     });
-    translator_build.setCwd(b.path("tooling/packages/translate-c"));
+    translator_build.setCwd(b.path("deps/packages/translate-c"));
     if (previous) |dependency| translator_build.step.dependOn(dependency);
     const cf_args = &.{
         tool_zig,             "test",            "tools/control_flow_tests.zig", //
-        "--global-cache-dir", "tooling/cache14",
+        "--global-cache-dir", "deps/cache14",
     };
     const execution = b.addSystemCommand(cf_args);
     execution.setCwd(b.path(""));
@@ -118,7 +118,7 @@ fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, tool_zig: []const u
     // -Dzig17-lib overrides this for a local toolchain layout.
     const lib17 = b.option([]const u8, "zig17-lib", lib17_help) orelse "/usr/lib/zig";
     execution.setEnvironmentVariable("ZIBRA_LIB17", lib17);
-    const translator_path = "./tooling/packages/translate-c/zig-out/bin/translate-c";
+    const translator_path = "./deps/packages/translate-c/zig-out/bin/translate-c";
     execution.setEnvironmentVariable("ZIBRA_TRANSLATE_C", translator_path);
     execution.step.dependOn(&translator_build.step);
     tools_step.dependOn(&execution.step);
@@ -142,7 +142,7 @@ fn add_schedules(
     // The cache flag must precede the script path; after it, zig would treat it as
     // a program argument.
     const instrumentation = b.addSystemCommand(&.{
-        tool_zig, "run", "--global-cache-dir", "tooling/cache14", "tools/instrument.zig",
+        tool_zig, "run", "--global-cache-dir", "deps/cache14", "tools/instrument.zig",
     });
     instrumentation.setCwd(b.path(""));
     instrumentation.has_side_effects = true;
@@ -619,7 +619,7 @@ fn add_replay_tests(b: *std.Build, dependency: *std.Build.Step, tool_zig: []cons
         const replay_args = &.{
             tool_zig, "run", "-O", "ReleaseSafe", //
             "tools/replay.zig", "--global-cache-dir", //
-            "tooling/cache14", "--", target, "--prepare", //
+            "deps/cache14", "--", target, "--prepare", //
         };
         const replay = b.addSystemCommand(replay_args);
         replay.setCwd(b.path(""));

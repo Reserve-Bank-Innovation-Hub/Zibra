@@ -38,7 +38,9 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       `src/{constants,config,static_allocator}.zig`, `src/memory/pool.zig`
       — gate: build, apps, distribution, editors, test-editors, test-tools, test-src, test-web
 - [x] **P2** `reference/` move (`reference/upstream/`, `reference/generated/`, `reference/rules/`) — path contracts isolated
-- [ ] **P3** `deps/` move (`tooling/` → `deps/`)
+- [x] **P3** `deps/` move (`tooling/` → `deps/`) — path contracts isolated
+      (build, tools, caches and docs all address `deps/`; the old `tooling/`
+      name survives only in this record and in pre-P3 evidence)
 - [ ] **P4** `src/platform/` move (`runtime/`), `src/testing/` move (`tests/`)
 - [ ] **P5** `docs/` move, `docs/evidence/`
 - [ ] **P6** engine rewrite waves S1–S8 (blocked on approval of the engine rewrite itself)

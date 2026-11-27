@@ -2,25 +2,25 @@
 .zig-global-cache/
 zig-out/
 intermediate/
-tooling/cache*/
-tooling/global-cache/
-tooling/windows-*/
-tooling/wine-prefix/
-tooling/prepare
-tooling/lower
-tooling/fix
-tooling/regenerate
-tooling/replay
-tooling/compare-tree
-tooling/inventory
-tooling/coverage
-tooling/repeat
-tooling/clean_vendor_metadata
-tooling/*.o
-tooling/translate-c-main/
-tooling/translate-c.tar.gz
-tooling/packages/*/zig-out/
-tooling/packages/*/.zig-cache/
+deps/cache*/
+deps/global-cache/
+deps/windows-*/
+deps/wine-prefix/
+deps/prepare
+deps/lower
+deps/fix
+deps/regenerate
+deps/replay
+deps/compare-tree
+deps/inventory
+deps/coverage
+deps/repeat
+deps/clean_vendor_metadata
+deps/*.o
+deps/translate-c-main/
+deps/translate-c.tar.gz
+deps/packages/*/zig-out/
+deps/packages/*/.zig-cache/
 evidence/*.o
 integrations/zed/target/
 
@@ -46,7 +46,7 @@ evidence/**/unrepaired
 evidence/**/candidate
 evidence/**/unsigned-control
 evidence/**/*.tmp*
-tooling/zibra-thread-trace
+deps/zibra-thread-trace
 
 # Stray tool output / local scratch
 session

@@ -518,7 +518,7 @@ fn prepare_and_translate(
     try cwd.writeFile(io, .{ .sub_path = root ++ "/translated.zig", .data = output });
     for ([_][]const u8{ "helpers.zig", "c_builtins.zig" }) |name| {
         const src = try std.fmt.allocPrint(a, //
-            "tooling/packages/translate-c/lib/{s}", .{name});
+            "deps/packages/translate-c/lib/{s}", .{name});
         const dst = try std.fmt.allocPrint(a, root ++ "/{s}", .{name});
         try cwd.copyFile(src, cwd, dst, io, .{});
     }
