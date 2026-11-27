@@ -103,18 +103,18 @@ const include_files = [_]struct { path: []const u8, data: []const u8 }{
     // Cobra does not call setlocale; its C runtime remains in the initial C
     // locale. musl's error-message lookup is the identity in that locale.
     .{
-        .path = "runtime/windows/include/locale_impl.h",
+        .path = "src/platform/windows/include/locale_impl.h",
         .data = license_header ++ "/* Cobra retains the initial C locale. */\n" ++
             "#define LCTRANS_CUR(message) (message)\n",
     },
     .{
-        .path = "runtime/windows/include/regex_compat.h",
+        .path = "src/platform/windows/include/regex_compat.h",
         .data = license_header ++
             "/* Pinned musl limits.h values; PE static objects need no ELF visibility. */\n" ++
             "#define CHARCLASS_NAME_MAX 14\n#define RE_DUP_MAX 255\n#define hidden\n",
     },
     .{
-        .path = "runtime/windows/include/cobra_compat.h",
+        .path = "src/platform/windows/include/cobra_compat.h",
         .data = license_header ++
             "/* Preserve CRT declarations before naming Cobra's global eof flag. */\n" ++
             "#include <io.h>\n#define eof __zibra_eof\n" ++
@@ -125,7 +125,7 @@ const include_files = [_]struct { path: []const u8, data: []const u8 }{
             "#define sem_post __zibra_sem_post\n#define sem_getvalue __zibra_sem_getvalue\n",
     },
     .{
-        .path = "runtime/windows/include/termios.h",
+        .path = "src/platform/windows/include/termios.h",
         .data = license_header ++
             "/* Declaration contract for the Zig Windows console adapter. */\n" ++
             "#ifndef ZIBRA_TERMIOS_H\n#define ZIBRA_TERMIOS_H\n" ++
@@ -136,7 +136,7 @@ const include_files = [_]struct { path: []const u8, data: []const u8 }{
             "int tcsetattr(int, int, const struct termios *);\n#endif\n",
     },
     .{
-        .path = "runtime/windows/include/sys/times.h",
+        .path = "src/platform/windows/include/sys/times.h",
         .data = license_header ++
             "/* Declaration contract for Cobra's elapsed-time measurement. */\n" ++
             "#ifndef ZIBRA_TIMES_H\n#define ZIBRA_TIMES_H\n#include <time.h>\n" ++
@@ -151,7 +151,7 @@ pub fn prepare_includes(allocator: Allocator, io: std.Io) !void {
     const cwd = std.Io.Dir.cwd();
     const header = try cwd.readFileAlloc(
         io,
-        "runtime/windows/reference/regex/regex.h",
+        "src/platform/windows/reference/regex/regex.h",
         allocator,
         .limited(header_size_max),
     );
@@ -162,9 +162,9 @@ pub fn prepare_includes(allocator: Allocator, io: std.Io) !void {
     const replacement = "#include <stddef.h>\ntypedef ptrdiff_t regoff_t;";
     const output = try std.mem.replaceOwned(u8, allocator, header, needle, replacement);
     assert(output.len == header.len - needle.len + replacement.len);
-    try cwd.createDirPath(io, "runtime/windows/include");
-    try cwd.createDirPath(io, "runtime/windows/include/sys");
-    try cwd.writeFile(io, .{ .sub_path = "runtime/windows/include/regex.h", .data = output });
+    try cwd.createDirPath(io, "src/platform/windows/include");
+    try cwd.createDirPath(io, "src/platform/windows/include/sys");
+    try cwd.writeFile(io, .{ .sub_path = "src/platform/windows/include/regex.h", .data = output });
     for (include_files) |file| {
         assert(std.mem.startsWith(u8, file.data, license_header));
         try cwd.writeFile(io, .{ .sub_path = file.path, .data = file.data });

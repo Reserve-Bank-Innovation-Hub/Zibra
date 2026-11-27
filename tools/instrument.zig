@@ -29,7 +29,7 @@ pub fn main(init: std.process.Init) !void {
     }
     try instrument_main(io, allocator);
     const cwd = std.Io.Dir.cwd();
-    try cwd.copyFile("tests/thread_trace.zig", cwd, root ++ "/thread_trace.zig", io, .{});
+    try cwd.copyFile("src/testing/thread_trace.zig", cwd, root ++ "/thread_trace.zig", io, .{});
     try instrument_c_prep(io, allocator);
 }
 

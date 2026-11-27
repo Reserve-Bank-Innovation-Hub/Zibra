@@ -48,7 +48,7 @@ pub fn build(b: *std.Build) void {
     const trace = refs.trace;
     const launcher = refs.launcher;
     const tests = b.addTest(.{ .root_module = b.createModule(.{
-        .root_source_file = b.path("tests/differential.zig"),
+        .root_source_file = b.path("src/testing/differential.zig"),
         .target = b.graph.host,
         .optimize = .ReleaseSafe,
     }) });
@@ -95,7 +95,7 @@ fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, tool_zig: []const u
     }
     // Runtime CPU probe and SIMD kernel dispatch.
     const cpu_unit = b.addSystemCommand(&.{ tool_zig, "test" });
-    cpu_unit.addFileArg(b.path("runtime/cpu.zig"));
+    cpu_unit.addFileArg(b.path("src/platform/cpu.zig"));
     cpu_unit.addArgs(&.{ "--global-cache-dir", "tooling/cache14" });
     cpu_unit.setCwd(b.path(""));
     if (previous) |dependency| cpu_unit.step.dependOn(dependency);
@@ -163,7 +163,7 @@ fn add_schedules(
     paths.addOptionPath("reference", trace.getEmittedBin());
     paths.addOptionPath("candidate", translated_trace.getEmittedBin());
     const tests = b.addTest(.{ .root_module = b.createModule(.{
-        .root_source_file = b.path("tests/schedules.zig"),
+        .root_source_file = b.path("src/testing/schedules.zig"),
         .target = b.graph.host,
         .optimize = .ReleaseSafe,
     }) });
@@ -210,7 +210,7 @@ fn add_focused_suite(b: *std.Build, paths: *std.Build.Step.Options, case: anytyp
     const tests = b.addTest(.{
         .filters = &.{case.filter},
         .root_module = b.createModule(.{
-            .root_source_file = b.path("tests/differential.zig"),
+            .root_source_file = b.path("src/testing/differential.zig"),
             .target = b.graph.host,
             .optimize = .ReleaseSafe,
         }),
@@ -241,7 +241,7 @@ fn add_trace_reference(b: *std.Build, target: std.Build.ResolvedTarget) *std.Bui
         .name = "cobra-thread-trace",
         .linkage = .static,
         .root_module = b.createModule(.{
-            .root_source_file = b.path("tests/reference_trace.zig"),
+            .root_source_file = b.path("src/testing/reference_trace.zig"),
             .target = target,
             .optimize = .ReleaseFast,
             .link_libc = true,
@@ -290,7 +290,7 @@ fn add_rand_fixtures(
         .name = "rand-fixed-reference",
         .linkage = .static,
         .root_module = b.createModule(.{
-            .root_source_file = b.path("tests/rand_reference.zig"),
+            .root_source_file = b.path("src/testing/rand_reference.zig"),
             .target = target,
             .optimize = .ReleaseFast,
             .link_libc = true,
@@ -304,7 +304,7 @@ fn add_rand_fixtures(
         .name = "rand-fixed-candidate",
         .linkage = .static,
         .root_module = b.createModule(.{
-            .root_source_file = b.path("tests/rand_candidate.zig"),
+            .root_source_file = b.path("src/testing/rand_candidate.zig"),
             .target = target,
             .optimize = optimize,
             .link_libc = true,
@@ -358,7 +358,7 @@ fn add_references(
     }, .flags = &.{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2" } });
     const trace = add_trace_reference(b, target);
     const launcher_module = b.createModule(.{
-        .root_source_file = b.path("tests/launch.zig"),
+        .root_source_file = b.path("src/testing/launch.zig"),
         .target = b.graph.host,
         .optimize = .ReleaseSafe,
     });

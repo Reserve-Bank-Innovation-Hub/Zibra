@@ -13,7 +13,7 @@ machine it wakes up on. That means every fast path has three parts:
 | Kind | Lives in | May depend on | Must not |
 |---|---|---|---|
 | Compile-time | `comptime` blocks, `@Vector` widths, `std.Target` | the target triple the binary was built for | assume the host that runs it |
-| Runtime | `runtime/cpu.zig`, `src/config.zig` | CPUID / `AT_HWCAP`, environment, flags | change after start-up |
+| Runtime | `src/platform/cpu.zig`, `src/config.zig` | CPUID / `AT_HWCAP`, environment, flags | change after start-up |
 
 A binary built for a baseline target must still use AVX2 on a machine that has
 it, so vector code is compiled **unconditionally** into separate functions and
@@ -34,7 +34,7 @@ pub fn select() Scan {
 }
 ```
 
-`runtime/cpu.zig` already does the detection (CPUID on x86-64, `AT_HWCAP` on
+`src/platform/cpu.zig` already does the detection (CPUID on x86-64, `AT_HWCAP` on
 AArch64) and compiles `@Vector(16)` and `@Vector(32)` variants; its probe was
 verified to agree with the compiler's host feature set. The selection result is
 stored once and never re-probed.

@@ -137,7 +137,7 @@ remain part of every comparison. The PE audit confirms those variants do not
 import the real `_time64` and still use the CRT random generator.
 
 The Windows implementation has separate target translation and real adapters,
-described in [runtime/windows/README.md](runtime/windows/README.md). MinGW's
+described in [src/platform/windows/README.md](src/platform/windows/README.md). MinGW's
 `ENOSYS` named-semaphore stubs are replaced with Zig implementations shared by
 both C references and translated tools. Four unchanged musl/TRE C units are
 retained as references and officially translated to Zig for production regex.

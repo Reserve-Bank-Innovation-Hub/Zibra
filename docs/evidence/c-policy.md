@@ -41,7 +41,7 @@ The shipped Windows runtime uses the translated Zig regex
 | Location | Files | Purpose | Required by |
 |---|---:|---|---|
 | `upstream/` | 64 | Pinned original Cobra, unchanged comparison reference | `AGENTS.md`, `TIGER_STYLE.md` differential requirement |
-| `runtime/windows/reference/regex/` | 6 | TRE C reference for Windows regex parity | Windows differential suite |
+| `src/platform/windows/reference/regex/` | 6 | TRE C reference for Windows regex parity | Windows differential suite |
 | `docs/evidence/` | 1406 | Test fixtures and pinned oracles written and read by the suites | test methodology |
 | `tooling/packages/*/test/` | ~1100 | Vendored `aro`/`translate-c` upstream test data | build-time toolchain (not ours) |
 | `integrations/server/fixtures/c.c` | 1 | Sample C input for the review server | integration test |

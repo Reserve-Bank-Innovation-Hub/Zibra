@@ -5,11 +5,12 @@ const std = @import("std");
 const assert = std.debug.assert;
 
 const translator_path = "./tooling/packages/translate-c/zig-out/bin/translate-c";
-const compat_header = "runtime/windows/include/cobra_compat.h";
-const regex_header = "runtime/windows/include/regex_compat.h";
+const compat_header = "src/platform/windows/include/cobra_compat.h";
+const regex_header = "src/platform/windows/include/regex_compat.h";
 const rand_source = "reference/generated/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.zig";
 
-/// Installs a compiled artifact into the reference/ or tests/ subdirectory.
+/// Installs a compiled artifact into the installed `reference/` or `tests/`
+/// subdirectory (under the install prefix, not the source tree).
 fn windows_flags(b: *std.Build, base: []const []const u8) []const []const u8 {
     assert(b.graph.zig_exe.len > 0);
     assert(base.len <= 64 * 1024 * 1024);
@@ -283,13 +284,15 @@ pub fn add_repair_tests(
     pe_tests.step.dependOn(&regex_tests.step);
     var previous: *std.Build.Step = &pe_tests.step;
     for ([_][]const u8{ "terminal", "timing", "semaphore" }) |name| {
-        const path = b.fmt("runtime/windows/{s}.zig", .{name});
+        const path = b.fmt("src/platform/windows/{s}.zig", .{name});
         const unit = b.addSystemCommand(&.{ b.graph.zig_exe, "test", path });
         unit.setCwd(b.path(""));
         unit.step.dependOn(previous);
         previous = &unit.step;
     }
-    const quoting = b.addSystemCommand(&.{ b.graph.zig_exe, "test", "tests/windows_launch.zig" });
+    const quoting = b.addSystemCommand(&.{
+        b.graph.zig_exe, "test", "src/testing/windows_launch.zig",
+    });
     quoting.setCwd(b.path(""));
     quoting.step.dependOn(previous);
     previous = &quoting.step;
@@ -357,7 +360,7 @@ fn c_reference(
 fn add_c(b: *std.Build, module: *std.Build.Module, part: []const u8) void {
     assert(part.len <= 64 * 1024 * 1024);
     const windows = module.resolved_target.?.result.os.tag == .windows;
-    if (windows) module.addIncludePath(b.path("runtime/windows/include"));
+    if (windows) module.addIncludePath(b.path("src/platform/windows/include"));
     const rand_flags = [_][]const u8{ "-std=c99", "-UNDEBUG", "-O2", "-ffreestanding" };
     const c_flags = [_][]const u8{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2", "-fcommon" };
     const flags: []const []const u8 = if (std.mem.endsWith(u8, part, "/rand")) //
@@ -393,8 +396,8 @@ fn windows_runtime(
     library.root_module.linkSystemLibrary("kernel32", .{});
     for ([_][]const u8{ "regcomp", "regexec", "regerror", "tre-mem" }) |name| {
         if (reference) {
-            library.root_module.addIncludePath(b.path("runtime/windows/include"));
-            const c_file = b.path(b.fmt("runtime/windows/reference/regex/{s}.c", //
+            library.root_module.addIncludePath(b.path("src/platform/windows/include"));
+            const c_file = b.path(b.fmt("src/platform/windows/reference/regex/{s}.c", //
                 .{name}));
             const inc = b.root.joinString(b.allocator, regex_header) catch @panic("OOM");
             const flags = [_][]const u8{ "-std=c99", "-O2", "-UNDEBUG", "-include", inc };
@@ -423,7 +426,7 @@ fn add_windows_rand_fixtures(
     assert(b.graph.zig_exe.len > 0);
     assert(@intFromPtr(build_tests) != 0);
     const clock = b.addObject(.{ .name = "windows-test-clock", .root_module = b.createModule(.{
-        .root_source_file = b.path("tests/windows_fixed_clock.zig"),
+        .root_source_file = b.path("src/testing/windows_fixed_clock.zig"),
         .target = target,
         .optimize = optimize,
         .link_libc = true,
@@ -462,7 +465,7 @@ const TestBinaries = struct {
         assert(b.graph.zig_exe.len > 0);
         assert(@intFromPtr(runtime) != 0);
         const runtime_module = b.createModule(.{
-            .root_source_file = b.path("runtime/windows/runtime_tests.zig"),
+            .root_source_file = b.path("src/platform/windows/runtime_tests.zig"),
             .target = target,
             .optimize = optimize,
             .link_libc = true,
@@ -473,7 +476,7 @@ const TestBinaries = struct {
         });
         native.root_module.linkLibrary(runtime);
         const ref_module = b.createModule(.{
-            .root_source_file = b.path("runtime/windows/runtime_tests.zig"),
+            .root_source_file = b.path("src/platform/windows/runtime_tests.zig"),
             .target = target,
             .optimize = optimize,
             .link_libc = true,
@@ -526,12 +529,14 @@ fn add_windows_runtime_tests(
     install_file(b, build_tests, tests, "zibra-windows-runtime-tests.exe");
     install_file(b, build_tests, worker, "zibra-semaphore-child.exe");
     install_file(b, build_tests, reference_tests, "zibra-windows-reference-tests.exe");
-    const launch_module = source_module(b, "tests/windows_launch.zig", target, optimize, false);
+    const launch_source = "src/testing/windows_launch.zig";
+    const diff_source = "src/testing/windows_differential.zig";
+    const launch_module = source_module(b, launch_source, target, optimize, false);
     const launcher = b.addExecutable(.{
         .name = "zibra-windows-launch", //
         .root_module = launch_module,
     });
-    const diff_module = source_module(b, "tests/windows_differential.zig", target, optimize, true);
+    const diff_module = source_module(b, diff_source, target, optimize, true);
     const differential = b.addTest(.{
         .name = "zibra-windows-differential", //
         .root_module = diff_module,

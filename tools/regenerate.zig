@@ -281,8 +281,8 @@ pub fn preprocess_argv(
 ) ![]const []const u8 {
     assert(std.mem.startsWith(u8, source, "reference/upstream/"));
     const windows_flags = [_][]const u8{
-        "-I",                                     "runtime/windows/include", "-include",
-        "runtime/windows/include/cobra_compat.h", "-DNO_SBRK",
+        "-I",                                          "src/platform/windows/include", "-include",
+        "src/platform/windows/include/cobra_compat.h", "-DNO_SBRK",
     };
     const target_flags: []const []const u8 = if (target == .windows) &windows_flags else &.{};
     const argv = try std.mem.concat(allocator, []const u8, &.{

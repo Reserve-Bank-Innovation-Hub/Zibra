@@ -46,18 +46,26 @@ fn build_drivers(allocator: Allocator, io: Io, zig: []const u8) !void {
     for (units) |name| {
         const c_object = try print(allocator, root ++ "/{s}.c.o", .{name});
         const z_object = try print(allocator, root ++ "/{s}.zig.o", .{name});
-        const c_source = try print(allocator, "runtime/windows/reference/regex/{s}.c", .{name});
+        const c_source = try print(
+            allocator,
+            "src/platform/windows/reference/regex/{s}.c",
+            .{name},
+        );
         _ = try command(allocator, io, &.{
-            zig,                                      "cc",
-            "-target",                                "x86_64-linux-musl",
-            "-std=c99",                               "-O2",
-            "-UNDEBUG",                               "-I",
-            "runtime/windows/include",                "-include",
-            "runtime/windows/include/regex_compat.h", "-c",
-            c_source,                                 "-o",
+            zig,                                           "cc",
+            "-target",                                     "x86_64-linux-musl",
+            "-std=c99",                                    "-O2",
+            "-UNDEBUG",                                    "-I",
+            "src/platform/windows/include",                "-include",
+            "src/platform/windows/include/regex_compat.h", "-c",
+            c_source,                                      "-o",
             c_object,
         });
-        const z_source = try print(allocator, "runtime/windows/host-generated/{s}.zig", .{name});
+        const z_source = try print(
+            allocator,
+            "src/platform/windows/host-generated/{s}.zig",
+            .{name},
+        );
         const emit = try print(allocator, "-femit-bin={s}", .{z_object});
         _ = try command(allocator, io, &.{
             zig,  "build-obj",   z_source, "-target", "x86_64-linux-musl",
@@ -74,8 +82,8 @@ fn build_drivers(allocator: Allocator, io: Io, zig: []const u8) !void {
         var args: std.ArrayList([]const u8) = .empty;
         const emit = try print(allocator, "-femit-bin={s}/{s}", .{ root, version.name });
         try args.appendSlice(allocator, &.{
-            zig,  "build-exe",   "tests/regex_driver.zig", "-target", "x86_64-linux-musl",
-            "-O", "ReleaseSafe", "-lc",                    "-static", emit,
+            zig,  "build-exe",   "src/testing/regex_driver.zig", "-target", "x86_64-linux-musl",
+            "-O", "ReleaseSafe", "-lc",                          "-static", emit,
         });
         try args.appendSlice(allocator, version.objects);
         _ = try command(allocator, io, args.items);
