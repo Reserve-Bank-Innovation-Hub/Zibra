@@ -99,7 +99,11 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       `src/pattern/{pattern,pattern_pool}.zig`, `src/memory/pool_chunked.zig` — 885 production lines,
       48 functions, 171 assertions, `over_len=0 low_assert=0`; 25 tests; `test-src` green.
       Recorded in `docs/stream1a.md`, including the 2.43× ratio on mapped code and every deviation.
-- [ ] **P6 (stream 1b)** `src/pattern/{list,match}.zig` swapped behind the export seam — agent running
+- [x] **P6 (stream 1b)** `src/pattern/{list,match}.zig` replace `cobra_list`/`cobra_match` behind the `@export` seam: identical `nm` symbol sets, 412/370 lines, differential 31/31, replay 56/56 × 4
+- [x] **P6 (stream 0.5)** shared types and ownership: one `Token`/`Pattern` declaration in
+      `src/types.zig`, `src/owner.zig` with a comptime completeness check, `src/stdx/string_map.zig`
+      interning, flat `std.bit_set.Static` pools at engine capacities; 153 tests, replay 56/56 × 4,
+      Ir −0.0006 %, wall clock equal
 - [ ] **P6** remaining streams: lexer (`lex/`), arrays/variables, parser, evaluation, regex, analyses,
       output, workers, library/CLI (see `docs/evidence/rewrite-plan-v2.md` §Workstreams)
 - [x] **P7** final byte-identical parity sweep on the restructured tree: 15/15 gate steps pass
