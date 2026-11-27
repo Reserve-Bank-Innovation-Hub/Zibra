@@ -248,3 +248,27 @@ caller already did, because a mistake made elsewhere in the tree must be caught
 at the boundary that would consume it. Redundant checks are the point, and an
 assertion is never deleted to reduce instruction count. The 0.14 % is the
 accepted cost of that protection, recorded here rather than absorbed silently.
+
+### 2026-11-27 — profile after the lexer replacement (stream 2)
+
+Fresh callgrind on the merged binary, `-n -c 'm int; p'`:
+
+| corpus | total Ir | top function |
+|---|---:|---|
+| `reference/upstream/src/cobra_lib.c` | 97,130,678 | `memset` 14,051,560 (14.47 %) |
+| every `reference/upstream/src/*.c` | 691,826,339 | `memset` 116,517,000 (16.8 %) |
+
+Top ten on the 4k corpus: `memset` 14.47 %, `zb_strncmp` 7.40 %, `strstr` 7.23 %,
+`vfscanf` 4.66 %, `typedefs` 4.21 %, `c_lex` 4.12 %, `new_prim` 3.07 %,
+`nextchar` 3.02 %, `zb_strncmp` (eval) 2.70 %, `hmalloc` 2.53 %.
+
+The `printf_core` + `__fwritex` + `pad` entry in `docs/tasks.md` was recorded at
+16.0 % on an earlier profile. It does not reproduce on the current binary:
+`printf_core` is **0.41 %** on the 4k corpus and **0.39 %** on the 30k corpus,
+`__fwritex` 0.17 % / 0.15 %, `pad` 0.07 %. The figure was stale; the item is
+closed with these measurements, not with the old number.
+
+`memset` is now the top cost and its lever is the traffic, not the primitive:
+`process_line` resets a 116-byte `Prim` per token and `new_prim` clears one per
+token. That is stream 1/4 work, not a scanner replacement — the earlier
+per-unit `memset` attempt was measured and rejected for exactly this reason.

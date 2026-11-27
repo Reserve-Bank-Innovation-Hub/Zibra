@@ -179,7 +179,8 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       - [x] `strcmp` / `strncmp` / `strlen` / `strchr` / `strstr` / `strncpy` →
             `tools/libc_scanners.zig`: 216,399,776 → 178,409,392 Ir (−17.56 %), output identical
       - [x] `mem.eqlBytes` and `mem.find__func_*` (the std paths behind `strstr`/`strcmp`) — subsumed
-      - [ ] `c_lex` own cost (7.2 % before the scanners inlined into it)
+      - [x] `c_lex` own cost: closed by stream 2 — `src/lex/` replaces the unit, lexer
+            frame 55.1 M → 8.0 M Ir, whole-program 181.0 M → 96.8 M on the corpus
       - [x] `memset`: investigated and **rejected** — a vectorised per-unit replacement rises Ir because LLVM
             rewrites the fill back into `compiler_rt.fastMemset`; the lever is the traffic
             (`process_line` resets a 116-byte `Prim` 28,259 times), which is P6 work. Recorded in `docs/perf/results.md`
