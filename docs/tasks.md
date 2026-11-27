@@ -188,8 +188,14 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       iteration, which made regeneration segfault on the third unit; the report now uses
       a long-lived allocator. `tools/instrument.zig` also copies `src/{core,lang,mcp,stdx}`
       so the thread-trace CLI links the MCP dispatch.
-- [ ] Generated engine still violates `over_len=438` and `low_assert=17,756`; needs the
-      per-function rewrite (P6), not a formatter pass.
+- [ ] Generated engine still violates the Tiger Style numeric rules. Measured on the current
+      tree with `tools/tiger_style_scan.zig`:
+      `reference/generated/src` → `funcs=1031 over_len=85 low_assert=876`;
+      shared `src` plus the three target trees → `funcs=8230 over_len=337 low_assert=7602`.
+      (The earlier 438 / 17,756 figures counted every unit of every target including
+      `src_app`.) This moves only by the per-function rewrite (P6): 85 functions exceed 70
+      lines and 876 of 1,031 carry fewer than two assertions, and neither number can be
+      improved by a formatter or by inventing asserts.
 - [x] `src/lang/registry.zig` reads `reference/upstream/src/cobra_lex.c` by relative path; the P2
       move updated that one constant.
 - [x] `zig build test-src` no longer prints the spurious `failed command:` line: the
