@@ -141,117 +141,156 @@ fn clear(buffer: []u8) void {
     @memset(buffer, 0);
 }
 
+/// Writes one DOT node label in the C's `\tN%d [label="%s"];` form.
+fn emit_label(id: c_int, text: [*c]const u8) void {
+    assert(fd_cg != null);
+    assert(text != null);
+    _ = fprintf(fd_cg, "\tN%d [label=\"%s\"];\n", id, text);
+}
+
+/// Emits the `if` statement at the current token, including its `else`
+/// branch, and returns the start of the block that follows it. A null result
+/// is the C `Expect` macro's `break`: the caller abandons the whole walk.
+fn graph_if(scb: c_int) ?c_int {
+    assert(scb >= 0);
+    assert(cur != null);
+    if (!expect("(")) return null;
+    var cond: [256]u8 = undefined;
+    var str: [256]u8 = undefined;
+    clear(cond[0..]);
+    var ln: c_int = 0;
+    var q = cur.?.nxt;
+    while (q.?.seq < cur.?.jmp.?.seq) : (q = q.?.nxt) {
+        ln += @intCast(strlen(q.?.txt));
+        if (ln < cond.len) _ = strcat(@ptrCast(&cond), q.?.txt);
+    }
+    var at: usize = 0;
+    while (cond[at] != 0) : (at += 1) {
+        if (cond[at] == '"') cond[at] = '\'';
+    }
+    cur = cur.?.jmp;
+    cur = cur.?.nxt;
+    const ssb = node(cur);
+    clear(str[0..]);
+    _ = snprintf(@ptrCast(&str), str.len, "%.32s:%d: if", cobra_bfnm(), cur.?.lnr - 1);
+    emit_label(scb, @ptrCast(&str));
+    emit_label(ssb, @ptrCast(&cond));
+    edge(scb, ssb, "");
+    const esb = block();
+    emit_label(esb, ".");
+    cur = cur.?.nxt;
+    if (match("else")) {
+        cur = cur.?.nxt;
+        const essb = block();
+        edge(essb, esb, "{else}");
+    } else {
+        cur = cur.?.prv;
+        _ = node(cur);
+        edge(ssb, esb, "else");
+    }
+    return esb;
+}
+
+/// Emits the `for`/`switch`/`while` statement at the current token and returns
+/// the start of the block that follows it. A null result is the C `Expect`
+/// macro's `break`: the caller abandons the whole walk.
+fn graph_loop(scb: c_int) ?c_int {
+    assert(scb >= 0);
+    assert(cur != null);
+    var typ: [128]u8 = undefined;
+    var str: [256]u8 = undefined;
+    clear(typ[0..]);
+    if (strlen(cur.?.txt) < typ.len) {
+        _ = snprintf(@ptrCast(&typ), typ.len, "%s", cur.?.txt);
+    } else {
+        _ = strcpy(@ptrCast(&typ), "--");
+    }
+    if (!expect("(")) return null;
+    cur = cur.?.jmp;
+    cur = cur.?.nxt;
+    if (!match("{")) return scb;
+    const ssb = node(cur);
+    clear(str[0..]);
+    _ = snprintf(@ptrCast(&str), str.len, "ln %d: %.32s", cur.?.lnr - 1,
+        @as([*c]const u8, @ptrCast(&typ)));
+    emit_label(scb, @ptrCast(&typ));
+    emit_label(ssb, ".");
+    edge(scb, ssb, @ptrCast(&str));
+    return block();
+}
+
+/// Emits the `do` statement at the current token and returns the start of the
+/// block that follows it. A null result is the C `Expect` macro's `break`: the
+/// caller abandons the whole walk.
+fn graph_do(scb: c_int) ?c_int {
+    assert(scb >= 0);
+    assert(cur != null);
+    var str: [256]u8 = undefined;
+    if (!expect("{")) return null;
+    const ssb = node(cur);
+    clear(str[0..]);
+    _ = snprintf(@ptrCast(&str), str.len, "ln %d: do", cur.?.lnr - 1);
+    emit_label(scb, "do");
+    emit_label(ssb, ".");
+    edge(scb, ssb, @ptrCast(&str));
+    return block();
+}
+
+/// Emits one straight-line run of tokens up to the next compound statement and
+/// returns the node that run ends on. `upto` bounds the run.
+fn graph_plain(scb: c_int, upto: ?*abi.prim) c_int {
+    assert(scb >= 0);
+    assert(upto != null);
+    var typ: [128]u8 = undefined;
+    var str: [256]u8 = undefined;
+    clear(typ[0..]);
+    _ = snprintf(@ptrCast(&typ), typ.len, "(ln %d-", cur.?.lnr - 1);
+    while (true) {
+        cur = cur.?.nxt;
+        if (cur == null or !pointer_after(upto, cur) or match("if") or
+            match("for") or match("switch") or match("while") or
+            match("do"))
+        {
+            break;
+        }
+    }
+    cur = cur.?.prv;
+    const ssb = node(cur);
+    emit_label(ssb, ".");
+    clear(str[0..]);
+    _ = snprintf(@ptrCast(&str), str.len, "%.32s-%d)", @as([*c]const u8, @ptrCast(&typ)),
+        if (cur) |token| token.lnr - 1 else 0);
+    edge(scb, ssb, @ptrCast(&str));
+    return ssb;
+}
+
 fn graph(from: ?*abi.prim, upto: ?*abi.prim) void {
     assert(from != null);
     assert(upto != null);
+    assert(fd_cg != null);
     var scb = node(from);
     const ecb = node(upto);
-    var ssb: c_int = 0;
-    var esb: c_int = 0;
-    var essb: c_int = 0;
-    var ln: c_int = 0;
-    var str: [256]u8 = undefined;
-    var cond: [256]u8 = undefined;
-    var typ: [128]u8 = undefined;
 
     cur = from;
     while (cur != null and cur.?.seq < upto.?.seq) {
         body: {
             if (match("if")) {
-                if (!expect("(")) break;
-                clear(cond[0..]);
-                ln = 0;
-                var q = cur.?.nxt;
-                while (q.?.seq < cur.?.jmp.?.seq) : (q = q.?.nxt) {
-                    ln += @intCast(strlen(q.?.txt));
-                    if (ln < cond.len) _ = strcat(@ptrCast(&cond), q.?.txt);
-                }
-                var at: usize = 0;
-                while (cond[at] != 0) : (at += 1) {
-                    if (cond[at] == '"') cond[at] = '\'';
-                }
-                cur = cur.?.jmp;
-                cur = cur.?.nxt;
-                ssb = node(cur);
-                clear(str[0..]);
-                _ = snprintf(@ptrCast(&str), str.len, "%.32s:%d: if", cobra_bfnm(),
-                    cur.?.lnr - 1);
-                _ = fprintf(fd_cg, "\tN%d [label=\"%s\"];\n", scb, @as([*c]const u8, @ptrCast(&str)));
-                _ = fprintf(fd_cg, "\tN%d [label=\"%s\"];\n", ssb, @as([*c]const u8, @ptrCast(&cond)));
-                edge(scb, ssb, "");
-                esb = block();
-                _ = fprintf(fd_cg, "\tN%d [label=\".\"];\n", esb);
-                cur = cur.?.nxt;
-                if (match("else")) {
-                    cur = cur.?.nxt;
-                    essb = block();
-                    edge(essb, esb, "{else}");
-                } else {
-                    cur = cur.?.prv;
-                    _ = node(cur);
-                    edge(ssb, esb, "else");
-                }
-                scb = esb;
+                if (graph_if(scb)) |next| scb = next else break;
                 break :body;
             }
             if (match("for") or match("switch") or match("while")) {
-                clear(typ[0..]);
-                if (strlen(cur.?.txt) < typ.len) {
-                    _ = snprintf(@ptrCast(&typ), typ.len, "%s", cur.?.txt);
-                } else {
-                    _ = strcpy(@ptrCast(&typ), "--");
-                }
-                if (!expect("(")) break;
-                cur = cur.?.jmp;
-                cur = cur.?.nxt;
-                if (match("{")) {
-                    ssb = node(cur);
-                    clear(str[0..]);
-                    _ = snprintf(@ptrCast(&str), str.len, "ln %d: %.32s", cur.?.lnr - 1,
-                        @as([*c]const u8, @ptrCast(&typ)));
-                    _ = fprintf(fd_cg, "\tN%d [label=\"%s\"];\n", scb, @as([*c]const u8, @ptrCast(&typ)));
-                    _ = fprintf(fd_cg, "\tN%d [label=\".\"];\n", ssb);
-                    edge(scb, ssb, @ptrCast(&str));
-                    esb = block();
-                    scb = esb;
-                }
+                if (graph_loop(scb)) |next| scb = next else break;
                 break :body;
             }
             if (match("do")) {
-                if (!expect("{")) break;
-                ssb = node(cur);
-                clear(str[0..]);
-                _ = snprintf(@ptrCast(&str), str.len, "ln %d: do", cur.?.lnr - 1);
-                _ = fprintf(fd_cg, "\tN%d [label=\"do\"];\n", scb);
-                _ = fprintf(fd_cg, "\tN%d [label=\".\"];\n", ssb);
-                edge(scb, ssb, @ptrCast(&str));
-                esb = block();
-                scb = esb;
+                if (graph_do(scb)) |next| scb = next else break;
                 break :body;
             }
-            clear(typ[0..]);
-            _ = snprintf(@ptrCast(&typ), typ.len, "(ln %d-", cur.?.lnr - 1);
-            while (true) {
-                cur = cur.?.nxt;
-                if (cur == null or !pointer_after(upto, cur) or match("if") or
-                    match("for") or match("switch") or match("while") or
-                    match("do"))
-                {
-                    break;
-                }
-            }
-            cur = cur.?.prv;
-            ssb = node(cur);
-            _ = fprintf(fd_cg, "\tN%d [label=\".\"];\n", ssb);
-            clear(str[0..]);
-            _ = snprintf(@ptrCast(&str), str.len, "%.32s-%d)", @as([*c]const u8, @ptrCast(&typ)),
-                if (cur) |token| token.lnr - 1 else 0);
-            edge(scb, ssb, @ptrCast(&str));
-            scb = ssb;
+            scb = graph_plain(scb, upto);
         }
         cur = cur.?.nxt;
     }
-    _ = fprintf(fd_cg, "\tN%d [label=\"end\"];\n", ecb);
+    emit_label(ecb, "end");
     edge(scb, ecb, " ");
     cur = upto;
 }

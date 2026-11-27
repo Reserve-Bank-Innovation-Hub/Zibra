@@ -37,7 +37,14 @@ extern fn hasher(s: [*c]const u8) c_uint;
 extern fn emalloc(size: usize, caller: c_int) ?*anyopaque;
 extern fn hmalloc(size: usize, ix: c_int, caller: c_int) [*c]usize;
 extern fn run_bup_threads(f: ?*const fn (?*anyopaque) callconv(.c) ?*anyopaque) void;
-extern fn show_line(stream: ?*anyopaque, file: [*c]const u8, a: c_int, b: c_int, c: c_int, d: c_int) void;
+extern fn show_line(
+    stream: ?*anyopaque,
+    file: [*c]const u8,
+    a: c_int,
+    b: c_int,
+    c: c_int,
+    d: c_int,
+) void;
 extern fn printf(format: [*c]const u8, ...) c_int;
 extern fn fprintf(stream: ?*anyopaque, format: [*c]const u8, ...) c_int;
 extern fn fopen(path: [*c]const u8, mode: [*c]const u8) ?*anyopaque;
@@ -290,7 +297,9 @@ pub export fn fct_defs_range(arg: ?*anyopaque) callconv(.c) ?*anyopaque {
                         if (eq_text(t, ",") or eq_text(t, ".")) break :more;
                         while (t.seq > 0 and eq_text(t, "*")) t = t.prv.?;
                     }
-                    if (t.typ != null and !eq_typ(t, "type") and t.prv != null and eq_text(t.prv, ">")) {
+                    if (t.typ != null and !eq_typ(t, "type") and
+                        t.prv != null and eq_text(t.prv, ">"))
+                    {
                         break :more;
                     }
                 }
@@ -338,7 +347,8 @@ fn print_marked(val: c_int) void {
     var fd: ?*anyopaque = null;
     if (cobra_target == null) fd = fopen(@as([*c]const u8, @ptrCast(&CobraDot)), "a");
     if (cobra_target == null and fd == null) {
-        _ = fprintf(stderr, "error: cannot create output file '%s'\n", @as([*c]const u8, @ptrCast(&CobraDot)));
+        _ = fprintf(stderr, "error: cannot create output file '%s'\n",
+            @as([*c]const u8, @ptrCast(&CobraDot)));
         return;
     }
     if (fd != null) _ = fprintf(fd, "digraph fcg {\n");
@@ -357,8 +367,10 @@ fn print_marked(val: c_int) void {
                     while (g) |call| : (g = call.nxt) {
                         const h = find_match(call) orelse continue;
                         if (h.marked == val and fd != null) {
+                            const ns_text: [*c]const u8 =
+                                if (node.ns) |ns| cstr(ns) else @as([*c]const u8, "");
                             _ = fprintf(fd, "  %s_ -> %s_;\t// :: %s\n",
-                                cstr(node.nm), cstr(h.nm), if (node.ns) |ns| cstr(ns) else @as([*c]const u8, ""));
+                                cstr(node.nm), cstr(h.nm), ns_text);
                             edges += 1;
                         }
                     }
@@ -376,7 +388,8 @@ fn print_marked(val: c_int) void {
             _ = sleep(1);
             _ = unlink(@as([*c]const u8, @ptrCast(&CobraDot)));
         } else {
-            _ = printf("wrote: %s (%d nodes, %d edges)\n", @as([*c]const u8, @ptrCast(&CobraDot)), nodes, edges);
+            _ = printf("wrote: %s (%d nodes, %d edges)\n",
+                @as([*c]const u8, @ptrCast(&CobraDot)), nodes, edges);
             _ = printf("view with: !%s\n", @as([*c]const u8, @ptrCast(&ShowDot)));
         }
     }
@@ -579,7 +592,9 @@ pub export fn find_match_str(s_in: [*c]u8) ?*FList {
         var f = flist.?[@intCast(ix)].?.fht.?[n];
         while (f) |node| : (f = node.nxt) {
             if (eq(cstr(node.nm), s)) {
-                if (cplusplus == 0 or ns == null or node.ns == null or eq(cstr(ns), cstr(node.ns))) {
+                if (cplusplus == 0 or ns == null or node.ns == null or
+                    eq(cstr(ns), cstr(node.ns)))
+                {
                     g = node;
                     cnt += 1;
                 }
@@ -588,17 +603,21 @@ pub export fn find_match_str(s_in: [*c]u8) ?*FList {
     }
     if (cnt > 1) {
         if (path != 2) {
-            _ = fprintf(stderr, "there are %d matches for '%s%s%s':\n",
-                cnt, if (ns) |x| cstr(x) else @as([*c]const u8, ""), if (ns != null) @as([*c]const u8, "::") else @as([*c]const u8, ""), s);
+            const ns_text: [*c]const u8 = if (ns) |x| cstr(x) else "";
+            const sep: [*c]const u8 = if (ns != null) "::" else "";
+            _ = fprintf(stderr, "there are %d matches for '%s%s%s':\n", cnt, ns_text, sep, s);
             cnt = 1;
             var jx: c_int = 0;
             while (jx < Ncore) : (jx += 1) {
                 var f = flist.?[@intCast(jx)].?.fht.?[n];
                 while (f) |node| : (f = node.nxt) {
                     if (!eq(cstr(node.nm), s)) continue;
-                    if (cplusplus == 0 or ns == null or node.ns == null or eq(cstr(ns), cstr(node.ns))) {
-                        _ = fprintf(stderr, "%d\t%s%s%s\n", cnt,
-                            if (node.ns) |x| cstr(x) else @as([*c]const u8, ""), if (node.ns != null) @as([*c]const u8, "::") else @as([*c]const u8, ""),
+                    if (cplusplus == 0 or ns == null or node.ns == null or
+                        eq(cstr(ns), cstr(node.ns)))
+                    {
+                        const member_ns: [*c]const u8 = if (node.ns) |x| cstr(x) else "";
+                        const member_sep: [*c]const u8 = if (node.ns != null) "::" else "";
+                        _ = fprintf(stderr, "%d\t%s%s%s\n", cnt, member_ns, member_sep,
                             cstr(node.nm));
                         cnt += 1;
                     }
@@ -674,7 +693,8 @@ pub export fn context(s: [*c]u8, unused: [*c]u8) void {
     };
     const fd: ?*anyopaque = fopen(@as([*c]const u8, @ptrCast(&CobraDot)), "a");
     if (fd != null) _ = fprintf(fd, "digraph fcontext {\n") else
-        _ = printf("could not create digraph output in %s\n", @as([*c]const u8, @ptrCast(&CobraDot)));
+        _ = printf("could not create digraph output in %s\n",
+            @as([*c]const u8, @ptrCast(&CobraDot)));
     _ = printf("%s:%d-%d\n", cstr(f.p.?.fnm), f.p.?.lnr,
         if (f.q.?.jmp) |jmp| jmp.lnr else f.p.?.lnr);
     _ = printf("calls:\n");
@@ -682,7 +702,9 @@ pub export fn context(s: [*c]u8, unused: [*c]u8) void {
     while (g) |call| : (g = call.nxt) {
         _ = printf("\t%s:%d: %s()", if (call.p) |p| cstr(p.fnm) else @as([*c]const u8, "?"),
             if (call.p) |p| p.lnr else 0, cstr(call.nm));
-        if (cplusplus != 0 and call.ns != null and f.ns != null and !eq(cstr(f.ns), cstr(call.ns))) {
+        if (cplusplus != 0 and call.ns != null and f.ns != null and
+            !eq(cstr(f.ns), cstr(call.ns)))
+        {
             _ = printf("\t// %s::", cstr(call.ns));
         }
         _ = printf("\n");
@@ -697,15 +719,18 @@ pub export fn context(s: [*c]u8, unused: [*c]u8) void {
             var cg = caller.calls;
             while (cg) |call| : (cg = call.nxt) {
                 if (eq(cstr(call.nm), s)) {
-                    _ = printf("\t%s:%d: %s()", if (call.p) |p| cstr(p.fnm) else @as([*c]const u8, "?"),
-                        if (call.p) |p| p.lnr else 0, cstr(caller.nm));
+                    const where: [*c]const u8 = if (call.p) |p| cstr(p.fnm) else "?";
+                    const lnr: c_int = if (call.p) |p| p.lnr else 0;
+                    _ = printf("\t%s:%d: %s()", where, lnr, cstr(caller.nm));
                     if (cplusplus != 0 and caller.ns != null and call.ns != null and
                         !eq(cstr(caller.ns), cstr(call.ns)))
                     {
                         _ = printf("\t// %s::", cstr(call.ns));
                     }
                     _ = printf("\n");
-                    if (fd != null) _ = fprintf(fd, "\t%s -> %s;\n", cstr(caller.nm), cstr(call.nm));
+                    if (fd != null) {
+                        _ = fprintf(fd, "\t%s -> %s;\n", cstr(caller.nm), cstr(call.nm));
+                    }
                     break;
                 }
             }

@@ -127,8 +127,14 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
 - [x] **P6 (stream 7)** `src/analysis/` replaces `cobra_links`, `cobra_cfg`, `cobra_fcg`
       and `cobra_sym`: own-symbol Ir −30 % … −68 %, whole-command −17.5 %, symbols unique,
       output byte-identical; 10/10 gates pass. Recorded in `docs/stream7.md`
+- [x] **P6 (stream 6)** `src/te/` replaces `cobra_te.c`: 25 modules, 20/20 symbols,
+      recursion replaced by explicit stacks, replay 56/56 × 4, Ir −22.5 % on the
+      pattern corpus (unit 464.1 M → 39.7 M). Recorded in `docs/stream6.md`
+- [x] **P6 (stream 5)** `src/eval/` replaces `cobra_eval.c`: 7/7 symbols with matching
+      bindings/sizes, non-recursive frame machine, 113 differential cases identical,
+      Ir −4.4 % on eval-heavy input. Recorded in `docs/stream5.md`
 - [ ] **P6** remaining streams: parser (partial module merged, not yet linked),
-      evaluation, regex, library/CLI (see `docs/evidence/rewrite-plan-v2.md` §Workstreams)
+      library/CLI (see `docs/evidence/rewrite-plan-v2.md` §Workstreams)
 - [x] **P7** final byte-identical parity sweep on the restructured tree: 15/15 gate steps pass
       (`test-replay` 56/56 × four targets, `test`, `apps`, `distribution`, `editors`, `test-src` 80/80,
       `test-web` 17/17, `test-editors`, `test-schedules`, `test-tools`, `test-platform-repairs`,

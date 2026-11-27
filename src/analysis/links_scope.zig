@@ -224,7 +224,9 @@ fn possible_typedef(p: ?*Prim, level: c_int) void {
     if (p.?.prv != null and (p.?.prv.?.txt.?[0] == '*' or p.?.prv.?.txt.?[0] == ',')) return;
     if (p.?.nxt != null) {
         const n = p.?.nxt.?;
-        if (n.txt.?[0] == ',' or n.txt.?[0] == '(' or n.txt.?[0] == ')' or n.txt.?[1] == '=') return;
+        const first = n.txt.?[0];
+        const second = n.txt.?[1];
+        if (first == ',' or first == '(' or first == ')' or second == '=') return;
     }
     q = q.?.nxt;
     while (q) |node| {
@@ -394,7 +396,10 @@ pub export fn var_links(unused: [*c]u8, unused2: [*c]u8) void {
                 cur = cur.?.nxt;
             }
             if (cur.?.round == 1 and cur.?.curly == 0) {
-                if (cur.?.nxt != null and (cur.?.nxt.?.txt.?[0] == ',' or cur.?.nxt.?.txt.?[0] == '=')) continue;
+                if (cur.?.nxt != null) {
+                    const after = cur.?.nxt.?.txt.?[0];
+                    if (after == ',' or after == '=') continue;
+                }
                 var x = cur;
                 while (x != null and x.?.round >= 1 and x.?.txt.?[0] != ',') {
                     if (eq(typ(x), "ident")) add_scope(x, cur, level, 2);
@@ -408,7 +413,9 @@ pub export fn var_links(unused: [*c]u8, unused2: [*c]u8) void {
                     decl_while: while (cur != null and cur.?.txt.?[0] != ';') {
                         if (eq(text(cur), "=")) {
                             cur = cur.?.nxt;
-                            while (cur != null and cur.?.txt.?[0] != ',' and cur.?.txt.?[0] != ';') {
+                            while (cur != null and cur.?.txt.?[0] != ',' and
+                                cur.?.txt.?[0] != ';')
+                            {
                                 if (eq(typ(cur), "ident")) _ = find_decl(cur, level);
                                 const cc = cur.?.txt.?[0];
                                 if (cc == '{') level = cur.?.curly + 1;

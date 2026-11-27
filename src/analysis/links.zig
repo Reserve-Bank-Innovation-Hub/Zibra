@@ -218,7 +218,107 @@ fn store_var(list: *?*TrackVar, v: ?*Prim, tag: c_int, cid: c_int) ?*Lnrs {
     return n.lst;
 }
 
+/// Pops a break destination when a `}` closes the block it pointed past.
+fn pop_break_destination(ptr: *ThreadLocal_links, brace: ?*Prim, from: ?*Prim) void {
+    assert(ptr.n >= 0);
+    assert(brace != null);
+    assert(from != null);
+    if (brace.?.nxt == ptr.breakdest) {
+        if (ptr.n > 0) {
+            ptr.n -= 1;
+            ptr.breakdest = ptr.remem[@intCast(ptr.n)];
+        } else {
+            ptr.breakdest = from;
+        }
+    }
+    if (brace.?.curly == 0) {
+        ptr.n = 0;
+        ptr.breakdest = from;
+        ptr.remem[0] = ptr.breakdest;
+    }
+}
+
+/// Whether a `while` keyword is the tail of a `do ... while (...)` statement.
+fn is_do_while_tail(start: ?*Prim) bool {
+    assert(start != null);
+    assert(start.?.txt != null);
+    var b = start.?.nxt;
+    while (!mymatch(b, "(")) b = b.?.nxt;
+    b = b.?.jmp;
+    return b != null and mymatch(b.?.nxt, ";");
+}
+
+/// Finds the block a control statement opens, following the C's `L` and `M`
+/// labels, and records it as the current break destination.
+fn push_break_destination(ptr: *ThreadLocal_links, cur: *?*Prim) void {
+    assert(ptr.n >= 0);
+    assert(cur.* != null);
+    var at_do = mymatch(cur.*, "do");
+    while (true) {
+        if (at_do) {
+            _ = next(cur);
+            while (mytype(cur.*, "cmnt")) _ = next(cur);
+        } else {
+            _ = next(cur);
+            while (!mymatch(cur.*, "(")) _ = next(cur);
+            cur.* = cur.*.?.jmp;
+            _ = next(cur);
+            while (mytype(cur.*, "cmnt")) _ = next(cur);
+        }
+        if (mymatch(cur.*, "{") and cur.*.?.jmp != null) {
+            assert(ptr.n < @as(c_int, @intCast(ptr.remem.len)));
+            ptr.remem[@intCast(ptr.n)] = ptr.breakdest;
+            ptr.breakdest = cur.*.?.jmp.?.nxt;
+            ptr.n += 1;
+            break;
+        }
+        if (mymatch(cur.*, "for") or mymatch(cur.*, "while") or
+            mymatch(cur.*, "switch") or mymatch(cur.*, "if"))
+        {
+            at_do = false;
+            continue;
+        }
+        if (mymatch(cur.*, "do")) {
+            at_do = true;
+            continue;
+        }
+        break;
+    }
+}
+
+/// Binds one `break` to the enclosing break destination, counting agreement
+/// with an earlier binding the way the C self-test does.
+fn mark_break(ptr: *ThreadLocal_links, keyword: ?*Prim, from: ?*Prim) void {
+    assert(keyword != null);
+    assert(from != null);
+    if (ptr.breakdest.?.seq != from.?.seq) {
+        if (keyword.?.bound != null) {
+            if (keyword.?.bound != ptr.breakdest) {
+                ptr.bad_cnt += 1;
+            } else {
+                ptr.good_cnt += 1;
+            }
+        }
+        keyword.?.bound = ptr.breakdest;
+    } else if (verbose != 0) {
+        _ = printf("%s:%d: invalid break statement?\n", cstr(keyword.?.fnm), keyword.?.lnr);
+    }
+}
+
+/// Reports the C's nesting and self-test counters for one range walk.
+fn report_break_counts(ptr: *ThreadLocal_links) void {
+    assert(ptr.n >= 0);
+    assert(ptr.bad_cnt >= 0);
+    if (ptr.n != 0) _ = printf("cobra: internal error, nesting: n=%d\n", ptr.n);
+    if (verbose != 0 and ptr.bad_cnt != 0) {
+        _ = printf("bad cnt: %d, good cnt %d\n", ptr.bad_cnt, ptr.good_cnt);
+    }
+}
+
 fn break_links_range(from: ?*Prim, upto: ?*Prim, cid: c_int) void {
+    assert(from != null);
+    assert(upto != null);
+    assert(cid >= 0);
     const ptr = &thr.?[@intCast(cid)];
     ptr.breakdest = from;
     ptr.remem[0] = from;
@@ -227,84 +327,23 @@ fn break_links_range(from: ?*Prim, upto: ?*Prim, cid: c_int) void {
     var mycur = from;
     while (next(&mycur) != null and mycur.?.seq <= upto.?.seq) {
         if (mymatch(mycur, "}")) {
-            if (mycur.?.nxt == ptr.breakdest) {
-                if (ptr.n > 0) {
-                    ptr.n -= 1;
-                    ptr.breakdest = ptr.remem[@intCast(ptr.n)];
-                } else {
-                    ptr.breakdest = from;
-                }
-            }
-            if (mycur.?.curly == 0) {
-                ptr.n = 0;
-                ptr.breakdest = from;
-                ptr.remem[0] = ptr.breakdest;
-            }
+            pop_break_destination(ptr, mycur, from);
             continue;
         }
         if (!mytype(mycur, "key")) continue;
-        if (mymatch(mycur, "while")) {
-            var b = mycur.?.nxt;
-            while (!mymatch(b, "(")) b = b.?.nxt;
-            b = b.?.jmp;
-            if (b != null and mymatch(b.?.nxt, ";")) continue;
-        }
+        if (mymatch(mycur, "while") and is_do_while_tail(mycur)) continue;
         if (mymatch(mycur, "for") or mymatch(mycur, "while") or
             mymatch(mycur, "switch") or mymatch(mycur, "do"))
         {
-            // C's `L` label starts at a control statement; `M` starts at `do`.
-            var at_do = mymatch(mycur, "do");
-            while (true) {
-                if (at_do) {
-                    _ = next(&mycur);
-                    while (mytype(mycur, "cmnt")) _ = next(&mycur);
-                } else {
-                    _ = next(&mycur);
-                    while (!mymatch(mycur, "(")) _ = next(&mycur);
-                    mycur = mycur.?.jmp;
-                    _ = next(&mycur);
-                    while (mytype(mycur, "cmnt")) _ = next(&mycur);
-                }
-                if (mymatch(mycur, "{") and mycur.?.jmp != null) {
-                    ptr.remem[@intCast(ptr.n)] = ptr.breakdest;
-                    ptr.breakdest = mycur.?.jmp.?.nxt;
-                    ptr.n += 1;
-                    break;
-                }
-                if (mymatch(mycur, "for") or mymatch(mycur, "while") or
-                    mymatch(mycur, "switch") or mymatch(mycur, "if"))
-                {
-                    at_do = false;
-                    continue;
-                }
-                if (mymatch(mycur, "do")) {
-                    at_do = true;
-                    continue;
-                }
-                break;
-            }
+            push_break_destination(ptr, &mycur);
             continue;
         }
         if (mymatch(mycur, "break")) {
-            if (ptr.breakdest.?.seq != from.?.seq) {
-                if (mycur.?.bound != null) {
-                    if (mycur.?.bound != ptr.breakdest) {
-                        ptr.bad_cnt += 1;
-                    } else {
-                        ptr.good_cnt += 1;
-                    }
-                }
-                mycur.?.bound = ptr.breakdest;
-            } else if (verbose != 0) {
-                _ = printf("%s:%d: invalid break statement?\n", cstr(mycur.?.fnm), mycur.?.lnr);
-            }
+            mark_break(ptr, mycur, from);
             continue;
         }
     }
-    if (ptr.n != 0) _ = printf("cobra: internal error, nesting: n=%d\n", ptr.n);
-    if (verbose != 0 and ptr.bad_cnt != 0) {
-        _ = printf("bad cnt: %d, good cnt %d\n", ptr.bad_cnt, ptr.good_cnt);
-    }
+    report_break_counts(ptr);
 }
 
 fn goto_links_range(from: ?*Prim, upto: ?*Prim, cid: c_int) void {
