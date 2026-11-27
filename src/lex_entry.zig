@@ -15,12 +15,16 @@
 //! module for its side effect, and referencing the exports here makes their
 //! `pub export` declarations part of the compilation.
 
+const std = @import("std");
+const assert = std.debug.assert;
+
 pub const lex = @import("lex/lex.zig");
 pub const engine = @import("lex/engine.zig");
 
 /// Installs the profile immediately. The tests use this; the engine names a
 /// resolver instead, because its flags are parsed after `main` starts.
 pub fn install(profile: @import("zibra_profile").Profile) void {
+    assert(profile.table_count <= profile.tables.len);
     @import("zibra_profile").install(profile);
 }
 
@@ -28,6 +32,7 @@ pub fn install(profile: @import("zibra_profile").Profile) void {
 /// runs once, on the first token; the caller owns the data it returns
 /// (`src/lang/engine_map.zig`).
 pub fn resolve_with(resolver: *const fn () @import("zibra_profile").Profile) void {
+    assert(@intFromPtr(resolver) != 0);
     @import("zibra_profile").set_resolver(resolver);
 }
 

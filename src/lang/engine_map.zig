@@ -88,6 +88,7 @@ pub const Map = struct {
 /// Position of a descriptor in `registry.all` by name; refuses to build for a
 /// name the registry does not know.
 pub fn index_of(comptime name: []const u8) usize {
+    assert(name.len > 0);
     return comptime blk: {
         for (&registry.all, 0..) |*candidate, position| {
             if (std.mem.eql(u8, candidate.name, name)) break :blk position;

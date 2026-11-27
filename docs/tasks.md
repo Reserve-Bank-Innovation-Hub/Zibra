@@ -116,7 +116,12 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
 - [x] **Performance gate corrected** to per-unit own-symbol cost plus byte-identical behaviour;
       whole-program Ir is recorded as information only (`docs/evidence/rewrite-plan-v2.md` §Gate,
       `docs/perf/results.md` 2026-11-27 entries)
-- [ ] **P6** remaining streams: lexer (`lex/`, running), parser, evaluation, regex, analyses,
+- [x] **P6 (stream 2)** `src/lex/` replaces `cobra_lex.c`: five exported symbols
+      identical (`c_lex`, `t_lex`, `line`, `add_eof`, `zibra_lex_ticks`), differential
+      suite and replay 56/56 × four targets pass, `Ir` 181.0 M → 96.8 M on the corpus
+      (lexer frame 55.1 M → 8.0 M inlined). The generated `cobra_lex` unit is no longer
+      linked. Recorded in `docs/stream2.md`
+- [ ] **P6** remaining streams: parser, evaluation, regex, analyses,
       output, workers, library/CLI (see `docs/evidence/rewrite-plan-v2.md` §Workstreams)
 - [x] **P7** final byte-identical parity sweep on the restructured tree: 15/15 gate steps pass
       (`test-replay` 56/56 × four targets, `test`, `apps`, `distribution`, `editors`, `test-src` 80/80,
