@@ -48,6 +48,53 @@ Derived from reading the TigerBeetle tree (`git clone --depth 1`,
 `/tmp/opencode/tigerbeetle`) and its `docs/TIGER_STYLE.md`, plus measurements
 taken on our own sources.
 
+## Does this plan still follow TigerBeetle and Tiger Style?
+
+Checked rule by rule against `TIGER_STYLE.md` and the TigerBeetle tree, after the
+2026-11-27 rework:
+
+**Held unchanged**
+
+| Principle | Where the plan keeps it |
+|---|---|
+| One concept per module, small modules, companion tests | §Module tree, every `foo.zig` + `foo_tests.zig`, ≤400 lines per module |
+| Types in one root file, entry in a subdirectory | `zibra.zig` root, `zibra/main.zig` entry (now `src/zibra.zig`, `main.zig`) |
+| All limits in one place, knobs in one struct | `src/constants.zig` with comptime relationship asserts, `src/config.zig` |
+| No allocation after startup | `src/static_allocator.zig` + pools; gate 3 asserts that growth after lock panics |
+| Exhaustion is a handled error, never a crash | `pool.acquire() orelse return error.OutOf*` |
+| Prose that explains *why* | rationale header in every module (stream 1a complied) |
+| No goto, no recursion, ≤70-line functions, ≤100 columns, snake_case, two assertions per function on average | gate 2, measured per stream by `tools/tiger_style_scan.zig` |
+| Behaviour is the contract | gate 4: the differential suite against `reference/upstream/**` |
+
+**Weakened by the 2026-11-27 rework, and how it is repaired**
+
+1. The 0.87× line target was withdrawn, which risks abandoning TigerBeetle's
+   "the rewrite must be smaller and clearer" rule. Replacement that is measurable
+   per module: **no duplicated shared declarations** (the prelude lives in exactly
+   one file), **one owner per concept**, ≤400 lines per module, and ratio reported
+   per module against the C function it replaces — a module above 2× must say
+   which shared layer is missing rather than be accepted silently.
+2. Stream 1a needed a chunked pool because `std.bit_set.Integer` is `u16`-sized.
+   TigerBeetle would use a fixed array, so the plan's preference is
+   `std.bit_set.Static` (fixed words, comptime size) with the chunked helper kept
+   only where a capacity exceeds that array — not the other way round.
+
+**Still missing from the plan, added here as rules**
+
+| Principle | Rule for the streams |
+|---|---|
+| Determinism | every stream must produce byte-identical output for a given input, independent of thread count; the differential suite and `-N1`/`-N4` equality are part of gate 4 |
+| Control plane / data plane | batching is explicit: the lexer and worker streams state their batch size and why; assertions live in the control plane, hot loops carry none |
+| Ownership and aliasing | stream 0.5 must state, for every borrowed slice, who owns it and for how long; no module may introduce a second owner |
+| No spinning, signal instead | worker streams use the parked futex queue in `src/workers/pool.zig`; `yield`/spin loops are rejected in review |
+
+**Deviated by design (stated, not hidden)**
+
+- The CLI compatibility layer (`main.zig` flag table) exists only because Cobra's
+  option spelling is a contract; TigerBeetle has no such layer.
+- The `@export`-seam adapters exist because the generated engine is retained as
+  the parity oracle; TigerBeetle has no generated fallback.
+
 ## Review 2026-11-27, after stream 1a — what the plan got wrong
 
 Stream 1a landed (`src/token/{token,token_pool}.zig`, `src/pattern/{pattern,pattern_pool}.zig`,
