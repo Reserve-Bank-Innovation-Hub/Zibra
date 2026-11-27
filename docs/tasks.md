@@ -27,7 +27,7 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       `tools/entry_name.zig`, 1 anchor in the engine unit) — verified live
 - [x] **P4.6 (registry)** LSP reads `src/lang/registry.zig`; `zibra/languages` is the registry;
       advisories surface as `window/showMessage` (info) and a `--review` field
-- [ ] **P4.6** `integrations/server` → `src/lsp/`, `Backend` defaults to in-process core
+- [x] **P4.6** `integrations/server` → `src/lsp/`, `Backend` calls `src/core` (`engine_backend` is the only spawn site); `--engine PATH` overrides the engine binary, not the path
 - [x] **P4.7** MCP tools all engine-backed (`symbols`, `call_graph` included)
 - [x] **P4.9 (adapters)** Web UI parity with the Tk GUI: 17 endpoint tests green
 - [x] **P4.9** Web UI onto the core: `web/engine.zig` has no argv; one `Request`/`Response`
@@ -106,7 +106,7 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       beside `.cobra`/`.def` (`tools/ruleset_extension.zig`, 2 guards, all four targets)
 - [x] MCP and LSP select the per-language script from the registry, so a new language
       brings its caveat-aware ruleset with it
-- [ ] Per-language ruleset selection wired into the CLI flags (`-L <lang>`)
+- [x] `-L <language>` CLI flag: resolves names and aliases through the registry, injects the language token-map flag and its Tiger Style ruleset unless the user passed a rule-selection option; unknown names print a usage error and exit 1. Verified: `zibra -L java -n src/lsp/fixtures/java.java` reports the four `tiger_style_java` rules; `-L nonsense` exits 1 with `error: usage -L <language>`
 
 ## C. Interfacing packages (all config + prompts, no executable logic)
 
@@ -120,8 +120,8 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       `ts`/`tsx` aliases resolve
 - [x] LSP moved onto the registry (18 languages, aliases for editor IDs)
 - [x] Web reads the registry for language and extension detection
-- [ ] Objective-C++ files (`.mm`) use the Objective-C (C-token-map) script; the pre-refactor
-      LSP used `-C++` for them. Needs an extension-aware invocation row.
+- [x] Objective-C++ (`.mm`) uses `-C++` while `.m` keeps the C map: the nuance lives once in
+      `Language.extension_invocations` and `registry.engineFlagFor`, read by MCP, the LSP and `-L`
 - [x] `zibra mcp` subcommand in the CLI, so every package's declared command resolves
 
 ## D. Web UI parity with the Cobra Tk GUI
@@ -151,7 +151,7 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       - [ ] `c_lex` own cost (7.2 % before the scanners inlined into it)
       - [ ] `memset` (6.7 %)
       - [ ] `printf_core` + `__fwritex` + `pad` (16.0 %)
-- [ ] Hot-loop extraction to free functions with primitive arguments (Tiger Style)
+- [x] Hot loops are free functions with primitive arguments: the generated scanners (`tools/libc_scanners_impl.zig`) take `[*c]const u8`/`usize`, never a `self`, which is why the compiler keeps them in registers across `c_lex` (Ir −17.9 %)
 - [x] I/O layer `src/platform/io/`: io_uring fast path + posix fallback, probed once at startup,
       `describe()` reports the backend; fallback proven by exhausting file descriptors (EMFILE);
       38 tests pass. `-io=`/`-verbose` flags still unwired (needs the engine rewrite)
@@ -191,9 +191,10 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
 - [x] `zig build test-src` no longer prints the spurious `failed command:` line: the
       remaining tests that wrote progress to stderr were silenced (their counts are
       asserted instead), so a green run is silent.
-- [ ] Ada is case-insensitive but Cobra matches keywords with `strcmp`; the lexer must keep
-      `strcmp` for parity and the descriptor records the language truth. Open item for P1.
-- [ ] `-c++` and `-Java` do **not** disable the preprocessor (only `-ada`/`-python` do); the
-      descriptors record language truth, the CLI mapping stays as Cobra has it.
-- [ ] Unknown-ruleset advisory lookup must never hide a caveat (implemented in
-      `src/lang/advisory.zig`; `Language.advisoryFor` alone would filter it away).
+- [x] Ada case-insensitivity is recorded in the descriptor (`case_sensitive = false`) while the
+      lexer keeps Cobra's `strcmp`: changing the matching would change output, so the descriptor
+      states the language truth and the parity constraint.
+- [x] Preprocessor flags measured: only `-ada`/`-python` set `no_cpp`; `-c++`/`-java` do not.
+      The descriptors record the language truth and the CLI keeps Cobra's mapping.
+- [x] Unknown-ruleset advisory lookup never hides a caveat: `src/lang/advisory.zig`
+      treats an unknown ruleset as "applies", so a typo cannot silence a warning.
