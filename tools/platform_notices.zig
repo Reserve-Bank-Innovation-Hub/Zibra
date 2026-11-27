@@ -29,7 +29,7 @@ const darwin_preamble =
     \\compiler for both Darwin targets and all 56 Cobra translation units.
     \\The full Apple Public Source License 2.0 accompanies this file.
     \\Header paths are relative to the compiler library directory; exact hashes
-    \\are recorded in evidence/platforms/darwin-headers.sha256.
+    \\are recorded in docs/evidence/platforms/darwin-headers.sha256.
     \\
     \\
 ;
@@ -252,9 +252,9 @@ fn write_header_outputs(
     });
     try cwd.writeFile(io, .{
         .sub_path = if (windows)
-            "evidence/platforms/windows-headers.sha256"
+            "docs/evidence/platforms/windows-headers.sha256"
         else
-            "evidence/platforms/darwin-headers.sha256",
+            "docs/evidence/platforms/darwin-headers.sha256",
         .data = header.manifest.items,
     });
     if (windows) {
@@ -344,7 +344,7 @@ fn pthread_notices(allocator: std.mem.Allocator, io: std.Io, lib: []const u8) !v
         .data = runtime.notices.items,
     });
     try cwd.writeFile(io, .{
-        .sub_path = "evidence/platforms/windows-winpthreads.sha256",
+        .sub_path = "docs/evidence/platforms/windows-winpthreads.sha256",
         .data = runtime.manifest.items,
     });
     std.debug.print("{d} pinned winpthreads source/header files, " ++

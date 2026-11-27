@@ -86,7 +86,7 @@ fn run_pair(
     return .{ .original = original, .candidate = candidate };
 }
 
-/// Writes the five evidence captures for a comparison under `evidence/diff-`.
+/// Writes the five evidence captures for a comparison under `docs/evidence/diff-`.
 fn write_evidence(name: []const u8, status: []const u8, pair: *const Pair) !void {
     assert(name.len > 0);
     const items = [_]struct { suffix: []const u8, bytes: []const u8 }{
@@ -98,7 +98,7 @@ fn write_evidence(name: []const u8, status: []const u8, pair: *const Pair) !void
     };
     assert(items.len == 5);
     for (items) |item| {
-        const path = try std.fmt.allocPrint(a, "evidence/diff-{s}.{s}", .{ name, item.suffix });
+        const path = try std.fmt.allocPrint(a, "docs/evidence/diff-{s}.{s}", .{ name, item.suffix });
         defer a.free(path);
         try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = path, .data = item.bytes });
     }
@@ -326,7 +326,7 @@ test "supplied rule programs exercise the translated parser and interpreter" {
 }
 
 test "every background checker preserves exact status stdout and stderr" {
-    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = "evidence/aux-input.txt", .data =
+    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = "docs/evidence/aux-input.txt", .data =
         \\;
         \\int global_count;
         \\void release(void *p) { free(p); }
@@ -351,7 +351,7 @@ test "every background checker preserves exact status stdout and stderr" {
         "duplicates",
     }) |name| {
         check_with(@field(paths, "reference_" ++ name), //
-            @field(paths, "candidate_" ++ name), name, &.{ "-n", "evidence/aux-input.txt" }) catch {
+            @field(paths, "candidate_" ++ name), name, &.{ "-n", "docs/evidence/aux-input.txt" }) catch {
             failures += 1;
         };
     }
@@ -367,7 +367,7 @@ test "known upstream null dereference remains a visible strict differential regr
 fn read_status(name: []const u8) ![]const u8 {
     assert(name.len <= 64 * 1024 * 1024);
     assert(name.len > 0);
-    const path = try std.fmt.allocPrint(a, "evidence/diff-{s}.status", .{name});
+    const path = try std.fmt.allocPrint(a, "docs/evidence/diff-{s}.status", .{name});
     defer a.free(path);
     return std.Io.Dir.cwd().readFileAlloc(io, path, a, .limited(4096));
 }
@@ -376,7 +376,7 @@ fn read_status(name: []const u8) ![]const u8 {
 fn read_capture(name: []const u8, suffix: []const u8) ![]const u8 {
     assert(name.len <= 64 * 1024 * 1024);
     assert(suffix.len <= 64 * 1024 * 1024);
-    const path = try std.fmt.allocPrint(a, "evidence/diff-{s}.candidate.{s}", .{ name, suffix });
+    const path = try std.fmt.allocPrint(a, "docs/evidence/diff-{s}.candidate.{s}", .{ name, suffix });
     defer a.free(path);
     return std.Io.Dir.cwd().readFileAlloc(io, path, a, .limited(1024 * 1024));
 }
@@ -442,7 +442,7 @@ fn check_capture(
 }
 
 test "auxiliary checkers execute positive graph identifier function and taint analyses" {
-    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = "evidence/aux-positive.c", .data =
+    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = "docs/evidence/aux-positive.c", .data =
         \\;
         \\int compute(int value) {
         \\    int result = 0;
@@ -453,13 +453,13 @@ test "auxiliary checkers execute positive graph identifier function and taint an
         \\int main(void) { return compute(8); }
         \\
     });
-    const wide_args_1 = &.{ "-n", "-f", "compute", "evidence/aux-positive.c" };
+    const wide_args_1 = &.{ "-n", "-f", "compute", "docs/evidence/aux-positive.c" };
     try check_with(paths.reference_cfg, paths.candidate_cfg, "cfg-positive", wide_args_1);
     // Cobra's required -f option also sets quiet mode, suppressing the DOT
     // text. The exact nonzero graph counts prove this computes the graph.
     const wide_args_2 = &.{"edges 12, nodes 13, cyclomatic complexity 1\n"};
     try require_observation("cfg-positive", &.{}, wide_args_2);
-    const wide_args_3 = &.{ "-n", "-e", "result", "-f", "compute", "evidence/aux-positive.c" };
+    const wide_args_3 = &.{ "-n", "-e", "result", "-f", "compute", "docs/evidence/aux-positive.c" };
     try check_with(paths.reference_igrep, paths.candidate_igrep, "igrep-positive", wide_args_3);
     try require_observation("igrep-positive", //
         &.{
@@ -467,13 +467,13 @@ test "auxiliary checkers execute positive graph identifier function and taint an
             "return result ;",
         }, //
         &.{});
-    const wide_args_5 = &.{ "-n", "-f", "compute", "evidence/aux-positive.c" };
+    const wide_args_5 = &.{ "-n", "-f", "compute", "docs/evidence/aux-positive.c" };
     try check_with(paths.reference_lf, paths.candidate_lf, "lf-positive", wide_args_5);
     try require_observation("lf-positive", //
         &.{ "int compute ( int value ) {", "return result ;" }, //
         //
         &.{});
-    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = "evidence/taint-positive.c", .data =
+    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = "docs/evidence/taint-positive.c", .data =
         \\int main(int argc, char **argv) {
         \\    char buffer[8];
         \\    gets(buffer);
@@ -484,7 +484,7 @@ test "auxiliary checkers execute positive graph identifier function and taint an
         \\
     });
     try check_with(paths.reference_find_taint, paths.candidate_find_taint, //
-        "taint-positive", &.{ "-n", "evidence/taint-positive.c" });
+        "taint-positive", &.{ "-n", "docs/evidence/taint-positive.c" });
     try require_observation("taint-positive", //
         &.{
             "contents of 'argv' in fopen() possibly tainted", //
@@ -548,7 +548,7 @@ const json_cases = [_]struct { name: []const u8, args: []const []const u8 }{
             "-junit", //
             "-v",
             "-f",
-            "evidence/conversion-valid.json",
+            "docs/evidence/conversion-valid.json",
         },
     },
     .{
@@ -556,14 +556,14 @@ const json_cases = [_]struct { name: []const u8, args: []const []const u8 }{
         .args = &.{
             "-sarif", //
             "-f",
-            "evidence/conversion-valid.json",
+            "docs/evidence/conversion-valid.json",
         },
     },
     .{
         .name = "convert-sarif-alternate", //
         .args = &.{
             "-sarif", "-a",                             "-base=/src/", //
-            "-f",     "evidence/conversion-valid.json",
+            "-f",     "docs/evidence/conversion-valid.json",
         },
     },
     .{
@@ -571,30 +571,30 @@ const json_cases = [_]struct { name: []const u8, args: []const []const u8 }{
         .args = &.{
             "-sarif", //
             "-f",
-            "evidence/conversion-minimal.json",
+            "docs/evidence/conversion-minimal.json",
         },
     },
-    .{ .name = "convert-malformed", .args = &.{ "-f", "evidence/conversion-malformed.json" } },
-    .{ .name = "convert-empty", .args = &.{ "-f", "evidence/conversion-empty.json" } },
-    .{ .name = "convert-missing", .args = &.{ "-f", "evidence/conversion-missing.json" } },
+    .{ .name = "convert-malformed", .args = &.{ "-f", "docs/evidence/conversion-malformed.json" } },
+    .{ .name = "convert-empty", .args = &.{ "-f", "docs/evidence/conversion-empty.json" } },
+    .{ .name = "convert-missing", .args = &.{ "-f", "docs/evidence/conversion-missing.json" } },
     .{ .name = "convert-bad-base", .args = &.{"-base=invalid"} },
 };
 
 test "JSON conversion executes JUnit SARIF alternate grouping and malformed input paths" {
     try std.Io.Dir.cwd().writeFile(io, .{
-        .sub_path = "evidence/conversion-valid.json", //
+        .sub_path = "docs/evidence/conversion-valid.json", //
         .data = json_valid,
     });
     try std.Io.Dir.cwd().writeFile(io, .{
-        .sub_path = "evidence/conversion-minimal.json", //
+        .sub_path = "docs/evidence/conversion-minimal.json", //
         .data = json_minimal,
     });
     try std.Io.Dir.cwd().writeFile(io, .{
-        .sub_path = "evidence/conversion-malformed.json", //
+        .sub_path = "docs/evidence/conversion-malformed.json", //
         .data = "{\n \"type\": \"truncated\",\n \"line\": nope\n",
     });
     try std.Io.Dir.cwd().writeFile(io, .{
-        .sub_path = "evidence/conversion-empty.json", //
+        .sub_path = "docs/evidence/conversion-empty.json", //
         .data = "",
     });
 
@@ -608,7 +608,7 @@ test "JSON conversion executes JUnit SARIF alternate grouping and malformed inpu
     }
     try std.testing.expectEqual(@as(usize, 0), failures);
     const converted = try std.Io.Dir.cwd().readFileAlloc(io, //
-        "evidence/diff-convert-sarif.candidate.stdout", a, .limited(16384));
+        "docs/evidence/diff-convert-sarif.candidate.stdout", a, .limited(16384));
     defer a.free(converted);
     try std.testing.expect(std.mem.find(u8, converted, "\"startLine\": 12") != null);
     try std.testing.expect(std.mem.find(u8, converted, "\"endLine\": 15") != null);
@@ -619,29 +619,29 @@ test "statement counter covers empty files line buffers and count limits" {
     const maximum: [255]u8 = @splat(';');
     const oversized: [256]u8 = @splat(';');
     const long_line: [4094]u8 = @splat('x');
-    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = "evidence/statements-empty.c", .data = "" });
+    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = "docs/evidence/statements-empty.c", .data = "" });
     try std.Io.Dir.cwd().writeFile(io, .{
-        .sub_path = "evidence/statements-counts.c", //
+        .sub_path = "docs/evidence/statements-counts.c", //
         .data = "none\n;\n;;\n;;;\n" ++ maximum ++ "\n",
     });
     try std.Io.Dir.cwd().writeFile(io, .{
-        .sub_path = "evidence/statements-long.c", //
+        .sub_path = "docs/evidence/statements-long.c", //
         .data = long_line ++ ";\n;;",
     });
     try std.Io.Dir.cwd().writeFile(io, .{
-        .sub_path = "evidence/statements-overflow.c", //
+        .sub_path = "docs/evidence/statements-overflow.c", //
         .data = oversized ++ "\n",
     });
     try check_with(paths.reference_stmnt_per_line, paths.candidate_stmnt_per_line, //
-        "statements-empty", &.{"evidence/statements-empty.c"});
+        "statements-empty", &.{"docs/evidence/statements-empty.c"});
     try check_with(paths.reference_stmnt_per_line, paths.candidate_stmnt_per_line, //
         "statements-counts", &.{
-            "evidence/statements-counts.c", //
-            "evidence/statements-long.c",
-            "evidence/nonexistent.c",
+            "docs/evidence/statements-counts.c", //
+            "docs/evidence/statements-long.c",
+            "docs/evidence/nonexistent.c",
         });
     try check_with(paths.reference_stmnt_per_line, paths.candidate_stmnt_per_line, //
-        "statements-overflow", &.{"evidence/statements-overflow.c"});
+        "statements-overflow", &.{"docs/evidence/statements-overflow.c"});
 }
 
 test "random generator executes under the same fixed clock" {
@@ -674,44 +674,44 @@ test "random generator executes under the same fixed clock" {
 
 test "stdin source streaming text command sessions and external preprocessing" {
     const program = "int alpha(void) { return 1; }\nint beta(void) { return 2; }\n";
-    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = "evidence/stdin-source.c", .data = program });
+    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = "docs/evidence/stdin-source.c", .data = program });
     try std.Io.Dir.cwd().writeFile(io, .{
-        .sub_path = "evidence/stdin-text.txt", //
+        .sub_path = "docs/evidence/stdin-text.txt", //
         .data = "A word and another word.\nA second paragraph.\n",
     });
     try std.Io.Dir.cwd().writeFile(io, .{
-        .sub_path = "evidence/stdin-commands.txt", //
+        .sub_path = "docs/evidence/stdin-commands.txt", //
         .data = "m return\np\nhelp\nquit\n",
     });
     try std.Io.Dir.cwd().writeFile(io, .{
-        .sub_path = "evidence/preprocessor.c", //
+        .sub_path = "docs/evidence/preprocessor.c", //
         .data = "#define RESULT(x) return (x)\nint expanded(void) { RESULT(3); }\n",
     });
     var environment = try std.testing.environ.createMap(a);
     defer environment.deinit();
-    try environment.put("ZIBRA_TEST_STDIN", "evidence/stdin-source.c");
+    try environment.put("ZIBRA_TEST_STDIN", "docs/evidence/stdin-source.c");
     try check_environment(paths.reference, paths.candidate, //
         "stdin-no-stream", &.{ "-n", "-nostream", "-c", "m return; p" }, //
         &environment);
     try check_environment(paths.reference, paths.candidate, //
         "stdin-stream", &.{ "-n", "-c", "m return; p" }, &environment);
-    try environment.put("ZIBRA_TEST_STDIN", "evidence/stdin-text.txt");
+    try environment.put("ZIBRA_TEST_STDIN", "docs/evidence/stdin-text.txt");
     try check_environment(paths.reference, paths.candidate, //
         "stdin-text", &.{ "-text", "-nostream", "-c", "m /word; p" }, //
         &environment);
-    try environment.put("ZIBRA_TEST_STDIN", "evidence/stdin-commands.txt");
+    try environment.put("ZIBRA_TEST_STDIN", "docs/evidence/stdin-commands.txt");
     try check_session_with_ticks_help(paths.reference, //
-        paths.candidate, &.{ "-n", "evidence/stdin-source.c" }, //
+        paths.candidate, &.{ "-n", "docs/evidence/stdin-source.c" }, //
         &environment);
-    const cpp_args = &.{ "-cpp", "-c", "m return; p", "evidence/preprocessor.c" };
+    const cpp_args = &.{ "-cpp", "-c", "m return; p", "docs/evidence/preprocessor.c" };
     try check("external-preprocessor", cpp_args);
     const output = try std.Io.Dir.cwd().readFileAlloc(io, //
-        "evidence/diff-external-preprocessor.candidate.stdout", //
+        "docs/evidence/diff-external-preprocessor.candidate.stdout", //
         a, .limited(65536));
     defer a.free(output);
     try std.testing.expect(std.mem.find(u8, output, "return ( 3 )") != null);
     const retained = try std.Io.Dir.cwd().readFileAlloc(io, //
-        "evidence/stdin-source.c", a, .limited(4096));
+        "docs/evidence/stdin-source.c", a, .limited(4096));
     defer a.free(retained);
     try std.testing.expectEqualStrings(program, retained);
 }
@@ -954,7 +954,7 @@ test "boundary source lexing language selection and token classification" {
     };
     var failures: usize = 0;
     for (cases) |case| {
-        const path = try std.fmt.allocPrint(a, "evidence/boundary-source-{s}.txt", .{case.name});
+        const path = try std.fmt.allocPrint(a, "docs/evidence/boundary-source-{s}.txt", .{case.name});
         defer a.free(path);
         try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = path, .data = case.bytes });
         const name = try std.fmt.allocPrint(a, "boundary-lex-{s}", .{case.name});
@@ -989,7 +989,7 @@ test "boundary lexer EOF pushback signed bytes and read-buffer edges" {
         .{ .name = "boundary-8193", .bytes = "#" ++ padding_8191 ++ "\nend\n" },
     };
     for (cases) |case| {
-        const path = try std.fmt.allocPrint(a, "evidence/boundary-python-{s}.txt", .{case.name});
+        const path = try std.fmt.allocPrint(a, "docs/evidence/boundary-python-{s}.txt", .{case.name});
         defer a.free(path);
         try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = path, .data = case.bytes });
         const name = try std.fmt.allocPrint(a, "boundary-python-{s}", .{case.name});
@@ -1007,37 +1007,37 @@ test "boundary lexer EOF pushback signed bytes and read-buffer edges" {
 }
 
 test "boundary file lists token flags and paths containing spaces" {
-    const first = "evidence/boundary path café.c";
-    const second = "evidence/boundary-second.c";
+    const first = "docs/evidence/boundary path café.c";
+    const second = "docs/evidence/boundary-second.c";
     try std.Io.Dir.cwd().writeFile(io, .{
         .sub_path = first, //
         .data = "typedef int Number;\nconst Number first_value = 1;\n",
     });
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = second, .data = "int second_value = 2;\n" });
     try std.Io.Dir.cwd().writeFile(io, .{
-        .sub_path = "evidence/boundary-files.txt", //
+        .sub_path = "docs/evidence/boundary-files.txt", //
         .data = second ++ "\n" ++ second ++ "\n",
     });
     try std.Io.Dir.cwd().writeFile(io, .{
-        .sub_path = "evidence/boundary-files-empty.txt", //
+        .sub_path = "docs/evidence/boundary-files-empty.txt", //
         .data = "",
     });
     try check("boundary-path-spaces", &.{ "-n", "-tok", first });
     try require_outcome("boundary-path-spaces", .{ .exited = 0 }, null, null);
     try require_observation("boundary-path-spaces", //
         &.{ "first_value", "boundary path café.c" }, &.{});
-    const wide_args_16 = &.{ "-n", "-F", "evidence/boundary-files.txt", "-c", "m /value; p" };
+    const wide_args_16 = &.{ "-n", "-F", "docs/evidence/boundary-files.txt", "-c", "m /value; p" };
     try check("boundary-file-list", wide_args_16);
     try require_outcome("boundary-file-list", .{ .exited = 0 }, null, null);
     try require_observation("boundary-file-list", &.{"second_value"}, &.{});
-    const wide_args_17 = &.{ "-n", "-F", "evidence/boundary-files-empty.txt", "-c", "m int; p" };
+    const wide_args_17 = &.{ "-n", "-F", "docs/evidence/boundary-files-empty.txt", "-c", "m int; p" };
     try check("boundary-file-list-empty", wide_args_17);
-    const wide_args_18 = &.{ "-n", "-F", "evidence/boundary-files-missing.txt", "-c", "m int; p" };
+    const wide_args_18 = &.{ "-n", "-F", "docs/evidence/boundary-files-missing.txt", "-c", "m int; p" };
     try check("boundary-file-list-missing", wide_args_18);
     try require_outcome("boundary-file-list-empty", //
-        .{ .exited = 1 }, "", "cobra: error reading 'evidence/boundary-files-empty.txt'\n");
+        .{ .exited = 1 }, "", "cobra: error reading 'docs/evidence/boundary-files-empty.txt'\n");
     try require_outcome("boundary-file-list-missing", //
-        .{ .exited = 1 }, "", "cobra: error reading 'evidence/boundary-files-missing.txt'\n");
+        .{ .exited = 1 }, "", "cobra: error reading 'docs/evidence/boundary-files-missing.txt'\n");
     for ([_][]const u8{ "-eof", "-eol", "-notypes", "-notypedefs", "-noqualifiers" }) |flag| {
         const name = try std.fmt.allocPrint(a, "boundary-token{s}", .{flag});
         defer a.free(name);
@@ -1076,7 +1076,7 @@ test "boundary typedef scope byte limits" {
         defer a.free(bytes);
         const name = try std.fmt.allocPrint(a, "boundary-typedef-depth-{d}", .{depth + 1});
         defer a.free(name);
-        const path = try std.fmt.allocPrint(a, "evidence/{s}.c", .{name});
+        const path = try std.fmt.allocPrint(a, "docs/evidence/{s}.c", .{name});
         defer a.free(path);
         try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = path, .data = bytes });
         try check(name, &.{ "-n", "-tok", path });
@@ -1370,55 +1370,55 @@ const mode_cases = [_]struct {
 }{
     .{
         .name = "mode-pattern",
-        .args = &.{ "-n", "-pe", "alpha", "evidence/cli-mode-source.c" }, //
+        .args = &.{ "-n", "-pe", "alpha", "docs/evidence/cli-mode-source.c" }, //
         .term = .{ .exited = 0 },
         .fragments = &.{ "2 patterns matched", "2 of 2 patterns printed" },
     },
     .{
         .name = "mode-insensitive",
-        .args = &.{ "-n", "-i", "-pe", "alpha", "evidence/cli-mode-source.c" }, //
+        .args = &.{ "-n", "-i", "-pe", "alpha", "docs/evidence/cli-mode-source.c" }, //
         .term = .{ .exited = 0 },
         .fragments = &.{ "4 patterns matched", "4 of 4 patterns printed" },
     },
     .{
         .name = "mode-grep-hit",
-        .args = &.{ "-n", "-tgrep", "-pe", "alpha", "evidence/cli-mode-source.c" }, //
+        .args = &.{ "-n", "-tgrep", "-pe", "alpha", "docs/evidence/cli-mode-source.c" }, //
         .term = .{ .exited = 0 },
         .fragments = &.{ "2 patterns matched", "2 of 2 patterns printed" },
     },
     .{
         .name = "mode-grep-miss",
-        .args = &.{ "-n", "-tgrep", "-pe", "missing", "evidence/cli-mode-source.c" }, //
+        .args = &.{ "-n", "-tgrep", "-pe", "missing", "docs/evidence/cli-mode-source.c" }, //
         .term = .{ .exited = 1 },
         .stdout = "0 patterns matched\n",
     },
     .{
         .name = "mode-grep-insensitive",
-        .args = &.{ "-n", "-tgrep", "-i", "-pe", "alpha", "evidence/cli-mode-source.c" }, //
+        .args = &.{ "-n", "-tgrep", "-i", "-pe", "alpha", "docs/evidence/cli-mode-source.c" }, //
         .term = .{ .exited = 0 },
         .fragments = &.{ "4 patterns matched", "4 of 4 patterns printed" },
     },
     .{
         .name = "mode-quiet",
-        .args = &.{ "-n", "-quiet", "-pe", "alpha", "evidence/cli-mode-source.c" }, //
+        .args = &.{ "-n", "-quiet", "-pe", "alpha", "docs/evidence/cli-mode-source.c" }, //
         .term = .{ .exited = 0 },
         .fragments = &.{"2 of 2 patterns printed"},
     },
     .{
         .name = "mode-terse",
-        .args = &.{ "-n", "-terse", "-pe", "alpha", "evidence/cli-mode-source.c" }, //
+        .args = &.{ "-n", "-terse", "-pe", "alpha", "docs/evidence/cli-mode-source.c" }, //
         .term = .{ .exited = 0 },
         .fragments = &.{ "2 of 2 patterns printed", "int ALPHA = 2;" },
     },
     .{
         .name = "mode-unnumbered",
-        .args = &.{ "-n", "-u", "-pe", "alpha", "evidence/cli-mode-source.c" }, //
+        .args = &.{ "-n", "-u", "-pe", "alpha", "docs/evidence/cli-mode-source.c" }, //
         .term = .{ .exited = 0 },
         .fragments = &.{ "2 patterns matched", "int alpha = 1;" },
     },
     .{
         .name = "mode-scrub",
-        .args = &.{ "-n", "-scrub", "-pe", "alpha", "evidence/cli-mode-source.c" }, //
+        .args = &.{ "-n", "-scrub", "-pe", "alpha", "docs/evidence/cli-mode-source.c" }, //
         .term = .{ .exited = 0 },
         .fragments = &.{ "2 patterns matched", "cobra00001 <Med>", "cobra00002 <Med>" },
     },
@@ -1426,7 +1426,7 @@ const mode_cases = [_]struct {
         .name = "mode-var",
         .args = &.{
             "-n", "-var",                   "TARGET=alpha", //
-            "-f", "evidence/cli-var.cobra", "evidence/cli-mode-source.c",
+            "-f", "docs/evidence/cli-var.cobra", "docs/evidence/cli-mode-source.c",
         }, //
         .term = .{ .exited = 0 },
         .fragments = &.{ "alpha = 1", "return alpha + ALPHA" },
@@ -1435,8 +1435,8 @@ const mode_cases = [_]struct {
         .name = "mode-var-override-hit",
         .args = &.{
             "-n", "-var", "TARGET=missing", //
-            "-var",                       "TARGET=alpha", "-f", "evidence/cli-var.cobra", //
-            "evidence/cli-mode-source.c",
+            "-var",                       "TARGET=alpha", "-f", "docs/evidence/cli-var.cobra", //
+            "docs/evidence/cli-mode-source.c",
         }, //
         .term = .{ .exited = 0 },
         .fragments = &.{ "alpha = 1", "return alpha + ALPHA" },
@@ -1445,8 +1445,8 @@ const mode_cases = [_]struct {
         .name = "mode-var-override-miss",
         .args = &.{
             "-n", "-var", "TARGET=alpha", //
-            "-var",                       "TARGET=missing", "-f", "evidence/cli-var.cobra", //
-            "evidence/cli-mode-source.c",
+            "-var",                       "TARGET=missing", "-f", "docs/evidence/cli-var.cobra", //
+            "docs/evidence/cli-mode-source.c",
         }, //
         .term = .{ .exited = 0 },
         .stdout = "",
@@ -1455,7 +1455,7 @@ const mode_cases = [_]struct {
         .name = "mode-var-empty",
         .args = &.{
             "-n", "-var",                   "TARGET=", //
-            "-f", "evidence/cli-var.cobra", "evidence/cli-mode-source.c",
+            "-f", "docs/evidence/cli-var.cobra", "docs/evidence/cli-mode-source.c",
         }, //
         .term = .{ .exited = 0 },
         .stdout = "",
@@ -1465,7 +1465,7 @@ const mode_cases = [_]struct {
         .name = "mode-var-malformed",
         .args = &.{
             "-n", "-var",                   "TARGET", //
-            "-f", "evidence/cli-var.cobra", "evidence/cli-mode-source.c",
+            "-f", "docs/evidence/cli-var.cobra", "docs/evidence/cli-mode-source.c",
         }, //
         .term = .{ .exited = 1 },
         .stdout = "",
@@ -1477,8 +1477,8 @@ test "mode-extension option combinations preserve parser substitution and grep s
     const source = "int alpha = 1;\nint ALPHA = 2;\nint beta = 3;\nint " ++
         "main(void) { return alpha + ALPHA; }\n";
     const rule = "requires 5.0\n\ndef ShowToken()\n  m TARGET;\n  p;\nend\n\nShowToken()\n";
-    const source_path = "evidence/cli-mode-source.c";
-    const rule_path = "evidence/cli-var.cobra";
+    const source_path = "docs/evidence/cli-mode-source.c";
+    const rule_path = "docs/evidence/cli-var.cobra";
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = source_path, .data = source });
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = rule_path, .data = rule });
     var failures: usize = 0;
@@ -1499,7 +1499,7 @@ test "mode-extension streaming input preserves exact limits" {
     defer stream_source.deinit();
     for (0..128) |index|
         try stream_source.writer.print("int alpha_{d} = {d};\n", .{ index, index });
-    const stream_path = "evidence/cli-stream-source.c";
+    const stream_path = "docs/evidence/cli-stream-source.c";
     try std.Io.Dir.cwd().writeFile(io, .{
         .sub_path = stream_path, //
         .data = stream_source.written(),
@@ -1543,8 +1543,8 @@ test "mode-extension streaming input preserves exact limits" {
 }
 
 test "mode-extension cross-block and cross-global preserve exact observations" {
-    const left_path = "evidence/cli-cross-left.c";
-    const right_path = "evidence/cli-cross-right.c";
+    const left_path = "docs/evidence/cli-cross-left.c";
+    const right_path = "docs/evidence/cli-cross-right.c";
     const left_source = "int alpha\n";
     const right_source = "beta;\n";
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = left_path, .data = left_source });
@@ -1552,7 +1552,7 @@ test "mode-extension cross-block and cross-global preserve exact observations" {
     try check("mode-cross-blocked", &.{ "-n", "-eof", "-pe", "alpha beta", left_path, right_path });
     try require_outcome("mode-cross-blocked", .{ .exited = 0 }, "0 patterns matched\n", null);
     const crossing = "1 pattern " ++
-        "matched\nevidence/cli-cross-left.c:1..evidence/cli-c" ++
+        "matched\ndocs/evidence/cli-cross-left.c:1..docs/evidence/cli-c" ++
         "ross-right.c:1\n     1  int alpha\n1 of 1 patterns " ++
         "printed\n";
     try check("mode-cross-global", &.{
@@ -1576,10 +1576,10 @@ test "mode-extension cross-block and cross-global preserve exact observations" {
 }
 
 test "mode-extension seed files preserve exact import and absence behavior" {
-    const source_path = "evidence/cli-mode-source.c";
-    const seed_path = "evidence/cli-seed.json";
+    const source_path = "docs/evidence/cli-mode-source.c";
+    const seed_path = "docs/evidence/cli-seed.json";
     const seed = "[\n  { \"type\": \"Seed\",\n    \"file\": " ++
-        "\"evidence/cli-mode-source.c\",\n    \"line\": 1,\n  " ++
+        "\"docs/evidence/cli-mode-source.c\",\n    \"line\": 1,\n  " ++
         "  \"cobra\": \"1 1 1\" }\n]\n";
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = seed_path, .data = seed });
     try check("mode-seed-absent", &.{ "-n", "-c", "ps list Seed", source_path });
@@ -1588,18 +1588,18 @@ test "mode-extension seed files preserve exact import and absence behavior" {
     try require_outcome("mode-seed-valid", .{ .exited = 0 }, "Seed, 1 patterns\n", null);
     try check("mode-seed-missing", &.{
         "-n", //
-        "-seed",     "evidence/cli-seed-missing.json", //
+        "-seed",     "docs/evidence/cli-seed-missing.json", //
         "-c",        "ps list Seed",
         source_path,
     });
     try require_outcome("mode-seed-missing", .{ .exited = 0 }, //
-        "", "cannot find file 'evidence/cli-seed-missing.json'");
+        "", "cannot find file 'docs/evidence/cli-seed-missing.json'");
     const seed_after = try std.Io.Dir.cwd().readFileAlloc(io, seed_path, a, .limited(4096));
     defer a.free(seed_after);
     try std.testing.expectEqualStrings(seed, seed_after);
-    const include_dir = "evidence/cli-includes";
+    const include_dir = "docs/evidence/cli-includes";
     const header_path = include_dir ++ "/selected.h";
-    const preproc_path = "evidence/cli-preproc.c";
+    const preproc_path = "docs/evidence/cli-preproc.c";
     const header = "#if FEATURE\n#define SELECTED " ++
         "enabled\n#else\n#define SELECTED disabled\n#endif\n";
     const preproc_source = "#include \"selected.h\"\nint SELECTED(void) { return 7; }\n";
@@ -1608,7 +1608,7 @@ test "mode-extension seed files preserve exact import and absence behavior" {
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = preproc_path, .data = preproc_source });
     try check("mode-preproc-defined", &.{
         "-cpp=clang", //
-        "-Ievidence/cli-includes", "-DFEATURE=1", //
+        "-Idocs/evidence/cli-includes", "-DFEATURE=1", //
         "-c",                      "m enabled; p",
         preproc_path,
     });
@@ -1618,7 +1618,7 @@ test "mode-extension seed files preserve exact import and absence behavior" {
         &.{ "enabled ( void )", "return 7" }, &.{"setting preprocessor to 'clang'"});
     try check("mode-preproc-undefined", &.{
         "-cpp=clang", //
-        "-Ievidence/cli-includes", "-DFEATURE=1", //
+        "-Idocs/evidence/cli-includes", "-DFEATURE=1", //
         "-UFEATURE",               "-c",
         "m disabled; p",           preproc_path,
     });
@@ -1628,7 +1628,7 @@ test "mode-extension seed files preserve exact import and absence behavior" {
         &.{ "disabled ( void )", "return 7" }, &.{"setting preprocessor to 'clang'"});
     try check("mode-preproc-undefined-miss", //
         &.{
-            "-cpp=clang", "-Ievidence/cli-includes", //
+            "-cpp=clang", "-Idocs/evidence/cli-includes", //
             "-DFEATURE=1", "-UFEATURE", "-c", "m enabled; p", //
             preproc_path,
         });
@@ -1643,19 +1643,19 @@ test "mode-extension seed files preserve exact import and absence behavior" {
 }
 
 test "mode-extension recursive matching and sources remain unchanged" {
-    const source_path = "evidence/cli-mode-source.c";
-    const rule_path = "evidence/cli-var.cobra";
+    const source_path = "docs/evidence/cli-mode-source.c";
+    const rule_path = "docs/evidence/cli-var.cobra";
     const source = "int alpha = 1;\nint ALPHA = 2;\nint beta = 3;\nint " ++
         "main(void) { return alpha + ALPHA; }\n";
     const rule = "requires 5.0\n\ndef ShowToken()\n  m TARGET;\n  p;\nend\n\nShowToken()\n";
-    const recursive_path = "evidence/cli-recursive-fixture.c";
+    const recursive_path = "docs/evidence/cli-recursive-fixture.c";
     const recursive_source = "int recurse_fixture(void) { return 7; }\n";
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = recursive_path, .data = recursive_source });
     const wide_args_29 = &.{ "-n", "-recursive", "cli-recursive-fixture.c", "-pe", "return" };
     try check("mode-recursive", wide_args_29);
     try require_outcome("mode-recursive", .{ .exited = 0 }, //
         "1 pattern " ++
-            "matched\n./evidence/cli-recursive-fixture.c:1..1\n   " ++
+            "matched\n./docs/evidence/cli-recursive-fixture.c:1..1\n   " ++
             "  1  int recurse_fixture(void) { return 7; }\n1 of 1 " ++
             "patterns printed\n", //
         null);
@@ -1713,22 +1713,22 @@ fn write_evidence_file(name: []const u8, data: []const u8) !void {
 
 test "zibra-extension ticks on and off leave input without lone ticks unchanged" {
     const queries = "pe hit: @ident ( .* ) {\nps json hit\n" ++ extension_tokens;
-    try write_evidence_file("evidence/extension-plain.cobra", queries);
-    try write_evidence_file("evidence/extension-on.cobra", "ticks on\n" ++ queries);
-    try write_evidence_file("evidence/extension-off.cobra", "ticks off\n" ++ queries);
-    try write_evidence_file("evidence/extension-chars.c",
+    try write_evidence_file("docs/evidence/extension-plain.cobra", queries);
+    try write_evidence_file("docs/evidence/extension-on.cobra", "ticks on\n" ++ queries);
+    try write_evidence_file("docs/evidence/extension-off.cobra", "ticks off\n" ++ queries);
+    try write_evidence_file("docs/evidence/extension-chars.c",
         \\int f(char c) { return c == '\'' || c == '\\' || c == 'x' || c == '"'; }
         \\
     );
-    for ([_][]const u8{ input, "evidence/extension-chars.c" }) |source| {
+    for ([_][]const u8{ input, "docs/evidence/extension-chars.c" }) |source| {
         const original = try run_extension(paths.reference, //
-            &.{ "-n", "-f", "evidence/extension-plain.cobra", source });
+            &.{ "-n", "-f", "docs/evidence/extension-plain.cobra", source });
         defer a.free(original.stdout);
         defer a.free(original.stderr);
         try std.testing.expect(original.stdout.len > 0);
         for ([_][]const u8{
-            "evidence/extension-on.cobra", //
-            "evidence/extension-off.cobra",
+            "docs/evidence/extension-on.cobra", //
+            "docs/evidence/extension-off.cobra",
         }) |script| {
             const candidate = try run_extension(paths.candidate, &.{ "-n", "-f", script, source });
             defer a.free(candidate.stdout);
@@ -1741,17 +1741,17 @@ test "zibra-extension ticks on and off leave input without lone ticks unchanged"
 }
 
 test "zibra-extension ticks on reads Rust lifetimes and Ada attributes as tick tokens" {
-    try write_evidence_file("evidence/extension-ticks.cobra", "ticks on\n" ++ extension_tokens);
-    try write_evidence_file("evidence/extension-lifetimes.rs",
+    try write_evidence_file("docs/evidence/extension-ticks.cobra", "ticks on\n" ++ extension_tokens);
+    try write_evidence_file("docs/evidence/extension-lifetimes.rs",
         \\fn f<'a>(x: &'a str) -> char { 'outer: loop { break 'outer; } 'x' }
         \\
     );
-    try write_evidence_file("evidence/extension-attributes.adb",
+    try write_evidence_file("docs/evidence/extension-attributes.adb",
         \\X := A'Length + Character'Pos ('''); -- 'comment
         \\
     );
     const rust = try run_extension(paths.candidate, //
-        &.{ "-n", "-f", "evidence/extension-ticks.cobra", "evidence/extension-lifetimes.rs" });
+        &.{ "-n", "-f", "docs/evidence/extension-ticks.cobra", "docs/evidence/extension-lifetimes.rs" });
     defer a.free(rust.stdout);
     defer a.free(rust.stderr);
     try std.testing.expectEqualStrings("", rust.stderr);
@@ -1762,8 +1762,8 @@ test "zibra-extension ticks on reads Rust lifetimes and Ada attributes as tick t
         "1:oper=' 1:ident=outer 1:=; 1:=} 1:chr='x' 1:=} 2:cpp=EOF ", rust.stdout);
     const ada = try run_extension(paths.candidate, //
         &.{
-            "-n",                                "-Ada", "-f", "evidence/extension-ticks.cobra", //
-            "evidence/extension-attributes.adb",
+            "-n",                                "-Ada", "-f", "docs/evidence/extension-ticks.cobra", //
+            "docs/evidence/extension-attributes.adb",
         });
     defer a.free(ada.stdout);
     defer a.free(ada.stderr);
@@ -1773,7 +1773,7 @@ test "zibra-extension ticks on reads Rust lifetimes and Ada attributes as tick t
         "1:=; 2:cpp=EOF ", ada.stdout);
     // The pinned Cobra has no such command and reads the lifetime as a literal.
     const original = try run_extension(paths.reference, //
-        &.{ "-n", "-f", "evidence/extension-ticks.cobra", "evidence/extension-lifetimes.rs" });
+        &.{ "-n", "-f", "docs/evidence/extension-ticks.cobra", "docs/evidence/extension-lifetimes.rs" });
     defer a.free(original.stdout);
     defer a.free(original.stderr);
     const hint = "no such command: 'ticks'";
@@ -1792,9 +1792,9 @@ test "zibra-extension ticks reports missing and unrecognized flags" {
         },
     };
     for (cases) |case| {
-        try write_evidence_file("evidence/extension-flags.cobra", case.script);
+        try write_evidence_file("docs/evidence/extension-flags.cobra", case.script);
         const result = try run_extension(paths.candidate, //
-            &.{ "-n", "-f", "evidence/extension-flags.cobra", "evidence/extension-chars.c" });
+            &.{ "-n", "-f", "docs/evidence/extension-flags.cobra", "docs/evidence/extension-chars.c" });
         defer a.free(result.stdout);
         defer a.free(result.stderr);
         try std.testing.expectEqual(std.process.Child.Term{ .exited = 0 }, result.term);

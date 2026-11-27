@@ -123,16 +123,16 @@ fn output_path(
 ) ![]const u8 {
     assert(stem.len > 0 and extension.len > 0);
     const path = if (layout.regex)
-        try std.fmt.allocPrint(allocator, "evidence/platforms/regex-{s}-{s}.{s}", .{
+        try std.fmt.allocPrint(allocator, "docs/evidence/platforms/regex-{s}-{s}.{s}", .{
             stem, layout.target, extension,
         })
     else if (layout.linux)
-        try std.fmt.allocPrint(allocator, "evidence/{s}.{s}", .{ stem, extension })
+        try std.fmt.allocPrint(allocator, "docs/evidence/{s}.{s}", .{ stem, extension })
     else
-        try std.fmt.allocPrint(allocator, "evidence/platforms/{s}-{s}.{s}", .{
+        try std.fmt.allocPrint(allocator, "docs/evidence/platforms/{s}-{s}.{s}", .{
             stem, layout.target, extension,
         });
-    assert(std.mem.startsWith(u8, path, "evidence/"));
+    assert(std.mem.startsWith(u8, path, "docs/evidence/"));
     return path;
 }
 

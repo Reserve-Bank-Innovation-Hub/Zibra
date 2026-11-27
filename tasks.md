@@ -51,7 +51,7 @@ completed; record each stage's verification in `progress.md`.
   differential tests reproduce them).
 - Translation-tool `@embedFile` output and generated `helpers.zig` /
   `c_builtins.zig` are translate-c-owned copies; their exact text is pinned by
-  `evidence/translation*.tsv` and `test-replay`.
+  `docs/evidence/translation*.tsv` and `test-replay`.
 
 ## How to run the gate
 

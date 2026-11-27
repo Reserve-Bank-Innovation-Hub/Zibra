@@ -26,7 +26,7 @@ pub const Rule = struct {
     returns_count: usize,
 };
 
-/// Upstream evidence is recorded in `evidence/generated-assertion-passes.md`.
+/// Upstream evidence is recorded in `docs/evidence/generated-assertion-passes.md`.
 pub const rules = [_]Rule{
     .{ .path = "src/cobra_heap", .function = "emalloc", .returns = "?*anyopaque", .returns_count = 1 },
     .{ .path = "src/cobra_heap", .function = "hmalloc", .returns = "[*c]usize", .returns_count = 1 },

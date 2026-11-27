@@ -5,7 +5,7 @@ A Claude Code plugin that connects Claude to Zibra's analyzer. It is a package o
 skills and two commands. It runs no script, embeds no Node, Python or shell, and
 does not implement any analysis itself. All work happens in the local `zibra mcp`
 process declared in `.mcp.json`. That is deliberate (see the "Interfacing layer"
-section of `evidence/tigerbeetle-restructure-plan.md`): the plugin stays
+section of `docs/evidence/tigerbeetle-restructure-plan.md`): the plugin stays
 self-contained and ships in lockstep with the binary.
 
 ## Requirements

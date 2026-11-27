@@ -1,0 +1,10 @@
+line	1	docs/evidence/boundary-source-crlf.txt
+type	3	int
+ident	5	alpha
+;
+line	2	docs/evidence/boundary-source-crlf.txt
+type	3	int
+ident	4	beta
+;
+line	3	docs/evidence/boundary-source-crlf.txt
+cpp	3	EOF

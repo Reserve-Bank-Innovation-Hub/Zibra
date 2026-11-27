@@ -1,0 +1,7 @@
+docs/evidence/platforms/aliases/x86_64-macos-blocked.zig:6:21: error: unable to resolve prototype of function
+pub const blocked = @compileError("unable to resolve prototype of function");
+                    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+referenced by:
+    comptime: docs/evidence/platforms/aliases/x86_64-macos-blocked.zig:391:16
+    root: /usr/lib/zig/std/start.zig:13:22
+    3 reference(s) hidden; use '-freference-trace=5' to see all references

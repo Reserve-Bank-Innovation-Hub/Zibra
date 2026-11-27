@@ -1,0 +1,25 @@
+line	1	docs/evidence/boundary-source-java.txt
+specifier	6	public
+key	5	class
+ident	4	Demo
+{
+specifier	7	private
+key	5	final
+ident	3	int
+ident	5	value
+oper	1	=
+const_int	1	1
+;
+key	12	synchronized
+ident	3	int
+ident	3	get
+(
+)
+{
+ident	6	return
+ident	5	value
+;
+}
+}
+line	2	docs/evidence/boundary-source-java.txt
+cpp	3	EOF

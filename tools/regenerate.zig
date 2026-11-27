@@ -592,11 +592,11 @@ fn write_report(
     assert(report.len <= 64 * 1024 * 1024);
     assert(report.len > 0 and report[report.len - 1] == '\n');
     const report_path = if (config.target == .linux)
-        "evidence/translation.tsv"
+        "docs/evidence/translation.tsv"
     else
         try std.fmt.allocPrint(
             allocator,
-            "evidence/platforms/translation-{s}.tsv",
+            "docs/evidence/platforms/translation-{s}.tsv",
             .{config.target_name},
         );
     const cwd = std.Io.Dir.cwd();

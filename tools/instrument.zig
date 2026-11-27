@@ -7,7 +7,7 @@ const assert = std.debug.assert;
 const root = "intermediate/thread-trace";
 /// Largest generated Zig unit that is rewritten.
 const generated_bytes_max = 32 * 1024 * 1024;
-/// Largest main.zig and C unit accepted; both are small fixed project files.
+/// Largest main.zig accepted; the C unit below has its own tighter bound.
 const main_bytes_max = 64 * 1024;
 const c_source_bytes_max = 256 * 1024;
 /// Calls redirected to the tracing shims in every generated unit.
@@ -33,7 +33,7 @@ pub fn main(init: std.process.Init) !void {
     try instrument_c_prep(io, allocator);
 }
 
-/// Writes a traced copy of every file in generated/src.
+/// Writes a traced copy of every file in reference/generated/src.
 fn instrument_generated(io: std.Io, allocator: std.mem.Allocator) !void {
     var dir = try std.Io.Dir.cwd().openDir(io, "reference/generated/src", .{ .iterate = true });
     defer dir.close(io);

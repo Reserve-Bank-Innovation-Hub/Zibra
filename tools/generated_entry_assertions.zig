@@ -21,7 +21,7 @@ pub const Rule = struct {
 };
 
 /// Upstream evidence for each rule is recorded in
-/// `evidence/generated-assertion-passes.md`.
+/// `docs/evidence/generated-assertion-passes.md`.
 pub const rules = [_]Rule{
     // MAX_RE slots: reference/upstream/src/cobra_lib.c:182, :209, :271, :3836.
     .{

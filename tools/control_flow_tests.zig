@@ -10,7 +10,7 @@ const lower = @import("lower.zig").lower;
 const fix = @import("fix.zig").fix;
 
 test "numeric-extension float conversions preserve pinned C scalar code generation" {
-    try run_fixture("evidence/numeric-cast-boundaries",
+    try run_fixture("docs/evidence/numeric-cast-boundaries",
         \\#include <stdio.h>
         \\#include <stdlib.h>
         \\#include <stddef.h>
@@ -36,13 +36,13 @@ test "numeric-extension float conversions preserve pinned C scalar code generati
         \\}
         \\
     , 34);
-    const cast_root = "evidence/numeric-cast-boundaries";
+    const cast_root = "docs/evidence/numeric-cast-boundaries";
     const cast_diag = "integer part of floating point value out of bounds";
     try require_numeric_negative(cast_root, cast_diag);
 }
 
 test "numeric-extension native shifts and signed remainder preserve all count residues" {
-    try run_fixture("evidence/numeric-operator-boundaries",
+    try run_fixture("docs/evidence/numeric-operator-boundaries",
         \\#include <stdio.h>
         \\#include <limits.h>
         \\int eval_prog(int a,int b,int op) { if(op==0) return a<<b; 
@@ -75,13 +75,13 @@ test "numeric-extension native shifts and signed remainder preserve all count re
         }
     }
     const original = try Io.Dir.cwd().readFileAlloc(io, //
-        "evidence/numeric-operator-boundaries/original.stdout", //
+        "docs/evidence/numeric-operator-boundaries/original.stdout", //
         std.testing.allocator, .limited(256 * 1024));
     defer std.testing.allocator.free(original);
     // This oracle is for the explicitly pinned x86_64 reference machine, not
     // a portable C guarantee for undefined overflow or out-of-range shifts.
     try std.testing.expectEqualStrings(expected.items, original);
-    try require_numeric_negative("evidence/numeric-operator-boundaries", //
+    try require_numeric_negative("docs/evidence/numeric-operator-boundaries", //
         "integer does not fit in destination type");
 }
 
@@ -96,8 +96,8 @@ test "numeric-extension original array increments preserve signed integer bounda
     const declarations = upstream[type_start..type_end];
     const source = try std.mem.concat(a, u8, &.{
         "#include <limits.h>\n#include " ++
-            "\"../../reference/upstream/src/cobra.h\"\n#include " ++
-            "\"../../reference/upstream/src/cobra_prog.h\"\n",
+            "\"../../../reference/upstream/src/cobra.h\"\n#include " ++
+            "\"../../../reference/upstream/src/cobra_prog.h\"\n",
         declarations,
         try extract_function(a, upstream, "static const char *\nlooktyp("),
         \\
@@ -130,7 +130,7 @@ test "numeric-extension original array increments preserve signed integer bounda
             \\
         ,
     });
-    try run_fixture("evidence/numeric-array-boundaries", source, 88);
+    try run_fixture("docs/evidence/numeric-array-boundaries", source, 88);
     var expected: std.ArrayList(u8) = .empty;
     const initials = [_]i32{
         0,          1,           -1,          2147483644,  2147483645,  2147483646, //
@@ -150,9 +150,9 @@ test "numeric-extension original array increments preserve signed integer bounda
         }
     }
     const original = try Io.Dir.cwd().readFileAlloc(io, //
-        "evidence/numeric-array-boundaries/original.stdout", a, .limited(256 * 1024));
+        "docs/evidence/numeric-array-boundaries/original.stdout", a, .limited(256 * 1024));
     try std.testing.expectEqualStrings(expected.items, original);
-    try require_numeric_negative("evidence/numeric-array-boundaries", "integer overflow");
+    try require_numeric_negative("docs/evidence/numeric-array-boundaries", "integer overflow");
 }
 
 fn require_numeric_negative(comptime root: []const u8, diagnostic: []const u8) !void {
@@ -205,11 +205,11 @@ fn require_numeric_negative(comptime root: []const u8, diagnostic: []const u8) !
 }
 
 test "executed C and translated Zig agree across goto structured control and local lifetimes" {
-    try run_fixture("evidence/control-flow", fixture, 24);
+    try run_fixture("docs/evidence/control-flow", fixture, 24);
 }
 
 test "translated upstream quicksort preserves empty singleton duplicate and extreme arrays" {
-    try run_fixture("evidence/qsort-boundaries", qsort_fixture, null);
+    try run_fixture("docs/evidence/qsort-boundaries", qsort_fixture, null);
 }
 
 test "actual upstream lexer promotes all 256 bytes and EOF with signed char semantics" {
@@ -224,7 +224,7 @@ test "actual upstream lexer promotes all 256 bytes and EOF with signed char sema
     const source = try std.mem.concat(a, u8, &.{
         "#include <stdio.h>\n#include <string.h>\n#include " ++
             "<assert.h>\n#include <limits.h>\n#include " ++
-            "\"../../reference/upstream/src/cobra_pre.h\"\nint " ++
+            "\"../../../reference/upstream/src/cobra_pre.h\"\nint " ++
             "Ncore=1;\nstatic Pre storage;\nPre *pre=&storage;\n",
         upstream[first..last],
         \\
@@ -244,7 +244,7 @@ test "actual upstream lexer promotes all 256 bytes and EOF with signed char sema
             \\}
             \\
     });
-    try run_fixture("evidence/lexer-char-boundaries", source, 258);
+    try run_fixture("docs/evidence/lexer-char-boundaries", source, 258);
     var expected: std.ArrayList(u8) = .empty;
     for (0..256) |byte| {
         const promoted: i32 = if (byte < 128) @intCast(byte) else @as(i32, @intCast(byte)) - 256;
@@ -254,7 +254,7 @@ test "actual upstream lexer promotes all 256 bytes and EOF with signed char sema
     }
     try expected.appendSlice(a, "eof -1\nread-error -1\n");
     const actual = try Io.Dir.cwd().readFileAlloc(io, //
-        "evidence/lexer-char-boundaries/original.stdout", a, .limited(16384));
+        "docs/evidence/lexer-char-boundaries/original.stdout", a, .limited(16384));
     try std.testing.expectEqualStrings(expected.items, actual);
 }
 
@@ -300,7 +300,7 @@ test "upstream byte hashes preserve all byte values and word-length residues" {
         \\}
         \\
     );
-    try run_fixture("evidence/hash-char-boundaries", source.items, 256 * 9);
+    try run_fixture("docs/evidence/hash-char-boundaries", source.items, 256 * 9);
 }
 
 test "upstream expression diagnostic prints all signed byte values" {
@@ -319,7 +319,7 @@ test "upstream expression diagnostic prints all signed byte values" {
             "yytext[0]=(char)byte; yyerror(\"fixture\"); } " ++
             "assert(parse_error==256); return 0; }\n",
     });
-    try run_fixture("evidence/diagnostic-char-boundaries", source, null);
+    try run_fixture("docs/evidence/diagnostic-char-boundaries", source, null);
     var expected: std.ArrayList(u8) = .empty;
     for (0..256) |byte| {
         try expected.appendSlice(a, "expr: fixture\n");
@@ -328,12 +328,12 @@ test "upstream expression diagnostic prints all signed byte values" {
         try expected.print(a, "\n^\n<{d}>", .{promoted});
     }
     const actual = try Io.Dir.cwd().readFileAlloc(io, //
-        "evidence/diagnostic-char-boundaries/original.stdout", a, .limited(16384));
+        "docs/evidence/diagnostic-char-boundaries/original.stdout", a, .limited(16384));
     try std.testing.expectEqualStrings(expected.items, actual);
 }
 
 fn check_typedef_unsigned_control(a: std.mem.Allocator, actual: []const u8) !void {
-    const root = "evidence/typedef-char-boundaries";
+    const root = "docs/evidence/typedef-char-boundaries";
     const cwd = Io.Dir.cwd();
     const repaired = try cwd.readFileAlloc(io, root ++ "/translated.zig", a, .limited(1024 * 1024));
     const needle = "var level: i8 = @bitCast(@as(i8, @truncate(c.*.curly)));";
@@ -372,7 +372,7 @@ test "upstream typedef level retains signed char truncation and scope comparison
         .limited(1024 * 1024));
     var source: std.ArrayList(u8) = .empty;
     try source.appendSlice(a,
-        \\#include "../../reference/upstream/src/cobra_pre.h"
+        \\#include "../../../reference/upstream/src/cobra_pre.h"
         \\#include <limits.h>
         \\int Ncore=1;
         \\static Pre storage;
@@ -406,7 +406,7 @@ test "upstream typedef level retains signed char truncation and scope comparison
         \\}
         \\
     );
-    try run_fixture("evidence/typedef-char-boundaries", source.items, 1025);
+    try run_fixture("docs/evidence/typedef-char-boundaries", source.items, 1025);
     var expected: std.ArrayList(u8) = .empty;
     var depth: i32 = -512;
     while (depth <= 512) : (depth += 1) {
@@ -416,7 +416,7 @@ test "upstream typedef level retains signed char truncation and scope comparison
         try expected.print(a, "{d} {d} {d}\n", .{ depth, promoted, scoped });
     }
     const actual = try Io.Dir.cwd().readFileAlloc(io, //
-        "evidence/typedef-char-boundaries/original.stdout", a, .limited(32768));
+        "docs/evidence/typedef-char-boundaries/original.stdout", a, .limited(32768));
     try std.testing.expectEqualStrings(expected.items, actual);
     try check_typedef_unsigned_control(a, actual);
 }
@@ -449,7 +449,7 @@ test "auxiliary hashes preserve signed bytes in duplicate scope and taint checks
         \\}
         \\
     );
-    try run_fixture("evidence/aux-hash-char-boundaries", source.items, 256 * 9);
+    try run_fixture("docs/evidence/aux-hash-char-boundaries", source.items, 256 * 9);
 }
 
 fn extract_function(a: std.mem.Allocator, source: []const u8, prefix: []const u8) ![]const u8 {
@@ -634,7 +634,7 @@ const fixture =
 
 const qsort_fixture =
     \\#define main upstream_example_main
-    \\#include "../../reference/upstream/rules/version5/parallel_sort/qsort.c"
+    \\#include "../../../reference/upstream/rules/version5/parallel_sort/qsort.c"
     \\#undef main
     \\#include <limits.h>
     \\int main(void) {

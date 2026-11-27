@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-//! Probe: confirm every 0.17.1 idiom in evidence/rewrite-plan.md compiles and
+//! Probe: confirm every 0.17.1 idiom in docs/evidence/rewrite-plan.md compiles and
 //! behaves, using the same toolchain the engine builds with (/usr/bin/zig).
 const std = @import("std");
 const assert = std.debug.assert;

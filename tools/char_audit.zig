@@ -6,7 +6,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 
 const report_header = "unit\tfunction\tcast\tdestination\tsource-expression\tparent-expression\n";
-const report_path = "evidence/plain-char-promotions.tsv";
+const report_path = "docs/evidence/plain-char-promotions.tsv";
 /// Largest preprocessed C unit read from intermediate/.
 const source_bytes_max = 16 * 1024 * 1024;
 /// Largest clang JSON AST dump accepted for one unit.

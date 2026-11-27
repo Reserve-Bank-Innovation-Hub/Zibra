@@ -24,7 +24,7 @@ test "Darwin asm labels link to exact C symbols and Blocks-only declarations fai
     const io = test_io();
     const cwd = std.Io.Dir.cwd();
     const tools = try Tools.from_environment(allocator);
-    const root = "evidence/platforms/aliases";
+    const root = "docs/evidence/platforms/aliases";
     try cwd.createDirPath(io, root);
     try copy_translator_helpers(allocator, io, root);
     try cwd.writeFile(io, .{ .sub_path = root ++ "/original.c", .data = alias_source });
@@ -166,7 +166,7 @@ test "fortified calls preserve compiler bounds successful writes and aborts" {
     const allocator = arena.allocator();
     const io = test_io();
     const tools = try Tools.from_environment(allocator);
-    const root = "evidence/platforms/fortify";
+    const root = "docs/evidence/platforms/fortify";
     try std.Io.Dir.cwd().createDirPath(io, root);
     try build_fortify_programs(allocator, io, tools, root);
     var failures: usize = 0;

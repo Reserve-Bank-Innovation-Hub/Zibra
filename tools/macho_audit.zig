@@ -53,11 +53,11 @@ pub fn main(init: std.process.Init) !void {
     for ([_][]const u8{ "bin", "reference" }) |kind| {
         try audit_directory(allocator, io, audit, kind, &report, &imports);
     }
-    const report_path = try std.fmt.allocPrint(allocator, "evidence/platforms/macho-{s}.tsv", .{
+    const report_path = try std.fmt.allocPrint(allocator, "docs/evidence/platforms/macho-{s}.tsv", .{
         target,
     });
     try cwd.writeFile(io, .{ .sub_path = report_path, .data = report.items });
-    const imports_path = try std.fmt.allocPrint(allocator, "evidence/platforms/imports-{s}.tsv", .{
+    const imports_path = try std.fmt.allocPrint(allocator, "docs/evidence/platforms/imports-{s}.tsv", .{
         target,
     });
     try cwd.writeFile(io, .{ .sub_path = imports_path, .data = imports.items });

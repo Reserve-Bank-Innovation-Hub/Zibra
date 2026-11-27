@@ -1,0 +1,11 @@
+docs/evidence/cli-mode-source.c:1..1
+     1  int alpha = 1;
+     2  int ALPHA = 2;
+...
+     1  int alpha = 1;
+docs/evidence/cli-mode-source.c:4..4
+     4  int main(void) { return alpha + ALPHA; }
+...
+     3  int beta = 3;
+     4  int main(void) { return alpha + ALPHA; }
+2 of 2 patterns printed

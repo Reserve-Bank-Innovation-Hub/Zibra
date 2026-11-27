@@ -67,8 +67,8 @@ promotions) that preserve pinned Cobra output. Removing them would change
 observable results (e.g. `hash("é")`, `atoi` at INT pins) and break the
 differential suite. They are therefore compatibility exceptions, not
 removable safety debt. The performance lever is the interpreter hot path and
-allocation strategy, not these casts. See `evidence/numeric-validation.md`
-and `evidence/char-validation.md`.
+allocation strategy, not these casts. See `docs/evidence/numeric-validation.md`
+and `docs/evidence/char-validation.md`.
 
 ### Profiling result (2026-11-25): no cheap global speedup
 
@@ -476,7 +476,7 @@ target (`trace`, `fixed_reference`, `reference`, `ref_front`, `ref_app`, and
 `windows_runtime(reference = true)`). Shipped artifacts — `zibra`, `zibra-web`,
 the auxiliary `zibra-<app>` tools and the distribution bundle — compile Zig
 only; the shipped Windows runtime uses the translated Zig regex rather than C
-TRE. Policy and inventory recorded in `evidence/c-policy.md`.
+TRE. Policy and inventory recorded in `docs/evidence/c-policy.md`.
 
 ### Interface rule tracked
 
@@ -538,7 +538,7 @@ A4_DONE            head=9a246f2 dirty=0   (return postconditions wired)
 
 Both included replay 56/56 on x86_64-linux-musl, x86_64-macos, aarch64-macos
 and x86_64-windows-gnu, and the byte-exact differential suites. The only change
-since `9a246f2` is `evidence/generated-assertion-passes.md`, so the gated
+since `9a246f2` is `docs/evidence/generated-assertion-passes.md`, so the gated
 result still covers the current tree (`git diff --name-only 9a246f2..HEAD`
 contains zero code or generated files).
 
@@ -553,7 +553,7 @@ translation tools run under 0.14.1 via `-Dzig14`. The first two rewrite agents
 were briefed with 0.14.1 stdlib idioms and were halted before producing work —
 both worktrees report zero changed files, so nothing was lost.
 
-`evidence/rewrite-plan.md` now carries a 0.17.1 section verified against
+`docs/evidence/rewrite-plan.md` now carries a 0.17.1 section verified against
 `/usr/lib/zig/std`: `std.ArrayList` is unmanaged by default
 (`std.array_list.Managed` for the stored-allocator form), `std.mem.find`
 replaces `indexOf`, `@backingInt`/`@fromBackingInt` replace

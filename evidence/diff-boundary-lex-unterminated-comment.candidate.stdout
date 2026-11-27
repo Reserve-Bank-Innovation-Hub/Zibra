@@ -1,5 +1,0 @@
-line	1	evidence/boundary-source-unterminated-comment.txt
-type	3	int
-ident	5	value
-;
-cpp	3	EOF

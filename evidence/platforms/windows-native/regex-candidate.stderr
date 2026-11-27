@@ -1,0 +1,20 @@
+thread 636 panic: integer does not fit in destination type
+/home/a/research/asd-testing/zibra/runtime/windows/generated/tre-mem.zig:2527:68: 0x7ff6ecaee445 in __tre_mem_alloc_impl (zibra-windows-runtime.lib)
+/home/a/research/asd-testing/zibra/runtime/windows/generated/regcomp.zig:2604: 0x7ff6eca6fad4 in tre_ast_new_literal (zibra-windows-runtime.lib)
+/home/a/research/asd-testing/zibra/runtime/windows/generated/regcomp.zig:4031:42: 0x7ff6eca6fad4 in parse_atom (zibra-windows-runtime.lib)
+/home/a/research/asd-testing/zibra/runtime/windows/generated/regcomp.zig:4374: 0x7ff6eca6c347 in tre_parse (zibra-windows-runtime.lib)
+/home/a/research/asd-testing/zibra/runtime/windows/generated/regcomp.zig:7095:35: 0x7ff6eca6c347 in regcomp (zibra-windows-runtime.lib)
+/home/a/research/asd-testing/zibra/.zig-cache/o/10f9907fc430244298eb6473a15d90f3/generated/src/cobra_lib.zig:4298:16: 0x7ff6ec969287 in regstart (zibra_zcu.obj)
+/home/a/research/asd-testing/zibra/.zig-cache/o/10f9907fc430244298eb6473a15d90f3/generated/src/cobra_lib.zig:8784:21: 0x7ff6ec969009 in preamble (zibra_zcu.obj)
+/home/a/research/asd-testing/zibra/.zig-cache/o/10f9907fc430244298eb6473a15d90f3/generated/src/cobra_lib.zig:9244:24: 0x7ff6ec96891e in mark (zibra_zcu.obj)
+/home/a/research/asd-testing/zibra/.zig-cache/o/10f9907fc430244298eb6473a15d90f3/generated/src/cobra_lib.zig:8133: 0x7ff6ec963d6d in one_command (zibra_zcu.obj)
+/home/a/research/asd-testing/zibra/.zig-cache/o/10f9907fc430244298eb6473a15d90f3/generated/src/cobra_lib.zig:8546:26: 0x7ff6ec963d6d in one_line (zibra_zcu.obj)
+/home/a/research/asd-testing/zibra/.zig-cache/o/10f9907fc430244298eb6473a15d90f3/generated/src/cobra_lib.zig:10407:13: 0x7ff6ec962e8a in cobra_main (zibra_zcu.obj)
+/home/a/research/asd-testing/zibra/.zig-cache/o/10f9907fc430244298eb6473a15d90f3/generated/src/cobra_prep.zig:6767:11: 0x7ff6ec8c4cce in main (zibra_zcu.obj)
+/home/a/code/phase2-center/dependencies/zig/lib/libc/mingw/crt/crtexe.c:276: 0x7ff6ec974a17 in __tmainCRTStartup (crt2.obj)
+Failed to read debug info from filesystem, trace may be incomplete
+
+???:?:?: 0x6f3c949a1788 in ??? (kernel32.dll)
+Failed to read debug info from filesystem, trace may be incomplete
+
+???:?:?: 0x6f3c94b7116e in ??? (ntdll.dll)

@@ -1,5 +1,0 @@
-evidence/cli-mode-source.c:1..1
-     1  int alpha = 1;
-evidence/cli-mode-source.c:4..4
-     4  int main(void) { return alpha + ALPHA; }
-2 of 2 patterns printed

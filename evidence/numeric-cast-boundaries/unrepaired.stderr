@@ -1,0 +1,9 @@
+thread 2766681 panic: integer part of floating point value out of bounds
+/home/a/research/zibra/evidence/numeric-cast-boundaries/unrepaired.zig:219: 0x102b467 in main (unrepaired)
+            _ = printf("%s %d %d %zu %d %u\n", values[@bitCast(@as(isize, @intCast(i)))], print_args(f), val2str(f), eval_aname(f), get_var(d), mk_var(f));
+
+/usr/lib/zig/libc/musl/src/env/__libc_start_main.c:95:7: 0x1099f55 in libc_start_main_stage2 (/usr/lib/zig/libc/musl/src/env/__libc_start_main.c)
+	exit(main(argc, argv, envp));
+      ^
+???:?:?: 0x102b365 in ??? (/proc/self/exe)
+Unwind error at address `/proc/self/exe:0x102b365` (unwind info unavailable), remaining frames may be incorrect

@@ -6,7 +6,7 @@ subagent, two commands and two skills. It runs no script, embeds no Node, Python
 or shell, ships no plugin, and implements no analysis itself. All work happens in
 the local `zibra mcp` process declared in `opencode.jsonc`. That is deliberate
 (see the "Interfacing layer" section of
-`evidence/tigerbeetle-restructure-plan.md`): like the Claude Code package, it
+`docs/evidence/tigerbeetle-restructure-plan.md`): like the Claude Code package, it
 stays self-contained and ships in lockstep with the binary.
 
 ## Requirements
@@ -19,7 +19,7 @@ stays self-contained and ships in lockstep with the binary.
   server.
 
 The MCP adapter (`src/mcp/`) is the P4.7 deliverable in
-`evidence/tigerbeetle-restructure-plan.md`. Until the installed binary has it,
+`docs/evidence/tigerbeetle-restructure-plan.md`. Until the installed binary has it,
 `zibra mcp` fails to start and none of the tools appear. Confirm the subcommand
 in a shell first:
 

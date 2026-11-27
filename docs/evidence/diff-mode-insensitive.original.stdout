@@ -1,0 +1,10 @@
+4 patterns matched
+docs/evidence/cli-mode-source.c:1..1
+     1  int alpha = 1;
+docs/evidence/cli-mode-source.c:2..2
+     2  int ALPHA = 2;
+docs/evidence/cli-mode-source.c:4..4
+     4  int main(void) { return alpha + ALPHA; }
+docs/evidence/cli-mode-source.c:4..4
+     4  int main(void) { return alpha + ALPHA; }
+4 of 4 patterns printed

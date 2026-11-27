@@ -60,5 +60,5 @@ complete assertion density, architecture, error handling, or all Zig syntax.
 An empty report is not a conformance certificate.
 
 The initial measured gaps are recorded in
-[the audit](evidence/parity-style-review-2026-11-08.md). Keep that historical report
+[the audit](docs/evidence/parity-style-review-2026-11-08.md). Keep that historical report
 intact; record subsequent fixes and validation separately.

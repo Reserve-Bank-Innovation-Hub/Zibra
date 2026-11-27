@@ -1,6 +1,0 @@
-2 patterns matched
-evidence/cli-mode-source.c:1..1
-cobra00001 <Med> :evidence/cli-mode-source.c:1:  int alpha = 1;
-evidence/cli-mode-source.c:4..4
-cobra00002 <Med> :evidence/cli-mode-source.c:4:  int main(void) { return alpha + ALPHA; }
-2 of 2 patterns printed

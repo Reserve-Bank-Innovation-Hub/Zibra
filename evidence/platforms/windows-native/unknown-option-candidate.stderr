@@ -1,0 +1,77 @@
+cobra Version 5.4 - 13 April 2026
+unrecognized option -'--not-a-cobra-option'
+usage: cobra [-option]* [file]*
+	-Ada                -- recognize Ada keywords (implies -nocpp)
+	-allheaderfiles     -- process all header files (also system headers)
+	-C++                -- recognize C++ keywords
+	-c "commands"       -- execute commands and stop (cf -e, -f)
+	-c "m /regex; p"     -- find tokens matching a regular expr
+	-comments           -- deprecated (see Comment Handling in the command 'help' response)
+	-configure dir      -- set and remember the name for the Cobra installation directory
+	-cpp                -- enable C preprocessing
+	-cpp=clang          -- enable C preprocessing and use clang instead of gcc
+	-d and -v -d        -- debug cobra inline program executions
+	-echo               -- echo script command names when called (eg from query libraries)
+	-eof                -- omit EOF tokens at the end of files
+	-eol                -- add EOL tokens at all newlines
+	-e name             -- print lines with tokens matching name
+	-e "token_expr"     -- print lines matching a token_expr (cf -view)
+	                       use meta-symbols: ( | ) . * + ?
+	                       use ^name for not-matching name
+	                       var-binding:   name:@ident
+	                       var-reference: :name
+	                       same as -re, -regex,-expr, see also -pe
+	-f file             -- execute commands from file and stop (cf -view)
+	-F file             -- read file names to process from file instead of command line (see also -recursive)
+	-global             -- allow pattern matches (pe) to cross file boundaries
+	-html               -- recognize html tags
+	-i                  -- reserved for tgrep
+	-Idir, -Dstr, -Ustr -- preprocessing directives
+	-Java               -- recognize Java keywords
+	-json               -- generate json output for -pattern/-pe matches (only)
+	-json+              -- generate more detailed json output for -pattern/-pe matches
+	-l or -lib          -- list available predefined cobra -f checks
+	-MaxMem N           -- set the maximum memory use to N MB (default: 24000)
+	-m or -macros       -- parse text of macros (requires no -cpp)
+	-n or -nocpp        -- disable all cpp preprocessing (default)
+	-noecho             -- do not echo typed characters
+	-noqualifiers       -- do not tag qualifiers
+	-noheaderfiles      -- do not process header files
+	-nostream           -- do not enable default input streaming when reading from stdin
+	-notypedefs         -- do not process typedefs
+	-notypes            -- do not tag type names
+	-Nn                 -- use n threads
+	-pattern "tokens"   -- (or -pat) like -expr but simplified: (|)+? are regular symbols
+	-pe "tokens"        -- same as -pattern: pattern expression matching
+	                       (|)+? can be turned back into meta-symbols by preceding them with \
+	                       * and ] are meta-symbols unless preceded by a space
+	                       [ is a meta-symbol unless followed by a space
+	                       a tokenpattern preceded by / is a regular expr, escape with \
+	-preserve           -- preserve temporary files in /tmp
+	-prune              -- after reading in files, remove code between #if 0 and #endif\
+	-Python             -- recognize Python keywords
+	-quiet              -- do not print script commands executed or nr of matches
+	-recursive "pattern" -- use find on pattern to populate a list of files to process (see also -F)
+	                        eg -recursive '*.[ch]' or -recursive '*.java'
+	-regex "expr"       -- see -e
+	-runtimes           -- report runtimes of commands executed, if >1s
+	-solo               -- run a cobra inline program without input files
+	-scrub              -- produce output in scrub-format
+	-seed file          -- read JSON formatted output from file to seed initial pattern sets
+	-showprog           -- show a dot graph of the code generated for the first inline program
+	-stream N           -- set stdin stream buffer-limit to N  (default 100000)
+	-stream_margin N    -- set stdin window margin to N tokens (default 100)
+	-stream_override    -- override warning about a non-streamable script
+	-terse              -- disable output from d, l, and p commands, implies -quiet
+	-text               -- no token types, just text-strings and symbols
+	-tgrep              -- reserved for tgrep
+	-tok                -- only tokenize the input
+	-u                  -- reserved for tgrep
+	-version            -- print version number and exit
+	-v                  -- more verbose
+	-view -f file       -- show dot-graph of DFA(s) of inline program(s)
+	-view -e  "token_expr" -- show dot-graph of NDFA for expr
+	-view -pe "token_expr" -- show dot-graph of NDFA for pattern expr
+	-V                  -- print version number and exit
+	-var name=value     -- set name in def-script to value (cf. -f)
+all arguments starting with -- are passed to standalone backends, e.g. --debug

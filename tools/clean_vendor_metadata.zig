@@ -19,11 +19,11 @@ pub fn main(init: std.process.Init) !void {
     }
 }
 
-/// Fails unless evidence/<name>-revision.txt records a pinned revision.
+/// Fails unless docs/evidence/<name>-revision.txt records a pinned revision.
 fn check_revision(io: std.Io, name: []const u8) !void {
     assert(name.len > 0);
     var path_buffer: [path_bytes_max]u8 = undefined;
-    const evidence = try std.fmt.bufPrint(&path_buffer, "evidence/{s}-revision.txt", .{name});
+    const evidence = try std.fmt.bufPrint(&path_buffer, "docs/evidence/{s}-revision.txt", .{name});
     var bytes: [64]u8 = undefined;
     const revision = try std.Io.Dir.cwd().readFile(io, evidence, &bytes);
     assert(revision.len <= bytes.len);

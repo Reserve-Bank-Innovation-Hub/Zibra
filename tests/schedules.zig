@@ -112,7 +112,7 @@ test "forced worker assignments preserve both output orders and empty-worker dat
             const equal = equal_observations(original, translated);
             const stem = try std.fmt.allocPrint(
                 a,
-                "evidence/schedule-{s}-{d}",
+                "docs/evidence/schedule-{s}-{d}",
                 .{ schedule, iteration },
             );
             defer a.free(stem);

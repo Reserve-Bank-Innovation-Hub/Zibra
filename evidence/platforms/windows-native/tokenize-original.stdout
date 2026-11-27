@@ -1,0 +1,77 @@
+line	1	evidence/platforms/windows-native/fixture.c
+;
+line	2	evidence/platforms/windows-native/fixture.c
+type	3	int
+ident	7	compute
+(
+type	3	int
+ident	5	value
+)
+{
+line	3	evidence/platforms/windows-native/fixture.c
+type	3	int
+ident	6	result
+oper	1	=
+const_int	1	0
+;
+line	4	evidence/platforms/windows-native/fixture.c
+key	3	for
+(
+type	3	int
+ident	1	i
+oper	1	=
+const_int	1	0
+;
+ident	1	i
+oper	1	<
+ident	5	value
+;
+oper	2	++
+ident	1	i
+)
+{
+ident	6	result
+oper	2	+=
+ident	1	i
+;
+}
+line	5	evidence/platforms/windows-native/fixture.c
+key	2	if
+(
+ident	6	result
+oper	1	>
+const_int	1	4
+)
+{
+ident	6	result
+oper	2	--
+;
+}
+key	4	else
+{
+ident	6	result
+oper	2	++
+;
+}
+line	6	evidence/platforms/windows-native/fixture.c
+key	6	return
+ident	6	result
+;
+line	7	evidence/platforms/windows-native/fixture.c
+}
+line	8	evidence/platforms/windows-native/fixture.c
+type	3	int
+ident	4	main
+(
+type	4	void
+)
+{
+key	6	return
+ident	7	compute
+(
+const_int	1	8
+)
+;
+}
+line	9	evidence/platforms/windows-native/fixture.c
+cpp	3	EOF

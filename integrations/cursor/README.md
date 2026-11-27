@@ -6,7 +6,7 @@ project rules, two commands, one subagent and this README. It runs no script,
 embeds no Node, Python or shell, and implements no analysis itself. All work
 happens in the local `zibra mcp` process declared in `mcp.json`. That is
 deliberate (see the "Interfacing layer" section of
-`evidence/tigerbeetle-restructure-plan.md`): the package stays self-contained
+`docs/evidence/tigerbeetle-restructure-plan.md`): the package stays self-contained
 and ships in lockstep with the binary.
 
 ## Requirements

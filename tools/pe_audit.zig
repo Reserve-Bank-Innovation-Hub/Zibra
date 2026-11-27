@@ -56,15 +56,15 @@ pub fn main(init: std.process.Init) !void {
     assert(audit.catalog.count() > 0);
     const cwd = std.Io.Dir.cwd();
     try cwd.writeFile(io, .{
-        .sub_path = "evidence/platforms/pe-x86_64-windows-gnu.tsv",
+        .sub_path = "docs/evidence/platforms/pe-x86_64-windows-gnu.tsv",
         .data = audit.artifacts.items,
     });
     try cwd.writeFile(io, .{
-        .sub_path = "evidence/platforms/imports-x86_64-windows-gnu.tsv",
+        .sub_path = "docs/evidence/platforms/imports-x86_64-windows-gnu.tsv",
         .data = audit.imports.items,
     });
     try cwd.writeFile(io, .{
-        .sub_path = "evidence/platforms/windows-import-definitions.sha256",
+        .sub_path = "docs/evidence/platforms/windows-import-definitions.sha256",
         .data = audit.definitions.items,
     });
     std.debug.print("{d} PE32+ x86_64 console executables " ++
@@ -193,10 +193,10 @@ fn load_exports(
         std.debug.print("{s}: {s}\n", .{ path, result.stderr });
         return error.DefinitionPreprocessingFailed;
     }
-    try cwd.createDirPath(io, "evidence/platforms/windows-definitions");
+    try cwd.createDirPath(io, "docs/evidence/platforms/windows-definitions");
     const capture = try std.fmt.allocPrint(
         allocator,
-        "evidence/platforms/windows-definitions/{s}.def",
+        "docs/evidence/platforms/windows-definitions/{s}.def",
         .{dll},
     );
     try cwd.writeFile(io, .{ .sub_path = capture, .data = result.stdout });

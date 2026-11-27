@@ -89,7 +89,7 @@ actual second-process worker, not a mocked system call.
 
 `tests/windows_differential.zig` compares all 27 original/translated applications,
 with mandatory successful main, graph, identifier, function, taint and conversion
-controls. It preserves raw status/stdout/stderr in `evidence/platforms/windows-native/`.
+controls. It preserves raw status/stdout/stderr in `docs/evidence/platforms/windows-native/`.
 The test-only Windows launcher sets and checks the same permitted CPU affinity and
 supplies identical `argv[0]`. Two direct installed-name checks exercise `zibra.exe`.
 The native suite includes 88 exact comparisons, with 36 fixed-clock invocations of

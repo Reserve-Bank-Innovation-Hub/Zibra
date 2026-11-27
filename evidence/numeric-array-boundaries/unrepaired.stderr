@@ -1,0 +1,9 @@
+thread 2768448 panic: integer overflow
+/home/a/research/zibra/evidence/numeric-array-boundaries/unrepaired.zig:1442:5: 0x102b0d3 in incr_aname_el (unrepaired)
+    return 0;
+    ^
+/usr/lib/zig/libc/musl/src/env/__libc_start_main.c:95:7: 0x1099437 in libc_start_main_stage2 (/usr/lib/zig/libc/musl/src/env/__libc_start_main.c)
+	exit(main(argc, argv, envp));
+      ^
+???:?:?: 0x102ae65 in ??? (/proc/self/exe)
+Unwind error at address `/proc/self/exe:0x102ae65` (unwind info unavailable), remaining frames may be incorrect
