@@ -104,7 +104,11 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       `src/types.zig`, `src/owner.zig` with a comptime completeness check, `src/stdx/string_map.zig`
       interning, flat `std.bit_set.Static` pools at engine capacities; 153 tests, replay 56/56 × 4,
       Ir −0.0006 %, wall clock equal
-- [ ] **P6** remaining streams: lexer (`lex/`), arrays/variables, parser, evaluation, regex, analyses,
+- [x] **P6 (stream 3)** `src/pattern/{array,array_store,variable}.zig` replace `cobra_array`:
+      `ARRAY_SET_IDENTICAL` (15 symbols), 1.00× code lines, fixed per-worker buckets;
+      differential 31/31, test-src 169/169, replay 56/56 × 4, Ir +0.246 % cumulative (array path −0.05 %),
+      wall clock equal
+- [ ] **P6** remaining streams: lexer (`lex/`, running), parser, evaluation, regex, analyses,
       output, workers, library/CLI (see `docs/evidence/rewrite-plan-v2.md` §Workstreams)
 - [x] **P7** final byte-identical parity sweep on the restructured tree: 15/15 gate steps pass
       (`test-replay` 56/56 × four targets, `test`, `apps`, `distribution`, `editors`, `test-src` 80/80,
