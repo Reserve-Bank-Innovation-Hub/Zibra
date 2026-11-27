@@ -51,6 +51,33 @@ pub const prim = extern struct {
     jmp: ?*prim,
 };
 
+/// A worker's token range: `struct TokRange` from `cobra_prim.h`.
+pub const tok_range = extern struct {
+    seq: c_int,
+    param: c_int,
+    from: ?*prim,
+    upto: ?*prim,
+};
+
+/// One function definition in the call graph: `struct FList` from `cobra.h`.
+pub const f_list = extern struct {
+    visited: c_int,
+    marked: c_int,
+    nm: ?[*:0]u8,
+    ns: ?[*:0]u8,
+    detail: ?[*:0]u8,
+    p: ?*prim,
+    q: ?*const prim,
+    matched: ?*f_list,
+    calls: ?*f_list,
+    nxt: ?*f_list,
+};
+
+/// The call graph's hash table: `struct FHtab` from `cobra.h`.
+pub const f_htab = extern struct {
+    fht: ?[*]?*f_list,
+};
+
 /// One named list of tokens: `struct TList` from `cobra_list.h`.
 pub const node = extern struct {
     nm: ?[*:0]u8,
@@ -163,6 +190,15 @@ pub const rtype = extern struct {
 comptime {
     assert(@sizeOf(prim) == 120);
     assert(@offsetOf(prim, "txt") == 16);
+
+    assert(@sizeOf(tok_range) == 24);
+    assert(@offsetOf(tok_range, "from") == 8);
+
+    assert(@sizeOf(f_list) == 72);
+    assert(@offsetOf(f_list, "nm") == 8);
+    assert(@offsetOf(f_list, "nxt") == 64);
+
+    assert(@sizeOf(f_htab) == 8);
     assert(@offsetOf(prim, "mark") == 32);
     assert(@offsetOf(prim, "nxt") == 48);
     assert(@offsetOf(prim, "mset") == 64);

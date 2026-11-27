@@ -148,6 +148,22 @@ pub fn build(b: *std.Build) void {
     const parse_test = b.addTest(.{ .root_module = parse_test_module });
     const parse_test_step = b.step("parse-test", "Run the hand-written parser's focused tests");
     parse_test_step.dependOn(&b.addRunArtifact(parse_test).step);
+    // `cobra_links.c`, `cobra_cfg.c`, `cobra_fcg.c` and `cobra_sym.c` are
+    // hand-written now. The module is platform-independent and reaches the ABI
+    // types through `src/pattern/abi.zig`, so the trace target needs the same
+    // import the executable uses.
+    const analysis = b.createModule(.{
+        .root_source_file = b.path("src/analysis_entry.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    analysis.addImport("zibra_pattern", pattern);
+    // The analysis units reach the token ABI through `zibra_pattern`; attaching
+    // the two shared modules keeps this module wired like the lexer, even though
+    // the analysis sources name neither directly.
+    units.attach(analysis, shared);
+    exe.root_module.addImport("zibra_analysis", analysis);
+
     const distribution = @import("src/build/distribution.zig").add_distribution(b, exe);
     distribution.dependOn(@import("src/build/editors.zig").add_editors(b, exe, shared));
     _ = @import("src/build/web.zig").add_web(b, exe, shared);
@@ -191,6 +207,7 @@ pub fn build(b: *std.Build) void {
         output,
         heap,
         profile,
+        analysis,
         shared,
     );
     const apps_step = b.step("apps", "Build every translated auxiliary application and example");
@@ -285,6 +302,7 @@ fn add_schedules(
     output: *std.Build.Module,
     heap: *std.Build.Module,
     profile: *std.Build.Module,
+    analysis: *std.Build.Module,
     shared: @import("src/build/units.zig").Units,
 ) void {
     assert(tool_zig.len <= 64 * 1024 * 1024);
@@ -293,6 +311,7 @@ fn add_schedules(
     assert(output.root_source_file != null);
     assert(heap.root_source_file != null);
     assert(profile.root_source_file != null);
+    assert(analysis.root_source_file != null);
     assert(shared.profile.root_source_file != null);
     // The cache flag must precede the script path; after it, zig would treat it as
     // a program argument.
@@ -320,6 +339,7 @@ fn add_schedules(
     translated_trace.root_module.addImport("zibra_lex", lexer);
     translated_trace.root_module.addImport("zibra_output", output);
     translated_trace.root_module.addImport("zibra_heap", heap);
+    translated_trace.root_module.addImport("zibra_analysis", analysis);
     // The trace build keeps the generated pthread layer: the forced-schedule
     // tests rewrite pthread_create/join and need the original handoff. The
     // instrumented main.zig imports that file directly, so no named module is

@@ -24,11 +24,8 @@ comptime {
     _ = @import("reference/generated/src/cobra_prim.zig");
     _ = @import("zibra_heap"); // cobra_heap.c, hand-written
     _ = @import("zibra_engine_lib");
-    _ = @import("reference/generated/src/cobra_fcg.zig");
     _ = @import("zibra_lex"); // cobra_lex.c, hand-written
-    _ = @import("reference/generated/src/cobra_sym.zig");
-    _ = @import("reference/generated/src/cobra_cfg.zig");
-    _ = @import("reference/generated/src/cobra_links.zig");
+    _ = @import("zibra_analysis"); // cobra_links.c, cobra_cfg.c, cobra_fcg.c and cobra_sym.c
     _ = @import("zibra_pattern"); // cobra_list.c, cobra_match.c and cobra_array.c, hand-written
     _ = @import("reference/generated/src/cobra_eval.zig");
     _ = @import("reference/generated/src/cobra_prog.zig");
