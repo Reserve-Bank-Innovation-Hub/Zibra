@@ -124,9 +124,11 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
 - [x] **P6 (stream 8)** `src/output/` replaces `cobra_json.c`: 26/26 symbols identical,
       `-json` and `-json+` output byte-identical (77,909 / 101,270 bytes), `Ir` −0.13 % and
       −1.64 %, style scan zero violations. Recorded in `docs/stream8.md`
+- [x] **P6 (stream 7)** `src/analysis/` replaces `cobra_links`, `cobra_cfg`, `cobra_fcg`
+      and `cobra_sym`: own-symbol Ir −30 % … −68 %, whole-command −17.5 %, symbols unique,
+      output byte-identical; 10/10 gates pass. Recorded in `docs/stream7.md`
 - [ ] **P6** remaining streams: parser (partial module merged, not yet linked),
-      evaluation, regex, analyses, library/CLI
-      (see `docs/evidence/rewrite-plan-v2.md` §Workstreams)
+      evaluation, regex, library/CLI (see `docs/evidence/rewrite-plan-v2.md` §Workstreams)
 - [x] **P7** final byte-identical parity sweep on the restructured tree: 15/15 gate steps pass
       (`test-replay` 56/56 × four targets, `test`, `apps`, `distribution`, `editors`, `test-src` 80/80,
       `test-web` 17/17, `test-editors`, `test-schedules`, `test-tools`, `test-platform-repairs`,
@@ -242,6 +244,9 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       (`src/lang`, `src/lsp`, `src/platform`+`src/workers`, `web`+`tools`, `src/core`+`src/mcp`+
       `src/stdx`) are now at zero. The gate is attached to `test`; a tautological null check on a
       Zig pointer does not count — the check must be about the argument's contents.
+- [ ] Authored style debt from stream 7: `src/analysis/` has 3 functions over 70 lines
+      (`cfg.graph` 114, `links.break_links_range` 88, `symbol.declarations_range` 80) and
+      19 lines over 100 columns. Behaviour and cost are verified; the split is a follow-up.
 - [ ] Generated engine still violates the Tiger Style numeric rules. Measured on the current
       tree with `tools/tiger_style_scan.zig`:
       `reference/generated/src` → `funcs=1031 over_len=85 low_assert=808`;
