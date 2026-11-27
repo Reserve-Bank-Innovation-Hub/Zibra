@@ -62,3 +62,126 @@ An empty report is not a conformance certificate.
 The initial measured gaps are recorded in
 [the audit](docs/evidence/parity-style-review-2026-11-08.md). Keep that historical report
 intact; record subsequent fixes and validation separately.
+
+## Codebase structure
+
+These rules are about where code lives, not what it computes. They are checked in
+review for every new file and every move. Each rule names one place in this tree
+that already follows it.
+
+**One concept per file, and small files are normal.**
+A module answers one question. If a file needs "and" to describe it, split it.
+Target ≤400 lines; 3-line files are legitimate.
+Example: `src/lang/token_class.zig` (one enum), `src/platform/io/buffer.zig`
+(one fixed buffer).
+
+**Types live in one root file; logic lives elsewhere.**
+Shared types are declared once, in the root of their area, and imported. A
+second declaration of the same concept is a defect even when it compiles.
+Example: `src/lang/language.zig` owns `Language`, `src/core/core.zig` re-exports
+it instead of redefining it.
+
+**The entry point is a thin subdirectory file.**
+The entry parses arguments, builds configuration, wires modules and calls one
+`run`. It contains no engine logic.
+Example: `main.zig` (dispatch + argv rewriting only), `src/mcp_entry.zig`.
+
+**All limits in one file, all knobs in one struct.**
+Every capacity, bound and timeout is a named constant with a unit suffix and a
+compile-time assertion on its relationship to the others. Anything a user can
+set lives in one configuration type.
+Example: `src/constants.zig` (limits, comptime asserts), `src/config.zig`
+(immutable `Config` with `validate()`).
+
+**Allocation is impossible after startup.**
+Every buffer, pool and table is created before the first unit of work, sized from
+the constants. After that point an allocator that would grow panics, and capacity
+exhaustion is a handled error, never a crash.
+Example: `src/static_allocator.zig` (growth after lock panics),
+`src/memory/pool.zig` (`acquire() ?*T`).
+
+**Fixed-capacity buckets beat growing structures.**
+Prefer a pool of fixed-capacity objects to a growable container; prefer
+`std.bit_set.Static` to `std.bit_set.Integer` when the capacity exceeds its size
+parameter.
+Example: `src/memory/pool_chunked.zig` (fixed chunks with one exact in-use cap).
+
+**Every module opens with the reason it exists.**
+The header states the problem, the constraint and the trade-off. A reader should
+be able to reject the module's design from the header alone.
+Example: `src/platform/io/io_uring.zig` (why a ring, when it is skipped),
+`src/lang/advisory.zig` (why caveats are reported, never acted on).
+
+**Companion files sit beside their module.**
+Tests and fuzzers are named after the module they test and live next to it; the
+module itself exports no test-only code.
+Example: `src/platform/platform_tests.zig` beside `src/platform/io/`,
+`src/core/core_tests.zig` beside `src/core/core.zig`.
+
+**Tables are the interface, not conditionals.**
+Language facts, command names, flag mappings and per-target differences are data
+in one table, read by every consumer. A new case is a row, never an `if` in three
+places.
+Example: `src/lang/registry.zig` (languages, extensions, advisories),
+`src/mcp/engine.zig`'s metadata row per language.
+
+**Adding a case must not require editing a dispatcher.**
+A new language, output format or transport is one data row plus its own module.
+Example: `src/lang/c.zig` (a descriptor) — registering it is one line in
+`src/lang/registry.zig`.
+
+**Compile-time configuration is preferred to runtime branching.**
+Parameterise by comptime capacity or comptime type when the value is known at
+build time; choose at runtime only for facts about the host, and choose once.
+Example: `src/platform/cpu.zig` (one probe at startup, then a fixed kernel),
+`tools/libc_scanners_impl.zig` (comptime vector width, scalar fallback).
+
+**Interfaces are explicit and small.**
+A module's public surface is a handful of functions and types; the rest is
+private. Adapters convert at the boundary, never reach past it.
+Example: `src/core/core.zig` (`Request`/`Response`/`handle` only),
+`src/platform/io/io.zig` (`read`, `write`, `open_file`, `close`, `wait`).
+
+**One owner per resource, and every borrowed slice says who owns it.**
+Text, memory and file handles have exactly one owner; a borrowed slice is
+documented in the field or parameter that receives it.
+Example: `src/token/token.zig` (borrowed `text`/`class` documented per field).
+
+**Process spawning and I/O are confined to named seams.**
+Exactly one file may start a process, one layer may touch the network. Everything
+above it is testable without either.
+Example: `src/core/engine_backend.zig` (the only spawn site), `src/platform/net/`.
+
+**Determinism is part of correctness.**
+Output must not depend on thread count, hash order or timing. Workers merge in
+submission order so `-N1` and `-N16` print the same bytes.
+Example: `src/workers/pool.zig` (ordered merge, wait group, parked futex queue).
+
+**Signal, never spin.**
+Waiting is a parked queue or a counted wait group; a loop that polls a flag or
+calls `yield` is rejected.
+Example: `src/workers/pool.zig` (futex park/wake, no `yield`).
+
+**Control plane and data plane are separate.**
+Assertions, validation and error construction live in the control plane; the hot
+loop carries none and processes data in batches whose size is stated.
+Example: `src/platform/io/io.zig` (batch submit, batch collect),
+`tools/libc_scanners_impl.zig` (hot loop without assertions).
+
+**Every rule has a test that can fail.**
+Structure rules are enforced by code: parity tables, count-checked repairs,
+schema validators. A test that cannot fail is deleted.
+Example: `src/lang/registry.zig` (keyword table compared against the pinned C),
+`integrations/*/validate.zig` (package schemas, mutation-tested).
+
+**Build logic is code, one concern per file.**
+The build is not a script: targets, distribution, editors, web and sources each
+have their own module, and the root `build.zig` only wires them.
+Example: `src/build/{platforms,distribution,editors,web,sources}.zig`.
+
+**Historical records are append-only.**
+Evidence, captures and measurements are never edited to match the current tree;
+they are added beside the older ones. Living documents (this file, plans) are
+rewritten freely.
+Example: `docs/evidence/` (one file per measurement, with its command),
+`docs/tasks.md` (living checklist).
