@@ -65,6 +65,17 @@ pub fn build(b: *std.Build) void {
     });
     units.attach(lexer, shared);
     exe.root_module.addImport("zibra_lex", lexer);
+    // `cobra_json.c` is hand-written now. It is a leaf: it declares the engine
+    // records and globals it reads and exports the JSON writer symbols, so it
+    // travels as its own module to the executable and the trace target.
+    const output = b.createModule(.{
+        .root_source_file = b.path("src/output_entry.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    output.addImport("zibra_pattern", pattern);
+    units.attach(output, shared);
+    exe.root_module.addImport("zibra_output", output);
     units.attach(exe.root_module, shared);
     const distribution = @import("src/build/distribution.zig").add_distribution(b, exe);
     distribution.dependOn(@import("src/build/editors.zig").add_editors(b, exe, shared));
@@ -105,6 +116,7 @@ pub fn build(b: *std.Build) void {
         tool_zig,
         pattern,
         lexer,
+        output,
         profile,
         shared,
     );
@@ -197,12 +209,14 @@ fn add_schedules(
     tool_zig: []const u8,
     pattern: *std.Build.Module,
     lexer: *std.Build.Module,
+    output: *std.Build.Module,
     profile: *std.Build.Module,
     shared: @import("src/build/units.zig").Units,
 ) void {
     assert(tool_zig.len <= 64 * 1024 * 1024);
     assert(pattern.root_source_file != null);
     assert(lexer.root_source_file != null);
+    assert(output.root_source_file != null);
     assert(profile.root_source_file != null);
     assert(shared.profile.root_source_file != null);
     // The cache flag must precede the script path; after it, zig would treat it as
@@ -229,6 +243,7 @@ fn add_schedules(
     // dispatch needs are copied), so the modules are attached here.
     translated_trace.root_module.addImport("zibra_pattern", pattern);
     translated_trace.root_module.addImport("zibra_lex", lexer);
+    translated_trace.root_module.addImport("zibra_output", output);
     @import("src/build/units.zig").attach(translated_trace.root_module, shared);
     const paths = b.addOptions();
     paths.addOptionPath("launcher", launcher.getEmittedBin());

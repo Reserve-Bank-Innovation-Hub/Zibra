@@ -97,6 +97,20 @@ pub const named = extern struct {
     constraint: c_int,
 };
 
+/// One source file's token list: `struct Files` from `cobra_fe.h`.
+///
+/// The JSON importer walks `first_token` to `last_token` to mark the tokens a
+/// record names. The output unit only reads the two token pointers and the
+/// link, so the rest is here for the checked size and offsets.
+pub const files = extern struct {
+    imbalance: c_int,
+    s: ?[*:0]u8,
+    pp: ?[*:0]u8,
+    first_token: ?*prim,
+    last_token: ?*prim,
+    nxt: ?*files,
+};
+
 /// The per-worker engine block: `struct ThreadLocal_te` from `cobra_te.h`. Only
 /// `t_matches` is readable by the pattern units; the rest is here so the offset
 /// is a checked fact rather than a guess.
@@ -168,6 +182,11 @@ comptime {
 
     assert(@sizeOf(named) == 48);
     assert(@offsetOf(named, "m") == 24);
+
+    assert(@sizeOf(files) == 48);
+    assert(@offsetOf(files, "first_token") == 24);
+    assert(@offsetOf(files, "last_token") == 32);
+    assert(@offsetOf(files, "nxt") == 40);
 
     assert(@sizeOf(thread_local) == 120);
     assert(@offsetOf(thread_local, "t_matches") == 112);

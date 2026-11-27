@@ -32,7 +32,7 @@ comptime {
     _ = @import("zibra_pattern"); // cobra_list.c, cobra_match.c and cobra_array.c, hand-written
     _ = @import("reference/generated/src/cobra_eval.zig");
     _ = @import("reference/generated/src/cobra_prog.zig");
-    _ = @import("reference/generated/src/cobra_json.zig");
+    _ = @import("zibra_output"); // cobra_json.c, hand-written
     _ = @import("reference/generated/src/cobra_te.zig");
 }
 

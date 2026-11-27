@@ -22,6 +22,7 @@ pub const pattern = @import("pattern/pattern.zig");
 pub const list = @import("pattern/list.zig");
 pub const match = @import("pattern/match.zig");
 pub const array = @import("pattern/array.zig");
+pub const abi = @import("pattern/abi.zig");
 pub const types = @import("types.zig");
 pub const owner = @import("owner.zig");
 
