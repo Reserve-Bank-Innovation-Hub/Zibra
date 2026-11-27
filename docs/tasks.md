@@ -41,7 +41,8 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       — gate: all four targets regenerated, replay 56/56 × four targets, and `test`, `test-modes`,
       `test-boundaries`, `test-numeric`, `test-extensions`, `test-platform-repairs`, `test-tools`,
       `apps`, `distribution`, `editors`, `test-editors`, `test-src`, `test-web`, `test-schedules` pass
-- [ ] **P3** `deps/` move (`tooling/` → `deps/`)
+- [x] **P3** `deps/` move: `tooling/` → `deps/` (1,292 paths at 100 % similarity; build, tools,
+      caches, `.gitignore` and docs address `deps/`)
 - [x] **P4** `src/platform/` move (`runtime/`), `src/testing/` move (`tests/`) — `git mv`, 45 paths:
       `runtime/cpu.zig` → `src/platform/cpu.zig` (merged beside the existing
       `io/`/`net/`/`platform_tests.zig`, not overwritten) and `runtime/windows/` →
