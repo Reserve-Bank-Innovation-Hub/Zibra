@@ -20,4 +20,6 @@ test {
     _ = @import("lang/registry.zig");
     _ = @import("lang/advisory.zig");
     _ = @import("stdx/jsonrpc.zig");
+    _ = @import("token/token_tests.zig");
+    _ = @import("pattern/pattern_tests.zig");
 }

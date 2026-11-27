@@ -95,7 +95,13 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       `test-replay` cannot run in a fresh worktree: it reads the gitignored
       `intermediate/*.c` / `*.raw.zig` retentions, which are local scratch, not tracked files;
       a pristine HEAD copy fails identically.
-- [ ] **P6** engine rewrite waves S1–S8 (blocked on approval of the engine rewrite itself)
+- [x] **P6 (stream 1a)** tokens and patterns: `src/token/{token,token_pool}.zig`,
+      `src/pattern/{pattern,pattern_pool}.zig`, `src/memory/pool_chunked.zig` — 885 production lines,
+      48 functions, 171 assertions, `over_len=0 low_assert=0`; 25 tests; `test-src` green.
+      Recorded in `docs/stream1a.md`, including the 2.43× ratio on mapped code and every deviation.
+- [ ] **P6 (stream 1b)** `src/pattern/{list,match}.zig` swapped behind the export seam — agent running
+- [ ] **P6** remaining streams: lexer (`lex/`), arrays/variables, parser, evaluation, regex, analyses,
+      output, workers, library/CLI (see `docs/evidence/rewrite-plan-v2.md` §Workstreams)
 - [x] **P7** final byte-identical parity sweep on the restructured tree: 15/15 gate steps pass
       (`test-replay` 56/56 × four targets, `test`, `apps`, `distribution`, `editors`, `test-src` 80/80,
       `test-web` 17/17, `test-editors`, `test-schedules`, `test-tools`, `test-platform-repairs`,
