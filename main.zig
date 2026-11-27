@@ -27,7 +27,7 @@ comptime {
     _ = @import("zibra_lex"); // cobra_lex.c, hand-written
     _ = @import("zibra_analysis"); // cobra_links.c, cobra_cfg.c, cobra_fcg.c and cobra_sym.c
     _ = @import("zibra_pattern"); // cobra_list.c, cobra_match.c and cobra_array.c, hand-written
-    _ = @import("reference/generated/src/cobra_eval.zig");
+    _ = @import("zibra_eval"); // cobra_eval.c, hand-written
     _ = @import("reference/generated/src/cobra_prog.zig");
     _ = @import("zibra_output"); // cobra_json.c, hand-written
     _ = @import("zibra_te"); // cobra_te.c, hand-written

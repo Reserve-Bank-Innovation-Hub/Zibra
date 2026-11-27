@@ -65,6 +65,17 @@ pub fn build(b: *std.Build) void {
     });
     units.attach(lexer, shared);
     exe.root_module.addImport("zibra_lex", lexer);
+    // `cobra_eval.c` is hand-written now. The evaluator walks the pattern ABI
+    // records, so the module imports `zibra_pattern`; the trace target gets the
+    // same module so the traced `main.zig` can import it from its copy.
+    const eval = b.createModule(.{
+        .root_source_file = b.path("src/eval_entry.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    eval.addImport("zibra_pattern", pattern);
+    units.attach(eval, shared);
+    exe.root_module.addImport("zibra_eval", eval);
     // `cobra_json.c` is hand-written now. It is a leaf: it declares the engine
     // records and globals it reads and exports the JSON writer symbols, so it
     // travels as its own module to the executable and the trace target.
@@ -214,6 +225,7 @@ pub fn build(b: *std.Build) void {
         tool_zig,
         pattern,
         lexer,
+        eval,
         output,
         heap,
         te,
@@ -310,6 +322,7 @@ fn add_schedules(
     tool_zig: []const u8,
     pattern: *std.Build.Module,
     lexer: *std.Build.Module,
+    eval: *std.Build.Module,
     output: *std.Build.Module,
     heap: *std.Build.Module,
     te: *std.Build.Module,
@@ -320,6 +333,7 @@ fn add_schedules(
     assert(tool_zig.len <= 64 * 1024 * 1024);
     assert(pattern.root_source_file != null);
     assert(lexer.root_source_file != null);
+    assert(eval.root_source_file != null);
     assert(output.root_source_file != null);
     assert(heap.root_source_file != null);
     assert(te.root_source_file != null);
@@ -350,6 +364,7 @@ fn add_schedules(
     // dispatch needs are copied), so the modules are attached here.
     translated_trace.root_module.addImport("zibra_pattern", pattern);
     translated_trace.root_module.addImport("zibra_lex", lexer);
+    translated_trace.root_module.addImport("zibra_eval", eval);
     translated_trace.root_module.addImport("zibra_output", output);
     translated_trace.root_module.addImport("zibra_heap", heap);
     translated_trace.root_module.addImport("zibra_analysis", analysis);
