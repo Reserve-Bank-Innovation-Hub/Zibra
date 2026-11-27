@@ -106,8 +106,14 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       Ir −0.0006 %, wall clock equal
 - [x] **P6 (stream 3)** `src/pattern/{array,array_store,variable}.zig` replace `cobra_array`:
       `ARRAY_SET_IDENTICAL` (15 symbols), 1.00× code lines, fixed per-worker buckets;
-      differential 31/31, test-src 169/169, replay 56/56 × 4, Ir +0.246 % cumulative (array path −0.05 %),
-      wall clock equal
+      differential 31/31, test-src 169/169, replay 56/56 × 4, wall clock equal;
+      **own symbols −8.67 % (−2,620,461 Ir)** on the 20,000-element path; the +0.246 %
+      whole-program figure was traced entirely to `c_lex` self cost and is not a gate
+- [x] **P6 (stream 3, follow-up)** `find_array` redundant asserts removed: 158,180,014 →
+      157,960,042 Ir (−0.14 %) on the array path, differential 31/31, replay 56/56 × 4
+- [x] **Performance gate corrected** to per-unit own-symbol cost plus byte-identical behaviour;
+      whole-program Ir is recorded as information only (`docs/evidence/rewrite-plan-v2.md` §Gate,
+      `docs/perf/results.md` 2026-11-27 entries)
 - [ ] **P6** remaining streams: lexer (`lex/`, running), parser, evaluation, regex, analyses,
       output, workers, library/CLI (see `docs/evidence/rewrite-plan-v2.md` §Workstreams)
 - [x] **P7** final byte-identical parity sweep on the restructured tree: 15/15 gate steps pass

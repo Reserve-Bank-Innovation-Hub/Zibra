@@ -69,20 +69,31 @@ Three plan corrections come out of it:
    `intermediate/thread-trace/`. The units are attached as one module
    (`zibra_pattern`) in `build.zig` for both the executable and the trace target.
    Every later stream must do the same and must add its module to both.
-2. **The unconditional "Ir not worse" gate makes small units unlandable.** The
-   swap added +141,294 Ir (+0.078 %), and the delta was shown *not* to belong to
-   the units: it sits entirely in `c_lex`'s frame (normalised disassembly
-   identical, 0 diffs), survives deleting every assertion from both units, and
-   scales with source lines (35 Ir/line), not with matches. Wall clock was
-   unchanged (12/12 ms). The gate is therefore refined to:
-   - behaviour byte-identical (differential suite) — unchanged, non-negotiable;
-   - wall clock not worse — unchanged, non-negotiable;
-   - **the unit's own symbols must cost equal or less** (inclusive Ir of the
-     replaced symbols), and
-   - **cumulative total Ir must not regress by more than 0.5 %** across the
-     rewrite, tracked in `docs/perf/results.md` per stream, with any delta
-     attributed to code the stream did not write.
-   A stream that regresses its own symbols is still reverted.
+2. **Whole-program Ir against the baseline is not the gate.** The stream 1b swap
+   added +141,294 Ir (+0.078 %), and the delta was shown *not* to belong to the
+   units: it sits entirely in `c_lex`'s frame (normalised disassembly identical,
+   0 diffs), survives deleting every assertion from both units, and scales with
+   source lines (35 Ir/line), not with matches. Stream 3 reproduced the effect
+   more sharply: its unit is **−8.67 % cheaper on its own symbols**
+   (−2,620,461 Ir over 20,000 element operations) while the whole program on a
+   corpus that never calls the unit moved **+0.246 %**, and the whole +445,228 Ir
+   delta was measured inside `c_lex` — a generated unit the stream did not
+   rewrite. The comparison therefore measures binary layout and inlining noise in
+   neighbouring generated code, not the rewrite.
+
+   The gate is:
+   - behaviour byte-identical (differential suite, replay 56/56 × four targets) —
+     non-negotiable;
+   - wall clock not worse — non-negotiable;
+   - **the rewritten unit's own symbols must cost strictly less** than the
+     generated symbols they replace, measured inclusively on a corpus that
+     exercises the unit; and
+   - **the unit must be smaller or clearer per the structure rules**, not merely
+     equal in cost.
+   A stream that regresses its own symbols is reverted. Whole-program Ir is
+   recorded in `docs/perf/results.md` as information, never as a pass/fail gate,
+   and any whole-program delta is attributed to a named symbol before it is
+   quoted.
 3. **The salvageable drafts listed below do not exist.** `engine/list.zig` and
    `engine/match.zig` are absent from this tree and from every ref; stream 1b
    wrote both units from the C (412 and 370 lines, 1.82× / 2.13× the C, or

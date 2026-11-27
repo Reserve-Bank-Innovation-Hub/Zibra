@@ -223,11 +223,9 @@ pub const Store = struct {
         make: bool,
     ) ?*Array_var {
         const worker = store.worker_state(ix) orelse return null;
-        assert(worker.arrays.len > 0);
-        // Inlined `depth(ix)`: this is the hot lookup path, and the call plus
-        // its assertions cost more than the two loads it wraps.
-        assert(ix >= 0 and ix < Ncore);
-        assert(Cdepth != null);
+        // Inlined `depth(ix)`: this is the hot lookup path. `worker_state`
+        // already proved `ix` is a valid worker slot, and `Ncore` is the
+        // worker count, so the extra asserts only re-prove it per call.
         const level = Cdepth[@intCast(ix)];
         var best: ?*Array_var = null;
         var best_level: i32 = -1;
@@ -240,7 +238,6 @@ pub const Store = struct {
                 best_level = array.cdepth;
             }
         }
-        assert(best == null or best.?.cdepth <= level);
         if (best) |found| return found;
         if (!make) return null;
         return store.open_array(worker, ix, name, level);

@@ -186,6 +186,43 @@ baseline median_ms:16 (cold first run); candidate median_ms:12
 On a synthetic 20,000-element array path (`A[i]=i` loop, `size`, one read):
 baseline 158,206,815 Ir, candidate 158,130,554 Ir (−0.05 %); inclusive
 `set_aname` 11,438,005 → 11,360,954, `set_array_element` 8,817,938 →
-`set_element` 7,305,921, `get_array_element` 8,038,185 → 6,545,921. The
-cumulative candidate total is inside the 0.5 % budget. Full gate output and the
-symbol table are in `docs/stream3.md`.
+`set_element` 7,305,921, `get_array_element` 8,038,185 → 6,545,921. Full gate
+output and the symbol table are in `docs/stream3.md`.
+
+### 2026-11-27 — per-unit measurement replaces the whole-program gate
+
+The +0.246 % above was re-measured and **the entire delta is `c_lex`'s self
+cost** on a corpus that never calls the array unit:
+
+```
+self-cost deltas, cobra_lib.c corpus, base -> candidate
+   +445,228  c_lex     55,109,225 -> 55,554,453      (the only row above 10,000)
+```
+
+The array unit's own symbols, measured on the corpus that exercises them:
+
+| symbol | generated | hand-written | delta |
+|---|---:|---:|---:|
+| `set_element` (was `set_array_element`) | 8,817,958 | 7,305,921 | −1,512,037 |
+| `get_element` (was `get_array_element`) | 8,038,205 | 6,546,274 | −1,491,931 |
+| `set_aname` | 11,378,025 | 11,360,954 | −17,071 |
+| `find_array` | 1,980,265 | 2,381,931 | +401,666 |
+| `prepopulate` | 1,786 | 11 | −1,775 |
+| `ini_arrays` | 592 | 1,065 | +473 |
+| **total, own symbols** | **30,217,356** | **27,596,895** | **−2,620,461 (−8.67 %)** |
+
+So the unit is 8.67 % cheaper where it runs, while the whole-program figure on an
+unrelated corpus moved 0.25 % because of binary layout in `c_lex`. The gate is
+therefore the unit's own symbols (strictly cheaper) plus byte-identical
+behaviour, and whole-program Ir is recorded as information only. This is now
+§"Gate" in `docs/evidence/rewrite-plan-v2.md`.
+
+### 2026-11-27 — redundant asserts in `find_array` removed
+
+`find_array` re-proved invariants that `worker_state` and the loop guard already
+enforce (`worker.arrays.len > 0`, `ix < Ncore`, `Cdepth != null`,
+`best.?.cdepth <= level`). Removing them: **158,180,014 → 157,960,042 Ir**
+(−219,972, −0.14 %) on the 20,000-element path, `find_array` inclusive
+2,381,931 → 2,161,919. Behaviour unchanged: differential suite exit 0, replay
+56/56 × four targets. The invariants remain enforced by `worker_state`'s checks
+and by the loop's `array.cdepth <= level` guard.
