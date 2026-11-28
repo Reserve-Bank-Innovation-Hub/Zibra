@@ -250,9 +250,10 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       (`src/lang`, `src/lsp`, `src/platform`+`src/workers`, `web`+`tools`, `src/core`+`src/mcp`+
       `src/stdx`) are now at zero. The gate is attached to `test`; a tautological null check on a
       Zig pointer does not count — the check must be about the argument's contents.
-- [ ] Authored style debt from stream 7: `src/analysis/` has 3 functions over 70 lines
-      (`cfg.graph` 114, `links.break_links_range` 88, `symbol.declarations_range` 80) and
-      19 lines over 100 columns. Behaviour and cost are verified; the split is a follow-up.
+- [x] Authored style debt from stream 7 closed: `src/analysis/` was split into small
+      helpers and rewrapped — `SUMMARY funcs=97 over_len=0 over_cols=0 low_assert=68
+      uppercase=0 lines_over_cols=0 unvalidated=0`. Behaviour unchanged: `test`,
+      `test-replay` 56/56 × 4, `test-schedules`, `test-tools`, `test-src` all pass.
 - [ ] Generated engine still violates the Tiger Style numeric rules. Measured on the current
       tree with `tools/tiger_style_scan.zig`:
       `reference/generated/src` → `funcs=1031 over_len=85 low_assert=808`;
