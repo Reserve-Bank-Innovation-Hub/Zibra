@@ -4,10 +4,11 @@
 //!
 //! The library unit declares the engine's globals and `emalloc` as `extern`,
 //! because in the engine build the generated copy and the hand-written heap own
-//! them. This root is not linked with either, so it defines the same symbols
-//! here: the five qualifier flags, the two text pointers, `verbose`, `no_match`
-//! and an `emalloc` served from a fixed buffer. Nothing else is stubbed; the
-//! dispatch tests live in the differential suite, where the whole engine runs.
+//! them. `library/state.zig` is compiled here and owns the qualifier flags and
+//! the two text pointers, exactly as in the engine; only the driver's
+//! `verbose`/`no_match` and an `emalloc` served from a fixed buffer are
+//! defined by this root. Nothing else is stubbed; the dispatch tests live in
+//! the differential suite, where the whole engine runs.
 //!
 //! Tests cover the parts with real logic: `skipwhite`, `nextarg`'s qualifier
 //! and escape handling, `trimline`'s comment rules, and `add_history`'s
@@ -20,16 +21,10 @@ const args = @import("library/args.zig");
 const history = @import("library/history.zig");
 const state = @import("library/state.zig");
 
-/// The qualifier flags the library's table points at.
-pub export var inverse: c_int = 0;
-pub export var inside_range: c_int = 0;
-pub export var and_mode: c_int = 0;
-pub export var top_only: c_int = 0;
-pub export var top_up: c_int = 0;
+/// The driver's two flags the library reads; the qualifier flags and the text
+/// pointers belong to `state.zig`.
 pub export var verbose: c_int = 0;
 pub export var no_match: c_int = 0;
-pub export var b_cmd: [*c]u8 = null;
-pub export var yytext: [*c]u8 = null;
 
 /// Fixed heap for the history records; the tests never exhaust it.
 var heap: [64 * 1024]u8 align(16) = undefined;
@@ -53,11 +48,11 @@ fn str(pointer: [*c]u8) []const u8 {
 }
 
 fn clear_flags() void {
-    inverse = 0;
-    inside_range = 0;
-    and_mode = 0;
-    top_only = 0;
-    top_up = 0;
+    state.inverse = 0;
+    state.inside_range = 0;
+    state.and_mode = 0;
+    state.top_only = 0;
+    state.top_up = 0;
 }
 
 test "skipwhite stops at the first non-whitespace byte" {
@@ -88,11 +83,11 @@ test "nextarg consumes qualifiers that follow the command" {
     var line = "mark no top foo".*;
     const rest = args.nextarg(&line);
     try testing.expectEqualStrings("foo", str(rest));
-    try testing.expectEqual(@as(c_int, 1), inverse);
-    try testing.expectEqual(@as(c_int, 1), top_only);
-    try testing.expectEqual(@as(c_int, 0), inside_range);
-    try testing.expectEqual(@as(c_int, 0), and_mode);
-    try testing.expectEqual(@as(c_int, 0), top_up);
+    try testing.expectEqual(@as(c_int, 1), state.inverse);
+    try testing.expectEqual(@as(c_int, 1), state.top_only);
+    try testing.expectEqual(@as(c_int, 0), state.inside_range);
+    try testing.expectEqual(@as(c_int, 0), state.and_mode);
+    try testing.expectEqual(@as(c_int, 0), state.top_up);
     clear_flags();
 }
 
@@ -115,7 +110,7 @@ test "nextarg does not treat a qualifier prefix as a qualifier" {
     var line = "mark not x".*;
     const rest = args.nextarg(&line);
     try testing.expectEqualStrings("not x", str(rest));
-    try testing.expectEqual(@as(c_int, 0), inverse);
+    try testing.expectEqual(@as(c_int, 0), state.inverse);
 }
 
 test "trimline strips a whitespace-preceded comment" {

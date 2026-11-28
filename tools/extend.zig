@@ -150,7 +150,8 @@ const lexer_code =
     \\
 ;
 
-const commands_code =
+/// The `ticks` command block; `tools/patch_library.zig` removes it from the copy.
+pub const commands_code =
     \\
     \\// Zibra extension (Apache-2.0), added by tools/extend.zig; not part of Cobra.
     \\extern var zibra_lex_ticks: c_int;
@@ -196,7 +197,8 @@ const commands_code =
     \\
 ;
 
-const relex_code =
+/// The re-read block; `tools/patch_prep.zig` removes it from the copy.
+pub const relex_code =
     \\
     \\// Zibra extension (Apache-2.0), added by tools/extend.zig; not part of Cobra.
     \\extern fn rescan() void;

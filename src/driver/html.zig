@@ -9,12 +9,12 @@
 //! that a close tag matches its innermost opener; an out-of-order close is
 //! reported exactly as the C reported it.
 //!
-//! The three name tables are the C's, kept in the translated unit and shared
-//! here (the patch tool widens them): `istagname` relies on their order —
-//! it stops scanning as soon as a table entry sorts after the candidate — so
-//! copying them would be a second source of truth for the same ordering.
-//! `tstack`/`tstack_free` are the C's free list of stack nodes; nodes are
-//! recycled rather than freed because `emalloc` cannot free.
+//! The three name tables are the C's, kept in `tag_tables.zig` for the unit
+//! that owns them: `istagname` relies on their order — it stops scanning as
+//! soon as a table entry sorts after the candidate — so the order and the
+//! spellings are behaviour, not formatting. `tstack`/`tstack_free` are the C's
+//! free list of stack nodes; nodes are recycled rather than freed because
+//! `emalloc` cannot free.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -24,22 +24,24 @@ const pattern = @import("zibra_pattern").abi;
 /// A source token: `struct Prim` from cobra_prim.h.
 const Prim = pattern.prim;
 
-/// `Tname`: every tag name the C recognises, sorted by first letter.
-pub extern var Tname: [126][*c]u8;
-/// `Selfclosing`: tags that never take a closing tag.
-pub extern var Selfclosing: [13][*c]u8;
-/// `NestingTags`: tags whose close tag nests with an inner opener.
-pub extern var NestingTags: [14][*c]u8;
+const tag_tables = @import("tag_tables.zig");
+
+/// `Tname`, `Selfclosing` and `NestingTags`, as pointers so the scans below do
+/// not copy a table. The storage is exported by `tag_tables.zig` and the
+/// patched copy of the translated unit reads the same symbols.
+const Tname = &tag_tables.Tname;
+const Selfclosing = &tag_tables.Selfclosing;
+const NestingTags = &tag_tables.NestingTags;
 
 /// One entry of the C's `struct T_Stack`: an opener waiting for its close.
 pub const T_Stack = extern struct {
     p: ?*Prim,
     nxt: ?*T_Stack,
 };
-/// The open-tag stack, newest first.
-pub extern var tstack: ?*T_Stack;
-/// The stack's free list.
-pub extern var tstack_free: ?*T_Stack;
+/// The open-tag stack, newest first, and the stack's free list. The C keeps
+/// both at file scope; the patched copy declares them `extern`.
+pub export var tstack: ?*T_Stack = null;
+pub export var tstack_free: ?*T_Stack = null;
 /// The token list's head, `cobra_prim.c`'s `prim`.
 pub extern var prim: ?*Prim;
 
@@ -50,8 +52,8 @@ const ISCLOSE: c_int = 2;
 
 /// `istagname`: the table index, or -1 when `s` is not a tag name.
 pub fn istagname(s: [*c]const u8) c_int {
-    assert(Tname.len == 126);
-    assert(Tname[Tname.len - 1] == null);
+    assert(tag_tables.Tname.len == 126);
+    assert(Tname[tag_tables.Tname.len - 1] == null);
     if (s == null) return -1;
     var index: usize = 0;
     while (Tname[index] != null and Tname[index][0] <= s[0]) : (index += 1) {
@@ -62,8 +64,8 @@ pub fn istagname(s: [*c]const u8) c_int {
 
 /// `is_nesting`: true for the tags the C pairs through the stack.
 pub fn is_nesting(s: [*c]const u8) c_int {
-    assert(NestingTags.len == 14);
-    assert(NestingTags[NestingTags.len - 1] == null);
+    assert(tag_tables.NestingTags.len == 14);
+    assert(NestingTags[tag_tables.NestingTags.len - 1] == null);
     if (s == null) return 0;
     var index: usize = 0;
     while (NestingTags[index] != null) : (index += 1) {
@@ -74,8 +76,8 @@ pub fn is_nesting(s: [*c]const u8) c_int {
 
 /// `is_selfclosing`: true for tags that never take a closing tag.
 pub fn is_selfclosing(s: [*c]const u8) c_int {
-    assert(Selfclosing.len == 13);
-    assert(Selfclosing[Selfclosing.len - 1] == null);
+    assert(tag_tables.Selfclosing.len == 13);
+    assert(Selfclosing[tag_tables.Selfclosing.len - 1] == null);
     if (s == null) return 0;
     var index: usize = 0;
     while (Selfclosing[index] != null) : (index += 1) {
@@ -87,7 +89,7 @@ pub fn is_selfclosing(s: [*c]const u8) c_int {
 /// `istag_field`: `ISOPEN` for `<name`, `ISCLOSE` for `</ name`, else 0.
 pub fn istag_field(p: ?*anyopaque) c_int {
     assert(@sizeOf(T_Stack) == 2 * @sizeOf(usize));
-    assert(Tname.len == 126);
+    assert(tag_tables.Tname.len == 126);
     if (p == null) return 0;
     const token: *Prim = @ptrCast(@alignCast(p.?));
     if (abi.strcmp(token.txt, "<") != 0 or token.nxt == null) return 0;
@@ -139,8 +141,8 @@ pub fn find_end(q: ?*anyopaque) ?*Prim {
 
 /// `find_close_tag`: pair an opening identifier with its closing one.
 pub fn find_close_tag(q: ?*anyopaque, tn: c_int) ?*Prim {
-    assert(Tname.len == 126);
-    assert(NestingTags.len == 14);
+    assert(tag_tables.Tname.len == 126);
+    assert(tag_tables.NestingTags.len == 14);
     if (tn < 0 or q == null) return null;
     const opening: *Prim = @ptrCast(@alignCast(q.?));
     var current = opening.nxt;

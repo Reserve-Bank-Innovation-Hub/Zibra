@@ -41,6 +41,7 @@ pub const main_loop = @import("library/main_loop.zig");
 pub const pre_scan = @import("library/pre_scan.zig");
 pub const pre_scan_sets = @import("library/pre_scan_sets.zig");
 pub const pre_scan_misc = @import("library/pre_scan_misc.zig");
+pub const workers = @import("library/workers.zig");
 
 /// The command layer's entry point, as the interactive loop and the script
 /// reader call it.
@@ -73,6 +74,7 @@ comptime {
     _ = pre_scan;
     _ = pre_scan_sets;
     _ = pre_scan_misc;
+    _ = workers;
     assert(@sizeOf(abi.FILE) > 0);
     assert(abi.max_yytext == 2048);
 }

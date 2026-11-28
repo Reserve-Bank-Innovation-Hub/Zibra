@@ -13,12 +13,14 @@
 //! | delete `one_command`, `add_history`, `rev_print`, `history`, `show_scripts`, `display`, `prep`, `ps_help`, `help_summary*` | only the library or its answer table refers to them |
 //! | give the generated handlers external linkage | the library's answer table stores their addresses |
 //! | turn the moved state into `extern` and drop `table` | the library owns the definitions |
+//! | check the view/display `extern`s against `state.zig` | the library owns them |
 //!
 //! Every replacement keeps the C symbol name, so no caller changes. The tool
 //! refuses to run twice on one file: the marker it appends is checked first.
 
 const std = @import("std");
 const assert = std.debug.assert;
+const patch_state = @import("patch_state.zig");
 
 const path = "intermediate/generated/src/cobra_lib.zig";
 const marker = "// patched by tools/patch_library.zig";
@@ -72,6 +74,26 @@ const moved = [_][]const u8{
     "CobraDot",    "FsmDot",   "n_tio",
 };
 
+/// The view and display state, defined by `src/library/state.zig`. Each entry
+/// is checked against that file before the copy's definition becomes `extern`,
+/// the same way `tools/patch_prep.zig` moves the driver's state.
+const owned = [_]patch_state.Owned{
+    .{ .name = "b_cmd", .owner = "src/library/state.zig" },
+    .{ .name = "ShowDot", .owner = "src/library/state.zig" },
+    .{ .name = "ShowFsm", .owner = "src/library/state.zig" },
+    .{ .name = "yytext", .owner = "src/library/state.zig" },
+    .{ .name = "global_t", .owner = "src/library/state.zig" },
+    .{ .name = "global_n", .owner = "src/library/state.zig" },
+    .{ .name = "inside_range", .owner = "src/library/state.zig" },
+    .{ .name = "inverse", .owner = "src/library/state.zig" },
+    .{ .name = "and_mode", .owner = "src/library/state.zig" },
+    .{ .name = "display_mode", .owner = "src/library/state.zig" },
+    .{ .name = "view_mode", .owner = "src/library/state.zig" },
+    .{ .name = "top_only", .owner = "src/library/state.zig" },
+    .{ .name = "top_up", .owner = "src/library/state.zig" },
+    .{ .name = "no_caller_info", .owner = "src/library/state.zig" },
+};
+
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
     const allocator = init.arena.allocator();
@@ -83,22 +105,26 @@ pub fn main(init: std.process.Init) !void {
     );
     assert(source.len > 0);
     if (std.mem.find(u8, source, marker) != null) return;
-    const patched = try patch(allocator, source);
+    const patched = try patch(io, allocator, source);
     assert(std.mem.find(u8, patched, marker) != null);
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = path, .data = patched });
 }
 
 /// Applies every edit and appends the marker.
-fn patch(allocator: std.mem.Allocator, source: []const u8) ![]const u8 {
+fn patch(io: std.Io, allocator: std.mem.Allocator, source: []const u8) ![]const u8 {
     assert(source.len > 0);
     var output: []const u8 = source;
     for (declared) |name| output = try declare(allocator, output, name);
     for (removed) |name| output = try remove(allocator, output, name);
     for (addressed) |name| output = try expose(allocator, output, name);
     for (moved) |name| output = try undefine(allocator, output, name);
+    for (owned) |item| output = try patch_state.undefine(io, allocator, output, item);
     output = try drop_table(allocator, output);
     output = try std.mem.concat(allocator, u8, &.{ output, "\n", marker, "\n" });
     assert(std.mem.find(u8, output, "pub var table") == null);
+    // `pre_scan`'s body is a declaration now, so the Zibra `ticks` hook that
+    // called into the deleted extension block is gone with it.
+    assert(std.mem.find(u8, output, "zibra_ticks_command") == null);
     return output;
 }
 

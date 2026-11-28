@@ -228,11 +228,14 @@ fn add_commanding(
 ) Commanding {
     assert(b.graph.zig_exe.len > 0);
     const workers = named_module(b, "src/workers_entry.zig", target, optimize);
+    // The copy of the translated command layer names the worker layer nowhere
+    // any more (`run_threads` moved to `src/library/workers.zig`), so the pool
+    // is attached to the hand-written layer alone.
     const engine_lib = named_module(b, "intermediate/generated/src/cobra_lib.zig", //
         target, optimize);
-    engine_lib.addImport("zibra_workers", workers);
     const library = named_module(b, "src/library_entry.zig", target, optimize);
     library.addImport("zibra_pattern", reading.pattern);
+    library.addImport("zibra_workers", workers);
     @import("units.zig").attach(library, shared);
     const engine_prep = named_module(b, "intermediate/generated/prep/cobra_prep.zig", //
         target, optimize);

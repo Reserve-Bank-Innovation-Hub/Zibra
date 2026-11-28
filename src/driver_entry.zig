@@ -25,6 +25,7 @@
 //! other units read; `docs/stream10-prep-2.md` lists it.
 
 pub const abi = @import("driver/abi.zig");
+pub const state = @import("driver/state.zig");
 pub const options = @import("driver/options.zig");
 pub const parse = @import("driver/parse.zig");
 pub const flags = @import("driver/flags.zig");
@@ -42,6 +43,7 @@ pub const addfile = @import("driver/addfile.zig");
 pub const typedefs = @import("driver/typedefs.zig");
 pub const prune = @import("driver/prune.zig");
 pub const main_body = @import("driver/main_body.zig");
+pub const ticks = @import("driver/ticks.zig");
 pub const entry_mod = @import("driver/entry.zig");
 
 /// `zibra_engine_entry`'s replacement; the patched unit calls it.
@@ -51,6 +53,7 @@ comptime {
     // Referencing every module keeps their `pub` items analysable when this
     // root is imported for its side effect only.
     _ = abi;
+    _ = state;
     _ = options;
     _ = parse;
     _ = flags;
@@ -68,4 +71,5 @@ comptime {
     _ = typedefs;
     _ = prune;
     _ = main_body;
+    _ = ticks;
 }

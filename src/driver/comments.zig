@@ -43,10 +43,12 @@ pub extern fn findfile(name: [*c]const u8) [*c]Files;
 pub extern var prim: ?*Prim;
 pub extern var plst: ?*Prim;
 /// The comment list, and the saved source list `comments_or_source` swaps in.
-pub extern var cmnt_head: ?*Prim;
-pub extern var cmnt_tail: ?*Prim;
-pub extern var s_prim: ?*Prim;
-pub extern var s_plst: ?*Prim;
+/// The C keeps all four at file scope and the patched copy of the translated
+/// unit reads them through these same symbols, so the definitions are here.
+pub export var cmnt_head: ?*Prim = null;
+pub export var cmnt_tail: ?*Prim = null;
+pub export var s_prim: ?*Prim = null;
+pub export var s_plst: ?*Prim = null;
 
 /// `CMNT` and `SRC` from cobra_fe.h: which stream is current.
 const CMNT: c_int = 1;

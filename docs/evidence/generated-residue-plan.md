@@ -70,3 +70,50 @@ stays as the oracle and fallback; the style item in `docs/tasks.md` remains a
 statement about that tree, not about the shipped program. The translated
 checker units (`cwe`, `find_taint` families) are a separate stream with their
 own plan in `docs/apps.md`.
+
+## 5. Removal log
+
+Executed from `f886e19e` on branch `rw-residue`; every batch is its own patch
+(`/tmp/opencode/rw-residue-<n>.patch`) and its gates ran one after another,
+`-j1`, on the same tree.
+
+| batch | moved | owner | `prep` vars | `lib` vars |
+|---|---|---|---:|---:|
+| 1 | 64 option-state globals | `src/driver/state.zig` | 73→9 | 14→14 |
+| 2 | 9 stream/tag/stack globals | `src/driver/{comments,tag_tables,html}.zig` | 9→0 | 14→14 |
+| 3 | 14 view/display globals | `src/library/state.zig` | 0→0 | 14→0 |
+| 4 | `run_threads`, `zibra_relex_input` | `src/library/workers.zig`, `src/driver/ticks.zig` | 0→0 | 0→0 |
+
+Every batch passed the same five gates, `--release=safe -j1`, with a zero exit
+status: `zig build`, `zig build test-src`, `zig build test` (the differential
+suite, whose `docs/evidence/diff-*` captures came out unchanged),
+`zig build test-replay` (56/56 units on each of the four targets) and
+`zig build apps`.
+
+After batch 4 neither copy defines an exported variable and neither defines a
+function of its own: `cobra_prep.zig` holds 95 `pub extern var` declarations and
+24 exported delegation wrappers, `cobra_lib.zig` 109 declarations and no
+exported function, and `cobra_prog.zig` has no Cobra definition at all. Nothing
+hand-written reads a definition out of a copy any more; what is left there is
+what step 3 deletes.
+
+### What a batch changes
+
+* `tools/patch_state.zig` gains an `Owned` entry per variable; both
+  `tools/patch_prep.zig` and `tools/patch_library.zig` call it. Before turning
+  the copy's `pub export var NAME: T = INIT;` into `pub extern var NAME: T;` it
+  reads the owner file and requires exactly one `pub export var NAME: T = INIT;`
+  there
+  whose type and initialiser match the copy's (blanks ignored, `@import("std").`
+  and `std.` treated as the same spelling, and `[*c]T` and `?*T` as the same
+  pointer, which is what the hand-written files use where the code around them
+  needs an optional). A retyped, renamed or re-initialised
+  variable in either file fails the build with `error.OwnerTypeDiffers`,
+  `error.OwnerValueDiffers` or `error.OwnedStateChanged`; nothing is written.
+* The owner file declares the storage `pub export var`, so the C symbol, its
+  type and its address are unchanged; the copies read it through the same
+  symbol as any other unit.
+* Verification: `nm -g --defined-only zig-out/bin/zibra` lists the same 722
+  symbols before and after (byte-identical sorted list), and the DWARF
+  definition of each moved name (`llvm-dwarfdump --name=NAME`, the one DIE with
+  `DW_AT_location`) names the owner file, never `intermediate/generated/`.

@@ -5,7 +5,7 @@
 //! The reference tree is the replay oracle and must stay byte-identical, so
 //! every change is made in a copy under `intermediate/generated/prep/`, which
 //! is a module of its own: the generated `c_builtins.zig` may belong to only
-//! one module, and `cobra_lib.zig` already claims the `src/` copy. Three edits
+//! one module, and `cobra_lib.zig` already claims the `src/` copy. Five edits
 //! are made, each verified to apply exactly once:
 //!
 //!   1. the body of every function the hand-written driver owns is replaced by
@@ -17,7 +17,15 @@
 //!      write the same storage the translated unit uses. No other unit defines
 //!      those names, so the symbol set only gains the names the C had;
 //!   3. every file-scope variable the hand-written driver needs is widened to
-//!      `pub export var` (the translated unit kept it private).
+//!      `pub export var` (the translated unit kept it private);
+//!   4. the block `tools/extend.zig` appends (`relex_code`, `zibra_relex_input`)
+//!      is deleted: `src/driver/ticks.zig` owns that function now;
+//!   5. the definitions whose storage moved into a hand-written file become
+//!      `pub extern var` declarations. Before each one, the tool reads the
+//!      owner file named in `owned` and requires it to define the same name
+//!      with the same type and the same initial value; a rename, a retype or a
+//!      new default in either file stops the build instead of silently
+//!      splitting one variable into two.
 //!
 //! Why patch instead of exporting the same symbols from the new module: the
 //! translated unit defines both exported and file-local functions, and a file
@@ -27,6 +35,8 @@
 
 const std = @import("std");
 const assert = std.debug.assert;
+const extend = @import("extend.zig");
+const patch_state = @import("patch_state.zig");
 
 const source_path = "reference/generated/src/cobra_prep.zig";
 const destination_dir = "intermediate/generated/prep";
@@ -132,6 +142,87 @@ const widened = [_][]const u8{
     "s_plst",
 };
 
+/// The shared state-move step, and its record type.
+const Owned = patch_state.Owned;
+
+/// The driver's option state, defined by `src/driver/state.zig`.
+const owned = [_]Owned{
+    .{ .name = "ada", .owner = "src/driver/state.zig" },
+    .{ .name = "across_file_match", .owner = "src/driver/state.zig" },
+    .{ .name = "all_headers", .owner = "src/driver/state.zig" },
+    .{ .name = "case_insensitive", .owner = "src/driver/state.zig" },
+    .{ .name = "cplusplus", .owner = "src/driver/state.zig" },
+    .{ .name = "Ctok", .owner = "src/driver/state.zig" },
+    .{ .name = "echo", .owner = "src/driver/state.zig" },
+    .{ .name = "eol", .owner = "src/driver/state.zig" },
+    .{ .name = "eof", .owner = "src/driver/state.zig" },
+    .{ .name = "gui", .owner = "src/driver/state.zig" },
+    .{ .name = "has_suppress_tags", .owner = "src/driver/state.zig" },
+    .{ .name = "html", .owner = "src/driver/state.zig" },
+    .{ .name = "java", .owner = "src/driver/state.zig" },
+    .{ .name = "Ncore", .owner = "src/driver/state.zig" },
+    .{ .name = "Nfiles", .owner = "src/driver/state.zig" },
+    .{ .name = "no_cpp", .owner = "src/driver/state.zig" },
+    .{ .name = "no_cpp_sticks", .owner = "src/driver/state.zig" },
+    .{ .name = "no_echo", .owner = "src/driver/state.zig" },
+    .{ .name = "no_display", .owner = "src/driver/state.zig" },
+    .{ .name = "no_headers", .owner = "src/driver/state.zig" },
+    .{ .name = "no_match", .owner = "src/driver/state.zig" },
+    .{ .name = "parse_macros", .owner = "src/driver/state.zig" },
+    .{ .name = "p_debug", .owner = "src/driver/state.zig" },
+    .{ .name = "preserve", .owner = "src/driver/state.zig" },
+    .{ .name = "pruneifzero", .owner = "src/driver/state.zig" },
+    .{ .name = "python", .owner = "src/driver/state.zig" },
+    .{ .name = "read_stdin", .owner = "src/driver/state.zig" },
+    .{ .name = "solo", .owner = "src/driver/state.zig" },
+    .{ .name = "stream_lim", .owner = "src/driver/state.zig" },
+    .{ .name = "stream_margin", .owner = "src/driver/state.zig" },
+    .{ .name = "stream_margin_set", .owner = "src/driver/state.zig" },
+    .{ .name = "stream_override", .owner = "src/driver/state.zig" },
+    .{ .name = "runtimes", .owner = "src/driver/state.zig" },
+    .{ .name = "scrub", .owner = "src/driver/state.zig" },
+    .{ .name = "showprog", .owner = "src/driver/state.zig" },
+    .{ .name = "lcount", .owner = "src/driver/state.zig" },
+    .{ .name = "tcount", .owner = "src/driver/state.zig" },
+    .{ .name = "tgrep", .owner = "src/driver/state.zig" },
+    .{ .name = "verbose", .owner = "src/driver/state.zig" },
+    .{ .name = "view", .owner = "src/driver/state.zig" },
+    .{ .name = "MaxMemory", .owner = "src/driver/state.zig" },
+    .{ .name = "cl_var", .owner = "src/driver/state.zig" },
+    .{ .name = "t_id", .owner = "src/driver/state.zig" },
+    .{ .name = "C_BASE", .owner = "src/driver/state.zig" },
+    .{ .name = "C_TMP", .owner = "src/driver/state.zig" },
+    .{ .name = "cobra_target", .owner = "src/driver/state.zig" },
+    .{ .name = "cobra_commands", .owner = "src/driver/state.zig" },
+    .{ .name = "cwe_args", .owner = "src/driver/state.zig" },
+    .{ .name = "progname", .owner = "src/driver/state.zig" },
+    .{ .name = "backend", .owner = "src/driver/state.zig" },
+    .{ .name = "tokrange", .owner = "src/driver/state.zig" },
+    .{ .name = "pass_arg", .owner = "src/driver/state.zig" },
+    .{ .name = "CPP", .owner = "src/driver/state.zig" },
+    .{ .name = "lang", .owner = "src/driver/state.zig" },
+    .{ .name = "file_list", .owner = "src/driver/state.zig" },
+    .{ .name = "Preproc", .owner = "src/driver/state.zig" },
+    .{ .name = "handle_typedefs", .owner = "src/driver/state.zig" },
+    .{ .name = "recursive", .owner = "src/driver/state.zig" },
+    .{ .name = "seedfile", .owner = "src/driver/state.zig" },
+    .{ .name = "textmode", .owner = "src/driver/state.zig" },
+    .{ .name = "tmpf", .owner = "src/driver/state.zig" },
+    .{ .name = "with_qual", .owner = "src/driver/state.zig" },
+    .{ .name = "with_type", .owner = "src/driver/state.zig" },
+    .{ .name = "N_max", .owner = "src/driver/state.zig" },
+    // The comment streams, the HTML tag tables and the open-tag stack.
+    .{ .name = "cmnt_head", .owner = "src/driver/comments.zig" },
+    .{ .name = "cmnt_tail", .owner = "src/driver/comments.zig" },
+    .{ .name = "s_prim", .owner = "src/driver/comments.zig" },
+    .{ .name = "s_plst", .owner = "src/driver/comments.zig" },
+    .{ .name = "Tname", .owner = "src/driver/tag_tables.zig" },
+    .{ .name = "Selfclosing", .owner = "src/driver/tag_tables.zig" },
+    .{ .name = "NestingTags", .owner = "src/driver/tag_tables.zig" },
+    .{ .name = "tstack", .owner = "src/driver/html.zig" },
+    .{ .name = "tstack_free", .owner = "src/driver/html.zig" },
+};
+
 /// Generated helpers that became dead when their callers were replaced: the
 /// translator's split of the old `usage` body, and the `zibra` main-name helper
 /// whose single use moved to `main_body`. No other unit refers to them.
@@ -157,7 +248,7 @@ pub fn main(init: std.process.Init) !void {
         .limited(source_max),
     );
     assert(source.len > 0);
-    const patched = try patch(allocator, source);
+    const patched = try patch(io, allocator, source);
     try std.Io.Dir.cwd().createDirPath(io, destination_dir);
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = destination_path, .data = patched });
     for (helpers) |name| {
@@ -174,7 +265,7 @@ pub fn main(init: std.process.Init) !void {
 }
 
 /// Applies every edit to `source` and returns the copy.
-fn patch(allocator: std.mem.Allocator, source: []const u8) ![]const u8 {
+fn patch(io: std.Io, allocator: std.mem.Allocator, source: []const u8) ![]const u8 {
     assert(source.len > 0);
     assert(source.len <= source_max);
     var output = source;
@@ -182,7 +273,9 @@ fn patch(allocator: std.mem.Allocator, source: []const u8) ![]const u8 {
     for (returning) |item| output = try replace_body(allocator, output, item, true);
     for (plain) |item| output = try replace_body(allocator, output, item, false);
     output = try widen_state(allocator, output);
+    for (owned) |item| output = try patch_state.undefine(io, allocator, output, item);
     for (removed) |name| output = try remove_function(allocator, output, name);
+    output = try drop_extension(allocator, output);
     assert(std.mem.find(u8, output, "zibra_engine_entry") != null);
     assert(std.mem.find(u8, output, "zibra_engine_continue") == null);
     return output;
@@ -333,5 +426,20 @@ fn widen_state(allocator: std.mem.Allocator, source: []const u8) ![]const u8 {
         output = try std.mem.replaceOwned(u8, allocator, output, before, after);
     }
     assert(std.mem.find(u8, output, "pub var Preproc:") == null);
+    return output;
+}
+
+/// Deletes the extension block `tools/extend.zig` appends to this unit.
+///
+/// The block holds `zibra_relex_input`'s body, which `src/driver/ticks.zig`
+/// now owns. The copy must end with exactly that block, so a change in the
+/// generator's last stage fails here instead of leaving extension code behind.
+fn drop_extension(allocator: std.mem.Allocator, source: []const u8) ![]const u8 {
+    assert(source.len <= source_max);
+    assert(extend.relex_code.len > 0);
+    if (!std.mem.endsWith(u8, source, extend.relex_code)) return error.ExtensionChanged;
+    const output = try allocator.dupe(u8, source[0 .. source.len - extend.relex_code.len]);
+    assert(output.len < source.len);
+    assert(!std.mem.endsWith(u8, output, extend.relex_code));
     return output;
 }
