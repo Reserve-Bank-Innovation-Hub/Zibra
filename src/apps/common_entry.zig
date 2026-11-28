@@ -11,6 +11,8 @@
 //! (`cobra_tag`, `cobra_range`), written out rather than reached through the
 //! translated `cobra_prim` unit.
 //!
+//! `limits.zig` is the checker family's one file of capacities.
+//!
 //! `token.zig` is the C `c_api.h` macros (`NEXT`, `MATCH`, `TYPE`, `FIND`) and
 //! the `cobra_*` accessors spelled as ordinary Zig functions over the same
 //! globals. The checkers are C code ported one program at a time; keeping the
@@ -19,3 +21,4 @@
 
 pub const token = @import("checker/token.zig");
 pub const emit = @import("checker/emit.zig");
+pub const limits = @import("checker/limits.zig");

@@ -6,16 +6,16 @@ auxiliary checkers `zig build apps` installs (`zibra-abstract`, `zibra-cwe`,
 `zibra-find_taint`, …). This is the running record of replacing them one
 program at a time.
 
-Status: **in progress**. Seventeen of the 22 checkers are hand-written
+Status: **in progress**. Nineteen of the 22 checkers are hand-written
 (`ident_check`, `ident_length`, `flatten`, `switch_default`, `ifelseif`,
 `deref`, `nr_cases`, `fct_param_counts`, `abstract`, `nomacros`, `igrep`, `lf`,
-`float`, `find_stats`, `misra2004`, `binop`, `rule23_rule31`), plus the
-standalone `stmnt_per_line`. Five checkers and one utility still run translated
-units: `cfg`, `scope_check`, `duplicates`, `cwe` (11 units), `find_taint`
-(3 units) and `json_convert`. By C lines, 991 of the 8,892 are ported and 7,901 are not. The remainder is
-concentrated in `cwe` (188 + 2,819) with `c_util` (359), `find_taint`
-(1,612 + 726), `duplicates` (561), `json_convert` (484), `scope_check` (477),
-`cwe_457` (454), `cwe_416` (370) and `cfg` (173).
+`float`, `find_stats`, `misra2004`, `binop`, `rule23_rule31`, `cfg`,
+`duplicates`), plus the standalone `stmnt_per_line`. Three checkers and one
+utility still run translated units: `scope_check`, `cwe` (11 units), `find_taint`
+(3 units) and `json_convert`. By C lines, 1,725 of the 8,892 are ported and
+7,167 are not. The remainder is concentrated in `cwe` (188 + 2,819) with
+`c_util` (359), `find_taint` (1,612 + 726), `json_convert` (484), `scope_check`
+(477), `cwe_457` (454) and `cwe_416` (370).
 
 ## 1. How a checker is wired now
 
@@ -102,8 +102,10 @@ removes that binding from the thread-trace copy, which links the generated
 | `stmnt_per_line` (standalone) | 54 | 128 | hand-written | 6/6 (empty, 255/256 `;`, 4094-byte line, missing file) | — |
 | `rule23_rule31` | 115 | 168 | hand-written | 18/18 corpus, 5/5 edge, 4 directive cases | −8.3 % |
 | `binop` | 162 | 269 | hand-written | 18/18 corpus, 5/5 edge, 6 mix cases | −10.4 % |
+| `cfg` | 173 | 385 | hand-written | 18/18 corpus, 5/5 edge, 7 `-f`, 6 DOT | −9.7 % |
+| `duplicates` | 561 | 931 | hand-written | 18/18 corpus, 5/5 edge, 16 modes | ¹ |
 | `cwe_468` | 99 | — | translated | — | — |
-| `cfg` | 173 | — | translated | — | — |
+
 | `cwe` (+10 `cwe_*` units) | 188 + 2,819 | — | translated | — | — |
 | `c_util` (shared by `cwe*`) | 359 | — | translated | — | — |
 | `cwe_134` | 206 | — | translated | — | — |
@@ -116,7 +118,6 @@ removes that binding from the thread-trace copy, which links the generated
 | `cwe_457` | 454 | — | translated | — | — |
 | `scope_check` | 477 | — | translated | — | — |
 | `cwe_120` | 481 | — | translated | — | — |
-| `duplicates` | 561 | — | translated | — | — |
 | `cwe_119` | 599 | — | translated | — | — |
 | `json_convert` (standalone) | 484 | — | translated | — | — |
 
@@ -125,6 +126,12 @@ translated checkers and the reference build still use. Every `cwe_*` unit links
 it; it moves with the `cwe` family. `json_convert` (484 lines) is a standalone
 program built through `standalone_names`; its own row is in the utilities
 table above.
+
+¹ `duplicates` has no Ir ratio: the pre-change translated binary *aborts* under
+`callgrind` (its null-value panic fires at a heap layout valgrind produces), so
+the two totals are not comparable. The new binary's whole-program total on
+`-n --MinLength=10 dup/one.c dup/two.c` is 665,118,673 Ir, most of it the C's
+own 2²⁶-bucket walk.
 
 Shared code: `src/apps/checker/token.zig` (230 lines) is the walk and the C
 accessors, `src/apps/checker/emit.zig` (44) the two printing helpers
@@ -228,23 +235,54 @@ suite, ported or not.
     the SIGABRT status are the reference's. The file name in that message is the
     relative path the reference build was compiled with, which is also what the
     translated unit printed.
-11. **`binop`'s nesting bound.** `binop.c` indexes `N[256]` with
+11. **`duplicates` keeps the C's 2²⁶-bucket table and its null reads.**
+    `frag[1 << 26]` stays 512 MiB, because that request is what `-MaxMem`
+    measures: with `-MaxMem 20` the C stops with `cobra: exceeding max memory of
+    20 MB` and exits 1, and a smaller table would let the run continue. The
+    index/remainder split is the C's (`26 + 38` bits of the same `u64`), the
+    empty bucket is zero (the heap clears the block, as the C's `emalloc` does),
+    and node 0 is the null index so the C's own "stop at the sentinel" loops map
+    1:1. Where the C reads a null token pointer — the forward walk in
+    `extend_matches` past the end of a file, which happens whenever one file
+    repeats a block — the port dies with SIGSEGV 139, measured on
+    `dup/q1.c dup/q2.c` (`ref==new status=139`) while the translated binary
+    aborts 134. The one branch no fixture reached is the patch *printing*
+    (`patch_cnt > 0`): every constructed corpus either found no consecutive
+    pair within `GapLimit` (`1 duplicates found, 0 are patches` in both) or made
+    the C itself crash. The guards before it are transcribed 1:1 and compared in
+    both directions. Under `-MaxMem` the heap's `out of memory (N bytes …)`
+    count differs by 16–48 bytes between the C, the translated binary and this
+    build — all three differ pairwise, so it is the engine heap's accounting,
+    not this port.
+12. **`cfg`'s frames replace its recursion.** `cfg.c`'s `graph()` and `block()`
+    call each other once per nested block. The port keeps the suspended
+    `graph()` frames in one fixed array (`max_frames = 1 << 16`, 40 bytes each,
+    `.bss`), the way `src/te/automaton.zig` keeps clone frames, and panics by
+    name on overflow. Measured: the capacity cannot be reached before the
+    engine gives up — a file nesting 9,000 blocks makes the pinned C *and* the
+    port die in the same place (both SIGSEGV, before `cobra_main`), and at
+    70,000 the hand-written lexer panics with an integer overflow in `zibra`,
+    the pre-change checker and the port alike. The DOT text is compared by
+    building a copy of the C with the `no_match` gate removed and the port with
+    the same gate temporarily bypassed: six functions, 27/4/10/8/13/7/13 lines,
+    byte-identical.
+13. **`binop`'s nesting bound.** `binop.c` indexes `N[256]` with
     `q->round + q->bracket`; a nesting deeper than 255 writes past the array.
     The port states the bound and panics with a message instead of corrupting
     its own tables. No input in the corpus or the repository's sources reaches
     it (255 nested `(`/`[]` levels in one expression).
-12. **`rule23_rule31`'s recursive print is a loop.** The C lists the open
+16. **`rule23_rule31`'s recursive print is a loop.** The C lists the open
     `#if`s with a recursive `reverse_print`; the port walks its own stack from
     the bottom, which is the same order, and the stack itself is a reserved
     array rather than an `emalloc` chain with a free list.
-13. **Helper functions that the C left with external linkage are private.**
+17. **Helper functions that the C left with external linkage are private.**
     `deref.c`'s `s_match`, `abstract.c`'s `newname`, `find_stats.c`'s
     `add_type`/`report`, `misra2004.c`'s `s_match` and the two `cobra_line`
     functions are global in the C only because the file forgot `static`;
     nothing outside the program can call them and `c_api.h` declares none of
     them. The ports make them private.
 
-## 5. Gates (batches 1–3)
+## 5. Gates (batches 1–5)
 
 One at a time, `-j1`, after `free -g`, in
 `/home/a/.local/share/opencode/worktree/544560/rw-apps` (branch `rw-apps`):
@@ -258,7 +296,7 @@ One at a time, `-j1`, after `free -g`, in
 | `zig build test-src --release=safe -j1 --summary all` | `9/9 steps succeeded; 240/240 tests passed` |
 | style gate (`--gate src web integrations tools main.zig apps_entry.zig`) | `unvalidated=0`; `over_len=12 over_cols=47 lines_over_cols=103` are the pre-existing baseline (unchanged) |
 
-`src/apps` + `apps_entry.zig`: 114 functions, `over_len=0 over_cols=0
+`src/apps` + `apps_entry.zig`: 175 functions, `over_len=0 over_cols=0
 low_assert=0 lines_over_cols=0 unvalidated=0`, 2.0 assertions per function.
 
 `test-replay` needs the retained intermediates (`intermediate/src`,
@@ -269,8 +307,8 @@ edited.
 
 ## 6. Not ported yet, and why
 
-Four checkers and one utility are still translated. Each was read before it was
-deferred; the reason is a concrete structural obstacle, not its size alone.
+Three checkers and one utility are still translated. Each was read before it
+was deferred; the reason is a concrete structural obstacle, not its size alone.
 
 * **`cwe` + `cwe_119` … `cwe_805` (11 units, 188 + 2,819 C lines)** share
   `c_util.c` (359 lines): `mark_fcts`, `reset_fcts`, `clear_marks` and the
@@ -283,20 +321,11 @@ deferred; the reason is a concrete structural obstacle, not its size alone.
   `duplicates.c`-style cross-file table. It also reaches the hand-written
   `cfg`/`links` units through `find_taint_cfg`'s back edges, so its port has to
   agree with `src/analysis/` on token marks.
-* **`duplicates` (561 lines)** reserves `frag[1 << 26]` — 512 MiB of pointers at
-  start-up — and runs three passes over it (`patches`, `multiclones`,
-  `showonly`) with its own `track_fd` output. A port must reserve that table at
-  start-up or lower the bound, and lowering it changes which duplicates are
-  found, so the table has to be justified against `-MaxMem` first.
 * **`scope_check` (477 lines)** creates one `pthread` per core over 4096 hash
   buckets, prints through `json_match` and `set_multi` (`c_util.c`), and is the
   only checker that measures its own run time (`times`, `sysconf`). A port has
   to use the hand-written worker pool (`src/workers/`) and the hand-written
   JSON writer, and its multicore output order has to stay byte-identical.
-* **`cfg` (173 lines)** is short but `graph()` and `block()` call each other:
-  the nesting of blocks is the recursion. Tiger Style forbids recursion, so the
-  port needs an explicit, bounded frame stack (the technique `src/eval_prog/`
-  uses), which is a rewrite of both functions rather than a transcription.
 * **`json_convert` (484 lines)** is a standalone program with its own argument
   parser and three input dialects; it is wired through `standalone_names` next
   to `stmnt_per_line`, whose hand-written path is now in place.

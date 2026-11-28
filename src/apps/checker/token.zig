@@ -34,6 +34,11 @@ pub extern var cur: ?*Prim;
 /// Set when the source was read from stdin: `cobra_bfnm` prints `stdin` then.
 pub extern var read_stdin: c_int;
 
+/// The number of tokens the engine has created so far (`tnew` in
+/// `cobra_prim.c`). It only grows, so at `cobra_main` time it is the token
+/// count: an upper bound on any table with one entry per token.
+pub extern var tnew: c_int;
+
 /// The token the cursor is on, or null past either end of the list.
 pub fn at() ?*Prim {
     assert(@sizeOf(Prim) == 120);
@@ -46,6 +51,14 @@ pub fn next() void {
     assert(@offsetOf(Prim, "nxt") == 48);
     assert(@sizeOf(?*Prim) == 8);
     cur = if (cur) |token| token.nxt else null;
+}
+
+/// `while (cobra_nxt())`: advance and report whether a token is there.
+pub fn step() bool {
+    assert(@offsetOf(Prim, "nxt") == 48);
+    assert(@sizeOf(?*Prim) == 8);
+    next();
+    return cur != null;
 }
 
 /// `LAST`: move to the previous token; the cursor stays null at the start.

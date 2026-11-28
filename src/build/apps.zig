@@ -35,7 +35,7 @@ pub const Program = struct {
 pub const programs = [_]Program{
     .{ .name = "abstract", .root = "src/apps/abstract.zig" },
     .{ .name = "binop", .root = "src/apps/binop.zig" },
-    .{ .name = "cfg", .root = null },
+    .{ .name = "cfg", .root = "src/apps/cfg.zig" },
     .{ .name = "deref", .root = "src/apps/deref.zig" },
     .{ .name = "fct_param_counts", .root = "src/apps/fct_param_counts.zig" },
     .{ .name = "find_stats", .root = "src/apps/find_stats.zig" },
@@ -54,7 +54,7 @@ pub const programs = [_]Program{
     .{ .name = "switch_default", .root = "src/apps/switch_default.zig" },
     .{ .name = "cwe", .root = null },
     .{ .name = "find_taint", .root = null },
-    .{ .name = "duplicates", .root = null },
+    .{ .name = "duplicates", .root = "src/apps/duplicates.zig" },
 };
 
 /// The standalone utilities: their own `main`, no engine. `json_convert` is
