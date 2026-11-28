@@ -168,86 +168,38 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       targets and `apps`; the copied unit is 3,818 lines and defines only libc/math
       scaffolding, type declarations and exported option data; recursive `fib`, substring,
       `while`/`continue` and `-v -d` traces match the locally built pinned C build
-- [ ] **P6** remaining work
-  - Cross-target builds: blocked on the pinned toolchain, not on a missing host. Two
-    regressions from the restructure are fixed in `204b947b` (the translated Windows regex
-    objects had lost their `.root_source_file`; `add_cross_app` asserted a `runtime` that
-    is optional on macOS). With those fixed, both cross builds reach the frozen
-    `reference/generated/targets/**` trees and fail there: they are missing the
-    `stderr`/`__assert_fail` declarations the current Linux tree has, and Zig 0.17.1
-    rejects a generated `index` shadowing. Regenerating them needs the pinned
-    `0.17.0-dev.2320` translator, because `test-replay` compares those trees byte for
-    byte (56/56 × 4): hand-editing them would break the oracle. `core_parts` therefore
-    still compiles the whole generated engine for those targets.
-  - Auxiliary checkers: merged in `e220ca9c` — 17 of the 22 checkers plus the
-    `stmnt_per_line` utility are hand-written in `src/apps/` and compile against the same
-    engine units as `zibra` (`nm` shows `lex.source.nextchar`/`driver.typedefs` and no
-    generated engine symbol; `cfg`, `find_taint` still carry generated ones). Each ported
-    checker matches the pinned C build and the pre-change binary on 18 corpus and 5 edge
-    cases; `zig build test` compares every checker on two fixtures.
-  - Auxiliary checkers, part 2: merged in `97800bc8` — `cfg` (mutual recursion replaced
-    by one fixed 1<<16 frame array, DOT text byte-identical) and `duplicates` (the C's
-    2²⁶-entry 512 MiB table kept because `-MaxMem` measures that request, C sentinel loops
-    mapped 1:1, exit 139 where the C walks off a file end) are hand-written; 19 of 22
-    checkers now compile against the hand-written engine (`nm` on `zibra-cfg` and
-    `zibra-duplicates`: 5 hand-written engine symbols, 0 generated). `duplicates`'
-    patch-printing branch is not covered by any corpus that does not crash the C; the
-    guards are transcribed and compared in both directions. `docs/apps.md`
-  - Auxiliary checkers, part 3: merged in `f3e3ce89` — `scope_check` (one ascending
-    bucket walk instead of one pthread per core, tables as fixed arrays; 18/18 corpus, 5/5
-    edge, 8 mode cases identical) and `json_convert` (a pure-libc program with its own
-    main that allocates once at start-up; 10 fixture cases identical) are hand-written.
-    A false assertion in `token.rewind` (`prim.prv == null`) was found by `scope_check`
-    and removed, since preprocessing can leave a token with a predecessor.
-  - Auxiliary checkers, part 4: merged in `5ddef03e` — the whole `cwe` family (driver,
-    ten rules, and `c_util` as `src/apps/cwe/`) is hand-written. `nm zig-out/bin/zibra-cwe`:
-    **0** `reference.generated.src_app.*` symbols (was 108), 0 `cobra_lex.*`, 1
-    `lex.source.nextchar`. `cwe_416`/`cwe_457` recursion is one frame per level with the
-    C's 1024 bound; rules run through `src/workers/` with the C's `count/Ncore` windows,
-    and the port is deterministic where the C races under `-N>1` (deviation recorded).
-    The dead root `cwe.zig` from the baseline (still importing nine translated units and
-    referenced by nothing) is deleted. Differential 75/75 strict cases and 279/280 of a
-    56-file × 5-mode sweep; Ir −9.2 % / −39.7 %.
-  - Still translated among the checkers: **1 of 22** programs — `find_taint` with
-    `find_taint_tbl` and `find_taint_cfg` (3 units, 2,338 C lines). The programme table in
-    `src/build/apps.zig` marks it `root = null`; `src/build/apps_tests.zig` fails if a
-    ported row has no module or an unported row's unit has gone. The other 21 checkers
-    plus both utilities are hand-written and link the same engine modules as `zibra`.
-  - `tok2txt` is now single-owner (`src/parse/tree.zig`); `hash2_cum`/`hash3` moved into
-    `src/eval_prog/`.
-  - Library: stream 10a merged in `9d9f841d` — `src/library/` owns `one_line`,
-    `one_command`, `nextarg`, `skipwhite`, `trimline`, `add_history`, `rev_print`
-    (non-recursive), `history`, `show_scripts`, `display`, `prep`, `help`, `ps_help`
-    and the eight help summaries as a compile-time table; `tools/patch_library.zig`
-    moves the 11 definitions and 12 globals out of the generated copy per symbol.
-    `src/library` scan: `funcs=30 over_len=0 over_cols=0 lines_over_cols=0 unvalidated=0`.
-  - Driver/CLI: stream 10b merged in `a5a3a854` — `src/driver/` owns the option loop,
-    flag/value application, pattern negation and quoting, `-F`/`-r` preprocessor
-    handling, file-list setup, the usage table and the entry prologue behind
-    `tools/patch_prep.zig`'s copy-and-patch seam (23 bodies delegated, 13 globals
-    widened). `src/driver` scan: `funcs=82 over_len=0 over_cols=0 lines_over_cols=0
-    unvalidated=0`; 85 CLI cases plus `cwe`/`taint`, option-ordering and `-l` sweeps
-    byte-identical (`docs/stream10-prep.md`).
-  - Library, part 2: merged in `789d1995` — the range workers, the regex/expression
-    helpers, the selection commands, the whole script machinery, `list`/`xchange`,
-    the misc set, `readf`, the qualifier checks, `popup_window`, `load_map`, `cobra_main`
-    with its line editor and `pre_scan` (including the Zibra `ticks` extension) are
-    hand-written. The patched copy keeps only the libc prelude, the translator's
-    `zb_*` shims, the exported state other units read, and `run_threads`. Generated
-    object 32 global symbols → 15; `src/library` scan `funcs=168 over_len=0 over_cols=0
-    lines_over_cols=0 unvalidated=0` (337 asserts, 2.01/function). Merged-tree gate:
-    `build`, `test-src` (233/233), `test` (30 differential), `test-replay` 56/56 × four
-    targets, `apps`. `docs/stream10-lib-2.md`
-  - Driver, part 2: merged in `88276570` — `config` (`set_base`, `do_configure`,
-    `list_checkers`), `html`, `python`, `comments`, `add_file` (stdin/`-cpp`/`-stream`),
-    `typedefs`, `prune` and the whole post-option `main` body are hand-written;
-    `tools/patch_prep.zig` emits 59 delegations and replaces `zibra_engine_entry`
-    directly. Every remaining function in the copied unit is a one-line delegation or a
-    `zb_*` shim — no `cobra_prep.c` body is left (verified by reading the copy). 46
-    differential CLI cases (incl. `-recursive`, stdin, `cwe`/`taint`, `-configure` under
-    a redirected `HOME`) identical to the pinned C build; merged-tree gate: `build`,
-    `test-src` (240), `test` (30 differential), `test-replay` 56/56 × four targets, `apps`
-    (`docs/stream10-prep-2.md`).
+- [x] **P6 (auxiliary checkers)** all **22 checkers and both utilities** are
+      hand-written. Ported in `e220ca9c` (17 + `stmnt_per_line`), `97800bc8` (`cfg`,
+      `duplicates`), `f3e3ce89` (`scope_check`, `json_convert`), `5ddef03e` (`cwe` +
+      ten rules + `c_util`) and `bbfe7dc1` (`find_taint` + `_tbl` + `_cfg`). `nm` on
+      `zibra`, `zibra-cwe`, `zibra-find_taint` and `zibra-cfg`: 0
+      `reference.generated.src_app.*` symbols each (was up to 108), 0 `cobra_lex.*`,
+      one `lex.source.nextchar`, four `driver.typedefs`; `src/build/apps.zig` has no
+      `root = null` row and `apps_tests.zig` enforces that. Every port was compared
+      against a pinned C build and the pre-change binary; the per-checker table,
+      the differential method and the deviations are in `docs/apps.md`
+- [x] **P6 (generated residue)** the executable defines no generated variable or
+      function any more (`ccd1c1cb`): the 87 exported globals moved to
+      `src/driver/{state,comments,tag_tables,html}.zig` and `src/library/state.zig`,
+      `run_threads` to `src/library/workers.zig` and `zibra_relex_input` to
+      `src/driver/ticks.zig`, with `tools/patch_state.zig` proving name, type and
+      initial value before a definition becomes an `extern`. The three copies now hold
+      only extern declarations, the libc prelude, the `zb_*` shims and 24 delegation
+      wrappers; `nm -g` on the binary is the same 722 symbols as before the move.
+      Recorded in `docs/evidence/generated-residue-plan.md` §5
+- [ ] **P6** remaining work: cross-target builds
+  - The Windows/macOS builds still compile `core_parts`, i.e. the frozen
+    `reference/generated/targets/**` trees, which no longer compile under Zig 0.17.1
+    (they predate the `stderr`/`__assert_fail` declarations the current tree has and
+    one generated `index` shadows a declaration). Steps 3–4 of
+    `docs/evidence/generated-residue-plan.md` remove that dependency: delete the libc
+    prelude and `zb_*` shims from the copies once nothing references them, then point
+    `build_cross` at the same hand-written modules the native target uses, keeping the
+    Windows runtime library and the regex objects (whose `.root_source_file` was
+    restored in `204b947b`). Two restructure regressions are already fixed there
+    (`add_cross_app` asserted an optional `runtime`).
+  - Only the compile step can be claimed when this lands: running those binaries needs
+    Wine or an OSX host, which this machine does not have.
 - [x] **P7** final byte-identical parity sweep on the restructured tree: 15/15 gate steps pass
       (`test-replay` 56/56 × four targets, `test`, `apps`, `distribution`, `editors`, `test-src` 80/80,
       `test-web` 17/17, `test-editors`, `test-schedules`, `test-tools`, `test-platform-repairs`,
