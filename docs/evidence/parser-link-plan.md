@@ -394,3 +394,15 @@ replaces, even after the leaf fast path. That regression is recorded, not
 hidden.
 
 Binary: 8,216,656 → 8,230,488 bytes (+13,832, +0.17 %).
+
+## 11. Stream 11 — the evaluator half is hand-written too (2026-11-28)
+
+`docs/eval-prog.md` records this stream. Relative to the open items of §8:
+
+| §8 item | state after stream 11 |
+|---|---|
+| 1. `tok2txt` duplicated | **Closed.** `src/parse/tree.zig` is the single printer; the evaluator calls it and the copy's definition is gone. The dot-dump path was compared with the C build (`-preserve`, AST and FSM files identical). |
+| 2. `hash2_cum` / `hash3` in the translated half | **Closed.** Both are hand-written in `src/eval_prog/arith.zig` with their C function statics, and their only callers (`get_cumulative`, `name_to_set`, `HASH`) are hand-written too. |
+| 3. Bison tables in the generated file | **Closed.** `tools/patch_prog.zig` deletes the six Bison printers, the twelve tables and the parser half's sixteen dead actions; the copy is 3,818 lines of declarations and the translator's libc scaffolding. |
+| 4. Windows/macOS native builds | Unchanged: they still compile the whole generated engine, and were not run here. |
+| 5. Two pre-existing differences (`hash`, `.5`) | Unchanged; both fail identically on the pre-change binary. |

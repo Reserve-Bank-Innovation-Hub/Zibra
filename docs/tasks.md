@@ -155,6 +155,14 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       (also with `-d`); `zig build test` 31/31, replay 56/56 × 4; whole-program Ir −7.90 %,
       prepare phase +3.0 % (recorded). `docs/stream4.md` §8,
       `docs/evidence/parser-link-plan.md` §10
+- [x] **P6 (stream 11)** `src/eval_prog/` replaces the evaluator half of `cobra_prog.c`
+      (C 3207–8685): 77 functions and 8 statics are hand-written and the copy declares
+      them `extern`; the Bison skeleton and the parser half's dead actions are deleted
+      from the copy, which now defines no `cobra_prog.c` function. No recursion (thread-
+      local bounded walks), no `goto`, asserts on every entry. 170-program corpus 168/170
+      and 84 evaluator-heavy programs 84/84, 13/13 rule programs, `-preserve` dumps
+      identical; `zig build test` 31/31, replay 56/56 × 4, apps 74/74; w800 whole program
+      Ir −9.0 %, `exec_prog` −27.0 %, `fib(20)` −53.9 %. Recorded in `docs/eval-prog.md`.
 - [ ] **P6** remaining streams: library/CLI (see `docs/evidence/rewrite-plan-v2.md`
       §Workstreams)
   - Parser follow-up: `tok2txt` is still duplicated (debug dot-dump path) and the

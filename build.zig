@@ -207,6 +207,20 @@ pub fn build(b: *std.Build) void {
     zibra_parse.addImport("zibra_pattern", pattern);
     units.attach(zibra_parse, shared);
     exe.root_module.addImport("zibra_parse", zibra_parse);
+    // The evaluator half of the same unit is hand-written too (`src/eval_prog/`,
+    // module `zibra_eval_prog`). It imports `zibra_parse` for the shared tree,
+    // variable and block state and `zibra_pattern` for the expression ABI; the
+    // generated copy declares its exports `extern`, so the two halves meet at
+    // the same symbols the C had.
+    const zibra_eval_prog = b.createModule(.{
+        .root_source_file = b.path("src/eval_prog_entry.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    zibra_eval_prog.addImport("zibra_pattern", pattern);
+    zibra_eval_prog.addImport("zibra_parse", zibra_parse);
+    units.attach(zibra_eval_prog, shared);
+    exe.root_module.addImport("zibra_eval_prog", zibra_eval_prog);
     const parse_check_lib = b.addLibrary(.{
         .name = "zibra_parse_check",
         .linkage = .static,
@@ -305,7 +319,12 @@ pub fn build(b: *std.Build) void {
         profile,
         analysis,
         shared,
-        .{ .prog = prog, .parse = zibra_parse, .patch = &patch_prog.step },
+        .{
+            .prog = prog,
+            .parse = zibra_parse,
+            .eval_prog = zibra_eval_prog,
+            .patch = &patch_prog.step,
+        },
     );
     const apps_step = b.step("apps", "Build every translated auxiliary application and example");
     add_apps_step(b, target, optimize, distribution, opts, apps_step);
@@ -390,6 +409,7 @@ fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, tool_zig: []const u
 const ProgUnits = struct {
     prog: *std.Build.Module,
     parse: *std.Build.Module,
+    eval_prog: *std.Build.Module,
     patch: *std.Build.Step,
 };
 
@@ -425,6 +445,7 @@ fn add_schedules(
     assert(shared.profile.root_source_file != null);
     assert(prog_units.prog.root_source_file != null);
     assert(prog_units.parse.root_source_file != null);
+    assert(prog_units.eval_prog.root_source_file != null);
     assert(@intFromPtr(prog_units.patch) != 0);
     // The cache flag must precede the script path; after it, zig would treat it as
     // a program argument.
@@ -457,6 +478,7 @@ fn add_schedules(
     translated_trace.root_module.addImport("zibra_te", te);
     translated_trace.root_module.addImport("zibra_prog", prog_units.prog);
     translated_trace.root_module.addImport("zibra_parse", prog_units.parse);
+    translated_trace.root_module.addImport("zibra_eval_prog", prog_units.eval_prog);
     translated_trace.step.dependOn(prog_units.patch);
     // The trace build keeps the generated pthread layer: the forced-schedule
     // tests rewrite pthread_create/join and need the original handoff. The

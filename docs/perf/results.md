@@ -356,3 +356,43 @@ recorded as a regression in that phase rather than absorbed into the total.
 
 Binary size: 8,216,656 → 8,230,488 bytes (+13,832, +0.17 %): one definition of
 each action instead of two, plus the two new walk modules.
+
+## Stream 11 — the evaluator half of `cobra_prog.c` (2026-11-28)
+
+Every evaluator function and static moved from the translated unit to
+`src/eval_prog/`; the copy declares them `extern` and no longer contains a
+`cobra_prog.c` function at all (`docs/eval-prog.md`).
+
+Method. Same corpus as the Stream 4 entry: 800 function definitions, 800 calls
+and 100 assignments in one inline program, run with `-n -solo -f`. `Ir` is the
+callgrind total. The baseline is `/home/a/research/zibra/zig-out/bin/zibra`
+built at `5e2a28e0`.
+
+| measurement | before | after | change |
+|---|---:|---:|---:|
+| whole program | 97,527,596 | 88,759,717 | **−9.0 %** |
+| `prep_prog` inclusive (`--toggle-collect=prep_prog`) | 52,122,572 | 52,122,572 | 0 |
+| `exec_prog` inclusive (`--toggle-collect=exec_prog`) | 32,390,780 | 23,625,129 | **−27.0 %** |
+
+Call-heavy and rule corpora (`-n -solo`, same input file):
+
+| corpus | before | after | change |
+|---|---:|---:|---:|
+| `fib(20)` inline program | 228,172,326 | 105,261,509 | **−53.9 %** |
+| `factorial` rule | 3,644,943 | 3,554,810 | −2.5 % |
+| `trygsub` rule | 3,405,921 | 3,400,399 | −0.2 % |
+
+`prep_prog` is unchanged because this stream did not touch the parser or the
+prepare passes.
+
+The first measurement of the port was 407,657,124 Ir on the same corpus
+(+318 %): `set_actuals` kept its pair stack in a local array of
+`2 * tree_depth_max` frames, and a safe build fills `undefined` with `0xAA`, so
+each of the 800 calls memset 2 MB (78.7 % of all instructions went to
+`memset`). The descent now needs no storage (`vars.set_actuals` re-walks the
+spine) and every other walk uses the thread-local, re-entrant frames of
+`src/eval_prog/walk.zig`, which are filled once per thread. That single change
+is the −318 % → −9.0 %.
+
+Binary size: 8,230,488 → 7,944,976 bytes (−285,600, −3.5 %): the Bison tables
+and the parser half's dead actions are no longer in the unit.

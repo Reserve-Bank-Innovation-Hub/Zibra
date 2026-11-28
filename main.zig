@@ -32,7 +32,8 @@ comptime {
     _ = @import("zibra_pattern"); // cobra_list.c, cobra_match.c and cobra_array.c, hand-written
     _ = @import("zibra_eval"); // cobra_eval.c, hand-written
     _ = @import("zibra_parse"); // cobra_prog.y parser half, hand-written
-    _ = @import("zibra_prog"); // cobra_prog.y evaluator half, generated
+    _ = @import("zibra_eval_prog"); // cobra_prog.c evaluator half, hand-written
+    _ = @import("zibra_prog"); // cobra_prog.y: the declarations the two halves meet at
     _ = @import("zibra_output"); // cobra_json.c, hand-written
     _ = @import("zibra_te"); // cobra_te.c, hand-written
 }

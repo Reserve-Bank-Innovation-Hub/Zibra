@@ -29,6 +29,8 @@ pub const block = @import("parse/block.zig");
 pub const statement = @import("parse/statement.zig");
 pub const b_stmnt = @import("parse/b_stmnt.zig");
 pub const parser = @import("parse/parser.zig");
+pub const stack = @import("parse/stack.zig");
+pub const lexer_tables = @import("parse/lexer_tables.zig");
 
 /// The C entry point: `xxparse`.
 pub export fn xxparse() c_int {

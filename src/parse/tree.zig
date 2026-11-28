@@ -31,9 +31,21 @@ extern fn printf(format: [*c]const u8, ...) c_int;
 extern fn snprintf(buf: [*c]u8, size: usize, format: [*c]const u8, ...) c_int;
 extern fn strcmp(a: [*c]const u8, b: [*c]const u8) c_int;
 extern fn strncpy(dst: [*c]u8, src: [*c]const u8, n: usize) [*c]u8;
-extern fn isprint(ch: c_int) c_int;
 extern fn is_pset(name: [*c]const u8) c_int;
 extern var yytext: [*c]u8;
+
+/// C `isprint` for a token number, as the translated unit computes it.
+///
+/// The translator lowered `isprint(c)` to `(unsigned)(c - 32) < 95`, which is
+/// the C locale's printable-ASCII test and is defined for every `int`. libc's
+/// `isprint` is not: a token number above 255 (UMIN and friends are 377)
+/// indexes past the range the C standard allows, and the glibc table read
+/// there happens to answer "printable", which printed `'y'` for UMIN. Keeping
+/// the translator's predicate keeps the diagnostic bytes identical.
+fn is_ascii_printable(typ: c_int) bool {
+    assert(typ >= -1);
+    return @as(c_uint, @bitCast(typ)) -% 32 < 95;
+}
 
 /// C `new_lex`: allocate a node and set its four bookkeeping fields.
 pub export fn new_lex(tp: c_int, lft: Lexptr, rgt: Lexptr) Lexptr {
@@ -381,7 +393,7 @@ pub fn tok2txt(t: Lexptr, x: ?*anyopaque) void {
             }
         }
         if (!op_hit) {
-            if (isprint(t.*.typ) != 0) {
+            if (is_ascii_printable(t.*.typ)) {
                 if ((t.*.typ == '#' or t.*.typ == '@') and
                     t.*.rgt != null and t.*.rgt.*.s != null)
                 {
