@@ -644,11 +644,8 @@ fn translated_app(
 ) *std.Build.Step.Compile {
     assert(name.len > 0);
     const module = b.createModule(.{ .target = target, .optimize = optimize, .link_libc = true });
-    var source_path: []const u8 = "cwe.zig";
-    if (!std.mem.eql(u8, name, "cwe")) {
-        source_path = if (std.mem.eql(u8, name, "find_taint")) "taint.zig" //
-            else b.fmt("reference/generated/src_app/{s}.zig", .{name});
-    }
+    var source_path: []const u8 = b.fmt("reference/generated/src_app/{s}.zig", .{name});
+    if (std.mem.eql(u8, name, "find_taint")) source_path = "taint.zig";
     module.addImport("backend", b.createModule(.{
         .root_source_file = b.path(source_path),
         .target = target,

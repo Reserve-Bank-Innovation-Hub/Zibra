@@ -19,8 +19,8 @@ implied; see the license for the specific permissions and limitations.
 
 This includes:
 
-- `build.zig`, `build_platforms.zig`, `build_distribution.zig`, `main.zig`, `cwe.zig`,
-  and `taint.zig`.
+- `build.zig`, `build_platforms.zig`, `build_distribution.zig`, `main.zig`,
+  `src/apps/` (the hand-written checkers) and `apps_entry.zig`.
 - Original editor adapters and review server, Tiger Style review rules, and Zibra logo assets.
 - Authored translation, repair, inventory, and audit tools in `tools/*.zig`.
 - Authored test harnesses in `src/testing/*.zig`.

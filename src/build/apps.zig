@@ -52,7 +52,7 @@ pub const programs = [_]Program{
     .{ .name = "rule23_rule31", .root = "src/apps/rule23_rule31.zig" },
     .{ .name = "scope_check", .root = "src/apps/scope_check.zig" },
     .{ .name = "switch_default", .root = "src/apps/switch_default.zig" },
-    .{ .name = "cwe", .root = null },
+    .{ .name = "cwe", .root = "src/apps/cwe.zig" },
     .{ .name = "find_taint", .root = null },
     .{ .name = "duplicates", .root = "src/apps/duplicates.zig" },
 };

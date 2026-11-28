@@ -6,16 +6,16 @@ auxiliary checkers `zig build apps` installs (`zibra-abstract`, `zibra-cwe`,
 `zibra-find_taint`, …). This is the running record of replacing them one
 program at a time.
 
-Status: **in progress**. Twenty-one of the 22 checkers are hand-written
-(`ident_check`, `ident_length`, `flatten`, `switch_default`, `ifelseif`,
-`deref`, `nr_cases`, `fct_param_counts`, `abstract`, `nomacros`, `igrep`, `lf`,
-`float`, `find_stats`, `misra2004`, `binop`, `rule23_rule31`, `cfg`,
-`duplicates`, `scope_check`), plus the two standalones `stmnt_per_line` and
-`json_convert`. Two checkers still run translated units: `cwe` (its 11 units plus
-`c_util`) and `find_taint` (its 3 units). By C lines, 2,686 of the 8,892 are
-ported and 6,206 are not: 3,178 are the `cwe` family with `c_util` and 2,338 are
-`find_taint` + `find_taint_tbl` + `find_taint_cfg` (the 690 listed in the table
-are the `cwe` family's own units).
+Status: **in progress**. Twenty-two of the 23 auxiliary programs are
+hand-written (`ident_check`, `ident_length`, `flatten`, `switch_default`,
+`ifelseif`, `deref`, `nr_cases`, `fct_param_counts`, `abstract`, `nomacros`,
+`igrep`, `lf`, `float`, `find_stats`, `misra2004`, `binop`, `rule23_rule31`,
+`cfg`, `duplicates`, `scope_check`, and the whole `cwe` family with `c_util`),
+plus the two standalones `stmnt_per_line` and `json_convert`. One checker still
+runs translated units: `find_taint` (its 3 units). By C lines, 5,864 of the
+8,892 are ported and 3,028 are not: 3,178 are the `cwe` family with `c_util`
+(ported in round 8) and 2,338 are `find_taint` + `find_taint_tbl` +
+`find_taint_cfg`.
 
 ## 1. How a checker is wired now
 
@@ -62,12 +62,16 @@ generated driver) is:
 | `zibra` | 0 | 1 | 0 | 4 |
 | `zibra-ident_check` | 0 | 1 | 0 | 4 |
 | `zibra-find_stats` | 0 | 1 | 0 | 4 |
-| `zibra-cfg` (unported) | 2 | 0 | 1 | 0 |
-| `zibra-cwe` (unported) | 2 | 0 | 1 | 0 |
+| `zibra-cwe` | 0 | 1 | 0 | 4 |
 | `zibra-find_taint` (unported) | 2 | 0 | 1 | 0 |
 
 So a ported checker binary is made of the same engine units as `zibra` plus its
 own `src/apps/<name>.zig`; an unported one still carries the translated engine.
+`zibra-cwe` also went from 108 `reference.generated.src_app.*` symbols to none:
+the whole family — the driver, the ten rule units and `c_util` — is
+`src/apps/cwe.zig` and `src/apps/cwe/`, and the temporary module root
+`cwe.zig` at the repository root (which only existed so the last translated
+units could be imported) is deleted.
 
 One name had to move for this to link: `src/library/main_loop.zig` used to
 `export` the interactive `cobra_main`. A checker defines the same C symbol, so
@@ -106,26 +110,36 @@ removes that binding from the thread-trace copy, which links the generated
 | `duplicates` | 561 | 931 | hand-written | 18/18 corpus, 5/5 edge, 16 modes | ¹ |
 | `scope_check` | 477 | 617 | hand-written | 18/18 corpus, 5/5 edge, 8 modes | −8.8 / −18.1 % |
 | `json_convert` (standalone) | 484 | 809 | hand-written | 14 fixtures, 7 options | +86 % ² |
-| `cwe_468` | 99 | — | translated | — | — |
-
-| `cwe` (+10 `cwe_*` units) | 188 + 2,819 | — | translated | — | — |
-| `c_util` (shared by `cwe*`) | 359 | — | translated | — | — |
-| `cwe_134` | 206 | — | translated | — | — |
-| `cwe_170` | 218 | — | translated | — | — |
-| `cwe_805` | 255 | — | translated | — | — |
-| `cwe_131` | 285 | — | translated | — | — |
-| `cwe_197` | 312 | — | translated | — | — |
+| `cwe` (driver, `cwe.c`) | 188 | 249 | hand-written | 75 corpus/mode cases, 5×56-file sweep, 8 stable `-N` cases | −9.2 / −39.7 % ³ |
+| `cwe_468` | 99 | 119 | hand-written | as `cwe` | — |
+| `cwe_134` | 206 | 229 | hand-written | as `cwe` | — |
+| `cwe_170` | 218 | 267 | hand-written | as `cwe` | — |
+| `cwe_805` | 255 | 297 | hand-written | as `cwe` | — |
+| `cwe_131` | 285 | 317 | hand-written | as `cwe` | — |
+| `cwe_197` | 312 | 413 | hand-written | as `cwe` | — |
+| `cwe_416` | 370 | 553 | hand-written | as `cwe` | — |
+| `cwe_457` | 454 | 650 | hand-written | as `cwe` | — |
+| `cwe_120` | 481 | 511 | hand-written | as `cwe` | — |
+| `cwe_119` | 599 | 729 | hand-written | as `cwe` | — |
+| `c_util` (shared by `cwe*`) | 359 | 899 | hand-written | as `cwe` | — |
 | `find_taint` (+`_tbl`, `_cfg`) | 1,612 + 726 | — | translated | — | — |
-| `cwe_416` | 370 | — | translated | — | — |
-| `cwe_457` | 454 | — | translated | — | — |
-| `cwe_120` | 481 | — | translated | — | — |
-| `cwe_119` | 599 | — | translated | — | — |
 
-`c_util.c` (359 lines) lives in the frontend archive (`front`), which only
-translated checkers and the reference build still use. Every `cwe_*` unit links
-it; it moves with the `cwe` family. `json_convert` (484 lines) is a standalone
-program built through `standalone_names`; its own row is in the utilities
-table above.
+`c_util.c` (359 lines) has left the frontend archive (`front`) with the `cwe`
+family: its operations are `src/apps/cwe/lists.zig` (the four list
+operations), `marks.zig` (`mark_fcts`, `clear_marks`), `ranges.zig`
+(`set_multi`), `pool.zig` (the arena) and `chain.zig` (`cwe_119_3`'s use
+chain), with `abi.zig`, `cursor.zig` and `report.zig` shared by the rules: 942
+lines together.
+`json_convert` (484 lines) is a standalone program built through
+`standalone_names`; its own row is in the utilities table above.
+
+³ The two `cwe` ratios are whole-program `callgrind` counts for
+`-n docs/evidence/aux-input.txt` (−9.2 %) and for
+`-n reference/upstream/src/cobra_prep.c` (−39.7 %, 162.9 M → 98.2 M). The
+second input is the one that pays for the C's per-node `hmalloc` chains:
+`c_util.c` allocated a `TrackVar` and an `Lnrs` per name and line, and the port
+hands both out of one arena reserved before the first rule (33,480 bytes used
+of a 2,995,456-byte capacity on that file).
 
 ² `json_convert` costs 106.8 M Ir against the C's 57.4 M on a 2,000-record
 file (`-sarif`). It reads the file twice, as the C does; the rest is the
@@ -179,6 +193,82 @@ checker over `docs/evidence/aux-input.txt` **and** a new
 `docs/evidence/aux-control.txt`, comparing the C reference against the
 candidate — so a future engine change that alters a checker's output fails the
 suite, ported or not.
+
+### 3.1 The `cwe` family
+
+`zibra-cwe` is one program with fourteen entry points, so its differential runs
+the whole binary, and each unit is compared by the part of the output it owns;
+the harness (`/tmp/opencode/rw-cwe/diff.sh`, described in §3.2) runs the three
+binaries with identical `argv` in the same directory and compares stdout, stderr
+and the exit status byte for byte. The corpus is 75 strict cases:
+
+* the two repository fixtures (`docs/evidence/aux-input.txt`,
+  `aux-control.txt`), two hand-written CWE fixtures (one shape per rule, and a
+  second one with nested control flow around a free and an uninitialised use),
+  an empty file, a comments-only file, a file without a final newline, and a
+  6,095-token file of 40 repeated functions;
+* real sources: `src_app/cwe.c`, `cwe_119.c`, `cwe_120.c`, `cwe_416.c`,
+  `cwe_457.c`, `c_util.c`, and `src/cobra_stub.c`, `cobra_prim.c`,
+  `cobra_sym.c`, `cobra_prep.c`, `cobra_lex.c`;
+* one- and two-file runs, `-v`, `--json`, `--json+`, `-terse`, `-terse -v`,
+  every `--cweNNN` and `--cweNNN_M` option alone and in groups, `--json --json+`,
+  the C's `--jsonx` quirk, `--help`, three unknown-option forms (`--bogus`,
+  `--cwe999`, `-cwe`), a missing file, a missing file after a good one, a bare
+  file name with no options, `-eol`, `-prune`, `-C++`, and `-N1`.
+
+Result: **75/75 byte-identical to the pinned C build and to the pre-change
+translated binary.**
+
+The 11 `-N2/-N3/-N4` cases cannot use the same rule, because the oracle is not
+deterministic there (deviation 23). Each binary runs three times; a case is
+compared only when the C and the pre-change binary each produced the same bytes
+three times, and the candidate must be stable in every case. Result: 8 cases
+identical to both; in the other 3 an oracle itself changed between runs (the
+candidate was stable in all 3 and matched the pre-change binary wherever that
+one was stable), reported as `ORACLE-RACES`.)
+
+Two `-N>1` modes are deliberately outside every comparison, because they cannot
+match between two processes: `-runtimes` prints the elapsed time per rule, and
+`-v` with more than one core prints the window table including the addresses of
+the first and last token of each window. Measured: the pinned C and the
+pre-change binary differ from each other on both, in the same way the port
+differs from them. With one core (the default) `-v` prints only the
+`cwe <rule>` lines and is compared.
+
+### 3.1.1 The repository-wide sweep
+
+Beyond the corpus, every C file under `reference/upstream/` (56 files: the
+engine's `src/`, the `src_app/` units and the `rules/` examples) was run
+through the pinned C build and the candidate with `-n` and with each of
+`-terse`, `--json`, `--json+` and `-v`:
+
+| mode | files | byte-identical |
+|---|---:|---:|
+| `-n` | 56 | 56 |
+| `-n -terse` | 56 | 56 |
+| `-n --json` | 56 | 56 |
+| `-n --json+` | 56 | 56 |
+| `-n -v` | 56 | 55 |
+
+The single `-v` difference is `reference/upstream/src/cobra_heap.c`: the
+verbose token count is 2,166 in the C and 2,163 in the candidate, printed by
+the *engine's* `set_ranges`, before any checker code runs. It is not this
+port's: `zibra-ident_check`, hand-written in an earlier round and not touched
+here, prints the same 2,163, and the pre-change translated `zibra-cwe` prints
+the C's 2,166 because it ran the translated engine. It is the hand-written
+engine's preprocessing difference on that file, recorded here rather than
+claimed as a `cwe` result.
+
+### 3.2 The harness
+
+`diff.sh` takes the candidate, runs `REF` (the pinned C build), `PRE` (the
+pre-change translated binary) and `NEW` three times per case, and prints
+`strict=<n> identical=<n> multicore=<n> identical=<n> unstable=<n>
+failed=<n>`; `unstable` counts cases where one of the two oracles changed
+between runs (reported as `ORACLE-RACES`, with which streams differ). It is not
+checked in: it lives outside the tree because it needs the pinned C build and
+the pre-change binary, both of which are build products, and the two CWE
+fixtures it uses are described in §3.1 rather than shipped.
 
 ## 4. Deviations found, and decisions
 
@@ -311,10 +401,144 @@ suite, ported or not.
     nothing outside the program can call them and `c_api.h` declares none of
     them. The ports make them private.
 
+21. **The `cwe` family was ported one unit at a time, and the last one closed
+    the seam.** While a rule was still translated, the app's module root was
+    `cwe.zig` at the repository root — the only place from which a module may
+    import both `src/apps/` and `reference/` — which pulled in the remaining
+    translated units and called `run` in `src/apps/cwe.zig`. Each batch moved
+    one rule from "linked as a translated unit" to "imported as a Zig module"
+    and deleted its `comptime` import, so the binary linked fewer translated
+    units after every batch and the differential above compared the whole
+    program each time. When the last rule moved, `cwe.zig` was deleted and the
+    table row became `src/apps/cwe.zig`. `build.zig`'s `translated_app` lost the
+    branch that named `cwe.zig` (4 lines); nothing else outside `src/apps/cwe*`
+    and `src/build/apps.zig` changed.
+22. **`set_multi` is the C's own window division, and `run_threads` is the
+    worker pool.** The fourteen entry points call `run_threads(f)` and the port
+    does the same through `src/workers/`, which submits one task per window with
+    the C's callback and core index and joins before returning; its single-core
+    path is the C's direct call with timer `A`. Nothing in a report depends on
+    the schedule: every rule writes only its own core's list and its own tokens'
+    marks, the reports walk the token list, and the `-terse` counters are summed
+    in core order after the join. `set_multi` publishes the same `count/Ncore`
+    windows through the engine's `tokrange`, in one reserved array. The C's
+    `set_thread()` (the `thrl` block) is not called: nothing in the family reads
+    it, as `scope_check` already recorded.
+23. **The C is not deterministic under `-N`, and the port is.** Measured on the
+    pinned build with two input files and `-N2`: four runs in ten end on
+    `error: double lock by 0, caller 10` and `cwe: … cobra_heap.c:285: …
+    Assertion 'lock_held != ix' failed` (status 134); the other six print either
+    1,614 or 1,521 bytes. The pre-change translated binary varies too (one abort
+    in ten, and three distinct outputs in ten at `-N4`). Ten runs per `-N` on
+    the two fixtures give 2–4 distinct outputs for the C and for the old binary;
+    the port gives one at `-N1`, `-N2`, `-N3`, `-N4` and `-N8`, and that output
+    is the one the oracles print when they do not race. Two independent causes,
+    both pre-existing: `cwe_134`, `cwe_120_1` and `cwe_120_3` call
+    `store_var`/`store_simple` with heap index **0** from every core, so two
+    workers bump core 0's heap while holding different locks; and the engine's
+    own preprocessing prints `cobra: internal error, nesting: n=1`
+    nondeterministically at `-N4` (the C does this in 4 of 6 runs; the port
+    prints it in the same proportion, because it is the same engine work). The
+    port's arena has no per-core split and no lock (deviation 24), so the first
+    cause is gone; the second is the engine's, not this family's. The
+    differential rule that follows is in §3.1: strict at the default core count
+    (which is 1 — `cobra_prep.c` has `int Ncore = 1;`) and at `-N1`; `-N>1` only
+    where the oracle is stable.
+24. **One arena replaces the per-core heaps.** `c_util.c` called
+    `hmalloc(size, cid, n)` per record, so the records of a rule were spread over
+    the per-core heaps and a later rule could not reuse them. The port reserves
+    `tokens × 192 + Ncore × 4096` bytes once, before the first rule, and resets
+    a single atomic bump cursor at the start of every rule (`pool.zig`). 192
+    bytes per token covers six 32-byte records per token, which is the most one
+    rule holds for one token (`cwe_120` keeps four call lists, `cwe_119_2` and
+    `cwe_119_3` two each). Exhaustion panics with the rule's name and the
+    capacity instead of growing a heap; measured peak on
+    `reference/upstream/src/cobra_prep.c` (15,580 tokens) is 33,480 bytes of a
+    2,995,456-byte capacity, 1.1 %, and on the 6,095-token fixture 8,960 bytes.
+    The arena is the one place a `-MaxMem` run can differ from the C: the C's
+    `out of memory (N bytes …)` diagnostic depends on its per-node allocation
+    sequence, which the port does not reproduce; no `-MaxMem` case is in the
+    corpus, and this is the same class of difference `scope_check` and
+    `duplicates` recorded.
+25. **`c_util.c`'s `reset_fcts` is not ported.** Nothing in `src_app/` calls it;
+    it is dead code in the C. `reset_fcts` cleared every `mark`, which no rule
+    would want (`mark_fcts` runs once on purpose).
+26. **Two C overflows are bounds with names.** `cwe_170` indexes its per-core
+    `Curly[128]` with `mycur->curly + 1` and `cwe_416`/`cwe_457` index
+    `t[]`/`v[]`/`r[]` with the DFS depth, all without a bound; past the end the C
+    writes into the next core's counters or its own frame slots. The port panics
+    with `cwe_170: block nesting beyond 128 levels`, `cwe_416: walk deeper than
+    1024 levels` or `cwe_457: walk deeper than 1024 levels` and exits 1.
+    Measured on generated files: 140 nested blocks (`cwe_170`) give the pinned C
+    a normal 95-byte report from a heap it has just written past, the pre-change
+    binary a panic (134, `index out of bounds: index 128, len 128`), and the port
+    exit 1 with the named message; 1,100 nested `if`s give the C an empty
+    report and status 0, the pre-change binary the same 128 panic (it reaches
+    `cwe_170` before `cwe_457`), and the port the same named exit. These are the only
+    inputs found where the port refuses and the C "works": the C works by
+    corrupting the core's neighbouring memory, which is not reproducible on
+    purpose. The deepest brace nesting in `reference/upstream/src/`,
+    `src_app/` and `rules/` is 12 (`cobra_te.c`), so the 128 bound is ten times
+    further than any real source.
+27. **`cwe_119_3`'s per-token chain is materialised, as the C did.** The C copied
+    one 120-byte `Prim` per declaration line onto the token's `bound` chain and
+    the report walks that chain oldest-first, warning once per declaration. The
+    port keeps the same order and the same count in 24-byte `Link` records
+    (`chain.zig`): the same Lnrs list is walked head-to-tail and each entry is
+    prepended, which reverses it exactly as the C's prepend did. The chain is
+    found through a table indexed by the token's `seq` (reserved once, 8 bytes
+    per token) rather than through `Prim.bound`, because `bound` holds a token
+    pointer in every other rule and the two kinds of value would otherwise have
+    to be distinguished by the reader. The corpus reaches this rule (the
+    fixtures print `cwe_119_3` lines with and without `cf lnr`), and the output
+    is byte-identical.
+28. **The report line formats are per rule, and the port keeps each one.** The
+    C writes `"%s:%d: cwe_468: %s\n"` for one rule, `"%s:%d: cwe_197a, %s\n"`
+    (a comma, not a colon) for another, `"%s:%d:  cwe_131: %s\n"` with two
+    spaces for the 1310 mark, `"%s:%d: cwe_416: %s?\n"` (a question mark the
+    message does not have) for `cwe_416`, `"%s:%d: cwe_120_3 %s\n"` (no colon)
+    for `cwe_120_3`, and `cwe_197b` **without a newline**, so its line runs into
+    the next one. `report.line(prefix, at)` therefore takes the C's prefix, and
+    the two rules whose format is not `"%s:%d: <prefix>%s\n"` print through
+    `printf` themselves. All of them are compared byte for byte.
+29. **Fewer tokens than cores ends on SIGSEGV in both.** With `-N16` on a
+    three-token file, `span` is 0 and every window but the last is
+    `prim .. prim->prv`, whose `upto` is null; the first rule that compares
+    `mycur->seq` against it dies. Measured: the pinned C and the port both exit
+    139 with empty stdout; the pre-change translated binary aborted (134) on the
+    same input. The port keeps the C's shape (`ranges.limit_of`) rather than
+    repairing the window, because a repaired window would change which tokens
+    each core visits.
+30. **`cwe_457`'s report and `cwe_119_3`'s report use the C's own frames.** The
+    other reports pre-scan for a mark and print `[` before the first line;
+    `cwe_457` prints `[` lazily at the first record it writes and closes on
+    whether it wrote one (`first_one`), and `cwe_119_3` walks the global cursor
+    (`w` is `cur` in the C) to clear the 11930 marks. Both shapes are kept,
+    because in JSON mode a mark can exist without a record (`no_display`) and
+    the brackets then differ.
+
+31. **`cwe_119_3`'s chain rides on `bound`, stale value included.** The C
+    prepends one `Prim` copy per declaration line to `mycur->bound`, and
+    `cwe_119_2` leaves a `bound` (a *token* pointer) on tokens it did not
+    print — it clears the field only in the branch that prints. When a token
+    carries both, the C's chain walk continues from the last `Prim` copy into
+    the token list itself, reading each token's `lnr`, `jmp` and `nxt`. On
+    `reference/upstream/src/cobra_prog.c` this makes the C's `-terse` count 0
+    where a clean chain counts 9 (measured with a debug build of `cwe_119.c`
+    that prints the chain length: every chain is length 1, and the report still
+    walks 11,243 elements). The first port of this rule kept the chain in a side
+    table and printed 9; the repository sweep caught it (`-terse` on
+    `cobra_prog.c`). The chain is now `Prim` nodes on `bound`, exactly as the C
+    built it, and `cobra_prog.c` matches in all five modes. The two places the
+    C reads a chain element's `jmp` without checking it are the two places the
+    port ends on SIGSEGV — the same `die_like_c` contract as every other null
+    read in the family.
+
 ## 5. Gates (batches 1–6)
 
 One at a time, `-j1`, after `free -g`, in
-`/home/a/.local/share/opencode/worktree/544560/rw-apps` (branch `rw-apps`):
+`/home/a/.local/share/opencode/worktree/544560/rw-apps` (branch `rw-apps`).
+The `cwe` round's gates are in §5.1:
 
 | step | result |
 |---|---|
@@ -327,6 +551,10 @@ One at a time, `-j1`, after `free -g`, in
 
 `src/apps` + `apps_entry.zig`: 243 functions, `over_len=0 over_cols=0
 low_assert=0 lines_over_cols=0 unvalidated=0`, 2.0 assertions per function.
+The `cwe` family's own files: 263 functions, 539 assertions, **2.05 per
+function**; `over_len=0 over_cols=0 lines_over_cols=0 unvalidated=0` (the
+whole-tree summary's `over_len=12 over_cols=47 lines_over_cols=103` is the
+pre-existing baseline).
 
 `test-replay` needs the retained intermediates (`intermediate/src`,
 `intermediate/src_app`, `intermediate/rules`, `intermediate/targets/*`), which
@@ -334,19 +562,40 @@ are build products of the translation run and are not checked in; they were
 copied from the pinned checkout, as in earlier streams. No generated file was
 edited.
 
+### 5.1 The `cwe` round (round 8)
+
+One at a time, `-j1`, after `free -g`, in
+`/home/a/.local/share/opencode/worktree/544560/rw-cwe` (branch `rw-cwe`, from
+`3bdabe41`). Three batches: (1) `c_util`, the driver and `cwe_468`; (2)
+`cwe_134`, `cwe_170`, `cwe_805`, `cwe_131`, `cwe_197`, `cwe_416`, `cwe_457`,
+`cwe_120`; (3) `cwe_119`, the final switch (the root `cwe.zig` deleted, the
+table row moved to `src/apps/cwe.zig`) and this record. Every batch passed the
+same six gates before the next one started; the numbers below are the last
+run's, on the final tree:
+
+| step | result |
+|---|---|
+| `zig build --release=safe -j1` | exit 0 |
+| `zig build apps --release=safe -j1` | exit 0 |
+| `zig build test --release=safe -j1 --summary all` | `133/133 steps succeeded; 31/31 tests passed` (`run test 30 pass (30 total)`: the checker differential suite is among the 30) |
+| `zig build test-replay --release=safe -j1` | `56/56 units identical` on all four targets |
+| `zig build test-src --release=safe -j1 --summary all` | `9/9 steps succeeded; 240/240 tests passed` |
+| style gate | `unvalidated=0`; `over_len=12 over_cols=47 lines_over_cols=103` are the pre-existing baseline (unchanged) |
+
+`nm` on the installed binary: 0 `reference.generated.src_app.*` symbols (108
+before), 0 `cobra_lex.nextchar`, 0 `cobra_prep.typedefs`.
+
+Differential, per §3.1: **75/75 strict cases byte-identical** to both oracles;
+of the 11 multi-core cases, 8 where the oracles were stable and identical, 3
+where an oracle itself varied run to run (§3.1.1 for the sweep, which is 56
+files × 5 modes). Ir: −9.2 % on `aux-input.txt`, −39.7 % on `cobra_prep.c`.
+
 ## 6. Not ported yet, and why
 
-Two checkers are still translated. Each was read before it was deferred; the
-reason is a concrete structural obstacle, not its size alone.
+One checker is still translated.
 
-* **`cwe` + `cwe_119` … `cwe_805` (11 units, 188 + 2,819 C lines)** share
-  `c_util.c` (359 lines): `mark_fcts`, `reset_fcts`, `clear_marks` and the
-  `cwe_args` hand-off. `c_util.c` is compiled into the frontend archive that
-  only translated checkers and the C reference use. The family is one program:
-  porting `cwe` alone would leave the ten rules translated, and porting the ten
-  without `c_util` is impossible. They move together, with `c_util`.
-* **`find_taint` + `find_taint_tbl` + `find_taint_cfg` (2,338 lines)** was this
-  round's target. **Round 7 ported none of it**: the three units are 74 C
+* **`find_taint` + `find_taint_tbl` + `find_taint_cfg` (2,338 lines)** was
+  round 7's target. **Round 7 ported none of it**: the three units are 74 C
   functions — `find_taint.c` 51 (12 thread sites, 17 JSON sites, its own
   `Cfg`/`C_BASE` configuration and the five taint phases), `find_taint_tbl.c` 8
   and `find_taint_cfg.c` 15 — and that is more than one round's verified work.
@@ -354,6 +603,12 @@ reason is a concrete structural obstacle, not its size alone.
   family symbols. The measured plan is in §7 below; nothing was started
   because a half-ported family is still a translated binary, and an unverified
   phase rewrite would have to be reported as such anyway.
+
+The `cwe` family's structural obstacle — `c_util.c` was compiled into the
+frontend archive that only translated checkers use, so the ten rules could not
+move without it — is gone: round 8 ported the whole family, `c_util.c`
+included, in one branch with one differential run per unit (deviation 21), and
+`c_util.c` is no longer in the frontend archive for the native build.
 
 The cross-target mirror (`src/build/platforms.zig`, `add_cross_app`,
 `add_cross_standalone`) still builds the translated units for every checker.
