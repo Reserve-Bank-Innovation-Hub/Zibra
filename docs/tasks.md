@@ -169,10 +169,16 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       scaffolding, type declarations and exported option data; recursive `fib`, substring,
       `while`/`continue` and `-v -d` traces match the locally built pinned C build
 - [ ] **P6** remaining work
-  - Cross-target builds: `src/build/platforms.zig`'s `core_parts` still compiles the
-    whole generated engine for the Windows/macOS targets. The Zig code cross-compiles
-    here (Zig ships the libc/mingw headers); only *running* those binaries needs Wine or
-    an OSX host, which this machine does not have.
+  - Cross-target builds: blocked on the pinned toolchain, not on a missing host. Two
+    regressions from the restructure are fixed in `204b947b` (the translated Windows regex
+    objects had lost their `.root_source_file`; `add_cross_app` asserted a `runtime` that
+    is optional on macOS). With those fixed, both cross builds reach the frozen
+    `reference/generated/targets/**` trees and fail there: they are missing the
+    `stderr`/`__assert_fail` declarations the current Linux tree has, and Zig 0.17.1
+    rejects a generated `index` shadowing. Regenerating them needs the pinned
+    `0.17.0-dev.2320` translator, because `test-replay` compares those trees byte for
+    byte (56/56 × 4): hand-editing them would break the oracle. `core_parts` therefore
+    still compiles the whole generated engine for those targets.
   - `reference/generated/src_app` (39 units) still supplies the translated auxiliary
     checkers; they are separate programs from the engine, not part of the `zibra`
     executable.
