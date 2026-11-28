@@ -163,11 +163,21 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       and 84 evaluator-heavy programs 84/84, 13/13 rule programs, `-preserve` dumps
       identical; `zig build test` 31/31, replay 56/56 × 4, apps 74/74; w800 whole program
       Ir −9.0 %, `exec_prog` −27.0 %, `fib(20)` −53.9 %. Recorded in `docs/eval-prog.md`.
-- [ ] **P6** remaining streams: library/CLI (see `docs/evidence/rewrite-plan-v2.md`
-      §Workstreams)
-  - Parser follow-up: `tok2txt` is still duplicated (debug dot-dump path) and the
-    Windows/macOS native builds still compile the whole generated engine
-    (`docs/evidence/parser-link-plan.md` §8).
+- [x] **P6 (stream 11)** `src/eval_prog/` merged in `79d165f5`: the merged tree passes
+      `build`, `test-src` (240), `test` (30 differential), `test-replay` 56/56 × four
+      targets and `apps`; the copied unit is 3,818 lines and defines only libc/math
+      scaffolding, type declarations and exported option data; recursive `fib`, substring,
+      `while`/`continue` and `-v -d` traces match the locally built pinned C build
+- [ ] **P6** remaining work
+  - Cross-target builds: `src/build/platforms.zig`'s `core_parts` still compiles the
+    whole generated engine for the Windows/macOS targets. The Zig code cross-compiles
+    here (Zig ships the libc/mingw headers); only *running* those binaries needs Wine or
+    an OSX host, which this machine does not have.
+  - `reference/generated/src_app` (39 units) still supplies the translated auxiliary
+    checkers; they are separate programs from the engine, not part of the `zibra`
+    executable.
+  - `tok2txt` is now single-owner (`src/parse/tree.zig`); `hash2_cum`/`hash3` moved into
+    `src/eval_prog/`.
   - Library: stream 10a merged in `9d9f841d` — `src/library/` owns `one_line`,
     `one_command`, `nextarg`, `skipwhite`, `trimline`, `add_history`, `rev_print`
     (non-recursive), `history`, `show_scripts`, `display`, `prep`, `help`, `ps_help`
