@@ -1,0 +1,149 @@
+// SPDX-License-Identifier: Apache-2.0
+
+//! The auxiliary checkers, one table row per program.
+//!
+//! `zibra-abstract`, `zibra-cwe`, `zibra-find_taint` and the rest are Cobra's
+//! own engine with a different `cobra_main`. The C kept that split by linking
+//! `src_app/<name>.c` against the engine; the rewrite keeps it by compiling
+//! `src/apps/<name>.zig` against the hand-written engine
+//! (`src/build/engine.zig`) and a shared process entry (`apps_entry.zig`,
+//! `main.zig`'s sibling at the repository root, because a module root may not
+//! reach outside its own directory and the entry needs `src/lang/`).
+//!
+//! A row names the program and, when it has been ported, the module that owns
+//! its `cobra_main`. `null` means the program still runs the translated unit
+//! from `reference/generated/src_app/`, which is the reference tree and must
+//! stay byte-identical for replay. The table is the progress record: adding a
+//! row is what retires a translated unit. `src/build/apps_tests.zig` fails when
+//! a checker is missing from the table, when a ported row names no file, or when
+//! an unported row's translated unit has gone; `zig build test-tools` runs it.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const Engine = @import("engine.zig").Engine;
+
+/// One auxiliary checker.
+pub const Program = struct {
+    /// The C file's base name in `reference/upstream/src_app/` and the suffix
+    /// of the installed `zibra-<name>` program.
+    name: []const u8,
+    /// The module root that owns `cobra_main`, or null while translated.
+    root: ?[]const u8,
+};
+
+/// Every auxiliary checker `zig build apps` installs, in C order.
+pub const programs = [_]Program{
+    .{ .name = "abstract", .root = "src/apps/abstract.zig" },
+    .{ .name = "binop", .root = "src/apps/binop.zig" },
+    .{ .name = "cfg", .root = null },
+    .{ .name = "deref", .root = "src/apps/deref.zig" },
+    .{ .name = "fct_param_counts", .root = "src/apps/fct_param_counts.zig" },
+    .{ .name = "find_stats", .root = "src/apps/find_stats.zig" },
+    .{ .name = "flatten", .root = "src/apps/flatten.zig" },
+    .{ .name = "float", .root = "src/apps/float.zig" },
+    .{ .name = "ident_check", .root = "src/apps/ident_check.zig" },
+    .{ .name = "ident_length", .root = "src/apps/ident_length.zig" },
+    .{ .name = "ifelseif", .root = "src/apps/ifelseif.zig" },
+    .{ .name = "igrep", .root = "src/apps/igrep.zig" },
+    .{ .name = "lf", .root = "src/apps/lf.zig" },
+    .{ .name = "misra2004", .root = "src/apps/misra2004.zig" },
+    .{ .name = "nomacros", .root = "src/apps/nomacros.zig" },
+    .{ .name = "nr_cases", .root = "src/apps/nr_cases.zig" },
+    .{ .name = "rule23_rule31", .root = "src/apps/rule23_rule31.zig" },
+    .{ .name = "scope_check", .root = null },
+    .{ .name = "switch_default", .root = "src/apps/switch_default.zig" },
+    .{ .name = "cwe", .root = null },
+    .{ .name = "find_taint", .root = null },
+    .{ .name = "duplicates", .root = null },
+};
+
+/// The standalone utilities: their own `main`, no engine. `json_convert` is
+/// still translated; `stmnt_per_line` is hand-written.
+pub const utilities = [_]Program{
+    .{ .name = "json_convert", .root = null },
+    .{ .name = "stmnt_per_line", .root = "src/apps/stmnt_per_line.zig" },
+};
+
+/// The state one checker build needs: the engine and the shared helpers.
+pub const Apps = struct {
+    engine: Engine,
+    target: std.Build.ResolvedTarget,
+    optimize: std.builtin.OptimizeMode,
+    /// `zibra_checkers`: the cursor and helper module every port imports.
+    checkers: *std.Build.Module,
+
+    /// The module root of a ported program, or null while it is translated.
+    pub fn find(self: Apps, name: []const u8) ?[]const u8 {
+        assert(self.checkers.root_source_file != null);
+        for (programs) |program| {
+            if (std.mem.eql(u8, program.name, name)) return program.root;
+        }
+        return null;
+    }
+
+    /// The module root of a hand-written standalone utility, or null.
+    pub fn find_utility(self: Apps, name: []const u8) ?[]const u8 {
+        assert(self.checkers.root_source_file != null);
+        for (utilities) |utility| {
+            if (std.mem.eql(u8, utility.name, name)) return utility.root;
+        }
+        return null;
+    }
+
+    /// Builds one ported checker as `zibra-<name>`, not yet installed.
+    pub fn add_port(self: Apps, b: *std.Build, name: []const u8) *std.Build.Step.Compile {
+        assert(name.len > 0);
+        const root = self.find(name) orelse @panic("checker has no ported module");
+        const checker = b.createModule(.{
+            .root_source_file = b.path(root),
+            .target = self.target,
+            .optimize = self.optimize,
+            .link_libc = true,
+        });
+        checker.addImport("zibra_checkers", self.checkers);
+        self.engine.attach(checker);
+        const entry = b.createModule(.{
+            .root_source_file = b.path("apps_entry.zig"),
+            .target = self.target,
+            .optimize = self.optimize,
+            .link_libc = true,
+        });
+        // The command layer is needed: the engine's own reaches
+        // `run_threads`, the ranges and the pattern commands, exactly as for
+        // `zibra`. Only its `cobra_main` would collide, and the library no
+        // longer exports that name.
+        self.engine.attach_with_library(entry);
+        entry.addImport("checker", checker);
+        const app = b.addExecutable(.{
+            .name = b.fmt("zibra-{s}", .{name}),
+            .root_module = entry,
+            .linkage = .static,
+        });
+        self.engine.depend(&app.step);
+        return app;
+    }
+};
+
+/// Creates the shared checker module for one target.
+pub fn add(
+    b: *std.Build,
+    target: std.Build.ResolvedTarget,
+    optimize: std.builtin.OptimizeMode,
+    engine: Engine,
+) Apps {
+    assert(b.graph.zig_exe.len > 0);
+    const checkers = b.createModule(.{
+        .root_source_file = b.path("src/apps/common_entry.zig"),
+        .target = target,
+        .optimize = optimize,
+        .link_libc = true,
+    });
+    checkers.addImport("zibra_pattern", engine.pattern);
+    assert(engine.pattern.root_source_file != null);
+    return .{
+        .engine = engine,
+        .target = target,
+        .optimize = optimize,
+        .checkers = checkers,
+    };
+}

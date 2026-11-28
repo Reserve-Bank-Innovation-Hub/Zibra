@@ -38,193 +38,19 @@ pub fn build(b: *std.Build) void {
         .linkage = .static,
     });
     b.installArtifact(exe);
-    // `cobra_list.c`, `cobra_match.c` and `cobra_array.c` are hand-written now.
-    // They are reached through a named module instead of a relative path because
-    // the diagnostic trace step recompiles a copy of `main.zig` from another
-    // directory, where `src/pattern/...` would not resolve; the module keeps
-    // both trees on the same sources.
-    const pattern = b.createModule(.{
-        .root_source_file = b.path("src/pattern_entry.zig"),
-        .target = target,
-        .optimize = optimize,
-    });
-    exe.root_module.addImport("zibra_pattern", pattern);
-    // `cobra_lex.c` is hand-written now, wired the same way and for the same
-    // reason: the trace target has no `src/` tree of its own. The profile the
-    // lexer reads is its own module, because the descriptor side and the lexer
-    // are two modules and a Zig file belongs to one.
-    // The two shared modules: the engine's token classes and the lexer's
-    // profile, each a file that more than one module names.
+    // The engine is one set of modules, shared with the auxiliary checkers.
+    // `src/build/engine.zig` owns the wiring and explains why each module is a
+    // module; this file only decides what runs on top of it.
+    const engine = @import("src/build/engine.zig").add(b, target, optimize);
     const units = @import("src/build/units.zig");
-    const shared = units.add(b, target, optimize);
+    const shared = engine.shared;
     const profile = shared.profile;
-    const lexer = b.createModule(.{
-        .root_source_file = b.path("src/lex_entry.zig"),
-        .target = target,
-        .optimize = optimize,
-    });
-    units.attach(lexer, shared);
-    exe.root_module.addImport("zibra_lex", lexer);
-    // `cobra_eval.c` is hand-written now. The evaluator walks the pattern ABI
-    // records, so the module imports `zibra_pattern`; the trace target gets the
-    // same module so the traced `main.zig` can import it from its copy.
-    const eval = b.createModule(.{
-        .root_source_file = b.path("src/eval_entry.zig"),
-        .target = target,
-        .optimize = optimize,
-    });
-    eval.addImport("zibra_pattern", pattern);
-    units.attach(eval, shared);
-    exe.root_module.addImport("zibra_eval", eval);
-    // `cobra_json.c` is hand-written now. It is a leaf: it declares the engine
-    // records and globals it reads and exports the JSON writer symbols, so it
-    // travels as its own module to the executable and the trace target.
-    const output = b.createModule(.{
-        .root_source_file = b.path("src/output_entry.zig"),
-        .target = target,
-        .optimize = optimize,
-    });
-    output.addImport("zibra_pattern", pattern);
-    units.attach(output, shared);
-    exe.root_module.addImport("zibra_output", output);
-    // `cobra_heap.c` is hand-written now. It is a leaf: it declares the engine
-    // globals it reads and exports the allocator, lock and timer symbols, so it
-    // travels as its own module to the executable and the trace target. The
-    // module root sits in `src/` so `memory/heap.zig` can keep its relative
-    // imports; the fixed arena is reserved in the module's `.bss`.
-    const heap = b.createModule(.{
-        .root_source_file = b.path("src/heap_entry.zig"),
-        .target = target,
-        .optimize = optimize,
-    });
-    exe.root_module.addImport("zibra_heap", heap);
-    // `cobra_prep.c`'s driver half is hand-written now. The module reads the
-    // lexer's `Pre` record and the pattern ABI it walks, so both travel with
-    // it; the translated unit is copied under `intermediate/` and patched to
-    // delegate to this module (`tools/patch_prep.zig`), which is why the
-    // reference tree stays byte-identical for replay.
-    const driver = b.createModule(.{
-        .root_source_file = b.path("src/driver_entry.zig"),
-        .target = target,
-        .optimize = optimize,
-    });
-    driver.addImport("zibra_pattern", pattern);
-    driver.addImport("zibra_lex", lexer);
-    exe.root_module.addImport("zibra_driver", driver);
-    const patch_prep = b.addSystemCommand(&.{
-        b.graph.zig_exe,        "run", "--global-cache-dir", "deps/cache14",
-        "tools/patch_prep.zig",
-    });
-    patch_prep.setCwd(b.path(""));
-    patch_prep.has_side_effects = true;
-    exe.step.dependOn(&patch_prep.step);
-    units.attach(exe.root_module, shared);
-    // `cobra_lib.c`'s threading layer is hand-written now. The generated unit
-    // is copied under `intermediate/` and only `run_threads` is replaced; the
-    // reference tree stays byte-identical for replay. The copy is a module of
-    // its own so the named worker module can be attached without changing the
-    // generated file's relative imports.
-    const workers = b.createModule(.{
-        .root_source_file = b.path("src/workers_entry.zig"),
-        .target = target,
-        .optimize = optimize,
-    });
-    const engine_lib = b.createModule(.{
-        .root_source_file = b.path("intermediate/generated/src/cobra_lib.zig"),
-        .target = target,
-        .optimize = optimize,
-    });
-    engine_lib.addImport("zibra_workers", workers);
-    // `cobra_lib.c`'s command layer is hand-written now: the answer table, the
-    // dispatcher, the line scanner, the help text and the output-oriented
-    // commands live in `src/library/`. The generated copy calls them through
-    // `extern` declarations, so the module is attached beside the engine unit.
-    const library = b.createModule(.{
-        .root_source_file = b.path("src/library_entry.zig"),
-        .target = target,
-        .optimize = optimize,
-    });
-    library.addImport("zibra_pattern", pattern);
-    units.attach(library, shared);
-    exe.root_module.addImport("zibra_library", library);
-    exe.root_module.addImport("zibra_engine_lib", engine_lib);
-    // `cobra_prep.zig`'s patched copy is a module of its own for the same
-    // reason: the generated `c_builtins.zig` may belong to one module, and the
-    // lib copy above already claims it. The copy's delegations reach the
-    // hand-written driver through `zibra_driver`.
-    const engine_prep = b.createModule(.{
-        .root_source_file = b.path("intermediate/generated/prep/cobra_prep.zig"),
-        .target = target,
-        .optimize = optimize,
-    });
-    engine_prep.addImport("zibra_driver", driver);
-    exe.root_module.addImport("zibra_engine_prep", engine_prep);
-    const patch_workers = b.addSystemCommand(&.{
-        b.graph.zig_exe,           "run", "--global-cache-dir", "deps/cache14",
-        "tools/patch_workers.zig",
-    });
-    patch_workers.setCwd(b.path(""));
-    patch_workers.has_side_effects = true;
-    // The library patch runs on the copy the worker patch just wrote: it
-    // removes the ported definitions, turns the moved state into `extern`, and
-    // gives the remaining handlers external linkage. The reference tree is
-    // untouched, so `test-replay` still compares the generator's own output.
-    const patch_library = b.addSystemCommand(&.{
-        b.graph.zig_exe,           "run", "--global-cache-dir", "deps/cache14",
-        "tools/patch_library.zig",
-    });
-    patch_library.setCwd(b.path(""));
-    patch_library.has_side_effects = true;
-    patch_library.step.dependOn(&patch_workers.step);
-    exe.step.dependOn(&patch_library.step);
-    // The hand-written inline-program parser (`src/parse/`, `zibra_parse`) and
-    // the evaluator half of `cobra_prog.y` (`zibra_prog`) are two halves of one
-    // C unit that share one set of file-scope statics. The parser module owns
-    // their definitions; the generated copy declares them `extern` and no
-    // longer defines `xxparse` or the five parser-side globals. The copy is
-    // produced mechanically by `tools/patch_prog.zig` so the reference tree
-    // stays byte-identical for replay.
-    const patch_prog = b.addSystemCommand(&.{
-        b.graph.zig_exe,        "run", "--global-cache-dir", "deps/cache14",
-        "tools/patch_prog.zig",
-    });
-    patch_prog.setCwd(b.path(""));
-    patch_prog.has_side_effects = true;
-    const prog = b.createModule(.{
-        .root_source_file = b.path("intermediate/generated/src_prog/cobra_prog.zig"),
-        .target = target,
-        .optimize = optimize,
-    });
-    prog.addImport("zibra_pattern", pattern);
-    units.attach(prog, shared);
-    exe.root_module.addImport("zibra_prog", prog);
-    exe.step.dependOn(&patch_prog.step);
-    const zibra_parse = b.createModule(.{
-        .root_source_file = b.path("src/parse_entry.zig"),
-        .target = target,
-        .optimize = optimize,
-    });
-    zibra_parse.addImport("zibra_pattern", pattern);
-    units.attach(zibra_parse, shared);
-    exe.root_module.addImport("zibra_parse", zibra_parse);
-    // The evaluator half of the same unit is hand-written too (`src/eval_prog/`,
-    // module `zibra_eval_prog`). It imports `zibra_parse` for the shared tree,
-    // variable and block state and `zibra_pattern` for the expression ABI; the
-    // generated copy declares its exports `extern`, so the two halves meet at
-    // the same symbols the C had.
-    const zibra_eval_prog = b.createModule(.{
-        .root_source_file = b.path("src/eval_prog_entry.zig"),
-        .target = target,
-        .optimize = optimize,
-    });
-    zibra_eval_prog.addImport("zibra_pattern", pattern);
-    zibra_eval_prog.addImport("zibra_parse", zibra_parse);
-    units.attach(zibra_eval_prog, shared);
-    exe.root_module.addImport("zibra_eval_prog", zibra_eval_prog);
+    engine.attach_with_library(exe.root_module);
+    engine.depend(&exe.step);
     const parse_check_lib = b.addLibrary(.{
         .name = "zibra_parse_check",
         .linkage = .static,
-        .root_module = zibra_parse,
+        .root_module = engine.parse,
     });
     const parse_check_step = b.step("parse-check", "Compile the hand-written inline-program parser");
     parse_check_step.dependOn(&parse_check_lib.step);
@@ -246,32 +72,6 @@ pub fn build(b: *std.Build) void {
     const parse_test = b.addTest(.{ .root_module = parse_test_module });
     const parse_test_step = b.step("parse-test", "Run the hand-written parser's focused tests");
     parse_test_step.dependOn(&b.addRunArtifact(parse_test).step);
-    // `cobra_links.c`, `cobra_cfg.c`, `cobra_fcg.c` and `cobra_sym.c` are
-    // hand-written now. The module is platform-independent and reaches the ABI
-    // types through `src/pattern/abi.zig`, so the trace target needs the same
-    // import the executable uses.
-    const analysis = b.createModule(.{
-        .root_source_file = b.path("src/analysis_entry.zig"),
-        .target = target,
-        .optimize = optimize,
-    });
-    analysis.addImport("zibra_pattern", pattern);
-    // The analysis units reach the token ABI through `zibra_pattern`; attaching
-    // the two shared modules keeps this module wired like the lexer, even though
-    // the analysis sources name neither directly.
-    units.attach(analysis, shared);
-    exe.root_module.addImport("zibra_analysis", analysis);
-    // The Thompson-NFA engine is a named module for the same reason as the
-    // pattern and lexer units: its ABI types live in `zibra_pattern`, and the
-    // trace target needs the same module without a `src/pattern/` tree of its
-    // own. `main.zig` imports it as `zibra_te`.
-    const te = b.createModule(.{
-        .root_source_file = b.path("src/te_entry.zig"),
-        .target = target,
-        .optimize = optimize,
-    });
-    te.addImport("zibra_pattern", pattern);
-    exe.root_module.addImport("zibra_te", te);
     const distribution = @import("src/build/distribution.zig").add_distribution(b, exe);
     distribution.dependOn(@import("src/build/editors.zig").add_editors(b, exe, shared));
     _ = @import("src/build/web.zig").add_web(b, exe, shared);
@@ -310,24 +110,24 @@ pub fn build(b: *std.Build) void {
         trace,
         test_step,
         tool_zig,
-        pattern,
-        lexer,
-        eval,
-        output,
-        heap,
-        te,
+        engine.pattern,
+        engine.lexer,
+        engine.eval,
+        engine.output,
+        engine.heap,
+        engine.te,
         profile,
-        analysis,
+        engine.analysis,
         shared,
         .{
-            .prog = prog,
-            .parse = zibra_parse,
-            .eval_prog = zibra_eval_prog,
-            .patch = &patch_prog.step,
+            .prog = engine.prog,
+            .parse = engine.parse,
+            .eval_prog = engine.eval_prog,
+            .patch = engine.patches[3],
         },
     );
-    const apps_step = b.step("apps", "Build every translated auxiliary application and example");
-    add_apps_step(b, target, optimize, distribution, opts, apps_step);
+    const apps_step = b.step("apps", "Build every auxiliary checker and example");
+    add_apps_step(b, target, optimize, distribution, opts, apps_step, engine);
 }
 
 /// Wires the Tiger Style input-validation gate as its own step and as a
@@ -341,6 +141,7 @@ fn add_style_gate(b: *std.Build, tool_zig: []const u8, test_step: *std.Build.Ste
         tool_zig, "run", "--global-cache-dir", "deps/cache14", //
         "tools/tiger_style_scan.zig", "--",           "--gate", "src", //
         "web",                        "integrations", "tools",  "main.zig",
+        "apps_entry.zig",
     });
     run.setCwd(b.path(""));
     step.dependOn(&run.step);
@@ -369,6 +170,13 @@ fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, tool_zig: []const u
         previous = &unit.step;
         tools_step.dependOn(&unit.step);
     }
+    // The auxiliary-checker table against the tree it describes.
+    const apps_unit = b.addSystemCommand(&.{ tool_zig, "test" });
+    apps_unit.addFileArg(b.path("src/build/apps_tests.zig"));
+    apps_unit.addArgs(&.{ "--global-cache-dir", "deps/cache14" });
+    apps_unit.setCwd(b.path(""));
+    if (previous) |dependency| apps_unit.step.dependOn(dependency);
+    tools_step.dependOn(&apps_unit.step);
     // Runtime CPU probe and SIMD kernel dispatch.
     const cpu_unit = b.addSystemCommand(&.{ tool_zig, "test" });
     cpu_unit.addFileArg(b.path("src/platform/cpu.zig"));
@@ -716,6 +524,7 @@ fn add_apps_step(
     distribution: *std.Build.Step,
     opts: *std.Build.Step.Options,
     apps_step: *std.Build.Step,
+    engine: @import("src/build/engine.zig").Engine,
 ) void {
     assert(b.graph.zig_exe.len > 0);
     assert(@intFromPtr(distribution) != 0);
@@ -765,12 +574,17 @@ fn add_apps_step(
             .flags = &.{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2", "-fcommon" },
         });
     }
-    for (app_names) |name| {
+    // Ported checkers run the hand-written engine; the rest still run the
+    // translated units through the frontend archive. `src/build/apps.zig` owns
+    // the table that says which is which.
+    const ported = @import("src/build/apps.zig");
+    const apps = ported.add(b, target, optimize, engine);
+    for (ported.programs) |program| {
         add_aux_app(b, target, optimize, distribution, opts, apps_step, //
-            outputs, front, ref_front, name);
+            outputs, front, ref_front, apps, program.name);
     }
     for (standalone_names) |name|
-        add_standalone_app(b, target, optimize, distribution, opts, apps_step, name);
+        add_standalone_app(b, target, optimize, distribution, opts, apps_step, apps, name);
 }
 
 /// Adds one auxiliary checker with its C reference.
@@ -784,34 +598,12 @@ fn add_aux_app(
     outputs: *std.Build.Step.WriteFile,
     front: *std.Build.Step.Compile,
     ref_front: *std.Build.Step.Compile,
+    apps: @import("src/build/apps.zig").Apps,
     name: []const u8,
 ) void {
     assert(name.len <= 64 * 1024 * 1024);
-    const module = b.createModule(.{ .target = target, .optimize = optimize, .link_libc = true });
-    var source_path: []const u8 = "cwe.zig";
-    if (!std.mem.eql(u8, name, "cwe")) {
-        source_path = if (std.mem.eql(u8, name, "find_taint")) "taint.zig" //
-            else b.fmt("reference/generated/src_app/{s}.zig", .{name});
-    }
-    module.addImport("backend", b.createModule(.{
-        .root_source_file = b.path(source_path),
-        .target = target,
-        .optimize = optimize,
-        .link_libc = true,
-    }));
-    var source: std.Io.Writer.Allocating = .init(b.allocator);
-    source.writer.writeAll(
-        "pub extern fn main(c_int, [*c][*c]u8) c_int;\n" ++
-            "comptime { _ = @import(\"backend\");\n",
-    ) catch @panic("OOM");
-    source.writer.writeAll("}\n") catch @panic("OOM");
-    module.root_source_file = outputs.add(b.fmt("{s}.zig", .{name}), source.written());
-    module.linkLibrary(front);
-    const app = b.addExecutable(.{
-        .name = b.fmt("zibra-{s}", .{name}),
-        .root_module = module,
-        .linkage = .static,
-    });
+    const app = if (apps.find(name) != null) apps.add_port(b, name) //
+        else translated_app(b, target, optimize, outputs, front, name);
     apps_step.dependOn(&b.addInstallArtifact(app, .{}).step);
     @import("src/build/distribution.zig").add_application(b, distribution, app, name);
     const ref_app = b.addExecutable(.{
@@ -841,6 +633,43 @@ fn add_aux_app(
     opts.addOptionPath(b.fmt("reference_{s}", .{name}), ref_app.getEmittedBin());
 }
 
+/// Adds one checker that still runs the translated units.
+fn translated_app(
+    b: *std.Build,
+    target: std.Build.ResolvedTarget,
+    optimize: std.builtin.OptimizeMode,
+    outputs: *std.Build.Step.WriteFile,
+    front: *std.Build.Step.Compile,
+    name: []const u8,
+) *std.Build.Step.Compile {
+    assert(name.len > 0);
+    const module = b.createModule(.{ .target = target, .optimize = optimize, .link_libc = true });
+    var source_path: []const u8 = "cwe.zig";
+    if (!std.mem.eql(u8, name, "cwe")) {
+        source_path = if (std.mem.eql(u8, name, "find_taint")) "taint.zig" //
+            else b.fmt("reference/generated/src_app/{s}.zig", .{name});
+    }
+    module.addImport("backend", b.createModule(.{
+        .root_source_file = b.path(source_path),
+        .target = target,
+        .optimize = optimize,
+        .link_libc = true,
+    }));
+    var source: std.Io.Writer.Allocating = .init(b.allocator);
+    source.writer.writeAll(
+        "pub extern fn main(c_int, [*c][*c]u8) c_int;\n" ++
+            "comptime { _ = @import(\"backend\");\n",
+    ) catch @panic("OOM");
+    source.writer.writeAll("}\n") catch @panic("OOM");
+    module.root_source_file = outputs.add(b.fmt("{s}.zig", .{name}), source.written());
+    module.linkLibrary(front);
+    return b.addExecutable(.{
+        .name = b.fmt("zibra-{s}", .{name}),
+        .root_module = module,
+        .linkage = .static,
+    });
+}
+
 /// Adds one standalone utility with its C reference.
 fn add_standalone_app(
     b: *std.Build,
@@ -849,14 +678,19 @@ fn add_standalone_app(
     distribution: *std.Build.Step,
     opts: *std.Build.Step.Options,
     apps_step: *std.Build.Step,
+    apps: @import("src/build/apps.zig").Apps,
     name: []const u8,
 ) void {
     assert(name.len <= 64 * 1024 * 1024);
     const short = std.fs.path.basename(name);
+    // A hand-written utility is its own module (no engine); the rest still
+    // compile the translated unit.
+    const root = apps.find_utility(short) orelse
+        b.fmt("reference/generated/{s}.zig", .{name});
     const app = b.addExecutable(.{
         .name = b.fmt("zibra-{s}", .{short}),
         .root_module = b.createModule(.{
-            .root_source_file = b.path(b.fmt("reference/generated/{s}.zig", .{name})),
+            .root_source_file = b.path(root),
             .target = target,
             .optimize = optimize,
             .link_libc = true,
@@ -891,30 +725,6 @@ const standalone_names = [_][]const u8{
     "rules/version5/parallel_sort/qsort", "rules/version5/parallel_sort/rand",
 };
 
-const app_names = [_][]const u8{
-    "abstract", //
-    "binop", //
-    "cfg", //
-    "deref", //
-    "fct_param_counts", //
-    "find_stats", //
-    "flatten", //
-    "float", //
-    "ident_check", //
-    "ident_length", //
-    "ifelseif", //
-    "igrep", //
-    "lf", //
-    "misra2004", //
-    "nomacros", //
-    "nr_cases", //
-    "rule23_rule31", //
-    "scope_check", //
-    "switch_default", //
-    "cwe", //
-    "find_taint", //
-    "duplicates", //
-};
 const cwe_parts = [_][]const u8{
     "cwe_119", //
     "cwe_120", //

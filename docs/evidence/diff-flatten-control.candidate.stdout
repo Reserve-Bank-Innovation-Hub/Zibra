@@ -1,0 +1,9 @@
+
+  1 #define LIMIT 4 
+  2 EOL static int pick ( ) { 
+  4 } 
+  5 int missing ( ) { } 
+  6 int depth ( ) { 
+ 14 } 
+ 15 int none ( ) { } 
+ 16 EOF 

@@ -144,7 +144,23 @@ fn instrument_main(io: std.Io, allocator: std.mem.Allocator) !void {
     const named = "@import(\"zibra_engine_lib\")";
     const direct = "@import(\"reference/generated/src/cobra_lib.zig\")";
     if (std.mem.count(u8, main_source, named) != 1) return error.TraceSiteChanged;
-    const rewritten = try std.mem.replaceOwned(u8, allocator, main_source, named, direct);
+    // `main.zig` binds the C symbol `cobra_main` to the hand-written command
+    // layer's loop. The traced copy links the *generated* `cobra_lib`, which
+    // exports `cobra_main` itself, so the binding is removed: two definitions
+    // would not link.
+    const binding = "/// `cobra_main`: the C name the engine calls once the token list is built.\n" ++
+        "///\n" ++
+        "/// The interactive loop is `zibra_library`'s; this export is the only place the\n" ++
+        "/// CLI binds the C symbol, because an auxiliary checker binds the same name to\n" ++
+        "/// its own body (`apps_entry.zig`). Without a single owner the two definitions\n" ++
+        "/// would collide in any program that links both.\n" ++
+        "pub export fn cobra_main() callconv(.c) void {\n" ++
+        "    @import(\"zibra_library\").main_loop.cobra_main();\n" ++
+        "}\n";
+    if (std.mem.count(u8, main_source, binding) != 1) return error.TraceSiteChanged;
+    const unbound = try std.mem.replaceOwned(u8, allocator, main_source, binding, "");
+    assert(unbound.len + binding.len == main_source.len);
+    const rewritten = try std.mem.replaceOwned(u8, allocator, unbound, named, direct);
     assert(std.mem.find(u8, rewritten, named) == null);
     // The hand-written command layer replaces generated definitions, so the
     // traced copy keeps the generated command layer instead: it defines the

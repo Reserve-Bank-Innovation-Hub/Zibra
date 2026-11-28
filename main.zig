@@ -22,6 +22,16 @@ const advisory = @import("src/lang/advisory.zig");
 /// loop is hand-written (`zibra_driver`), the rest is still the translated code.
 pub const engine_main = @import("zibra_engine_prep").zibra_engine_entry;
 
+/// `cobra_main`: the C name the engine calls once the token list is built.
+///
+/// The interactive loop is `zibra_library`'s; this export is the only place the
+/// CLI binds the C symbol, because an auxiliary checker binds the same name to
+/// its own body (`apps_entry.zig`). Without a single owner the two definitions
+/// would collide in any program that links both.
+pub export fn cobra_main() callconv(.c) void {
+    @import("zibra_library").main_loop.cobra_main();
+}
+
 comptime {
     _ = @import("reference/generated/src/cobra_prim.zig");
     _ = @import("zibra_heap"); // cobra_heap.c, hand-written

@@ -340,6 +340,27 @@ test "every background checker preserves exact status stdout and stderr" {
         \\int main(void) { return compute(8); }
         \\
     });
+    // A second fixture with the shapes the checkers single out: a `switch`
+    // with and without `default`, nested `else if`, dereferences beside
+    // multiplications, and function definitions with 0/1/2/3 parameters.
+    try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = "docs/evidence/aux-control.txt", .data =
+        \\#define LIMIT 4
+        \\static int pick(int v) {
+        \\    switch (v) { case 0: return 0; default: return -1; }
+        \\}
+        \\int missing(int v) { switch (v) { case 1: return 1; } return 0; }
+        \\int depth(int *p, int a, int b, int c) {
+        \\    int x = *p;
+        \\    int y = a * b;
+        \\    y *= c;
+        \\    *p = x;
+        \\    if (a) { return 1; }
+        \\    else if (b) { return 2; }
+        \\    else { return 3; }
+        \\}
+        \\int none(void) { return pick(1) + missing(2) + depth(&global_count, 1, 2, 3); }
+        \\
+    });
     var failures: usize = 0;
     inline for (.{
         "abstract", "binop", "cfg", //
@@ -352,6 +373,11 @@ test "every background checker preserves exact status stdout and stderr" {
     }) |name| {
         check_with(@field(paths, "reference_" ++ name), //
             @field(paths, "candidate_" ++ name), name, &.{ "-n", "docs/evidence/aux-input.txt" }) catch {
+            failures += 1;
+        };
+        check_with(@field(paths, "reference_" ++ name), //
+            @field(paths, "candidate_" ++ name), name ++ "-control", //
+            &.{ "-n", "docs/evidence/aux-control.txt" }) catch {
             failures += 1;
         };
     }

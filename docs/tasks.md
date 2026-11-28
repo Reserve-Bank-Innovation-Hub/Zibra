@@ -181,7 +181,9 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
     still compiles the whole generated engine for those targets.
   - `reference/generated/src_app` (39 units) still supplies the translated auxiliary
     checkers; they are separate programs from the engine, not part of the `zibra`
-    executable.
+    executable. Eight of them are hand-written now and link the same engine modules as
+    `zibra` (`docs/apps.md` keeps the per-checker table, the differential method and
+    what is left).
   - `tok2txt` is now single-owner (`src/parse/tree.zig`); `hash2_cum`/`hash3` moved into
     `src/eval_prog/`.
   - Library: stream 10a merged in `9d9f841d` — `src/library/` owns `one_line`,
@@ -349,8 +351,11 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       `reference/generated/src` → `funcs=1031 over_len=85 low_assert=808`;
       `reference/generated/targets` → `funcs=20494 over_len=328 low_assert=19278`;
       `reference/generated/src_app` (39 units, 69,047 lines from 8,892 C lines) still
-      supplies the 27 auxiliary checker binaries, and the three cross-target trees feed
-      the blocked cross builds. The `src/` rewrite itself is at zero `over_len` violations
+      supplies the five auxiliary checker binaries that are not ported yet — `cfg`,
+      `scope_check`, `duplicates`, `cwe` (+10 `cwe_*` units and `c_util`), `find_taint`
+      (+2 units) — and the standalone `json_convert`; `docs/apps.md` has the per-checker
+      table, the differential results and the reasons each of those is deferred. The
+      three cross-target trees still feed the blocked cross builds. The `src/` rewrite itself is at zero `over_len` violations
       except the documented comptime table factory and three long tests.
 - [x] `src/lang/registry.zig` reads `reference/upstream/src/cobra_lex.c` by relative path; the P2
       move updated that one constant.

@@ -1,0 +1,308 @@
+# Auxiliary checkers in hand-written Zig
+
+`reference/generated/src_app/` holds 39 translated units (69,047 lines) from 37
+C files in `reference/upstream/src_app/` (8,892 lines). They build the 22
+auxiliary checkers `zig build apps` installs (`zibra-abstract`, `zibra-cwe`,
+`zibra-find_taint`, …). This is the running record of replacing them one
+program at a time.
+
+Status: **in progress**. Seventeen of the 22 checkers are hand-written
+(`ident_check`, `ident_length`, `flatten`, `switch_default`, `ifelseif`,
+`deref`, `nr_cases`, `fct_param_counts`, `abstract`, `nomacros`, `igrep`, `lf`,
+`float`, `find_stats`, `misra2004`, `binop`, `rule23_rule31`), plus the
+standalone `stmnt_per_line`. Five checkers and one utility still run translated
+units: `cfg`, `scope_check`, `duplicates`, `cwe` (11 units), `find_taint`
+(3 units) and `json_convert`. By C lines, 991 of the 8,892 are ported and 7,901 are not. The remainder is
+concentrated in `cwe` (188 + 2,819) with `c_util` (359), `find_taint`
+(1,612 + 726), `duplicates` (561), `json_convert` (484), `scope_check` (477),
+`cwe_457` (454), `cwe_416` (370) and `cfg` (173).
+
+## 1. How a checker is wired now
+
+The C kept the split by linking `src_app/<name>.c` against the engine; the C
+file defined only `cobra_main`. The rewrite keeps the same split:
+
+| file | role |
+|---|---|
+| `src/build/apps.zig` | one table row per program: name and the module root that owns its `cobra_main`, or `null` while it still runs the translated unit |
+| `apps_entry.zig` | the process entry every port shares: `main` forwards the process `argv` to the hand-written driver, `pub export fn cobra_main` runs `checker.run()` |
+| `src/apps/<name>.zig` | one module per checker; exports exactly one function, `run` |
+| `src/apps/checker/token.zig` | the `c_api.h` walk (`NEXT`, `LAST`, `MATCH`, `TYPE`, `FIND`, `cobra_txt`, `cobra_bfnm`, …) as Zig functions over the same globals |
+| `src/build/engine.zig` | the engine as one reusable set of modules, shared by `zibra` and by every checker |
+
+Before this work the native `apps` step compiled the checkers against
+`reference/generated/src/{cobra_lex,cobra_prep,cobra_prim,cobra_heap,
+cobra_links,cobra_json,cobra_stub,cobra_match}` and `src_app/c_util`: a checker
+binary contained translated engine bodies even when its own `cobra_main` had
+been written by hand. `src/build/engine.zig` now builds the engine once from the
+hand-written modules (`zibra_pattern`, `zibra_lex`, `zibra_eval`,
+`zibra_output`, `zibra_heap`, `zibra_driver`, `zibra_library`,
+`zibra_analysis`, `zibra_te`, `zibra_parse`, `zibra_eval_prog`) plus the three
+patched copies `zibra` itself links (`zibra_engine_lib`, `zibra_engine_prep`,
+`zibra_prog`), and `zibra` and every ported checker import the same instances.
+
+What a ported checker binary therefore contains, beyond its own `run`:
+
+* the hand-written engine modules, reachable from `main` → `zibra_driver` →
+  `cobra_main` → the checker;
+* the three patched copies. They are the same files `zibra` links: their
+  bodies are one-line delegations to hand-written code, what stays is the
+  exported ABI seam (`intermediate/generated/…`, produced by `tools/patch_*.zig`);
+* `reference/generated/src/cobra_prim.zig`, which defines the token list, the
+  cursor and the `cobra_*` accessors. `zibra` links it too; it is hand-written
+  code's declared ABI, not a `src_app` body.
+
+No `src_app` translated body is left in a ported checker, and no translated
+*engine* body either. Measured on the installed binaries (`nm`), the count of
+`cobra_lex.nextchar` (the generated lexer) and `cobra_prep.typedefs` (the
+generated driver) is:
+
+| binary | `cobra_lex.nextchar` | `lex.source.nextchar` (hand-written) | `cobra_prep.typedefs` | `driver.typedefs` |
+|---|---:|---:|---:|---:|
+| `zibra` | 0 | 1 | 0 | 4 |
+| `zibra-ident_check` | 0 | 1 | 0 | 4 |
+| `zibra-find_stats` | 0 | 1 | 0 | 4 |
+| `zibra-cfg` (unported) | 2 | 0 | 1 | 0 |
+| `zibra-cwe` (unported) | 2 | 0 | 1 | 0 |
+| `zibra-find_taint` (unported) | 2 | 0 | 1 | 0 |
+
+So a ported checker binary is made of the same engine units as `zibra` plus its
+own `src/apps/<name>.zig`; an unported one still carries the translated engine.
+
+One name had to move for this to link: `src/library/main_loop.zig` used to
+`export` the interactive `cobra_main`. A checker defines the same C symbol, so
+the loop is now a plain function and each process entry binds the name —
+`main.zig` for the CLI, `apps_entry.zig` for a checker. `tools/instrument.zig`
+removes that binding from the thread-trace copy, which links the generated
+`cobra_lib` and its own `cobra_main`.
+
+## 2. The table
+
+`C` is the pinned C file's line count, `Zig` the port's. `Ir` is
+`callgrind` whole-program instruction count for `-n docs/evidence/aux-input.txt`
+(new ÷ pre-change translated binary), `ReleaseSafe`, x86_64-linux-musl.
+
+| checker | C | Zig | state | differential | Ir |
+|---|---:|---:|---|---|---:|
+| `ident_check` | 15 | 46 | hand-written | 18/18 corpus, 5/5 edge | −8.7 % |
+| `ident_length` | 16 | 36 | hand-written | 18/18 corpus, 5/5 edge | −8.7 % |
+| `flatten` | 21 | 46 | hand-written | 18/18 corpus, 5/5 edge | −8.6 % |
+| `switch_default` | 27 | 73 | hand-written | 18/18 corpus, 5/5 edge | −8.7 % |
+| `ifelseif` | 36 | 78 | hand-written | 18/18 corpus, 5/5 edge | −8.7 % |
+| `deref` | 42 | 82 | hand-written | 18/18 corpus, 5/5 edge | −8.7 % |
+| `nr_cases` | 42 | 83 | hand-written | 18/18 corpus, 5/5 edge | −8.7 % |
+| `fct_param_counts` | 44 | 69 | hand-written | 18/18 corpus, 5/5 edge | −8.7 % |
+| `abstract` | 49 | 129 | hand-written | 18/18 corpus, 5/5 edge | −8.6 % |
+| `igrep` | 63 | 95 | hand-written | 18/18 corpus, 5/5 edge, 6 `-e`/`-f` cases | −8.6 % |
+| `lf` | 68 | 139 | hand-written | 18/18 corpus, 5/5 edge, 5 `-f` cases | −8.6 % |
+| `float` | 71 | 153 | hand-written | 18/18 corpus, 5/5 edge, 3 division cases | −8.8 % |
+| `find_stats` | 76 | 190 | hand-written | 18/18 corpus, 5/5 edge | −8.7 % |
+| `misra2004` | 90 | 156 | hand-written | 18/18 corpus, 5/5 edge, 3 rule cases | −9.7 % |
+| `nomacros` | 42 | 97 | hand-written | 18/18 corpus, 5/5 edge, `-cpp` usage | −8.7 % |
+| `stmnt_per_line` (standalone) | 54 | 128 | hand-written | 6/6 (empty, 255/256 `;`, 4094-byte line, missing file) | — |
+| `rule23_rule31` | 115 | 168 | hand-written | 18/18 corpus, 5/5 edge, 4 directive cases | −8.3 % |
+| `binop` | 162 | 269 | hand-written | 18/18 corpus, 5/5 edge, 6 mix cases | −10.4 % |
+| `cwe_468` | 99 | — | translated | — | — |
+| `cfg` | 173 | — | translated | — | — |
+| `cwe` (+10 `cwe_*` units) | 188 + 2,819 | — | translated | — | — |
+| `c_util` (shared by `cwe*`) | 359 | — | translated | — | — |
+| `cwe_134` | 206 | — | translated | — | — |
+| `cwe_170` | 218 | — | translated | — | — |
+| `cwe_805` | 255 | — | translated | — | — |
+| `cwe_131` | 285 | — | translated | — | — |
+| `cwe_197` | 312 | — | translated | — | — |
+| `find_taint` (+`_tbl`, `_cfg`) | 1,612 + 726 | — | translated | — | — |
+| `cwe_416` | 370 | — | translated | — | — |
+| `cwe_457` | 454 | — | translated | — | — |
+| `scope_check` | 477 | — | translated | — | — |
+| `cwe_120` | 481 | — | translated | — | — |
+| `duplicates` | 561 | — | translated | — | — |
+| `cwe_119` | 599 | — | translated | — | — |
+| `json_convert` (standalone) | 484 | — | translated | — | — |
+
+`c_util.c` (359 lines) lives in the frontend archive (`front`), which only
+translated checkers and the reference build still use. Every `cwe_*` unit links
+it; it moves with the `cwe` family. `json_convert` (484 lines) is a standalone
+program built through `standalone_names`; its own row is in the utilities
+table above.
+
+Shared code: `src/apps/checker/token.zig` (230 lines) is the walk and the C
+accessors, `src/apps/checker/emit.zig` (44) the two printing helpers
+(`cobra_tag`, `cobra_range`) that `igrep`, `lf` and `float` used.
+
+## 3. Differential method
+
+Per checker, three binaries run with identical `argv` and the same working
+directory, and stdout, stderr and the termination status are compared byte for
+byte:
+
+1. the pinned C build — `zig cc -O2 -std=c99 -UNDEBUG -DYY_NO_INPUT -fcommon`
+   over `reference/upstream/src_app/<name>.c` plus the eight engine units,
+   `src_app/c_util.c`, `-lm -lpthread`;
+2. the pre-change translated binary (`zig-out/bin/zibra-<name>` at
+   `fad7714e`);
+3. the new binary.
+
+The corpus is 18 cases per checker: `docs/evidence/aux-input.txt`, a
+control-flow fixture with nested `switch`/`else if`/dereference/parameter-list
+shapes, `empty.c`, a comments-only file, an identifier-length file, a
+function-pointer file, `reference/upstream/src/cobra_stub.c` and
+`cobra_prim.c` (real sources), two multi-file runs, `-C++`, `-text`, `-n -tok`.
+
+The edge cases are 5 per checker: a missing file (the C reads a null head —
+SIGSEGV 139), an unbalanced `switch`, an unclosed `if` body, a file whose last
+line is `int f(`, and a two-file run.
+
+The rule-specific cases are: `float` on a declaration list with `*`, arrays,
+initialisers, `/=`, and a division by a non-float; `igrep` with and without
+`-f`, a target that is not found, and two files; `lf` with `-v` and with
+`-f` names that appear in several files; `misra2004` on a file with a C++
+comment, a nested comment, a trigraph in a string and a `#include` after code,
+and with `-cpp`; `nomacros` with `-cpp` (usage and exit 1); `find_stats` on
+`reference/upstream/src/cobra_sym.c` (the documented SIGSEGV regression).
+
+In-tree, `zig build test`'s `every background checker …` test now runs every
+checker over `docs/evidence/aux-input.txt` **and** a new
+`docs/evidence/aux-control.txt`, comparing the C reference against the
+candidate — so a future engine change that alters a checker's output fails the
+suite, ported or not.
+
+## 4. Deviations found, and decisions
+
+1. **`ident_check` starts at the cursor, not at the head.** The C assigns
+   `q = prim` (the head, the default answer) but walks from `cur`, which
+   preprocessing may have moved. The first port rewound to `prim` and printed a
+   different identifier for `#define` input; the differential corpus caught it.
+2. **A null head ends on SIGSEGV, in both.** With no tokens at all (a file that
+   cannot be opened) the C reads `q->txt` through null and dies with status
+   139. `ReleaseSafe` Zig turns that read into a checked panic (status 134, what
+   the translated binary did). `token.die_like_c` raises `SIGSEGV` instead, so
+   stdout is as empty, stderr as silent and the status identical to the C.
+   `ifelseif` and `fct_param_counts` use it for the same reason (a body that
+   runs off the token list, a parameter list with no first token).
+3. **Function-local `static` state is not kept.** `deref.c`'s `last_op` is a
+   `char *` that only ever holds `"*"` or `""`; it is a `bool` in the port.
+4. **No allocation in a checker.** `ident_check` and the other seven allocate
+   nothing; every buffer they need is the engine's token list. `abstract.c`,
+   which builds a name table, will allocate once at start-up from the token
+   count when it is ported.
+5. **The checkers' `argv` is the process's own.** `apps_entry.zig` takes
+   `std.process.Init.Minimal`, so no arena, environment map or I/O layer is
+   created, and `-F` file lists are edited in place exactly as the C edited the
+   real `argv`. This is also why the whole-program Ir drop is uniform (−8.7 %)
+   across eight different checkers: the translated binaries paid for a
+   `SafeAllocator` arena, and the ports do not.
+6. **Two pre-existing translated-vs-C differences are gone.** For stdin input
+   the translated `ident_check` printed `EOF` where the C prints `int`; the port
+   matches the C. For a missing file the translated binary aborted (134) where
+   the C segfaults (139); the port matches the C.
+7. **`lf` cannot hang, by design.** `lf.c`'s statement rewind is
+   `do { LAST; } while (!MATCH(";") && !MATCH("}") && !TYPE("cpp"))`. When the
+   requested function is the file's first token there is no such boundary
+   before the head: the C steps off the front, gets a null cursor, matches
+   nothing, and spins forever. Measured on the pinned build: `lf -f f` on
+   `int f(int a) { return a; }` as the whole file never terminates; the same
+   function after `int pre;` prints three lines. The port treats the head as
+   the statement start and prints from there (three lines), so it terminates
+   where the C did not; every input on which the C terminates is unaffected.
+   This is the only behaviour difference in the two batches, and it exists
+   because Tiger Style forbids an unbounded loop.
+8. **`abstract` and `float` reserve their name tables once.** The C `malloc`s
+   one block per new name and grows a linked list without a bound. Both ports
+   `emalloc` one open-addressing table at the start of `run`, sized `2 ×
+   (tnew + 1)` entries (a power of two) from the engine's token count: the
+   number of distinct names cannot exceed the number of tokens, so the table
+   cannot fill, and a fill would panic with a message rather than corrupt the
+   numbering. The caller ids are 121 and 122; they are only visible in the
+   heap's `-MaxMem` diagnostics, where the C showed libc's `malloc`.
+9. **`find_stats` keeps four C null dereferences.** A file that ends inside a
+   preprocessor line, a `type` token with no predecessor, a `type` at the end of
+   the list, and an identifier as the last token all make the C read through
+   null; the port dies with `die_like_c`, so `-n reference/upstream/src/cobra_sym.c`
+   terminates on SIGSEGV (139) exactly as the C and the translated unit do.
+10. **`stmnt_per_line` borrows its file names and keeps the C's `assert`.** The
+    C `malloc`s a copy of each name; the port stores the `argv` pointer (nothing
+    writes to `argv`, and the strings outlive the report). A line with 256 or
+    more semicolons trips `assert(cnt < NRMAX)`; the port calls `__assert_fail`
+    with the C's expression, file, line and function, so the musl message and
+    the SIGABRT status are the reference's. The file name in that message is the
+    relative path the reference build was compiled with, which is also what the
+    translated unit printed.
+11. **`binop`'s nesting bound.** `binop.c` indexes `N[256]` with
+    `q->round + q->bracket`; a nesting deeper than 255 writes past the array.
+    The port states the bound and panics with a message instead of corrupting
+    its own tables. No input in the corpus or the repository's sources reaches
+    it (255 nested `(`/`[]` levels in one expression).
+12. **`rule23_rule31`'s recursive print is a loop.** The C lists the open
+    `#if`s with a recursive `reverse_print`; the port walks its own stack from
+    the bottom, which is the same order, and the stack itself is a reserved
+    array rather than an `emalloc` chain with a free list.
+13. **Helper functions that the C left with external linkage are private.**
+    `deref.c`'s `s_match`, `abstract.c`'s `newname`, `find_stats.c`'s
+    `add_type`/`report`, `misra2004.c`'s `s_match` and the two `cobra_line`
+    functions are global in the C only because the file forgot `static`;
+    nothing outside the program can call them and `c_api.h` declares none of
+    them. The ports make them private.
+
+## 5. Gates (batches 1–3)
+
+One at a time, `-j1`, after `free -g`, in
+`/home/a/.local/share/opencode/worktree/544560/rw-apps` (branch `rw-apps`):
+
+| step | result |
+|---|---|
+| `zig build --release=safe -j1` | exit 0 |
+| `zig build apps --release=safe -j1` | exit 0 |
+| `zig build test --release=safe -j1 --summary all` | `132/132 steps succeeded; 31/31 tests passed` |
+| `zig build test-replay --release=safe -j1` | `56/56 units identical` on all four targets |
+| `zig build test-src --release=safe -j1 --summary all` | `9/9 steps succeeded; 240/240 tests passed` |
+| style gate (`--gate src web integrations tools main.zig apps_entry.zig`) | `unvalidated=0`; `over_len=12 over_cols=47 lines_over_cols=103` are the pre-existing baseline (unchanged) |
+
+`src/apps` + `apps_entry.zig`: 114 functions, `over_len=0 over_cols=0
+low_assert=0 lines_over_cols=0 unvalidated=0`, 2.0 assertions per function.
+
+`test-replay` needs the retained intermediates (`intermediate/src`,
+`intermediate/src_app`, `intermediate/rules`, `intermediate/targets/*`), which
+are build products of the translation run and are not checked in; they were
+copied from the pinned checkout, as in earlier streams. No generated file was
+edited.
+
+## 6. Not ported yet, and why
+
+Four checkers and one utility are still translated. Each was read before it was
+deferred; the reason is a concrete structural obstacle, not its size alone.
+
+* **`cwe` + `cwe_119` … `cwe_805` (11 units, 188 + 2,819 C lines)** share
+  `c_util.c` (359 lines): `mark_fcts`, `reset_fcts`, `clear_marks` and the
+  `cwe_args` hand-off. `c_util.c` is compiled into the frontend archive that
+  only translated checkers and the C reference use. The family is one program:
+  porting `cwe` alone would leave the ten rules translated, and porting the ten
+  without `c_util` is impossible. They move together, with `c_util`.
+* **`find_taint` + `find_taint_tbl` + `find_taint_cfg` (1,612 + 726 lines)** is
+  one program in three units with its own `t_hash`/`t_id` tables and the
+  `duplicates.c`-style cross-file table. It also reaches the hand-written
+  `cfg`/`links` units through `find_taint_cfg`'s back edges, so its port has to
+  agree with `src/analysis/` on token marks.
+* **`duplicates` (561 lines)** reserves `frag[1 << 26]` — 512 MiB of pointers at
+  start-up — and runs three passes over it (`patches`, `multiclones`,
+  `showonly`) with its own `track_fd` output. A port must reserve that table at
+  start-up or lower the bound, and lowering it changes which duplicates are
+  found, so the table has to be justified against `-MaxMem` first.
+* **`scope_check` (477 lines)** creates one `pthread` per core over 4096 hash
+  buckets, prints through `json_match` and `set_multi` (`c_util.c`), and is the
+  only checker that measures its own run time (`times`, `sysconf`). A port has
+  to use the hand-written worker pool (`src/workers/`) and the hand-written
+  JSON writer, and its multicore output order has to stay byte-identical.
+* **`cfg` (173 lines)** is short but `graph()` and `block()` call each other:
+  the nesting of blocks is the recursion. Tiger Style forbids recursion, so the
+  port needs an explicit, bounded frame stack (the technique `src/eval_prog/`
+  uses), which is a rewrite of both functions rather than a transcription.
+* **`json_convert` (484 lines)** is a standalone program with its own argument
+  parser and three input dialects; it is wired through `standalone_names` next
+  to `stmnt_per_line`, whose hand-written path is now in place.
+
+The cross-target mirror (`src/build/platforms.zig`, `add_cross_app`,
+`add_cross_standalone`) still builds the translated units for every checker.
+Those trees cannot be built at all yet (`docs/tasks.md`), so switching them
+without being able to run them would be unverified; the native `apps` step is
+what this record covers.

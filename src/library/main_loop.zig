@@ -52,7 +52,12 @@ fn sig_ign() ?*const fn (c_int) callconv(.c) void {
 }
 
 /// `cobra_main`: the engine's start-up, then the editor or a one-shot command.
-pub export fn cobra_main() callconv(.c) void {
+///
+/// The C symbol `cobra_main` is bound once per program, by whichever root owns
+/// the process: `main.zig` for the CLI, `apps_entry.zig` for an auxiliary
+/// checker, which replaces this body with its own. The loop itself therefore
+/// carries no `export`, like any other function of the module.
+pub fn cobra_main() callconv(.c) void {
     assert(abi.max_yytext > 0);
     misc.ctokens(1); // calls set_ranges
     if (prim.cobra_target != null and abi.cobra_texpr != null) {

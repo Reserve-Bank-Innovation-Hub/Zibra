@@ -151,9 +151,10 @@ fn build_cross(
     const frontends = build_frontends(b, target, optimize);
     const front = frontends.front;
     const ref_front = frontends.ref_front;
-    for (app_names) |name|
-        add_cross_app(b, target, optimize, linkage, outputs, front, //
-            ref_front, runtime, reference_runtime, distribution, apps, reference_step, name);
+    for (programs) |program|
+        add_cross_app(b, target, optimize, linkage, outputs, front, ref_front, //
+            runtime, reference_runtime, distribution, apps, reference_step, //
+            program.name);
     add_cross_standalone(b, target, optimize, linkage, root, distribution, apps, reference_step);
     if (runtime) |library|
         add_windows_runtime_tests(b, target, optimize, library, //
@@ -595,30 +596,10 @@ const front_parts = [_][]const u8{
     "src/cobra_match", //
     "src_app/c_util", //
 };
-const app_names = [_][]const u8{
-    "abstract", //
-    "binop", //
-    "cfg", //
-    "deref", //
-    "fct_param_counts", //
-    "find_stats", //
-    "flatten", //
-    "float", //
-    "ident_check", //
-    "ident_length", //
-    "ifelseif", //
-    "igrep", //
-    "lf", //
-    "misra2004", //
-    "nomacros", //
-    "nr_cases", //
-    "rule23_rule31", //
-    "scope_check", //
-    "switch_default", //
-    "cwe", //
-    "find_taint", //
-    "duplicates", //
-};
+/// The auxiliary checkers: one table for every target, owned by
+/// `src/build/apps.zig`. This cross build still compiles the translated units
+/// for them; the native `apps` step uses the table's ported module roots.
+const programs = @import("apps.zig").programs;
 const cwe_parts = [_][]const u8{
     "src_app/cwe", //
     "src_app/cwe_119", //

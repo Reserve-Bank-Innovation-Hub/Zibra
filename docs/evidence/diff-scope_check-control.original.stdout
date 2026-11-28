@@ -1,0 +1,3 @@
+=== Rule: declare data objects at smallest possible level of scope
+ globals used in one scope only:   0
+ globals used in one file only:   1
