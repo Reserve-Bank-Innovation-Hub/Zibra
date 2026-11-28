@@ -165,10 +165,19 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
     widened). `src/driver` scan: `funcs=82 over_len=0 over_cols=0 lines_over_cols=0
     unvalidated=0`; 85 CLI cases plus `cwe`/`taint`, option-ordering and `-l` sweeps
     byte-identical (`docs/stream10-prep.md`).
-  - Still generated in the library/driver stream: `cobra_main`'s post-option body,
-    `add_file`, `pre_scan`, the script machinery, the range workers, tool
-    configuration and the now-unreachable option states (`docs/stream10-lib.md`,
-    `docs/stream10-prep.md`).
+  - Library, part 2: merged in `789d1995` — the range workers, the regex/expression
+    helpers, the selection commands, the whole script machinery, `list`/`xchange`,
+    the misc set, `readf`, the qualifier checks, `popup_window`, `load_map`, `cobra_main`
+    with its line editor and `pre_scan` (including the Zibra `ticks` extension) are
+    hand-written. The patched copy keeps only the libc prelude, the translator's
+    `zb_*` shims, the exported state other units read, and `run_threads`. Generated
+    object 32 global symbols → 15; `src/library` scan `funcs=168 over_len=0 over_cols=0
+    lines_over_cols=0 unvalidated=0` (337 asserts, 2.01/function). Merged-tree gate:
+    `build`, `test-src` (233/233), `test` (30 differential), `test-replay` 56/56 × four
+    targets, `apps`. `docs/stream10-lib-2.md`
+  - Still generated in the driver stream: `add_file`, the post-option `main` body,
+    `set_base`/`list_checkers`/`do_configure` and the unreachable old option states
+    (`docs/stream10-prep.md`). Port in progress.
 - [x] **P7** final byte-identical parity sweep on the restructured tree: 15/15 gate steps pass
       (`test-replay` 56/56 × four targets, `test`, `apps`, `distribution`, `editors`, `test-src` 80/80,
       `test-web` 17/17, `test-editors`, `test-schedules`, `test-tools`, `test-platform-repairs`,
