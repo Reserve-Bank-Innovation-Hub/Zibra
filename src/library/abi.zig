@@ -59,6 +59,40 @@ pub const Qual = extern struct {
     param: ?*c_int,
 };
 
+/// The script-call stack: `struct Stack` from `cobra_fe.h`. `MaxArg` is 8.
+pub const Stack = extern struct {
+    nm: [*c]const u8,
+    na: c_int,
+    sa: [max_script_args][*c]u8,
+    nxt: [*c]Stack,
+};
+
+/// The musl `regex_t` the translated unit uses: `struct re_pattern_buffer`.
+/// The layout is the one the generated prelude transcribes; `regcomp` fills it,
+/// so the size and the field offsets are compiled facts below.
+pub const regex_t = extern struct {
+    re_nsub: usize,
+    opaque_ref: ?*anyopaque,
+    padding: [4]?*anyopaque,
+    nsub2: usize,
+    padding2: u8,
+};
+
+pub const regmatch_t = extern struct {
+    rm_so: c_long,
+    rm_eo: c_long,
+};
+
+/// One entry of the `map` command's token-retyping table (`struct Map`).
+pub const Map = extern struct {
+    txt: [*c]u8,
+    typ: [*c]u8,
+    nxt: [*c]Map,
+};
+
+/// The map table's bucket count (C `remap[256]`).
+pub const max_map_buckets: usize = 256;
+
 /// The command handler signature, `void (*f)(char *, char *)`.
 pub const CommandFn = *const fn ([*c]u8, [*c]u8) callconv(.c) void;
 
@@ -75,6 +109,8 @@ pub const Commands = extern struct {
 // command layer never inspects libc state, only passes pointers back.
 pub extern fn printf(format: [*c]const u8, ...) c_int;
 pub extern fn fprintf(stream: [*c]FILE, format: [*c]const u8, ...) c_int;
+pub extern fn fopen(path: [*c]const u8, mode: [*c]const u8) [*c]FILE;
+pub extern fn fclose(stream: [*c]FILE) c_int;
 pub extern fn fflush(stream: [*c]FILE) c_int;
 pub extern fn perror(text: [*c]const u8) void;
 pub extern fn strcmp(a: [*c]const u8, b: [*c]const u8) c_int;
@@ -87,10 +123,66 @@ pub extern fn strchr(text: [*c]const u8, byte: c_int) [*c]u8;
 pub extern fn strrchr(text: [*c]const u8, byte: c_int) [*c]u8;
 pub extern fn strstr(haystack: [*c]const u8, needle: [*c]const u8) [*c]u8;
 pub extern fn snprintf(dest: [*c]u8, size: usize, format: [*c]const u8, ...) c_int;
+pub extern fn atoi(text: [*c]const u8) c_int;
+pub extern fn isalnum(value: c_int) c_int;
+pub extern fn isalpha(value: c_int) c_int;
+pub extern fn sscanf(source: [*c]const u8, format: [*c]const u8, ...) c_int;
+pub extern fn isdigit(value: c_int) c_int;
+pub extern fn putchar(byte: c_int) c_int;
+pub extern fn memset(dest: ?*anyopaque, value: c_int, count: usize) ?*anyopaque;
+pub extern fn getchar() c_int;
+pub extern fn fgetc(stream: [*c]FILE) c_int;
+pub extern fn fgets(dest: [*c]u8, size: c_int, stream: [*c]FILE) [*c]u8;
+pub extern fn system(command: [*c]const u8) c_int;
+pub extern fn exit(code: c_int) noreturn;
+pub extern fn atexit(callback: ?*const fn () callconv(.c) void) c_int;
+pub extern fn isatty(fd: c_int) c_int;
+pub extern fn setbuf(stream: [*c]FILE, buffer: [*c]u8) void;
+pub extern fn signal(
+    signum: c_int,
+    handler: ?*const fn (c_int) callconv(.c) void,
+) ?*const fn (c_int) callconv(.c) void;
+
+/// The libc termios the interactive loop saves and restores (musl layout).
+pub const cc_t = u8;
+pub const tcflag_t = c_uint;
+pub const speed_t = c_uint;
+pub const termios = extern struct {
+    c_iflag: tcflag_t,
+    c_oflag: tcflag_t,
+    c_cflag: tcflag_t,
+    c_lflag: tcflag_t,
+    c_line: cc_t,
+    c_cc: [32]cc_t,
+    c_ispeed: speed_t,
+    c_ospeed: speed_t,
+};
+
+pub extern fn tcgetattr(fd: c_int, tio: [*c]termios) c_int;
+pub extern fn tcsetattr(fd: c_int, action: c_int, tio: [*c]const termios) c_int;
+
+/// The musl constants the interactive loop uses.
+pub const icanon: tcflag_t = 0o2;
+pub const echo: tcflag_t = 0o10;
+pub const isig: tcflag_t = 0o1;
+pub const igncr: tcflag_t = 0o200;
+pub const tcsanow: c_int = 0;
+pub const stdin_fd: c_int = 0;
+pub extern fn regcomp(pattern: [*c]regex_t, text: [*c]const u8, flags: c_int) c_int;
+pub extern fn regexec(
+    pattern: [*c]const regex_t,
+    text: [*c]const u8,
+    nmatch: usize,
+    matches: [*c]regmatch_t,
+    flags: c_int,
+) c_int;
+pub extern fn regfree(pattern: [*c]regex_t) void;
+pub extern fn regerror(code: c_int, pattern: [*c]const regex_t, buffer: [*c]u8, size: usize) usize;
 pub extern fn write(fd: c_int, bytes: ?*const anyopaque, count: usize) isize;
 pub extern fn close(fd: c_int) c_int;
 pub extern fn mkstemp(template: [*c]u8) c_int;
 pub extern fn unlink(path: [*c]const u8) c_int;
+pub extern const stdin: [*c]FILE;
 pub extern const stdout: [*c]FILE;
 pub extern const stderr: [*c]FILE;
 
@@ -111,7 +203,26 @@ pub extern fn pe_help() void;
 // translated prelude; the qualifier flags and the command text pointers are
 // exported by the generated `cobra_lib` copy itself.
 pub extern var verbose: c_int;
+pub extern var python: c_int;
+pub extern var no_cpp_sticks: c_int;
+pub extern var cobra_commands: [*c]u8;
+pub extern var cobra_texpr: [*c]u8;
+pub extern var Nfiles: c_int;
+pub extern var count: c_int;
+pub extern var track_fd: [*c]FILE;
+pub extern fn comments_or_source(which: c_int) void;
+pub extern var view_mode: c_int;
+pub extern var no_cpp: c_int;
+pub extern fn is_comments_or_source() c_int;
 pub extern var no_match: c_int;
+pub extern var no_display: c_int;
+pub extern var gui: c_int;
+pub extern var runtimes: c_int;
+pub extern var display_mode: c_int;
+pub extern var scrub: c_int;
+pub extern var scrub_caption: [*c]u8;
+pub extern var json_format: c_int;
+pub extern var json_plus: c_int;
 pub extern var inverse: c_int;
 pub extern var inside_range: c_int;
 pub extern var and_mode: c_int;
@@ -145,6 +256,25 @@ pub extern fn list(s: [*c]u8, t: [*c]u8) void;
 /// The command layer's longest line, `MAXYYTEXT` in cobra_fe.h. `one_command`
 /// copies the default command into the caller's buffer with this bound.
 pub const max_yytext: usize = 2048;
+
+/// The C's `MAX_RE`: distinct regular expressions per command.
+pub const max_re: usize = 16;
+
+/// `MaxArg` from cobra_fe.h: formal parameters a script may take.
+pub const max_script_args: usize = 8;
+
+comptime {
+    assert(@sizeOf(termios) == 60);
+    assert(@offsetOf(termios, "c_cc") == 17);
+    assert(@offsetOf(termios, "c_ispeed") == 52);
+    // The musl layout: 8 + 8 + 32 + 8 + 1 padded to 8 = 64 bytes.
+    assert(@sizeOf(regex_t) == 64);
+    assert(@alignOf(regex_t) == 8);
+    assert(@offsetOf(regex_t, "re_nsub") == 0);
+    assert(@offsetOf(Stack, "sa") == 16);
+    assert(@offsetOf(Stack, "nxt") == 80);
+    assert(@sizeOf(Stack) == 88);
+}
 
 /// `isspace` in the C locale. The engine never calls `setlocale`, so the six
 /// ASCII whitespace bytes are the complete set; the generated unit reaches the

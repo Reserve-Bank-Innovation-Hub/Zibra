@@ -144,6 +144,7 @@ pub fn build(b: *std.Build) void {
         .target = target,
         .optimize = optimize,
     });
+    library.addImport("zibra_pattern", pattern);
     units.attach(library, shared);
     exe.root_module.addImport("zibra_library", library);
     exe.root_module.addImport("zibra_engine_lib", engine_lib);

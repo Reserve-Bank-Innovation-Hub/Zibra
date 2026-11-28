@@ -26,29 +26,50 @@ const source_max = 8 * 1024 * 1024;
 
 /// Definitions the generated copy still calls: turned into declarations.
 const declared = [_][]const u8{
-    "one_line", "trimline", "skipwhite", "nextarg", "help", "ps_help", "rev_print",
+    "one_line",        "trimline",         "skipwhite",        "nextarg",
+    "help",            "ps_help",          "rev_print",        "save",
+    "restore",         "clear",            "mark",             "nr_marks",
+    "regstop",         "undo",             "with_eval",        "backup",
+    "run_bup_threads", "set_regex",        "regex_match",      "reproduce",
+    "push_stack",      "pop_stack",        "prog_range",       "save_range",
+    "restore_range",   "clear_range",      "nr_marks_range",   "try_read",
+    "read_scripts",    "addscriptfile",    "set_default",      "prog",
+    "do_script",       "one_script",       "list",             "xchange",
+    "ctokens",         "set_ncore",        "patterns_caption", "prep_print",
+    "browse",          "ihandler",         "done",             "cleanup",
+    "check_run",       "set_cnt",          "show_error",       "re_enable",
+    "noreturn",        "check_qualifiers", "popup_window",     "load_map",
+    "cobra_main",      "pre_scan",
 };
 
 /// Definitions nothing outside the library refers to: removed.
 const removed = [_][]const u8{
-    "one_command",         "add_history",         "history",             "show_scripts",
-    "display",             "prep",                "help_summary",        "help_summary_part_1",
-    "help_summary_part_2", "help_summary_part_3", "help_summary_part_4", "help_summary_part_5",
-    "help_summary_part_6", "help_summary_part_7",
+    "one_command",         "add_history",           "history",             "show_scripts",
+    "display",             "prep",                  "help_summary",        "help_summary_part_1",
+    "help_summary_part_2", "help_summary_part_3",   "help_summary_part_4", "help_summary_part_5",
+    "help_summary_part_6", "help_summary_part_7",   "regstart",            "regmark",
+    "apply",               "r_apply",               "same_level",          "one_up",
+    "t_chain",             "backup_range",          "findtype_range",      "undo_range",
+    "contains_range",      "extend_range",          "stretch_range",       "mark_range",
+    "inspect_range",       "jump_range",            "next_range",          "back_range",
+    "eval_range",          "preamble",              "contains",            "extend",
+    "stretch",             "inspect",               "jump",                "next",
+    "back",                "eval",                  "findtype",            "fcts",
+    "parse_args",          "check_list",            "cnt_delta",           "replace_args",
+    "readf",               "starts_with_qualifier", "check_for_setname",   "map_range",
 };
 
 /// Generated functions the library calls or takes the address of.
-const addressed = [_][]const u8{
-    "mark",     "next",   "back",     "stretch",   "inspect",  "jump",
-    "contains", "extend", "clear",    "eval",      "readf",    "undo",
-    "findtype", "fcts",   "pre_scan", "do_script", "try_read",
-};
+const addressed = [_][]const u8{};
 
 /// File-scope state whose definition moved to `src/library/state.zig`.
 const moved = [_][]const u8{
-    "cnt",         "did_prep", "inscript", "prog_fd", "dflt",
-    "specialcase", "prefix",   "suffix",   "source",  "raw",
-    "scripts",     "h_last",
+    "cnt",         "did_prep", "inscript", "prog_fd",     "dflt",
+    "specialcase", "prefix",   "suffix",   "source",      "raw",
+    "scripts",     "h_last",   "global_s", "clearbounds", "p_stop",
+    "re_set",      "rex",      "NrArgs",   "ScriptArg",   "stack",
+    "free_stack",  "s_tail",   "C_MAIN",   "CobraProg",   "nowindow",
+    "CobraDot",    "FsmDot",   "n_tio",
 };
 
 pub fn main(init: std.process.Init) !void {
@@ -117,13 +138,27 @@ fn expose(allocator: std.mem.Allocator, source: []const u8, name: []const u8) ![
     return splice(allocator, source, found, found + needle.len, replacement);
 }
 
-/// Turns `pub var name: T = init;` into `pub extern var name: T;`.
+/// Turns `pub var name: T = init;` (or `pub export var ...`) into
+/// `pub extern var name: T;` so the library owns the definition.
 fn undefine(allocator: std.mem.Allocator, source: []const u8, name: []const u8) ![]const u8 {
     assert(source.len > 0);
-    const needle = try std.fmt.allocPrint(allocator, "pub var {s}:", .{name});
-    const found = std.mem.find(u8, source, needle) orelse return error.StateMissing;
-    const colon = found + "pub var ".len + name.len;
-    const equals = std.mem.findPos(u8, source, found, " = ") orelse
+    assert(name.len > 0);
+    const plain = try std.fmt.allocPrint(allocator, "pub var {s}:", .{name});
+    const exported = try std.fmt.allocPrint(allocator, "pub export var {s}:", .{name});
+    var at: usize = undefined;
+    var head: usize = undefined;
+    if (std.mem.find(u8, source, plain)) |found| {
+        at = found;
+        head = "pub var ".len;
+    } else if (std.mem.find(u8, source, exported)) |found| {
+        at = found;
+        head = "pub export var ".len;
+    } else {
+        return error.StateMissing;
+    }
+    const colon = at + head + name.len;
+    assert(source[colon] == ':');
+    const equals = std.mem.findPos(u8, source, at, " = ") orelse
         return error.StateInitializerMissing;
     const end = (std.mem.findScalarPos(u8, source, equals, ';') orelse
         return error.StateMissing) + 1;
@@ -132,7 +167,7 @@ fn undefine(allocator: std.mem.Allocator, source: []const u8, name: []const u8) 
     const replacement = try std.mem.concat(allocator, u8, &.{
         "pub extern var ", name, ": ", kind, ";",
     });
-    return splice(allocator, source, found, end, replacement);
+    return splice(allocator, source, at, end, replacement);
 }
 
 /// Deletes the generated answer table; the library owns the only one.
@@ -166,14 +201,32 @@ fn find_function(source: []const u8, name: []const u8) ?Span {
             from = found + 1;
             if (found != 0 and source[found - 1] != '\n') continue;
             const tail = source[found + prefix.len ..];
-            if (!std.mem.startsWith(u8, tail, name)) continue;
-            if (tail.len <= name.len or tail[name.len] != '(') continue;
+            if (!named_here(tail, name)) continue;
+            const name_len = tail_name_len(name, tail);
+            if (tail.len <= name_len or tail[name_len] != '(') continue;
             const open = std.mem.findScalarPos(u8, source, found, '{') orelse return null;
             const close = closing_brace(source, open) orelse return null;
             return .{ .start = found, .open = open, .end = close + 1 };
         }
     }
     return null;
+}
+
+/// Whether `tail` starts with `name` or its quoted spelling `@"name"`.
+fn named_here(tail: []const u8, name: []const u8) bool {
+    assert(name.len > 0);
+    if (std.mem.startsWith(u8, tail, name)) return true;
+    if (tail.len > name.len + 3 and std.mem.startsWith(u8, tail, "@\"")) {
+        return std.mem.startsWith(u8, tail[2..], name) and tail[name.len + 2] == '"';
+    }
+    return false;
+}
+
+/// The byte length of the identifier at the start of `tail`.
+fn tail_name_len(name: []const u8, tail: []const u8) usize {
+    assert(name.len > 0);
+    if (std.mem.startsWith(u8, tail, name)) return name.len;
+    return name.len + 3;
 }
 
 /// The index of the `}` that closes the block opening at `open`, skipping

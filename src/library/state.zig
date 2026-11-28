@@ -53,6 +53,49 @@ pub export var scripts: [*c]abi.Script = null;
 /// The most recent command line; the history list runs backwards from here.
 pub export var h_last: [*c]abi.History = null;
 
+/// Which `rex` slots hold a compiled expression, and the expressions.
+pub export var re_set: [abi.max_re]c_int = @import("std").mem.zeroes([abi.max_re]c_int);
+pub export var rex: [abi.max_re]abi.regex_t = @import("std").mem.zeroes([abi.max_re]abi.regex_t);
+
+/// Set by `Ctrl-C` handling to end a long search; `list` and `reproduce` read
+/// it, `ihandler` and `cobra_main` write it.
+pub export var p_stop: c_int = 0;
+
+/// The `map` command's retyping buckets.
+pub export var remap: [abi.max_map_buckets][*c]abi.Map = @import("std").mem.zeroes(
+    [abi.max_map_buckets][*c]abi.Map,
+);
+
+/// The saved terminal settings and the temporary graph-file names.
+pub export var n_tio: abi.termios = @import("std").mem.zeroes(abi.termios);
+pub export var CobraDot: [64]u8 = @import("std").mem.zeroes([64]u8);
+pub export var FsmDot: [64]u8 = @import("std").mem.zeroes([64]u8);
+
+/// Non-zero when the `display` command may not open a popup window.
+pub export var nowindow: c_int = 1;
+
+/// Set by `reset all`: `clear_range` then also drops the bound links.
+pub export var clearbounds: c_int = 0;
+
+/// The pattern word a `ft` or `mark` search compares against.
+pub export var global_s: [*c]u8 = null;
+
+/// The tail of the script list, and the `main` scope name `read_scripts`
+/// searches the rules directory under.
+pub export var s_tail: [*c]abi.Script = null;
+pub export var C_MAIN: [*c]const u8 = "main";
+
+/// The generated program-file name buffer `done` unlinks.
+pub export var CobraProg: [32]u8 = @import("std").mem.zeroes([32]u8);
+
+/// The named-script call stack and the argument slots `push_stack` saves.
+pub export var NrArgs: c_int = 0;
+pub export var ScriptArg: [abi.max_script_args][*c]u8 = @import("std").mem.zeroes(
+    [abi.max_script_args][*c]u8,
+);
+pub export var stack: [*c]abi.Stack = null;
+pub export var free_stack: [*c]abi.Stack = null;
+
 comptime {
     // The C declares these six as `static`, so nothing outside the unit names
     // them today; the patch makes the copy's declarations `extern` instead.

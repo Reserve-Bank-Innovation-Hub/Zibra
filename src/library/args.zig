@@ -23,12 +23,12 @@ const abi = @import("abi.zig");
 /// One qualifier and the flag it sets. The C keeps `inverse`, `inside_range`,
 /// `and_mode`, `top_only` and `top_up` in the generated copy; this list points
 /// at the same storage.
-const Qualifier = struct {
+pub const Qualifier = struct {
     text: [:0]const u8,
     flag: *c_int,
 };
 
-const qualifiers = [_]Qualifier{
+pub const qualifiers = [_]Qualifier{
     .{ .text = "no", .flag = &abi.inverse },
     .{ .text = "ir", .flag = &abi.inside_range },
     .{ .text = "and", .flag = &abi.and_mode },

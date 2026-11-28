@@ -28,6 +28,19 @@ pub const help = @import("library/help.zig");
 pub const help_output = @import("library/help_output.zig");
 pub const help_text = @import("library/help_text.zig");
 pub const help_ps = @import("library/help_ps.zig");
+pub const prim = @import("library/prim.zig");
+pub const regex = @import("library/regex.zig");
+pub const ranges = @import("library/ranges.zig");
+pub const select = @import("library/select.zig");
+pub const script = @import("library/script.zig");
+pub const listing = @import("library/listing.zig");
+pub const misc = @import("library/misc.zig");
+pub const qualifiers = @import("library/qualifiers.zig");
+pub const map = @import("library/map.zig");
+pub const main_loop = @import("library/main_loop.zig");
+pub const pre_scan = @import("library/pre_scan.zig");
+pub const pre_scan_sets = @import("library/pre_scan_sets.zig");
+pub const pre_scan_misc = @import("library/pre_scan_misc.zig");
 
 /// The command layer's entry point, as the interactive loop and the script
 /// reader call it.
@@ -47,6 +60,19 @@ comptime {
     _ = help_output;
     _ = help_text;
     _ = help_ps;
+    _ = prim;
+    _ = regex;
+    _ = ranges;
+    _ = select;
+    _ = script;
+    _ = listing;
+    _ = misc;
+    _ = qualifiers;
+    _ = map;
+    _ = main_loop;
+    _ = pre_scan;
+    _ = pre_scan_sets;
+    _ = pre_scan_misc;
     assert(@sizeOf(abi.FILE) > 0);
     assert(abi.max_yytext == 2048);
 }
