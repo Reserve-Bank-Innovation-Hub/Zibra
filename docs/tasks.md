@@ -179,9 +179,15 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
     `0.17.0-dev.2320` translator, because `test-replay` compares those trees byte for
     byte (56/56 × 4): hand-editing them would break the oracle. `core_parts` therefore
     still compiles the whole generated engine for those targets.
-  - `reference/generated/src_app` (39 units) still supplies the translated auxiliary
-    checkers; they are separate programs from the engine, not part of the `zibra`
-    executable. Eight of them are hand-written now and link the same engine modules as
+  - Auxiliary checkers: merged in `e220ca9c` — 17 of the 22 checkers plus the
+    `stmnt_per_line` utility are hand-written in `src/apps/` and compile against the same
+    engine units as `zibra` (`nm` shows `lex.source.nextchar`/`driver.typedefs` and no
+    generated engine symbol; `cfg`, `find_taint` still carry generated ones). Each ported
+    checker matches the pinned C build and the pre-change binary on 18 corpus and 5 edge
+    cases; `zig build test` compares every checker on two fixtures.
+  - Still translated among the checkers: `cfg` (mutual recursion), `scope_check`,
+    `duplicates` (2²⁶-entry table), `cwe` + 10 `cwe_*` units (pthreads, `c_util`), and `find_taint` + 2 units (three-unit hash tables), `json_convert`;
+    reasons per program in `docs/apps.md` §6. Eight of them are hand-written now and link the same engine modules as
     `zibra` (`docs/apps.md` keeps the per-checker table, the differential method and
     what is left).
   - `tok2txt` is now single-owner (`src/parse/tree.zig`); `hash2_cum`/`hash3` moved into
