@@ -185,9 +185,17 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
     generated engine symbol; `cfg`, `find_taint` still carry generated ones). Each ported
     checker matches the pinned C build and the pre-change binary on 18 corpus and 5 edge
     cases; `zig build test` compares every checker on two fixtures.
-  - Still translated among the checkers: `cfg` (mutual recursion), `scope_check`,
-    `duplicates` (2²⁶-entry table), `cwe` + 10 `cwe_*` units (pthreads, `c_util`), and `find_taint` + 2 units (three-unit hash tables), `json_convert`;
-    reasons per program in `docs/apps.md` §6. Eight of them are hand-written now and link the same engine modules as
+  - Auxiliary checkers, part 2: merged in `97800bc8` — `cfg` (mutual recursion replaced
+    by one fixed 1<<16 frame array, DOT text byte-identical) and `duplicates` (the C's
+    2²⁶-entry 512 MiB table kept because `-MaxMem` measures that request, C sentinel loops
+    mapped 1:1, exit 139 where the C walks off a file end) are hand-written; 19 of 22
+    checkers now compile against the hand-written engine (`nm` on `zibra-cfg` and
+    `zibra-duplicates`: 5 hand-written engine symbols, 0 generated). `duplicates`'
+    patch-printing branch is not covered by any corpus that does not crash the C; the
+    guards are transcribed and compared in both directions. `docs/apps.md`
+  - Still translated among the checkers: `scope_check`, `json_convert`, `find_taint` + 2
+    units (three-unit hash tables) and `cwe` + 10 `cwe_*` units (pthreads, shared `c_util`
+    tables); reasons per program in `docs/apps.md` §6. Eight of them are hand-written now and link the same engine modules as
     `zibra` (`docs/apps.md` keeps the per-checker table, the differential method and
     what is left).
   - `tok2txt` is now single-owner (`src/parse/tree.zig`); `hash2_cum`/`hash3` moved into
