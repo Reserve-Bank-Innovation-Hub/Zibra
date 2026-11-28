@@ -336,14 +336,22 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       helpers and rewrapped — `SUMMARY funcs=97 over_len=0 over_cols=0 low_assert=68
       uppercase=0 lines_over_cols=0 unvalidated=0`. Behaviour unchanged: `test`,
       `test-replay` 56/56 × 4, `test-schedules`, `test-tools`, `test-src` all pass.
-- [ ] Generated engine still violates the Tiger Style numeric rules. Measured on the current
-      tree with `tools/tiger_style_scan.zig`:
+- [x] The `zibra` executable no longer compiles any translated unit body. After streams 10
+      and 11 the three patched copies that the build imports are
+      `intermediate/generated/prep` (80 functions: 59 delegations, 21 libc/`zb_*` shims),
+      `intermediate/generated/src` (22: `run_threads` and the `zibra_relex`/
+      `zibra_ticks_command` extension entries, the rest shims) and
+      `intermediate/generated/src_prog` (38: libc/math declarations and `zb_*` shims). Every
+      function body in them is a one-line delegation or a translator shim — verified by
+      reading the copies, not by a count alone.
+- [ ] The **generated source tree** still violates the numeric rules and is still built for
+      other binaries. Measured with `tools/tiger_style_scan.zig`:
       `reference/generated/src` → `funcs=1031 over_len=85 low_assert=808`;
-      `reference/generated/targets` → `funcs=20494 over_len=328 low_assert=19278`.
-      This moves only by the per-function rewrite (P6): 85 functions exceed 70 lines and 808
-      of 1,031 carry fewer than two assertions, and neither number can be improved by a
-      formatter or by inventing asserts. The replaced units (`src/lex`, `src/pattern`,
-      `src/output`, the worker body) are already at zero violations.
+      `reference/generated/targets` → `funcs=20494 over_len=328 low_assert=19278`;
+      `reference/generated/src_app` (39 units, 69,047 lines from 8,892 C lines) still
+      supplies the 27 auxiliary checker binaries, and the three cross-target trees feed
+      the blocked cross builds. The `src/` rewrite itself is at zero `over_len` violations
+      except the documented comptime table factory and three long tests.
 - [x] `src/lang/registry.zig` reads `reference/upstream/src/cobra_lex.c` by relative path; the P2
       move updated that one constant.
 - [x] `zig build test-src` no longer prints the spurious `failed command:` line: the
