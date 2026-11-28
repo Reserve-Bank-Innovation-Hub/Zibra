@@ -602,7 +602,9 @@ fn add_aux_app(
     name: []const u8,
 ) void {
     assert(name.len <= 64 * 1024 * 1024);
-    const app = if (apps.find(name) != null) apps.add_port(b, name) //
+    const app = if (apps.find(name) != null and std.mem.eql(u8, name, "find_taint"))
+        apps.add_family(b, name) //
+    else if (apps.find(name) != null) apps.add_port(b, name) //
         else translated_app(b, target, optimize, outputs, front, name);
     apps_step.dependOn(&b.addInstallArtifact(app, .{}).step);
     @import("src/build/distribution.zig").add_application(b, distribution, app, name);

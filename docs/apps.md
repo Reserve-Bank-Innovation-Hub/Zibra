@@ -6,16 +6,18 @@ auxiliary checkers `zig build apps` installs (`zibra-abstract`, `zibra-cwe`,
 `zibra-find_taint`, …). This is the running record of replacing them one
 program at a time.
 
-Status: **in progress**. Twenty-two of the 23 auxiliary programs are
-hand-written (`ident_check`, `ident_length`, `flatten`, `switch_default`,
+Status: **complete**. All 22 checkers and both standalone utilities are
+hand-written. `nm zig-out/bin/zibra`, `zibra-cwe`, `zibra-find_taint` and
+`zibra-cfg` each report 0 `reference.generated.src_app.*` symbols, 0
+`cobra_lex.*`, one `lex.source.nextchar` and four `driver.typedefs` — the same
+hand-written engine as the CLI. By C lines, 8,892 of 8,892 are ported; the
+last 2,338 were `find_taint` + `find_taint_tbl` + `find_taint_cfg`.
+
+The checkers: `ident_check`, `ident_length`, `flatten`, `switch_default`,
 `ifelseif`, `deref`, `nr_cases`, `fct_param_counts`, `abstract`, `nomacros`,
 `igrep`, `lf`, `float`, `find_stats`, `misra2004`, `binop`, `rule23_rule31`,
-`cfg`, `duplicates`, `scope_check`, and the whole `cwe` family with `c_util`),
-plus the two standalones `stmnt_per_line` and `json_convert`. One checker still
-runs translated units: `find_taint` (its 3 units). By C lines, 5,864 of the
-8,892 are ported and 3,028 are not: 3,178 are the `cwe` family with `c_util`
-(ported in round 8) and 2,338 are `find_taint` + `find_taint_tbl` +
-`find_taint_cfg`.
+`cfg`, `duplicates`, `scope_check`, the whole `cwe` family with `c_util`, and
+`find_taint`; plus the standalones `stmnt_per_line` and `json_convert`.
 
 ## 1. How a checker is wired now
 
@@ -63,7 +65,7 @@ generated driver) is:
 | `zibra-ident_check` | 0 | 1 | 0 | 4 |
 | `zibra-find_stats` | 0 | 1 | 0 | 4 |
 | `zibra-cwe` | 0 | 1 | 0 | 4 |
-| `zibra-find_taint` (unported) | 2 | 0 | 1 | 0 |
+| `zibra-find_taint` | 0 | 1 | 0 | 4 |
 
 So a ported checker binary is made of the same engine units as `zibra` plus its
 own `src/apps/<name>.zig`; an unported one still carries the translated engine.
@@ -109,27 +111,24 @@ removes that binding from the thread-trace copy, which links the generated
 | `cfg` | 173 | 385 | hand-written | 18/18 corpus, 5/5 edge, 7 `-f`, 6 DOT | −9.7 % |
 | `duplicates` | 561 | 931 | hand-written | 18/18 corpus, 5/5 edge, 16 modes | ¹ |
 | `scope_check` | 477 | 617 | hand-written | 18/18 corpus, 5/5 edge, 8 modes | −8.8 / −18.1 % |
+| `find_taint` + `_tbl` + `_cfg` | 2,338 | 3,554 | hand-written | 54 strict cases + 3 racy sets (57/57) | −1.5 / −45.8 % ³ |
 | `json_convert` (standalone) | 484 | 809 | hand-written | 14 fixtures, 7 options | +86 % ² |
-| `cwe` (driver, `cwe.c`) | 188 | 249 | hand-written | 75 corpus/mode cases, 5×56-file sweep, 8 stable `-N` cases | −9.2 / −39.7 % ³ |
-| `cwe_468` | 99 | 119 | hand-written | as `cwe` | — |
-| `cwe_134` | 206 | 229 | hand-written | as `cwe` | — |
-| `cwe_170` | 218 | 267 | hand-written | as `cwe` | — |
-| `cwe_805` | 255 | 297 | hand-written | as `cwe` | — |
-| `cwe_131` | 285 | 317 | hand-written | as `cwe` | — |
-| `cwe_197` | 312 | 413 | hand-written | as `cwe` | — |
-| `cwe_416` | 370 | 553 | hand-written | as `cwe` | — |
-| `cwe_457` | 454 | 650 | hand-written | as `cwe` | — |
-| `cwe_120` | 481 | 511 | hand-written | as `cwe` | — |
-| `cwe_119` | 599 | 729 | hand-written | as `cwe` | — |
-| `c_util` (shared by `cwe*`) | 359 | 899 | hand-written | as `cwe` | — |
-| `find_taint` (+`_tbl`, `_cfg`) | 1,612 + 726 | — | translated | — | — |
+| `find_taint` (+`_tbl`, `_cfg`) | 1,612 + 726 | 3,554 | hand-written | 57 corpus cases, 15 real sources, `-N2/3/4`, 12 `-MaxMem` thresholds | −1.5 / −45.8 % ⁴ |
+
+⁴ Whole-program `callgrind` for `taint-positive.c` (−1.5 %) and
+`reference/upstream/src/cobra_lib.c` (−45.8 %, 219.8 M → 119.1 M). The family is
+reached through 74 marker-guarded delegations that `tools/patch_taint.zig`
+writes into copies under `intermediate/generated/taint/`; the copies stay in
+the link as declaration and delegation shells, with no generated body.
 
 `c_util.c` (359 lines) has left the frontend archive (`front`) with the `cwe`
 family: its operations are `src/apps/cwe/lists.zig` (the four list
 operations), `marks.zig` (`mark_fcts`, `clear_marks`), `ranges.zig`
 (`set_multi`), `pool.zig` (the arena) and `chain.zig` (`cwe_119_3`'s use
 chain), with `abi.zig`, `cursor.zig` and `report.zig` shared by the rules: 942
-lines together.
+lines together. `find_taint` took four of its functions and carries its own
+copies in `src/apps/find_taint/util.zig` (§7.6, deviation 2); folding them back
+into `src/apps/cwe/` is a cleanup, not a parity item.
 `json_convert` (484 lines) is a standalone program built through
 `standalone_names`; its own row is in the utilities table above.
 
@@ -147,6 +146,12 @@ substring search: glibc's `strstr` is SSE2 and Zig's `std.mem.indexOf` is not
 (musl's `strstr` measured slower still, 116.7 M, and was reverted). The five
 per-line scans are the C's own five.
 
+³ `find_taint` is measured on two corpora, because they weigh its phases
+differently: `docs/evidence/taint-positive.c` (14 lines, 3.66 M Ir against the
+pre-change 3.71 M, −1.5 %) and `reference/upstream/src/cobra_lib.c` (4,100
+lines, 119.1 M against 219.8 M, −45.8 %). The C reference is 3.74 M and 205.4 M
+on the same two. §7.4 has the per-batch totals.
+
 ¹ `duplicates` has no Ir ratio: the pre-change translated binary *aborts* under
 `callgrind` (its null-value panic fires at a heap layout valgrind produces), so
 the two totals are not comparable. The new binary's whole-program total on
@@ -163,9 +168,11 @@ Per checker, three binaries run with identical `argv` and the same working
 directory, and stdout, stderr and the termination status are compared byte for
 byte:
 
-1. the pinned C build — `zig cc -O2 -std=c99 -UNDEBUG -DYY_NO_INPUT -fcommon`
-   over `reference/upstream/src_app/<name>.c` plus the eight engine units,
-   `src_app/c_util.c`, `-lm -lpthread`;
+1. the pinned C build — `zig cc -target x86_64-linux-musl -O2 -std=c99
+   -UNDEBUG -DYY_NO_INPUT -fcommon` over `reference/upstream/src_app/<name>.c`
+   plus the eight engine units, `src_app/c_util.c`, `-lm -lpthread` (the
+   target matters: the checker's own target is musl, and an assertion message
+   is printed by the C library);
 2. the pre-change translated binary (`zig-out/bin/zibra-<name>` at
    `fad7714e`);
 3. the new binary.
@@ -186,7 +193,8 @@ initialisers, `/=`, and a division by a non-float; `igrep` with and without
 `-f` names that appear in several files; `misra2004` on a file with a C++
 comment, a nested comment, a trigraph in a string and a `#include` after code,
 and with `-cpp`; `nomacros` with `-cpp` (usage and exit 1); `find_stats` on
-`reference/upstream/src/cobra_sym.c` (the documented SIGSEGV regression).
+`reference/upstream/src/cobra_sym.c` (the documented SIGSEGV regression);
+`find_taint`'s 50-case corpus is §7.5.
 
 In-tree, `zig build test`'s `every background checker …` test now runs every
 checker over `docs/evidence/aux-input.txt` **and** a new
@@ -556,6 +564,29 @@ function**; `over_len=0 over_cols=0 lines_over_cols=0 unvalidated=0` (the
 whole-tree summary's `over_len=12 over_cols=47 lines_over_cols=103` is the
 pre-existing baseline).
 
+### Gates (round 8, `find_taint`)
+
+One at a time, `-j1`, after `free -g`, in
+`/home/a/.local/share/opencode/worktree/544560/rw-taint` (branch `rw-taint`,
+from `3bdabe41`):
+
+| step | result |
+|---|---|
+| `zig build --release=safe -j1 --summary all` | `7/7 steps succeeded` |
+| `zig build apps --release=safe -j1 --summary all` | `79/79 steps succeeded` |
+| `zig build test --release=safe -j1 --summary all` | `134/134 steps succeeded; 31/31 tests passed` |
+| `zig build test-replay --release=safe -j1 --summary all` | `56/56 units identical` on all four targets, `19/19 steps succeeded` |
+| `zig build test-src --release=safe -j1 --summary all` | `9/9 steps succeeded; 240/240 tests passed` |
+| `zig build test-tools --release=safe -j1 --summary all` | `34/34 steps succeeded` |
+| `zig fmt --check` on every new or edited Zig file | exit 0 |
+| style gate over the family's files | `funcs=158 over_len=0 over_cols=0 low_assert=0 uppercase=0 lines_over_cols=0 unvalidated=0` |
+| differential corpus (§7.5) | `57/57 cases identical` |
+
+The style totals are for `src/apps/find_taint*.zig`, `find_taint_entry.zig` and
+`tools/patch_taint.zig`; 158 functions, 2 or more assertions each, none over 70
+lines or 100 columns. `src/build/apps.zig`, `src/build/apps_tests.zig` and
+`build.zig` are the shared files this round touched (55, 17 and 3 lines).
+
 `test-replay` needs the retained intermediates (`intermediate/src`,
 `intermediate/src_app`, `intermediate/rules`, `intermediate/targets/*`), which
 are build products of the translation run and are not checked in; they were
@@ -594,15 +625,14 @@ files × 5 modes). Ir: −9.2 % on `aux-input.txt`, −39.7 % on `cobra_prep.c`.
 
 One checker is still translated.
 
-* **`find_taint` + `find_taint_tbl` + `find_taint_cfg` (2,338 lines)** was
-  round 7's target. **Round 7 ported none of it**: the three units are 74 C
-  functions — `find_taint.c` 51 (12 thread sites, 17 JSON sites, its own
-  `Cfg`/`C_BASE` configuration and the five taint phases), `find_taint_tbl.c` 8
-  and `find_taint_cfg.c` 15 — and that is more than one round's verified work.
-  `zibra-find_taint` still links the three translated units and defines 59
-  family symbols. The measured plan is in §7 below; nothing was started
-  because a half-ported family is still a translated binary, and an unverified
-  phase rewrite would have to be reported as such anyway.
+Nothing is left translated: `src/build/apps.zig` has no `root = null` row.
+The last family, `find_taint` + `find_taint_tbl` + `find_taint_cfg`
+(2,338 lines, 74 C functions plus four helpers taken from `c_util.c` and
+`cobra_stub.c`), is `src/apps/find_taint/` behind `tools/patch_taint.zig`.
+Its tables keep the C's shape — 128 buckets, `t_hash & 127`, sorted chain —
+with the nodes in one reserved pool of `tnew + 1` × 40 B and a named panic on
+exhaustion. Threads stay: every rule runs through `src/workers/`, and the
+`i == Ncore-1` abort is reproduced through `__assert_fail` byte for byte.
 
 The `cwe` family's structural obstacle — `c_util.c` was compiled into the
 frontend archive that only translated checkers use, so the ten rules could not
@@ -616,103 +646,254 @@ Those trees cannot be built at all yet (`docs/tasks.md`), so switching them
 without being able to run them would be unverified; the native `apps` step is
 what this record covers.
 
-## 7. `find_taint`: the measured plan
+## 7. `find_taint`: ported in round 8
 
-The family is one program in three units, and the app links all three, so the
-unit is the step: porting one unit only pays off with the other two done. What
-follows is what was measured this round, so the next round starts with numbers
-rather than guesses.
+The family is one program in three C units, and the app links all three, so
+the unit of work was the whole family. It is now hand-written: no function
+from `find_taint.c`, `find_taint_tbl.c` or `find_taint_cfg.c` is generated.
 
-### 7.1 What has to move
+### 7.1 What moved, and in which order
 
-| unit | C lines | functions | what it owns |
-|---|---:|---:|---|
-| `find_taint.c` | 1,612 | 51 | the five phases (`phase_zero` … `phase_three`), the source/target/propagator searches, `find_taints`, `find_taintable`, the warnings and `cobra_main` |
-| `find_taint_tbl.c` | 315 | 8 | the two taint tables and their lookups: `t_hash`, `TaintedReturn`, `taint_init`, `param_is_tainted`, `is_param_tainted`, `search_returns`, `is_return_tainted`, `reset_tables` |
-| `find_taint_cfg.c` | 411 | 15 | the rule tables read from `$C_BASE`/`--cfg`: `new_config`, `handle_taintsources`, `handle_importers`, `is_propagator`, `cfg_ignore`, `start_args`, `pick_arg`, `next_arg`, `taint_configs`, … |
+| batch | unit(s) | functions | verification |
+|---|---|---:|---|
+| 1 | `find_taint_tbl.c`, `find_taint_cfg.c`, the four `c_util.c`/`cobra_stub.c` helpers | 8 + 15 + 4 | `zig build apps`, corpus 39/39 (the corpus had 39 cases then) |
+| 2 | `find_taint.c`: printing, traceback, command line | 12 | corpus 50/50 |
+| 3 | `find_taint.c`: source, scope, call and use propagation | 31 | corpus 50/50 |
+| 4 | `find_taint.c`: taintable, taints, contamination, phases, `cobra_main` | 8 | corpus 50/50 |
 
-Dependencies that already exist hand-written: `src/library/` (`json_match`,
-`show_bindings` is taint's own), `src/analysis/` (the token marks it reads),
-`src/workers/` (a pool, but shaped for token ranges — see below).
+74 delegations in the three copies, 78 hand-written functions (the four
+`c_util`/`cobra_stub` helpers have no generated body to delegate from). The
+files:
 
-### 7.2 The tables, and the bit budget
+| file | lines | C source |
+|---|---:|---|
+| `src/apps/find_taint.zig` | 67 | the module root and its map |
+| `find_taint/engine.zig` | 151 | `find_taint.h`'s extern surface |
+| `find_taint/state.zig` | 174 | `find_taint.h`: tags, marks, globals |
+| `find_taint/tbl.zig` | 482 | `find_taint_tbl.c` |
+| `find_taint/cfg.zig` | 533 | `find_taint_cfg.c` |
+| `find_taint/marks.zig` | 269 | `find_taint.c`: report and traceback |
+| `find_taint/args.zig` | 173 | `find_taint.c`: `usage`, `sanity_check`, `handle_args` |
+| `find_taint/scope.zig` | 376 | `find_taint.c`: `find_sources`, `pre_scope`, `check_scope`, `check_var`, `save_set`, `search_calls` |
+| `find_taint/propagate.zig` | 305 | `find_taint.c`: `prop_calls`, `prop_params`, `prop_returns`, `prop_iterate`, `handle_propagators` |
+| `find_taint/uses.zig` | 218 | `find_taint.c`: `handle_targets`, `percent_n_check`, `check_uses` |
+| `find_taint/taints.zig` | 419 | `find_taint.c`: `find_taintable`, `find_taints`, `check_contamination` |
+| `find_taint/main.zig` | 177 | `find_taint.c`: the five phases and `cobra_main` |
+| `find_taint/util.zig` | 277 | `c_util.c`: `mark_fcts`, `set_multi`, `run_threads`; `cobra_stub.c`: `set_thread` |
+| `find_taint_entry.zig` | 84 | the process entry (`main` only) |
+| `tools/patch_taint.zig` | 671 | the copy-and-patch tool |
 
-The C's tables are **not** open addressing. `find_taint_tbl.c` has
+### 7.2 The wiring
 
-```c
-#define TPSZ 128          // must be a power of 2
-Tainted *tainted_param[TPSZ];    // one array per core
-Tainted *tainted_return[TPSZ];   // one array per core
-```
+`src/build/apps.zig`'s `add_family` is a second app shape beside `add_port`:
+the hand-written engine, the aggregation `intermediate/generated/taint/taint.zig`
+that `tools/patch_taint.zig` writes, and `find_taint_entry.zig`, which defines
+`main` and imports the aggregation as `backend`. The aggregation keeps the
+portal the C had — the copy's own `pub export fn cobra_main` calls
+`zibra_taint.main.run` — so `apps_entry.zig` (which defines `cobra_main`) is
+not used and the driver's `extern fn cobra_main` resolves to the copy, exactly
+as it resolved to `src_app/find_taint.c` in the C.
 
-with `index = t_hash(name) & (TPSZ - 1)`: **7 index bits**, and a *sorted
-linked chain* per bucket (insertion keeps `strcmp` order; `is_param_tainted`
-stops at the first name greater than the one it wants). The arrays are filled
-only through `hmalloc`, so the C's table never "fills": the chain grows, and the
-only limit is the per-core heap, whose `emalloc` on exhaustion prints
-`"<caller>: out of memory (<used> bytes - wanted <n> more)"`, then `memusage()`,
-then `exit(1)` — with caller 13/14 for `TaintedReturn`'s node and name, 15/16
-for `param_is_tainted`'s.
+The tool makes three kinds of edit, each marker-guarded and count-checked, and
+always starts from the pinned source, so a re-run is byte-identical:
 
-The port therefore keeps the C's shape — 7-bit bucket index, sorted chain,
-insertion after the predecessor — because the order is observable:
-`param_is_tainted` stores *several* entries per name (one per `src` position),
-and `is_param_tainted` scans them and picks the one with the smallest
-`|src->seq - cur->seq|`, not the first in chain order. Open addressing would
-have to visit every entry for a name; a bucket chain already does.
+1. **delegation** — 74 function bodies become one
+   `@import("zibra_taint").<module>.<function>(args)`. The arguments are read
+   out of the generated signature, and every pointer argument is `@ptrCast`
+   (the copy's `Prim` and `FILE` are its own declarations of the C structs, so
+   the types are distinct to the compiler);
+2. **removal** — the state the port now owns is deleted from the copy: `thr`
+   (the two tables), `configged`/`configmap` (the rule lists), and the nine
+   `find_taint.c` globals plus its `marks[]`/`t_links[]` tables;
+3. **rename** — the copy's 7 references to `run_threads` become
+   `find_taint_run_threads` (deviation 3).
 
-The capacity is the one bound the C's structure admits: every `Tainted` node is
-one `(name, src token, pos)` triple, so **one node per token** is an upper bound
-(`sizeof(Tainted)` is 40 bytes on x86_64). The port reserves
-`tokens + 1` nodes once, from the engine heap, and panics by name on
-exhaustion — unreachable, since the input has at most `tokens` tokens. Nothing
-allocates afterwards; `reset_tables` clears the 128 heads per core, which is the
-C's `memset` of the whole array.
+The copies keep what the C's translation units had: the libc prelude
+declarations, the `Prim`/`Tainted`/`ConfigDefs` record declarations, the
+extern declarations of the engine's globals, the translator's `zb_*` string
+helpers, and the `pub export` linkage of the 23 symbols the family defined.
 
-### 7.3 The phases and the threads
+### 7.3 The tables
 
-`find_taint.c` starts work through `run_threads` (from `c_util.c`) at twelve
-sites: `save_set_run`, `pre_scope_run`, `check_scope_run`, `prop_calls_run`,
-`prop_params_run`, `prop_returns_run`, each with a `*_range(from, upto, cid)`
-worker that walks one core's token range from `tokrange`. That is the *token
-range* shape `src/workers/` already implements, so the pool can serve it — but
-the workers write token marks (`mset` tags, `mark`, `bound`) and read the shared
-taint tables under `do_lock`, so the marks have to agree with what
-`src/analysis/` sets for the same tokens, which is the agreement the port must
-prove per phase.
+The C's tables are kept as they are: `TPSZ 128` bucket heads per core per
+table, `index = t_hash(name) & 127`, one *sorted* chain per bucket, insertion
+after the predecessor. The shape is observable — `param_is_tainted` stores
+several entries per name (one per call site) and `is_param_tainted` scans the
+whole chain for the entry whose source token is nearest `mycur`, and it must
+see every entry — so open addressing was not used.
 
-### 7.4 How to land it without a big-bang rewrite
+The one change is where the nodes come from. A node is one
+`(name, source token, position)` triple and a position is an argument slot of
+one call site, so the number of distinct entries cannot exceed the number of
+tokens: `taint_init` reserves `tnew + 1` nodes (40 B each, 2.9 MB for a 73,000
+token file) once from the engine's global heap with caller id 30, and
+`new_node` panics by name if the pool is ever full (`assert`-free C would
+`hmalloc` without a bound). `reset_tables` empties the pool with one atomic
+exchange because a worker of another core can still be allocating.
 
-The engine's own port used copy-and-patch: a tool copies the generated unit to
-`intermediate/` and replaces each ported body with a one-line delegation
-(`tools/patch_prep.zig`, `patch_library.zig`, `patch_workers.zig`,
-`patch_prog.zig`). The taint family is the same shape: one module
-(`zibra_taint`), one tool (`tools/patch_taint.zig`) that declares the ported
-functions `extern` in the copy, and the app step compiling the *copies*. The
-order that keeps every step verifiable:
+A node's name is the token's own text, not a copy: the C `hmalloc`ed a copy
+per node (caller id 14/16) from the worker heap; the token list outlives the
+tables, so the copy bought nothing.
 
-1. `find_taint_tbl.c` — 8 functions, no threads, no JSON: the tables first, and
-   the tool with them.
-2. `find_taint_cfg.c` — 15 functions, pure parsing of the rule tables.
-3. `find_taint.c` — the 51 functions of the phases, one phase per step, each
-   compared against the pinned C on the rule/taint fixtures before the next.
+### 7.4 Cost: whole-program Ir
 
-Until step 3 is finished the checker still links translated bodies, and this
-document says so per round.
+`callgrind` totals, `ReleaseSafe`, x86_64-linux-musl, same `C_BASE`, same
+working directory. "pre" is the translated binary of `3bdabe41`; the C column
+is the pinned reference built for the same target.
 
-### 7.5 The wiring the tool needs (worked out, not built)
+| corpus | C | pre | batch 1 | batch 2 | batch 3 | batch 4 |
+|---|---:|---:|---:|---:|---:|---:|
+| `-n taint-positive.c` | 3,744,169 | 3,713,846 | 3,668,790 | 3,664,806 | 3,662,954 | 3,657,171 |
+| `-n cobra_lib.c` | 205,421,345 | 219,801,821 | 123,994,240 | 121,898,859 | 122,522,746 | 119,067,465 |
+| `-n --json taint-positive.c` | — | 3,712,293 | — | — | — | 3,655,736 |
 
-The ported checkers use `apps_entry.zig`, which *defines* `cobra_main` and calls
-`checker.run()`. A patched taint family cannot use it: the family's own
-`cobra_main` is the program (it is the C file's entry, with its five phases),
-and two definitions of the symbol do not link. So the app needs a second entry
-root — `main` only, no `cobra_main`, `comptime { _ = @import("backend"); }` —
-where `backend` is the aggregation the tool writes
-(`intermediate/generated/src_app/taint.zig`, importing its three siblings
-relatively, which a module rooted in that directory may do). The driver's call
-to `cobra_main` then reaches the family's own, exactly as the C linked it.
+The small corpus is −1.5 % against the pre-change binary and −2.3 % against
+the C; the large one is −45.8 % against the pre-change binary and −42.0 %
+against the C. Two effects are mixed in the large number: the family's own
+bodies are Zig now, and the app no longer links the translated frontend
+archive. The second dominates — `zibra-find_taint` at `3bdabe41` was the only
+checker whose translated `c_util.c` was linked, and the batch-1 step (which
+replaced `tbl`, `cfg` and the four `c_util` helpers, the last being the
+hot walk) is where most of the drop happens.
 
-The app step gets one more shape beside `add_port`: hand-written engine (as for
-every ported checker) + that aggregation as `backend` + the entry without the
-export. `zibra_taint` is attached to the aggregation, so the patched copies'
-delegations resolve.
+Per batch the two loops of phase one and two settle in a handful of rounds
+(measured over every `reference/upstream/**/*.c`: phase one 1–4 rounds, phase
+two 0–2; see §7.6 for the bound).
+
+### 7.5 The differential corpus
+
+50 cases, each run with identical `argv` (`argv[0]` is `find_taint` for all
+three binaries, since the usage message prints it), the same working
+directory and `C_BASE=<tree>/reference/upstream/rules`:
+
+* **sources**: `docs/evidence/taint-positive.c` and `root-taint.c` (the taint
+  fixtures: `gets`, `strcpy`, `fopen`, a stack buffer, a `%n`-free printf
+  family), `aux-input.txt`, `aux-control.txt`, `boundary-files-empty.txt`, and
+  the real `reference/upstream/src/*.c` and `src_app/*.c` files (15 of them,
+  including `cobra_lib.c`, whose 4,100 lines exercise every phase);
+* **modes**: `--json`, `--json+`, `-v`, `-v -v`, `--limit5`, `--limitx`,
+  `--sequential`, `--sanity`, `--exit`, `--help`, `--cfg=taint_cfg.txt`,
+  `--cfg=<full path>`, `--cfg=/nonexistent.txt`, `-text`, `-C++`, `-tok`,
+  stdin, a missing file, two- and three-file runs, `-N2`/`-N3`/`-N4`
+  single-file runs;
+* **heap limits**: `-MaxMem 40`, `60` and `100` on `taint-positive.c`,
+  `-MaxMem 10`, `50` and `100` on `cobra_lib.c` (one JSON), which is where the
+  C's heap prints `cobra: exceeding max memory of …` and exits 1; measured
+  identical at 1, 2, 5, 10, 15, 20, 25, 30, 40, 50, 60 and 100 MB as well, so
+  the node pool's one reservation (§7.3) does not move a threshold;
+* **racy sets**: three multi-file `-N2` cases, compared as the set of outcomes
+  of up to 200 runs per binary (§7.6, deviation 5).
+
+Result: **57/57 identical** on stdout, stderr and exit status, over repeated
+runs. The pre-change translated binary differs from the C on 4 cases
+(`--help`, the usage path through `-tw`, stdin, and `-N2` two-file) — recorded
+by the harness but not the gate.
+
+### 7.6 Deviations
+
+1. **The taint tables keep the C's shape; the nodes are one reserved pool.**
+   §7.3. The pool's caller id is 30 (visible only in `-MaxMem` diagnostics,
+   where the C showed `hmalloc`'s caller 13/14/15/16); the C's per-node name
+   copies are gone. Exhaustion is a named panic, unreachable for a well-formed
+   token list.
+2. **`c_util.c`'s three functions are ported inside the family.** The app no
+   longer links the translated frontend archive, so `mark_fcts`, `set_multi`,
+   `run_threads` and `cobra_stub.c`'s `set_thread` are
+   `find_taint/util.zig`. `set_multi` keeps the C's allocations, caller ids
+   (6, 7, 8, 9) and window arithmetic, including the `i == Ncore-1`
+   assertion. They move to a shared module when `cwe` is ported.
+3. **`run_threads` is the family's own, under its own symbol.**
+   `cobra_lib.c` defines a *different* `run_threads` (void; it stores the sum
+   in the global `cnt`), and both are in the link. The C reference resolves
+   `find_taint.c`'s calls to `c_util.c`'s int-returning one — measured by
+   disassembling the reference: `run_threads` loads `tokrange[0]->param` into
+   the return register. A Zig link would pick one silently, so the port
+   exports its own as `find_taint_run_threads` and the tool renames the copy's
+   declarations and calls (7 uses, count-checked).
+4. **The workers stay threads.** Unlike `scope_check`, the windows are *not*
+   independent: `check_var` marks forward past the window, `is_param_tainted`
+   scans a whole function body, `prop_returns` marks behind its call, and
+   `mset[0]`'s "seen" bits cross windows. Running them in one thread would be
+   a different program. The C's `pthread_create`/`pthread_join` pair is kept,
+   so `-N1` and `-N` runs schedule the way the C's did.
+5. **`-N` over several files is a race in all three binaries.** Measured on
+   `-n -N2 taint-positive.c root-taint.c`, 14 runs each: the C printed one
+   file order 11 times, the other once, and aborted twice; the pre-change
+   binary 11 and 3; the port 11 and 3 aborted. The two orders are the same
+   text with the two files swapped, and the JSON form shows the same swap. The
+   abort is `set_multi`'s `i == Ncore-1`: `count/Ncore` windows of a list
+   whose per-file order is decided by two parser threads. These three cases
+   are therefore compared as *sets* of outcomes over up to 200 runs, and the
+   abort member is excluded from the set comparison but compared byte for byte
+   on the runs that hit it (deviation 6). Everything else in the corpus is a
+   strict single-run comparison.
+6. **The `i == Ncore-1` failure is the C's own assertion.**
+   `set_multi` calls `__assert_fail("i == Ncore-1",
+   "reference/upstream/src_app/c_util.c", 218, "set_multi")`, so musl prints
+   `Assertion failed: i == Ncore-1 (reference/upstream/src_app/c_util.c:
+   set_multi: 218)`, stdout keeps only what was already flushed (`[
+` in JSON
+   mode) and the status is 134 — measured identical to the reference. The
+   pre-change binary printed a different message (Zig's `__assert_fail` shim),
+   so this is a case where the port matches the C and the translated binary
+   did not.
+7. **`lbuf[2048]` is bounded where the C overran it.** `find_taints` builds
+   the statement text with `sprintf` and then `strcat`s each token under
+   `len + strlen(txt) + 1 < sizeof(lbuf)`, where `len` is the length *before*
+   the loop and never updated — so a call spanning many tokens can overrun
+   the buffer. The port keeps the test and the appends, both through
+   `snprintf`/`strcat` on the same 2048-byte buffer, so the first overrunning
+   token is simply not appended; the C's behaviour there was undefined. The
+   corpus does not come near it: the longest statement text over every
+   `reference/upstream/**/*.c` is 113 bytes (`cobra_lib.c`).
+8. **The two fixed-point loops are bounded.** `phase_one`'s `while (cnt)` and
+   `phase_two`'s `while (prop_iterate() != 0)` are the C's; each continues
+   only when at least one previously unset mark bit was set, so the port stops
+   with `find_taint: phase one did not settle` after
+   `tokens * 16 + 1` rounds. Measured rounds over all of
+   `reference/upstream/**/*.c`: phase one 1–4, phase two 0–2. The C has no
+   bound; the port's panic is a finding about the analysis, not an input
+   limit.
+9. **The family's globals live in `state.zig`.** The copy no longer defines
+   `setlimit`, `Into`, `banner`, `ngets_bad`, `nfopen`, `first_e`, `ngets`,
+   `warnings`, `Cfg`, `marks[]` or `t_links[]`; the port does, and keeps
+   `ngets`, `warnings` and `Cfg` exported under the C names (the C's
+   `find_taint.h` declared them). `Into` is a private `into`. `marks[]` and
+   `t_links[]` are `state.mark_names`/`link_names`, rewritten rather than
+   copied.
+10. **`find_taintable`'s `goto findmore` is a loop**, and the C's null reads
+    in it (an `alloca` as the file's first token, an initialiser running off
+    the end of the list, a `struct` body at the head) die as SIGSEGV, as the
+    C's do.
+11. **The `%s` walks differ between the two C files, and the port keeps
+    both.** `find_taint_cfg.c`'s `mark_str_args` advances *two* bytes past each
+    `%` before reading the conversion letter (`switch (*(++s))`), so it only
+    marks an argument when the format holds `%%s`; `find_taint.c`'s
+    `propagate_str_args` advances one (`switch (*s)`) and marks `%s`
+    arguments. Both are transcribed as they are, and the differential corpus
+    covers the paths where the difference shows (the `sscanf` at
+    `cobra_lib.c:1484` for the second, and the `scanf` importer path for the
+    first).
+12. **A missing file is not a crash here.** The range workers test `mycur`
+    before `upto`, so with an empty token list (`prim` is null) the loop never
+    runs and `find_sources` finds nothing: the C prints
+    `find_taint: no sources of external input found` and exits 0, and so does
+    the port (`missing-file` case, identical).
+
+### 7.7 Symbols and what is left generated
+
+`nm -g --defined-only` on the installed binary against the pre-change one:
+147 fewer symbols overall (the handler modules are compiled directly instead
+of through the translated archive), and of the family's own: all 23 exported
+names are present, minus the seven `c_util.c` functions the taint program never
+called, plus `find_taint_run_threads`.
+
+In the three copies the only definitions left are the translator's libc
+prelude (`strcmp`, `strlen`, `zb_*` …), unreferenced and so not emitted, and
+the 74 delegation shells. `nm` finds no `cobra_lex.*` and no
+`cobra_prep.typedefs` in the binary: it carries the hand-written engine, like
+every other ported checker.
+
+`taint.zig` (the repository root) and `translated_app`'s `find_taint` branch
+are no longer used by the build; they are left in place because
+`LICENSING.md` names the file.

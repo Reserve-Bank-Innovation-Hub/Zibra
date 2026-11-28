@@ -49,10 +49,24 @@ test "every ported program names a file that exists" {
         const source = try std.Io.Dir.cwd().readFileAlloc(io, root, //
             std.testing.allocator, .limited(64 * 1024));
         defer std.testing.allocator.free(source);
-        // A port exports `run` and nothing else: the entry calls it.
+        // A checker port exports `run` and nothing else: `apps_entry.zig`
+        // calls it. A *family* port does not: its C `cobra_main` is the
+        // program, the patched copy keeps the export, and `apps_entry.zig`'s
+        // `cobra_main` would collide with it (see `docs/apps.md` §7).
+        if (is_family(program.name)) {
+            try std.testing.expect(std.mem.indexOf(u8, source, "pub const") != null);
+            continue;
+        }
         try std.testing.expect(std.mem.indexOf(u8, source, "pub fn run() void") != null);
     }
     try std.testing.expect(ported > 0);
+}
+
+/// The programs that link the translated front end out of the app and keep
+/// their own `cobra_main` exports: `src_app/find_taint*.c` was one program.
+fn is_family(name: []const u8) bool {
+    assert(name.len > 0);
+    return std.mem.eql(u8, name, "find_taint");
 }
 
 test "every ported standalone utility names a file that exists" {

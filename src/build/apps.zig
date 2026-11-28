@@ -53,7 +53,7 @@ pub const programs = [_]Program{
     .{ .name = "scope_check", .root = "src/apps/scope_check.zig" },
     .{ .name = "switch_default", .root = "src/apps/switch_default.zig" },
     .{ .name = "cwe", .root = "src/apps/cwe.zig" },
-    .{ .name = "find_taint", .root = null },
+    .{ .name = "find_taint", .root = "src/apps/find_taint.zig" },
     .{ .name = "duplicates", .root = "src/apps/duplicates.zig" },
 };
 
@@ -120,6 +120,58 @@ pub const Apps = struct {
             .linkage = .static,
         });
         self.engine.depend(&app.step);
+        return app;
+    }
+
+    /// Builds `zibra-find_taint` while its family is under port.
+    ///
+    /// The taint family is three units that were one program, and its own
+    /// `cobra_main` is the program: `apps_entry.zig` cannot supply it. So the
+    /// app compiles the patched copies (`tools/patch_taint.zig` writes them as
+    /// one module, `intermediate/generated/taint/taint.zig`) plus an entry that
+    /// defines only `main` (`find_taint_entry.zig`). The module that
+    /// owns the port is attached to the copies as `zibra_taint`, so the
+    /// delegations the tool wrote resolve.
+    pub fn add_family(self: Apps, b: *std.Build, name: []const u8) *std.Build.Step.Compile {
+        assert(name.len > 0);
+        assert(self.find(name) != null);
+        // The copies are build products: they must exist before the modules
+        // below are compiled, and the tool that writes them has side effects.
+        const patch = b.addSystemCommand(&.{
+            b.graph.zig_exe, "run", "--global-cache-dir", "deps/cache14", "tools/patch_taint.zig",
+        });
+        patch.setCwd(b.path(""));
+        patch.has_side_effects = true;
+        const port = b.createModule(.{
+            .root_source_file = b.path(self.find(name).?),
+            .target = self.target,
+            .optimize = self.optimize,
+            .link_libc = true,
+        });
+        port.addImport("zibra_checkers", self.checkers);
+        self.engine.attach(port);
+        const family = b.createModule(.{
+            .root_source_file = b.path("intermediate/generated/taint/taint.zig"),
+            .target = self.target,
+            .optimize = self.optimize,
+            .link_libc = true,
+        });
+        family.addImport("zibra_taint", port);
+        const entry = b.createModule(.{
+            .root_source_file = b.path("find_taint_entry.zig"),
+            .target = self.target,
+            .optimize = self.optimize,
+            .link_libc = true,
+        });
+        self.engine.attach_with_library(entry);
+        entry.addImport("backend", family);
+        const app = b.addExecutable(.{
+            .name = b.fmt("zibra-{s}", .{name}),
+            .root_module = entry,
+            .linkage = .static,
+        });
+        self.engine.depend(&app.step);
+        app.step.dependOn(&patch.step);
         return app;
     }
 };
