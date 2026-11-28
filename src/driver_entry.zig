@@ -7,14 +7,10 @@
 //! executable, exactly as the lexer, pattern and heap units are attached.
 //!
 //! The translated `cobra_prep.zig` is *not* replaced wholesale. It is copied to
-//! `intermediate/generated/` by `tools/patch_prep.zig`, which
-//!
-//!   * renames the translated `zibra_engine_entry` to `zibra_engine_continue`,
-//!     gives it the state number to enter, and prepends a
-//!     `zibra_engine_entry` wrapper that calls `entry` below;
-//!   * replaces the body of every function this module owns with a one-line
-//!     delegation, so the exported symbol set, its linkage and every other
-//!     function stay exactly as the generator produced them.
+//! `intermediate/generated/` by `tools/patch_prep.zig`, which replaces the body
+//! of every function this module owns with a one-line delegation, so the
+//! exported symbol set, its linkage and every other function stay exactly as
+//! the generator produced them.
 //!
 //! Copy-and-patch is used instead of exporting the same symbols from here for
 //! one reason: the translated unit has both exported and file-local functions,
@@ -23,11 +19,10 @@
 //! would change the binary's symbol set. Patching the body keeps every symbol
 //! and its visibility, and the reference tree stays byte-identical for replay.
 //!
-//! What is still translated inside that unit is listed in
-//! `docs/stream10-prep.md`: the post-option body of `main` (file-list
-//! discovery, `-recursive`, streaming setup, the `cwe`/`taint` argument
-//! gathering), `add_file`, and the tool-configuration trio `set_base`,
-//! `list_checkers`, `do_configure` (reached through `abi.Hooks`).
+//! Every function `cobra_prep.c` defines is owned here now. What the patched
+//! copy still holds is the libc prelude, the generator's `zb_*` string shims,
+//! the Zibra `ticks` extension (`zibra_relex_input`), and the exported state
+//! other units read; `docs/stream10-prep-2.md` lists it.
 
 pub const abi = @import("driver/abi.zig");
 pub const options = @import("driver/options.zig");
@@ -39,9 +34,17 @@ pub const cpp = @import("driver/cpp.zig");
 pub const files = @import("driver/files.zig");
 pub const process = @import("driver/process.zig");
 pub const usage = @import("driver/usage.zig");
+pub const config = @import("driver/config.zig");
+pub const html = @import("driver/html.zig");
+pub const python = @import("driver/python.zig");
+pub const comments = @import("driver/comments.zig");
+pub const addfile = @import("driver/addfile.zig");
+pub const typedefs = @import("driver/typedefs.zig");
+pub const prune = @import("driver/prune.zig");
+pub const main_body = @import("driver/main_body.zig");
 pub const entry_mod = @import("driver/entry.zig");
 
-/// `zibra_engine_entry`'s front half; the patched unit calls it.
+/// `zibra_engine_entry`'s replacement; the patched unit calls it.
 pub const entry = entry_mod.entry;
 
 comptime {
@@ -57,4 +60,12 @@ comptime {
     _ = files;
     _ = process;
     _ = usage;
+    _ = config;
+    _ = html;
+    _ = python;
+    _ = comments;
+    _ = addfile;
+    _ = typedefs;
+    _ = prune;
+    _ = main_body;
 }

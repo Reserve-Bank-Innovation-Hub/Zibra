@@ -1,52 +1,44 @@
 // SPDX-License-Identifier: Apache-2.0
 
-//! The driver's entry: from `argv` to the translated main's post-option body.
+//! The driver's entry: from `argv` to the file loop.
 //!
 //! `tools/entry_name.zig` renamed the translated `main` to
 //! `zibra_engine_entry` so `main.zig` can own the process entry and dispatch
-//! `zibra mcp`. This stream moves the *front* of that function — the C's
-//! prologue and its option loop — into Zig, and leaves the rest of the
-//! translated main where it was. `tools/patch_prep.zig` renames the translated
-//! function to `zibra_engine_continue` and prepends a wrapper that calls this
-//! module, so the seam is one function with the same name and signature as
-//! before.
+//! `zibra mcp`. `tools/patch_prep.zig` replaces that function's body with a
+//! call to this module, so the seam is one function with the same name and
+//! signature as before.
 //!
 //! The C's prologue is three steps: copy `argv[0]` into `progname` (the tool's
 //! diagnostics name themselves with it), allocate the `Preproc` table with the
 //! caller id 112, and fill every slot with the empty string. The option loop
-//! then runs in `parse.zig`.
+//! then runs in `parse.zig`, and `main_body.run` continues where the C did.
 //!
-//! The hand-off has two entry states, which is how the C's `goto cwe_mode`
-//! stays a jump and not a copy: `148` continues just after the loop, `139`
-//! continues at the C's label, which skips `preproc_setdefault`, the backend
-//! help check, `set_base` and the taint check exactly as the `goto` did. The
-//! remaining `argc`/`argv` are the C's, because the option loop advanced the
-//! same pointers.
+//! The C's `goto cwe_mode` is a second *entry*, not a copy: when the loop
+//! returns `.cwe_mode`, `main_body` is told to start at the `cwe_mode:` block,
+//! which skips `preproc_setdefault`, the backend help check, `set_base` and the
+//! taint check exactly as the jump did. The remaining `argc`/`argv` are the
+//! C's, because the option loop advanced the same pointers.
 
 const std = @import("std");
 const assert = std.debug.assert;
 const abi = @import("abi.zig");
 const options_mod = @import("options.zig");
 const parse = @import("parse.zig");
+const main_body = @import("main_body.zig");
 
 /// `zibra_engine_entry`'s replacement: the C's prologue and option loop, then
-/// the translated remainder.
-pub fn entry(argc: c_int, argv: [*c][*c]u8, hooks: abi.Hooks) c_int {
+/// the C's post-option body.
+pub fn entry(argc: c_int, argv: [*c][*c]u8) c_int {
     assert(argc >= 1);
     assert(argv != null);
     assert(argv[0] != null);
-    assert(@intFromPtr(hooks.continue_main) != 0);
     prologue(argv);
     var options: options_mod.Options = .{};
     var cursor: options_mod.Cursor = .{ .argv = argv, .argc = argc };
-    const result = parse.parse(&options, &cursor, &hooks);
+    const result = parse.parse(&options, &cursor);
     return switch (result) {
-        .options_done => hooks.continue_main(
-            cursor.argc,
-            cursor.argv,
-            abi.continue_after_options,
-        ),
-        .cwe_mode => hooks.continue_main(cursor.argc, cursor.argv, abi.continue_cwe_mode),
+        .options_done => main_body.run(cursor.argc, cursor.argv, .options_done),
+        .cwe_mode => main_body.run(cursor.argc, cursor.argv, .cwe_mode),
         .status => |status| status,
     };
 }

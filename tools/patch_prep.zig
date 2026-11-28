@@ -16,12 +16,8 @@
 //!      to `pub export var`, because the driver's Zig modules must read and
 //!      write the same storage the translated unit uses. No other unit defines
 //!      those names, so the symbol set only gains the names the C had;
-//!   3. the translated `main` (`zibra_engine_entry`) is renamed
-//!      `zibra_engine_continue` and takes the state to enter. A new
-//!      `zibra_engine_entry` with the original signature hands the option loop
-//!      to `zibra_driver.entry` and passes the remaining `argc`/`argv` and the
-//!      state number (`148` after the loop, `139` for the C's `cwe_mode`
-//!      label) back to it.
+//!   3. every file-scope variable the hand-written driver needs is widened to
+//!      `pub export var` (the translated unit kept it private).
 //!
 //! Why patch instead of exporting the same symbols from the new module: the
 //! translated unit defines both exported and file-local functions, and a file
@@ -37,7 +33,7 @@ const destination_dir = "intermediate/generated/prep";
 const destination_path = destination_dir ++ "/cobra_prep.zig";
 const helpers = [_][]const u8{ "c_builtins.zig", "helpers.zig" };
 const source_max = 8 * 1024 * 1024;
-const entry_max = 64;
+const entry_max = 128;
 
 /// One function whose body becomes a call into `zibra_driver`: the generated
 /// name, the module-qualified function to call (`module.function`), and the
@@ -57,6 +53,23 @@ const returning = [_]Delegation{
     .{ "check_negations", "patterns.check_negations", "arg_p" },
     .{ "unquoted", "patterns.unquoted", "arg_p" },
     .{ "pattern", "patterns.pattern", "arg_p" },
+    .{ "istagname", "html.istagname", "arg_s" },
+    .{ "is_nesting", "html.is_nesting", "arg_s" },
+    .{ "is_selfclosing", "html.is_selfclosing", "arg_s" },
+    .{ "find_close_tag", "html.find_close_tag", "arg_q, arg_tn" },
+    .{ "find_next", "html.find_next", "arg_q, arg_s" },
+    .{ "find_end", "html.find_end", "arg_q" },
+    .{ "spaces_only", "python.spaces_only", "arg_s" },
+    .{ "istag_field", "html.istag_field", "arg_p" },
+    .{ "pop_tstack", "html.pop_tstack", "arg_ptr" },
+    .{ "is_comments_or_source", "comments.is_comments_or_source", "" },
+    .{ "matches_suppress", "comments.matches_suppress", "arg_r, arg_s" },
+    .{ "add_file", "addfile.add_file", "arg_f, arg_cid, arg_slno" },
+    .{ "add_stream", "addfile.add_stream", "arg_pt" },
+    .{ "s_hash", "typedefs.s_hash", "arg_p" },
+    .{ "is_typename", "typedefs.is_typename", "arg_c, arg_cid" },
+    .{ "set_base", "config.set_base", "" },
+    .{ "zibra_engine_entry", "entry_mod.entry", "arg_argc, arg_argv" },
 };
 
 /// Every owned function that returns nothing.
@@ -73,9 +86,29 @@ const plain = [_]Delegation{
     .{ "set_textmode", "process.set_textmode", "" },
     .{ "set_tmpname", "process.set_tmpname", "arg_s, arg_t, n" },
     .{ "Nthreads_set", "values.set_thread_count", "arg_n" },
+    .{ "push_tstack", "html.push_tstack", "arg_ptr" },
+    .{ "clear_stack", "html.clear_stack", "" },
+    .{ "warn_stack", "html.warn_stack", "arg_fnm" },
+    .{ "set_jmp", "html.set_jmp", "arg_p" },
+    .{ "end_of_block", "python.end_of_block", "arg_ptr" },
+    .{ "handle_python", "python.handle_python", "" },
+    .{ "handle_html", "html.handle_html", "" },
+    .{ "strip_comments_and_renumber", "comments.strip_comments_and_renumber", "arg_reset_ranges" },
+    .{ "comments_or_source", "comments.comments_or_source", "arg_to_comments" },
+    .{ "set_ranges", "addfile.set_ranges", "arg_a, arg_b, arg_who" },
+    .{ "typedefs", "typedefs.typedefs", "arg_cid" },
+    .{ "record_typename", "typedefs.record_typename", "arg_c, arg_cid" },
+    .{ "scope_up", "typedefs.scope_up", "arg_level, arg_cid" },
+    .{ "list_checkers", "config.list_checkers", "" },
+    .{ "do_configure", "config.do_configure", "arg_s" },
+    .{ "do_typedefs", "typedefs.do_typedefs", "arg_cid" },
+    .{ "prune_if_zero", "prune.prune_if_zero", "" },
+    .{ "ini_par", "files.ini_par", "" },
+    .{ "par_scan", "files.par_scan", "" },
 };
 
-/// The driver's own state that the translated unit kept `static`.
+/// The driver's own state that the translated unit kept `static`, plus the
+/// tables only the HTML, Python and comment passes read.
 const widened = [_][]const u8{
     "pass_arg",
     "CPP",
@@ -90,43 +123,29 @@ const widened = [_][]const u8{
     "with_qual",
     "with_type",
     "N_max",
+    "Tname",
+    "Selfclosing",
+    "NestingTags",
+    "cmnt_head",
+    "cmnt_tail",
+    "s_prim",
+    "s_plst",
 };
 
-/// The translated main's signature, as `tools/entry_name.zig` left it.
-const main_signature =
-    "pub export fn zibra_engine_entry(arg_argc: c_int, arg_argv: [*c][*c]u8) c_int {";
-const main_continue_signature =
-    "pub fn zibra_engine_continue(arg_argc: c_int, arg_argv: [*c][*c]u8, entry_state: c_int) " ++
-    "callconv(.c) c_int {";
-/// The two machine locals that mirror the function parameters. The machine
-/// copies them in its first blocks; entering after those blocks (from the
-/// hand-written option loop) needs them already set, so the declarations are
-/// initialised from the parameters and the copy blocks re-assign the same value.
-const main_argc_local = "var __zibra_v16214_argc: @TypeOf(arg_argc) = undefined;";
-const main_argc_parameter = "var __zibra_v16214_argc: @TypeOf(arg_argc) = arg_argc;";
-const main_argv_local = "var __zibra_v16220_argv: @TypeOf(arg_argv) = undefined;";
-const main_argv_parameter = "var __zibra_v16220_argv: @TypeOf(arg_argv) = arg_argv;";
-/// The state machine's initial state: the C's first statement, the prologue.
-const main_initial_state = "var __zibra_pc: usize = 383;";
-const main_state_parameter = "var __zibra_pc: usize = @intCast(entry_state);";
-
-/// The seam `main.zig` imports: same name and signature as `tools/entry_name.zig`
-/// created, now entering the hand-written option loop.
-const main_wrapper =
-    \\
-    \\/// The driver seam. The C's prologue and option loop are hand-written
-    \\/// (`zibra_driver.entry`); the rest of the translated main continues at the
-    \\/// state the loop chose.
-    \\pub export fn zibra_engine_entry(arg_argc: c_int, arg_argv: [*c][*c]u8) c_int {
-    \\    return @import("zibra_driver").entry(arg_argc, arg_argv, .{
-    \\        .set_base = &set_base,
-    \\        .list_checkers = &list_checkers,
-    \\        .do_configure = &do_configure,
-    \\        .continue_main = &zibra_engine_continue,
-    \\    });
-    \\}
-    \\
-;
+/// Generated helpers that became dead when their callers were replaced: the
+/// translator's split of the old `usage` body, and the `zibra` main-name helper
+/// whose single use moved to `main_body`. No other unit refers to them.
+const removed = [_][]const u8{
+    "usage_part_1",
+    "usage_part_2",
+    "usage_part_3",
+    "usage_part_4",
+    "usage_part_5",
+    // The generator's `zibra` main-name helper. Its one use was the streaming
+    // check, now `main_body.main_name`; the dead copy would be a second source
+    // of truth for the same extension.
+    "__zibra_main_name",
+};
 
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
@@ -163,10 +182,9 @@ fn patch(allocator: std.mem.Allocator, source: []const u8) ![]const u8 {
     for (returning) |item| output = try replace_body(allocator, output, item, true);
     for (plain) |item| output = try replace_body(allocator, output, item, false);
     output = try widen_state(allocator, output);
-    output = try rename_entry(allocator, output);
-    output = try std.mem.concat(allocator, u8, &.{ output, main_wrapper });
-    assert(std.mem.find(u8, output, main_signature) != null);
-    assert(std.mem.find(u8, output, "zibra_engine_continue") != null);
+    for (removed) |name| output = try remove_function(allocator, output, name);
+    assert(std.mem.find(u8, output, "zibra_engine_entry") != null);
+    assert(std.mem.find(u8, output, "zibra_engine_continue") == null);
     return output;
 }
 
@@ -203,6 +221,28 @@ fn replace_body(
     return output;
 }
 
+/// Deletes one whole function definition (marker through closing brace).
+fn remove_function(
+    allocator: std.mem.Allocator,
+    source: []const u8,
+    name: []const u8,
+) ![]const u8 {
+    assert(name.len > 0);
+    assert(source.len <= source_max);
+    const marker = try std.fmt.allocPrint(allocator, "fn {s}(", .{name});
+    defer allocator.free(marker);
+    if (std.mem.count(u8, source, marker) != 1) return error.RemoveSiteChanged;
+    const start = std.mem.find(u8, source, marker).?;
+    const open = body_open(source, start) orelse return error.RemoveBodyMissing;
+    const close = body_close(source, open) orelse return error.RemoveBodyMalformed;
+    var end = close + 1;
+    if (end < source.len and source[end] == '\n') end += 1;
+    const output = try std.mem.concat(allocator, u8, &.{ source[0..start], source[end..] });
+    assert(output.len < source.len);
+    assert(std.mem.find(u8, output, marker) == null);
+    return output;
+}
+
 /// Index of the `{` that opens the body after a function marker.
 fn body_open(source: []const u8, marker_start: usize) ?usize {
     assert(marker_start < source.len);
@@ -221,13 +261,39 @@ fn body_open(source: []const u8, marker_start: usize) ?usize {
 }
 
 /// Index of the `}` that closes the body opened at `open`.
+///
+/// The translated bodies contain `}` inside string literals (the token `"}"`
+/// in `typedefs`, for one), so braces inside strings, character literals,
+/// `//` comments and `\\` multiline strings do not count.
 fn body_close(source: []const u8, open: usize) ?usize {
     assert(open < source.len);
     assert(source[open] == '{');
     var depth: usize = 0;
     var index = open;
+    var line_start = false;
     while (index < source.len) : (index += 1) {
-        switch (source[index]) {
+        const byte = source[index];
+        if (byte == '\n') {
+            line_start = true;
+            continue;
+        }
+        if (line_start and (byte == ' ' or byte == '\t')) continue;
+        if (line_start and byte == '\\' and index + 1 < source.len and
+            source[index + 1] == '\\')
+        {
+            while (index < source.len and source[index] != '\n') index += 1;
+            continue;
+        }
+        line_start = false;
+        if (byte == '/' and index + 1 < source.len and source[index + 1] == '/') {
+            while (index < source.len and source[index] != '\n') index += 1;
+            continue;
+        }
+        if (byte == '"' or byte == '\'') {
+            index = quoted_end(source, index, byte);
+            continue;
+        }
+        switch (byte) {
             '{' => depth += 1,
             '}' => {
                 depth -= 1;
@@ -237,6 +303,21 @@ fn body_close(source: []const u8, open: usize) ?usize {
         }
     }
     return null;
+}
+
+/// The index of the quote that closes the literal opened at `start`.
+fn quoted_end(source: []const u8, start: usize, quote: u8) usize {
+    assert(start < source.len);
+    assert(source[start] == quote);
+    var index = start + 1;
+    while (index < source.len) : (index += 1) {
+        if (source[index] == '\\') {
+            index += 1;
+            continue;
+        }
+        if (source[index] == quote) return index;
+    }
+    return source.len - 1;
 }
 
 /// Widens the `static` state the driver now shares.
@@ -252,38 +333,5 @@ fn widen_state(allocator: std.mem.Allocator, source: []const u8) ![]const u8 {
         output = try std.mem.replaceOwned(u8, allocator, output, before, after);
     }
     assert(std.mem.find(u8, output, "pub var Preproc:") == null);
-    return output;
-}
-
-/// Renames the translated main, adds its entry state, and exports `typedefs`.
-fn rename_entry(allocator: std.mem.Allocator, source: []const u8) ![]const u8 {
-    assert(source.len <= source_max);
-    if (std.mem.count(u8, source, main_signature) != 1) return error.MainSignatureChanged;
-    var output = try std.mem.replaceOwned(
-        u8,
-        allocator,
-        source,
-        main_signature,
-        main_continue_signature,
-    );
-    if (std.mem.count(u8, output, main_argc_local) != 1) return error.MainArgumentChanged;
-    output = try std.mem.replaceOwned(u8, allocator, output, main_argc_local, main_argc_parameter);
-    if (std.mem.count(u8, output, main_argv_local) != 1) return error.MainArgumentChanged;
-    output = try std.mem.replaceOwned(u8, allocator, output, main_argv_local, main_argv_parameter);
-    if (std.mem.count(u8, output, main_initial_state) != 1) return error.MainStateChanged;
-    output = try std.mem.replaceOwned(
-        u8,
-        allocator,
-        output,
-        main_initial_state,
-        main_state_parameter,
-    );
-    // The hand-written worker loop calls the typedef pass; exporting the one
-    // function keeps it reachable without a function pointer in `void* arg`.
-    const typedefs_before = "pub fn typedefs(arg_cid: c_int) callconv(.c) void {";
-    const typedefs_after = "pub export fn typedefs(arg_cid: c_int) callconv(.c) void {";
-    if (std.mem.count(u8, output, typedefs_before) != 1) return error.TypedefsSignatureChanged;
-    output = try std.mem.replaceOwned(u8, allocator, output, typedefs_before, typedefs_after);
-    assert(std.mem.find(u8, output, typedefs_after) != null);
     return output;
 }

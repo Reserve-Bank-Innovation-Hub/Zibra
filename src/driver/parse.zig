@@ -20,6 +20,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const abi = @import("abi.zig");
+const config = @import("config.zig");
 const flags = @import("flags.zig");
 const options_mod = @import("options.zig");
 const usage_screen = @import("usage.zig");
@@ -31,13 +32,11 @@ const Outcome = options_mod.Outcome;
 const Result = options_mod.Result;
 
 /// Consumes options from `cursor` until the first non-option argument.
-pub fn parse(options: *Options, cursor: *Cursor, hooks: *const abi.Hooks) Result {
+pub fn parse(options: *Options, cursor: *Cursor) Result {
     assert(@intFromPtr(options) != 0);
     assert(@intFromPtr(cursor) != 0);
-    assert(@intFromPtr(hooks.set_base) != 0);
-    assert(@intFromPtr(hooks.continue_main) != 0);
     while (cursor.argc > 1 and cursor.argv[1][0] == '-') {
-        const outcome = dispatch(options, cursor, hooks);
+        const outcome = dispatch(options, cursor);
         // The C's globals are live at every observable point in the loop, so
         // the typed copy is written back before any action reads them.
         options.apply();
@@ -46,15 +45,15 @@ pub fn parse(options: *Options, cursor: *Cursor, hooks: *const abi.Hooks) Result
             .usage => |argument| return .{ .status = usage_screen.usage(argument) },
             .exit => |status| return .{ .status = status },
             .cwe => return .cwe_mode,
-            .list_checkers => return .{ .status = flags.run_list_checkers(hooks) },
-            .configure => |directory| return .{ .status = hooks.do_configure(directory) },
+            .list_checkers => return .{ .status = flags.run_list_checkers() },
+            .configure => |directory| return .{ .status = config.do_configure(directory) },
         }
     }
     return .options_done;
 }
 
 /// The C's `switch (argv[1][1])`.
-fn dispatch(options: *Options, cursor: *Cursor, hooks: *const abi.Hooks) Outcome {
+fn dispatch(options: *Options, cursor: *Cursor) Outcome {
     assert(cursor.argc > 1);
     assert(cursor.argv != null);
     const letter = cursor.option()[1];
@@ -75,7 +74,7 @@ fn dispatch(options: *Options, cursor: *Cursor, hooks: *const abi.Hooks) Outcome
         'm' => flags.flag_macros(options),
         'n' => flags.flag_n(options, cursor),
         'N' => values.value_cores(options, cursor),
-        'P', 'p' => values.value_p(options, cursor, hooks),
+        'P', 'p' => values.value_p(options, cursor),
         'q' => flags.flag_quiet(options, cursor),
         'r' => values.value_r(options, cursor),
         's' => values.value_s(options, cursor),

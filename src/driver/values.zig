@@ -23,6 +23,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const abi = @import("abi.zig");
+const config = @import("config.zig");
 const cpp = @import("cpp.zig");
 const options_mod = @import("options.zig");
 const parse = @import("parse.zig");
@@ -165,9 +166,8 @@ pub fn set_thread_count(count: c_int) void {
 }
 
 /// `-pre*`, `-prune*`, `-python*`/`-Python*`, `-pat*`, `-pe*`.
-pub fn value_p(options: *Options, cursor: *Cursor, hooks: *const abi.Hooks) Outcome {
+pub fn value_p(options: *Options, cursor: *Cursor) Outcome {
     assert(@intFromPtr(options) != 0);
-    assert(@intFromPtr(hooks.set_base) != 0);
     const argument = cursor.option();
     if (parse.has_prefix(argument, "-pre", 4)) {
         options.preserve = true;
@@ -192,7 +192,7 @@ pub fn value_p(options: *Options, cursor: *Cursor, hooks: *const abi.Hooks) Outc
         cursor.skip_value();
         if (options.view) {
             options.p_debug = 5;
-            _ = hooks.set_base();
+            _ = config.set_base();
         }
         return .next;
     }

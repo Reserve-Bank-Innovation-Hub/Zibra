@@ -24,6 +24,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const abi = @import("abi.zig");
 const cpp = @import("cpp.zig");
+const typedefs = @import("typedefs.zig");
 const lex = @import("zibra_lex");
 
 /// `struct Prim` as `cobra_prim.h` declares it; `zibra_pattern.abi.prim` is
@@ -44,7 +45,7 @@ pub fn get_work(cid: c_int) [*c]u8 {
 }
 
 /// One worker's file loop: every name it is handed, then its typedef pass.
-pub fn one_core(arg: ?*anyopaque) ?*anyopaque {
+pub fn one_core(arg: ?*anyopaque) callconv(.c) ?*anyopaque {
     assert(arg != null);
     const worker: [*c]c_int = @ptrCast(@alignCast(arg));
     const cid = worker.*;
@@ -60,12 +61,12 @@ pub fn one_core(arg: ?*anyopaque) ?*anyopaque {
         // the ones it started with.
         abi.Preproc[@intCast(cid)] = words;
     }
-    if (abi.handle_typedefs != 0) abi.typedefs(cid);
+    if (abi.handle_typedefs != 0) typedefs.typedefs(cid);
     return null;
 }
 
 /// Gives worker `cid`'s tokens sequence numbers starting at its pass base.
-pub fn renumber(arg: ?*anyopaque) ?*anyopaque {
+pub fn renumber(arg: ?*anyopaque) callconv(.c) ?*anyopaque {
     assert(arg != null);
     const index: [*c]c_int = @ptrCast(@alignCast(arg));
     const cid = index.*;
@@ -187,5 +188,90 @@ fn trim_line_end(buffer: *[line_max]u8) void {
 pub fn clear_file_list() void {
     if (abi.recursive != null and abi.file_list != null) {
         _ = abi.unlink(abi.file_list);
+    }
+}
+
+/// `static short` high-water marks for the three per-core tables.
+var t_idmax: c_short = 0;
+var passmax: c_short = 0;
+var premax: c_short = 0;
+
+/// `ini_par`: (re)allocate the thread ids, the pass records and the `Pre`
+/// table when `Ncore` grew past their current length.
+pub fn ini_par() void {
+    assert(abi.Ncore >= 1);
+    assert(abi.N_max >= abi.Ncore);
+    if (abi.t_id == null or abi.Ncore > t_idmax) {
+        abi.t_id = @ptrCast(@alignCast(abi.emalloc(
+            @as(usize, @intCast(abi.Ncore)) * @sizeOf(abi.pthread_t),
+            23,
+        ).?));
+        if (abi.Ncore > t_idmax) t_idmax = @intCast(abi.Ncore);
+    }
+    if (abi.pass_arg == null or abi.Ncore > passmax) {
+        abi.pass_arg = @ptrCast(@alignCast(abi.emalloc(
+            @as(usize, @intCast(abi.Ncore)) * @sizeOf(abi.Pass),
+            24,
+        ).?));
+        if (abi.Ncore > passmax) passmax = @intCast(abi.Ncore);
+    }
+    if (lex.engine.pre == null or abi.Ncore > premax) {
+        lex.engine.pre = @ptrCast(@alignCast(abi.emalloc(
+            @as(usize, @intCast(abi.Ncore)) * @sizeOf(lex.engine.Pre),
+            25,
+        ).?));
+        if (abi.Ncore > premax) premax = @intCast(abi.Ncore);
+    }
+}
+
+/// `par_scan`: read the files on `Ncore` workers, then renumber their streams.
+pub fn par_scan() void {
+    assert(abi.Ncore >= 1);
+    ini_par();
+    if (abi.verbose > 1) _ = abi.printf("parse\n");
+    var index: c_int = 0;
+    while (index < abi.Ncore) : (index += 1) {
+        const slot: usize = @intCast(index);
+        abi.pass_arg[slot].who = index;
+        abi.start_timer(index);
+        _ = abi.pthread_create(
+            &abi.t_id[slot],
+            null,
+            one_core,
+            @ptrCast(&abi.pass_arg[slot].who),
+        );
+    }
+    index = 0;
+    while (index < abi.Ncore) : (index += 1) {
+        _ = abi.pthread_join(abi.t_id[@intCast(index)], null);
+        abi.stop_timer(index, 0, "E");
+    }
+    if (abi.verbose > 1) _ = abi.printf("renumber\n");
+    var sequence: c_int = 0;
+    index = 0;
+    while (index < abi.Ncore) : (index += 1) {
+        if (abi.verbose > 1) _ = abi.printf("%d\t%d\n", index, sequence);
+        abi.pass_arg[@intCast(index)].start_nr = sequence;
+        const worker = lex.engine.at(index);
+        if (worker.lex_plst != null) {
+            const last: *Prim = @ptrCast(@alignCast(worker.lex_plst));
+            sequence += last.seq + 1;
+        }
+    }
+    if (abi.verbose > 1) _ = abi.printf("total:\t%d\n", sequence);
+    index = 1;
+    while (index < abi.Ncore) : (index += 1) {
+        const slot: usize = @intCast(index);
+        abi.pass_arg[slot].who = index;
+        _ = abi.pthread_create(
+            &abi.t_id[slot],
+            null,
+            renumber,
+            @ptrCast(&abi.pass_arg[slot].who),
+        );
+    }
+    index = 1;
+    while (index < abi.Ncore) : (index += 1) {
+        _ = abi.pthread_join(abi.t_id[@intCast(index)], null);
     }
 }

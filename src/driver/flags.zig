@@ -15,6 +15,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const abi = @import("abi.zig");
+const config = @import("config.zig");
 const cpp = @import("cpp.zig");
 const options_mod = @import("options.zig");
 const parse = @import("parse.zig");
@@ -120,11 +121,9 @@ pub fn flag_list(options: *Options, cursor: *const Cursor) Outcome {
 
 /// `-l`'s body: locate the installation, then list its checks. Returns 0
 /// either way, as the C does.
-pub fn run_list_checkers(hooks: *const abi.Hooks) c_int {
-    assert(@intFromPtr(hooks.set_base) != 0);
-    assert(@intFromPtr(hooks.list_checkers) != 0);
-    if (hooks.set_base() != 0) {
-        hooks.list_checkers();
+pub fn run_list_checkers() c_int {
+    if (config.set_base() != 0) {
+        config.list_checkers();
     } else {
         _ = abi.fprintf(abi.stderr, "error: check tool configuration\n");
     }

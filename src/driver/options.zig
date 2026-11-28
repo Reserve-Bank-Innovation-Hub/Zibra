@@ -10,7 +10,7 @@
 //! engine's globals after *every* option. That makes the globals live at every
 //! point where the C could observe them (a usage screen mid-parse reads
 //! `-nocpp` and the stream limits; `-l` and `-p -view` call into the
-//! installation through `Hooks`), without letting twenty handlers write fifty
+//! installation through `config`), without letting twenty handlers write fifty
 //! globals directly.
 //!
 //! Two spelling rules are contracts and are kept literally:
@@ -21,8 +21,8 @@
 //!   * the C's first-match order, because `-pre` is tested before `-prune` and
 //!     `-java` before `-json`.
 //!
-//! `goto cwe_mode` becomes `Result.cwe_mode`: the translated main is re-entered
-//! at the C's label, with the option's hyphen removed in place exactly as
+//! `goto cwe_mode` becomes `Result.cwe_mode`: `main_body.run` starts at the
+//! C's label, with the option's hyphen removed in place exactly as
 //! `argv[1]++` did. `check_argc` becomes `missing`, which prints the same
 //! diagnostic and returns the same usage. Nothing allocates except the C's own
 //! `-D`/`-I`/`-U` accumulation and the `--` backend string.

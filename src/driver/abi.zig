@@ -20,15 +20,10 @@
 //!     token stream, `cobra_lex.c`'s `line`/`c_lex`, the output unit's flags).
 //!     Those are borrowed: the driver calls them exactly where the C did.
 //!
-//! Nothing here allocates, imports another unit or has logic: it is
-//! declarations plus the `Hooks` record that carries the few still-translated
-//! `cobra_prep.c` functions the driver calls (`set_base`, `list_checkers`,
-//! `do_configure`). The engine record types (`Prim`, `Pre`) are named by the
-//! module that walks them (`files.zig`, `process.zig`), not here, so this file
-//! can be compiled on its own by `src/driver_test.zig`.
-//! They are function pointers rather than `extern` calls because those
-//! functions stay internal to the translated unit, so exporting them would
-//! widen a symbol set for no reason.
+//! Nothing here allocates or has logic: it is declarations only. The engine
+//! record types (`Prim`, `Pre`, `Files`) are named by the module that walks
+//! them, not here, so this file can be compiled on its own by
+//! `src/driver_test.zig`.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -48,30 +43,9 @@ pub const ArgList = extern struct {
     nxt: [*c]ArgList,
 };
 
-/// The translated `cobra_prep.c` functions the driver still calls. Each is a
-/// `callconv(.c)` function in the translated unit; `tools/patch_prep.zig`
-/// builds this record inside that unit so no symbol has to be exported.
-pub const Hooks = struct {
-    /// `set_base`: locates the installation through `~/.cobra`.
-    set_base: *const fn () callconv(.c) c_int,
-    /// `list_checkers`: prints the predefined `-f` checks.
-    list_checkers: *const fn () callconv(.c) void,
-    /// `do_configure`: records the installation directory.
-    do_configure: *const fn ([*c]const u8) callconv(.c) c_int,
-    /// The rest of the translated main: it takes the remaining `argc`/`argv`
-    /// and the state number to enter.
-    continue_main: Continuation,
-};
-
-/// Signature of the translated main's post-option body: the remaining
-/// `argc`/`argv`, and the state to enter (`148` is "options done", `139` is
-/// Cobra's `goto cwe_mode` target).
-pub const Continuation = *const fn (c_int, [*c][*c]u8, c_int) callconv(.c) c_int;
-
-/// State number of the translated body just after the option loop.
-pub const continue_after_options: c_int = 148;
-/// State number of Cobra's `cwe_mode:` label, reached by `goto` from `-cwe`.
-pub const continue_cwe_mode: c_int = 139;
+/// The translated `cobra_prep.c` functions the driver still calls are
+/// `extern` declarations below or module-local; no function pointer record is
+/// needed any more.
 
 // --- option state owned by the driver -------------------------------------
 
@@ -147,6 +121,16 @@ pub extern var C_BASE: [*c]u8;
 pub extern var C_TMP: [*c]u8;
 /// `-var` assignments; `set_par` owns the list.
 pub extern var cl_var: [*c]ArgList;
+/// The standalone `cwe` checker's gathered arguments.
+pub extern var cwe_args: [*c]u8;
+/// Set when `main` falls back to reading stdin (no file arguments).
+pub extern var read_stdin: c_int;
+/// Set by `strip_comments_and_renumber` when a `@suppress` tag is seen.
+pub extern var has_suppress_tags: c_int;
+/// Files recorded by `remember`, a diagnostic counter.
+pub extern var Nfiles: c_int;
+/// The worker threads `ini_par` starts.
+pub extern var t_id: [*c]pthread_t;
 
 // --- flags other units define ---------------------------------------------
 
@@ -165,31 +149,54 @@ pub extern var count: c_int;
 
 // --- libc ----------------------------------------------------------------
 
-/// The two standard streams, as `FILE *`.
+/// The three standard streams, as `FILE *`.
+pub extern var stdin: ?*anyopaque;
 pub extern var stdout: ?*anyopaque;
 pub extern var stderr: ?*anyopaque;
 
 pub extern fn emalloc(size: usize, caller: c_int) ?*anyopaque;
+/// `hmalloc(size, cid, caller)`: per-worker blocks from the engine's heap.
+pub extern fn hmalloc(size: usize, cid: c_int, caller: c_int) ?*anyopaque;
+/// The engine's `efree`: a no-op for the C's `free`, exactly as the
+/// translated unit binds it.
+pub extern fn efree(block: ?*anyopaque) void;
 pub extern fn printf(format: [*c]const u8, ...) c_int;
 pub extern fn fputs(text: [*c]const u8, stream: ?*anyopaque) c_int;
 pub extern fn fprintf(stream: ?*anyopaque, format: [*c]const u8, ...) c_int;
+pub extern fn perror(text: [*c]const u8) void;
 pub extern fn sprintf(buffer: [*c]u8, format: [*c]const u8, ...) c_int;
 pub extern fn snprintf(buffer: [*c]u8, size: usize, format: [*c]const u8, ...) c_int;
 pub extern fn strlen(text: [*c]const u8) usize;
 pub extern fn strcpy(destination: [*c]u8, source: [*c]const u8) [*c]u8;
 pub extern fn strcmp(left: [*c]const u8, right: [*c]const u8) c_int;
 pub extern fn strncmp(left: [*c]const u8, right: [*c]const u8, n: usize) c_int;
+pub extern fn strcasecmp(left: [*c]const u8, right: [*c]const u8) c_int;
 pub extern fn strchr(text: [*c]const u8, symbol: c_int) [*c]u8;
 pub extern fn strrchr(text: [*c]const u8, symbol: c_int) [*c]u8;
 pub extern fn strstr(haystack: [*c]const u8, needle: [*c]const u8) [*c]u8;
 pub extern fn atoi(text: [*c]const u8) c_int;
+pub extern fn isalpha(symbol: c_int) c_int;
+pub extern fn isdigit(symbol: c_int) c_int;
+pub extern fn getenv(name: [*c]const u8) [*c]u8;
+pub extern fn umask(mask: c_uint) c_uint;
 pub extern fn fopen(path: [*c]const u8, mode: [*c]const u8) ?*anyopaque;
 pub extern fn fgets(buffer: [*c]u8, size: c_int, file: ?*anyopaque) [*c]u8;
 pub extern fn fclose(file: ?*anyopaque) c_int;
 pub extern fn mkstemp(template: [*c]u8) c_int;
+pub extern fn open(path: [*c]const u8, flags: c_int, ...) c_int;
 pub extern fn close(descriptor: c_int) c_int;
 pub extern fn system(command: [*c]const u8) c_int;
 pub extern fn unlink(path: [*c]const u8) c_int;
+/// `pthread_t` as the target's C type: one pointer on the platforms the
+/// engine builds for.
+pub const pthread_t = ?*anyopaque;
+pub extern fn pthread_create(
+    thread: [*c]pthread_t,
+    attributes: ?*const anyopaque,
+    start: ?*const fn (?*anyopaque) callconv(.c) ?*anyopaque,
+    argument: ?*anyopaque,
+) c_int;
+pub extern fn pthread_join(thread: pthread_t, value: [*c]?*anyopaque) c_int;
 /// libc `exit`, so buffered stdout is flushed exactly as the C flushed it.
 pub extern fn exit(status: c_int) noreturn;
 
@@ -201,13 +208,22 @@ pub extern fn add_file(name: [*c]u8, cid: c_int, line_zero: c_int) c_int;
 pub extern fn rem_file(name: [*c]u8, cid: c_int) void;
 /// Hands out the next file name for worker `cid`; `cobra_prim.c`.
 pub extern fn get_file(cid: c_int) [*c]u8;
-/// Calibrates a worker's typedef table; `cobra_prep.c` keeps the body, but it
-/// is reached from the hand-written worker loop, so it is exported.
-pub extern fn typedefs(cid: c_int) void;
 pub extern fn do_lock(cid: c_int, caller: c_int) void;
 pub extern fn do_unlock(cid: c_int, caller: c_int) void;
 pub extern fn start_timer(cid: c_int) void;
 pub extern fn stop_timer(cid: c_int, print: c_int, tag: [*c]const u8) void;
+/// The library's command loop; `cobra_prep.c` calls it at the end of `main`.
+pub extern fn cobra_main() void;
+/// Engine setup the C performs once between the options and the file loop.
+pub extern fn prep_pre() void;
+pub extern fn ini_timers() void;
+pub extern fn ini_lock() void;
+pub extern fn clr_files() void;
+pub extern fn json_import(path: [*c]const u8, slot: c_int) void;
+/// The post-read passes: bracket checks, comments, typedef names.
+pub extern fn post_process(full: c_int) void;
+pub extern fn recycle_token(first: ?*anyopaque, last: ?*anyopaque) void;
+pub extern fn remember(name: [*c]const u8, imbalance: c_int, cid: c_int) void;
 /// The lexer's per-file entry points, exported by `zibra_lex`.
 pub extern fn line(cid: c_int) void;
 pub extern fn add_eof(cid: c_int) void;
