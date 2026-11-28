@@ -11,3 +11,9 @@ or full Tiger Style compliance from sampled tests or formatting checks alone.
 
 Retain Cobra and other third-party notices. Original Zibra contributions use
 Apache-2.0 as described in [LICENSING.md](LICENSING.md).
+
+Host memory is shared and limited (22 GiB). Helper and generator scripts must
+stream output instead of accumulating unbounded lists, cap their item counts,
+and fail loudly when a bound is hit; check `free -g` before a heavy build and
+run only one `zig build test*` at a time. An unbounded helper reaching 17 GiB
+RSS already caused OOM kills of the session server.
