@@ -193,9 +193,16 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
     `zibra-duplicates`: 5 hand-written engine symbols, 0 generated). `duplicates`'
     patch-printing branch is not covered by any corpus that does not crash the C; the
     guards are transcribed and compared in both directions. `docs/apps.md`
-  - Still translated among the checkers: `scope_check`, `json_convert`, `find_taint` + 2
-    units (three-unit hash tables) and `cwe` + 10 `cwe_*` units (pthreads, shared `c_util`
-    tables); reasons per program in `docs/apps.md` §6. Eight of them are hand-written now and link the same engine modules as
+  - Auxiliary checkers, part 3: merged in `f3e3ce89` — `scope_check` (one ascending
+    bucket walk instead of one pthread per core, tables as fixed arrays; 18/18 corpus, 5/5
+    edge, 8 mode cases identical) and `json_convert` (a pure-libc program with its own
+    main that allocates once at start-up; 10 fixture cases identical) are hand-written.
+    A false assertion in `token.rewind` (`prim.prv == null`) was found by `scope_check`
+    and removed, since preprocessing can leave a token with a predecessor.
+  - Still translated among the checkers: `find_taint` + `find_taint_tbl` +
+    `find_taint_cfg` (2,338 C lines) and `cwe` + 10 `cwe_*` units (3,178 C lines, shared
+    `c_util` tables) — 5 of 39 generated units, 6,206 of 8,892 C lines. Reasons and the
+    planned port are in `docs/apps.md` §6. Eight of them are hand-written now and link the same engine modules as
     `zibra` (`docs/apps.md` keeps the per-checker table, the differential method and
     what is left).
   - `tok2txt` is now single-owner (`src/parse/tree.zig`); `hash2_cum`/`hash3` moved into
