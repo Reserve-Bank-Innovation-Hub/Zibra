@@ -17,8 +17,14 @@ const tree = @import("tree.zig");
 
 /// Report an unexpected token. `expected` is the token number the grammar
 /// wanted, or 0 when the caller has no single expected token.
+///
+/// The grammar has no `error` rule, so Bison aborts after one syntax error:
+/// a second report would print the message twice and count it twice in
+/// `sep[0].T_stop`, which `prep_prog` prints. The first report therefore wins
+/// and later ones are dropped while the parse unwinds.
 pub fn unexpected(expected: c_int) void {
     assert(expected >= 0);
+    if (c.parse_failed) return;
     c.xxnerrs += 1;
     syntax_error();
 }

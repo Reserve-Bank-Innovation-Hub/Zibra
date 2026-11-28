@@ -29,25 +29,31 @@ pub fn parse_stmnt(p: *Parser) Lexptr {
     if (p.at(c.NAME) and p.peek() == ':') {
         const name = p.expect(c.NAME);
         _ = p.expect(':');
+        if (p.stopped()) return null;
         const stmt = parse_stmnt(p);
         c.v_cnt += 1;
         tree.mk_lab(name, stmt);
         return stmt;
     }
     const stmt = b_stmnt.parse_b_stmnt(p);
+    if (p.stopped()) return stmt;
     _ = p.expect(';');
     return stmt;
 }
 
 /// `FOR '(' NAME IN NAME ')' c_prog`.
 fn parse_for(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     _ = p.expect(c.FOR);
     _ = p.expect('(');
     const name = p.expect(c.NAME);
     _ = p.expect(c.IN);
     const array = p.expect(c.NAME);
     _ = p.expect(')');
+    if (p.stopped()) return null;
     const body = block.parse_c_prog(p);
+    if (p.stopped()) return null;
     c.n_blocks += 1;
     c.v_cnt += 1;
     c.a_cnt += 1;
@@ -58,6 +64,8 @@ fn parse_for(p: *Parser) Lexptr {
 
 /// `FOREACH opt_type '(' NAME IN NAME ')' c_prog`.
 fn parse_foreach(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     _ = p.expect(c.FOREACH);
     var opt_type: Lexptr = null;
     if (p.at(c.NAME)) opt_type = p.expect(c.NAME);
@@ -66,7 +74,9 @@ fn parse_foreach(p: *Parser) Lexptr {
     _ = p.expect(c.IN);
     const set = p.expect(c.NAME);
     _ = p.expect(')');
+    if (p.stopped()) return null;
     const body = block.parse_c_prog(p);
+    if (p.stopped()) return null;
     c.n_blocks += 1;
     c.v_cnt += 1;
     tree.set_break();

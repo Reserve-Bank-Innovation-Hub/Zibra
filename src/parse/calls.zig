@@ -23,6 +23,7 @@ pub const Lexptr = c.Lexptr;
 /// and the actuals are its children.
 pub fn parse_call(p: *Parser) Lexptr {
     assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const name = p.expect(c.NAME);
     _ = p.expect('(');
     const actuals = parse_actuals(p);
@@ -33,6 +34,7 @@ pub fn parse_call(p: *Parser) Lexptr {
 /// `actuals`: empty when the next token is `)`, otherwise an `e_list`.
 pub fn parse_actuals(p: *Parser) Lexptr {
     assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     if (p.at(')')) return null;
     return expression.parse_e_list(p);
 }
@@ -41,8 +43,10 @@ pub fn parse_actuals(p: *Parser) Lexptr {
 /// grammar allows. Each pair becomes an `ARG` node.
 pub fn parse_args(p: *Parser) Lexptr {
     assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     var args = expression.parse_expr(p, 0);
     while (state.starts_primary(p.tok)) {
+        if (p.stopped()) break;
         const rhs = expression.parse_expr(p, 0);
         args = tree.new_lex(c.ARG, args, rhs);
     }
@@ -53,9 +57,11 @@ pub fn parse_args(p: *Parser) Lexptr {
 /// name list. The comma token becomes the list node.
 pub fn parse_params(p: *Parser) Lexptr {
     assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     if (p.at(')')) return null;
     var params = p.expect(c.NAME);
     while (p.at(',')) {
+        if (p.stopped()) break;
         const comma = p.expect(',');
         const name = p.expect(c.NAME);
         comma.*.lft = params;

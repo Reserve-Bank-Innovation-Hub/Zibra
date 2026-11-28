@@ -46,8 +46,12 @@ const unary_prec: u8 = 13;
 
 pub fn parse_expr(p: *Parser, min_prec: u8) Lexptr {
     assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     var lhs = parse_unary(p);
     while (true) {
+        // A syntax error ends the parse; without this the loop would consume
+        // no token and re-read the same one forever.
+        if (p.stopped()) break;
         const info = bin_info(p.tok) orelse break;
         if (info.prec < min_prec) break;
         const tp = p.tok;
@@ -63,6 +67,8 @@ pub fn parse_expr(p: *Parser, min_prec: u8) Lexptr {
 }
 
 fn parse_unary(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const tp = p.tok;
     if (tp == '!' or tp == '-' or tp == '~' or tp == '^') {
         const op = p.lval;
@@ -77,8 +83,10 @@ fn parse_unary(p: *Parser) Lexptr {
 
 pub fn parse_e_list(p: *Parser) Lexptr {
     assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     var list = parse_expr(p, 0);
     while (p.at(',')) {
+        if (p.stopped()) break;
         const comma = p.expect(',');
         const rhs = parse_expr(p, 0);
         comma.*.lft = list;
@@ -91,6 +99,7 @@ pub fn parse_e_list(p: *Parser) Lexptr {
 /// `optcond`: empty, `WITH '(' expr ')'`, or `WITH STRING`.
 pub fn parse_opt_cond(p: *Parser) Lexptr {
     assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     if (!p.at(c.WITH)) return null;
     p.advance();
     if (p.at('(')) {
@@ -111,6 +120,7 @@ pub fn parse_opt_cond(p: *Parser) Lexptr {
 /// `n_or_s`: `NAME` or `STRING`.
 pub fn parse_n_or_s(p: *Parser) Lexptr {
     assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     if (p.at(c.NAME) or p.at(c.STRING)) {
         const node = p.lval;
         p.advance();

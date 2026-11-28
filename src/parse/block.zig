@@ -23,10 +23,27 @@ pub const Lexptr = c.Lexptr;
 /// `c_prog: '{' prog '}'`.
 pub fn parse_c_prog(p: *Parser) Lexptr {
     assert(@intFromPtr(p) != 0);
+    return parse_block(p, false);
+}
+
+/// The whole inline program: `all: c_prog`. The closing `}` is not followed by
+/// a lookahead, because the C `all` action returns before Bison asks for one.
+pub fn parse_top_block(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    return parse_block(p, true);
+}
+
+fn parse_block(p: *Parser, is_top: bool) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     _ = p.expect('{');
     if (c.parse_failed or p.failed) return null;
     const prog = parse_prog(p);
     if (c.parse_failed or p.failed) return prog;
+    if (is_top and p.at('}')) {
+        p.finish();
+        return prog;
+    }
     _ = p.expect('}');
     return prog;
 }
@@ -34,6 +51,7 @@ pub fn parse_c_prog(p: *Parser) Lexptr {
 /// `prog: stmnt | stmnt prog`.
 pub fn parse_prog(p: *Parser) Lexptr {
     assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const first = statement.parse_stmnt(p);
     // The hand-written parser has no error-recovery productions. Stop at the
     // first error instead of recursing on the same token forever.
@@ -51,6 +69,7 @@ pub fn parse_prog(p: *Parser) Lexptr {
 /// `optelse: empty | ELSE c_prog | ELSE cmpnd_stmnt`.
 pub fn parse_opt_else(p: *Parser) Lexptr {
     assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     if (!p.at(c.ELSE)) return null;
     const els = p.expect(c.ELSE);
     if (p.at('{')) {
@@ -68,6 +87,7 @@ pub fn parse_opt_else(p: *Parser) Lexptr {
 /// `cmpnd_stmnt: IF '(' expr ')' c_prog optelse | WHILE '(' expr ')' c_prog`.
 pub fn parse_cmpnd_stmnt(p: *Parser) Lexptr {
     assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     if (p.at(c.IF)) {
         const if_tok = p.expect(c.IF);
         _ = p.expect('(');

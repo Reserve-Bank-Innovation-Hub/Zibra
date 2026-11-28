@@ -1,0 +1,74 @@
+# nm -g --defined-only <exe> | awk '{print $3, $2}' | sort
+# before: the worktree at HEAD (generated parser linked)
+# after:  the same commit with zibra_parse linked
+
+## diff before after
+3a4
+> a_cnt B
+24a26
+> b_free B
+25a28
+> block B
+28a32,33
+> break_nm B
+> break_out B
+34a40
+> c_free B
+71a78
+> cstack B
+149a157
+> functions B
+168a177
+> has_lock B
+175a185
+> in_fct_def B
+214a225
+> lab_lst B
+240a252
+> my_tree B
+242a255
+> n_blocks B
+243a257
+> nest B
+254a269
+> none B
+276a292
+> pfd B
+277a294
+> p_lnr D
+308a326
+> p_seq D
+331a350
+> p_tree B
+385a405
+> sep B
+467a488
+> t_stop B
+478a500
+> v_cnt B
+480a503
+> v_free B
+483a507
+> v_names B
+
+## counts
+before=508 after=532 added=24 removed=0
+
+## the 17 C entry symbols after the link
+Cdepth B
+derive_string T
+eval_prog T
+exec_prog T
+has_stop T
+prep_prog T
+reset_int T
+rm_var T
+set_string_type T
+slice_set T
+stop_threads T
+what_type T
+xxchar B
+xxdebug B
+xxlval B
+xxnerrs B
+xxparse T

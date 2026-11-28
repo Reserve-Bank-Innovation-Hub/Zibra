@@ -53,8 +53,8 @@ pub fn parse_b_stmnt(p: *Parser) Lexptr {
         c.PUTS => return parse_puts(p),
         c.GETS => return parse_gets(p),
         c.CLOSE => return parse_close(p),
-        c.UNLINK => return parse_one_expr(p),
-        c.EXEC => return parse_one_expr(p),
+        c.UNLINK => return parse_expr_stmnt(p),
+        c.EXEC => return parse_expr_stmnt(p),
         c.RETURN => return parse_return(p),
         c.BREAK, c.CONTINUE, c.NEXT_T, c.STOP => return parse_bare(p),
         else => {
@@ -65,6 +65,8 @@ pub fn parse_b_stmnt(p: *Parser) Lexptr {
 }
 
 fn parse_assign_or_incr(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const lhs = lvalue.parse_p_lhs(p);
     if (p.at('=')) {
         const eq = p.expect('=');
@@ -96,6 +98,8 @@ fn parse_assign_or_incr(p: *Parser) Lexptr {
 }
 
 fn parse_assert(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.expect(c.ASSERT);
     _ = p.expect('(');
     const e = expression.parse_expr(p, 0);
@@ -105,6 +109,8 @@ fn parse_assert(p: *Parser) Lexptr {
 }
 
 fn parse_src_ln(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     _ = p.expect('(');
@@ -120,6 +126,8 @@ fn parse_src_ln(p: *Parser) Lexptr {
 }
 
 fn parse_goto(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.expect(c.GOTO);
     const name = p.expect(c.NAME);
     node.*.lft = name;
@@ -127,12 +135,16 @@ fn parse_goto(p: *Parser) Lexptr {
 }
 
 fn parse_print(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.expect(c.PRINT);
     node.*.lft = calls.parse_args(p);
     return node;
 }
 
 fn parse_unset(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.expect(c.UNSET);
     const name = p.expect(c.NAME);
     if (p.at('[')) {
@@ -148,6 +160,8 @@ fn parse_unset(p: *Parser) Lexptr {
 }
 
 fn parse_list2_set(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.expect(c.LIST2SET);
     _ = p.expect('(');
     const e = expression.parse_expr(p, 0);
@@ -160,6 +174,8 @@ fn parse_list2_set(p: *Parser) Lexptr {
 }
 
 fn parse_no_args(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     _ = p.expect('(');
@@ -168,6 +184,8 @@ fn parse_no_args(p: *Parser) Lexptr {
 }
 
 fn parse_two_args(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     _ = p.expect('(');
@@ -181,6 +199,8 @@ fn parse_two_args(p: *Parser) Lexptr {
 }
 
 fn parse_a_unify(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.expect(c.A_UNIFY);
     _ = p.expect('(');
     if (p.at(')')) {
@@ -215,6 +235,8 @@ fn parse_a_unify(p: *Parser) Lexptr {
 }
 
 fn parse_add_del_pattern(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     _ = p.expect('(');
@@ -229,7 +251,20 @@ fn parse_add_del_pattern(p: *Parser) Lexptr {
     return node;
 }
 
+/// `UNLINK expr` and `EXEC expr`: the expression follows the keyword with no
+/// parentheses (unlike `RELEASE_EL '(' expr ')'`).
+fn parse_expr_stmnt(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
+    const node = p.lval;
+    p.advance();
+    node.*.lft = expression.parse_expr(p, 0);
+    return node;
+}
+
 fn parse_one_expr(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     _ = p.expect('(');
@@ -240,6 +275,8 @@ fn parse_one_expr(p: *Parser) Lexptr {
 }
 
 fn parse_one_name(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     _ = p.expect('(');
@@ -250,6 +287,8 @@ fn parse_one_name(p: *Parser) Lexptr {
 }
 
 fn parse_name_expr(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     _ = p.expect('(');
@@ -263,6 +302,8 @@ fn parse_name_expr(p: *Parser) Lexptr {
 }
 
 fn parse_puts(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.expect(c.PUTS);
     const name = p.expect(c.NAME);
     const args = calls.parse_args(p);
@@ -272,6 +313,8 @@ fn parse_puts(p: *Parser) Lexptr {
 }
 
 fn parse_gets(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.expect(c.GETS);
     const a = p.expect(c.NAME);
     const b = p.expect(c.NAME);
@@ -281,6 +324,8 @@ fn parse_gets(p: *Parser) Lexptr {
 }
 
 fn parse_close(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.expect(c.CLOSE);
     const name = p.expect(c.NAME);
     node.*.rgt = name;
@@ -288,6 +333,8 @@ fn parse_close(p: *Parser) Lexptr {
 }
 
 fn parse_return(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.expect(c.RETURN);
     if (state.starts_primary(p.tok)) {
         node.*.lft = expression.parse_expr(p, 0);
@@ -296,6 +343,8 @@ fn parse_return(p: *Parser) Lexptr {
 }
 
 fn parse_bare(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     return node;

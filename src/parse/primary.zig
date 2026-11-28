@@ -25,6 +25,7 @@ pub const Lexptr = c.Lexptr;
 /// Dispatch on the first token of a primary expression.
 pub fn parse_primary(p: *Parser) Lexptr {
     assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const tp = p.tok;
     switch (tp) {
         '(' => return parse_paren(p),
@@ -61,6 +62,8 @@ pub fn parse_primary(p: *Parser) Lexptr {
 }
 
 fn parse_paren(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     _ = p.expect('(');
     const inner = expression.parse_expr(p, 0);
     _ = p.expect(')');
@@ -68,6 +71,8 @@ fn parse_paren(p: *Parser) Lexptr {
 }
 
 fn parse_string_literal(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     lexer.fixstr(node);
@@ -75,6 +80,8 @@ fn parse_string_literal(p: *Parser) Lexptr {
 }
 
 fn parse_name_primary(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     if (p.peek() == '(') return calls.parse_call(p);
     const base = lvalue.parse_b_name(p);
     if (base == null) return null;
@@ -91,6 +98,8 @@ fn parse_name_primary(p: *Parser) Lexptr {
 }
 
 fn parse_cp_pset(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     _ = p.expect('(');
@@ -103,6 +112,8 @@ fn parse_cp_pset(p: *Parser) Lexptr {
 }
 
 fn parse_hash(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     _ = p.expect('(');
@@ -113,6 +124,8 @@ fn parse_hash(p: *Parser) Lexptr {
 }
 
 fn parse_hash_array(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     _ = p.expect('(');
@@ -126,6 +139,8 @@ fn parse_hash_array(p: *Parser) Lexptr {
 }
 
 fn parse_is_pattern(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     _ = p.expect('(');
@@ -136,6 +151,8 @@ fn parse_is_pattern(p: *Parser) Lexptr {
 }
 
 fn parse_substr(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     _ = p.expect('(');
@@ -151,6 +168,8 @@ fn parse_substr(p: *Parser) Lexptr {
 }
 
 fn parse_open(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     const e = expression.parse_expr(p, 0);
@@ -161,6 +180,8 @@ fn parse_open(p: *Parser) Lexptr {
 }
 
 fn parse_split(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     _ = p.expect('(');
@@ -186,6 +207,8 @@ fn parse_split(p: *Parser) Lexptr {
 }
 
 fn parse_gsub(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     _ = p.expect('(');
@@ -201,6 +224,8 @@ fn parse_gsub(p: *Parser) Lexptr {
 }
 
 fn parse_str_str(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     _ = p.expect('(');
@@ -215,6 +240,8 @@ fn parse_str_str(p: *Parser) Lexptr {
 }
 
 fn parse_str_cmp(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     _ = p.expect('(');
@@ -228,6 +255,8 @@ fn parse_str_cmp(p: *Parser) Lexptr {
 }
 
 fn parse_one_arg(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     _ = p.expect('(');
@@ -238,6 +267,8 @@ fn parse_one_arg(p: *Parser) Lexptr {
 }
 
 fn parse_one_name(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     _ = p.expect('(');
@@ -248,6 +279,8 @@ fn parse_one_name(p: *Parser) Lexptr {
 }
 
 fn parse_obtain_el(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     _ = p.expect('(');
@@ -256,6 +289,8 @@ fn parse_obtain_el(p: *Parser) Lexptr {
 }
 
 fn parse_size(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     _ = p.expect('(');
@@ -266,6 +301,8 @@ fn parse_size(p: *Parser) Lexptr {
 }
 
 fn parse_sum(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     _ = p.expect('(');
@@ -276,6 +313,8 @@ fn parse_sum(p: *Parser) Lexptr {
 }
 
 fn parse_retrieve(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     _ = p.expect('(');
@@ -289,6 +328,8 @@ fn parse_retrieve(p: *Parser) Lexptr {
 }
 
 fn parse_re_match(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     _ = p.expect('(');
@@ -310,6 +351,8 @@ fn parse_re_match(p: *Parser) Lexptr {
 }
 
 fn parse_disambiguate(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     _ = p.expect('(');
@@ -320,6 +363,8 @@ fn parse_disambiguate(p: *Parser) Lexptr {
 }
 
 fn parse_at(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     if (p.at(c.NAME) or p.at(c.TYP)) {
@@ -333,6 +378,8 @@ fn parse_at(p: *Parser) Lexptr {
 }
 
 fn parse_hash_name(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     const name = p.expect(c.NAME);
@@ -341,6 +388,8 @@ fn parse_hash_name(p: *Parser) Lexptr {
 }
 
 fn parse_bare(p: *Parser) Lexptr {
+    assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const node = p.lval;
     p.advance();
     return node;

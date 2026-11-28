@@ -1,0 +1,42 @@
+# Inline-program corpus, linked candidate vs last unlinked build vs pinned C
+# command: zig run tools/parse_link_diff.zig -- /tmp/opencode/p4/zibra-linked /tmp/opencode/p4/zibra-baseline /tmp/opencode/p4/cobra-reference docs/evidence/parse-link-corpus.txt
+FAIL [all_differ] %{ print hash(\"abc\") \"\\n\"; Stop; %}
+FAIL [all_differ] %{ print .5; Stop; %}
+SUMMARY cases=170 passed=168 failed=2
+
+# Same corpus with the token trace enabled (-d, PARSE_LINK_EXTRA=-d)
+FAIL [all_differ] %{ print hash(\"abc\") \"\\n\"; Stop; %}
+FAIL [all_differ] %{ print .5; Stop; %}
+SUMMARY cases=170 passed=168 failed=2
+
+# Shipped rule programs (docs/evidence/parse-link-rule-diff.sh)
+SAME  trygsub
+SAME  tryprefix
+SAME  longest_identifier
+SAME  idents
+SAME  idents2
+SAME  count2
+SAME  factorial
+SAME  float
+SAME  powers
+SAME  sieve1
+SAME  sieve2
+SAME  shortest_fct
+SAME  print_format
+SUMMARY same=13 differ=0
+
+# Shipped rule programs with the token trace (-d), candidate vs C reference
+SAME  trygsub
+SAME  tryprefix
+SAME  longest_identifier
+SAME  idents
+SAME  idents2
+SAME  count2
+SAME  factorial
+SAME  float
+SAME  powers
+SAME  sieve1
+SAME  sieve2
+SAME  shortest_fct
+SAME  print_format
+SUMMARY same=13 differ=0

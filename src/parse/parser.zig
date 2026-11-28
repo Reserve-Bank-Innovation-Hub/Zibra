@@ -12,6 +12,7 @@ const context = @import("context.zig");
 const c = context;
 const state = @import("state.zig");
 const block = @import("block.zig");
+const tree = @import("tree.zig");
 
 pub const Parser = state.Parser;
 pub const Lexptr = c.Lexptr;
@@ -20,10 +21,18 @@ pub const Lexptr = c.Lexptr;
 /// the input and false when a syntax error aborted the parse.
 pub fn parse_all(p: *Parser) bool {
     assert(@intFromPtr(p) != 0);
-    const prog = block.parse_c_prog(p);
+    const prog = block.parse_top_block(p);
     if (c.parse_failed or p.failed) return false;
     c.p_tree = prog;
     return true;
+}
+
+/// The lexer reports an unterminated string through this hook: the C calls
+/// `yyerror` directly from `string()`, and the hook keeps that one error path
+/// instead of letting the lexer import the parser.
+fn report_lexer_error(msg: [*:0]const u8) void {
+    assert(@intFromPtr(msg) != 0);
+    tree.yyerror(msg);
 }
 
 /// Run one parse over the stream already installed in `context.pfd`.
@@ -33,6 +42,8 @@ pub fn parse_all(p: *Parser) bool {
 /// `sep[0].T_stop`. The hand-written entry point keeps that contract: it
 /// returns 1 in both cases and leaves the error signal in `T_stop`.
 pub fn run() c_int {
+    assert(@intFromPtr(&c.pfd) != 0);
+    c.lexer_error_hook = &report_lexer_error;
     c.parse_failed = false;
     c.xxnerrs = 0;
     // Bison starts with `yychar = YYEMPTY` (-2); keep the exported lookahead

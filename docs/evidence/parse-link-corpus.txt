@@ -1,0 +1,172 @@
+# Corpus for tools/parse_link_diff.zig: one `-c` program per line.
+# Escapes: \n \t \\ \" (the runner decodes them).
+%{ print 1 \"\\n\"; Stop; %}
+%{ a = 3; b = 4; print a + b * 2 \" \" (a + b) * 2 \"\\n\"; Stop; %}
+%{ print 1 + 2 * 3 - 4 / 2 \" \" 2 * 3 + 4 \"\\n\"; Stop; %}
+%{ print (1 < 2) \" \" (1 <= 1) \" \" (2 > 3) \" \" (2 >= 2) \"\\n\"; Stop; %}
+%{ print (1 == 1) \" \" (1 != 1) \" \" !0 \" \" !1 \"\\n\"; Stop; %}
+%{ print (1 && 0) \" \" (1 || 0) \" \" (6 & 3) \" \" (6 | 3) \" \" (6 ^ 3) \"\\n\"; Stop; %}
+%{ print (1 << 4) \" \" (16 >> 2) \" \" (-1 >> 1) \" \" (2 ** 10) \"\\n\"; Stop; %}
+%{ print -5 \" \" - -5 \" \" ~5 \"\\n\"; Stop; %}
+%{ a = 1; a++; print a \" \"; a--; print a \" \"; a += 2; print a \"\\n\"; Stop; %}
+%{ a = 1; a -= 1; print a \" \"; a *= 3; print a \" \"; a /= 3; print a \"\\n\"; Stop; %}
+%{ s = \"abc\" \"def\"; print s \" \" size s \"\\n\"; Stop; %}
+%{ i = 0; while (i < 5) { print i; i++; } print \"\\n\"; Stop; %}
+%{ i = 0; while (i < 10) { i++; if (i == 3) { continue; } if (i > 6) { break; } print i; } print \"\\n\"; Stop; %}
+%{ if (1) { print \"yes\"; } else { print \"no\"; } print \"\\n\"; Stop; %}
+%{ if (0) { print \"yes\"; } else { print \"no\"; } print \"\\n\"; Stop; %}
+%{ x = 5; if (x < 3) { print \"a\"; } else if (x < 7) { print \"b\"; } else { print \"c\"; } print \"\\n\"; Stop; %}
+%{ if (0) { print \"a\"; } else if (0) { print \"b\"; } else { print \"c\"; } print \"\\n\"; Stop; %}
+%{ if (1) if (0) print \"x\"; else print \"y\"; print \"\\n\"; Stop; %}
+%{ i = 0; again: i++; if (i < 3) { goto again; } print i \"\\n\"; Stop; %}
+%{ i = 0; while (i < 4) { if (i == 2) { goto out; } print i; i++; } out: print \"\\n\"; Stop; %}
+%{ function f(a, b) { return a + b; } print f(2, 3) \"\\n\"; Stop; %}
+%{ function f() { print \"body\\n\"; } f(); Stop; %}
+%{ function fib(n) { if (n < 2) { return n; } return fib(n - 1) + fib(n - 2); } print fib(10) \"\\n\"; Stop; %}
+%{ function id(x) { return x; } print id(\"hi\") \"\\n\"; Stop; %}
+%{ global g, h[]; g = 7; print g \"\\n\"; Stop; %}
+%{ a[] = 1; a[] = 2; a[\"k\"] = 3; print a[] \" \" a[\"k\"] \"\\n\"; Stop; %}
+%{ a[\"x\"] = 1; a[\"y\"] = 2; for (k in a) { print k \"=\" a[k] \" \"; } print \"\\n\"; Stop; %}
+%{ a[\"p\"] = 1; a[\"q\"] = 2; n = 0; foreach (k in a) { n++; } print n \"\\n\"; Stop; %}
+%{ a[\"p\"] = 1; b[\"p\"] = 1; b[\"q\"] = 2; n = 0; foreach (k in b) { n++; } print n \"\\n\"; Stop; %}
+%{ foreach (k in cppa) { print k; } Stop; %}
+%{ print size 3 \" \" size(3) \" \" size (3) \"\\n\"; Stop; %}
+%{ t = newtok(); t.txt = \"hello\"; print t.txt \" \" t.len \"\\n\"; Stop; %}
+%{ t = newtok(); t.txt = \"hello\"; print t.txt[1] \" \" t.txt[1 3] \"\\n\"; Stop; %}
+%{ print substr(\"abcdef\", 1, 3) \"\\n\"; Stop; %}
+%{ print gsub(\"a\", \"z\", \"banana\") \"\\n\"; Stop; %}
+%{ n = split(\"a:b:c\", fields, \":\"); print n \" \" fields[0] \" \" fields[2] \"\\n\"; Stop; %}
+%{ print itostr(42) \" \" atoi(\"17x\") \" \" strlen(\"abcd\") \"\\n\"; Stop; %}
+%{ print strcmp(\"a\", \"b\") \" \" strstr(\"abc\", \"b\") \"\\n\"; Stop; %}
+%{ print (.len) \" \"; Stop; %}
+%{ m /value; p; %}
+%{ m int; p; %}
+%{ m /[a-z]+/; p; %}
+%{ m int with (/mem/); p; %}
+%{ m return; p; %}
+%{ m int; if (matched) { print \"y\"; } Stop; %}
+%{ m int; print @value \"\\n\"; Stop; %}
+%{ m @ident; w (.len > 3); p; %}
+%{ pe /x/ .txt; }
+%{ print hash(\"abc\") \"\\n\"; Stop; %}
+%{ unset a; a[\"x\"] = 1; unset a[\"x\"]; print size a \"\\n\"; Stop; %}
+%{ lock; unlock; print \"ok\\n\"; Stop; %}
+%{ print 1; skip; print 2; Stop; %}
+%{ while (1) { print \"a\"; break; } print \"\\n\"; Stop; %}
+%{ print (7 % 3) \" \" (-7 % 3) \"\\n\"; Stop; %}
+%{ print 1 ? 2 : 3; Stop; %}
+%{ print toint(\"12\") \" \" toint(\"x\") \"\\n\"; Stop; %}
+%{ print (1, 2); Stop; %}
+%{ a = 1; b = 2; print a b; Stop; %}
+%{ print \"a\" ; ; print \"b\"; Stop; %}
+%{ print \"unterminated; Stop; %}
+%{ if (1 { print 1; } Stop; %}
+%{ if 1) { print 1; } Stop; %}
+%{ while (1 { } Stop; %}
+%{ function f( { } Stop; %}
+%{ function (a) { } Stop; %}
+%{ print (1 + ); Stop; %}
+%{ print + 1; Stop; %}
+%{ a + 1; Stop; %}
+%{ for (x in) { } Stop; %}
+%{ for x in a) { } Stop; %}
+%{ foreach (x in) { } Stop; %}
+%{ global ; Stop; %}
+%{ global a b; Stop; %}
+%{ goto ; Stop; %}
+%{ 1 = 2; Stop; %}
+%{ print 1 Stop; %}
+%{ nested: nested2: print 1; Stop; %}
+%{ { print 1; } Stop; %}
+%{ if (1) { } Stop; %}
+%{ while (0) { } print \"done\\n\"; Stop; %}
+%{ a[1, 2] = 3; print a[1, 2] \"\\n\"; Stop; %}
+%{ t = newtok(); t.txt = \"x\"; t[1].txt = \"y\"; print t[1].txt \"\\n\"; Stop; %}
+%{ m int; print .lnr \" \" .typ \" \" .len \"\\n\"; Stop; %}
+%{ m int; print .fnm \" \" .seq \" \" .txt \"\\n\"; Stop; %}
+%{ m int; if (.lnr == 1) { print \"first\\n\"; } Stop; %}
+%{ m int; begin; print .seq \"\\n\"; Stop; %}
+%{ m int; end; print .seq \"\\n\"; Stop; %}
+%{ print ndots(.a.b, 2); Stop; %}
+%{ print \"a\" \"b\" \"c\"; Stop; %}
+%{ print (1 +
+   2); Stop; %}
+%{ a = 1; # comment
+print a \"\\n\"; Stop; %}
+%{ print 1; ## comment
+print 2; Stop; %}
+%{ print 3 /* not a comment */; Stop; %}
+%{ print \\"x\\"; Stop; %}
+%{ print \"a\\tb\" \"\\n\"; Stop; %}
+%{ print \"a\\nb\" \"\\n\"; Stop; %}
+%{ print \"q\\\"q\" \"\\n\"; Stop; %}
+%{ m int; print ` \\n; Stop; %}
+%{ x = 1; y = 2; z = 3; print x + y + z; Stop; %}
+%{ function outer() { return 1; } function inner() { return outer() + 1; } print inner(); Stop; %}
+%{ function f(x) { x = x + 1; return x; } print f(1) \" \" f(2) \"\\n\"; Stop; %}
+%{ function f(x) { if (x > 0) { return \"pos\"; } else { return \"neg\"; } } print f(1) f(-1) \"\\n\"; Stop; %}
+%{ a = 1; if (a) { b = 2; } else { b = 3; } print b \"\\n\"; Stop; %}
+%{ i = 0; while (i < 3) { j = 0; while (j < 2) { print i j \" \"; j++; } i++; } print \"\\n\"; Stop; %}
+%{ print 0x10; Stop; %}
+%{ print 010; Stop; %}
+%{ print 1.5 \" \" 1.0 \" \" 2. \"\\n\"; Stop; %}
+%{ print .5; Stop; %}
+%{ print 1e3; Stop; %}
+%{ print \"1\" + 1; Stop; %}
+%{ print 1 - \"1\"; Stop; %}
+%{ print size \"abc\"; Stop; %}
+%{ a[\"k\"] = 1; print a[\"missing\"]; Stop; %}
+%{ print undefined_name; Stop; %}
+%{ t = newtok(); print t.typ; Stop; %}
+%{ m int; print marks(int); Stop; %}
+%{ m int; fcts(); Stop; %}
+%{ eval (1 + 2 * 3); Stop; %}
+%{ print 1 == 1 && 2 == 2; Stop; %}
+%{ print (1 == 1) + 1; Stop; %}
+%{ function f(a) { a[0] = 1; } Stop; %}
+%{ print \"%d %s\\n\" (1, \"x\"); Stop; %}
+%{ print (1 + 2) * (3 + 4); Stop; %}
+%{ a = 0; a = a + 1; while (a < 3) a = a + 1; print a \"\\n\"; Stop; %}
+%{ m int; if (.lnr > 0) { unmark; } Stop; %}
+%{ print typ(1); Stop; %}
+%{ print lnr(); Stop; %}
+%{ print cpu; Stop; %}
+%{ print ncore; Stop; %}
+%{ print true \" \" false \"\\n\"; Stop; %}
+%{ assert 1; print \"ok\\n\"; Stop; %}
+%{ terse; print 1; Stop; %}
+%{ verbose; print 1; Stop; %}
+%{ m int; save; print 1; restore; Stop; %}
+%{ m int; next; print .lnr \"\\n\"; Stop; %}
+%{ m int; print begin \" \" end \"\\n\"; Stop; %}
+%{ m int; print first_t \" \" last_t \"\\n\"; Stop; %}
+%{ m int; print .curly \" \" .round \" \" .bracket \"\\n\"; Stop; %}
+%{ m int; print .bound \" \" .mset \"\\n\"; Stop; %}
+%{ m int; print .nxt \" \" .prv \"\\n\"; Stop; %}
+%{ m int; print .mark \" \" .seq \"\\n\"; Stop; %}
+%{ m int; print .range \"\\n\"; Stop; %}
+%{ m int; print .txt == /int/ \"\\n\"; Stop; %}
+%{ m int; print re_match; Stop; %}
+%{ m int; print fct_which(fcts); Stop; %}
+%{ m int; print nr_marks(1); Stop; %}
+%{ m int; print disambiguate(.a.b); Stop; %}
+%{ m int; print ref_at_type(1, \"x\"); Stop; %}
+%{ print add_pattern(int, \"p\"); Stop; %}
+%{ print is_pattern(\"int\"); Stop; %}
+%{ print cp_pset(int); Stop; %}
+%{ print list2set(int, \"x\"); Stop; %}
+%{ print set_ranges(1, 2); Stop; %}
+%{ print get_field(1, \"a\"); Stop; %}
+%{ print dot_chain(1, \"a.b\"); Stop; %}
+%{ print unlist(int); Stop; %}
+%{ print top(int); Stop; %}
+%{ print bot(int); Stop; %}
+%{ print llength(int); Stop; %}
+%{ print obtain_el(int); Stop; %}
+%{ print release_el(int, 0); Stop; %}
+%{ print retrieve(1, 2); Stop; %}
+%{ print spread(1, 2); Stop; %}
+%{ print str2val(\"1\"); Stop; %}
+%{ print val2str(1); Stop; %}
+%{ print bound(\"x\"); Stop; %}
+%{ print mbnd(\"x\", 1, 0); Stop; %}

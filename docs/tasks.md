@@ -133,23 +133,38 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
 - [x] **P6 (stream 5)** `src/eval/` replaces `cobra_eval.c`: 7/7 symbols with matching
       bindings/sizes, non-recursive frame machine, 113 differential cases identical,
       Ir −4.4 % on eval-heavy input. Recorded in `docs/stream5.md`
-- [ ] **P6** remaining streams: parser (partial module merged, not yet linked),
-      library/CLI (see `docs/evidence/rewrite-plan-v2.md` §Workstreams)
-  - Parser: `zig build parse-check` and `zig build parse-test` pass (`--release=safe -j1`,
-    exit 0, 2026-11-28). Still 6 of 17 unit symbols hand-written; the evaluator half and
-    the shared parser/evaluator globals are the blocker for linking
-    (`docs/stream4.md` §4). A linking pass is in progress; its plan goes to
-    `docs/evidence/parser-link-plan.md`.
+- [x] **P6 (stream 4b)** the hand-written inline-program parser (`src/parse/`,
+      `zibra_parse`) is linked into the executable and shares one set of grammar statics
+      with the translated evaluator half (`zibra_prog`, produced mechanically by
+      `tools/patch_prog.zig`). `xxparse` inclusive Ir −66.6 % and `prep_prog` −65.0 % on a
+      parse-heavy corpus; 170-program inline corpus and 13 shipped rule programs
+      byte-identical to the pinned C build (two pre-existing differences aside), also with
+      the `-d` token trace; `zig build test` exit 0, replay 56/56 × four targets; symbol
+      diff is 24 added globals and nothing removed. Recorded in `docs/stream4.md` §7 and
+      `docs/evidence/parser-link-plan.md`
+- [ ] **P6** remaining streams: library/CLI (see `docs/evidence/rewrite-plan-v2.md`
+      §Workstreams)
+  - Parser follow-up: the parser and the evaluator still carry separate implementations
+    of the shared actions (`mk_var`, `check_var`, `rm_var`, `new_lex`, `find_label`,
+    `fix_while`, `mk_fsm`, `dup_tree`) and the Windows/macOS native builds still compile
+    the whole generated engine (`docs/evidence/parser-link-plan.md` §8).
   - Library: stream 10a merged in `9d9f841d` — `src/library/` owns `one_line`,
     `one_command`, `nextarg`, `skipwhite`, `trimline`, `add_history`, `rev_print`
     (non-recursive), `history`, `show_scripts`, `display`, `prep`, `help`, `ps_help`
     and the eight help summaries as a compile-time table; `tools/patch_library.zig`
     moves the 11 definitions and 12 globals out of the generated copy per symbol.
-    Merged-tree gate: `build`, `test-src`, `test-replay` (56/56 × four targets),
-    `test` (25 groups, differential suite silent), `apps` all exit 0.
     `src/library` scan: `funcs=30 over_len=0 over_cols=0 lines_over_cols=0 unvalidated=0`.
-    Still generated: `cobra_main`, `pre_scan`, the script machinery, the range
-    workers and `cobra_prep.c` (`docs/stream10-lib.md`).
+  - Driver/CLI: stream 10b merged in `a5a3a854` — `src/driver/` owns the option loop,
+    flag/value application, pattern negation and quoting, `-F`/`-r` preprocessor
+    handling, file-list setup, the usage table and the entry prologue behind
+    `tools/patch_prep.zig`'s copy-and-patch seam (23 bodies delegated, 13 globals
+    widened). `src/driver` scan: `funcs=82 over_len=0 over_cols=0 lines_over_cols=0
+    unvalidated=0`; 85 CLI cases plus `cwe`/`taint`, option-ordering and `-l` sweeps
+    byte-identical (`docs/stream10-prep.md`).
+  - Still generated in the library/driver stream: `cobra_main`'s post-option body,
+    `add_file`, `pre_scan`, the script machinery, the range workers, tool
+    configuration and the now-unreachable option states (`docs/stream10-lib.md`,
+    `docs/stream10-prep.md`).
 - [x] **P7** final byte-identical parity sweep on the restructured tree: 15/15 gate steps pass
       (`test-replay` 56/56 × four targets, `test`, `apps`, `distribution`, `editors`, `test-src` 80/80,
       `test-web` 17/17, `test-editors`, `test-schedules`, `test-tools`, `test-platform-repairs`,

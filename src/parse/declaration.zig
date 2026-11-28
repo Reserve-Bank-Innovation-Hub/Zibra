@@ -30,13 +30,16 @@ extern fn fprintf(stream: ?*anyopaque, format: [*c]const u8, ...) c_int;
 /// `FUNCTION NAME '(' params ')' { check_global } c_prog`.
 pub fn parse_function(p: *Parser) Lexptr {
     assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const fct = p.expect(c.FUNCTION);
     const name = p.expect(c.NAME);
     _ = p.expect('(');
     const params = calls.parse_params(p);
     _ = p.expect(')');
+    if (p.stopped()) return null;
     tree.check_global(name);
     const body = block.parse_c_prog(p);
+    if (p.stopped()) return null;
     c.in_fct_def = null;
     fct.*.lft = tree.new_lex(0, name, params);
     if ((body.*.rgt == null or body.*.rgt.*.typ == 0) and body.*.typ != c.RETURN) {
@@ -55,8 +58,10 @@ pub fn parse_function(p: *Parser) Lexptr {
 /// `GLOBAL` token as the statement node.
 pub fn parse_global(p: *Parser) Lexptr {
     assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const global = p.expect(c.GLOBAL);
     const list = parse_glob_list(p);
+    if (p.stopped()) return null;
     handle_global(list);
     return global;
 }
@@ -66,10 +71,12 @@ pub fn parse_global(p: *Parser) Lexptr {
 /// tests for.
 pub fn parse_glob_name(p: *Parser) Lexptr {
     assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     const name = p.expect(c.NAME);
     if (p.at('[')) {
         const bracket = p.expect('[');
         _ = p.expect(']');
+        if (p.stopped()) return null;
         name.*.rgt = bracket;
     }
     return name;
@@ -79,8 +86,10 @@ pub fn parse_glob_name(p: *Parser) Lexptr {
 /// the list node.
 pub fn parse_glob_list(p: *Parser) Lexptr {
     assert(@intFromPtr(p) != 0);
+    if (p.stopped()) return null;
     var list = parse_glob_name(p);
     while (p.at(',')) {
+        if (p.stopped()) break;
         const comma = p.expect(',');
         const name = parse_glob_name(p);
         comma.*.lft = list;

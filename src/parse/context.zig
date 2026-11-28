@@ -241,41 +241,46 @@ pub const TokRange = extern struct {
 
 // ---------------------------------------------------------------------------
 // Process-wide parser state. These are the file-scope statics of the grammar.
+//
+// This module is their single definition. The evaluator half of the grammar
+// (`intermediate/generated/src/cobra_prog.zig`, produced by
+// `tools/patch_prog.zig`) declares the same names `extern`, so the tree the
+// parser builds and the variables, labels, functions, blocks and call frames
+// it registers are the ones the evaluator walks. A second copy would make the
+// parser's tree invisible to `exec_prog`; the link would still succeed, so the
+// `export` below is the contract, not an optimisation.
 // ---------------------------------------------------------------------------
 
-pub var re_lst: [*c]REX = null;
-pub var re_free: [*c]REX = null;
+pub export var block: [*c][*c]Block = null;
+pub export var b_free: [*c][*c]Block = null;
 
-pub var block: [*c][*c]Block = null;
-pub var b_free: [*c][*c]Block = null;
+pub export var cstack: [*c][*c]Cstack = null;
+pub export var c_free: [*c][*c]Cstack = null;
 
-pub var cstack: [*c][*c]Cstack = null;
-pub var c_free: [*c][*c]Cstack = null;
+pub export var v_names: [*c][*c]Var_nm = null;
+pub export var v_free: [*c][*c]Var_nm = null;
 
-pub var v_names: [*c][*c]Var_nm = null;
-pub var v_free: [*c][*c]Var_nm = null;
+pub export var functions: [*c]Function = null;
+pub export var none: Prim = std.mem.zeroes(Prim);
+pub export var p_tree: [*c]Lextok = null;
+pub export var break_out: [*c]Lextok = null;
+pub export var break_nm: [*c]Lextok = null;
+pub export var in_fct_def: [*c]Lextok = null;
+pub export var my_tree: [*c][*c]Lextok = null;
+pub export var sep: [*c]Separate = null;
+pub export var lab_lst: [*c]Var_nm = null;
 
-pub var functions: [*c]Function = null;
-pub var none: Prim = std.mem.zeroes(Prim);
-pub var p_tree: [*c]Lextok = null;
-pub var break_out: [*c]Lextok = null;
-pub var break_nm: [*c]Lextok = null;
-pub var in_fct_def: [*c]Lextok = null;
-pub var my_tree: [*c][*c]Lextok = null;
-pub var sep: [*c]Separate = null;
-pub var lab_lst: [*c]Var_nm = null;
-
-pub var has_lock: [*c]c_int = null;
-pub var nest: c_int = 0;
-pub var p_lnr: c_int = 1;
-pub var p_seq: c_int = 1;
-pub var n_blocks: c_int = 0;
-pub var a_cnt: c_int = 0;
-pub var v_cnt: c_int = 0;
-pub var t_stop: [*c]c_int = null;
+pub export var has_lock: [*c]c_int = null;
+pub export var nest: c_int = 0;
+pub export var p_lnr: c_int = 1;
+pub export var p_seq: c_int = 1;
+pub export var n_blocks: c_int = 0;
+pub export var a_cnt: c_int = 0;
+pub export var v_cnt: c_int = 0;
+pub export var t_stop: [*c]c_int = null;
 
 /// The inline-program input stream the lexer reads.
-pub var pfd: ?*File = null;
+pub export var pfd: ?*File = null;
 
 /// The parser's own lookahead token, set by the lexer.
 pub var tok: c_int = 0;

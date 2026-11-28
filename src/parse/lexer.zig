@@ -239,6 +239,11 @@ fn expect(if_t: c_int, then_t: c_int, else_t: c_int, node: c.Lexptr) void {
 
 /// `string()`: read a quoted literal into `yytext` and copy it to the heap.
 fn string(node: c.Lexptr) void {
+    // The C sets the tag and an empty text *before* scanning so that an
+    // `unterminated string` diagnostic renders the token the same way
+    // (`tok2txt` of a STRING with no text prints one blank).
+    node.*.typ = c.STRING;
+    node.*.s = @ptrCast(@constCast(""));
     _ = memset(yytext, 0, context.max_yytext);
     var ch = fgetc(context.pfd);
     var i: usize = 0;

@@ -176,10 +176,28 @@ pub fn build(b: *std.Build) void {
     patch_library.has_side_effects = true;
     patch_library.step.dependOn(&patch_workers.step);
     exe.step.dependOn(&patch_library.step);
-    // The hand-written inline-program parser. It is not linked into the main
-    // binary yet: the evaluator half of `cobra_prog.y` is still the translated
-    // unit, and the two define the same C symbols. `parse-check` compiles the
-    // parser module on its own so its grammar and tree actions stay buildable.
+    // The hand-written inline-program parser (`src/parse/`, `zibra_parse`) and
+    // the evaluator half of `cobra_prog.y` (`zibra_prog`) are two halves of one
+    // C unit that share one set of file-scope statics. The parser module owns
+    // their definitions; the generated copy declares them `extern` and no
+    // longer defines `xxparse` or the five parser-side globals. The copy is
+    // produced mechanically by `tools/patch_prog.zig` so the reference tree
+    // stays byte-identical for replay.
+    const patch_prog = b.addSystemCommand(&.{
+        b.graph.zig_exe,        "run", "--global-cache-dir", "deps/cache14",
+        "tools/patch_prog.zig",
+    });
+    patch_prog.setCwd(b.path(""));
+    patch_prog.has_side_effects = true;
+    const prog = b.createModule(.{
+        .root_source_file = b.path("intermediate/generated/src_prog/cobra_prog.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    prog.addImport("zibra_pattern", pattern);
+    units.attach(prog, shared);
+    exe.root_module.addImport("zibra_prog", prog);
+    exe.step.dependOn(&patch_prog.step);
     const zibra_parse = b.createModule(.{
         .root_source_file = b.path("src/parse_entry.zig"),
         .target = target,
@@ -187,6 +205,7 @@ pub fn build(b: *std.Build) void {
     });
     zibra_parse.addImport("zibra_pattern", pattern);
     units.attach(zibra_parse, shared);
+    exe.root_module.addImport("zibra_parse", zibra_parse);
     const parse_check_lib = b.addLibrary(.{
         .name = "zibra_parse_check",
         .linkage = .static,
@@ -285,6 +304,7 @@ pub fn build(b: *std.Build) void {
         profile,
         analysis,
         shared,
+        .{ .prog = prog, .parse = zibra_parse, .patch = &patch_prog.step },
     );
     const apps_step = b.step("apps", "Build every translated auxiliary application and example");
     add_apps_step(b, target, optimize, distribution, opts, apps_step);
@@ -364,6 +384,14 @@ fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, tool_zig: []const u
     test_step.dependOn(tools_step);
 }
 
+/// The two halves of `cobra_prog.y` and the step that produces the generated
+/// half's patched copy. The trace target compiles the same modules.
+const ProgUnits = struct {
+    prog: *std.Build.Module,
+    parse: *std.Build.Module,
+    patch: *std.Build.Step,
+};
+
 /// Wires the diagnostic thread trace and the four forced worker assignments.
 fn add_schedules(
     b: *std.Build,
@@ -382,6 +410,7 @@ fn add_schedules(
     profile: *std.Build.Module,
     analysis: *std.Build.Module,
     shared: @import("src/build/units.zig").Units,
+    prog_units: ProgUnits,
 ) void {
     assert(tool_zig.len <= 64 * 1024 * 1024);
     assert(pattern.root_source_file != null);
@@ -393,6 +422,9 @@ fn add_schedules(
     assert(profile.root_source_file != null);
     assert(analysis.root_source_file != null);
     assert(shared.profile.root_source_file != null);
+    assert(prog_units.prog.root_source_file != null);
+    assert(prog_units.parse.root_source_file != null);
+    assert(@intFromPtr(prog_units.patch) != 0);
     // The cache flag must precede the script path; after it, zig would treat it as
     // a program argument.
     const instrumentation = b.addSystemCommand(&.{
@@ -422,6 +454,9 @@ fn add_schedules(
     translated_trace.root_module.addImport("zibra_heap", heap);
     translated_trace.root_module.addImport("zibra_analysis", analysis);
     translated_trace.root_module.addImport("zibra_te", te);
+    translated_trace.root_module.addImport("zibra_prog", prog_units.prog);
+    translated_trace.root_module.addImport("zibra_parse", prog_units.parse);
+    translated_trace.step.dependOn(prog_units.patch);
     // The trace build keeps the generated pthread layer: the forced-schedule
     // tests rewrite pthread_create/join and need the original handoff. The
     // instrumented main.zig imports that file directly, so no named module is

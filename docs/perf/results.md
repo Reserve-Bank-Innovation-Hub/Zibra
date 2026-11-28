@@ -272,3 +272,49 @@ closed with these measurements, not with the old number.
 `process_line` resets a 116-byte `Prim` per token and `new_prim` clears one per
 token. That is stream 1/4 work, not a scanner replacement — the earlier
 per-unit `memset` attempt was measured and rejected for exactly this reason.
+
+## Stream 4 — `cobra_prog.y` parser half (2026-11-28)
+
+The `zibra` executable now parses inline programs with the hand-written
+recursive-descent parser (`zibra_parse`, `src/parse/`) and keeps the translated
+evaluator half of the same C unit (`zibra_prog`,
+`intermediate/generated/src_prog/cobra_prog.zig`). Both halves share one set of
+file-scope statics; `docs/evidence/parser-link-plan.md` records the split and
+the symbol diff.
+
+Method. The corpus is one inline program written with `-f` (a `-c` argument is
+limited to 2048 characters by the engine): 800 function definitions of the form
+`function fN(a, b) { x = a + b * N; while (y > 0) { y = y - 1; if (y == N)
+{ break; } } return y; }`, 800 calls `zN = fN(N, N+1);` and 100 assignments
+`vN = N + N * 2;`. It is parse-heavy and evaluation-light, so `xxparse` and the
+evaluation of the same tree dominate instead of the engine's start-up.
+
+```sh
+valgrind --tool=callgrind --quiet --callgrind-out-file=pcg.out \
+  <binary> -n -solo -f /tmp/opencode/p4/w800.cobra reference/upstream/src/cobra_sym.c
+callgrind_annotate --inclusive=yes --threshold=100 pcg.out
+```
+
+Both binaries printed identical stdout and stderr for this corpus.
+
+| metric (inclusive, Ir) | generated parser | hand-written parser | change |
+|---|---:|---:|---:|
+| `xxparse` | 140,842,300 | 47,028,500 | **−66.6 %** |
+| `prep_prog` (calls `xxparse`, then `mk_varpool`, `ini_blocks`, `fix_while`, `mk_fsm`, `dup_tree`) | 144,404,065 | 50,607,922 | **−65.0 %** |
+| `exec_prog` (unchanged source, new addresses) | 42,238,487 | 42,306,246 | +0.16 % |
+| whole program | 194,380,061 | 100,651,523 | **−48.2 %** |
+
+The `exec_prog` delta is +67,759 Ir on code this stream did not modify; it is
+binary layout, not the rewrite, and it is recorded rather than explained away.
+The other half of `prep_prog` (49.9M Ir in the linked build) is the translated
+`mk_fsm` / `dup_tree` / `fix_while` pass, unchanged by this stream.
+
+Binary size: 8,315,384 → 8,337,808 bytes (+22,424, +0.27 %). The generated
+parser (`yyparse`, its 12 KB of tables and the parser-only helpers) is no longer
+reachable and is not emitted; the hand-written parser brings more code than the
+dropped tables.
+
+Measurement caveats: one corpus, `-solo`, one core. The comparison is
+same-machine and same-day; `Ir` is deterministic. The wall-clock result
+(7 ms → 6 ms median on `w800`) is below timer resolution and is not quoted as a
+speed-up.

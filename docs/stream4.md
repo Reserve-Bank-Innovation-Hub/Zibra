@@ -1,13 +1,16 @@
 # Stream 4 — hand-written inline-program parser
 
-Status: **partial**. The parser half of `cobra_prog.y` is implemented as a
-hand-written recursive-descent parser in `src/parse/`, behind the same parser
-entry point (`xxparse`) and the same five parser-side globals. It compiles as a
-standalone module (`zig build parse-check`) and has two focused smoke tests
-(`zig build parse-test`). It passes the repository's Tiger Style gate. It is
-**not** linked into the main binary and has **not** been differentially
-validated against the generated unit. The evaluator half of `cobra_prog.y` is
-still the translated unit in `reference/generated/`.
+Status: **linked**. The parser half of `cobra_prog.y` is a hand-written
+recursive-descent parser in `src/parse/`, behind the same parser entry point
+(`xxparse`). Since 2026-11-28 the `zibra` executable links it as `zibra_parse`
+and the translated evaluator half of the same unit as `zibra_prog`, sharing one
+set of file-scope statics. §7 records the link, the defects it exposed and the
+differential proof; `docs/evidence/parser-link-plan.md` holds the inventory,
+the symbol diff and the module map.
+
+Sections 1–6 below are the original (pre-link) stream report and are kept
+because they describe the modules, the grammar mapping and the reasoning that
+produced them. Where they say "not linked", §7 is authoritative.
 
 ## 1. Module map
 
@@ -273,3 +276,60 @@ generated unit.
 
 No files under `reference/**`, `deps/**` or
 `docs/evidence/rewrite-plan-v2.md` were modified. No commit was made.
+
+## 7. Stream 4b — the link (2026-11-28)
+
+`zig build` now builds the patched generated copy
+`intermediate/generated/src_prog/cobra_prog.zig` as the module `zibra_prog`
+(`tools/patch_prog.zig` produces it mechanically: the 24 shared statics become
+`extern`, the five parser-side globals become `extern`, and `xxparse` becomes
+an `extern` declaration). The hand-written module `zibra_parse` owns their
+definitions (`pub export var` in `src/parse/context.zig`) and the `xxparse`
+symbol. `main.zig` imports both. `reference/**` is untouched, so `test-replay`
+still compares the untouched generator output.
+
+Because `xxparse` is no longer defined in the generated copy, the Bison parser
+(`yyparse`, its tables and the parser-only helpers) is unreachable and is not
+emitted; `prep_prog` calls the hand-written parse.
+
+### 7.1 Deviations from §4, updated
+
+| §4 item | State after the link |
+|---|---|
+| 1. Not linked | Linked in the Linux executable and the thread-trace target. Windows/macOS native builds still compile the whole generated engine (`src/build/platforms.zig` `core_parts`); not run here. |
+| 2. Evaluator half generated | Still generated, as intended for this stream: `what_type`, `derive_string`, `reset_int`, `set_string_type`, `slice_set`, `eval_prog`, `rm_var`, `exec_prog`, `prep_prog`, `stop_threads`, `has_stop`. |
+| 3. Separate parser globals | **Gone.** One definition per static, in `src/parse/context.zig`; the generated copy declares them `extern`. 24 new global symbols, no collisions. |
+| 4. `ini_blocks` incomplete | Unchanged: the production path calls the generated `ini_blocks`, and `src/parse/vars.zig`'s partial one is still untested. |
+| 5. No differential validation | 170-program inline corpus (quiet and `-d`) and 13 shipped rule programs: byte-identical against the pinned C build except two pre-existing cases (`hash`, `.5`) that the unlinked build also fails. `zig build test` exit 0; replay 56/56 × four targets. |
+| 6. Lexer not fuzzed | The `-d` corpus compares the full token trace, including EOF position, for every case. No fuzzer was added. |
+| 7. No Bison error recovery | Kept deliberately and now matched exactly: one syntax error, one `yyerror`, `sep[0].T_stop` incremented once, then the parse unwinds. |
+| 8. Recursion | Unchanged (`prog`, `opt_dot`, `parse_expr`, `parse_prog`); `parse_prog` unwinds at the first syntax error. |
+| 9. Tiger Style | Still `over_len=0 over_cols=0 uppercase=0 unvalidated=0` on `src/parse`; the new tools scan clean. |
+| 10. `build.zig` change | `zibra_prog` module + `patch_prog` step added; `zibra_parse` attached to the executable and to the trace target. |
+
+### 7.2 Defects the link exposed
+
+Eight behavioural defects were found by the differential work and fixed; the
+table is in `docs/evidence/parser-link-plan.md` §5. In summary: double error
+reporting and a doubled `T_stop`, two infinite loops after an error, a panic on
+EOF in `args`, the uninstalled lexer error hook, the unterminated-string token
+text, `unlink`/`exec` parsed with the wrong shape, missing post-`expect` guards,
+and the `-d` token trace (absent, then one token too long).
+
+### 7.3 Cost
+
+`xxparse` inclusive 140.8M → 47.0M Ir (−66.6 %) and the whole program −48.2 %
+on a parse-heavy corpus; `exec_prog` (unchanged source) +0.16 %. Binary
++22,424 bytes. Details in `docs/perf/results.md` §"Stream 4 — `cobra_prog.y`
+parser half".
+
+### 7.4 Open
+
+1. The parser and the evaluator still carry separate implementations of the
+   shared actions (`mk_var`, `check_var`, `rm_var`, `new_lex`, `find_label`,
+   `fix_while`, `mk_fsm`, `dup_tree`). They share the tables and agree with the
+   C build on every corpus run, but one definition each would not drift.
+2. `src/parse/vars.zig`'s `ini_blocks` and `ini_vars` are unused by the
+   production path; they are kept as the parser's own view of the tables until
+   item 1 lands.
+3. Windows/macOS native builds not attempted.
