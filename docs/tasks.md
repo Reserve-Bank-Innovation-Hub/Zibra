@@ -199,12 +199,13 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
     main that allocates once at start-up; 10 fixture cases identical) are hand-written.
     A false assertion in `token.rewind` (`prim.prv == null`) was found by `scope_check`
     and removed, since preprocessing can leave a token with a predecessor.
-  - Still translated among the checkers: `find_taint` + `find_taint_tbl` +
-    `find_taint_cfg` (2,338 C lines) and `cwe` + 10 `cwe_*` units (3,178 C lines, shared
-    `c_util` tables) — 5 of 39 generated units, 6,206 of 8,892 C lines. Reasons and the
-    planned port are in `docs/apps.md` §6. Eight of them are hand-written now and link the same engine modules as
-    `zibra` (`docs/apps.md` keeps the per-checker table, the differential method and
-    what is left).
+  - Still translated among the checkers: **2 of 22** programs — `find_taint` (with
+    `find_taint_tbl`, `find_taint_cfg`) and `cwe` (with ten `cwe_*` units and the shared
+    `c_util`), 15 of the 39 generated `src_app` units, 6,164 C lines of 8,892. The
+    programme table in `src/build/apps.zig` marks them `root = null`; `src/build/apps_tests.zig`
+    fails if a ported row has no module or an unported row's unit has gone. The other 20
+    checkers plus both utilities are hand-written and link the same engine modules as
+    `zibra` (`docs/apps.md` keeps the per-checker table and differential method).
   - `tok2txt` is now single-owner (`src/parse/tree.zig`); `hash2_cum`/`hash3` moved into
     `src/eval_prog/`.
   - Library: stream 10a merged in `9d9f841d` — `src/library/` owns `one_line`,
