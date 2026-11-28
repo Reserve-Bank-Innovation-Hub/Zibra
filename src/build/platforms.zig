@@ -177,7 +177,8 @@ fn add_cross_app(
     name: []const u8,
 ) void {
     assert(name.len <= 64 * 1024 * 1024);
-    assert(runtime != null);
+    // `runtime` and `reference_runtime` are non-null only on Windows, where the
+    // runtime library provides the ABI shims; both are optional by design.
     var parts: []const []const u8 = &cwe_parts;
     if (!std.mem.eql(u8, name, "cwe")) {
         parts = if (std.mem.eql(u8, name, "find_taint")) &taint_parts //
@@ -405,6 +406,8 @@ fn windows_runtime(
             library.root_module.addCSourceFile(.{ .file = c_file, .flags = &flags });
         } else {
             const re_mod = b.createModule(.{
+                .root_source_file = b.path(b.fmt("src/platform/windows/generated/{s}.zig", //
+                    .{name})),
                 .target = target,
                 .optimize = .ReleaseFast,
                 .link_libc = true,
