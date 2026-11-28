@@ -36,7 +36,7 @@ extern fn is_pset(name: [*c]const u8) c_int;
 extern var yytext: [*c]u8;
 
 /// C `new_lex`: allocate a node and set its four bookkeeping fields.
-pub fn new_lex(tp: c_int, lft: Lexptr, rgt: Lexptr) Lexptr {
+pub export fn new_lex(tp: c_int, lft: Lexptr, rgt: Lexptr) Lexptr {
     assert(tp >= 0);
     const raw = emalloc(@sizeOf(c.Lextok), 73) orelse @panic("parse: out of memory");
     const node: Lexptr = @ptrCast(@alignCast(raw));
@@ -293,7 +293,7 @@ pub fn mk_lab(t: Lexptr, p: Lexptr) void {
 }
 
 /// C `find_label`: look up a label in the current scope.
-pub fn find_label(s: [*c]u8) Lexptr {
+pub export fn find_label(s: [*c]u8) Lexptr {
     const scp: [*c]u8 = if (c.in_fct_def != null)
         c.in_fct_def.*.s
     else

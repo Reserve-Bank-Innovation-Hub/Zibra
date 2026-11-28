@@ -146,12 +146,20 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       modules run); the merged tree passes `build`, `parse-check`, `parse-test`, `test`,
       `test-replay`, `test-src`, `test-schedules`, `test-tools`, `test-modes`,
       `test-web`, `test-editors`, `apps` and `distribution`, all exit 0.
+- [x] **P6 (stream 4c)** the parser and the evaluator now share one definition of every
+      statement action: `hash2`, `mk_var`, `check_var`, `rm_var`, `ini_vars`, `mk_varpool`,
+      `ini_blocks`, `new_lex`, `find_label`, `push_context`, `pop_context`, `bfree`,
+      `fix_while`, `opt_fsm`, `dup_tree`, `clr_marks`, `mk_fsm`, `find_fct` are exported by
+      `zibra_parse` and `extern` in the translated copy (`tools/patch_prog.zig`). +17
+      symbols, none removed; 170-program corpus 168/170 and 13/13 rule programs identical
+      (also with `-d`); `zig build test` 31/31, replay 56/56 × 4; whole-program Ir −7.90 %,
+      prepare phase +3.0 % (recorded). `docs/stream4.md` §8,
+      `docs/evidence/parser-link-plan.md` §10
 - [ ] **P6** remaining streams: library/CLI (see `docs/evidence/rewrite-plan-v2.md`
       §Workstreams)
-  - Parser follow-up: the parser and the evaluator still carry separate implementations
-    of the shared actions (`mk_var`, `check_var`, `rm_var`, `new_lex`, `find_label`,
-    `fix_while`, `mk_fsm`, `dup_tree`) and the Windows/macOS native builds still compile
-    the whole generated engine (`docs/evidence/parser-link-plan.md` §8).
+  - Parser follow-up: `tok2txt` is still duplicated (debug dot-dump path) and the
+    Windows/macOS native builds still compile the whole generated engine
+    (`docs/evidence/parser-link-plan.md` §8).
   - Library: stream 10a merged in `9d9f841d` — `src/library/` owns `one_line`,
     `one_command`, `nextarg`, `skipwhite`, `trimline`, `add_history`, `rev_print`
     (non-recursive), `history`, `show_scripts`, `display`, `prep`, `help`, `ps_help`

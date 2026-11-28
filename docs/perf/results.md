@@ -318,3 +318,41 @@ Measurement caveats: one corpus, `-solo`, one core. The comparison is
 same-machine and same-day; `Ir` is deterministic. The wall-clock result
 (7 ms → 6 ms median on `w800`) is below timer resolution and is not quoted as a
 speed-up.
+
+## Stream 4c — one owner for the `cobra_prog.y` tree actions (2026-11-28)
+
+The statements' shared actions (`mk_var`, `check_var`, `rm_var`, `hash2`,
+`ini_vars`, `mk_varpool`, `ini_blocks`, `new_lex`, `find_label`,
+`push_context`, `pop_context`, `bfree`, `fix_while`, `opt_fsm`, `dup_tree`,
+`clr_marks`, `mk_fsm`, `find_fct`) moved from the translated unit to
+`zibra_parse`; the generated copy now declares them `extern`
+(`docs/evidence/parser-link-plan.md` §10).
+
+Method. Same corpus and command as the Stream 4 entry above: 800 function
+definitions, 800 calls and 100 assignments in one inline program, run with
+`-n -solo -f`. `Ir` is instruction count from callgrind. Because the generated
+unit's own recursion makes callgrind's inclusive per-function summary
+unreliable (one `fix_while` instance was reported at 1609 %), the two phases
+are also measured with `--toggle-collect`, which starts collecting inside the
+named function.
+
+| measurement | before (`53991698`) | after | change |
+|---|---:|---:|---:|
+| whole program | 105,922,221 | 97,556,902 | **−7.90 %** |
+| `prep_prog` inclusive (`--toggle-collect=prep_prog`) | 50,607,908 | 52,122,572 | +2.99 % |
+| `exec_prog` inclusive (`--toggle-collect=exec_prog`) | 42,305,799 | 32,426,083 | **−23.34 %** |
+
+Both binaries printed identical stdout and stderr on this corpus.
+
+Reading it: the evaluator's source did not change, but `set_var`, `get_var`,
+`cpush` and `cpop` now call the hand-written `mk_var`, `check_var` and the
+block stack instead of the translated copies inlined into the evaluator, which
+is the whole −9.9 M Ir. The prepare phase is 3 % slower: the C `fix_while`
+recursion was replaced by an explicit bounded stack (`src/parse/stack.zig`),
+and the stack traffic plus its bounds checks cost more than the recursion did
+— 1.4 M Ir were recovered by keeping leaf tokens (the majority of a tree) off
+that stack, and the rest is the price of Tiger Style's "no recursion". It is
+recorded as a regression in that phase rather than absorbed into the total.
+
+Binary size: 8,216,656 → 8,230,488 bytes (+13,832, +0.17 %): one definition of
+each action instead of two, plus the two new walk modules.

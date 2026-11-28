@@ -325,11 +325,45 @@ parser half".
 
 ### 7.4 Open
 
-1. The parser and the evaluator still carry separate implementations of the
-   shared actions (`mk_var`, `check_var`, `rm_var`, `new_lex`, `find_label`,
-   `fix_while`, `mk_fsm`, `dup_tree`). They share the tables and agree with the
-   C build on every corpus run, but one definition each would not drift.
-2. `src/parse/vars.zig`'s `ini_blocks` and `ini_vars` are unused by the
-   production path; they are kept as the parser's own view of the tables until
-   item 1 lands.
+Items 1 and 2 below were closed by §8 (2026-11-28). What is left:
+
+1. `tok2txt` is still duplicated: the generated `draw_ast`/`draw_fsm`
+   (debug-only, `-preserve` / `-debug 3`/`4`) call the translated copy while
+   `yyerror` calls the hand-written one. They agree on every corpus case but
+   the dot-dump path needs its own differential coverage before merging.
+2. `hash2_cum` and `hash3` stay in the translated half (their callers are
+   evaluator expressions); the dead hand-written copies were deleted in §8.
 3. Windows/macOS native builds not attempted.
+
+## 8. Stream 4c — one owner for the tree actions (2026-11-28)
+
+The parser half and the translated evaluator half each still carried a copy of
+the statements' shared actions. They are now single-owner: `zibra_parse`
+defines `hash2`, `mk_var`, `check_var`, `rm_var`, `ini_vars`, `mk_varpool`,
+`ini_blocks`, `new_lex`, `find_label`, `push_context`, `pop_context`, `bfree`,
+`fix_while`, `opt_fsm`, `dup_tree`, `clr_marks`, `mk_fsm` and `find_fct`, and
+`tools/patch_prog.zig` replaces the translated definitions with `extern`
+declarations, one marker-checked name at a time.
+
+New modules, all Tiger Style (≤70 lines/function, ≤100 columns, ≥2 assertions
+per function on average, no recursion):
+
+| Module | Owns |
+|---|---|
+| `src/parse/blocks.zig` | `push_context`, `pop_context`, `bfree` — the per-worker block stack |
+| `src/parse/fsm.zig` | `mk_fsm`, `find_fct` — control-flow linking, as an explicit work stack |
+| `src/parse/passes.zig` | `fix_while`, `opt_fsm`, `dup_tree`, `clr_marks` — the tree rewrites |
+| `src/parse/stack.zig` | the fixed-capacity stack all four walks use (`tree_depth_max = 65536`, named panic on exhaustion) |
+
+`src/parse/vars.zig` gained its full `ini_blocks` (reallocation when `ncore`
+grows, leak recovery with the C's `recover block N` line, `n_blocks + 2`
+pre-fill per worker) and lost the two hash helpers nothing called (`hash3`,
+`hash2_cum`); `src/parse/tree.zig` exports `new_lex` and `find_label`.
+
+Behaviour: 170-program inline corpus 168/170 (the two pre-existing `hash` /
+`.5` cases) and 13/13 shipped rule programs, both also with `-d`; `zig build
+test` 31/31, replay 56/56 × four targets. Symbol table: +17 globals, none
+removed (`docs/evidence/parse-link-2-symbols.txt`). Cost: whole program
+−7.90 %, `exec_prog` −23.3 %, prepare phase +3.0 % (the iterative
+`fix_while` stack), recorded in `docs/perf/results.md` §Stream 4c. Details and
+the code map are in `docs/evidence/parser-link-plan.md` §10.

@@ -1,0 +1,47 @@
+# nm -g --defined-only <exe> | awk '{print $3, $2}' | sort
+# before: 53991698 (all 18 actions still in the translated cobra_prog.zig)
+# after:  this stream (one owner: zibra_parse)
+
+## diff before after
+29a30
+> bfree T
+47a49
+> check_var T
+59a62
+> clr_marks T
+115a119
+> dup_tree T
+159a164
+> find_fct T
+161a167
+> find_label T
+166a173
+> fix_while T
+202a210
+> hash2 T
+217a226
+> ini_blocks T
+224a234
+> ini_vars T
+283a294
+> mk_fsm T
+285a297,298
+> mk_varpool T
+> mk_var T
+295a309
+> new_lex T
+323a338
+> opt_fsm T
+345a361
+> pop_context T
+409a426
+> push_context T
+
+## counts
+before=627 after=644 added=17 removed=0
+
+## the symbols whose owner changed (same name, same type)
+before: rm_var T
+after:  rm_var T
+before: xxparse T
+after:  xxparse T

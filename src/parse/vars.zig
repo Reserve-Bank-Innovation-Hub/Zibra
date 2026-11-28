@@ -14,6 +14,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const context = @import("context.zig");
 const c = context;
+const blocks = @import("blocks.zig");
 
 pub const Var_nm = c.Var_nm;
 pub const Prim = c.Prim;
@@ -48,7 +49,7 @@ fn mix(h: u64, byte: u8) u64 {
 }
 
 /// C `hash2`: cumulative-free hash of one name.
-pub fn hash2(s: [*c]const u8) c_ulong {
+pub export fn hash2(s: [*c]const u8) c_ulong {
     assert(s != null);
     if (@sizeOf(c_ulong) == 8) {
         var h: u64 = @bitCast(@as(i64, 0x88888EEF) ^ (@as(i64, 0x88888EEF) << 31));
@@ -71,56 +72,6 @@ pub fn hash2(s: [*c]const u8) c_ulong {
         const tail: c_ulong = @bitCast(@as(c_long, signed_byte(t)));
         return ((h << 7) ^ (h >> 25)) ^ tail;
     }
-}
-
-/// C `hash3`: the debugging variant, kept for callers that ask for it.
-pub fn hash3(s: [*c]const u8) c_ulong {
-    assert(s != null);
-    if (@sizeOf(c_ulong) == 8) {
-        var h: u64 = @bitCast(@as(i64, 0x88888EEF) ^ (@as(i64, 0x88888EEF) << 31));
-        const t: u8 = s[0];
-        var p: [*c]const u8 = s + 1;
-        while (p[0] != 0) : (p += 1) {
-            h = mix(h, p[0]);
-        }
-        const tail: u64 = @bitCast(@as(i64, signed_byte(t)));
-        return @bitCast(((h << 7) ^ (h >> 57)) ^ tail);
-    } else {
-        var h: c_ulong = 0x88888EEF;
-        const t: u8 = s[0];
-        var p: [*c]const u8 = s + 1;
-        while (p[0] != 0) : (p += 1) {
-            const shifted = (h << 8) ^ (h >> 24);
-            const addend: c_ulong = @bitCast(@as(c_long, signed_byte(p[0])));
-            h ^= shifted +% addend;
-        }
-        const tail: c_ulong = @bitCast(@as(c_long, signed_byte(t)));
-        return ((h << 7) ^ (h >> 25)) ^ tail;
-    }
-}
-
-/// The C's file-scope cumulative hash state. `hash2_cum` is only called for
-/// named sets, but keeping the statics identical matters when a name is hashed
-/// twice in one program.
-var cumulative_h: u64 = 0;
-var cumulative_t: u8 = 0;
-
-/// C `hash2_cum`: cumulative hash used by the named-set table.
-pub fn hash2_cum(s: [*c]const u8, seq: c_int) c_ulong {
-    assert(s != null);
-    if (seq == 0) {
-        cumulative_t = s[0];
-        cumulative_h = @bitCast(@as(i64, 0x88888EEF) ^ (@as(i64, 0x88888EEF) << 31));
-        s += 1;
-    } else {
-        cumulative_h ^= ((cumulative_h << 7) ^ (cumulative_h >> 57)) +% ' ';
-    }
-    var p: [*c]const u8 = s;
-    while (p[0] != 0) : (p += 1) {
-        cumulative_h = mix(cumulative_h, p[0]);
-    }
-    const tail: u64 = @bitCast(@as(i64, signed_byte(cumulative_t)));
-    return @bitCast(((cumulative_h << 7) ^ (cumulative_h >> 57)) ^ tail);
 }
 
 /// C's `static Var_nm dummy` in `check_var`. A module-level record keeps the
@@ -129,7 +80,7 @@ var check_var_dummy: Var_nm = std.mem.zeroes(Var_nm);
 
 /// C `check_var`: find the binding for `s` in the worker's chain. A global
 /// binding (`cdepth == 0`) is returned as the fallback when no local exists.
-pub fn check_var(s: [*c]const u8, ix: c_int) [*c]Var_nm {
+pub export fn check_var(s: [*c]const u8, ix: c_int) [*c]Var_nm {
     assert(s != null);
     assert(ix >= 0 and ix < Ncore);
     const h2 = hash2(s);
@@ -146,7 +97,7 @@ pub fn check_var(s: [*c]const u8, ix: c_int) [*c]Var_nm {
 }
 
 /// C `mk_var`: create or reuse a binding at the current depth.
-pub fn mk_var(s: [*c]const u8, t: c_int, ix: c_int) [*c]Var_nm {
+pub export fn mk_var(s: [*c]const u8, t: c_int, ix: c_int) [*c]Var_nm {
     assert(s != null);
     assert(ix >= 0 and ix < Ncore);
     const h2 = hash2(s);
@@ -181,7 +132,7 @@ pub fn mk_var(s: [*c]const u8, t: c_int, ix: c_int) [*c]Var_nm {
     n.*.pm.*.seq = ISVAR;
     n.*.nm = s;
     n.*.h2 = h2;
-    n.*.rtyp = @intCast(t);
+    n.*.rtyp = @bitCast(t);
     n.*.s = @ptrCast(@constCast(""));
     n.*.cdepth = c.Cdepth[@intCast(ix)];
     if (lastn != null) {
@@ -210,7 +161,7 @@ fn alloc_var(ix: c_int, caller: c_int) [*c]Var_nm {
 
 /// C `rm_var`: drop one binding (`one`) or every binding deeper than the
 /// current depth (`!one`).
-pub fn rm_var(s: [*c]const u8, one: c_int, ix: c_int) void {
+pub export fn rm_var(s: [*c]const u8, one: c_int, ix: c_int) void {
     assert(s != null);
     assert(ix >= 0 and ix < Ncore);
     const h2 = hash2(s);
@@ -243,7 +194,7 @@ pub fn rm_var(s: [*c]const u8, one: c_int, ix: c_int) void {
 var vmax: c_int = 0;
 var nmax: c_int = 0;
 
-pub fn ini_vars() void {
+pub export fn ini_vars() void {
     if (Ncore > vmax) {
         vmax = Ncore;
         c.v_names = null;
@@ -308,10 +259,10 @@ fn alloc_int_array(caller: c_int) [*c]c_int {
     return p;
 }
 
-fn alloc_lexptr_array(caller: c_int) [*c][*c]c.Lexptr {
+fn alloc_lexptr_array(caller: c_int) [*c][*c]c.Lextok {
     const raw = emalloc(@as(usize, @intCast(Ncore + 1)) * @sizeOf([*c]c.Lexptr), caller) orelse
         @panic("parse: out of memory");
-    const p: [*c][*c]c.Lexptr = @ptrCast(@alignCast(raw));
+    const p: [*c][*c]c.Lextok = @ptrCast(@alignCast(raw));
     return p;
 }
 
@@ -323,11 +274,11 @@ fn alloc_sep_array(caller: c_int) [*c]c.Separate {
 }
 
 /// C `mk_varpool`: pre-fill the free lists so the evaluator does not allocate.
-pub fn mk_varpool() void {
+pub export fn mk_varpool() void {
     var i: c_int = 0;
     while (i < Ncore) : (i += 1) {
         var k: c_int = c.v_cnt;
-        var n: [*c]Var_nm = c.v_free[i];
+        var n: [*c]Var_nm = c.v_free[@intCast(i)];
         while (n != null) : (n = n.*.nxt) {
             k -= 1;
         }
@@ -337,20 +288,55 @@ pub fn mk_varpool() void {
             fresh.* = std.mem.zeroes(Var_nm);
             fresh.*.pm = &c.none;
             c.none.seq = NONE;
-            fresh.*.nxt = c.v_free[i];
-            c.v_free[i] = fresh;
+            fresh.*.nxt = c.v_free[@intCast(i)];
+            c.v_free[@intCast(i)] = fresh;
         }
         prepopulate(c.a_cnt, i);
     }
 }
 
-/// C `ini_blocks`: allocate the block tables.
-pub fn ini_blocks() void {
-    if (c.block == null) {
+/// C `ini_blocks`: allocate the block tables, recover any block a previous
+/// run leaked, and pre-fill `n_blocks + 2` blocks per worker so `push_context`
+/// does not allocate during the walk.
+///
+/// `maxb` is the C's function static: when a rule sets `ncore` larger than the
+/// previous program, the tables are reallocated for the new width (the old
+/// arrays leak, as they do in the C). When the width did not grow, every
+/// context a previous program left on a worker's stack is popped, freed and
+/// reported; the C prints `recover block N` for each and that line is part of
+/// the observable output.
+pub export fn ini_blocks() void {
+    if (c.block == null or Ncore > maxb) {
         c.block = alloc_block_array(86);
         c.b_free = alloc_block_array(86);
+        if (Ncore > maxb) maxb = Ncore;
+    } else {
+        var i: c_int = 0;
+        while (i < Ncore) : (i += 1) {
+            while (true) {
+                const b = blocks.pop_context(i, 5);
+                if (b == null) break;
+                blocks.bfree(b, i);
+                _ = printf("recover block %d\n", i);
+            }
+        }
+    }
+    var i: c_int = 0;
+    while (i < Ncore) : (i += 1) {
+        var have_blocks: c_int = 0;
+        var b: [*c]c.Block = c.b_free[@intCast(i)];
+        while (b != null) : (b = b.*.nxt) have_blocks += 1;
+        while (have_blocks < c.n_blocks + 2) : (have_blocks += 1) {
+            const raw = emalloc(@sizeOf(c.Block), 87) orelse @panic("parse: out of memory");
+            const fresh: [*c]c.Block = @ptrCast(@alignCast(raw));
+            fresh.* = std.mem.zeroes(c.Block);
+            blocks.bfree(fresh, i);
+        }
     }
 }
+
+/// The C `static int maxb` of `ini_blocks`.
+var maxb: c_int = 0;
 
 fn alloc_block_array(caller: c_int) [*c][*c]c.Block {
     const raw = emalloc(@as(usize, @intCast(Ncore + 1)) * @sizeOf([*c]c.Block), caller) orelse

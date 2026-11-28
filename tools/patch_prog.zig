@@ -18,6 +18,12 @@
 //!    hand-written parser exports them. `prep_prog` still calls `xxparse()`,
 //!    which now resolves to the hand-written parse.
 //!
+//! 3. The trees/table actions the hand-written side now owns are replaced by
+//!    `extern` declarations (`delegated` below). Their bodies are dropped with
+//!    brace matching, so the translated half calls the hand-written
+//!    implementation through the same symbol the C had; no copy of the body
+//!    stays behind.
+//!
 //! Nothing else changes: the evaluator half of the unit is still the
 //! translated code, and `test-replay` still compares the untouched generator
 //! output. Re-run with `zig run tools/patch_prog.zig` or through any build
@@ -45,6 +51,18 @@ const shared_vars = [_][]const u8{
 /// function, the rest are exported globals.
 const parser_exports = [_][]const u8{
     "Cdepth", "xxchar", "xxdebug", "xxlval", "xxnerrs",
+};
+
+/// Functions the hand-written parser module owns. Each has exactly one
+/// definition in the C unit; the translated copy becomes an `extern`
+/// declaration so every caller — `prep_prog`, `cpush`, `cpop`, the evaluator —
+/// reaches the hand-written implementation and no second copy can drift.
+const delegated = [_][]const u8{
+    "hash2",      "new_lex",      "find_label",  "mk_var",
+    "check_var",  "rm_var",       "ini_vars",    "ini_blocks",
+    "mk_varpool", "fix_while",    "opt_fsm",     "mk_fsm",
+    "find_fct",   "push_context", "pop_context", "bfree",
+    "dup_tree",   "clr_marks",
 };
 
 pub fn main(init: std.process.Init) !void {
@@ -82,6 +100,7 @@ fn patch(allocator: std.mem.Allocator, source: []const u8) ![]const u8 {
     assert(source.len <= source_max);
     var output = try externate(allocator, source);
     output = try drop_xxparse(allocator, output);
+    for (delegated) |name| output = try delegate(allocator, output, name);
     if (std.mem.find(u8, output, "pub export var Cdepth") != null) return error.ParserExportKept;
     if (std.mem.find(u8, output, "pub export var xxchar") != null) return error.ParserExportKept;
     if (std.mem.find(u8, output, "pub export fn xxparse") != null) return error.XxparseKept;
@@ -170,5 +189,47 @@ fn drop_xxparse(allocator: std.mem.Allocator, source: []const u8) ![]const u8 {
         source[end..],
     });
     assert(output.len < source.len);
+    return output;
+}
+
+/// Replaces the definition of `name` with an `extern` declaration that keeps
+/// the translated signature. The name must appear exactly once as a top-level
+/// `fn`, otherwise the step fails instead of leaving a duplicate behind.
+fn delegate(allocator: std.mem.Allocator, source: []const u8, name: []const u8) ![]const u8 {
+    assert(name.len > 0);
+    assert(name.len <= source_max);
+    const plain = try std.fmt.allocPrint(allocator, "\npub fn {s}(", .{name});
+    const exported = try std.fmt.allocPrint(allocator, "\npub export fn {s}(", .{name});
+    const plain_hits = std.mem.count(u8, source, plain);
+    const export_hits = std.mem.count(u8, source, exported);
+    if (plain_hits + export_hits != 1) return error.DelegatedShapeChanged;
+    const marker = if (export_hits == 1) exported else plain;
+    const start = std.mem.find(u8, source, marker).? + 1;
+    const open = std.mem.findScalarPos(u8, source, start, '{') orelse
+        return error.DelegatedShapeChanged;
+    var depth: usize = 0;
+    var index = open;
+    while (index < source.len) : (index += 1) {
+        switch (source[index]) {
+            '{' => depth += 1,
+            '}' => {
+                depth -= 1;
+                if (depth == 0) break;
+            },
+            else => {},
+        }
+    }
+    if (depth != 0) return error.DelegatedShapeChanged;
+    const end = index + 1;
+    assert(end > open);
+    const prefix = if (export_hits == 1) "pub export fn " else "pub fn ";
+    const signature = std.mem.trimEnd(u8, source[start..open], " ");
+    if (!std.mem.startsWith(u8, signature, prefix)) return error.DelegatedShapeChanged;
+    const extern_prefix = "pub extern fn ";
+    const body = try std.fmt.allocPrint(allocator, "{s}{s};", .{
+        extern_prefix, signature[prefix.len..],
+    });
+    const output = try std.mem.concat(allocator, u8, &.{ source[0..start], body, source[end..] });
+    if (std.mem.find(u8, output, marker) != null) return error.DelegatedShapeChanged;
     return output;
 }

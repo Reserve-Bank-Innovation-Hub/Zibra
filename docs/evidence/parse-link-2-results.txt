@@ -1,0 +1,43 @@
+# Inline-program corpus, candidate (one owner) vs pre-change baseline vs pinned C
+# candidate: this stream's zig-out/bin/zibra; baseline: 53991698; C: reference/upstream/src/*.c built with
+#   zig cc -O2 -std=c99 -UNDEBUG -DYY_NO_INPUT <16 units> -lm -lpthread
+FAIL [all_differ] %{ print hash(\"abc\") \"\\n\"; Stop; %}
+FAIL [all_differ] %{ print .5; Stop; %}
+SUMMARY cases=170 passed=168 failed=2
+
+# Same corpus with the token trace (-d, PARSE_LINK_EXTRA=-d)
+FAIL [all_differ] %{ print hash(\"abc\") \"\\n\"; Stop; %}
+FAIL [all_differ] %{ print .5; Stop; %}
+SUMMARY cases=170 passed=168 failed=2
+
+# Shipped rule programs (docs/evidence/parse-link-rule-diff.sh)
+SAME  trygsub
+SAME  tryprefix
+SAME  longest_identifier
+SAME  idents
+SAME  idents2
+SAME  count2
+SAME  factorial
+SAME  float
+SAME  powers
+SAME  sieve1
+SAME  sieve2
+SAME  shortest_fct
+SAME  print_format
+SUMMARY same=13 differ=0
+
+# Same 13 rule programs with -d
+SAME  trygsub
+SAME  tryprefix
+SAME  longest_identifier
+SAME  idents
+SAME  idents2
+SAME  count2
+SAME  factorial
+SAME  float
+SAME  powers
+SAME  sieve1
+SAME  sieve2
+SAME  shortest_fct
+SAME  print_format
+SUMMARY same=13 differ=0
