@@ -140,8 +140,16 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
     the shared parser/evaluator globals are the blocker for linking
     (`docs/stream4.md` §4). A linking pass is in progress; its plan goes to
     `docs/evidence/parser-link-plan.md`.
-  - Library/CLI: `src/library/` and `src/driver/` ports are in progress in
-    worktrees; nothing merged yet.
+  - Library: stream 10a merged in `9d9f841d` — `src/library/` owns `one_line`,
+    `one_command`, `nextarg`, `skipwhite`, `trimline`, `add_history`, `rev_print`
+    (non-recursive), `history`, `show_scripts`, `display`, `prep`, `help`, `ps_help`
+    and the eight help summaries as a compile-time table; `tools/patch_library.zig`
+    moves the 11 definitions and 12 globals out of the generated copy per symbol.
+    Merged-tree gate: `build`, `test-src`, `test-replay` (56/56 × four targets),
+    `test` (25 groups, differential suite silent), `apps` all exit 0.
+    `src/library` scan: `funcs=30 over_len=0 over_cols=0 lines_over_cols=0 unvalidated=0`.
+    Still generated: `cobra_main`, `pre_scan`, the script machinery, the range
+    workers and `cobra_prep.c` (`docs/stream10-lib.md`).
 - [x] **P7** final byte-identical parity sweep on the restructured tree: 15/15 gate steps pass
       (`test-replay` 56/56 × four targets, `test`, `apps`, `distribution`, `editors`, `test-src` 80/80,
       `test-web` 17/17, `test-editors`, `test-schedules`, `test-tools`, `test-platform-repairs`,
