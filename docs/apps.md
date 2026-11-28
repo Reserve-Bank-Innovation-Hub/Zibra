@@ -345,21 +345,119 @@ reason is a concrete structural obstacle, not its size alone.
   only translated checkers and the C reference use. The family is one program:
   porting `cwe` alone would leave the ten rules translated, and porting the ten
   without `c_util` is impossible. They move together, with `c_util`.
-* **`find_taint` + `find_taint_tbl` + `find_taint_cfg` (1,612 + 726 lines)** is
-  one program in three units with its own `t_hash`/`t_id` tables and the
-  `duplicates.c`-style cross-file table. It also reaches the hand-written
-  `cfg`/`links` units through `find_taint_cfg`'s back edges, so its port has to
-  agree with `src/analysis/` on token marks.
-* **`find_taint` + `find_taint_tbl` + `find_taint_cfg` (2,338 lines)** was
-  scoped for this round and not reached: the two earlier checkers consumed it.
-  Its tables are `t_hash`/`t_id` (fixed-capacity open addressing like
-  `src/stdx/string_map.zig` is right for them), and `find_taint_cfg` reads the
-  token marks that `src/analysis/` sets, so its port has to agree with the
-  hand-written cfg/link units on the same marks. It remains the largest single
-  translated surface after the `cwe` family.
+* **`find_taint` + `find_taint_tbl` + `find_taint_cfg` (2,338 lines)** was this
+  round's target. **Round 7 ported none of it**: the three units are 74 C
+  functions — `find_taint.c` 51 (12 thread sites, 17 JSON sites, its own
+  `Cfg`/`C_BASE` configuration and the five taint phases), `find_taint_tbl.c` 8
+  and `find_taint_cfg.c` 15 — and that is more than one round's verified work.
+  `zibra-find_taint` still links the three translated units and defines 59
+  family symbols. The measured plan is in §7 below; nothing was started
+  because a half-ported family is still a translated binary, and an unverified
+  phase rewrite would have to be reported as such anyway.
 
 The cross-target mirror (`src/build/platforms.zig`, `add_cross_app`,
 `add_cross_standalone`) still builds the translated units for every checker.
 Those trees cannot be built at all yet (`docs/tasks.md`), so switching them
 without being able to run them would be unverified; the native `apps` step is
 what this record covers.
+
+## 7. `find_taint`: the measured plan
+
+The family is one program in three units, and the app links all three, so the
+unit is the step: porting one unit only pays off with the other two done. What
+follows is what was measured this round, so the next round starts with numbers
+rather than guesses.
+
+### 7.1 What has to move
+
+| unit | C lines | functions | what it owns |
+|---|---:|---:|---|
+| `find_taint.c` | 1,612 | 51 | the five phases (`phase_zero` … `phase_three`), the source/target/propagator searches, `find_taints`, `find_taintable`, the warnings and `cobra_main` |
+| `find_taint_tbl.c` | 315 | 8 | the two taint tables and their lookups: `t_hash`, `TaintedReturn`, `taint_init`, `param_is_tainted`, `is_param_tainted`, `search_returns`, `is_return_tainted`, `reset_tables` |
+| `find_taint_cfg.c` | 411 | 15 | the rule tables read from `$C_BASE`/`--cfg`: `new_config`, `handle_taintsources`, `handle_importers`, `is_propagator`, `cfg_ignore`, `start_args`, `pick_arg`, `next_arg`, `taint_configs`, … |
+
+Dependencies that already exist hand-written: `src/library/` (`json_match`,
+`show_bindings` is taint's own), `src/analysis/` (the token marks it reads),
+`src/workers/` (a pool, but shaped for token ranges — see below).
+
+### 7.2 The tables, and the bit budget
+
+The C's tables are **not** open addressing. `find_taint_tbl.c` has
+
+```c
+#define TPSZ 128          // must be a power of 2
+Tainted *tainted_param[TPSZ];    // one array per core
+Tainted *tainted_return[TPSZ];   // one array per core
+```
+
+with `index = t_hash(name) & (TPSZ - 1)`: **7 index bits**, and a *sorted
+linked chain* per bucket (insertion keeps `strcmp` order; `is_param_tainted`
+stops at the first name greater than the one it wants). The arrays are filled
+only through `hmalloc`, so the C's table never "fills": the chain grows, and the
+only limit is the per-core heap, whose `emalloc` on exhaustion prints
+`"<caller>: out of memory (<used> bytes - wanted <n> more)"`, then `memusage()`,
+then `exit(1)` — with caller 13/14 for `TaintedReturn`'s node and name, 15/16
+for `param_is_tainted`'s.
+
+The port therefore keeps the C's shape — 7-bit bucket index, sorted chain,
+insertion after the predecessor — because the order is observable:
+`param_is_tainted` stores *several* entries per name (one per `src` position),
+and `is_param_tainted` scans them and picks the one with the smallest
+`|src->seq - cur->seq|`, not the first in chain order. Open addressing would
+have to visit every entry for a name; a bucket chain already does.
+
+The capacity is the one bound the C's structure admits: every `Tainted` node is
+one `(name, src token, pos)` triple, so **one node per token** is an upper bound
+(`sizeof(Tainted)` is 40 bytes on x86_64). The port reserves
+`tokens + 1` nodes once, from the engine heap, and panics by name on
+exhaustion — unreachable, since the input has at most `tokens` tokens. Nothing
+allocates afterwards; `reset_tables` clears the 128 heads per core, which is the
+C's `memset` of the whole array.
+
+### 7.3 The phases and the threads
+
+`find_taint.c` starts work through `run_threads` (from `c_util.c`) at twelve
+sites: `save_set_run`, `pre_scope_run`, `check_scope_run`, `prop_calls_run`,
+`prop_params_run`, `prop_returns_run`, each with a `*_range(from, upto, cid)`
+worker that walks one core's token range from `tokrange`. That is the *token
+range* shape `src/workers/` already implements, so the pool can serve it — but
+the workers write token marks (`mset` tags, `mark`, `bound`) and read the shared
+taint tables under `do_lock`, so the marks have to agree with what
+`src/analysis/` sets for the same tokens, which is the agreement the port must
+prove per phase.
+
+### 7.4 How to land it without a big-bang rewrite
+
+The engine's own port used copy-and-patch: a tool copies the generated unit to
+`intermediate/` and replaces each ported body with a one-line delegation
+(`tools/patch_prep.zig`, `patch_library.zig`, `patch_workers.zig`,
+`patch_prog.zig`). The taint family is the same shape: one module
+(`zibra_taint`), one tool (`tools/patch_taint.zig`) that declares the ported
+functions `extern` in the copy, and the app step compiling the *copies*. The
+order that keeps every step verifiable:
+
+1. `find_taint_tbl.c` — 8 functions, no threads, no JSON: the tables first, and
+   the tool with them.
+2. `find_taint_cfg.c` — 15 functions, pure parsing of the rule tables.
+3. `find_taint.c` — the 51 functions of the phases, one phase per step, each
+   compared against the pinned C on the rule/taint fixtures before the next.
+
+Until step 3 is finished the checker still links translated bodies, and this
+document says so per round.
+
+### 7.5 The wiring the tool needs (worked out, not built)
+
+The ported checkers use `apps_entry.zig`, which *defines* `cobra_main` and calls
+`checker.run()`. A patched taint family cannot use it: the family's own
+`cobra_main` is the program (it is the C file's entry, with its five phases),
+and two definitions of the symbol do not link. So the app needs a second entry
+root — `main` only, no `cobra_main`, `comptime { _ = @import("backend"); }` —
+where `backend` is the aggregation the tool writes
+(`intermediate/generated/src_app/taint.zig`, importing its three siblings
+relatively, which a module rooted in that directory may do). The driver's call
+to `cobra_main` then reaches the family's own, exactly as the C linked it.
+
+The app step gets one more shape beside `add_port`: hand-written engine (as for
+every ported checker) + that aggregation as `backend` + the entry without the
+export. `zibra_taint` is attached to the aggregation, so the patched copies'
+delegations resolve.
