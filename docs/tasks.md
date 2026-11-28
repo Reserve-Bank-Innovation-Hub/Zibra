@@ -135,6 +135,13 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       Ir −4.4 % on eval-heavy input. Recorded in `docs/stream5.md`
 - [ ] **P6** remaining streams: parser (partial module merged, not yet linked),
       library/CLI (see `docs/evidence/rewrite-plan-v2.md` §Workstreams)
+  - Parser: `zig build parse-check` and `zig build parse-test` pass (`--release=safe -j1`,
+    exit 0, 2026-11-28). Still 6 of 17 unit symbols hand-written; the evaluator half and
+    the shared parser/evaluator globals are the blocker for linking
+    (`docs/stream4.md` §4). A linking pass is in progress; its plan goes to
+    `docs/evidence/parser-link-plan.md`.
+  - Library/CLI: `src/library/` and `src/driver/` ports are in progress in
+    worktrees; nothing merged yet.
 - [x] **P7** final byte-identical parity sweep on the restructured tree: 15/15 gate steps pass
       (`test-replay` 56/56 × four targets, `test`, `apps`, `distribution`, `editors`, `test-src` 80/80,
       `test-web` 17/17, `test-editors`, `test-schedules`, `test-tools`, `test-platform-repairs`,
