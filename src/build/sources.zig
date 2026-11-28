@@ -56,5 +56,18 @@ pub fn add_src(
     run_heap.setCwd(b.path(""));
     run_heap.has_side_effects = true;
     test_step.dependOn(&run_heap.step);
+    // The command layer is a named module in the engine build too; its tests
+    // need the engine's globals and `emalloc`, which this root defines itself
+    // rather than linking the engine.
+    const library_tests = b.addTest(.{ .root_module = b.createModule(.{
+        .root_source_file = b.path("src/library_test.zig"),
+        .target = b.graph.host,
+        .optimize = .ReleaseSafe,
+        .link_libc = true,
+    }) });
+    const run_library = b.addRunArtifact(library_tests);
+    run_library.setCwd(b.path(""));
+    run_library.has_side_effects = true;
+    test_step.dependOn(&run_library.step);
     return step;
 }

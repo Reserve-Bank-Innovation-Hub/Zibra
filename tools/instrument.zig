@@ -146,9 +146,17 @@ fn instrument_main(io: std.Io, allocator: std.mem.Allocator) !void {
     if (std.mem.count(u8, main_source, named) != 1) return error.TraceSiteChanged;
     const rewritten = try std.mem.replaceOwned(u8, allocator, main_source, named, direct);
     assert(std.mem.find(u8, rewritten, named) == null);
+    // The hand-written command layer replaces generated definitions, so the
+    // traced copy keeps the generated command layer instead: it defines the
+    // same symbols the traced engine unit already provides.
+    const library = "\n    _ = @import(\"zibra_library\"); // cobra_lib.c's command layer, hand-written";
+    if (std.mem.count(u8, rewritten, library) != 1) return error.TraceSiteChanged;
+    const without_library = try std.mem.replaceOwned(u8, allocator, rewritten, library, "");
+    assert(without_library.len + library.len == rewritten.len);
     const suffix = "\ncomptime { _ = @import(\"thread_trace.zig\"); }\n";
-    const output = try std.mem.concat(allocator, u8, &.{ rewritten, suffix });
-    assert(output.len == rewritten.len + suffix.len);
+    const output = try std.mem.concat(allocator, u8, &.{ without_library, suffix });
+    assert(output.len == without_library.len + suffix.len);
+    assert(std.mem.find(u8, output, "zibra_library") == null);
     assert(std.mem.endsWith(u8, output, suffix));
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = root ++ "/main.zig", .data = output });
 }

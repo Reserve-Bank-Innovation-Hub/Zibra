@@ -115,6 +115,17 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
     engine_lib.addImport("zibra_workers", workers);
+    // `cobra_lib.c`'s command layer is hand-written now: the answer table, the
+    // dispatcher, the line scanner, the help text and the output-oriented
+    // commands live in `src/library/`. The generated copy calls them through
+    // `extern` declarations, so the module is attached beside the engine unit.
+    const library = b.createModule(.{
+        .root_source_file = b.path("src/library_entry.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    units.attach(library, shared);
+    exe.root_module.addImport("zibra_library", library);
     exe.root_module.addImport("zibra_engine_lib", engine_lib);
     const patch_workers = b.addSystemCommand(&.{
         b.graph.zig_exe,           "run", "--global-cache-dir", "deps/cache14",
@@ -122,7 +133,18 @@ pub fn build(b: *std.Build) void {
     });
     patch_workers.setCwd(b.path(""));
     patch_workers.has_side_effects = true;
-    exe.step.dependOn(&patch_workers.step);
+    // The library patch runs on the copy the worker patch just wrote: it
+    // removes the ported definitions, turns the moved state into `extern`, and
+    // gives the remaining handlers external linkage. The reference tree is
+    // untouched, so `test-replay` still compares the generator's own output.
+    const patch_library = b.addSystemCommand(&.{
+        b.graph.zig_exe,           "run", "--global-cache-dir", "deps/cache14",
+        "tools/patch_library.zig",
+    });
+    patch_library.setCwd(b.path(""));
+    patch_library.has_side_effects = true;
+    patch_library.step.dependOn(&patch_workers.step);
+    exe.step.dependOn(&patch_library.step);
     // The hand-written inline-program parser. It is not linked into the main
     // binary yet: the evaluator half of `cobra_prog.y` is still the translated
     // unit, and the two define the same C symbols. `parse-check` compiles the

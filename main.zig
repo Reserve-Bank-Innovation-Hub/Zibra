@@ -24,6 +24,7 @@ comptime {
     _ = @import("reference/generated/src/cobra_prim.zig");
     _ = @import("zibra_heap"); // cobra_heap.c, hand-written
     _ = @import("zibra_engine_lib");
+    _ = @import("zibra_library"); // cobra_lib.c's command layer, hand-written
     _ = @import("zibra_lex"); // cobra_lex.c, hand-written
     _ = @import("zibra_analysis"); // cobra_links.c, cobra_cfg.c, cobra_fcg.c and cobra_sym.c
     _ = @import("zibra_pattern"); // cobra_list.c, cobra_match.c and cobra_array.c, hand-written
