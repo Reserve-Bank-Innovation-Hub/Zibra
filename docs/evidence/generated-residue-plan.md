@@ -14,14 +14,15 @@ generated tree itself:
 |---|---|---:|---:|---:|
 | `intermediate/generated/prep/cobra_prep.zig` | `tools/patch_prep.zig` | 73 | 25 | 13 |
 | `intermediate/generated/src/cobra_lib.zig` | `tools/patch_library.zig` (+ `patch_workers`) | 14 | 1 | 13 |
-| `intermediate/generated/src_prog/cobra_prog.zig` | `tools/patch_prog.zig` | 0 | 0 | 30 |
+| `intermediate/generated/src_prog/cobra_prog.zig` | `tools/patch_prog.zig` | 0 exported (2 module-local) | 0 | 30 |
 
 Every exported function in the first two rows is a one-line delegation into
 `zibra_driver` or `zibra_library`, except `run_threads`, whose body is already
 the hand-written pool call. The `src_prog` row defines no Cobra function at all:
 only the translator's libc/math scaffolding and `zb_*` helpers.
 
-So the residue is **87 exported global variables plus `run_threads`** — the
+So the residue is **87 exported global variables plus `run_threads`** (the two
+`pub var`s in the prog copy are module-local and are not part of the ABI) — the
 option state (`MaxMemory`, `Ncore`, `Nfiles`, `no_match`, `preserve`, `verbose`,
 `C_BASE`, …), the preprocessing state (`cmnt_head`, `cmnt_tail`, `s_prim`,
 `s_plst`, the tag tables, `tokrange`, `tstack`), and the library's view/display
