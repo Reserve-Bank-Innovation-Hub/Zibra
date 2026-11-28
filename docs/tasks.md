@@ -141,7 +141,11 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       byte-identical to the pinned C build (two pre-existing differences aside), also with
       the `-d` token trace; `zig build test` exit 0, replay 56/56 × four targets; symbol
       diff is 24 added globals and nothing removed. Recorded in `docs/stream4.md` §7 and
-      `docs/evidence/parser-link-plan.md`
+      `docs/evidence/parser-link-plan.md`. Merged into the tree as `c8bb4aeb` after
+      hand-resolving `build.zig` against streams 10a/10b (both patch steps and both
+      modules run); the merged tree passes `build`, `parse-check`, `parse-test`, `test`,
+      `test-replay`, `test-src`, `test-schedules`, `test-tools`, `test-modes`,
+      `test-web`, `test-editors`, `apps` and `distribution`, all exit 0.
 - [ ] **P6** remaining streams: library/CLI (see `docs/evidence/rewrite-plan-v2.md`
       §Workstreams)
   - Parser follow-up: the parser and the evaluator still carry separate implementations
