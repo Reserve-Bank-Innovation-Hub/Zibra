@@ -276,9 +276,15 @@ token trace). This is the corpus that found defect 6 (`unlink`), inside
 During the first merged-tree `zig build test` (host load average 3–7, three
 other agents building), the shipped rule program `sieve1` reported
 `original=exited with code 0, translated=exited with code 1` and the translated
-run printed `error: 'open c9 r' failed`. The same binary, run alone ten times
-at load ~1.6, exited 0 with output byte-identical to `zig-out/bin/cobra`, and a
-repeated `zig build test` on the idle host exited 0.
+run printed `error: 'open c9 r' failed`.
+
+Follow-up, with the pinned C sources compiled here (`zig cc -O2 -std=c99
+-UNDEBUG -DYY_NO_INPUT`, `text 336,641`): the C binary and `zibra` both exit 0
+on `sieve1` with byte-identical output, and `zibra` matched on 10/10 reruns at
+load ~1.6. A repeated `zig build test` on the idle host exited 0. (The first
+comparison used `zig-out/bin/cobra`, which is the translated build installed
+under Cobra's name, not the C reference — that comparison proved nothing and is
+superseded by the one above.)
 
 `sieve1` forks `ncore` (25) children that hand off through files named `c1`…
 `c25`, so it depends on file creation and fork ordering under load; the single
