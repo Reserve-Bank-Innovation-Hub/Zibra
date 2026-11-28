@@ -183,9 +183,16 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
     lines_over_cols=0 unvalidated=0` (337 asserts, 2.01/function). Merged-tree gate:
     `build`, `test-src` (233/233), `test` (30 differential), `test-replay` 56/56 × four
     targets, `apps`. `docs/stream10-lib-2.md`
-  - Still generated in the driver stream: `add_file`, the post-option `main` body,
-    `set_base`/`list_checkers`/`do_configure` and the unreachable old option states
-    (`docs/stream10-prep.md`). Port in progress.
+  - Driver, part 2: merged in `88276570` — `config` (`set_base`, `do_configure`,
+    `list_checkers`), `html`, `python`, `comments`, `add_file` (stdin/`-cpp`/`-stream`),
+    `typedefs`, `prune` and the whole post-option `main` body are hand-written;
+    `tools/patch_prep.zig` emits 59 delegations and replaces `zibra_engine_entry`
+    directly. Every remaining function in the copied unit is a one-line delegation or a
+    `zb_*` shim — no `cobra_prep.c` body is left (verified by reading the copy). 46
+    differential CLI cases (incl. `-recursive`, stdin, `cwe`/`taint`, `-configure` under
+    a redirected `HOME`) identical to the pinned C build; merged-tree gate: `build`,
+    `test-src` (240), `test` (30 differential), `test-replay` 56/56 × four targets, `apps`
+    (`docs/stream10-prep-2.md`).
 - [x] **P7** final byte-identical parity sweep on the restructured tree: 15/15 gate steps pass
       (`test-replay` 56/56 × four targets, `test`, `apps`, `distribution`, `editors`, `test-src` 80/80,
       `test-web` 17/17, `test-editors`, `test-schedules`, `test-tools`, `test-platform-repairs`,
