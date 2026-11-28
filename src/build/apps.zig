@@ -50,7 +50,7 @@ pub const programs = [_]Program{
     .{ .name = "nomacros", .root = "src/apps/nomacros.zig" },
     .{ .name = "nr_cases", .root = "src/apps/nr_cases.zig" },
     .{ .name = "rule23_rule31", .root = "src/apps/rule23_rule31.zig" },
-    .{ .name = "scope_check", .root = null },
+    .{ .name = "scope_check", .root = "src/apps/scope_check.zig" },
     .{ .name = "switch_default", .root = "src/apps/switch_default.zig" },
     .{ .name = "cwe", .root = null },
     .{ .name = "find_taint", .root = null },
@@ -60,7 +60,7 @@ pub const programs = [_]Program{
 /// The standalone utilities: their own `main`, no engine. `json_convert` is
 /// still translated; `stmnt_per_line` is hand-written.
 pub const utilities = [_]Program{
-    .{ .name = "json_convert", .root = null },
+    .{ .name = "json_convert", .root = "src/apps/json_convert.zig" },
     .{ .name = "stmnt_per_line", .root = "src/apps/stmnt_per_line.zig" },
 };
 

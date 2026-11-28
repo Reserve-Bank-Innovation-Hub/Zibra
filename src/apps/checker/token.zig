@@ -70,10 +70,12 @@ pub fn prev() void {
 
 /// `cobra_rewind`: back to the head of the list.
 pub fn rewind() void {
-    // The head of the list has no predecessor; `rewind` is only called before
-    // the walk starts, so this states what the engine builds.
-    assert(prim == null or prim.?.prv == null);
+    // Note: the head does *not* always have a null predecessor. Preprocessing
+    // (comment stripping, pruning) can leave `prim` on a token whose `prv` is
+    // set, and `scope_check` rewinds after it — an assertion on `prv == null`
+    // here was false and panicked (measured). Only the field layout is checked.
     assert(@offsetOf(Prim, "prv") == 56);
+    assert(@sizeOf(?*Prim) == 8);
     cur = prim;
 }
 

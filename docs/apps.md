@@ -6,16 +6,16 @@ auxiliary checkers `zig build apps` installs (`zibra-abstract`, `zibra-cwe`,
 `zibra-find_taint`, …). This is the running record of replacing them one
 program at a time.
 
-Status: **in progress**. Nineteen of the 22 checkers are hand-written
+Status: **in progress**. Twenty-one of the 22 checkers are hand-written
 (`ident_check`, `ident_length`, `flatten`, `switch_default`, `ifelseif`,
 `deref`, `nr_cases`, `fct_param_counts`, `abstract`, `nomacros`, `igrep`, `lf`,
 `float`, `find_stats`, `misra2004`, `binop`, `rule23_rule31`, `cfg`,
-`duplicates`), plus the standalone `stmnt_per_line`. Three checkers and one
-utility still run translated units: `scope_check`, `cwe` (11 units), `find_taint`
-(3 units) and `json_convert`. By C lines, 1,725 of the 8,892 are ported and
-7,167 are not. The remainder is concentrated in `cwe` (188 + 2,819) with
-`c_util` (359), `find_taint` (1,612 + 726), `json_convert` (484), `scope_check`
-(477), `cwe_457` (454) and `cwe_416` (370).
+`duplicates`, `scope_check`), plus the two standalones `stmnt_per_line` and
+`json_convert`. Two checkers still run translated units: `cwe` (its 11 units plus
+`c_util`) and `find_taint` (its 3 units). By C lines, 2,686 of the 8,892 are
+ported and 6,206 are not: 3,178 are the `cwe` family with `c_util` and 2,338 are
+`find_taint` + `find_taint_tbl` + `find_taint_cfg` (the 690 listed in the table
+are the `cwe` family's own units).
 
 ## 1. How a checker is wired now
 
@@ -104,6 +104,8 @@ removes that binding from the thread-trace copy, which links the generated
 | `binop` | 162 | 269 | hand-written | 18/18 corpus, 5/5 edge, 6 mix cases | −10.4 % |
 | `cfg` | 173 | 385 | hand-written | 18/18 corpus, 5/5 edge, 7 `-f`, 6 DOT | −9.7 % |
 | `duplicates` | 561 | 931 | hand-written | 18/18 corpus, 5/5 edge, 16 modes | ¹ |
+| `scope_check` | 477 | 617 | hand-written | 18/18 corpus, 5/5 edge, 8 modes | −8.8 / −18.1 % |
+| `json_convert` (standalone) | 484 | 809 | hand-written | 14 fixtures, 7 options | +86 % ² |
 | `cwe_468` | 99 | — | translated | — | — |
 
 | `cwe` (+10 `cwe_*` units) | 188 + 2,819 | — | translated | — | — |
@@ -116,16 +118,20 @@ removes that binding from the thread-trace copy, which links the generated
 | `find_taint` (+`_tbl`, `_cfg`) | 1,612 + 726 | — | translated | — | — |
 | `cwe_416` | 370 | — | translated | — | — |
 | `cwe_457` | 454 | — | translated | — | — |
-| `scope_check` | 477 | — | translated | — | — |
 | `cwe_120` | 481 | — | translated | — | — |
 | `cwe_119` | 599 | — | translated | — | — |
-| `json_convert` (standalone) | 484 | — | translated | — | — |
 
 `c_util.c` (359 lines) lives in the frontend archive (`front`), which only
 translated checkers and the reference build still use. Every `cwe_*` unit links
 it; it moves with the `cwe` family. `json_convert` (484 lines) is a standalone
 program built through `standalone_names`; its own row is in the utilities
 table above.
+
+² `json_convert` costs 106.8 M Ir against the C's 57.4 M on a 2,000-record
+file (`-sarif`). It reads the file twice, as the C does; the rest is the
+substring search: glibc's `strstr` is SSE2 and Zig's `std.mem.indexOf` is not
+(musl's `strstr` measured slower still, 116.7 M, and was reverted). The five
+per-line scans are the C's own five.
 
 ¹ `duplicates` has no Ir ratio: the pre-change translated binary *aborts* under
 `callgrind` (its null-value panic fires at a heap layout valgrind produces), so
@@ -275,6 +281,29 @@ suite, ported or not.
     `#if`s with a recursive `reverse_print`; the port walks its own stack from
     the bottom, which is the same order, and the stack itself is a reserved
     array rather than an `emalloc` chain with a free list.
+18. **`scope_check` is one bucket walk, not `Ncore` threads.** The C starts one
+    `pthread` per core over the 4096 identifier buckets and sums the per-core
+    counters after the join. Every `checkit` writes only into its own
+    identifier's token, and the report's order is the token order of the three
+    print passes, so the serial walk produces the same bytes; measured with
+    `-N1`, `-N2` and the default on four sources, byte-identical to the C.
+    `set_multi()` is not called: it reserves `tokrange`, `t_id` and `thrl`,
+    which neither this program nor the JSON writer reads. `-runtimes` prints
+    wall-clock time and is therefore not compared (the format is the C's).
+19. **`json_convert` counts before it allocates.** The C `malloc`s a report per
+    record; the port runs the parser's own scan once with `counting` set to
+    reserve one record array, one set array and one string area (upper bounds:
+    every report comes from one field event, every copy is one field buffer),
+    then reads the file once more in the phase the counts select — two passes,
+    like the C's own two phases. A field value longer than 511 bytes is
+    truncated and terminated (the C's `strncpy` leaves no terminator and its
+    next `strlen` runs past the buffer). `-V` prints `argv[0]`, so the two
+    binaries' lines differ only in the path, as they always did.
+20. **A false assertion found and removed.** `token.rewind` asserted that the
+    head has no predecessor. Preprocessing can leave `prim` on a token whose
+    `prv` is set, and `scope_check` rewinds after it: the assertion panicked
+    (`measured` on `int x;`). It is removed and replaced by the field-layout
+    check, with the reason written in `token.zig`.
 17. **Helper functions that the C left with external linkage are private.**
     `deref.c`'s `s_match`, `abstract.c`'s `newname`, `find_stats.c`'s
     `add_type`/`report`, `misra2004.c`'s `s_match` and the two `cobra_line`
@@ -282,7 +311,7 @@ suite, ported or not.
     nothing outside the program can call them and `c_api.h` declares none of
     them. The ports make them private.
 
-## 5. Gates (batches 1–5)
+## 5. Gates (batches 1–6)
 
 One at a time, `-j1`, after `free -g`, in
 `/home/a/.local/share/opencode/worktree/544560/rw-apps` (branch `rw-apps`):
@@ -296,7 +325,7 @@ One at a time, `-j1`, after `free -g`, in
 | `zig build test-src --release=safe -j1 --summary all` | `9/9 steps succeeded; 240/240 tests passed` |
 | style gate (`--gate src web integrations tools main.zig apps_entry.zig`) | `unvalidated=0`; `over_len=12 over_cols=47 lines_over_cols=103` are the pre-existing baseline (unchanged) |
 
-`src/apps` + `apps_entry.zig`: 175 functions, `over_len=0 over_cols=0
+`src/apps` + `apps_entry.zig`: 243 functions, `over_len=0 over_cols=0
 low_assert=0 lines_over_cols=0 unvalidated=0`, 2.0 assertions per function.
 
 `test-replay` needs the retained intermediates (`intermediate/src`,
@@ -307,8 +336,8 @@ edited.
 
 ## 6. Not ported yet, and why
 
-Three checkers and one utility are still translated. Each was read before it
-was deferred; the reason is a concrete structural obstacle, not its size alone.
+Two checkers are still translated. Each was read before it was deferred; the
+reason is a concrete structural obstacle, not its size alone.
 
 * **`cwe` + `cwe_119` … `cwe_805` (11 units, 188 + 2,819 C lines)** share
   `c_util.c` (359 lines): `mark_fcts`, `reset_fcts`, `clear_marks` and the
@@ -321,14 +350,13 @@ was deferred; the reason is a concrete structural obstacle, not its size alone.
   `duplicates.c`-style cross-file table. It also reaches the hand-written
   `cfg`/`links` units through `find_taint_cfg`'s back edges, so its port has to
   agree with `src/analysis/` on token marks.
-* **`scope_check` (477 lines)** creates one `pthread` per core over 4096 hash
-  buckets, prints through `json_match` and `set_multi` (`c_util.c`), and is the
-  only checker that measures its own run time (`times`, `sysconf`). A port has
-  to use the hand-written worker pool (`src/workers/`) and the hand-written
-  JSON writer, and its multicore output order has to stay byte-identical.
-* **`json_convert` (484 lines)** is a standalone program with its own argument
-  parser and three input dialects; it is wired through `standalone_names` next
-  to `stmnt_per_line`, whose hand-written path is now in place.
+* **`find_taint` + `find_taint_tbl` + `find_taint_cfg` (2,338 lines)** was
+  scoped for this round and not reached: the two earlier checkers consumed it.
+  Its tables are `t_hash`/`t_id` (fixed-capacity open addressing like
+  `src/stdx/string_map.zig` is right for them), and `find_taint_cfg` reads the
+  token marks that `src/analysis/` sets, so its port has to agree with the
+  hand-written cfg/link units on the same marks. It remains the largest single
+  translated surface after the `cwe` family.
 
 The cross-target mirror (`src/build/platforms.zig`, `add_cross_app`,
 `add_cross_standalone`) still builds the translated units for every checker.
