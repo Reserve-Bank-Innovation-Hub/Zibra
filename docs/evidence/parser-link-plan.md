@@ -270,3 +270,17 @@ token trace). This is the corpus that found defect 6 (`unlink`), inside
    environment); the Linux link is the only one proven.
 5. **Two pre-existing behavioural differences** from the C reference remain
    (`hash`, `.5`); they are unrelated to the parser and predate the link.
+
+## 9. Load sensitivity observed after the merge
+
+During the first merged-tree `zig build test` (host load average 3–7, three
+other agents building), the shipped rule program `sieve1` reported
+`original=exited with code 0, translated=exited with code 1` and the translated
+run printed `error: 'open c9 r' failed`. The same binary, run alone ten times
+at load ~1.6, exited 0 with output byte-identical to `zig-out/bin/cobra`, and a
+repeated `zig build test` on the idle host exited 0.
+
+`sieve1` forks `ncore` (25) children that hand off through files named `c1`…
+`c25`, so it depends on file creation and fork ordering under load; the single
+failure was not attributed to the parser link and did not reproduce. Any future
+`sieve1` failure should be re-run alone before it is treated as a regression.
