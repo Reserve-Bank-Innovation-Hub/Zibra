@@ -199,13 +199,20 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
     main that allocates once at start-up; 10 fixture cases identical) are hand-written.
     A false assertion in `token.rewind` (`prim.prv == null`) was found by `scope_check`
     and removed, since preprocessing can leave a token with a predecessor.
-  - Still translated among the checkers: **2 of 22** programs — `find_taint` (with
-    `find_taint_tbl`, `find_taint_cfg`) and `cwe` (with ten `cwe_*` units and the shared
-    `c_util`), 15 of the 39 generated `src_app` units, 6,164 C lines of 8,892. The
-    programme table in `src/build/apps.zig` marks them `root = null`; `src/build/apps_tests.zig`
-    fails if a ported row has no module or an unported row's unit has gone. The other 20
-    checkers plus both utilities are hand-written and link the same engine modules as
-    `zibra` (`docs/apps.md` keeps the per-checker table and differential method).
+  - Auxiliary checkers, part 4: merged in `5ddef03e` — the whole `cwe` family (driver,
+    ten rules, and `c_util` as `src/apps/cwe/`) is hand-written. `nm zig-out/bin/zibra-cwe`:
+    **0** `reference.generated.src_app.*` symbols (was 108), 0 `cobra_lex.*`, 1
+    `lex.source.nextchar`. `cwe_416`/`cwe_457` recursion is one frame per level with the
+    C's 1024 bound; rules run through `src/workers/` with the C's `count/Ncore` windows,
+    and the port is deterministic where the C races under `-N>1` (deviation recorded).
+    The dead root `cwe.zig` from the baseline (still importing nine translated units and
+    referenced by nothing) is deleted. Differential 75/75 strict cases and 279/280 of a
+    56-file × 5-mode sweep; Ir −9.2 % / −39.7 %.
+  - Still translated among the checkers: **1 of 22** programs — `find_taint` with
+    `find_taint_tbl` and `find_taint_cfg` (3 units, 2,338 C lines). The programme table in
+    `src/build/apps.zig` marks it `root = null`; `src/build/apps_tests.zig` fails if a
+    ported row has no module or an unported row's unit has gone. The other 21 checkers
+    plus both utilities are hand-written and link the same engine modules as `zibra`.
   - `tok2txt` is now single-owner (`src/parse/tree.zig`); `hash2_cum`/`hash3` moved into
     `src/eval_prog/`.
   - Library: stream 10a merged in `9d9f841d` — `src/library/` owns `one_line`,
