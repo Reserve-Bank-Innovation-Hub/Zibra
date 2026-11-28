@@ -98,6 +98,26 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
     exe.root_module.addImport("zibra_heap", heap);
+    // `cobra_prep.c`'s driver half is hand-written now. The module reads the
+    // lexer's `Pre` record and the pattern ABI it walks, so both travel with
+    // it; the translated unit is copied under `intermediate/` and patched to
+    // delegate to this module (`tools/patch_prep.zig`), which is why the
+    // reference tree stays byte-identical for replay.
+    const driver = b.createModule(.{
+        .root_source_file = b.path("src/driver_entry.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    driver.addImport("zibra_pattern", pattern);
+    driver.addImport("zibra_lex", lexer);
+    exe.root_module.addImport("zibra_driver", driver);
+    const patch_prep = b.addSystemCommand(&.{
+        b.graph.zig_exe,        "run", "--global-cache-dir", "deps/cache14",
+        "tools/patch_prep.zig",
+    });
+    patch_prep.setCwd(b.path(""));
+    patch_prep.has_side_effects = true;
+    exe.step.dependOn(&patch_prep.step);
     units.attach(exe.root_module, shared);
     // `cobra_lib.c`'s threading layer is hand-written now. The generated unit
     // is copied under `intermediate/` and only `run_threads` is replaced; the
@@ -127,6 +147,17 @@ pub fn build(b: *std.Build) void {
     units.attach(library, shared);
     exe.root_module.addImport("zibra_library", library);
     exe.root_module.addImport("zibra_engine_lib", engine_lib);
+    // `cobra_prep.zig`'s patched copy is a module of its own for the same
+    // reason: the generated `c_builtins.zig` may belong to one module, and the
+    // lib copy above already claims it. The copy's delegations reach the
+    // hand-written driver through `zibra_driver`.
+    const engine_prep = b.createModule(.{
+        .root_source_file = b.path("intermediate/generated/prep/cobra_prep.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    engine_prep.addImport("zibra_driver", driver);
+    exe.root_module.addImport("zibra_engine_prep", engine_prep);
     const patch_workers = b.addSystemCommand(&.{
         b.graph.zig_exe,           "run", "--global-cache-dir", "deps/cache14",
         "tools/patch_workers.zig",

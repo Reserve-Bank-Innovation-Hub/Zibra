@@ -69,5 +69,19 @@ pub fn add_src(
     run_library.setCwd(b.path(""));
     run_library.has_side_effects = true;
     test_step.dependOn(&run_library.step);
+    // The driver's pure parts (help table, expression rewrites, `-F` line
+    // splitter) get their own root for the same reason: the engine globals are
+    // a fixture here, so the option loop is not linked in. `driver_test.zig`
+    // documents the fixture and its bounds.
+    const driver_tests = b.addTest(.{ .root_module = b.createModule(.{
+        .root_source_file = b.path("src/driver_test.zig"),
+        .target = b.graph.host,
+        .optimize = .ReleaseSafe,
+        .link_libc = true,
+    }) });
+    const run_driver = b.addRunArtifact(driver_tests);
+    run_driver.setCwd(b.path(""));
+    run_driver.has_side_effects = true;
+    test_step.dependOn(&run_driver.step);
     return step;
 }

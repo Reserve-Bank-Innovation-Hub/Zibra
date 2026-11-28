@@ -18,7 +18,9 @@ const advisory = @import("src/lang/advisory.zig");
 
 /// The translated engine's entry point, renamed from `main` by
 /// `tools/entry_name.zig` so this file can own the process entry symbol.
-pub const engine_main = @import("reference/generated/src/cobra_prep.zig").zibra_engine_entry;
+/// `zibra_engine_prep` is the patched copy (`tools/patch_prep.zig`): its option
+/// loop is hand-written (`zibra_driver`), the rest is still the translated code.
+pub const engine_main = @import("zibra_engine_prep").zibra_engine_entry;
 
 comptime {
     _ = @import("reference/generated/src/cobra_prim.zig");

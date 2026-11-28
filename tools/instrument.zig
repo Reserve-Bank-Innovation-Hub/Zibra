@@ -153,9 +153,25 @@ fn instrument_main(io: std.Io, allocator: std.mem.Allocator) !void {
     if (std.mem.count(u8, rewritten, library) != 1) return error.TraceSiteChanged;
     const without_library = try std.mem.replaceOwned(u8, allocator, rewritten, library, "");
     assert(without_library.len + library.len == rewritten.len);
+    // The production tree reads the patched (hand-written driver) copy of
+    // `cobra_prep.zig` through a named module; the trace tree traces the
+    // *generated* unit so the forced-schedule comparison keeps measuring the
+    // translated code.
+    const patched_prep = "@import(\"zibra_engine_prep\")";
+    const generated_prep = "@import(\"reference/generated/src/cobra_prep.zig\")";
+    if (std.mem.count(u8, without_library, patched_prep) != 1) return error.TraceSiteChanged;
+    const rewritten_prep = try std.mem.replaceOwned(
+        u8,
+        allocator,
+        without_library,
+        patched_prep,
+        generated_prep,
+    );
+    assert(std.mem.find(u8, rewritten_prep, patched_prep) == null);
     const suffix = "\ncomptime { _ = @import(\"thread_trace.zig\"); }\n";
-    const output = try std.mem.concat(allocator, u8, &.{ without_library, suffix });
-    assert(output.len == without_library.len + suffix.len);
+    const output = try std.mem.concat(allocator, u8, &.{ rewritten_prep, suffix });
+    assert(output.len == rewritten_prep.len + suffix.len);
+    assert(std.mem.find(u8, output, patched_prep) == null);
     assert(std.mem.find(u8, output, "zibra_library") == null);
     assert(std.mem.endsWith(u8, output, suffix));
     try std.Io.Dir.cwd().writeFile(io, .{ .sub_path = root ++ "/main.zig", .data = output });
