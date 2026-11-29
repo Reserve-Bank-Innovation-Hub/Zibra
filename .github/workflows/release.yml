@@ -98,8 +98,8 @@ jobs:
       # The Windows target builds the engine and the language server. The
       # auxiliary checkers still use POSIX argv and do not cross-compile yet,
       # so they are not packaged for this target.
-      - name: Build
-        run: zig build -Dtarget=x86_64-windows-gnu --release=safe -j1
+      - name: Build engine and language server
+        run: zig build -Dtarget=x86_64-windows-gnu editors --release=safe -j1
 
       - name: Package
         run: |

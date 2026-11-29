@@ -85,26 +85,28 @@ jobs:
           restore-keys: zig-diff-${{ env.ZIG_VERSION }}-
 
       - name: Differential suite (Zig vs pinned C)
-        run: zig build test --release=safe -j1
+        run: zig build test --release=safe -j1 2>&1 | tee -a ci-log.txt
 
       - name: Boundary cases
-        run: zig build test-boundaries --release=safe -j1
+        run: zig build test-boundaries --release=safe -j1 2>&1 | tee -a ci-log.txt
 
       - name: Output modes
-        run: zig build test-modes --release=safe -j1
+        run: zig build test-modes --release=safe -j1 2>&1 | tee -a ci-log.txt
 
       - name: Numeric cases
-        run: zig build test-numeric --release=safe -j1
+        run: zig build test-numeric --release=safe -j1 2>&1 | tee -a ci-log.txt
 
       - name: Zibra extensions
-        run: zig build test-extensions --release=safe -j1
+        run: zig build test-extensions --release=safe -j1 2>&1 | tee -a ci-log.txt
 
-      - name: Upload differential evidence
+      - name: Upload logs and differential evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: differential-evidence
-          path: docs/evidence/diff-*
+          path: |
+            ci-log.txt
+            docs/evidence/diff-*
           if-no-files-found: ignore
           retention-days: 14
 
