@@ -82,6 +82,74 @@ readable by the people reviewing it.
   functions, explicit bounds, assertions at every boundary, no recursion, no
   allocation after initialization.
 
+## Roadmap
+
+Shipped in `v0.1.0`:
+
+- [x] A byte-compatible Cobra 5.4 engine in Zig — lexer, parser, evaluator, rule
+      scripting, JSON/SARIF/JUnit output, query commands.
+- [x] The whole auxiliary set: `abstract`, `binop`, `cfg`, `cwe`, `deref`,
+      `duplicates`, `find_stats`, `find_taint`, `flatten`, `float`,
+      `ident_check`, `ident_length`, `ifelseif`, `igrep`, `lf`, `misra2004`,
+      `nomacros`, `nr_cases`, `rule23_rule31`, `scope_check`, `switch_default`,
+      plus `json_convert` and `stmnt_per_line`.
+- [x] A differential suite that compares exit status, stdout and stderr byte for
+      byte against the pinned C build, including forced worker assignments.
+- [x] A replay oracle: the translation tools must regenerate
+      `reference/generated/` exactly, on four targets.
+- [x] A deterministic Tiger Style gate that runs Zibra on Zibra's own sources
+      (`zig build style-gate`) and fails on a count above the recorded baseline.
+- [x] A language server and editor packages for VS Code/Cursor, Neovim, Zed,
+      Helix and the agent harnesses.
+- [x] A static musl Linux binary, cross-built macOS (Intel and Apple silicon)
+      and Windows binaries, CI, and tagged releases with `SHA256SUMS`.
+
+Next — deterministic first. Anything that can be decided from tokens or the
+module graph should never need a model:
+
+- [ ] Widen the deterministic rule set from Tiger Style to other published
+      principles:
+  - [ ] **SOLID** — single-responsibility proxies (file and type size, public
+        surface per module), open/closed (a case table where a dispatcher would
+        otherwise grow an `if` chain), dependency inversion (layering rules such
+        as "nothing under `src/lang/` may import `src/build/`"), interface
+        segregation (an explicit, small public surface).
+  - [ ] **Clean Code** — parameter counts, boolean flag arguments, nesting
+        depth, comment-to-code ratio, repeated call sequences, and names that
+        are abbreviations of abbreviations.
+  - [ ] **Naming tables** — case and length of identifiers, unit suffixes on
+        constants (`_bytes`, `_ms`, `_max`), one name per concept across the
+        tree.
+  - [ ] **Codebase structure** as rules rather than prose: every module opens
+        with the reason it exists, one concept per file, a type is declared
+        once, process spawning and allocation are confined to named seams.
+- [ ] Expose the security rule libraries that already ship (`cwe`, `cert_c`,
+      `misra`, `jpl`) through the same gate, so one command can run a selected
+      ruleset over the tree and diff the result against a baseline.
+- [ ] Report the per-rule counts over time, so a trend is visible instead of a
+      single number.
+
+Later — the semantic engine. Some rules are real but not greppable: a variable
+called `tmp2`, a constructor placed after the methods, a helper that duplicates
+what another module already does. Token patterns cannot see them, and a
+hand-written heuristic becomes noise quickly.
+
+- [ ] A second analysis engine for fuzzy rules, built on small pinned NLP models
+      (BERT-family sentence embeddings), covering:
+  - [ ] **Naming conventions** — do identifiers follow the domain vocabulary the
+        rest of the module uses, and does a function's name describe what its
+        body does.
+  - [ ] **Code placement** — member ordering against the project's convention,
+        declarations near their first use, related blocks kept together.
+  - [ ] **Semantic duplication** — two modules whose descriptions and
+        identifier sets answer the same question.
+- [ ] Keep the semantic engine reproducible even though the model is not:
+      pinned model revision, hashed inputs, outputs cached as a checked-in
+      fixture, quantised integer scores, and a human sign-off before a finding
+      becomes an enforced rule. It proposes; it does not gate.
+- [ ] Measure it — precision and recall on a labelled sample taken from the
+      repository's own history, so "the model agrees with us" is a number.
+
 ## Installation
 
 Prebuilt archives for the supported targets are attached to
@@ -190,74 +258,6 @@ another target does not require one.
 Only the Linux target runs the differential suite; macOS and Windows are
 cross-compiled and the artifacts are audited, but native runs on those hosts are
 not part of this repository's evidence. See [PLATFORMS.md](PLATFORMS.md).
-
-## Roadmap
-
-Shipped in `v0.1.0`:
-
-- [x] A byte-compatible Cobra 5.4 engine in Zig — lexer, parser, evaluator, rule
-      scripting, JSON/SARIF/JUnit output, query commands.
-- [x] The whole auxiliary set: `abstract`, `binop`, `cfg`, `cwe`, `deref`,
-      `duplicates`, `find_stats`, `find_taint`, `flatten`, `float`,
-      `ident_check`, `ident_length`, `ifelseif`, `igrep`, `lf`, `misra2004`,
-      `nomacros`, `nr_cases`, `rule23_rule31`, `scope_check`, `switch_default`,
-      plus `json_convert` and `stmnt_per_line`.
-- [x] A differential suite that compares exit status, stdout and stderr byte for
-      byte against the pinned C build, including forced worker assignments.
-- [x] A replay oracle: the translation tools must regenerate
-      `reference/generated/` exactly, on four targets.
-- [x] A deterministic Tiger Style gate that runs Zibra on Zibra's own sources
-      (`zig build style-gate`) and fails on a count above the recorded baseline.
-- [x] A language server and editor packages for VS Code/Cursor, Neovim, Zed,
-      Helix and the agent harnesses.
-- [x] A static musl Linux binary, cross-built macOS (Intel and Apple silicon)
-      and Windows binaries, CI, and tagged releases with `SHA256SUMS`.
-
-Next — deterministic first. Anything that can be decided from tokens or the
-module graph should never need a model:
-
-- [ ] Widen the deterministic rule set from Tiger Style to other published
-      principles:
-  - [ ] **SOLID** — single-responsibility proxies (file and type size, public
-        surface per module), open/closed (a case table where a dispatcher would
-        otherwise grow an `if` chain), dependency inversion (layering rules such
-        as "nothing under `src/lang/` may import `src/build/`"), interface
-        segregation (an explicit, small public surface).
-  - [ ] **Clean Code** — parameter counts, boolean flag arguments, nesting
-        depth, comment-to-code ratio, repeated call sequences, and names that
-        are abbreviations of abbreviations.
-  - [ ] **Naming tables** — case and length of identifiers, unit suffixes on
-        constants (`_bytes`, `_ms`, `_max`), one name per concept across the
-        tree.
-  - [ ] **Codebase structure** as rules rather than prose: every module opens
-        with the reason it exists, one concept per file, a type is declared
-        once, process spawning and allocation are confined to named seams.
-- [ ] Expose the security rule libraries that already ship (`cwe`, `cert_c`,
-      `misra`, `jpl`) through the same gate, so one command can run a selected
-      ruleset over the tree and diff the result against a baseline.
-- [ ] Report the per-rule counts over time, so a trend is visible instead of a
-      single number.
-
-Later — the semantic engine. Some rules are real but not greppable: a variable
-called `tmp2`, a constructor placed after the methods, a helper that duplicates
-what another module already does. Token patterns cannot see them, and a
-hand-written heuristic becomes noise quickly.
-
-- [ ] A second analysis engine for fuzzy rules, built on small pinned NLP models
-      (BERT-family sentence embeddings), covering:
-  - [ ] **Naming conventions** — do identifiers follow the domain vocabulary the
-        rest of the module uses, and does a function's name describe what its
-        body does.
-  - [ ] **Code placement** — member ordering against the project's convention,
-        declarations near their first use, related blocks kept together.
-  - [ ] **Semantic duplication** — two modules whose descriptions and
-        identifier sets answer the same question.
-- [ ] Keep the semantic engine reproducible even though the model is not:
-      pinned model revision, hashed inputs, outputs cached as a checked-in
-      fixture, quantised integer scores, and a human sign-off before a finding
-      becomes an enforced rule. It proposes; it does not gate.
-- [ ] Measure it — precision and recall on a labelled sample taken from the
-      repository's own history, so "the model agrees with us" is a number.
 
 ## Repository layout
 
