@@ -1,13 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 
-//! Target-specific generated modules and independent original-C references.
+//! The Windows and macOS builds, plus the original-C reference executables.
+//!
+//! `zibra` itself is the same hand-written program on every target: `main.zig`
+//! on top of the engine modules `src/build/engine.zig` wires. Only the
+//! auxiliary surface differs — the Windows runtime library and its regex
+//! objects, and the C references that the native differential suite compares
+//! against. Nothing here compiles `reference/generated/targets/**`: those
+//! frozen translations are the replay oracle (`tools/replay.zig`) and are not
+//! part of any artifact.
 const std = @import("std");
 const assert = std.debug.assert;
 
 const translator_path = "./deps/packages/translate-c/zig-out/bin/translate-c";
 const compat_header = "src/platform/windows/include/cobra_compat.h";
 const regex_header = "src/platform/windows/include/regex_compat.h";
-const rand_source = "reference/generated/targets/x86_64-windows-gnu/rules/version5/parallel_sort/rand.zig";
 
 /// Installs a compiled artifact into the installed `reference/` or `tests/`
 /// subdirectory (under the install prefix, not the source tree).
@@ -73,20 +80,19 @@ fn source_module(
     });
 }
 
-/// Creates the Zig frontend and C reference frontend libraries.
-fn build_frontends(
+/// Creates the C reference frontend library the C reference apps link.
+///
+/// Only the C side remains: the translated files under `reference/generated/`
+/// are musl-header translations of the pinned C, so they are the oracle for
+/// `test-replay`, not something a Windows or Darwin binary may contain. Every
+/// auxiliary checker is hand-written now (`src/apps/`), so there is no Zig
+/// frontend archive to build.
+fn build_reference_frontend(
     b: *std.Build,
     target: std.Build.ResolvedTarget,
-    optimize: std.builtin.OptimizeMode,
-) struct { front: *std.Build.Step.Compile, ref_front: *std.Build.Step.Compile } {
+) *std.Build.Step.Compile {
     assert(b.graph.zig_exe.len > 0);
-    const front_module = source_module(b, "reference/generated/empty.zig", target, optimize, true);
-    const front = b.addLibrary(.{
-        .name = "zibra-frontend",
-        .linkage = .static,
-        .root_module = front_module,
-    });
-    const ref_module2 = b.createModule(.{
+    const ref_module = b.createModule(.{
         .target = target, //
         .optimize = .ReleaseFast,
         .link_libc = true,
@@ -94,22 +100,11 @@ fn build_frontends(
     const ref_front = b.addLibrary(.{
         .name = "cobra-frontend-reference", //
         .linkage = .static,
-        .root_module = ref_module2,
+        .root_module = ref_module,
     });
     ref_front.root_module.addIncludePath(b.path("reference/upstream/src"));
-    for (front_parts) |part| {
-        const obj_mod = b.createModule(.{
-            .root_source_file = b.path(b.fmt("reference/generated/{s}.zig", .{part})),
-            .target = target,
-            .optimize = optimize,
-            .link_libc = true,
-        });
-        const obj_name = std.fs.path.basename(part);
-        const object = b.addObject(.{ .name = obj_name, .root_module = obj_mod });
-        front.root_module.addObject(object);
-        add_c(b, ref_front.root_module, part);
-    }
-    return .{ .front = front, .ref_front = ref_front };
+    for (front_parts) |part| add_c(b, ref_front.root_module, part);
+    return ref_front;
 }
 
 fn build_cross(
@@ -128,71 +123,81 @@ fn build_cross(
     const translator = b.addSystemCommand(&.{ b.graph.zig_exe, "build", "--release=safe", "-j1" });
     translator.setCwd(b.path("deps/packages/translate-c"));
     _ = add_repair_tests(b, &translator.step, tool_zig, lib17);
-    const arch = @tagName(target.result.cpu.arch);
-    const tag = if (windows) "x86_64-windows-gnu" else b.fmt("{s}-macos", .{arch});
-    const root = b.fmt("reference/generated/targets/{s}", .{tag});
-    const outputs = b.addWriteFiles();
-    _ = outputs.addCopyDirectory(b.path(root), "reference/generated", .{});
-    const main = aggregate(b, outputs, target, optimize, "main", &core_parts, true);
     const runtime = if (windows) windows_runtime(b, target, optimize, false) else null;
     const reference_runtime = if (windows) windows_runtime(b, target, .ReleaseFast, true) else null;
-    if (runtime) |library| main.linkLibrary(library);
-    const exe = b.addExecutable(.{ .name = "zibra", .root_module = main, .linkage = linkage });
+    // `zibra` is the same program on every target: `main.zig` on the engine
+    // modules, the same wiring the native build uses. The per-target
+    // translations under `reference/generated/targets/` are not compiled here
+    // or anywhere else; they are the replay oracle.
+    const engine = @import("engine.zig").add(b, target, optimize);
+    const exe_module = b.createModule(.{
+        .root_source_file = b.path("main.zig"),
+        .target = target,
+        .optimize = optimize,
+        .link_libc = true,
+    });
+    engine.attach_with_library(exe_module);
+    if (runtime) |library| exe_module.linkLibrary(library);
+    const exe = b.addExecutable(.{
+        .name = "zibra", //
+        .root_module = exe_module,
+        .linkage = linkage,
+    });
+    engine.depend(&exe.step);
     b.installArtifact(exe);
     const distribution = @import("distribution.zig").add_distribution(b, exe);
-    const shared = @import("units.zig").add(b, target, optimize);
-    distribution.dependOn(@import("editors.zig").add_editors(b, exe, shared));
+    distribution.dependOn(@import("editors.zig").add_editors(b, exe, engine.shared));
     const ref_help = "Build original C executables for native differential comparison";
     const reference_step = b.step("references", ref_help);
     const reference = c_reference(b, target, "cobra", &core_parts);
     if (reference_runtime) |library| reference.root_module.linkLibrary(library);
     install_to(b, reference_step, reference, "reference");
-    const apps = b.step("apps", "Build all translated auxiliary executables for this target");
-    const frontends = build_frontends(b, target, optimize);
-    const front = frontends.front;
-    const ref_front = frontends.ref_front;
+    const apps_step = b.step("apps", "Build all translated auxiliary executables for this target");
+    const ref_front = build_reference_frontend(b, target);
+    const checkers = @import("apps.zig").add(b, target, optimize, engine, linkage);
     for (programs) |program|
-        add_cross_app(b, target, optimize, linkage, outputs, front, ref_front, //
-            runtime, reference_runtime, distribution, apps, reference_step, //
-            program.name);
-    add_cross_standalone(b, target, optimize, linkage, root, distribution, apps, reference_step);
+        add_cross_app(b, target, checkers, ref_front, //
+            reference_runtime, distribution, apps_step, reference_step, program.name);
+    add_cross_standalone(b, target, optimize, linkage, checkers, distribution, apps_step, //
+        reference_step);
     if (runtime) |library|
         add_windows_runtime_tests(b, target, optimize, library, //
-            reference_runtime.?, apps, reference_step);
+            reference_runtime.?, apps_step, reference_step);
 }
 
 /// Adds one auxiliary checker for the cross target.
+///
+/// The checker is the ported module `src/build/apps.zig` names — the same one
+/// the native `apps` step builds, running the hand-written engine — and its C
+/// reference is the pinned C unit, unchanged.
 fn add_cross_app(
     b: *std.Build,
     target: std.Build.ResolvedTarget,
-    optimize: std.builtin.OptimizeMode,
-    linkage: std.builtin.LinkMode,
-    outputs: *std.Build.Step.WriteFile,
-    front: *std.Build.Step.Compile,
+    checkers: @import("apps.zig").Apps,
     ref_front: *std.Build.Step.Compile,
-    runtime: ?*std.Build.Step.Compile,
     reference_runtime: ?*std.Build.Step.Compile,
     distribution: *std.Build.Step,
-    apps: *std.Build.Step,
+    apps_step: *std.Build.Step,
     reference_step: *std.Build.Step,
     name: []const u8,
 ) void {
     assert(name.len <= 64 * 1024 * 1024);
-    // `runtime` and `reference_runtime` are non-null only on Windows, where the
-    // runtime library provides the ABI shims; both are optional by design.
+    // `reference_runtime` is non-null only on Windows, where the reference
+    // C binaries link the ABI shims; it is optional by design.
+    assert(checkers.find(name) != null);
+    const app = if (std.mem.eql(u8, name, "find_taint"))
+        checkers.add_family(b, name) //
+    else
+        checkers.add_port(b, name);
+    assert(app.root_module.resolved_target != null);
+    apps_step.dependOn(&b.addInstallArtifact(app, .{}).step);
+    @import("distribution.zig").add_application(b, distribution, app, name);
     var parts: []const []const u8 = &cwe_parts;
     if (!std.mem.eql(u8, name, "cwe")) {
         parts = if (std.mem.eql(u8, name, "find_taint")) &taint_parts //
             else b.allocator.dupe([]const u8, &.{b.fmt("src_app/{s}", //
                 .{name})}) catch @panic("OOM");
     }
-    const backend = aggregate(b, outputs, target, optimize, name, parts, false);
-    backend.linkLibrary(front);
-    if (runtime) |library| backend.linkLibrary(library);
-    const app_name = b.fmt("zibra-{s}", .{name});
-    const app = b.addExecutable(.{ .name = app_name, .root_module = backend, .linkage = linkage });
-    apps.dependOn(&b.addInstallArtifact(app, .{}).step);
-    @import("distribution.zig").add_application(b, distribution, app, name);
     const ref_app = c_reference(b, target, name, parts);
     ref_app.root_module.linkLibrary(ref_front);
     if (reference_runtime) |library| ref_app.root_module.linkLibrary(library);
@@ -200,22 +205,29 @@ fn add_cross_app(
 }
 
 /// Adds the standalone utilities for the cross target.
+///
+/// A hand-written utility is its own module, exactly as on the native target;
+/// an example that is still translated compiles `reference/generated/`, the
+/// oracle, and never a per-target copy.
 fn add_cross_standalone(
     b: *std.Build,
     target: std.Build.ResolvedTarget,
     optimize: std.builtin.OptimizeMode,
     linkage: std.builtin.LinkMode,
-    root: []const u8,
+    checkers: @import("apps.zig").Apps,
     distribution: *std.Build.Step,
-    apps: *std.Build.Step,
+    apps_step: *std.Build.Step,
     reference_step: *std.Build.Step,
 ) void {
-    assert(root.len <= 64 * 1024 * 1024);
+    assert(b.graph.zig_exe.len > 0);
+    assert(reference_step != apps_step);
     for (standalone_names) |part| {
         const name = std.fs.path.basename(part);
         const app_name = b.fmt("zibra-{s}", .{name});
+        const root = checkers.find_utility(name) orelse
+            b.fmt("reference/generated/{s}.zig", .{part});
         const app_module = b.createModule(.{
-            .root_source_file = b.path(b.fmt("{s}/{s}.zig", .{ root, part })),
+            .root_source_file = b.path(root),
             .target = target,
             .optimize = optimize,
             .link_libc = true,
@@ -225,7 +237,7 @@ fn add_cross_standalone(
             .linkage = linkage,
             .root_module = app_module,
         });
-        apps.dependOn(&b.addInstallArtifact(app, .{}).step);
+        apps_step.dependOn(&b.addInstallArtifact(app, .{}).step);
         @import("distribution.zig").add_application(b, distribution, app, name);
         const ref_app = c_reference(b, target, name, &.{part});
         install_to(b, reference_step, ref_app, "reference");
@@ -302,39 +314,6 @@ pub fn add_repair_tests(
     step.dependOn(previous);
     return step;
 }
-
-fn aggregate(
-    b: *std.Build,
-    outputs: *std.Build.Step.WriteFile,
-    target: std.Build.ResolvedTarget,
-    optimize: std.builtin.OptimizeMode,
-    name: []const u8,
-    parts: []const []const u8,
-    is_main: bool,
-) *std.Build.Module {
-    assert(name.len <= 64 * 1024 * 1024);
-    assert(parts.len <= 64 * 1024 * 1024);
-    var source: std.Io.Writer.Allocating = .init(b.allocator);
-    // The engine entry is exported as `zibra_engine_entry` (tools/entry_name.zig)
-    // so the real CLI can own `main` and dispatch `zibra mcp`. A probe that
-    // builds the engine itself forwards; an auxiliary application that reuses
-    // Cobra's entry through the frontend library calls it by that name.
-    const main_decl = "pub export fn main(argc: c_int, argv: [*c][*c]u8) c_int {\n" ++
-        "    return @import(\"reference/generated/src/cobra_prep.zig\").zibra_engine_entry(argc, argv);\n" ++
-        "}\n";
-    const extern_decl = "pub extern fn main(c_int, [*c][*c]u8) c_int;\n";
-    source.writer.writeAll(if (is_main) main_decl else extern_decl) catch @panic("OOM");
-    source.writer.writeAll("comptime {\n") catch @panic("OOM");
-    const module = b.createModule(.{ .target = target, .optimize = optimize, .link_libc = true });
-    for (parts) |part| {
-        const imp = "    _ = @import(\"reference/generated/{s}.zig\");\n";
-        source.writer.print(imp, .{part}) catch @panic("OOM");
-    }
-    source.writer.writeAll("}\n") catch @panic("OOM");
-    module.root_source_file = outputs.add(b.fmt("{s}.zig", .{name}), source.written());
-    return module;
-}
-
 fn c_reference(
     b: *std.Build,
     target: std.Build.ResolvedTarget,
@@ -567,6 +546,9 @@ fn add_windows_runtime_tests(
     b.step("test", "Execute native Windows tests for both runtimes").dependOn(native_step);
 }
 
+/// The translated units of the C reference: the pinned `cobra_prep.c` and the
+/// engine below it, compiled as C for the differential comparison. Only
+/// `c_reference` uses this list; no artifact compiles the Zig translations.
 const core_parts = [_][]const u8{
     "src/cobra_prim", //
     "src/cobra_prep", //
@@ -597,8 +579,8 @@ const front_parts = [_][]const u8{
     "src_app/c_util", //
 };
 /// The auxiliary checkers: one table for every target, owned by
-/// `src/build/apps.zig`. This cross build still compiles the translated units
-/// for them; the native `apps` step uses the table's ported module roots.
+/// `src/build/apps.zig`. Both the native `apps` step and this cross build run
+/// the table's ported module roots; the C reference of each is below.
 const programs = @import("apps.zig").programs;
 const cwe_parts = [_][]const u8{
     "src_app/cwe", //

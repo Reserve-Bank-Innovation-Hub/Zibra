@@ -25,7 +25,11 @@
 //!      owner file named in `owned` and requires it to define the same name
 //!      with the same type and the same initial value; a rename, a retype or a
 //!      new default in either file stops the build instead of silently
-//!      splitting one variable into two.
+//!      splitting one variable into two;
+//!   6. the C prelude wrappers and the `zb_*` container are deleted: every
+//!      caller was a translated body that is now a delegation, so
+//!      `tools/patch_shims.zig` proves the reference set empty before removing
+//!      them, and a surviving call fails the build.
 //!
 //! Why patch instead of exporting the same symbols from the new module: the
 //! translated unit defines both exported and file-local functions, and a file
@@ -36,6 +40,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const extend = @import("extend.zig");
+const patch_shims = @import("patch_shims.zig");
 const patch_state = @import("patch_state.zig");
 
 const source_path = "reference/generated/src/cobra_prep.zig";
@@ -276,9 +281,23 @@ fn patch(io: std.Io, allocator: std.mem.Allocator, source: []const u8) ![]const 
     for (owned) |item| output = try patch_state.undefine(io, allocator, output, item);
     for (removed) |name| output = try remove_function(allocator, output, name);
     output = try drop_extension(allocator, output);
+    output = try drop_shims(allocator, output);
     assert(std.mem.find(u8, output, "zibra_engine_entry") != null);
     assert(std.mem.find(u8, output, "zibra_engine_continue") == null);
     return output;
+}
+
+/// Deletes the libc prelude wrappers and the `zb_*` string helpers.
+///
+/// The option loop, the preprocessing passes and the three entry points are
+/// hand-written now, so no body in this copy calls `strlen` or `zibra_libc`
+/// any more. `patch_shims.drop` refuses to delete one that is still called, so
+/// a translated body that returns fails the build rather than the link.
+fn drop_shims(allocator: std.mem.Allocator, source: []const u8) ![]const u8 {
+    assert(source.len <= source_max);
+    const shims = patch_shims.all;
+    assert(shims.len <= patch_shims.shim_max);
+    return patch_shims.drop(allocator, source, &shims);
 }
 
 /// Replaces one function's body with its delegation, keeping its signature.

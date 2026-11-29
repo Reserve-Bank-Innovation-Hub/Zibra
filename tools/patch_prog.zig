@@ -34,12 +34,19 @@
 //!    translated copy would be dead weight in the rewrite. Every removal is
 //!    marker-guarded and counted, so an unexpected shape fails the build.
 //!
+//! 6. The `<math.h>` scaffolding (the bit-cast and comparison helpers), the
+//!    libc prelude wrappers, the `zb_*` container and the generator's
+//!    `__zibra_*` tail helpers are deleted (`patch_shims.floating`). The
+//!    evaluator and the parser are hand-written, so no body in the copy calls
+//!    them; a surviving call fails the build instead of the link.
+//!
 //! `test-replay` still compares the untouched generator output. Re-run with
 //! `zig run tools/patch_prog.zig` or through any build (`zibra` and the trace
 //! target depend on this step).
 
 const std = @import("std");
 const assert = std.debug.assert;
+const patch_shims = @import("patch_shims.zig");
 
 const source_path = "reference/generated/src/cobra_prog.zig";
 const destination_dir = "intermediate/generated/src_prog";
@@ -183,7 +190,16 @@ fn patch(allocator: std.mem.Allocator, source: []const u8) ![]const u8 {
     if (std.mem.find(u8, output, "pub export var Cdepth") != null) return error.ParserExportKept;
     if (std.mem.find(u8, output, "pub export var xxchar") != null) return error.ParserExportKept;
     if (std.mem.find(u8, output, "pub export fn xxparse") != null) return error.XxparseKept;
+    output = try drop_shims(allocator, output);
     return output;
+}
+
+/// Deletes the math scaffolding, the libc prelude and the `zb_*` container.
+fn drop_shims(allocator: std.mem.Allocator, source: []const u8) ![]const u8 {
+    assert(source.len > 0);
+    const shims = patch_shims.all;
+    assert(shims.len <= patch_shims.shim_max);
+    return patch_shims.drop(allocator, source, &shims);
 }
 
 /// Rewrites `pub var NAME: TYPE = INIT;` to `pub extern var NAME: TYPE;` for

@@ -14,12 +14,14 @@
 //! | give the generated handlers external linkage | the library's answer table stores their addresses |
 //! | turn the moved state into `extern` and drop `table` | the library owns the definitions |
 //! | check the view/display `extern`s against `state.zig` | the library owns them |
+//! | delete the libc prelude and the `zb_*` container | nothing in the copy calls them |
 //!
 //! Every replacement keeps the C symbol name, so no caller changes. The tool
 //! refuses to run twice on one file: the marker it appends is checked first.
 
 const std = @import("std");
 const assert = std.debug.assert;
+const patch_shims = @import("patch_shims.zig");
 const patch_state = @import("patch_state.zig");
 
 const path = "intermediate/generated/src/cobra_lib.zig";
@@ -120,6 +122,7 @@ fn patch(io: std.Io, allocator: std.mem.Allocator, source: []const u8) ![]const 
     for (moved) |name| output = try undefine(allocator, output, name);
     for (owned) |item| output = try patch_state.undefine(io, allocator, output, item);
     output = try drop_table(allocator, output);
+    output = try drop_shims(allocator, output);
     output = try std.mem.concat(allocator, u8, &.{ output, "\n", marker, "\n" });
     assert(std.mem.find(u8, output, "pub var table") == null);
     // `pre_scan`'s body is a declaration now, so the Zibra `ticks` hook that
@@ -194,6 +197,18 @@ fn undefine(allocator: std.mem.Allocator, source: []const u8, name: []const u8) 
         "pub extern var ", name, ": ", kind, ";",
     });
     return splice(allocator, source, at, end, replacement);
+}
+
+/// Deletes the libc prelude wrappers and the `zb_*` string helpers.
+///
+/// Every handler is either a declaration or a delegation to `zibra_library`,
+/// so nothing in the copy calls `strlen` or `zibra_libc`. `patch_shims.drop`
+/// refuses to delete a shim that a surviving body still calls.
+fn drop_shims(allocator: std.mem.Allocator, source: []const u8) ![]const u8 {
+    assert(source.len > 0);
+    const shims = patch_shims.all;
+    assert(shims.len <= patch_shims.shim_max);
+    return patch_shims.drop(allocator, source, &shims);
 }
 
 /// Deletes the generated answer table; the library owns the only one.

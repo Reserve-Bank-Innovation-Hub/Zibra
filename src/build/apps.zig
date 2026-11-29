@@ -71,6 +71,10 @@ pub const Apps = struct {
     optimize: std.builtin.OptimizeMode,
     /// `zibra_checkers`: the cursor and helper module every port imports.
     checkers: *std.Build.Module,
+    /// How each checker executable links. The native target and the Windows
+    /// cross target are static; a Darwin executable is dynamically linked
+    /// because Mach-O has no fully static form.
+    linkage: std.builtin.LinkMode,
 
     /// The module root of a ported program, or null while it is translated.
     pub fn find(self: Apps, name: []const u8) ?[]const u8 {
@@ -117,7 +121,7 @@ pub const Apps = struct {
         const app = b.addExecutable(.{
             .name = b.fmt("zibra-{s}", .{name}),
             .root_module = entry,
-            .linkage = .static,
+            .linkage = self.linkage,
         });
         self.engine.depend(&app.step);
         return app;
@@ -168,7 +172,7 @@ pub const Apps = struct {
         const app = b.addExecutable(.{
             .name = b.fmt("zibra-{s}", .{name}),
             .root_module = entry,
-            .linkage = .static,
+            .linkage = self.linkage,
         });
         self.engine.depend(&app.step);
         app.step.dependOn(&patch.step);
@@ -182,6 +186,7 @@ pub fn add(
     target: std.Build.ResolvedTarget,
     optimize: std.builtin.OptimizeMode,
     engine: Engine,
+    linkage: std.builtin.LinkMode,
 ) Apps {
     assert(b.graph.zig_exe.len > 0);
     const checkers = b.createModule(.{
@@ -197,5 +202,6 @@ pub fn add(
         .target = target,
         .optimize = optimize,
         .checkers = checkers,
+        .linkage = linkage,
     };
 }

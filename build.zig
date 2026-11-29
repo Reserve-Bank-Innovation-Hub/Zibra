@@ -159,7 +159,7 @@ fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, tool_zig: []const u
         "extend", "graph", "lexer_number", //
         "lexer_name", "split_output", "thread_limit", //
         "libc_scanners",               "ruleset_extension", "generated_entry_assertions", //
-        "generated_return_assertions", "entry_name",
+        "generated_return_assertions", "entry_name",        "patch_shims",
     };
     for (tool_units) |name| {
         const unit = b.addSystemCommand(&.{ tool_zig, "test" });
@@ -578,7 +578,7 @@ fn add_apps_step(
     // translated units through the frontend archive. `src/build/apps.zig` owns
     // the table that says which is which.
     const ported = @import("src/build/apps.zig");
-    const apps = ported.add(b, target, optimize, engine);
+    const apps = ported.add(b, target, optimize, engine, .static);
     for (ported.programs) |program| {
         add_aux_app(b, target, optimize, distribution, opts, apps_step, //
             outputs, front, ref_front, apps, program.name);
