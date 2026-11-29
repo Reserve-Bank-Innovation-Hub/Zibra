@@ -33,12 +33,14 @@ pub fn add_editors(
     });
     step.dependOn(&b.addInstallArtifact(engine, .{}).step);
     step.dependOn(&b.addInstallArtifact(server, .{}).step);
-    step.dependOn(&b.addInstallDirectory(.{
-        .source_dir = b.path("integrations"),
-        .install_dir = .prefix,
-        .install_subdir = "share/zibra/integrations",
-        .exclude_extensions = &.{".vsix"},
-    }).step);
+    // Integration sources are not installed: they are repo content and are
+    // published as editor packages, and copying the tree also copied
+    // `integrations/zed/target/`, a Rust build directory that made the
+    // installed prefix 663 MB larger than the binaries it ships.
+    step.dependOn(&b.addInstallFile(
+        b.path("integrations/README.md"),
+        "share/zibra/integrations/README.md",
+    ).step);
     const test_front = b.createModule(.{
         .root_source_file = b.path("src/front.zig"),
         .target = b.graph.host,
