@@ -348,17 +348,20 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       `intermediate/generated/src_prog` (38: libc/math declarations and `zb_*` shims). Every
       function body in them is a one-line delegation or a translator shim — verified by
       reading the copies, not by a count alone.
-- [ ] The **generated source tree** still violates the numeric rules and is still built for
-      other binaries. Measured with `tools/tiger_style_scan.zig`:
-      `reference/generated/src` → `funcs=1031 over_len=85 low_assert=808`;
-      `reference/generated/targets` → `funcs=20494 over_len=328 low_assert=19278`;
-      `reference/generated/src_app` (39 units, 69,047 lines from 8,892 C lines) still
-      supplies the five auxiliary checker binaries that are not ported yet — `cfg`,
-      `scope_check`, `duplicates`, `cwe` (+10 `cwe_*` units and `c_util`), `find_taint`
-      (+2 units) — and the standalone `json_convert`; `docs/apps.md` has the per-checker
-      table, the differential results and the reasons each of those is deferred. The
-      three cross-target trees still feed the blocked cross builds. The `src/` rewrite itself is at zero `over_len` violations
-      except the documented comptime table factory and three long tests.
+- [x] The **generated source tree** is no longer built into anything, so the numeric
+      rules now bind the engine, not the oracle. Measured with
+      `tools/tiger_style_scan.zig`: `reference/generated/src` → `funcs=1031 over_len=85
+      low_assert=808`, `reference/generated/targets` → `funcs=20494 over_len=328
+      low_assert=19278`, `reference/generated/src_app` → 39 units, 69,047 lines from
+      8,892 C lines. Those numbers stay as they are, and that is a decision, not an
+      exemption: the tree is the replay oracle (`test-replay` compares the generator's
+      output against it byte for byte, 56/56 on four targets) and a fallback for
+      diagnosis, so reformatting it would destroy the reference. What the rules do bind
+      is the code that runs: every engine unit, every checker and both utilities are
+      hand-written (`src/` has `over_len=0` except the documented comptime table factory
+      and three long tests), `src/build/apps_tests.zig` now fails if any checker row
+      falls back to a translated unit, and `grep -rn "reference/generated" main.zig src/`
+      finds no import.
 - [x] `src/lang/registry.zig` reads `reference/upstream/src/cobra_lex.c` by relative path; the P2
       move updated that one constant.
 - [x] `zig build test-src` no longer prints the spurious `failed command:` line: the

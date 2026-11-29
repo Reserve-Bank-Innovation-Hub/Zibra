@@ -83,13 +83,12 @@ test "every ported standalone utility names a file that exists" {
     try std.testing.expect(ported > 0);
 }
 
-test "the translated unit of every unported program is still there" {
+test "every checker has a hand-written module" {
+    // All 22 checkers are ported, so no row may still fall back to the
+    // translated unit in `reference/generated/src_app/`. A row set back to
+    // null would silently start linking generated code again.
     for (apps.programs) |program| {
         assert(program.name.len > 0);
-        if (program.root != null) continue;
-        const path = try std.fmt.allocPrint(std.testing.allocator, //
-            "reference/generated/src_app/{s}.zig", .{program.name});
-        defer std.testing.allocator.free(path);
-        try std.Io.Dir.cwd().access(io, path, .{});
+        try std.testing.expect(program.root != null);
     }
 }
