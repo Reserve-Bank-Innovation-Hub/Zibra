@@ -2,6 +2,10 @@
 .zig-global-cache/
 zig-out/
 intermediate/
+# `zig build test-replay` reads the retained preparation inputs from
+# intermediate/ (the prepared `.c`, the translate-c `.raw.zig` and the
+# Windows `.original.c`). Those 504 files are checked in with `git add -f`:
+# they are the replay oracle's inputs, not build output.
 deps/cache*/
 deps/global-cache/
 deps/windows-*/

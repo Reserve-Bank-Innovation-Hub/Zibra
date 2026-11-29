@@ -137,6 +137,8 @@ failure.
 
 `test-replay` re-runs the translation tools and requires their output to match
 `reference/generated/` on four targets, so the oracle in the tree cannot drift.
+Its inputs — the prepared C, the translate-c output and the retained Windows
+preprocessing — are checked in under `intermediate/` for exactly this reason.
 
 Tests that execute the C reference require an x86_64 Linux host. Building for
 another target does not require one.
