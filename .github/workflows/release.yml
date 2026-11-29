@@ -31,13 +31,19 @@ jobs:
           echo "$PWD/zig-x86_64-linux-${ZIG_VERSION}" >> "$GITHUB_PATH"
 
       - name: Build
-        run: zig build --release=safe -j1
+        run: zig build --release=safe -j1 2>&1 | tee -a ci-log.txt
 
       - name: Authored unit tests
-        run: zig build test-src --release=safe -j1
+        run: zig build test-src --release=safe -j1 2>&1 | tee -a ci-log.txt
 
       - name: Differential suite
-        run: zig build test --release=safe -j1
+        run: zig build test --release=safe -j1 2>&1 | tee -a ci-log.txt
+
+      - name: Annotate failure tail
+        if: failure()
+        run: |
+          set -euo pipefail
+          echo "::error title=Log tail::$(tail -c 1200 ci-log.txt 2>/dev/null | tr '\n' ' ')"
 
   package-unix:
     name: Package ${{ matrix.target }}
