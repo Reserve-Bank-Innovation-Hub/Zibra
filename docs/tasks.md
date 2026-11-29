@@ -195,33 +195,34 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       copy, so the residue log above does not cover it, and it is also what makes the
       Windows cross build fail (LLP64 in that unit).
       Recorded in `docs/evidence/generated-residue-plan.md` §5–§7
-- [ ] **P6** remaining work: `cobra_prim` and the cross-target builds
-  - The Windows/macOS builds still compile `core_parts`, i.e. the frozen
-    `reference/generated/targets/**` trees, which no longer compile under Zig 0.17.1
-    (they predate the `stderr`/`__assert_fail` declarations the current tree has and
-    one generated `index` shadows a declaration). Steps 3–4 of
-    `docs/evidence/generated-residue-plan.md` remove that dependency: delete the libc
-    prelude and `zb_*` shims from the copies once nothing references them, then point
-    `build_cross` at the same hand-written modules the native target uses, keeping the
-    Windows runtime library and the regex objects (whose `.root_source_file` was
-    restored in `204b947b`). Two restructure regressions are already fixed there
-    (`add_cross_app` asserted an optional `runtime`).
-  - **Step 5 (`rw-link`, `/tmp/opencode/rw-link-1.patch`) links all three cross
-    targets** (`docs/evidence/generated-residue-plan.md` §8): `x86_64-windows-gnu`,
-    `x86_64-macos` and `aarch64-macos` exit 0 and produce a `zibra.exe` / Mach-O
-    executable. The seam is `src/compat/` (`zibra_compat`): the C streams are
-    `stdin`/`stdout`/`stderr` on ELF, `__stdinp`/`__stdoutp`/`__stderrp` on Darwin and
-    `__acrt_iob_func` on the UCRT; the assertion entry point is `__assert_fail`,
-    `__assert_rtn` and the UCRT's own `Assertion failed:` line; the Windows runtime
-    archive now has `runtime.zig` as its root, so `tcgetattr`/`tcsetattr` exist; and
-    `signal` takes `?*const anyopaque`, which removes the AArch64 `@ptrFromInt(1)`.
-    Native is unchanged: 722 symbols with the same type and name, `test` 31/31,
-    `test-src` 245/245, `test-replay` 56/56 × 4, `test-tools` 35/35, `apps` 58/58.
-    `-Dtarget=x86_64-windows-gnu apps` still fails on the deliberate Windows
-    `@compileError` for a POSIX argv and on the pinned `rand` example's `stderr`;
-    both are recorded in §8 and are not part of the gate.
-  - Only the compile and link steps can be claimed when this lands: running those
-    binaries needs Wine or an OSX host, which this machine does not have.
+- [x] **P6 (cobra_prim)** `src/prim/` replaces `reference/upstream/src/cobra_prim.c` (1,012 C
+      lines, 37 functions) behind a `zibra_prim` module; `main.zig`, `apps_entry.zig` and
+      `find_taint_entry.zig` import it (merged `b4954e2a`). Nothing compiles a generated
+      unit into the executable any more — the three patched copies hold only declarations
+      and delegations, and `grep -rn cobra_prim.zig src/ main.zig apps_entry.zig` finds a
+      comment. `nm -g --defined-only zig-out/bin/zibra` = 722, same names and types.
+      `zig build test` 31/31 with 114 steps, `test-replay` 56/56 × 4, `test-src` 245/245,
+      `test-tools`, `apps` all exit 0; Ir −4.45 % on the `cobra_lib.c` corpus and −17.5 %
+      on `process_line`. `docs/prim.md`
+- [x] **P6 (cross-target builds)** all three cross targets now compile **and link**,
+      measured on this tree with `--release=safe -j1`: `-Dtarget=x86_64-windows-gnu` 17/17
+      steps (`zibra.exe`, PE32+ x86-64, 4,483,072 B), `-Dtarget=x86_64-macos` 7/7,
+      `-Dtarget=aarch64-macos` 7/7 (merged `5615995d`). The build no longer reads
+      `reference/generated/targets/**` at all; the frozen trees remain only as the replay
+      oracle. The seam is `src/compat/`: C streams per target (`stdin`/`stdout`/`stderr`
+      on ELF, `__stdinp`/`__stdoutp`/`__stderrp` on Darwin, `__acrt_iob_func` on the
+      UCRT), assertion entry point per target (`__assert_fail`, `__assert_rtn`, UCRT
+      `Assertion failed:` + `abort`), the Windows runtime archive rooted at `runtime.zig`
+      (its `tcgetattr`/`tcsetattr` were never compiled before — the archive had no root),
+      and `signal` taking `?*const anyopaque` so the AArch64 sentinel is aligned. Native is
+      unchanged: 722 symbols, `test` 31/31, `test-src` 245/245, `test-replay` 56/56 × 4,
+      `test-tools` 35/35, `apps` 58/58, `distribution`.
+      **Not claimed:** no cross binary was run (no Wine, no macOS host). Known, recorded
+      gaps outside the gate: `-Dtarget=x86_64-windows-gnu apps` still fails on the
+      deliberate POSIX-argv `@compileError` and on the pinned `rand` example's own
+      `stderr`; and `abi.termios` still has the 60-byte musl layout while the Windows
+      adapter expects 12 bytes, so interactive mode save/restore would misread fields at
+      run time on Windows (`docs/evidence/generated-residue-plan.md` §8).
 - [x] **P7** final byte-identical parity sweep on the restructured tree: 15/15 gate steps pass
       (`test-replay` 56/56 × four targets, `test`, `apps`, `distribution`, `editors`, `test-src` 80/80,
       `test-web` 17/17, `test-editors`, `test-schedules`, `test-tools`, `test-platform-repairs`,
