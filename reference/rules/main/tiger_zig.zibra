@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 # Tiger Style review patterns for Zig source, run without preprocessing (-n).
 # Specification: https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md
 #

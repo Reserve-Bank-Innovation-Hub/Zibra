@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
 # Tiger Style gate. Runs Zibra's own rule set (`reference/rules/main/
 # tiger_zig.zibra`) over the project's Zig sources and fails when a rule

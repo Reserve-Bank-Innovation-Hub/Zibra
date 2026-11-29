@@ -71,7 +71,7 @@ jobs:
         run: |
           set -euo pipefail
           name="zibra-${{ matrix.target }}"
-          cp LICENSE LICENSE-MIT LICENSE-APACHE LICENSING.md "out/$name/"
+          cp LICENSE LICENSE-APACHE LICENSING.md "out/$name/"
           tar -C out -czf "$name.tar.gz" "$name"
           sha256sum "$name.tar.gz" > "$name.tar.gz.sha256"
 
@@ -110,7 +110,7 @@ jobs:
         run: |
           set -euo pipefail
           name="zibra-x86_64-windows-gnu"
-          cp LICENSE LICENSE-MIT LICENSE-APACHE LICENSING.md "out/$name/"
+          cp LICENSE LICENSE-APACHE LICENSING.md "out/$name/"
           tar -C out -czf "$name.tar.gz" "$name"
           sha256sum "$name.tar.gz" > "$name.tar.gz.sha256"
 

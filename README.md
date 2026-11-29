@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/Reserve-Bank-Innovation-Hub/Zibra/actions/workflows/ci.yml"><img src="https://github.com/Reserve-Bank-Innovation-Hub/Zibra/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg" alt="License"></a>
+  <a href="LICENSE-APACHE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="License"></a>
   <img src="https://img.shields.io/badge/zig-0.17.1-f7a41d.svg" alt="Zig 0.17.1">
   <img src="https://img.shields.io/badge/platforms-linux%20%7C%20macos%20%7C%20windows-lightgrey.svg" alt="Platforms">
 </p>
@@ -213,10 +213,10 @@ C_BASE=reference/upstream/rules scripts/tiger_style.sh \
 
 ## License
 
-Original Zibra work is released under the [MIT License](LICENSE-MIT), and is also
-available under [Apache-2.0](LICENSE-APACHE). Cobra-derived material keeps its
-original terms in [LICENSE](LICENSE); bundled third-party notices are in
-[LICENSES/](LICENSES). [LICENSING.md](LICENSING.md) defines the boundaries.
+Original Zibra work is released under [Apache-2.0](LICENSE-APACHE).
+Cobra-derived material keeps its original terms in [LICENSE](LICENSE); bundled
+third-party notices are in [LICENSES/](LICENSES). [LICENSING.md](LICENSING.md)
+defines the boundaries.
 
 Zibra is an independent derivative of Cobra and is not an upstream-endorsed
 release. Cobra was developed at NASA/JPL and cleared for public release in 2016.
