@@ -206,9 +206,11 @@ fn add_cross_app(
 
 /// Adds the standalone utilities for the cross target.
 ///
-/// A hand-written utility is its own module, exactly as on the native target;
-/// an example that is still translated compiles `reference/generated/`, the
-/// oracle, and never a per-target copy.
+/// A utility is its own module, exactly as on the native target: the same
+/// `src/build/apps.zig` row the native `apps` step compiles, on the cross
+/// target. No generated file is compiled for `json_convert`, `stmnt_per_line`,
+/// `qsort` or `rand`; the files under `reference/generated/src_app/` and
+/// `reference/generated/rules/` are the replay oracle.
 fn add_cross_standalone(
     b: *std.Build,
     target: std.Build.ResolvedTarget,
@@ -224,8 +226,10 @@ fn add_cross_standalone(
     for (standalone_names) |part| {
         const name = std.fs.path.basename(part);
         const app_name = b.fmt("zibra-{s}", .{name});
+        // Every utility row is hand-written; a name with no row is a table
+        // defect, not a translated fallback.
         const root = checkers.find_utility(name) orelse
-            b.fmt("reference/generated/{s}.zig", .{part});
+            @panic("standalone utility has no hand-written module");
         const app_module = b.createModule(.{
             .root_source_file = b.path(root),
             .target = target,
@@ -238,8 +242,7 @@ fn add_cross_standalone(
             .root_module = app_module,
         });
         // A hand-written utility names the C streams and the C assertion entry
-        // point, so it needs the compat seam on every target; the translated
-        // examples do not.
+        // point, so it needs the compat seam on every target.
         if (checkers.find_utility(name) != null) {
             app_module.addImport("zibra_compat", checkers.engine.shared.compat);
         }

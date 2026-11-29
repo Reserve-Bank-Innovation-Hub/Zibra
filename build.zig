@@ -455,12 +455,19 @@ fn add_rand_fixtures(
             .link_libc = true,
         }),
     });
-    fixed_candidate.root_module.addImport("subject", b.createModule(.{
-        .root_source_file = b.path("reference/generated/rules/version5/parallel_sort/rand.zig"),
+    // The candidate is the hand-written example, not the translated unit: this
+    // fixture is what compares the port against the pinned C program under one
+    // clock, so it has to compile the code `apps` installs. The example names
+    // the C streams through the compat seam, exactly as `apps` gives it.
+    const subject = b.createModule(.{
+        .root_source_file = b.path("src/examples/rand.zig"),
         .target = target,
         .optimize = optimize,
         .link_libc = true,
-    }));
+    });
+    subject.addImport("zibra_compat", //
+        @import("src/build/units.zig").add_compat(b, target, optimize));
+    fixed_candidate.root_module.addImport("subject", subject);
     opts.addOptionPath("reference_rand_fixed", fixed_reference.getEmittedBin());
     opts.addOptionPath("candidate_rand_fixed", fixed_candidate.getEmittedBin());
 }
@@ -519,14 +526,6 @@ fn add_references(
 }
 
 /// Wires the auxiliary checkers, standalone utilities and their C references.
-/// The archive's `main`, forwarding to the translated engine entry.
-const frontend_entry =
-    "const entry = @extern(*const fn (c_int, [*c][*c]u8) callconv(.c) c_int, " ++
-    ".{ .name = \"zibra_engine_entry\" });\n" ++
-    "pub export fn main(argc: c_int, argv: [*c][*c]u8) c_int {\n" ++
-    "    return entry(argc, argv);\n" ++
-    "}\n";
-
 fn add_apps_step(
     b: *std.Build,
     target: std.Build.ResolvedTarget,
@@ -538,22 +537,6 @@ fn add_apps_step(
 ) void {
     assert(b.graph.zig_exe.len > 0);
     assert(@intFromPtr(distribution) != 0);
-    const outputs = b.addWriteFiles();
-    const front = b.addLibrary(.{
-        .name = "zibra-frontend",
-        .linkage = .static,
-        .root_module = b.createModule(.{
-            // Auxiliary applications that reuse Cobra's `main` resolve it from
-            // this archive. The engine entry is exported as
-            // `zibra_engine_entry` (tools/entry_name.zig) so the CLI can own
-            // `main` and dispatch `zibra mcp`, so the archive re-exports the
-            // C entry under the name those applications expect.
-            .root_source_file = outputs.add("empty.zig", frontend_entry),
-            .target = target,
-            .optimize = optimize,
-            .link_libc = true,
-        }),
-    });
     const ref_front = b.addLibrary(.{
         .name = "cobra-frontend-reference",
         .linkage = .static,
@@ -564,34 +547,27 @@ fn add_apps_step(
         }),
     });
     ref_front.root_module.addIncludePath(b.path("reference/upstream/src"));
+    // Only the C reference archive is built here. The Zig frontend archive that
+    // existed for translated checkers is gone with the last one: every row names
+    // a hand-written module, so no step may compile a file under
+    // `reference/generated/` any more.
     const frontend_parts = [_][]const u8{
         "src/cobra_lex",   "src/cobra_prep", "src/cobra_prim", "src/cobra_heap",
         "src/cobra_links", "src/cobra_json", "src/cobra_stub", "src/cobra_match",
         "src_app/c_util",
     };
     for (frontend_parts) |part| {
-        const part_module = b.createModule(.{
-            .root_source_file = b.path(b.fmt("reference/generated/{s}.zig", .{part})),
-            .target = target,
-            .optimize = optimize,
-            .link_libc = true,
-        });
-        const part_name = std.fs.path.basename(part);
-        const object = b.addObject(.{ .name = part_name, .root_module = part_module });
-        front.root_module.addObject(object);
         ref_front.root_module.addCSourceFile(.{
             .file = b.path(b.fmt("reference/upstream/{s}.c", .{part})),
             .flags = &.{ "-DYY_NO_INPUT", "-std=c99", "-UNDEBUG", "-O2", "-fcommon" },
         });
     }
-    // Ported checkers run the hand-written engine; the rest still run the
-    // translated units through the frontend archive. `src/build/apps.zig` owns
-    // the table that says which is which.
+    // Every checker is ported; `src/build/apps.zig` owns the table.
     const ported = @import("src/build/apps.zig");
     const apps = ported.add(b, target, optimize, engine, .static);
     for (ported.programs) |program| {
-        add_aux_app(b, target, optimize, distribution, opts, apps_step, //
-            outputs, front, ref_front, apps, program.name);
+        add_aux_app(b, target, distribution, opts, apps_step, //
+            ref_front, apps, program.name);
     }
     for (standalone_names) |name|
         add_standalone_app(b, target, optimize, distribution, opts, apps_step, apps, name);
@@ -601,21 +577,21 @@ fn add_apps_step(
 fn add_aux_app(
     b: *std.Build,
     target: std.Build.ResolvedTarget,
-    optimize: std.builtin.OptimizeMode,
     distribution: *std.Build.Step,
     opts: *std.Build.Step.Options,
     apps_step: *std.Build.Step,
-    outputs: *std.Build.Step.WriteFile,
-    front: *std.Build.Step.Compile,
     ref_front: *std.Build.Step.Compile,
     apps: @import("src/build/apps.zig").Apps,
     name: []const u8,
 ) void {
     assert(name.len <= 64 * 1024 * 1024);
-    const app = if (apps.find(name) != null and std.mem.eql(u8, name, "find_taint"))
+    // `src/build/apps_tests.zig` fails when a checker row has no hand-written
+    // module, so there is no translated unit to fall back to.
+    assert(apps.find(name) != null);
+    const app = if (std.mem.eql(u8, name, "find_taint"))
         apps.add_family(b, name) //
-    else if (apps.find(name) != null) apps.add_port(b, name) //
-        else translated_app(b, target, optimize, outputs, front, name);
+    else
+        apps.add_port(b, name);
     apps_step.dependOn(&b.addInstallArtifact(app, .{}).step);
     @import("src/build/distribution.zig").add_application(b, distribution, app, name);
     const ref_app = b.addExecutable(.{
@@ -645,40 +621,6 @@ fn add_aux_app(
     opts.addOptionPath(b.fmt("reference_{s}", .{name}), ref_app.getEmittedBin());
 }
 
-/// Adds one checker that still runs the translated units.
-fn translated_app(
-    b: *std.Build,
-    target: std.Build.ResolvedTarget,
-    optimize: std.builtin.OptimizeMode,
-    outputs: *std.Build.Step.WriteFile,
-    front: *std.Build.Step.Compile,
-    name: []const u8,
-) *std.Build.Step.Compile {
-    assert(name.len > 0);
-    const module = b.createModule(.{ .target = target, .optimize = optimize, .link_libc = true });
-    var source_path: []const u8 = b.fmt("reference/generated/src_app/{s}.zig", .{name});
-    if (std.mem.eql(u8, name, "find_taint")) source_path = "taint.zig";
-    module.addImport("backend", b.createModule(.{
-        .root_source_file = b.path(source_path),
-        .target = target,
-        .optimize = optimize,
-        .link_libc = true,
-    }));
-    var source: std.Io.Writer.Allocating = .init(b.allocator);
-    source.writer.writeAll(
-        "pub extern fn main(c_int, [*c][*c]u8) c_int;\n" ++
-            "comptime { _ = @import(\"backend\");\n",
-    ) catch @panic("OOM");
-    source.writer.writeAll("}\n") catch @panic("OOM");
-    module.root_source_file = outputs.add(b.fmt("{s}.zig", .{name}), source.written());
-    module.linkLibrary(front);
-    return b.addExecutable(.{
-        .name = b.fmt("zibra-{s}", .{name}),
-        .root_module = module,
-        .linkage = .static,
-    });
-}
-
 /// Adds one standalone utility with its C reference.
 fn add_standalone_app(
     b: *std.Build,
@@ -692,10 +634,11 @@ fn add_standalone_app(
 ) void {
     assert(name.len <= 64 * 1024 * 1024);
     const short = std.fs.path.basename(name);
-    // A hand-written utility is its own module (no engine); the rest still
-    // compile the translated unit.
+    // Every utility in the table is hand-written, so this is its own module (no
+    // engine). A name with no row is a table defect, not a translated fallback:
+    // no step may compile `reference/generated/`.
     const root = apps.find_utility(short) orelse
-        b.fmt("reference/generated/{s}.zig", .{name});
+        @panic("standalone utility has no hand-written module");
     const app = b.addExecutable(.{
         .name = b.fmt("zibra-{s}", .{short}),
         .root_module = b.createModule(.{
@@ -734,6 +677,11 @@ fn add_standalone_app(
     opts.addOptionPath(b.fmt("reference_{s}", .{short}), ref_app.getEmittedBin());
 }
 
+/// The standalone utilities and rule examples, by their pinned C path:
+/// `reference/upstream/<name>.c` is the reference, and
+/// `src/build/apps.zig`'s `utilities` table names the hand-written module that
+/// replaces it. No entry compiles a translated unit; the two examples' files
+/// under `reference/generated/rules/` are the replay oracle only.
 const standalone_names = [_][]const u8{
     "src_app/json_convert",               "src_app/stmnt_per_line",
     "rules/version5/parallel_sort/qsort", "rules/version5/parallel_sort/rand",

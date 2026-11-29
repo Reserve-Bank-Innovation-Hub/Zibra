@@ -6,8 +6,10 @@ auxiliary checkers `zig build apps` installs (`zibra-abstract`, `zibra-cwe`,
 `zibra-find_taint`, …). This is the running record of replacing them one
 program at a time.
 
-Status: **complete**. All 22 checkers and both standalone utilities are
-hand-written. `nm zig-out/bin/zibra`, `zibra-cwe`, `zibra-find_taint` and
+Status: **complete**. All 22 checkers and all four standalone programs (two
+utilities and the two `parallel_sort` rule examples) are hand-written. No build
+step compiles a file under `reference/generated/`. `nm zig-out/bin/zibra`,
+`zibra-cwe`, `zibra-find_taint` and
 `zibra-cfg` each report 0 `reference.generated.src_app.*` symbols, 0
 `cobra_lex.*`, one `lex.source.nextchar` and four `driver.typedefs` — the same
 hand-written engine as the CLI. By C lines, 8,892 of 8,892 are ported; the
@@ -26,7 +28,7 @@ file defined only `cobra_main`. The rewrite keeps the same split:
 
 | file | role |
 |---|---|
-| `src/build/apps.zig` | one table row per program: name and the module root that owns its `cobra_main`, or `null` while it still runs the translated unit |
+| `src/build/apps.zig` | one table row per program: name and the module root that owns its `cobra_main` (no row is `null` any more) |
 | `apps_entry.zig` | the process entry every port shares: `main` forwards the process `argv` to the hand-written driver, `pub export fn cobra_main` runs `checker.run()` |
 | `src/apps/<name>.zig` | one module per checker; exports exactly one function, `run` |
 | `src/apps/checker/token.zig` | the `c_api.h` walk (`NEXT`, `LAST`, `MATCH`, `TYPE`, `FIND`, `cobra_txt`, `cobra_bfnm`, …) as Zig functions over the same globals |
@@ -36,7 +38,10 @@ Before this work the native `apps` step compiled the checkers against
 `reference/generated/src/{cobra_lex,cobra_prep,cobra_prim,cobra_heap,
 cobra_links,cobra_json,cobra_stub,cobra_match}` and `src_app/c_util`: a checker
 binary contained translated engine bodies even when its own `cobra_main` had
-been written by hand. `src/build/engine.zig` now builds the engine once from the
+been written by hand. That Zig frontend archive (`zibra-frontend`) is deleted:
+with every checker ported nothing depended on it, and deleting it is what makes
+"no build step compiles a file under `reference/generated/`" structural rather
+than a property of the current table. `src/build/engine.zig` now builds the engine once from the
 hand-written modules (`zibra_pattern`, `zibra_lex`, `zibra_eval`,
 `zibra_output`, `zibra_heap`, `zibra_driver`, `zibra_library`,
 `zibra_analysis`, `zibra_te`, `zibra_parse`, `zibra_eval_prog`) plus the three
@@ -121,7 +126,7 @@ reached through 74 marker-guarded delegations that `tools/patch_taint.zig`
 writes into copies under `intermediate/generated/taint/`; the copies stay in
 the link as declaration and delegation shells, with no generated body.
 
-`c_util.c` (359 lines) has left the frontend archive (`front`) with the `cwe`
+`c_util.c` (359 lines) has left the frontend archive with the `cwe`
 family: its operations are `src/apps/cwe/lists.zig` (the four list
 operations), `marks.zig` (`mark_fcts`, `clear_marks`), `ranges.zig`
 (`set_multi`), `pool.zig` (the arena) and `chain.zig` (`cwe_119_3`'s use
@@ -623,9 +628,9 @@ files × 5 modes). Ir: −9.2 % on `aux-input.txt`, −39.7 % on `cobra_prep.c`.
 
 ## 6. Not ported yet, and why
 
-One checker is still translated.
-
-Nothing is left translated: `src/build/apps.zig` has no `root = null` row.
+Nothing is left translated. `src/build/apps.zig` has no `root = null` row, its
+`utilities` table names a hand-written module for all four standalone programs,
+and `reference/generated/` is read by the replay tool and the generators only.
 The last family, `find_taint` + `find_taint_tbl` + `find_taint_cfg`
 (2,338 lines, 74 C functions plus four helpers taken from `c_util.c` and
 `cobra_stub.c`), is `src/apps/find_taint/` behind `tools/patch_taint.zig`.
@@ -638,13 +643,23 @@ The `cwe` family's structural obstacle — `c_util.c` was compiled into the
 frontend archive that only translated checkers use, so the ten rules could not
 move without it — is gone: round 8 ported the whole family, `c_util.c`
 included, in one branch with one differential run per unit (deviation 21), and
-`c_util.c` is no longer in the frontend archive for the native build.
+`c_util.c` is now only a C source of the reference archive, not a Zig build input.
+
+The two `parallel_sort` rule examples, the last generated code any build
+compiled, are `src/examples/{qsort,rand}.zig`; `docs/examples.md` records the
+design choice (both C files are standalone programs, so the port reproduces
+their behaviour rather than driving the engine), the differential (35/37
+byte-identical to both the pinned C and the pre-change binary; the two `mod == 0`
+traps match the C's SIGFPE, where the translated unit aborted) and the wiring.
 
 The cross-target mirror (`src/build/platforms.zig`, `add_cross_app`,
-`add_cross_standalone`) still builds the translated units for every checker.
-Those trees cannot be built at all yet (`docs/tasks.md`), so switching them
-without being able to run them would be unverified; the native `apps` step is
-what this record covers.
+`add_cross_standalone`) builds the same ported modules as the native `apps`
+step; no per-target translated file is compiled. The three
+`-Dtarget=… --release=safe` builds pass (`docs/tasks.md`, P6) but no cross
+binary has been run. `-Dtarget=x86_64-windows-gnu apps` still fails on the 24
+deliberate POSIX-`argv` guards (`apps_entry.zig`, `find_taint_entry.zig`,
+`json_convert.zig`, `stmnt_per_line.zig`); the `rand` example's own `stderr`
+blocker is gone and both examples link for Windows.
 
 ## 7. `find_taint`: ported in round 8
 

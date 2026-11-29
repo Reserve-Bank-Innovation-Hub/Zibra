@@ -57,11 +57,14 @@ pub const programs = [_]Program{
     .{ .name = "duplicates", .root = "src/apps/duplicates.zig" },
 };
 
-/// The standalone utilities: their own `main`, no engine. `json_convert` is
-/// still translated; `stmnt_per_line` is hand-written.
+/// The standalone utilities and rule examples: their own `main`, no engine.
+/// All four are hand-written; the last two are `parallel_sort`'s examples,
+/// which the C built from `rules/version5/parallel_sort/*.c`.
 pub const utilities = [_]Program{
     .{ .name = "json_convert", .root = "src/apps/json_convert.zig" },
     .{ .name = "stmnt_per_line", .root = "src/apps/stmnt_per_line.zig" },
+    .{ .name = "qsort", .root = "src/examples/qsort.zig" },
+    .{ .name = "rand", .root = "src/examples/rand.zig" },
 };
 
 /// The state one checker build needs: the engine and the shared helpers.

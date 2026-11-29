@@ -216,9 +216,12 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       unchanged: 722 symbols, `test` 31/31, `test-src` 245/245, `test-replay` 56/56 × 4,
       `test-tools` 35/35, `apps` 58/58, `distribution`.
       **Not claimed:** no cross binary was run (no Wine, no macOS host). Known, recorded
-      gaps outside the gate: `-Dtarget=x86_64-windows-gnu apps` still fails on the
-      deliberate POSIX-argv `@compileError` and on the pinned `rand` example's own
-      `stderr`; and `abi.termios` still has the 60-byte musl layout while the Windows
+      gaps outside the gate: `-Dtarget=x86_64-windows-gnu apps` still fails on 24
+      deliberate POSIX-argv `@compileError`s (`apps_entry.zig` ×21,
+      `find_taint_entry.zig`, `json_convert.zig`, `stmnt_per_line.zig`); the pinned `rand`
+      example's `stderr` blocker is gone with the port to `src/examples/rand.zig`, and
+      both examples now link for Windows (`docs/examples.md` §9). And `abi.termios`
+      still has the 60-byte musl layout while the Windows
       adapter expects 12 bytes, so interactive mode save/restore would misread fields at
       run time on Windows (`docs/evidence/generated-residue-plan.md` §8).
 - [x] **P7** final byte-identical parity sweep on the restructured tree: 15/15 gate steps pass
@@ -357,15 +360,18 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       exemption: the tree is the replay oracle (`test-replay` compares the generator's
       output against it byte for byte, 56/56 on four targets) and a fallback for
       diagnosis, so reformatting it would destroy the reference. What the rules do bind
-      is the code that runs: every engine unit, every checker and both utilities are
+      is the code that runs: every engine unit, every checker and every utility are
       hand-written (`src/` has `over_len=0` except the documented comptime table factory
       and three long tests), `src/build/apps_tests.zig` now fails if any checker row
       falls back to a translated unit, and no engine unit, checker or utility imports a
-      generated file. The exception is stated rather than hidden: the two rule *examples*
-      `reference/generated/rules/version5/parallel_sort/{qsort,rand}.zig` are still
-      translated and are still built as `zibra-qsort`/`zibra-rand` by `apps`; they are
-      Cobra programs, not engine code, and porting them is the last generated code
-      anywhere in the build.
+      generated file. The last exception is closed: the two rule *examples*
+      `reference/generated/rules/version5/parallel_sort/{qsort,rand}.zig` are now
+      `src/examples/{qsort,rand}.zig`, so no build step compiles a file under
+      `reference/generated/` any more. They are standalone C programs, not engine code,
+      so the port reproduces their behaviour instead of driving the engine; the
+      differential is 35/37 byte-identical to both the pinned C and the pre-change
+      binary, the two `mod == 0` traps match the C's SIGFPE where the translated unit
+      aborted, and the fixed-clock `rand` fixture now compiles the port (`docs/examples.md`).
 - [x] `src/lang/registry.zig` reads `reference/upstream/src/cobra_lex.c` by relative path; the P2
       move updated that one constant.
 - [x] `zig build test-src` no longer prints the spurious `failed command:` line: the
