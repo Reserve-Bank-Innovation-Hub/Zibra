@@ -133,7 +133,7 @@ pub export fn check_args(arg_s: [*c]u8, arg_c_base: [*c]const u8) [*c]u8 {
     var rest: [*c]u8 = arg_s;
     if (cobra != null) {
         cobra.?.* = 0;
-        _ = abi.strncpy(buffer, arg_s, @bitCast(@as(c_long, n)));
+        _ = abi.strncpy(buffer, arg_s, @intCast(n));
         _ = abi.strcat(buffer, arg_c_base);
         _ = abi.strcat(buffer, "/../bin");
         rest = cobra.? + abi.strlen(cobra_marker);

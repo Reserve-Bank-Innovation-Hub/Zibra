@@ -506,8 +506,16 @@ pub const Engine = struct {
             engine.temporary_directory,
             std.mem.readInt(u64, &random, .little),
         });
+        // `fromMode` exists only where the permission type is a POSIX mode;
+        // Windows uses file attributes, where `default_file` is the mode-free
+        // equivalent the standard library defines for that target.
+        const permissions: std.Io.File.Permissions =
+            if (@hasDecl(std.Io.File.Permissions, "fromMode"))
+                .fromMode(0o600)
+            else
+                .default_file;
         const file = try std.Io.Dir.cwd().createFile(engine.io, name, .{
-            .permissions = .fromMode(0o600),
+            .permissions = permissions,
         });
         defer file.close(engine.io);
         try file.writeStreamingAll(engine.io, script);

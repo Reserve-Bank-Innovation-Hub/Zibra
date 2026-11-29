@@ -101,9 +101,12 @@ pub const Heap = struct {
         comptime assert(@sizeOf(usize) == 8);
         comptime assert(@alignOf(usize) == 8);
         if (self.have_cnt < size) {
-            if (self.chunk < size) self.chunk = size;
-            if (MaxMemory != 0 and
-                (self.total_allocated +% self.chunk) / (1024 * 1024) > MaxMemory)
+            if (self.chunk < size) self.chunk = @truncate(size);
+            // `MaxMemory` is C's `unsigned long`: 64 bits here, 32 on LLP64
+            // targets, so compare in `usize` after an explicit widening.
+            const limit: usize = MaxMemory;
+            if (limit != 0 and
+                (self.total_allocated +% self.chunk) / (1024 * 1024) > limit)
             {
                 _ = fprintf(stderr, "cobra: exceeding max memory of %4lu MB " ++
                     "(change limit with -MaxMem N)\n", MaxMemory);
@@ -152,7 +155,9 @@ pub const Heap = struct {
         }
         const bytes: [*]u8 = @ptrCast(memory.?);
         @memset(bytes[0..size], 0);
-        self.total_used +%= size;
+        // `total_used` is C's `unsigned long`; widening or truncating to it is
+        // the conversion C performs on the same assignment.
+        self.total_used +%= @truncate(size);
         return memory;
     }
 
@@ -181,9 +186,8 @@ pub const Heap = struct {
         }
         const memory = self.heap[index];
         self.heap[index] += size;
-        self.heapsz[index] = @bitCast(@as(c_uint, @truncate(
-            @as(usize, @bitCast(@as(c_long, self.heapsz[index]))) -% size,
-        )));
+        const before: usize = @bitCast(@as(isize, self.heapsz[index]));
+        self.heapsz[index] = @bitCast(@as(c_uint, @truncate(before -% size)));
         return memory;
     }
 

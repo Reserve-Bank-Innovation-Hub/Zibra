@@ -62,21 +62,25 @@ pub export fn hash2_cum(s: [*c]const u8, seq: c_int) c_ulong {
     }
     const mixed = ((cumulative_h << 7) ^ (cumulative_h >> 57)) ^
         @as(u64, @bitCast(@as(i64, cumulative_t)));
-    assert(@sizeOf(c_ulong) == 8);
-    return @bitCast(mixed);
+    comptime assert(@sizeOf(c_ulong) == 8 or @sizeOf(c_ulong) == 4);
+    if (comptime @sizeOf(c_ulong) == 8) return @bitCast(mixed);
+    // On an LLP64 target C's `unsigned long` is 32 bits, and so is this hash.
+    return @truncate(mixed);
 }
 
 /// C `hash3`: the single-string 64-bit hash `hash` returns.
 pub export fn hash3(s: [*c]const u8) c_ulong {
     assert(s != null);
-    assert(@sizeOf(c_ulong) == 8);
+    comptime assert(@sizeOf(c_ulong) == 8 or @sizeOf(c_ulong) == 4);
     var h: u64 = 0x88888EEF ^ (@as(u64, 0x88888EEF) << 31);
     const t: c_char = @bitCast(s[0]);
     var index: usize = 1;
     while (s[index] != 0) : (index += 1) {
         h ^= ((h << 7) ^ (h >> 57)) +% s[index];
     }
-    return @bitCast(((h << 7) ^ (h >> 57)) ^ @as(u64, @bitCast(@as(i64, t))));
+    const hashed = ((h << 7) ^ (h >> 57)) ^ @as(u64, @bitCast(@as(i64, t)));
+    if (comptime @sizeOf(c_ulong) == 8) return @bitCast(hashed);
+    return @truncate(hashed);
 }
 
 /// C `plus`: `+` on two values or two strings.
