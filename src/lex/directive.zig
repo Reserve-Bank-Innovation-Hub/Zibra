@@ -28,7 +28,7 @@
 //!     (`emalloc`), recycled through one free list per worker. The C keeps one
 //!     free list for the whole process, which two workers can corrupt; one list
 //!     per worker is the only deliberate deviation here, and it is invisible in
-//!     output (see `docs/stream2.md`).
+//!     output.
 //!   * A file name is copied with `hmalloc`, exactly as the C copies it, so the
 //!     worker's heap accounting in `-vv` stays comparable. The old name is not
 //!     freed, which is also what the C does.

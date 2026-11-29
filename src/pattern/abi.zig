@@ -11,7 +11,7 @@
 //! units are linked in; when the last of them is hand-written, the file goes.
 //! It was called `src/pattern/types.zig` in stream 1b; stream 0.5's
 //! `src/types.zig` is the shared rewrite type, so the ABI file was renamed to
-//! keep one `types.zig` in the tree (`docs/merge05.md`).
+//! keep one `types.zig` in the tree.
 //!
 //! Each record is followed by its size and offset from `gcc` on x86_64-linux
 //! against the pinned headers; the comptime block below makes a drift a build

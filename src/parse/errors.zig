@@ -6,8 +6,7 @@
 //! bumps `sep[0].T_stop`. Bison's generated parser also increments its own
 //! `yynerrs` counter and then tries to recover; the hand-written parser has no
 //! recovery productions to try, so it reports once and aborts the parse. That
-//! is the one deliberate behavioural difference and it is documented in
-//! `docs/stream4.md`.
+//! is the one deliberate behavioural difference.
 
 const std = @import("std");
 const assert = std.debug.assert;

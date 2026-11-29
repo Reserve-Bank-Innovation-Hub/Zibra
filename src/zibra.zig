@@ -6,7 +6,7 @@
 //! each file as its own root would reject those imports, which is why the
 //! older per-file gates used symlinks.
 //!
-//! Directories are added here as they land; see docs/tasks.md.
+//! Directories are added here as they land.
 
 pub const core = @import("core/core.zig");
 pub const types = @import("types.zig");

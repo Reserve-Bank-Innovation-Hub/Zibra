@@ -340,8 +340,8 @@ pub export fn add_top(name: [*c]const u8, element: [*c]prim, ix: c_int) void {
 /// (`t->tail->nxt = n`) and dies of SIGSEGV. `add_top` guards the same case, so
 /// the C's own behaviour is asymmetric. This port keeps the null dereference —
 /// through a C pointer, so the process dies of the same signal — instead of
-/// silently turning a crash into a repair. Recorded in `docs/stream1b.md`; no
-/// in-process test can observe a signal, so only the `add_top` side is tested.
+/// silently turning a crash into a repair. No in-process test can observe a
+/// signal, so only the `add_top` side is tested.
 pub export fn add_bot(name: [*c]const u8, element: [*c]prim, ix: c_int) void {
     assert(name != null and element != null);
     assert(ix >= 0 and ix < Ncore);

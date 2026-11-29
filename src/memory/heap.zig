@@ -7,7 +7,7 @@
 //! this version reserves one fixed arena at start-up and only hands out
 //! sub-ranges. Exhaustion is a reported abort, never growth. The exported C
 //! symbols and per-worker behaviour are unchanged; the parser's Bison stack is
-//! outside this unit and is reported in `docs/stream10a.md`.
+//! outside this unit.
 
 const std = @import("std");
 const assert = std.debug.assert;

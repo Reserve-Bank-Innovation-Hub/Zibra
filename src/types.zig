@@ -17,8 +17,8 @@
 //! Ownership is not decided here. Every slice and pointer field below has a row
 //! in `src/owner.zig`'s table saying who keeps it alive and for how long, and a
 //! comptime check in `src/types_tests.zig` fails to build when a reference
-//! field is added without a row. The C mapping is in `docs/stream1a.md`; the
-//! shared layer and its ratio are in `docs/stream05.md`.
+//! field is added without a row. The C mapping is the pinned
+//! `reference/upstream/src/cobra_prim.h`.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -207,7 +207,7 @@ pub const Token = struct {
     /// Asserts every invariant the C relies on but never states. A jump link
     /// must be bidirectional in kind and opposite in side; Cobra's stale-opener
     /// rule can make two closers share one opener, so `jump.jump` symmetry is
-    /// deliberately not asserted (see `docs/stream1a.md`).
+    /// deliberately not asserted.
     pub fn validate(token: *const Token) void {
         assert(token.text.len <= constants.token_text_max);
         assert(token.line >= 0);

@@ -4,8 +4,7 @@
 //!
 //! This module replaces the parser half of `cobra_prog.y` — the Bison grammar,
 //! the lexer and the parse-tree actions. The evaluator half is still the
-//! translated unit; `docs/stream4.md` records that split and the keep/revert
-//! decision.
+//! its own module, `src/eval_entry.zig`.
 //!
 //! The root exists so `src/parse/` can import `zibra_pattern` and the shared
 //! units without a relative path escaping the module. It also gives the C

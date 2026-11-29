@@ -25,7 +25,7 @@
 //! engine's own output: Cobra classifies every `'...'` as `chr`, including in
 //! Python, where the descriptor says `'` is a string delimiter and there is no
 //! character literal. Following the descriptor would change `-tok` output, so
-//! the pinned rule wins; the divergence is recorded in `docs/stream2.md`. What
+//! the pinned rule wins, and that divergence is deliberate. What
 //! *is* descriptor data is `triple_quotes`, which only a mode that declares it
 //! enables.
 //!

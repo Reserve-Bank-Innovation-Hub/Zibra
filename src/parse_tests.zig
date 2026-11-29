@@ -7,7 +7,7 @@
 //! without the translated evaluator or the pattern engine. They are a unit
 //! test, not a differential authority: byte-identical behaviour against the
 //! pinned C build is proven by `docs/evidence/parse-link-corpus.txt` and the
-//! repository's differential suite (see `docs/stream4.md` §7).
+//! repository's differential suite.
 
 const std = @import("std");
 const assert = std.debug.assert;

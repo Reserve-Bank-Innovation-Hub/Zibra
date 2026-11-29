@@ -70,3 +70,20 @@ docs/evidence/**/unrepaired
 docs/evidence/**/candidate
 docs/evidence/**/unsigned-control
 docs/evidence/**/*.tmp*
+
+# Build outputs under tooling/ (zig cache trees, linked tools, object files).
+# They are reproducible; committing them made the tree 3.7 GB.
+/tooling/cache*/
+/tooling/global-cache/
+/tooling/*.o
+/tooling/compare-tree
+/tooling/coverage
+/tooling/fix
+/tooling/inventory
+/tooling/lower
+/tooling/prepare
+/tooling/regenerate
+/tooling/repeat
+/tooling/replay
+/tooling/wine-prefix/
+/tooling/zibra-thread-trace

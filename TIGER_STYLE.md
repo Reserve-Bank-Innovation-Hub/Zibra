@@ -202,4 +202,4 @@ Evidence, captures and measurements are never edited to match the current tree;
 they are added beside the older ones. Living documents (this file, plans) are
 rewritten freely.
 Example: `docs/evidence/` (one file per measurement, with its command),
-`docs/tasks.md` (living checklist).
+`docs/evidence/` (one file per measurement, with its command).

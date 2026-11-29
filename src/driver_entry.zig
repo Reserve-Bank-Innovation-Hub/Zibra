@@ -22,7 +22,7 @@
 //! Every function `cobra_prep.c` defines is owned here now. What the patched
 //! copy still holds is the libc prelude, the generator's `zb_*` string shims,
 //! the Zibra `ticks` extension (`zibra_relex_input`), and the exported state
-//! other units read; `docs/stream10-prep-2.md` lists it.
+//! other units read.
 
 pub const abi = @import("driver/abi.zig");
 pub const state = @import("driver/state.zig");

@@ -19,7 +19,7 @@
 //! | `eval/operator.zig` | `field_cmp`, `dot_match`, `bound_reference`, `do_bound` | comparisons |
 //!
 //! The lexer has a file of its own because a lexer and a parser are two
-//! programs that meet at a token stream; `docs/stream5.md` records the split.
+//! programs that meet at a token stream.
 //!
 //! The `comptime` block is what puts the exports in the link: `main.zig`
 //! imports the module for its side effect, so the container has to reference

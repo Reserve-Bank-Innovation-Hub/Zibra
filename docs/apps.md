@@ -655,7 +655,7 @@ traps match the C's SIGFPE, where the translated unit aborted) and the wiring.
 The cross-target mirror (`src/build/platforms.zig`, `add_cross_app`,
 `add_cross_standalone`) builds the same ported modules as the native `apps`
 step; no per-target translated file is compiled. The three
-`-Dtarget=… --release=safe` builds pass (`docs/tasks.md`, P6) but no cross
+`-Dtarget=… --release=safe` builds pass but no cross
 binary has been run. `-Dtarget=x86_64-windows-gnu apps` still fails on the 24
 deliberate POSIX-`argv` guards (`apps_entry.zig`, `find_taint_entry.zig`,
 `json_convert.zig`, `stmnt_per_line.zig`); the `rand` example's own `stderr`
