@@ -62,14 +62,16 @@ jobs:
           echo "$PWD/zig-x86_64-linux-${ZIG_VERSION}" >> "$GITHUB_PATH"
 
       - name: Build distribution
-        run: zig build -Dtarget=${{ matrix.target }} distribution --release=safe -j1
+        run: |
+          set -euo pipefail
+          name="zibra-${{ matrix.target }}"
+          zig build -Dtarget=${{ matrix.target }} distribution --release=safe -j1 --prefix "out/$name"
 
       - name: Package
         run: |
           set -euo pipefail
           name="zibra-${{ matrix.target }}"
-          mkdir -p "out/$name"
-          cp -R zig-out/. "out/$name/"
+          cp LICENSE LICENSE-MIT LICENSE-APACHE LICENSING.md "out/$name/"
           tar -C out -czf "$name.tar.gz" "$name"
           sha256sum "$name.tar.gz" > "$name.tar.gz.sha256"
 
@@ -99,14 +101,15 @@ jobs:
       # auxiliary checkers still use POSIX argv and do not cross-compile yet,
       # so they are not packaged for this target.
       - name: Build engine and language server
-        run: zig build -Dtarget=x86_64-windows-gnu editors --release=safe -j1
+        run: |
+          set -euo pipefail
+          name="zibra-x86_64-windows-gnu"
+          zig build -Dtarget=x86_64-windows-gnu editors --release=safe -j1 --prefix "out/$name"
 
       - name: Package
         run: |
           set -euo pipefail
           name="zibra-x86_64-windows-gnu"
-          mkdir -p "out/$name"
-          cp -R zig-out/. "out/$name/"
           cp LICENSE LICENSE-MIT LICENSE-APACHE LICENSING.md "out/$name/"
           tar -C out -czf "$name.tar.gz" "$name"
           sha256sum "$name.tar.gz" > "$name.tar.gz.sha256"

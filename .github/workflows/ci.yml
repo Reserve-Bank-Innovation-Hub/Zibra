@@ -38,28 +38,37 @@ jobs:
           restore-keys: zig-${{ env.ZIG_VERSION }}-
 
       - name: Build
-        run: zig build --release=safe -j1
+        run: zig build --release=safe -j1 2>&1 | tee -a ci-log.txt
 
       - name: Build auxiliary checkers
-        run: zig build apps --release=safe -j1
+        run: zig build apps --release=safe -j1 2>&1 | tee -a ci-log.txt
 
       - name: Build distribution
-        run: zig build distribution --release=safe -j1
+        run: zig build distribution --release=safe -j1 2>&1 | tee -a ci-log.txt
 
       - name: Authored unit tests
-        run: zig build test-src --release=safe -j1
+        run: zig build test-src --release=safe -j1 2>&1 | tee -a ci-log.txt
 
       - name: Tool tests
-        run: zig build test-tools --release=safe -j1
+        run: zig build test-tools --release=safe -j1 2>&1 | tee -a ci-log.txt
 
       - name: Replay translation against the reference tree
-        run: zig build test-replay --release=safe -j1
+        run: zig build test-replay --release=safe -j1 2>&1 | tee -a ci-log.txt
 
       - name: Structural rules (deterministic scan, delta-gated)
         run: |
           zig run tools/structure_scan.zig -- \
             --gate --baseline docs/evidence/soft-rule-baseline-2026-11-29.txt \
             src main.zig apps_entry.zig build.zig
+
+
+      # GitHub does not expose step logs without authentication; the failure
+      # annotation is the only machine-readable channel, so surface the tail.
+      - name: Annotate failure tail
+        if: failure()
+        run: |
+          set -euo pipefail
+          echo "::error title=Log tail::$(tail -c 1200 ci-log.txt 2>/dev/null | tr '\n' ' ')"
 
   differential:
     name: Differential suite
@@ -98,6 +107,12 @@ jobs:
 
       - name: Zibra extensions
         run: zig build test-extensions --release=safe -j1 2>&1 | tee -a ci-log.txt
+
+      - name: Annotate failure tail
+        if: failure()
+        run: |
+          set -euo pipefail
+          echo "::error title=Log tail::$(tail -c 1200 ci-log.txt 2>/dev/null | tr '\n' ' ')"
 
       - name: Upload logs and differential evidence
         if: always()
