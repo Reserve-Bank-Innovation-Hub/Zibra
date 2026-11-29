@@ -55,6 +55,12 @@ jobs:
       - name: Replay translation against the reference tree
         run: zig build test-replay --release=safe -j1
 
+      - name: Structural rules (deterministic scan, delta-gated)
+        run: |
+          zig run tools/structure_scan.zig -- \
+            --gate --baseline docs/evidence/soft-rule-baseline-2026-11-29.txt \
+            src main.zig apps_entry.zig build.zig
+
   differential:
     name: Differential suite
     runs-on: ubuntu-24.04

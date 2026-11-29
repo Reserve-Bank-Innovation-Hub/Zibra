@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/reserve-bank-innovation-hub/zibra/actions/workflows/ci.yml"><img src="https://github.com/reserve-bank-innovation-hub/zibra/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/Reserve-Bank-Innovation-Hub/Zibra/actions/workflows/ci.yml"><img src="https://github.com/Reserve-Bank-Innovation-Hub/Zibra/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg" alt="License"></a>
   <img src="https://img.shields.io/badge/zig-0.17.1-f7a41d.svg" alt="Zig 0.17.1">
   <img src="https://img.shields.io/badge/platforms-linux%20%7C%20macos%20%7C%20windows-lightgrey.svg" alt="Platforms">
@@ -50,14 +50,14 @@ into a Zibra binary; the C tree lives in `reference/upstream/` as the oracle.
 ## Installation
 
 Prebuilt archives for the supported targets are attached to
-[releases](https://github.com/reserve-bank-innovation-hub/zibra/releases). A
+[releases](https://github.com/Reserve-Bank-Innovation-Hub/Zibra/releases). A
 Linux or macOS archive contains `bin/zibra`, the auxiliary checkers under
 `bin/zibra-*`, the language server, the rule library under `share/zibra/` and
 the license files. The Windows archive contains the engine and the language
 server only; the auxiliary checkers do not cross-compile for Windows yet.
 
 ```sh
-curl -LO https://github.com/reserve-bank-innovation-hub/zibra/releases/latest/download/zibra-x86_64-linux-musl.tar.gz
+curl -LO https://github.com/Reserve-Bank-Innovation-Hub/Zibra/releases/latest/download/zibra-x86_64-linux-musl.tar.gz
 tar xzf zibra-x86_64-linux-musl.tar.gz
 export PATH="$PWD/zibra-x86_64-linux-musl/bin:$PATH"
 export C_BASE="$PWD/zibra-x86_64-linux-musl/share/zibra/upstream/rules"
@@ -174,6 +174,9 @@ not part of this repository's evidence. See [PLATFORMS.md](PLATFORMS.md).
 - [PLATFORMS.md](PLATFORMS.md) — per-target build commands and verification scope.
 - [PROVENANCE.md](PROVENANCE.md) — upstream revisions, translation stages, repairs.
 - [docs/apps.md](docs/apps.md) — the checker table and its differential evidence.
+- [tools/structure_scan.zig](tools/structure_scan.zig) — the deterministic scan for
+  structural rules (module headers, layering, duplicate type owners, spawn and
+  allocation sites), plus [the rule inventory](docs/evidence/soft-rule-checks-2026-11-29.md).
 - [docs/evidence/](docs/evidence/) — measurement records, one file per run.
 - [integrations/README.md](integrations/README.md) — editor setup.
 
@@ -191,7 +194,9 @@ zig build test-replay --release=safe -j1
 
 Keep functions under 70 lines and lines under 100 columns, assert your
 preconditions, state your bounds, and add a test that can fail for every rule
-you introduce. `reference/upstream/` is never edited.
+you introduce. `reference/upstream/` is never edited. The structural scan runs
+in CI as a delta gate: a new violation fails the build, an existing one is
+recorded in the baseline file.
 
 ## License
 

@@ -1,0 +1,298 @@
+ALLOC	main.zig	rewriteLanguage	calls=1
+ALLOC	src/apps/json_convert/report.zig	reserve	calls=3
+ALLOC	src/core/core.zig	append_diagnostics	calls=1
+ALLOC	src/core/core.zig	append_lines	calls=1
+ALLOC	src/core/core.zig	append_records	calls=1
+ALLOC	src/core/core.zig	handle	calls=2
+ALLOC	src/core/engine_backend.zig	command_script	calls=2
+ALLOC	src/eval_prog/io.zig	gets_line	calls=2
+ALLOC	src/prim/builder.zig	fresh	calls=1
+ALLOC	src/prim/builder.zig	new_prim	calls=1
+ALLOC	src/prim/builder.zig	reuse	calls=1
+ALLOC	src/prim/table.zig	remember	calls=2
+ALLOC	src/te/syntax.zig	add_token	calls=1
+ALLOC	src/te/syntax.zig	nnode	calls=1
+CYCLE	src/compat/stdio_darwin.zig	src/compat/stdio.zig	import_cycle
+CYCLE	src/compat/stdio_elf.zig	src/compat/stdio.zig	import_cycle
+CYCLE	src/compat/stdio_windows.zig	src/compat/stdio.zig	import_cycle
+CYCLE	src/core/engine_backend.zig	src/core/core.zig	import_cycle
+CYCLE	src/driver/flags.zig	src/driver/parse.zig	import_cycle
+CYCLE	src/driver/values.zig	src/driver/parse.zig	import_cycle
+CYCLE	src/eval_prog/assign.zig	src/eval_prog/program.zig	import_cycle
+CYCLE	src/eval_prog/assign.zig	src/eval_prog/vars.zig	import_cycle
+CYCLE	src/eval_prog/calls.zig	src/eval_prog/vars.zig	import_cycle
+CYCLE	src/eval_prog/control.zig	src/eval_prog/arith.zig	import_cycle
+CYCLE	src/eval_prog/control.zig	src/eval_prog/program.zig	import_cycle
+CYCLE	src/eval_prog/control.zig	src/eval_prog/vars.zig	import_cycle
+CYCLE	src/eval_prog/derive.zig	src/eval_prog/program.zig	import_cycle
+CYCLE	src/eval_prog/io.zig	src/eval_prog/arith.zig	import_cycle
+CYCLE	src/eval_prog/io.zig	src/eval_prog/program.zig	import_cycle
+CYCLE	src/eval_prog/io.zig	src/eval_prog/vars.zig	import_cycle
+CYCLE	src/eval_prog/lists.zig	src/eval_prog/arith.zig	import_cycle
+CYCLE	src/eval_prog/lists.zig	src/eval_prog/program.zig	import_cycle
+CYCLE	src/eval_prog/lists.zig	src/eval_prog/vars.zig	import_cycle
+CYCLE	src/eval_prog/misc.zig	src/eval_prog/arith.zig	import_cycle
+CYCLE	src/eval_prog/misc.zig	src/eval_prog/program.zig	import_cycle
+CYCLE	src/eval_prog/misc.zig	src/eval_prog/vars.zig	import_cycle
+CYCLE	src/eval_prog/operators.zig	src/eval_prog/arith.zig	import_cycle
+CYCLE	src/eval_prog/operators.zig	src/eval_prog/program.zig	import_cycle
+CYCLE	src/eval_prog/operators.zig	src/eval_prog/vars.zig	import_cycle
+CYCLE	src/eval_prog/print.zig	src/eval_prog/program.zig	import_cycle
+CYCLE	src/eval_prog/print.zig	src/eval_prog/vars.zig	import_cycle
+CYCLE	src/eval_prog/sets.zig	src/eval_prog/arith.zig	import_cycle
+CYCLE	src/eval_prog/sets.zig	src/eval_prog/program.zig	import_cycle
+CYCLE	src/eval_prog/sets.zig	src/eval_prog/vars.zig	import_cycle
+CYCLE	src/eval_prog/statements.zig	src/eval_prog/arith.zig	import_cycle
+CYCLE	src/eval_prog/statements.zig	src/eval_prog/program.zig	import_cycle
+CYCLE	src/eval_prog/statements.zig	src/eval_prog/vars.zig	import_cycle
+CYCLE	src/eval_prog/strings.zig	src/eval_prog/program.zig	import_cycle
+CYCLE	src/library/help.zig	src/library/table.zig	import_cycle
+CYCLE	src/library/pre_scan_misc.zig	src/library/pre_scan.zig	import_cycle
+CYCLE	src/library/pre_scan_misc.zig	src/library/pre_scan_sets.zig	import_cycle
+CYCLE	src/library/pre_scan_sets.zig	src/library/pre_scan.zig	import_cycle
+CYCLE	src/library/ranges.zig	src/library/select.zig	import_cycle
+CYCLE	src/parse/calls.zig	src/parse/expression.zig	import_cycle
+CYCLE	src/parse/lvalue.zig	src/parse/expression.zig	import_cycle
+CYCLE	src/parse/primary.zig	src/parse/expression.zig	import_cycle
+CYCLE	src/parse/statement.zig	src/parse/b_stmnt.zig	import_cycle
+CYCLE	src/parse/statement.zig	src/parse/block.zig	import_cycle
+CYCLE	src/parse/statement.zig	src/parse/declaration.zig	import_cycle
+CYCLE	src/platform/io/io_uring.zig	src/platform/io/io.zig	import_cycle
+DOC_MISSING	build.zig	chars=0
+DOC_MISSING	src/build/distribution.zig	chars=0
+DOC_MISSING	src/build/editors.zig	chars=0
+DOC_MISSING	src/build/sources.zig	chars=0
+DOC_MISSING	src/build/web.zig	chars=0
+DOC_MISSING	src/lsp/fixtures/zig.zig	chars=0
+DOC_MISSING	src/lsp/main.zig	chars=0
+DOC_MISSING	src/lsp/model.zig	chars=0
+DOC_MISSING	src/lsp/protocol.zig	chars=0
+DOC_MISSING	src/lsp/tests.zig	chars=0
+DOC_MISSING	src/testing/differential.zig	chars=0
+DOC_MISSING	src/testing/rand_reference.zig	chars=0
+DOC_MISSING	src/testing/reference_trace.zig	chars=0
+DOC_THIN	src/analysis/links_scope.zig	chars=369
+DOC_THIN	src/analysis_entry.zig	chars=278
+DOC_THIN	src/apps/checker/emit.zig	chars=537
+DOC_THIN	src/apps/cwe/cursor.zig	chars=798
+DOC_THIN	src/apps/fct_param_counts.zig	chars=662
+DOC_THIN	src/apps/find_taint/args.zig	chars=618
+DOC_THIN	src/apps/find_taint/state.zig	chars=641
+DOC_THIN	src/apps/ident_length.zig	chars=282
+DOC_THIN	src/apps/json_convert/write.zig	chars=593
+DOC_THIN	src/build/apps_tests.zig	chars=482
+DOC_THIN	src/driver/tag_tables.zig	chars=660
+DOC_THIN	src/driver/typedefs.zig	chars=623
+DOC_THIN	src/eval_prog/assign.zig	chars=1121
+DOC_THIN	src/eval_prog/control.zig	chars=305
+DOC_THIN	src/eval_prog/io.zig	chars=293
+DOC_THIN	src/eval_prog/lists.zig	chars=202
+DOC_THIN	src/eval_prog/misc.zig	chars=165
+DOC_THIN	src/eval_prog/sets.zig	chars=217
+DOC_THIN	src/eval_prog_entry.zig	chars=1038
+DOC_THIN	src/heap_entry.zig	chars=647
+DOC_THIN	src/lang/c.zig	chars=522
+DOC_THIN	src/lang/swift.zig	chars=799
+DOC_THIN	src/library/help_ps.zig	chars=187
+DOC_THIN	src/library/help_text.zig	chars=395
+DOC_THIN	src/library/listing.zig	chars=654
+DOC_THIN	src/library/pre_scan_misc.zig	chars=358
+DOC_THIN	src/library/qualifiers.zig	chars=591
+DOC_THIN	src/library/state.zig	chars=626
+DOC_THIN	src/library/table.zig	chars=642
+DOC_THIN	src/library_entry.zig	chars=750
+DOC_THIN	src/mcp/mcp_tests.zig	chars=294
+DOC_THIN	src/mcp_entry.zig	chars=182
+DOC_THIN	src/output/import.zig	chars=593
+DOC_THIN	src/output/report.zig	chars=367
+DOC_THIN	src/parse/b_stmnt.zig	chars=276
+DOC_THIN	src/parse/block.zig	chars=332
+DOC_THIN	src/parse/calls.zig	chars=377
+DOC_THIN	src/parse/context.zig	chars=715
+DOC_THIN	src/parse/declaration.zig	chars=465
+DOC_THIN	src/parse/errors.zig	chars=411
+DOC_THIN	src/parse/expression.zig	chars=350
+DOC_THIN	src/parse/lexer_tables.zig	chars=312
+DOC_THIN	src/parse/lvalue.zig	chars=341
+DOC_THIN	src/parse/parser.zig	chars=277
+DOC_THIN	src/parse/primary.zig	chars=359
+DOC_THIN	src/parse/statement.zig	chars=213
+DOC_THIN	src/parse/tree.zig	chars=437
+DOC_THIN	src/parse/vars.zig	chars=453
+DOC_THIN	src/parse_entry.zig	chars=420
+DOC_THIN	src/parse_tests.zig	chars=450
+DOC_THIN	src/pattern/pattern_tests.zig	chars=476
+DOC_THIN	src/platform/platform_tests.zig	chars=740
+DOC_THIN	src/platform/windows/runtime.zig	chars=72
+DOC_THIN	src/platform/windows/runtime_tests.zig	chars=75
+DOC_THIN	src/platform/windows/semaphore.zig	chars=373
+DOC_THIN	src/platform/windows/semaphore_child.zig	chars=58
+DOC_THIN	src/prim/brackets.zig	chars=1123
+DOC_THIN	src/prim/hash.zig	chars=773
+DOC_THIN	src/prim/sizes.zig	chars=899
+DOC_THIN	src/te/dot.zig	chars=253
+DOC_THIN	src/te/matched.zig	chars=221
+DOC_THIN	src/te/primitives.zig	chars=471
+DOC_THIN	src/te/records.zig	chars=315
+DOC_THIN	src/te/regex.zig	chars=331
+DOC_THIN	src/te/search.zig	chars=398
+DOC_THIN	src/te/sets.zig	chars=452
+DOC_THIN	src/te/state.zig	chars=279
+DOC_THIN	src/te/syntax.zig	chars=417
+DOC_THIN	src/te_try.zig	chars=259
+DOC_THIN	src/testing/compare_tree.zig	chars=221
+DOC_THIN	src/testing/fixed_clock.zig	chars=54
+DOC_THIN	src/testing/launch.zig	chars=151
+DOC_THIN	src/testing/regex_driver.zig	chars=149
+DOC_THIN	src/testing/schedules.zig	chars=72
+DOC_THIN	src/testing/thread_trace.zig	chars=67
+DOC_THIN	src/testing/windows_differential.zig	chars=155
+DOC_THIN	src/testing/windows_fixed_clock.zig	chars=74
+DOC_THIN	src/token/token_pool_tests.zig	chars=307
+DOC_THIN	src/types_tests.zig	chars=645
+DUP_TYPE	src/analysis/links.zig	name=Lnrs	paths=src/analysis/links.zig,src/apps/cwe/abi.zig
+DUP_TYPE	src/analysis/links.zig	name=TrackVar	paths=src/analysis/links.zig,src/apps/cwe/abi.zig
+DUP_TYPE	src/apps/abstract.zig	name=Entry	paths=src/apps/abstract.zig,src/apps/find_stats.zig,src/apps/float.zig,src/driver/main_body.zig
+DUP_TYPE	src/apps/binop.zig	name=Operator	paths=src/apps/binop.zig,src/types.zig
+DUP_TYPE	src/apps/cfg.zig	name=Frame	paths=src/apps/cfg.zig,src/apps/cwe/c416.zig,src/apps/cwe/c457.zig,src/eval/evaluate.zig,src/eval_prog/derive.zig,src/parse/fsm.zig
+DUP_TYPE	src/apps/cwe.zig	name=Rule	paths=src/apps/cwe.zig,src/lsp/model.zig
+DUP_TYPE	src/apps/cwe/abi.zig	name=TokRange	paths=src/apps/cwe/abi.zig,src/apps/find_taint/engine.zig,src/parse/context.zig,src/te/records.zig,src/workers/range.zig
+DUP_TYPE	src/apps/cwe/c119.zig	name=ThreadLocal	paths=src/apps/cwe/c119.zig,src/apps/cwe/c120.zig,src/apps/cwe/c131.zig,src/apps/cwe/c134.zig,src/apps/cwe/c170.zig,src/apps/cwe/c197.zig,src/apps/cwe/c416.zig,src/apps/cwe/c457.zig,src/apps/cwe/c805.zig,src/te/records.zig
+DUP_TYPE	src/apps/cwe/c131.zig	name=Scan	paths=src/apps/cwe/c131.zig,src/driver/patterns.zig
+DUP_TYPE	src/apps/cwe/c416.zig	name=Resume	paths=src/apps/cwe/c416.zig,src/apps/cwe/c457.zig
+DUP_TYPE	src/apps/cwe/c416.zig	name=Walk	paths=src/apps/cwe/c416.zig,src/apps/cwe/c457.zig
+DUP_TYPE	src/apps/find_taint/cfg.zig	name=Numbers	paths=src/apps/find_taint/cfg.zig,src/lang/engine_map.zig
+DUP_TYPE	src/apps/find_taint/engine.zig	name=File	paths=src/apps/find_taint/engine.zig,src/platform/io/io.zig
+DUP_TYPE	src/apps/find_taint/taints.zig	name=Step	paths=src/apps/find_taint/taints.zig,src/eval_prog/debug.zig
+DUP_TYPE	src/apps/find_taint/tbl.zig	name=Found	paths=src/apps/find_taint/tbl.zig,src/library/dispatch.zig
+DUP_TYPE	src/apps/rule23_rule31.zig	name=Kind	paths=src/apps/rule23_rule31.zig,src/platform/io/io.zig,src/types.zig
+DUP_TYPE	src/apps/rule23_rule31.zig	name=Node	paths=src/apps/rule23_rule31.zig,src/te/records.zig
+DUP_TYPE	src/build/engine.zig	name=Engine	paths=src/build/engine.zig,src/mcp/engine.zig
+DUP_TYPE	src/config.zig	name=Config	paths=src/config.zig,src/core/core.zig
+DUP_TYPE	src/core/core.zig	name=Backend	paths=src/core/core.zig,src/lsp/backend.zig,src/platform/io/io.zig
+DUP_TYPE	src/core/core.zig	name=Diagnostic	paths=src/core/core.zig,src/lsp/main.zig
+DUP_TYPE	src/core/core.zig	name=Mode	paths=src/core/core.zig,src/lsp/model.zig,src/platform/io/io_uring.zig
+DUP_TYPE	src/core/core.zig	name=Outcome	paths=src/core/core.zig,src/library/dispatch.zig
+DUP_TYPE	src/core/core.zig	name=Response	paths=src/core/core.zig,src/platform/net/net.zig,src/stdx/jsonrpc.zig
+DUP_TYPE	src/core/engine_backend.zig	name=Invocation	paths=src/core/engine_backend.zig,src/lsp/rules.zig,src/mcp/engine.zig
+DUP_TYPE	src/driver/abi.zig	name=ArgList	paths=src/driver/abi.zig,src/library/abi.zig
+DUP_TYPE	src/driver/comments.zig	name=Files	paths=src/driver/comments.zig,src/te/records.zig
+DUP_TYPE	src/driver/html.zig	name=Pair	paths=src/driver/html.zig,src/testing/differential.zig
+DUP_TYPE	src/driver/options.zig	name=Options	paths=src/driver/options.zig,src/lsp/main.zig,src/mcp/main.zig
+DUP_TYPE	src/driver/typedefs.zig	name=Stack	paths=src/driver/typedefs.zig,src/eval/evaluate.zig,src/library/abi.zig
+DUP_TYPE	src/eval/command.zig	name=Op	paths=src/eval/command.zig,src/platform/io/io.zig
+DUP_TYPE	src/eval/command.zig	name=State	paths=src/eval/command.zig,src/static_allocator.zig,src/te/records.zig
+DUP_TYPE	src/eval_prog/externs.zig	name=regex_t	paths=src/eval_prog/externs.zig,src/library/abi.zig
+DUP_TYPE	src/examples/qsort.zig	name=Range	paths=src/examples/qsort.zig,src/lex/operator.zig,src/te/records.zig
+DUP_TYPE	src/lang/cobra_table.zig	name=Row	paths=src/lang/cobra_table.zig,src/owner.zig
+DUP_TYPE	src/lang/engine_map.zig	name=Map	paths=src/lang/engine_map.zig,src/library/abi.zig
+DUP_TYPE	src/lang/language.zig	name=Language	paths=src/lang/language.zig,src/mcp/engine.zig
+DUP_TYPE	src/lex/directive.zig	name=Action	paths=src/lex/directive.zig,src/te/moves.zig
+DUP_TYPE	src/lex/profile.zig	name=Keyword	paths=src/lex/profile.zig,src/parse/lexer_tables.zig
+DUP_TYPE	src/library/abi.zig	name=FILE	paths=src/library/abi.zig,src/output/engine.zig,src/te/records.zig
+DUP_TYPE	src/lsp/main.zig	name=Server	paths=src/lsp/main.zig,src/mcp/main.zig,src/platform/net/net.zig
+DUP_TYPE	src/lsp/model.zig	name=Store	paths=src/lsp/model.zig,src/pattern/array_store.zig
+DUP_TYPE	src/pattern/array_store.zig	name=Worker	paths=src/pattern/array_store.zig,src/pattern/variable.zig,src/platform/windows/runtime_tests.zig
+DUP_TYPE	src/pattern/array_tests.zig	name=Fixture	paths=src/pattern/array_tests.zig,src/pattern/variable_tests.zig
+DUP_TYPE	src/platform/net/http.zig	name=Request	paths=src/platform/net/http.zig,src/stdx/jsonrpc.zig
+DUP_TYPE	src/platform/windows/runtime_tests.zig	name=Match	paths=src/platform/windows/runtime_tests.zig,src/testing/regex_driver.zig
+DUP_TYPE	src/platform/windows/runtime_tests.zig	name=Regex	paths=src/platform/windows/runtime_tests.zig,src/te/records.zig,src/testing/regex_driver.zig
+DUP_TYPE	src/platform/windows/runtime_tests.zig	name=Termios	paths=src/platform/windows/runtime_tests.zig,src/platform/windows/terminal.zig
+DUP_TYPE	src/platform/windows/runtime_tests.zig	name=Tms	paths=src/platform/windows/runtime_tests.zig,src/platform/windows/timing.zig
+DUP_TYPE	src/testing/thread_trace.zig	name=Context	paths=src/testing/thread_trace.zig,src/workers/engine.zig
+FILE_LEN	build.zig	lines=733
+FILE_LEN	src/analysis/fcg.zig	lines=748
+FILE_LEN	src/analysis/links.zig	lines=533
+FILE_LEN	src/analysis/links_scope.zig	lines=464
+FILE_LEN	src/apps/cwe/c119.zig	lines=729
+FILE_LEN	src/apps/cwe/c120.zig	lines=510
+FILE_LEN	src/apps/cwe/c197.zig	lines=413
+FILE_LEN	src/apps/cwe/c416.zig	lines=553
+FILE_LEN	src/apps/cwe/c457.zig	lines=650
+FILE_LEN	src/apps/duplicates/report.zig	lines=416
+FILE_LEN	src/apps/find_taint/cfg.zig	lines=533
+FILE_LEN	src/apps/find_taint/taints.zig	lines=421
+FILE_LEN	src/apps/find_taint/tbl.zig	lines=482
+FILE_LEN	src/apps/scope_check.zig	lines=477
+FILE_LEN	src/build/platforms.zig	lines=622
+FILE_LEN	src/core/core.zig	lines=591
+FILE_LEN	src/core/core_tests.zig	lines=488
+FILE_LEN	src/driver/html.zig	lines=402
+FILE_LEN	src/eval_prog/arith.zig	lines=664
+FILE_LEN	src/eval_prog/assign.zig	lines=776
+FILE_LEN	src/eval_prog/print.zig	lines=536
+FILE_LEN	src/eval_prog/strings.zig	lines=487
+FILE_LEN	src/lang/language.zig	lines=426
+FILE_LEN	src/lex/lex_tests.zig	lines=1122
+FILE_LEN	src/library/pre_scan_sets.zig	lines=404
+FILE_LEN	src/library/ranges.zig	lines=707
+FILE_LEN	src/library/script.zig	lines=553
+FILE_LEN	src/library/select.zig	lines=463
+FILE_LEN	src/lsp/main.zig	lines=527
+FILE_LEN	src/mcp/engine.zig	lines=1147
+FILE_LEN	src/mcp/main.zig	lines=865
+FILE_LEN	src/mcp/mcp_tests.zig	lines=515
+FILE_LEN	src/memory/heap.zig	lines=404
+FILE_LEN	src/parse/tree.zig	lines=411
+FILE_LEN	src/pattern/array.zig	lines=444
+FILE_LEN	src/pattern/array_store.zig	lines=694
+FILE_LEN	src/pattern/array_tests.zig	lines=468
+FILE_LEN	src/pattern/engine_stubs.zig	lines=528
+FILE_LEN	src/pattern/list.zig	lines=412
+FILE_LEN	src/pattern/list_tests.zig	lines=458
+FILE_LEN	src/pattern/match_tests.zig	lines=447
+FILE_LEN	src/platform/io/io.zig	lines=404
+FILE_LEN	src/platform/io/io_uring.zig	lines=481
+FILE_LEN	src/platform/net/http.zig	lines=476
+FILE_LEN	src/platform/net/net.zig	lines=487
+FILE_LEN	src/platform/platform_tests.zig	lines=623
+FILE_LEN	src/platform/windows/semaphore.zig	lines=456
+FILE_LEN	src/testing/differential.zig	lines=1830
+FILE_LEN	src/testing/windows_differential.zig	lines=411
+FILE_LEN	src/workers/pool.zig	lines=577
+ORPHAN	src/config.zig	unreachable
+ORPHAN	src/platform/windows/semaphore_child.zig	unreachable
+ORPHAN	src/te_try.zig	unreachable
+PUB_SURFACE	src/apps/checker/token.zig	pub=27
+PUB_SURFACE	src/apps/find_taint/cfg.zig	pub=18
+PUB_SURFACE	src/apps/find_taint/engine.zig	pub=63
+PUB_SURFACE	src/apps/find_taint/propagate.zig	pub=14
+PUB_SURFACE	src/apps/find_taint/scope.zig	pub=14
+PUB_SURFACE	src/apps/json_convert/report.zig	pub=13
+PUB_SURFACE	src/core/core.zig	pub=20
+PUB_SURFACE	src/driver/flags.zig	pub=15
+PUB_SURFACE	src/driver/html.zig	pub=17
+PUB_SURFACE	src/driver/values.zig	pub=15
+PUB_SURFACE	src/eval/value.zig	pub=59
+PUB_SURFACE	src/eval_prog/arith.zig	pub=13
+PUB_SURFACE	src/eval_prog/strings.zig	pub=14
+PUB_SURFACE	src/lex/engine.zig	pub=36
+PUB_SURFACE	src/lex/profile.zig	pub=17
+PUB_SURFACE	src/lex/scan.zig	pub=17
+PUB_SURFACE	src/lex/source.zig	pub=14
+PUB_SURFACE	src/library/misc.zig	pub=14
+PUB_SURFACE	src/library/prim.zig	pub=26
+PUB_SURFACE	src/library/ranges.zig	pub=18
+PUB_SURFACE	src/library/select.zig	pub=23
+PUB_SURFACE	src/lsp/model.zig	pub=20
+PUB_SURFACE	src/mcp/engine.zig	pub=22
+PUB_SURFACE	src/memory/heap_exports.zig	pub=16
+PUB_SURFACE	src/output/engine.zig	pub=45
+PUB_SURFACE	src/owner.zig	pub=13
+PUB_SURFACE	src/parse/context.zig	pub=185
+PUB_SURFACE	src/parse/tree.zig	pub=16
+PUB_SURFACE	src/pattern/array.zig	pub=18
+PUB_SURFACE	src/pattern/engine_stubs.zig	pub=49
+PUB_SURFACE	src/pattern/list.zig	pub=14
+PUB_SURFACE	src/platform/io/io.zig	pub=14
+PUB_SURFACE	src/platform/net/http.zig	pub=13
+PUB_SURFACE	src/platform/net/net.zig	pub=16
+PUB_SURFACE	src/prim/table.zig	pub=13
+PUB_SURFACE	src/stdx/jsonrpc.zig	pub=15
+PUB_SURFACE	src/te/commands.zig	pub=13
+PUB_SURFACE	src/te/moves.zig	pub=16
+PUB_SURFACE	src/te/patterns.zig	pub=13
+PUB_SURFACE	src/te/records.zig	pub=17
+PUB_SURFACE	src/te/sets.zig	pub=13
+PUB_SURFACE	src/te/syntax.zig	pub=22
+SPAWN	src/mcp/engine.zig	process_api
