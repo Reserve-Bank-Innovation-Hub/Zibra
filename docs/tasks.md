@@ -178,7 +178,7 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       `root = null` row and `apps_tests.zig` enforces that. Every port was compared
       against a pinned C build and the pre-change binary; the per-checker table,
       the differential method and the deviations are in `docs/apps.md`
-- [ ] **P6 (generated residues)** the *copies* define no generated variable or
+- [x] **P6 (generated residues)** the *copies* define no generated variable or
       function any more (`ccd1c1cb`): the 87 exported globals moved to
       `src/driver/{state,comments,tag_tables,html}.zig` and `src/library/state.zig`,
       `run_threads` to `src/library/workers.zig` and `zibra_relex_input` to
@@ -189,12 +189,10 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       The shims were then deleted (`6ec20def`, `tools/patch_shims.zig`): the copies
       hold only extern declarations, type declarations and 59 delegations, with zero
       `zb_` and zero `pub var` (prep 1,707 lines, lib 1,766, prog 2,503).
-      **What is still translated in the executable:** `main.zig` imports
-      `reference/generated/src/cobra_prim.zig` directly (1,012 C lines, 50 functions,
-      3,154 generated lines) — the primitives and the heap-token layer. It is not a
-      copy, so the residue log above does not cover it, and it is also what makes the
-      Windows cross build fail (LLP64 in that unit).
-      Recorded in `docs/evidence/generated-residue-plan.md` §5–§7
+      The one unit the copies did not cover, `cobra_prim`, is hand-written too and
+      merged in `b4954e2a` (see the next item). **Nothing generated is compiled into
+      the executable:** `grep -rn "reference/generated" main.zig src/` finds only a
+      comment. Recorded in `docs/evidence/generated-residue-plan.md` §5–§8
 - [x] **P6 (cobra_prim)** `src/prim/` replaces `reference/upstream/src/cobra_prim.c` (1,012 C
       lines, 37 functions) behind a `zibra_prim` module; `main.zig`, `apps_entry.zig` and
       `find_taint_entry.zig` import it (merged `b4954e2a`). Nothing compiles a generated
