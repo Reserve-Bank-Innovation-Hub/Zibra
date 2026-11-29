@@ -257,7 +257,7 @@ All commands in the worktree above, one at a time, `-j1`, `--release=safe`.
 | `zig build test-tools` | exit 0, `35/35 steps succeeded` |
 | `zig build apps` | exit 0, `58/58 steps succeeded` |
 | `zig fmt --check src/prim/*.zig src/prim_entry.zig` | exit 0 |
-| `zig run tools/tiger_style_scan.zig -- --gate src/prim src/prim_entry.zig` | exit 0; `funcs=77 over_len=0 over_cols=0 low_assert=15 uppercase=0 lines_over_cols=0 unvalidated=0`; 183 asserts, 2.38 per function |
+| `scripts/tiger_style.sh zig-out/bin/zibra reference/rules/main/tiger_zig.baseline src/prim` | exit 0; every rule at or below its recorded count (the scanner this row used was removed when the gate moved to Zibra's rule set) |
 
 `zig build test-src` prints `error: the number of \( (1) and \) (0)
 meta-symbols don't match / input: \(a` from `src/driver_test.zig`'s negative

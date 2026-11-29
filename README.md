@@ -176,9 +176,9 @@ not part of this repository's evidence. See [PLATFORMS.md](PLATFORMS.md).
 - [PLATFORMS.md](PLATFORMS.md) — per-target build commands and verification scope.
 - [PROVENANCE.md](PROVENANCE.md) — upstream revisions, translation stages, repairs.
 - [docs/apps.md](docs/apps.md) — the checker table and its differential evidence.
-- [tools/structure_scan.zig](tools/structure_scan.zig) — the deterministic scan for
-  structural rules (module headers, layering, duplicate type owners, spawn and
-  allocation sites), plus [the rule inventory](docs/evidence/soft-rule-checks-2026-11-29.md).
+- [reference/rules/main/tiger_zig.zibra](reference/rules/main/tiger_zig.zibra) — the
+  Tiger Style rule set Zibra runs on its own sources, and
+  [the rule inventory](docs/evidence/soft-rule-checks-2026-11-29.md).
 - [docs/evidence/](docs/evidence/) — measurement records, one file per run.
 - [integrations/README.md](integrations/README.md) — editor setup.
 
@@ -196,9 +196,20 @@ zig build test-replay --release=safe -j1
 
 Keep functions under 70 lines and lines under 100 columns, assert your
 preconditions, state your bounds, and add a test that can fail for every rule
-you introduce. `reference/upstream/` is never edited. The structural scan runs
-in CI as a delta gate: a new violation fails the build, an existing one is
-recorded in the baseline file.
+you introduce. `reference/upstream/` is never edited.
+
+`zig build style-gate` runs the Zibra binary this build produced over
+`src/`, `tools/`, `web/` and `integrations/` with the Zig rule set, and fails
+when a rule reports more matches than `reference/rules/main/tiger_zig.baseline`
+records. Add a rule as a pattern in the rule file; when a count legitimately
+grows, regenerate the baseline deliberately:
+
+```sh
+zig build style-gate --release=safe -j1
+C_BASE=reference/upstream/rules scripts/tiger_style.sh \
+    zig-out/bin/zibra reference/rules/main/tiger_zig.baseline --write \
+    src tools web integrations
+```
 
 ## License
 

@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: MIT
+# Tiger Style review patterns for Zig source, run without preprocessing (-n).
+# Specification: https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md
+#
+#   C_BASE=reference/upstream/rules zig-out/bin/zibra -n -f \
+#       reference/rules/main/tiger_zig.zibra src main.zig
+#
+# Zibra is a token analyzer, so a pattern sees tokens and brace depth, not
+# abstract syntax. The rules below are therefore the part of Tiger Style that
+# token structure can decide. `scripts/tiger_style.sh` fails the build when a
+# rule listed in MUST_BE_EMPTY reports a match; the remaining rules report
+# candidates for review. Line width, identifier case and "one concept per
+# file" are not token-expressible and are not claimed here.
+
+requires 5.4
+
+# Two rules the C ruleset carries are deliberately absent here. `fn x:@ident
+# ( ... ) { ... :x ( ...` and `fn @ident ( ... ) { ^assert* ...` are written
+# for a brace-delimited language without a return type; with Zig's return type
+# between `)` and `{` the greedy `.*` makes them match most of the file, and
+# measured on this tree they report 1,715 and 4,578 candidates respectively,
+# which is noise rather than a review list. Assertion density and recursion
+# stay review items; the counts they used to produce are recorded in
+# docs/evidence/soft-rule-checks-2026-11-29.md.
+
+# A loop whose condition is a constant can only end through break, return or
+# a spin; the rule asks for the bound and the exhaustion behaviour.
+pe Zig_Unbounded_While: while ( true )
+ps caption Zig_Unbounded_While Review loop bound and exhaustion behavior
+
+pe Zig_Unbounded_While_One: while ( 1 )
+ps caption Zig_Unbounded_While_One Review loop bound and exhaustion behavior
+
+# Allocation sites. Every one of these must be reached only from
+# initialization or from reserved storage.
+pe Zig_Allocation: [alloc create dupe allocPrint realloc] (
+ps caption Zig_Allocation Review allocation lifecycle, no allocation after initialization
+
+pe Zig_Page_Allocator: page_allocator
+ps caption Zig_Page_Allocator Review allocator lifetime and capacity
+
+# Errors that are treated as impossible or swallowed.
+pe Zig_Catch_Unreachable: catch unreachable
+ps caption Zig_Catch_Unreachable An impossible error is asserted, not caught as unreachable
+
+pe Zig_Catch_Empty: catch { }
+ps caption Zig_Catch_Empty A swallowed error hides the failure path
+
+ps list

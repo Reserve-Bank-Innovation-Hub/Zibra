@@ -486,3 +486,41 @@ exit 0
 `low_assert=51` is expected: most of the 74 functions are tests and one-line
 predicates. The enforced rule (`unvalidated=0`) passes, and no function exceeds
 70 lines or 100 columns.
+
+## 8. Superseded: the scanners were removed in favour of Zibra's own rules
+
+Recorded after the fact; sections 1–7 above stay as written.
+
+`tools/tiger_style_scan.zig` and `tools/structure_scan.zig` (and
+`docs/evidence/soft-rule-baseline-2026-11-29.txt`) were deleted. `zig build
+style-gate` now runs the Zibra binary the build itself produced over `src/`,
+`tools/`, `web/` and `integrations/` with
+`reference/rules/main/tiger_zig.zibra`, and `scripts/tiger_style.sh` fails when
+a rule reports more matches than `reference/rules/main/tiger_zig.baseline`.
+There is no scanner binary in the tree; the analysis is the product.
+
+Measured on the tree at the switch (426 authored Zig files, generated trees
+excluded):
+
+| rule | matches |
+|---|---|
+| `Zig_Unbounded_While` (`while ( true )`) | 123 |
+| `Zig_Unbounded_While_One` | 1 |
+| `Zig_Allocation` (`[alloc create dupe allocPrint realloc]`) | 334 |
+| `Zig_Page_Allocator` | 11 |
+| `Zig_Catch_Unreachable` | 18 |
+| `Zig_Catch_Empty` (`catch { }`) | 15 |
+
+The gate takes 334 ms. Translated trees (`/generated/`, `/host-generated/`)
+are excluded: a 7,000-line translated unit alone exceeds ten seconds per rule,
+and the previous scanner skipped them too.
+
+What this costs, stated plainly: the token rules cannot express line width,
+identifier case, per-function assertion density or "public function validates
+its inputs". Two C-ruleset patterns were tried for Zig and rejected as noise —
+`fn x:@ident ( ... ) { ... :x (` reported 1,715 recursion candidates and
+`fn @ident ( ... ) { ^assert* ...` 4,578 assert-free candidates, because the
+greedy `.*` spans Zig's return type and every later brace. Those properties are
+review items now; they are no longer counted. The last numeric measurement of
+them is section 7 above (`over_len=12`, `lines_over_cols=101`,
+`unvalidated=0`).

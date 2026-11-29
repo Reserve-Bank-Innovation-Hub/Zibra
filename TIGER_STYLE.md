@@ -51,6 +51,18 @@ Run the review patterns on C/C++ source:
 C_BASE=reference/upstream/rules zig-out/bin/zibra -n -f reference/rules/main/tiger_style.zibra file.c
 ```
 
+Run the Zig ruleset Zibra applies to its own tree the same way:
+
+```sh
+C_BASE=reference/upstream/rules zig-out/bin/zibra -n -f \
+  reference/rules/main/tiger_zig.zibra src/types.zig
+```
+
+`zig build style-gate` does this over `src/`, `tools/`, `web/` and
+`integrations/` and fails when a rule reports more matches than
+`reference/rules/main/tiger_zig.baseline`. The gate is Zibra's own analysis:
+there is no separate scanner binary in this tree.
+
 The patterns report direct recursion, bodies exceeding 70 physical lines,
 allocation calls, unconditional loop forms, and functions with no literal
 `assert`. Results are review candidates: initialization allocations can be valid,

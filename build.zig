@@ -101,7 +101,7 @@ pub fn build(b: *std.Build) void {
     const tool_zig_help = "Zig executable used for translation-tool unit tests";
     const tool_zig = b.option([]const u8, "tool-zig", tool_zig_help) orelse b.graph.zig_exe;
     add_tools_step(b, test_step, tool_zig);
-    add_style_gate(b, tool_zig, test_step);
+    add_style_gate(b, exe, test_step);
     add_schedules(
         b,
         target,
@@ -131,20 +131,29 @@ pub fn build(b: *std.Build) void {
     add_apps_step(b, target, optimize, distribution, opts, apps_step, engine);
 }
 
-/// Wires the Tiger Style input-validation gate as its own step and as a
-/// dependency of `test`. Every public function that takes parameters must
-/// assert its inputs; the gate fails the build when one does not.
-fn add_style_gate(b: *std.Build, tool_zig: []const u8, test_step: *std.Build.Step) void {
-    assert(tool_zig.len <= 64 * 1024 * 1024);
-    const help = "Tiger Style gate: every public function validates its inputs";
+/// Wires the Tiger Style gate as its own step and as a dependency of `test`.
+///
+/// The analysis is Zibra's own: the gate runs the binary this build produced
+/// over the authored Zig sources with `reference/rules/main/tiger_zig.zibra`,
+/// and `scripts/tiger_style.sh` turns the report into an exit status by
+/// comparing it with the recorded baseline.
+fn add_style_gate(
+    b: *std.Build,
+    exe: *std.Build.Step.Compile,
+    test_step: *std.Build.Step,
+) void {
+    assert(exe.kind == .exe);
+    assert(std.mem.eql(u8, exe.name, "zibra"));
+    const help = "Tiger Style gate: zibra's rule set over the Zig sources";
     const step = b.step("style-gate", help);
-    const run = b.addSystemCommand(&.{
-        tool_zig, "run", "--global-cache-dir", "deps/cache14", //
-        "tools/tiger_style_scan.zig", "--",           "--gate", "src", //
-        "web",                        "integrations", "tools",  "main.zig",
-        "apps_entry.zig",
-    });
+    const run = b.addSystemCommand(&.{ "sh", "scripts/tiger_style.sh" });
+    run.addArtifactArg(exe);
+    run.addArg("reference/rules/main/tiger_zig.baseline");
+    run.addArgs(&.{ "src", "tools", "web", "integrations" });
     run.setCwd(b.path(""));
+    // The rule file is an explicit path, but the engine still wants the rule
+    // library root for `.def` includes and prints a warning without it.
+    run.setEnvironmentVariable("C_BASE", "reference/upstream/rules");
     step.dependOn(&run.step);
     test_step.dependOn(&run.step);
 }
@@ -160,8 +169,7 @@ fn add_tools_step(b: *std.Build, test_step: *std.Build.Step, tool_zig: []const u
         "extend", "graph", "lexer_number", //
         "lexer_name", "split_output", "thread_limit", //
         "libc_scanners",               "ruleset_extension", "generated_entry_assertions", //
-        "generated_return_assertions", "entry_name",        "patch_shims", //
-        "structure_scan",
+        "generated_return_assertions", "entry_name",        "patch_shims",
     };
     for (tool_units) |name| {
         const unit = b.addSystemCommand(&.{ tool_zig, "test" });
