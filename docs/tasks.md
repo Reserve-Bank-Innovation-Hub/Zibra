@@ -178,7 +178,7 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       `root = null` row and `apps_tests.zig` enforces that. Every port was compared
       against a pinned C build and the pre-change binary; the per-checker table,
       the differential method and the deviations are in `docs/apps.md`
-- [x] **P6 (generated residue)** the executable defines no generated variable or
+- [ ] **P6 (generated residues)** the *copies* define no generated variable or
       function any more (`ccd1c1cb`): the 87 exported globals moved to
       `src/driver/{state,comments,tag_tables,html}.zig` and `src/library/state.zig`,
       `run_threads` to `src/library/workers.zig` and `zibra_relex_input` to
@@ -186,8 +186,16 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       initial value before a definition becomes an `extern`. The three copies now hold
       only extern declarations, the libc prelude, the `zb_*` shims and 24 delegation
       wrappers; `nm -g` on the binary is the same 722 symbols as before the move.
-      Recorded in `docs/evidence/generated-residue-plan.md` §5
-- [ ] **P6** remaining work: cross-target builds
+      The shims were then deleted (`6ec20def`, `tools/patch_shims.zig`): the copies
+      hold only extern declarations, type declarations and 59 delegations, with zero
+      `zb_` and zero `pub var` (prep 1,707 lines, lib 1,766, prog 2,503).
+      **What is still translated in the executable:** `main.zig` imports
+      `reference/generated/src/cobra_prim.zig` directly (1,012 C lines, 50 functions,
+      3,154 generated lines) — the primitives and the heap-token layer. It is not a
+      copy, so the residue log above does not cover it, and it is also what makes the
+      Windows cross build fail (LLP64 in that unit).
+      Recorded in `docs/evidence/generated-residue-plan.md` §5–§7
+- [ ] **P6** remaining work: `cobra_prim` and the cross-target builds
   - The Windows/macOS builds still compile `core_parts`, i.e. the frozen
     `reference/generated/targets/**` trees, which no longer compile under Zig 0.17.1
     (they predate the `stderr`/`__assert_fail` declarations the current tree has and
