@@ -111,6 +111,7 @@ pub fn build(b: *std.Build) void {
         test_step,
         tool_zig,
         engine.pattern,
+        engine.prim,
         engine.lexer,
         engine.eval,
         engine.output,
@@ -231,6 +232,7 @@ fn add_schedules(
     test_step: *std.Build.Step,
     tool_zig: []const u8,
     pattern: *std.Build.Module,
+    prim: *std.Build.Module,
     lexer: *std.Build.Module,
     eval: *std.Build.Module,
     output: *std.Build.Module,
@@ -243,6 +245,7 @@ fn add_schedules(
 ) void {
     assert(tool_zig.len <= 64 * 1024 * 1024);
     assert(pattern.root_source_file != null);
+    assert(prim.root_source_file != null);
     assert(lexer.root_source_file != null);
     assert(eval.root_source_file != null);
     assert(output.root_source_file != null);
@@ -278,6 +281,7 @@ fn add_schedules(
     // copy has no `src/pattern/` of its own by design (only `src/` trees the MCP
     // dispatch needs are copied), so the modules are attached here.
     translated_trace.root_module.addImport("zibra_pattern", pattern);
+    translated_trace.root_module.addImport("zibra_prim", prim);
     translated_trace.root_module.addImport("zibra_lex", lexer);
     translated_trace.root_module.addImport("zibra_eval", eval);
     translated_trace.root_module.addImport("zibra_output", output);

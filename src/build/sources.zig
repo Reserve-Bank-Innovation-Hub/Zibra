@@ -83,5 +83,18 @@ pub fn add_src(
     run_driver.setCwd(b.path(""));
     run_driver.has_side_effects = true;
     test_step.dependOn(&run_driver.step);
+    // The preprocessor layer's pure parts (the file hash, the C's mixed-width
+    // reservation arithmetic, the recycle buckets and the capacities) import
+    // none of the engine modules, so they are a root of their own as well;
+    // `src/prim/prim_test.zig` also pins the capacities to `cobra_pre.h`.
+    const prim_tests = b.addTest(.{ .root_module = b.createModule(.{
+        .root_source_file = b.path("src/prim/prim_test.zig"),
+        .target = b.graph.host,
+        .optimize = .ReleaseSafe,
+    }) });
+    const run_prim = b.addRunArtifact(prim_tests);
+    run_prim.setCwd(b.path(""));
+    run_prim.has_side_effects = true;
+    test_step.dependOn(&run_prim.step);
     return step;
 }

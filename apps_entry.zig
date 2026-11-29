@@ -51,7 +51,7 @@ comptime {
     _ = @import("zibra_prog");
     _ = @import("zibra_output");
     _ = @import("zibra_te");
-    _ = @import("reference/generated/src/cobra_prim.zig");
+    _ = @import("zibra_prim"); // cobra_prim.c, hand-written
 }
 
 /// `cobra_main`: the engine calls this once the token list is complete.

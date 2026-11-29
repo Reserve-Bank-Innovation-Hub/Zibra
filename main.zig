@@ -33,7 +33,7 @@ pub export fn cobra_main() callconv(.c) void {
 }
 
 comptime {
-    _ = @import("reference/generated/src/cobra_prim.zig");
+    _ = @import("zibra_prim"); // cobra_prim.c, hand-written
     _ = @import("zibra_heap"); // cobra_heap.c, hand-written
     _ = @import("zibra_engine_lib");
     _ = @import("zibra_library"); // cobra_lib.c's command layer, hand-written

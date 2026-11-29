@@ -396,3 +396,37 @@ is the −318 % → −9.0 %.
 
 Binary size: 8,230,488 → 7,944,976 bytes (−285,600, −3.5 %): the Bison tables
 and the parser half's dead actions are no longer in the unit.
+
+## Stream 12 — `cobra_prim.c` (the last translated unit in the executable)
+
+Corpus and flags as above (`-n -c 'm int; p' reference/upstream/src/cobra_lib.c`,
+both binaries `--release=safe -j1`), plus the rules-script corpus the stream 10
+table used. Byte-identical stdout/stderr/status on both; detail and gates in
+`docs/prim.md`.
+
+| corpus | before (`fa9fd308`) | after | change |
+|---|---:|---:|---:|
+| `cobra_lib.c` match+print | 91,996,796 | 87,898,869 | **−4.45 %** |
+| `-N1 -json -f main/basic` on `cobra_sym.c` | 5,626,645 | 5,532,693 | **−1.67 %** |
+
+Inclusive Ir of the unit's own entry points: `process_line` 46,976,107 →
+38,772,373 (−17.5 %), `single` 4,601,378 → 5,445,107 (+18.3 %), `new_prim`
+12,656,208 → 12,990,394 (+2.6 %), `prep_pre` 3,148,863 → 3,148,871 (0).
+
+**Rejected first cut, recorded because it is the largest number in this file.**
+The port's first version called libc's `strcmp`/`strstr`/`strchr`/`strlen`/
+`strncpy` as `extern`, which is what every other hand-written unit does. In this
+build those names resolve to the byte-at-a-time `std.mem` shims, and that alone
+took the corpus from 91,996,796 to **182,792,821 Ir (+98.7 %)**:
+
+| symbol | generated unit | `extern` shims |
+|---|---:|---:|
+| `strstr` | 7,000,748 (`zb_strstr`) | 84,960,082 (`mem.find` + `mem.strstr` + `mem.eqlBytes`, 1,063,734 `eqlBytes` calls) |
+| `strchr` | 1,514,381 | 5,420,100 + 5,442,559 |
+| `strcmp` | 1,237,217 (`std/mem.zig:strcmp`) | 2,644,997 + 51,213,027 `eqlBytes` |
+| `strlen` | 1,106,211 (`zb_strlen`) | 2,654,883 |
+
+The fix is `src/prim/text.zig`: the module imports `tools/libc_scanners_impl.zig`
+— the 16-byte page-safe scanners the translated units carry — through the
+`zibra_libc_scanners` module, instead of writing a second implementation or
+calling the shims. With it the program is 4.45 % cheaper than before the port.

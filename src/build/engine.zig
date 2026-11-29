@@ -23,6 +23,7 @@
 //! | module | root | replaces |
 //! |---|---|---|
 //! | `zibra_pattern` | `src/pattern_entry.zig` | `cobra_list.c`, `cobra_match.c`, `cobra_array.c` |
+//! | `zibra_prim` | `src/prim_entry.zig` | `cobra_prim.c` |
 //! | `zibra_lex` | `src/lex_entry.zig` | `cobra_lex.c` |
 //! | `zibra_eval` | `src/eval_entry.zig` | `cobra_eval.c` |
 //! | `zibra_output` | `src/output_entry.zig` | `cobra_json.c` |
@@ -51,6 +52,7 @@ const Units = @import("units.zig").Units;
 /// Every module the engine is made of, plus the steps that patch the copies.
 pub const Engine = struct {
     pattern: *std.Build.Module,
+    prim: *std.Build.Module,
     lexer: *std.Build.Module,
     eval: *std.Build.Module,
     output: *std.Build.Module,
@@ -80,6 +82,7 @@ pub const Engine = struct {
         // entry) reaches these two, and a module that does not is unaffected.
         @import("units.zig").attach(module, self.shared);
         module.addImport("zibra_pattern", self.pattern);
+        module.addImport("zibra_prim", self.prim);
         module.addImport("zibra_lex", self.lexer);
         module.addImport("zibra_eval", self.eval);
         module.addImport("zibra_output", self.output);
@@ -115,6 +118,7 @@ pub const Engine = struct {
 /// evaluator, the JSON writer, the heap and the driver.
 const Reading = struct {
     pattern: *std.Build.Module,
+    prim: *std.Build.Module,
     lexer: *std.Build.Module,
     eval: *std.Build.Module,
     output: *std.Build.Module,
@@ -164,6 +168,7 @@ pub fn add(
     assert(interpreting.parse.root_source_file != null);
     return .{
         .pattern = reading.pattern,
+        .prim = reading.prim,
         .lexer = reading.lexer,
         .eval = reading.eval,
         .output = reading.output,
@@ -195,6 +200,17 @@ fn add_reading(
     const pattern = named_module(b, "src/pattern_entry.zig", target, optimize);
     const lexer = named_module(b, "src/lex_entry.zig", target, optimize);
     @import("units.zig").attach(lexer, shared);
+    // The preprocessor layer speaks both records: `Prim`/`Files` from the
+    // pattern unit and `Pre` from the lexer. Its six string primitives are the
+    // engine's own page-safe vector scanners — the same text
+    // `tools/libc_scanners.zig` injects into the translated units — so that
+    // implementation is a module of its own rather than a third copy.
+    const prim = named_module(b, "src/prim_entry.zig", target, optimize);
+    const scanners = named_module(b, "tools/libc_scanners_impl.zig", target, optimize);
+    prim.addImport("zibra_libc_scanners", scanners);
+    prim.addImport("zibra_pattern", pattern);
+    prim.addImport("zibra_lex", lexer);
+    @import("units.zig").attach(prim, shared);
     const eval = named_module(b, "src/eval_entry.zig", target, optimize);
     eval.addImport("zibra_pattern", pattern);
     @import("units.zig").attach(eval, shared);
@@ -208,6 +224,7 @@ fn add_reading(
     assert(driver.root_source_file != null);
     return .{
         .pattern = pattern,
+        .prim = prim,
         .lexer = lexer,
         .eval = eval,
         .output = output,
