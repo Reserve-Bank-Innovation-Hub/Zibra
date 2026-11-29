@@ -30,6 +30,41 @@ statuses are the same, and they are checked by running the pinned C build and th
 Zig build side by side on every test run. Nothing from the C sources is compiled
 into a Zibra binary; the C tree lives in `reference/upstream/` as the oracle.
 
+## Why use Zibra?
+
+Zibra is for teams that have a codebase worth improving and no realistic path to
+replacing it.
+
+1. **You have an existing codebase that needs refactoring or improvement.**
+   Millions of lines that already ship, whose structure has drifted: functions
+   nobody dares touch, allocation rules no one wrote down, control flow that has
+   outgrown review.
+2. **Rewriting it in Rust — or Bend, or whichever language is the current
+   hotness — is not on the table.** The usual reasons are budget and people:
+   - There is no unlimited token budget to translate a decade of accumulated
+     code, no matter how good the new language is.
+   - The team is already trained on a traditional language and knows this
+     codebase; the rewrite would be their first large project in a language
+     none of them ship today.
+3. **Neither tests nor formal methods close the gap.** Unit and integration
+   tests tell you whether behaviour you thought of is preserved — and an agent
+   writing them will happily invent the assertion that passes. A rewrite or a
+   formal proof is either impossible for the organisation or too slow for the
+   schedule.
+
+Zibra is the middle ground. It reads source as a token stream instead of
+building it, so structural questions — who calls what, what allocates, which
+loop has no bound, where a 400-line function begins — come back in seconds for
+a tree that takes a compiler minutes to build. That is far faster than compiling
+the program in a new language, and it does not require the program to compile at
+all.
+
+The speed is the point for agents: run Zibra on every commit, feed the findings
+back, and the loop tightens — a long function gets split, an allocation moves
+into initialization, an unbounded loop gets its bound stated. The agent climbs
+the code-quality benchmark commit by commit, and the same findings stay
+readable by the people reviewing it.
+
 ## Highlights
 
 - **Source-level queries.** `zibra -n -c 'm int; p' src/main.c` builds the token
