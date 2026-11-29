@@ -170,7 +170,7 @@ pub fn prop_iterate() c_int {
     cnt += prop_returns();
     if (engine.verbose != 0) {
         _ = engine.fprintf(
-            engine.stderr,
+            engine.stderr(),
             "prop_iterate (%d) returns %d\n",
             state.prop_via_fct,
             cnt,
@@ -210,7 +210,7 @@ pub fn propagate_mark(into_in: ?*Prim, from_in: ?*Prim) c_int {
     if (from.mark & state.corruptable_source != 0) m |= state.corruptable_source;
     if (m == 0) {
         _ = engine.fprintf(
-            engine.stderr,
+            engine.stderr(),
             "%s:%d: propagate: '%s' unhandled case (%d)\n",
             from.fnm,
             from.lnr,
@@ -222,7 +222,7 @@ pub fn propagate_mark(into_in: ?*Prim, from_in: ?*Prim) c_int {
     state.mark_or(into, m);
     if (engine.verbose > 1) {
         _ = engine.fprintf(
-            engine.stderr,
+            engine.stderr(),
             "%s:%d: marked propagator arg '%s' (+%d)\n",
             into.fnm,
             into.lnr,

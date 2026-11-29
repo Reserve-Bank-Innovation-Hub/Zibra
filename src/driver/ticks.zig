@@ -41,7 +41,7 @@ extern fn rescan() void;
 /// warning first, exactly as `comments_or_source` does.
 pub export fn zibra_relex_input() callconv(.c) void {
     if (comments.s_prim != null) {
-        _ = abi.fprintf(abi.stderr, "warning: switching back to source stream\n");
+        _ = abi.fprintf(abi.stderr(), "warning: switching back to source stream\n");
         comments.comments_or_source(0);
     }
     // `comments_or_source` leaves the source stream in charge.

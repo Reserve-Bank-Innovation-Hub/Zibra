@@ -67,7 +67,7 @@ pub fn set_report(fd: [*c]abi.FILE, n: c_int, s: [*c]const u8) void {
 pub fn patterns_show(q: [*c]abi.Named, cnt: c_int) void {
     assert(q == null or @intFromPtr(q) != 0);
     assert(cnt >= -1);
-    const fd = if (abi.track_fd != null) abi.track_fd else abi.stdout;
+    const fd = if (abi.track_fd != null) abi.track_fd else abi.stdout();
     if (q == null) return;
     var size: c_int = 0;
     var m = matchp(q.*.m);
@@ -183,7 +183,7 @@ pub fn preserve_matches() c_int {
         if (abi.gui != 0) {
             // do_markups already reported the matches
         } else if (abi.json_format == 0 and abi.no_match == 0 and abi.no_display == 0) {
-            set_report(abi.stdout, p, abi.set_name[0..].ptr);
+            set_report(abi.stdout(), p, abi.set_name[0..].ptr);
         }
         return p;
     }

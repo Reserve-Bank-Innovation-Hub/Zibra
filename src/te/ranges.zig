@@ -26,7 +26,7 @@ pub fn new_range(s: [*c]u8, next: [*c]abi.Range) [*c]abi.Range {
             (abi.isalpha(@as(c_int, s[index + 1])) != 0 or s[index + 1] == '@'))
         {
             _ = abi.fprintf(
-                abi.stderr,
+                abi.stderr(),
                 "error: cannot use bound var defs inside a [ ... ] range\n",
             );
             abi.nerrors += 1;

@@ -21,10 +21,10 @@ const assert = std.debug.assert;
 const token = @import("zibra_checkers").token;
 const limits = @import("zibra_checkers").limits;
 const state = @import("state.zig");
+const c_stdio = @import("zibra_compat").stdio;
 
 extern fn emalloc(size: usize, caller: c_int) ?*anyopaque;
 extern fn fprintf(stream: ?*anyopaque, format: [*c]const u8, ...) c_int;
-extern var stderr: ?*anyopaque;
 extern var verbose: c_int;
 
 /// `hash2_cum`'s statics: the accumulator and the window's first character.
@@ -69,8 +69,8 @@ pub fn reserve_nodes() void {
 pub fn collect_matches() void {
     // `dup_init` has already exited for a non-positive length.
     assert(state.min_length > 0);
-    assert(stderr != null);
-    if (verbose != 0) _ = fprintf(stderr, "Step 1\n");
+    assert(c_stdio.stderr() != null);
+    if (verbose != 0) _ = fprintf(c_stdio.stderr(), "Step 1\n");
     const n: usize = @intCast(state.min_length);
     const words = state.words orelse token.die_like_c();
     var index: usize = 0;
@@ -155,7 +155,7 @@ fn setref(value: u64, end: *token.Prim) void {
 pub fn extend_matches() void {
     assert(limits.fragment_buckets > 0);
     assert(state.min_length > 0);
-    if (verbose != 0) _ = fprintf(stderr, "Step 2\n");
+    if (verbose != 0) _ = fprintf(c_stdio.stderr(), "Step 2\n");
     const buckets = state.fragments orelse token.die_like_c();
     const pool = state.fragment_pool orelse token.die_like_c();
     const refs = state.ref_pool orelse token.die_like_c();

@@ -34,6 +34,7 @@ const limits = @import("limits.zig");
 const hash = @import("hash.zig");
 const sizes = @import("sizes.zig");
 const strings = @import("text.zig");
+const c_stdio = @import("zibra_compat").stdio;
 
 /// `struct Prim` (`cobra_prim.h`): one token of the chain.
 pub const Prim = pattern.abi.prim;
@@ -93,8 +94,11 @@ pub extern var stream: c_int;
 /// `-margin`: how many recent tokens `recycle_token` keeps alive.
 pub extern var stream_margin: c_int;
 
-/// The standard streams, as `FILE *`, for the layer's diagnostics.
-pub extern var stderr: ?*anyopaque;
+// The layer's diagnostic stream, as `FILE *`.
+/// The C `stderr`, through the compat seam.
+pub fn stderr() ?*anyopaque {
+    return c_stdio.stderr();
+}
 
 // --- engine entry points owned by other units ----------------------------
 
@@ -151,12 +155,9 @@ pub const strncpy = strings.copy;
 
 // --- the C's asserts, its crash, and its string idioms --------------------
 
-pub extern fn __assert_fail(
-    expression: [*c]const u8,
-    file: [*c]const u8,
-    line: c_uint,
-    function: [*c]const u8,
-) noreturn;
+/// The C library's assertion exit, spelled by the compat seam: `__assert_fail`
+/// on ELF, `__assert_rtn` on Darwin, the UCRT's own line on Windows.
+const c_assert_fail = @import("zibra_compat").assert_fail;
 
 /// The C source every `c_assert` below reports, spelled as the C build spells
 /// it, so a firing check prints the same line the reference prints.
@@ -179,7 +180,7 @@ pub fn c_assert(
     assert(line > 0);
     if (condition) return;
     assert(function.len > 0);
-    __assert_fail(expression.ptr, c_file.ptr, line, function.ptr);
+    c_assert_fail(expression.ptr, c_file.ptr, line, function.ptr);
 }
 
 /// `SIGSEGV` as `signal.h` gives it.

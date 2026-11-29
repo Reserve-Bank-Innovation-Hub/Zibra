@@ -140,35 +140,35 @@ pub fn usage(arg: [*c]u8) c_int {
     assert(arg != null);
     const program = abi.progname;
     assert(program != null);
-    _ = abi.fprintf(abi.stderr, "%s %s\n", program, version);
-    _ = abi.fprintf(abi.stderr, "unrecognized option -'%s'\n", arg);
-    _ = abi.fprintf(abi.stderr, "usage: %s [-option]* [file]*\n", program);
+    _ = abi.fprintf(abi.stderr(), "%s %s\n", program, version);
+    _ = abi.fprintf(abi.stderr(), "unrecognized option -'%s'\n", arg);
+    _ = abi.fprintf(abi.stderr(), "usage: %s [-option]* [file]*\n", program);
     inline for (rows) |row| {
         switch (row) {
             .text => |line| {
                 assert(line.len > 0);
-                _ = abi.fputs(line.ptr, abi.stderr);
+                _ = abi.fputs(line.ptr, abi.stderr());
             },
             // `no_cpp ? "" : " (default)"`
             .cpp => _ = abi.fprintf(
-                abi.stderr,
+                abi.stderr(),
                 "\t-cpp                -- enable C preprocessing%s\n",
                 suffix_of(abi.no_cpp == 0),
             ),
             // `!no_cpp ? "" : " (default)"`
             .nocpp => _ = abi.fprintf(
-                abi.stderr,
+                abi.stderr(),
                 "\t-n or -nocpp        -- disable all cpp preprocessing%s\n",
                 suffix_of(abi.no_cpp != 0),
             ),
             .stream_limit => _ = abi.fprintf(
-                abi.stderr,
+                abi.stderr(),
                 "\t-stream N           -- set stdin stream buffer-limit to N  " ++
                     "(default %d)\n",
                 abi.stream_lim,
             ),
             .stream_margin => _ = abi.fprintf(
-                abi.stderr,
+                abi.stderr(),
                 "\t-stream_margin N    -- set stdin window margin to N tokens " ++
                     "(default %d)\n",
                 abi.stream_margin,

@@ -26,6 +26,7 @@
 //! `src/driver_test.zig`.
 
 const std = @import("std");
+const c_stdio = @import("zibra_compat").stdio;
 const assert = std.debug.assert;
 
 /// `struct Pass` from `cobra_prep.c`: a worker id and the first sequence
@@ -149,10 +150,19 @@ pub extern var count: c_int;
 
 // --- libc ----------------------------------------------------------------
 
-/// The three standard streams, as `FILE *`.
-pub extern var stdin: ?*anyopaque;
-pub extern var stdout: ?*anyopaque;
-pub extern var stderr: ?*anyopaque;
+// The three standard streams, as `FILE *`.
+/// The C `stdin`, through the compat seam.
+pub fn stdin() ?*anyopaque {
+    return c_stdio.stdin();
+}
+/// The C `stdout`, through the compat seam.
+pub fn stdout() ?*anyopaque {
+    return c_stdio.stdout();
+}
+/// The C `stderr`, through the compat seam.
+pub fn stderr() ?*anyopaque {
+    return c_stdio.stderr();
+}
 
 pub extern fn emalloc(size: usize, caller: c_int) ?*anyopaque;
 /// `hmalloc(size, cid, caller)`: per-worker blocks from the engine's heap.

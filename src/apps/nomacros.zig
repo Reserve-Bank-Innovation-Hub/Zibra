@@ -17,6 +17,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const token = @import("zibra_checkers").token;
+const c_stdio = @import("zibra_compat").stdio;
 
 extern fn printf(format: [*c]const u8, ...) c_int;
 
@@ -87,11 +88,10 @@ fn report(what: [*:0]const u8, current: *const token.Prim) void {
 }
 
 extern fn fprintf(stream: ?*anyopaque, format: [*c]const u8, ...) c_int;
-extern var stderr: ?*anyopaque;
 
 /// `fprintf(stderr, "usage: ./nomacros -n file.c\n")`.
 fn usage() void {
-    assert(stderr != null);
+    assert(c_stdio.stderr() != null);
     assert(@sizeOf(?*anyopaque) == 8);
-    _ = fprintf(stderr, "usage: ./nomacros -n file.c\n");
+    _ = fprintf(c_stdio.stderr(), "usage: ./nomacros -n file.c\n");
 }

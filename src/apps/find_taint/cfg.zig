@@ -90,7 +90,7 @@ fn flag_problems() c_int {
             while (right != null) : (right = right.*.nxt) {
                 if (engine.strcmp(left.*.nm, right.*.nm) != 0) continue;
                 _ = engine.fprintf(
-                    engine.stderr,
+                    engine.stderr(),
                     "duplicate entry '%s' under %s\n",
                     left.*.nm,
                     heading(section),
@@ -149,7 +149,7 @@ fn new_config(nm: [*c]const u8, section: c_int, from: c_int, into: c_int) *Confi
     };
     configged[@intCast(section)] = entry;
     if (engine.verbose != 0) {
-        _ = engine.fprintf(engine.stderr, "'%s' add '%s'\n", heading(section), nm);
+        _ = engine.fprintf(engine.stderr(), "'%s' add '%s'\n", heading(section), nm);
     }
     return entry;
 }
@@ -162,7 +162,7 @@ fn markit(q: *Prim, m: c_int) void {
     state.mark_or(at, state.external_source);
     if (engine.verbose > 1) {
         _ = engine.fprintf(
-            engine.stderr,
+            engine.stderr(),
             "%s:%d: marked gets arg '%s' (+%d)\n",
             at.fnm,
             at.lnr,
@@ -198,7 +198,7 @@ fn mark_str_args(q_in: *Prim, r: *Prim) c_int {
                 cnt += 1;
                 if (engine.verbose > 1) {
                     _ = engine.fprintf(
-                        engine.stderr,
+                        engine.stderr(),
                         "%s:%d: marked scanf arg '%s' (+%d)\n",
                         q.?.fnm,
                         q.?.lnr,
@@ -244,7 +244,7 @@ fn get_base() [*c]u8 {
     const buffer: [*c]u8 = @ptrCast(@alignCast(raw));
     _ = engine.strcpy(buffer, engine.C_BASE);
     const cut = engine.strstr(buffer, prefix) orelse {
-        _ = engine.fprintf(engine.stderr, "could not locate rules directory\n");
+        _ = engine.fprintf(engine.stderr(), "could not locate rules directory\n");
         return null;
     };
     cut[0] = 0;
@@ -265,7 +265,7 @@ pub fn handle_taintsources(p_in: [*c]Prim) c_int {
         cnt += 1;
         if (engine.verbose > 1) {
             _ = engine.fprintf(
-                engine.stderr,
+                engine.stderr(),
                 "%s:%d: marked '%s' (+%d)\n",
                 p.fnm,
                 p.lnr,
@@ -324,7 +324,7 @@ fn mark_import_args(p: *Prim, entry: ConfigDefs) c_int {
         if (engine.verbose != 0 or engine.no_match == 0 or engine.no_display == 0) {
             state.warnings += 1;
             _ = engine.fprintf(
-                engine.stderr,
+                engine.stderr(),
                 " %3d: %s:%d: warning: unbounded call to gets()\n",
                 state.warnings,
                 p.fnm,
@@ -437,7 +437,7 @@ pub fn taint_configs() c_int {
     const path = config_path() orelse return 0;
     const fd = engine.fopen(path, "r");
     if (fd == null) {
-        _ = engine.fprintf(engine.stderr, "taint_configs: no file '%s' found\n", path);
+        _ = engine.fprintf(engine.stderr(), "taint_configs: no file '%s' found\n", path);
         return 0;
     }
     var buffer: [512]u8 = @splat(0);
@@ -453,7 +453,7 @@ pub fn taint_configs() c_int {
     }
     _ = engine.fclose(fd);
     tbl.taint_init(); // initialize thread data structures
-    if (engine.verbose != 0) show_configs(engine.stderr);
+    if (engine.verbose != 0) show_configs(engine.stderr());
     return flag_problems();
 }
 

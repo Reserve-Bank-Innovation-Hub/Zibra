@@ -2,6 +2,7 @@
 
 //! Diagnostic-only wrappers. Never linked into production executables.
 const std = @import("std");
+const c_stdio = @import("zibra_compat").stdio;
 const assert = std.debug.assert;
 const Start = ?*const fn (?*anyopaque) callconv(.c) ?*anyopaque;
 extern fn pthread_create(*?*anyopaque, ?*const anyopaque, Start, ?*anyopaque) c_int;
@@ -9,7 +10,6 @@ extern fn pthread_join(?*anyopaque, ?*?*anyopaque) c_int;
 extern fn malloc(usize) ?*anyopaque;
 extern fn free(?*anyopaque) void;
 extern fn fprintf(?*anyopaque, [*:0]const u8, ...) c_int;
-extern var stderr: ?*anyopaque;
 extern fn get_file(c_int) ?[*:0]u8;
 extern fn add_file([*:0]u8, c_int, c_int) c_int;
 extern fn getenv([*:0]const u8) ?[*:0]const u8;
@@ -58,7 +58,9 @@ pub export fn zibra_trace_pthread_create(
     const cid: c_int = if (arg) |p| @as(*const c_int, @ptrCast(@alignCast(p))).* else -1;
     context.* = .{ .start = start, .arg = arg, .id = id, .cid = cid };
     const result = pthread_create(thread, attr, traced_start, context);
-    if (!quiet()) _ = fprintf(stderr, "TRACE create id=%zu cid=%d rc=%d\n", id, cid, result);
+    if (!quiet()) {
+        _ = fprintf(c_stdio.stderr(), "TRACE create id=%zu cid=%d rc=%d\n", id, cid, result);
+    }
     if (result != 0) free(context);
     return result;
 }
@@ -83,23 +85,25 @@ fn traced_start(arg: ?*anyopaque) callconv(.c) ?*anyopaque {
         },
         else => {},
     };
-    if (!quiet()) _ = fprintf(stderr, "TRACE start id=%zu cid=%d\n", saved.id, saved.cid);
+    if (!quiet()) _ = fprintf(c_stdio.stderr(), "TRACE start id=%zu cid=%d\n", saved.id, saved.cid);
     const result = saved.start.?(saved.arg);
     if (saved.id < 2) mark_finished(saved.cid);
-    if (!quiet()) _ = fprintf(stderr, "TRACE end id=%zu cid=%d\n", saved.id, saved.cid);
+    if (!quiet()) _ = fprintf(c_stdio.stderr(), "TRACE end id=%zu cid=%d\n", saved.id, saved.cid);
     return result;
 }
 
 pub export fn zibra_trace_pthread_join(thread: ?*anyopaque, result: ?*?*anyopaque) c_int {
     const status = pthread_join(thread, result);
-    if (!quiet()) _ = fprintf(stderr, "TRACE join rc=%d\n", status);
+    if (!quiet()) _ = fprintf(c_stdio.stderr(), "TRACE join rc=%d\n", status);
     return status;
 }
 
 pub export fn zibra_trace_get_file(cid: c_int) ?[*:0]u8 {
     const path = get_file(cid);
     if (path != null) mark_assigned(cid);
-    if (!quiet()) _ = fprintf(stderr, "TRACE file cid=%d path=%s\n", cid, path orelse "<none>");
+    if (!quiet()) {
+        _ = fprintf(c_stdio.stderr(), "TRACE file cid=%d path=%s\n", cid, path orelse "<none>");
+    }
     return path;
 }
 

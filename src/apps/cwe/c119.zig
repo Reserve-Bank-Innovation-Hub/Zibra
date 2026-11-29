@@ -591,8 +591,8 @@ fn report_119_1() void {
         here.mark = 0;
     }
     if (abi.no_display != 0 and count > 0) {
-        _ = abi.fprintf(abi.stderr, "cwe_119_1: %d warnings: array-index variable ", count);
-        _ = abi.fprintf(abi.stderr, "modified multiple times in loop\n");
+        _ = abi.fprintf(abi.stderr(), "cwe_119_1: %d warnings: array-index variable ", count);
+        _ = abi.fprintf(abi.stderr(), "modified multiple times in loop\n");
     }
     report.close_json(opened);
 }
@@ -628,8 +628,8 @@ fn report_119_2() void {
         here.mark = 0;
     }
     if (abi.no_display != 0 and count > 0) {
-        _ = abi.fprintf(abi.stderr, "cwe_119_2: %d warnings: ", count);
-        _ = abi.fprintf(abi.stderr, "array-index variable has unchecked min/max value\n");
+        _ = abi.fprintf(abi.stderr(), "cwe_119_2: %d warnings: ", count);
+        _ = abi.fprintf(abi.stderr(), "array-index variable has unchecked min/max value\n");
     }
     report.close_json(opened);
 }
@@ -657,8 +657,8 @@ fn report_119_3() void {
         if (here.mark == 11930) here.mark = 0;
     }
     if (abi.no_display != 0 and count > 0) {
-        _ = abi.fprintf(abi.stderr, "cwe_119_3: %d warnings: ", count);
-        _ = abi.fprintf(abi.stderr, "unchecked parameter value used in array-index\n");
+        _ = abi.fprintf(abi.stderr(), "cwe_119_3: %d warnings: ", count);
+        _ = abi.fprintf(abi.stderr(), "unchecked parameter value used in array-index\n");
     }
     report.close_json(opened);
 }

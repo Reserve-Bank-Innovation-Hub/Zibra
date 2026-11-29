@@ -13,6 +13,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const builtin = @import("builtin");
+const c_stdio = @import("zibra_compat").stdio;
 
 /// The records owned by this unit. Their layouts and size assertions live in
 /// `records.zig`; the aliases keep the call sites reading `abi.<Record>`.
@@ -139,9 +140,18 @@ pub extern var p_matched_set: c_int;
 pub extern var cobra_texpr: [*c]u8;
 pub extern var glob_te: [*c]u8;
 pub extern var track_fd: [*c]FILE;
-pub extern const stdout: [*c]FILE;
-pub extern const stderr: [*c]FILE;
-pub extern const stdin: [*c]FILE;
+/// The C `stdout`, through the compat seam.
+pub fn stdout() [*c]FILE {
+    return @ptrCast(c_stdio.stdout());
+}
+/// The C `stderr`, through the compat seam.
+pub fn stderr() [*c]FILE {
+    return @ptrCast(c_stdio.stderr());
+}
+/// The C `stdin`, through the compat seam.
+pub fn stdin() [*c]FILE {
+    return @ptrCast(c_stdio.stdin());
+}
 pub extern var CobraDot: [64]u8;
 pub extern var ShowDot: [128]u8;
 pub extern var json_msg: [1024]u8;

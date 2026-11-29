@@ -44,8 +44,12 @@ extern var no_echo: c_int;
 extern fn set_tmpname(buf: [*c]u8, nm: [*c]const u8, size: usize) void;
 extern fn cobra_te(texpr: [*c]u8, which: c_int, arg1: c_int, arg2: c_int) void;
 
-/// The C's `SIG_IGN`: the handler value 1.
-fn sig_ign() ?*const fn (c_int) callconv(.c) void {
+/// The C's `SIG_IGN`: the handler value 1, which is not a function address.
+///
+/// `abi.signal` passes the handler as `?*const anyopaque`, so this value needs
+/// no function alignment; on AArch64 a function pointer is 4-byte aligned and
+/// `1` cannot be represented, which is why the ABI spells the handler this way.
+fn sig_ign() ?*const anyopaque {
     assert(sigint == 2);
     assert(@sizeOf(usize) == 8);
     return @ptrFromInt(1);
@@ -96,7 +100,7 @@ fn prepare_names() void {
     set_tmpname(@ptrCast(&state.CobraProg), "cobra_prg", state.CobraProg.len);
     set_tmpname(@ptrCast(&state.CobraDot), "cobra_dot", state.CobraDot.len);
     set_tmpname(@ptrCast(&state.FsmDot), "cobra_fsm", state.FsmDot.len);
-    _ = abi.signal(sigint, misc.cleanup);
+    _ = abi.signal(sigint, @ptrCast(&misc.cleanup));
     _ = abi.snprintf(
         @ptrCast(&ShowDot),
         ShowDot.len,
@@ -142,7 +146,7 @@ fn enter_raw_mode() void {
     state.n_tio.c_lflag &= ~(abi.icanon | abi.echo);
     state.n_tio.c_lflag |= abi.isig;
     _ = abi.tcsetattr(abi.stdin_fd, abi.tcsanow, &state.n_tio);
-    _ = abi.signal(sigint, misc.ihandler);
+    _ = abi.signal(sigint, @ptrCast(&misc.ihandler));
     _ = abi.atexit(misc.re_enable);
 }
 
@@ -155,8 +159,8 @@ fn loop() void {
     while (true) {
         if (abi.gui != 0) {
             _ = abi.printf("Ready: \n");
-            _ = abi.fflush(abi.stdout);
-            if (abi.fgets(@ptrCast(&buf), abi.max_yytext, abi.stdin) == null) break;
+            _ = abi.fflush(abi.stdout());
+            if (abi.fgets(@ptrCast(&buf), abi.max_yytext, abi.stdin()) == null) break;
         } else if (!read_line(&buf, &history)) {
             break;
         }
@@ -176,8 +180,8 @@ fn read_line(buf: *[abi.max_yytext]u8, history: *[*c]abi.History) bool {
     while (true) {
         redraw_width = 0;
         _ = abi.signal(sigint, sig_ign());
-        const ch = abi.fgetc(abi.stdin);
-        _ = abi.signal(sigint, misc.ihandler);
+        const ch = abi.fgetc(abi.stdin());
+        _ = abi.signal(sigint, @ptrCast(&misc.ihandler));
         buf[n] = @intCast(@as(u8, @truncate(@as(u32, @bitCast(ch)))));
         n += 1;
         switch (key_action(ch, buf, &n, history)) {
@@ -209,8 +213,8 @@ fn escape_action(buf: *[abi.max_yytext]u8, n: *usize, history: *[*c]abi.History)
     assert(n.* >= 1);
     n.* -= 1;
     buf[n.*] = 0;
-    if (abi.fgetc(abi.stdin) != esc_prefix) return .skip;
-    switch (abi.fgetc(abi.stdin)) {
+    if (abi.fgetc(abi.stdin()) != esc_prefix) return .skip;
+    switch (abi.fgetc(abi.stdin())) {
         65 => {
             if (history.* != null and history.*.*.prv != null) {
                 history.* = history.*.*.prv;

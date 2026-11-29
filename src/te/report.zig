@@ -69,7 +69,7 @@ fn print_bindings(m: [*c]abi.Match, fd: [*c]abi.FILE, ttag: *c_int) void {
     while (q != null) : (q = q.?.nxt) {
         if (q.?.nxt == q) {
             q.?.nxt = null;
-            _ = abi.fprintf(abi.stderr, "internal error: pattern_matched\n");
+            _ = abi.fprintf(abi.stderr(), "internal error: pattern_matched\n");
         }
         if (q.?.bdef == null or q.?.ref == null) continue;
         if (heading == 0) {

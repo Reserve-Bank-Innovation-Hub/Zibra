@@ -32,6 +32,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const abi = @import("abi.zig");
+const c_stdio = @import("zibra_compat").stdio;
 
 /// The records this unit reads and writes, owned by `abi.zig` so `list.zig`
 /// and `match.zig` cannot disagree about the layout of a shared pointer.
@@ -56,8 +57,6 @@ extern var matches: ?*match;
 extern var namedset: ?*named;
 extern var thrl: [*c]thread_local;
 extern var track_fd: ?*anyopaque;
-extern var stdout: ?*anyopaque;
-extern var stderr: ?*anyopaque;
 extern var stream: c_int;
 extern var verbose: c_int;
 extern var json_format: c_int;
@@ -279,7 +278,7 @@ pub export fn put_match(element: [*c]match) void {
     while (binding) |entry| {
         var next = entry.nxt;
         if (next == entry) {
-            _ = fprintf(stderr, "internal error: put_match\n");
+            _ = fprintf(c_stdio.stderr(), "internal error: put_match\n");
             next = null;
         }
         clear_bounds(@ptrCast(entry.aref));
@@ -303,7 +302,7 @@ pub export fn add_match(
 ) void {
     assert(ix >= 0 and ix < Ncore);
     assert(parallel == 0 or thrl != null);
-    const fd = track_fd orelse stdout;
+    const fd = track_fd orelse c_stdio.stdout();
     const record = match_acquire(ix);
     record.from = @ptrCast(from);
     record.upto = @ptrCast(upto);

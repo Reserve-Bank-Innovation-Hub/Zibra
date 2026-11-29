@@ -52,13 +52,13 @@ pub export fn split(ref_p: [*c][*c]Prim, q: Lextok, rv: [*c]Rtype, ix: c_int) vo
     program.eval_prog(ref_p, q.*.lft, &a, ix);
     program.eval_prog(ref_p, q.*.rgt, &b, ix);
     if (a.rtyp != context.STR) {
-        _ = externs.fprintf(externs.stderr, "error: 1st arg of split is not a string\n");
+        _ = externs.fprintf(externs.stderr(), "error: 1st arg of split is not a string\n");
         rv.*.rtyp = context.STP;
         return;
     }
     if (q.*.rgt.*.typ != context.NAME) {
         _ = externs.fprintf(
-            externs.stderr,
+            externs.stderr(),
             "error: 2nd arg of split is not a name %d, but %d\n",
             context.NAME,
             q.*.rgt.*.typ,
@@ -86,19 +86,19 @@ pub export fn gsub(ref_p: [*c][*c]Prim, q: Lextok, rv: [*c]Rtype, ix: c_int) voi
     );
     program.eval_prog(ref_p, q.*.lft.*.lft, &a, ix);
     if (a.rtyp != context.STR or externs.strlen(a.s) == 0) {
-        _ = externs.fprintf(externs.stderr, "error: 1st arg of gsub is not a string, or empty\n");
+        _ = externs.fprintf(externs.stderr(), "error: 1st arg of gsub is not a string, or empty\n");
         rv.*.rtyp = context.STP;
         return;
     }
     program.eval_prog(ref_p, q.*.lft.*.rgt, &b, ix);
     if (b.rtyp != context.STR) {
-        _ = externs.fprintf(externs.stderr, "error: 2nd arg of gsub is not a string\n");
+        _ = externs.fprintf(externs.stderr(), "error: 2nd arg of gsub is not a string\n");
         rv.*.rtyp = context.STP;
         return;
     }
     program.eval_prog(ref_p, q.*.rgt, &c, ix);
     if (b.rtyp != context.STR or externs.strlen(c.s) == 0) {
-        _ = externs.fprintf(externs.stderr, "error: 3rd arg of gsub is not a string\n");
+        _ = externs.fprintf(externs.stderr(), "error: 3rd arg of gsub is not a string\n");
         rv.*.rtyp = context.STP;
         return;
     }
@@ -158,14 +158,14 @@ pub export fn do_common(
     var a: Rtype = std.mem.zeroes(Rtype);
     if (q.*.s == null or externs.strlen(q.*.s) == 0) {
         const name: [*c]const u8 = if (which == context.STRSTR) "strstr" else "strrstr";
-        _ = externs.fprintf(externs.stderr, "error: %s bad argument '%s'\n", name, q.*.s);
+        _ = externs.fprintf(externs.stderr(), "error: %s bad argument '%s'\n", name, q.*.s);
         rv.*.rtyp = context.STP;
         return;
     }
     guard.c_assert(q.*.lft != null and q.*.rgt == null, "q->lft && !q->rgt", 2222, "do_common");
     program.eval_prog(ref_p, q.*.lft, &a, ix);
     if (a.rtyp != context.STR) {
-        _ = externs.fprintf(externs.stderr, "error: 1st arg of str[r]chr is not a string\n");
+        _ = externs.fprintf(externs.stderr(), "error: 1st arg of str[r]chr is not a string\n");
         rv.*.rtyp = context.STP;
         return;
     }
@@ -204,16 +204,16 @@ pub export fn do_strcmp(ref_p: [*c][*c]Prim, q: Lextok, rv: [*c]Rtype, ix: c_int
     guard.c_assert(q.*.lft != null and q.*.rgt != null, "q->lft && q->rgt", 2260, "do_strcmp");
     program.eval_prog(ref_p, q.*.lft, &a, ix);
     if (a.rtyp != context.STR) {
-        _ = externs.fprintf(externs.stderr, "error: 1st arg of strcmp is not a string\n");
-        externs.show_error(externs.stderr, q.*.lnr);
+        _ = externs.fprintf(externs.stderr(), "error: 1st arg of strcmp is not a string\n");
+        externs.show_error(externs.stderr(), q.*.lnr);
         guard.stop(ix);
         rv.*.rtyp = context.STP;
         return;
     }
     program.eval_prog(ref_p, q.*.rgt, &b, ix);
     if (b.rtyp != context.STR) {
-        _ = externs.fprintf(externs.stderr, "error: 2nd arg of strcmp is not a string\n");
-        externs.show_error(externs.stderr, q.*.lnr);
+        _ = externs.fprintf(externs.stderr(), "error: 2nd arg of strcmp is not a string\n");
+        externs.show_error(externs.stderr(), q.*.lnr);
         guard.stop(ix);
         rv.*.rtyp = context.STP;
         return;
@@ -242,12 +242,12 @@ pub export fn substr(ref_p: [*c][*c]Prim, q: Lextok, rv: [*c]Rtype, ix: c_int) v
     rv.*.rtyp = context.STR;
     rv.*.s = @constCast("?");
     if (a.rtyp != context.STR) {
-        _ = externs.fprintf(externs.stderr, "error: 1st arg of substr is not a string\n");
+        _ = externs.fprintf(externs.stderr(), "error: 1st arg of substr is not a string\n");
         rv.*.rtyp = context.STP;
         return;
     }
     if (b.rtyp != context.VAL or c.rtyp != context.VAL) {
-        _ = externs.fprintf(externs.stderr, "error: 2nd or 3rd arg of substr is not a value\n");
+        _ = externs.fprintf(externs.stderr(), "error: 2nd or 3rd arg of substr is not a value\n");
         rv.*.rtyp = context.STP;
         return;
     }
@@ -328,7 +328,7 @@ pub export fn match_anywhere(
         else => {
             assert(ix >= 0 and ix < externs.Ncore);
             _ = externs.printf("bad arg to ~, saw: ");
-            debug.tok2txt(q.*.rgt, externs.stdout);
+            debug.tok2txt(q.*.rgt, externs.stdout());
             _ = externs.printf("\n");
             guard.stop(ix);
             rv.*.rtyp = context.STP;
@@ -361,7 +361,7 @@ pub export fn match_at_start(
     } else {
         rv.*.rtyp = context.STP;
         _ = externs.printf("bad arg to ^, saw: ");
-        debug.tok2txt(q.*.rgt, externs.stdout);
+        debug.tok2txt(q.*.rgt, externs.stdout());
         _ = externs.printf("\n");
         assert(ix >= 0 and ix < externs.Ncore);
         guard.stop(ix);
@@ -408,7 +408,7 @@ pub export fn re_matches(ref_p: [*c][*c]Prim, t: Lextok, cid: c_int) c_int {
     if (t.*.rgt.*.typ != context.STRING) {
         program.eval_prog(ref_p, t.*.rgt, &rr, cid);
         if (rr.rtyp != context.STR) {
-            _ = externs.fprintf(externs.stderr, "match: 2nd arg must be a string\n");
+            _ = externs.fprintf(externs.stderr(), "match: 2nd arg must be a string\n");
             return 0;
         }
         tt.lft = t.*.lft;

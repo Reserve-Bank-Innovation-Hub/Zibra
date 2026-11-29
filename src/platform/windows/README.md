@@ -7,10 +7,14 @@ regex C instead. No original Cobra C is compiled into production tools. MinGW
 thread and CRT support remain C libraries; UCRT and kernel functions are Windows
 system DLL imports. See [../../../PLATFORMS.md](../../../PLATFORMS.md) for build commands.
 
-All 27 applications and their 27 C references cross-build. Native behavior is not
-yet verified: Wine 11.20 fails at `wineserver: bind: Operation not permitted`
-before executing the program in this sandbox. Native tests are included and
-cross-built; their existence is not recorded as an execution pass.
+All 27 C references cross-build, and so does `zibra` itself (step 5 of
+[`docs/evidence/generated-residue-plan.md`](../../../docs/evidence/generated-residue-plan.md) §8).
+The `apps` step still stops on the deliberate `@compileError` that a checker
+needs a POSIX argv on Windows, so the ported checkers are not built for this
+target yet. Native behavior is not yet verified: Wine 11.20 fails at
+`wineserver: bind: Operation not permitted` before executing the program in this
+sandbox. Native tests are included and cross-built; their existence is not
+recorded as an execution pass.
 
 ## Named semaphores
 

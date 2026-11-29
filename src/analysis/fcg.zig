@@ -11,6 +11,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const abi = @import("zibra_pattern").abi;
+const c_stdio = @import("zibra_compat").stdio;
 
 const Prim = abi.prim;
 const FList = abi.f_list;
@@ -30,8 +31,6 @@ extern var CobraDot: [64]u8;
 extern var ShowDot: [128]u8;
 extern var cur: ?*Prim;
 extern var tokrange: [*c][*c]abi.tok_range;
-extern var stdout: ?*anyopaque;
-extern var stderr: ?*anyopaque;
 
 extern fn hasher(s: [*c]const u8) c_uint;
 extern fn emalloc(size: usize, caller: c_int) ?*anyopaque;
@@ -347,7 +346,7 @@ fn print_marked(val: c_int) void {
     var fd: ?*anyopaque = null;
     if (cobra_target == null) fd = fopen(@as([*c]const u8, @ptrCast(&CobraDot)), "a");
     if (cobra_target == null and fd == null) {
-        _ = fprintf(stderr, "error: cannot create output file '%s'\n",
+        _ = fprintf(c_stdio.stderr(), "error: cannot create output file '%s'\n",
             @as([*c]const u8, @ptrCast(&CobraDot)));
         return;
     }
@@ -427,14 +426,14 @@ fn find_dest(p: ?*FList, to: ?*FList) bool {
     if (node.visited == 2) return false;
     node.visited = 2;
     if (eq(cstr(node.nm), cstr(to.?.nm))) {
-        _ = fprintf(stderr, " %s", cstr(to.?.nm));
+        _ = fprintf(c_stdio.stderr(), " %s", cstr(to.?.nm));
         return true;
     }
     var f = node.calls;
     while (f) |call| : (f = call.nxt) {
         if (find_match(call)) |h| {
             if ((h.marked & 1) != 0 and find_dest(h, to)) {
-                _ = fprintf(stderr, " <- %s", cstr(node.nm));
+                _ = fprintf(c_stdio.stderr(), " <- %s", cstr(node.nm));
                 return true;
             }
         }
@@ -443,16 +442,16 @@ fn find_dest(p: ?*FList, to: ?*FList) bool {
 }
 
 fn find_path(fr: ?*FList, to: ?*FList) void {
-    _ = fprintf(stderr, "Sample Path:\n");
+    _ = fprintf(c_stdio.stderr(), "Sample Path:\n");
     var f = fr.?.calls;
     while (f) |call| : (f = call.nxt) {
         const h = find_match(call) orelse continue;
         if ((h.marked & 1) != 0 and find_dest(h, to)) {
-            _ = fprintf(stderr, " <- %s\n", cstr(fr.?.nm));
+            _ = fprintf(c_stdio.stderr(), " <- %s\n", cstr(fr.?.nm));
             return;
         }
     }
-    _ = fprintf(stderr, "not found\n");
+    _ = fprintf(c_stdio.stderr(), "not found\n");
 }
 
 fn to_dest(t: ?*FList) void {
@@ -605,7 +604,8 @@ pub export fn find_match_str(s_in: [*c]u8) ?*FList {
         if (path != 2) {
             const ns_text: [*c]const u8 = if (ns) |x| cstr(x) else "";
             const sep: [*c]const u8 = if (ns != null) "::" else "";
-            _ = fprintf(stderr, "there are %d matches for '%s%s%s':\n", cnt, ns_text, sep, s);
+            _ = fprintf(c_stdio.stderr(), "there are %d matches for '%s%s%s':\n", cnt, ns_text,
+                sep, s);
             cnt = 1;
             var jx: c_int = 0;
             while (jx < Ncore) : (jx += 1) {
@@ -617,7 +617,7 @@ pub export fn find_match_str(s_in: [*c]u8) ?*FList {
                     {
                         const member_ns: [*c]const u8 = if (node.ns) |x| cstr(x) else "";
                         const member_sep: [*c]const u8 = if (node.ns != null) "::" else "";
-                        _ = fprintf(stderr, "%d\t%s%s%s\n", cnt, member_ns, member_sep,
+                        _ = fprintf(c_stdio.stderr(), "%d\t%s%s%s\n", cnt, member_ns, member_sep,
                             cstr(node.nm));
                         cnt += 1;
                     }
@@ -635,10 +635,12 @@ pub export fn fcg(from_f: [*c]u8, to_f: [*c]u8) void {
     assert(from_f != null);
     assert(to_f != null);
     if (ada != 0) {
-        _ = fprintf(stderr, "builtin function fcg is not (yet) available for Ada\n");
+        _ = fprintf(c_stdio.stderr(), "builtin function fcg is not (yet) available for Ada\n");
         return;
     }
-    if (cplusplus != 0) _ = fprintf(stderr, "warning: fcg builtin support is still poor for C++\n");
+    if (cplusplus != 0) {
+        _ = fprintf(c_stdio.stderr(), "warning: fcg builtin support is still poor for C++\n");
+    }
     if (flist == null) fct_defs() else clear_flist();
     var src: ?*FList = null;
     var dst: ?*FList = null;
@@ -678,7 +680,7 @@ pub export fn findfunction(s: [*c]u8, unused: [*c]u8) void {
     _ = printf("%s:%d-%d:\n", cstr(f.p.?.fnm), f.p.?.lnr,
         if (f.q.?.jmp) |jmp| jmp.lnr else f.p.?.lnr);
     if (f.q.?.jmp != null and f.q.?.jmp.?.lnr > f.p.?.lnr) {
-        show_line(stdout, cstr(f.p.?.fnm), 0, f.p.?.lnr - 1, f.q.?.jmp.?.lnr, f.p.?.lnr);
+        show_line(c_stdio.stdout(), cstr(f.p.?.fnm), 0, f.p.?.lnr - 1, f.q.?.jmp.?.lnr, f.p.?.lnr);
     }
 }
 

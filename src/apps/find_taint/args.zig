@@ -40,13 +40,13 @@ fn usage() noreturn {
     assert(engine.backend != null);
     if (engine.strncmp(engine.backend, "help", 4) != 0) {
         _ = engine.fprintf(
-            engine.stderr,
+            engine.stderr(),
             "find_taint: unrecognized argument '%s'\n",
             engine.backend,
         );
     }
     for (usage_lines) |line| {
-        _ = engine.fprintf(engine.stderr, "%s\n", line);
+        _ = engine.fprintf(engine.stderr(), "%s\n", line);
     }
     engine.exit(1);
 }
@@ -68,7 +68,7 @@ fn sanity_check() void {
                 unlinked[i] += 1;
                 if (i == 5) {
                     _ = engine.fprintf(
-                        engine.stderr,
+                        engine.stderr(),
                         "missing link on '%s': %s:%d\n",
                         state.link_names[i],
                         current.fnm,
@@ -80,7 +80,7 @@ fn sanity_check() void {
             if (engine.strcmp(current.fnm, partner.?.fnm) == 0) continue;
             crossed[i] += 1;
             _ = engine.fprintf(
-                engine.stderr,
+                engine.stderr(),
                 "cross-file link on '%s': %s:%d -> %s:%d (seq: %d -> %d\n",
                 state.link_names[i],
                 current.fnm,
@@ -93,26 +93,30 @@ fn sanity_check() void {
         }
     }
     assert(token.at() == null);
-    _ = engine.fprintf(engine.stderr, "%d tokens\n", cnt);
-    _ = engine.fprintf(engine.stderr, "tokens without link:\n");
-    for (0..6) |i| _ = engine.fprintf(engine.stderr, "\t'%s'=%d", state.link_names[i], unlinked[i]);
-    _ = engine.fprintf(engine.stderr, "\ncross-file links:\n");
-    for (0..6) |i| _ = engine.fprintf(engine.stderr, "\t'%s'=%d", state.link_names[i], crossed[i]);
-    _ = engine.fprintf(engine.stderr, "\n");
+    _ = engine.fprintf(engine.stderr(), "%d tokens\n", cnt);
+    _ = engine.fprintf(engine.stderr(), "tokens without link:\n");
+    for (0..6) |i| {
+        _ = engine.fprintf(engine.stderr(), "\t'%s'=%d", state.link_names[i], unlinked[i]);
+    }
+    _ = engine.fprintf(engine.stderr(), "\ncross-file links:\n");
+    for (0..6) |i| {
+        _ = engine.fprintf(engine.stderr(), "\t'%s'=%d", state.link_names[i], crossed[i]);
+    }
+    _ = engine.fprintf(engine.stderr(), "\n");
 }
 
 /// `handle_args()`: walk `backend`, one `--word` at a time.
 pub fn handle_args() void {
     assert(engine.backend != null);
     assert(@sizeOf([*c]u8) == 8);
-    engine.track_fd = engine.stdout; // cobra_links.c
+    engine.track_fd = engine.stdout(); // cobra_links.c
     var s: [*c]u8 = engine.backend;
     while (engine.strlen(s) > 0) {
         if (engine.strncmp(s, "limit", 5) == 0) {
             s = read_limit(s);
         } else if (engine.strncmp(s, "sequential ", 11) == 0) {
             engine.Ncore = 1; // overrides -N from the front end
-            _ = engine.fprintf(engine.stderr, "disabled parallel processing in backend\n");
+            _ = engine.fprintf(engine.stderr(), "disabled parallel processing in backend\n");
             s += 11;
         } else if (engine.strncmp(s, "sanity ", 7) == 0) {
             sanity_check();
@@ -143,7 +147,7 @@ fn read_limit(s_in: [*c]u8) [*c]u8 {
     if (engine.isdigit(@as(c_int, @as(i8, @bitCast(digit)))) == 0) usage();
     state.setlimit = engine.atoi(s + 5);
     _ = engine.fprintf(
-        engine.stderr,
+        engine.stderr(),
         "limiting distance from fct call to fct def to %d,000 tokens\n",
         state.setlimit,
     );
@@ -163,7 +167,7 @@ fn read_cfg(s_in: [*c]u8) [*c]u8 {
     state.Cfg = s + 4;
     const fd = engine.fopen(state.Cfg, "r");
     if (fd == null) {
-        _ = engine.fprintf(engine.stderr, "find_taint: no such file '%s'\n", state.Cfg);
+        _ = engine.fprintf(engine.stderr(), "find_taint: no such file '%s'\n", state.Cfg);
         engine.exit(1);
     }
     _ = engine.fclose(fd);

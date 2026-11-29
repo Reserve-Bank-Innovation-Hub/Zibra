@@ -71,7 +71,7 @@ fn report_target(arg: *Prim) c_int {
     }
     _ = engine.printf(" %3d: %s:%d: warning: ", state.warnings, arg.fnm, arg.lnr);
     _ = engine.printf("contents of '%s' in fopen() possibly tainted", arg.txt);
-    marks.what_mark(engine.stdout, ": ", @bitCast(arg.mark));
+    marks.what_mark(engine.stdout(), ": ", @bitCast(arg.mark));
     _ = engine.printf("\n");
     return 1;
 }
@@ -157,7 +157,7 @@ pub fn check_uses(v: c_int) void {
         if (current.round == 0 or current.mark == 0 or (current.mark & v) != 0) continue;
         if (engine.verbose > 1) {
             _ = engine.fprintf(
-                engine.stderr,
+                engine.stderr(),
                 "%s:%d: Check Uses, mark %d, txt %s round: %d\n",
                 current.fnm,
                 current.lnr,
@@ -176,7 +176,7 @@ pub fn check_uses(v: c_int) void {
     }
     if (engine.verbose != 0) {
         _ = engine.fprintf(
-            engine.stderr,
+            engine.stderr(),
             "%d of the potential targets used in suspicious calls (+%d)\n",
             cnt,
             v,
@@ -204,7 +204,7 @@ fn back_to_call(current: *Prim, v: c_int) Call {
     const name = last.prv orelse token.die_like_c();
     if (engine.verbose > 1) {
         _ = engine.fprintf(
-            engine.stderr,
+            engine.stderr(),
             "\t\tfctname? '%s' round %d nrcommas %d (v=%d cm %d)\n",
             name.txt,
             name.round,

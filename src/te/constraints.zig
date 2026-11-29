@@ -50,7 +50,7 @@ pub fn store_constraint(n: c_int, p: [*c]abi.Lextok) void {
     assert(p == null or @intFromPtr(p) != 0);
     if (n < 0 or n >= max_constraint) {
         _ = abi.fprintf(
-            abi.stderr,
+            abi.stderr(),
             "error: constraint %d out of range (max %d)\n",
             n,
             max_constraint,
@@ -61,7 +61,7 @@ pub fn store_constraint(n: c_int, p: [*c]abi.Lextok) void {
     if (slot.* != null and p != slot.* and abi.verbose != 0 and
         abi.json_format == 0 and abi.no_match == 0 and abi.no_display == 0)
     {
-        _ = abi.fprintf(abi.stderr, "warning: constraint %d redefined\n", n);
+        _ = abi.fprintf(abi.stderr(), "warning: constraint %d redefined\n", n);
     }
     slot.* = p;
 }
@@ -133,7 +133,7 @@ pub fn get_constraints(t: [*c]u8) [*c]u8 {
         if (s[0] == '\\') s += 1;
         if (s[0] != '(' or abi.strchr(s, ')') == null) {
             _ = abi.fprintf(
-                abi.stderr,
+                abi.stderr(),
                 "error: missing '(...)' after @%d, saw '%c'\n",
                 nr,
                 @as(c_int, s[0]),
@@ -156,7 +156,7 @@ pub fn get_constraints(t: [*c]u8) [*c]u8 {
             d += 1;
         }
         d[0] = 0;
-        _ = abi.fflush(abi.stdout);
+        _ = abi.fflush(abi.stdout());
         (d - 1)[0] = 0;
         const p = parse_constraint(c + 1);
         if (p != null) {
@@ -166,7 +166,7 @@ pub fn get_constraints(t: [*c]u8) [*c]u8 {
             }
         } else {
             if (abi.verbose != 0) {
-                _ = abi.fprintf(abi.stderr, "constraint %d (%s) fails to parse\n", nr, c + 1);
+                _ = abi.fprintf(abi.stderr(), "constraint %d (%s) fails to parse\n", nr, c + 1);
             }
             return null;
         }

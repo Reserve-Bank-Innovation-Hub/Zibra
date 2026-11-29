@@ -357,12 +357,12 @@ fn cwe197_report() void {
     }
     if (abi.no_display != 0) {
         if (assigned > 0) {
-            _ = abi.fprintf(abi.stderr, "cwe_197a: %d warnings: ", assigned);
-            _ = abi.fprintf(abi.stderr, "potential loss of information in assignment\n");
+            _ = abi.fprintf(abi.stderr(), "cwe_197a: %d warnings: ", assigned);
+            _ = abi.fprintf(abi.stderr(), "potential loss of information in assignment\n");
         }
         if (casted > 0) {
-            _ = abi.fprintf(abi.stderr, "cwe_197b: %d warnings: ", casted);
-            _ = abi.fprintf(abi.stderr, "potential loss of information in cast\n");
+            _ = abi.fprintf(abi.stderr(), "cwe_197b: %d warnings: ", casted);
+            _ = abi.fprintf(abi.stderr(), "potential loss of information in cast\n");
         }
     }
     report.close_json(opened);

@@ -138,7 +138,7 @@ pub fn nxt_field(arg_s: [*c]u8, cid: c_int) [*c]u8 {
     if (tab == null) {
         const record = abi.worker(cid);
         _ = abi.fprintf(
-            abi.stderr,
+            abi.stderr(),
             "%s:%d: cnt %d: bad input '%s'\n",
             record.lex_fname,
             record.lex_lineno,

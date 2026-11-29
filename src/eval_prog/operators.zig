@@ -254,7 +254,7 @@ fn do_print(d: *program.Driver) void {
     } else {
         print.print_args(d.ref_p, q.*.lft, d.rv, ix);
     }
-    _ = externs.fflush(externs.stdout);
+    _ = externs.fflush(externs.stdout());
     if (context.has_lock[@intCast(ix)] != context.PUTS) {
         context.has_lock[@intCast(ix)] = 0;
         externs.unlock_print(ix);

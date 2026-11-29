@@ -77,7 +77,7 @@ fn merge_position(from: [*c]abi.NdStack, to: [*c]abi.NdStack, n: [*c]abi.Node) c
         // A missing successor is the C's dead `if (0)` branch: recoverable.
         if (n.*.succ != null) {
             _ = abi.fprintf(
-                abi.stderr,
+                abi.stderr(),
                 "error: undefined constraint %d %s %s\n",
                 from.*.cond,
                 abi.cstr(""),
@@ -95,12 +95,12 @@ fn merge_position(from: [*c]abi.NdStack, to: [*c]abi.NdStack, n: [*c]abi.Node) c
             if (from.*.lft != null) from.*.lft.*.cond = from.*.cond;
         } else {
             _ = abi.fprintf(
-                abi.stderr,
+                abi.stderr(),
                 "warning: state %d has no node associated with it\n",
                 from.*.seq,
             );
             _ = abi.fprintf(
-                abi.stderr,
+                abi.stderr(),
                 "lft: %d, rgt: %d -- to: %d\n",
                 if (from.*.lft != null) from.*.lft.*.seq else -1,
                 if (from.*.rgt != null) from.*.rgt.*.seq else -1,

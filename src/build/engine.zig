@@ -198,6 +198,10 @@ fn add_reading(
 ) Reading {
     assert(b.graph.zig_exe.len > 0);
     const pattern = named_module(b, "src/pattern_entry.zig", target, optimize);
+    // The pattern unit prints its diagnostics through the C streams
+    // (`src/pattern/array.zig`, `list.zig`, `match.zig`), so it needs the
+    // compat seam as well as the language data the other units share.
+    @import("units.zig").attach(pattern, shared);
     const lexer = named_module(b, "src/lex_entry.zig", target, optimize);
     @import("units.zig").attach(lexer, shared);
     // The preprocessor layer speaks both records: `Prim`/`Files` from the
@@ -218,7 +222,12 @@ fn add_reading(
     output.addImport("zibra_pattern", pattern);
     @import("units.zig").attach(output, shared);
     const heap = named_module(b, "src/heap_entry.zig", target, optimize);
+    // `src/memory/heap.zig` reports on the C `stderr` and the driver's ABI
+    // (`src/driver/abi.zig`) names all three streams; both reach them through
+    // the compat seam.
+    @import("units.zig").attach(heap, shared);
     const driver = named_module(b, "src/driver_entry.zig", target, optimize);
+    @import("units.zig").attach(driver, shared);
     driver.addImport("zibra_pattern", pattern);
     driver.addImport("zibra_lex", lexer);
     assert(driver.root_source_file != null);
@@ -283,6 +292,9 @@ fn add_interpreting(
     @import("units.zig").attach(eval_prog, shared);
     const te = named_module(b, "src/te_entry.zig", target, optimize);
     te.addImport("zibra_pattern", pattern);
+    // `src/te/abi.zig` declares the three C streams for the NFA engine's
+    // reports, so the compat seam is attached here too.
+    @import("units.zig").attach(te, shared);
     assert(te.root_source_file != null);
     return .{ .prog = prog, .parse = parse, .eval_prog = eval_prog, .te = te };
 }

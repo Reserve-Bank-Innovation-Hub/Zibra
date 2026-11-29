@@ -55,7 +55,7 @@ pub fn run(argc_in: c_int, argv_in: [*c][*c]u8, entry: Entry) c_int {
         }
         if (config.set_base() == 0) {
             _ = abi.fprintf(
-                abi.stderr,
+                abi.stderr(),
                 "error: cannot open ~/.cobra : check tool configuration\n",
             );
         }
@@ -81,7 +81,7 @@ pub fn run(argc_in: c_int, argv_in: [*c][*c]u8, entry: Entry) c_int {
     if (abi.file_list != null) {
         if (argc > 1) {
             _ = abi.fprintf(
-                abi.stderr,
+                abi.stderr(),
                 "%s: error, %d redundant args, starting with '%s'\n",
                 abi.progname,
                 argc - 1,
@@ -92,7 +92,7 @@ pub fn run(argc_in: c_int, argv_in: [*c][*c]u8, entry: Entry) c_int {
         argv = files.prep_args(abi.file_list, &argc);
         if (argv == null or argc <= 1) {
             _ = abi.fprintf(
-                abi.stderr,
+                abi.stderr(),
                 "%s: error reading '%s'\n",
                 abi.progname,
                 abi.file_list,
@@ -146,7 +146,7 @@ fn check_target() void {
     if ((abi.strstr(target, ".c") != null and abi.strstr(target, ".cobra") == null) or
         abi.strstr(target, ".h") != null)
     {
-        _ = abi.fprintf(abi.stderr, "error: bad filename suffix for: -f %s\n", target);
+        _ = abi.fprintf(abi.stderr(), "error: bad filename suffix for: -f %s\n", target);
         abi.cobra_target = null;
     }
 }
@@ -156,7 +156,7 @@ fn check_cpp_words() void {
     assert(abi.Preproc != null);
     if (abi.strlen(abi.Preproc[0]) > 0 and abi.no_cpp != 0) {
         _ = abi.fprintf(
-            abi.stderr,
+            abi.stderr(),
             "warning: cpp is off, ignoring '%s'\n",
             abi.Preproc[0],
         );
@@ -168,13 +168,13 @@ fn enable_markers() void {
     const expression = abi.cobra_texpr orelse return;
     if (abi.strstr(expression, "EOL") != null and abi.eol == 0) {
         if (abi.verbose != 0) {
-            _ = abi.fprintf(abi.stderr, "%s: enabling -eol\n", abi.progname);
+            _ = abi.fprintf(abi.stderr(), "%s: enabling -eol\n", abi.progname);
         }
         abi.eol = 1;
     }
     if (abi.strstr(expression, "EOF") != null and abi.eof == 0) {
         if (abi.verbose != 0) {
-            _ = abi.fprintf(abi.stderr, "%s: enabling -eof\n", abi.progname);
+            _ = abi.fprintf(abi.stderr(), "%s: enabling -eof\n", abi.progname);
         }
         abi.eof = 1;
     }
@@ -217,7 +217,7 @@ fn recursive_list() bool {
     const descriptor = abi.mkstemp(&abi.tmpf);
     if (descriptor < 0) {
         _ = abi.fprintf(
-            abi.stderr,
+            abi.stderr(),
             "error: cannot create tmp file for -recursive option\n",
         );
         return false;
@@ -228,7 +228,7 @@ fn recursive_list() bool {
     _ = abi.sprintf(command, "find . -type f -name '%s' > %s 2>&1", abi.recursive, &abi.tmpf);
     if (abi.verbose != 0) _ = abi.printf("writing file_list to %s\n", &abi.tmpf);
     if (abi.system(command) != 0) {
-        _ = abi.fprintf(abi.stderr, "error: find command (-recursive option) failed\n");
+        _ = abi.fprintf(abi.stderr(), "error: find command (-recursive option) failed\n");
         return false;
     }
     abi.file_list = &abi.tmpf;
@@ -261,21 +261,21 @@ fn streaming_rejected() bool {
     if (main_name(abi.progname) == null) return false;
     if (abi.no_cpp == 0) {
         _ = abi.fprintf(
-            abi.stderr,
+            abi.stderr(),
             "%s: error: cannot use -cpp with streaming input\n",
             abi.progname,
         );
     }
     if (abi.Ncore != 1) {
         _ = abi.fprintf(
-            abi.stderr,
+            abi.stderr(),
             "%s: error: cannot use Ncore>1 with streaming input\n",
             abi.progname,
         );
     }
     if (abi.no_cpp != 0 and abi.Ncore == 1) {
-        _ = abi.fprintf(abi.stderr, "%s: error: streaming input\n", abi.progname);
-        _ = abi.fprintf(abi.stderr, "    requires -e, -pe or -f\n");
+        _ = abi.fprintf(abi.stderr(), "%s: error: streaming input\n", abi.progname);
+        _ = abi.fprintf(abi.stderr(), "    requires -e, -pe or -f\n");
     }
     return true;
 }
@@ -296,13 +296,13 @@ fn read_stdin_files() bool {
     assert(abi.read_stdin != 0);
     if (abi.no_cpp == 0) {
         _ = abi.fprintf(
-            abi.stderr,
+            abi.stderr(),
             "%s: error: cannot use -cpp when reading stdin\n",
             abi.progname,
         );
         return false;
     }
-    if (abi.tgrep == 0) _ = abi.fprintf(abi.stderr, "%s: reading stdin\n", abi.progname);
+    if (abi.tgrep == 0) _ = abi.fprintf(abi.stderr(), "%s: reading stdin\n", abi.progname);
     _ = addfile.add_file(@constCast(""), 0, 1);
     while (abi.stream == 1 and abi.Ctok != 0) {
         const previous = plst;

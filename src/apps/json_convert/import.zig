@@ -20,13 +20,13 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const report = @import("report.zig");
+const c_stdio = @import("zibra_compat").stdio;
 
 extern fn fopen(path: [*c]const u8, mode: [*c]const u8) ?*anyopaque;
 extern fn fgets(buffer: [*c]u8, size: c_int, stream: ?*anyopaque) [*c]u8;
 extern fn fclose(stream: ?*anyopaque) c_int;
 extern fn fprintf(stream: ?*anyopaque, format: [*c]const u8, ...) c_int;
 extern fn atoi(text: [*c]const u8) c_int;
-extern var stderr: ?*anyopaque;
 
 /// The three 512-byte field buffers and the `int` they build up.
 const Fields = struct {
@@ -49,12 +49,12 @@ pub fn json_import(path: [*c]const u8, counts: ?[4]c_int) c_int {
     const survey = counts orelse return 0;
     if (survey[3] != 0) return recording_pass(path, 0);
     if (survey[0] == 0 or survey[1] == 0 or survey[2] == 0) {
-        _ = fprintf(stderr, "warning: no useable records found " ++
+        _ = fprintf(c_stdio.stderr(), "warning: no useable records found " ++
             "(file, line, or cobra fields missing)\n");
         return survey[0];
     }
     if (survey[2] != survey[1] or survey[0] != survey[2]) {
-        _ = fprintf(stderr, "warning: not all records have type, file and line fields\n");
+        _ = fprintf(c_stdio.stderr(), "warning: not all records have type, file and line fields\n");
     }
     return recording_pass(path, 1);
 }

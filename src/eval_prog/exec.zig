@@ -69,7 +69,7 @@ fn show_program() void {
     assert(externs.showprog == 1);
     const fd = externs.fopen(&externs.CobraDot, "a");
     if (fd == null) {
-        _ = externs.fprintf(externs.stderr, "cannot create '%s'\n", &externs.CobraDot);
+        _ = externs.fprintf(externs.stderr(), "cannot create '%s'\n", &externs.CobraDot);
         return;
     }
     _ = externs.fprintf(fd, "digraph prog {\n");
@@ -97,10 +97,10 @@ pub export fn streamable(t_in: Lextok) c_int {
         switch (t.*.typ) {
             context.PRV, context.JMP, context.N_CORE => {
                 _ = externs.fprintf(
-                    externs.stderr,
+                    externs.stderr(),
                     "script contains .jmp or .prv and is therefore not streamable:\n",
                 );
-                externs.show_error(externs.stderr, t.*.lnr);
+                externs.show_error(externs.stderr(), t.*.lnr);
                 return 0;
             },
             context.CALL => {
@@ -128,8 +128,8 @@ pub export fn prep_prog(nfd: ?*FILE) c_int {
     parse_vars.ini_vars();
     context.sep[0].T_stop = 0;
     if (@import("zibra_parse").xxparse() == 0 or context.sep[0].T_stop != 0) {
-        _ = externs.fprintf(externs.stderr, "[%d]\n", context.sep[0].T_stop);
-        externs.show_error(externs.stderr, context.p_lnr);
+        _ = externs.fprintf(externs.stderr(), "[%d]\n", context.sep[0].T_stop);
+        externs.show_error(externs.stderr(), context.p_lnr);
         return 0;
     }
     parse_vars.mk_varpool();
@@ -273,7 +273,7 @@ pub export fn slice_set(x_in: [*c]context.Named, constraint: Lextok, commandline
             keeps_program(p, constraint, &irv);
         }
         if (irv.rtyp != context.VAL) {
-            _ = externs.fprintf(externs.stderr, "pset %s: bad constraint\n", x_in.*.nm);
+            _ = externs.fprintf(externs.stderr(), "pset %s: bad constraint\n", x_in.*.nm);
             break;
         }
         if (irv.val == 0) { // delete from the list

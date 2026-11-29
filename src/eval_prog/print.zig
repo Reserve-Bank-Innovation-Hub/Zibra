@@ -100,7 +100,10 @@ const Frames = walk.stack(Lextok);
 pub export fn print_args(ref_p: [*c][*c]Prim, q_in: Lextok, rv: [*c]Rtype, ix: c_int) void {
     assert(rv != null);
     assert(ix >= 0 and ix < externs.Ncore);
-    const tfd: ?*externs.FILE = if (externs.track_fd != null) externs.track_fd else externs.stdout;
+    const tfd: ?*externs.FILE = if (externs.track_fd != null)
+        externs.track_fd
+    else
+        externs.stdout();
     // The chain is a spine of `ARG` nodes on the left plus one operator node;
     // the C recursed on both children, so the walk is an explicit stack.
     var steps = Frames.begin();
@@ -381,7 +384,10 @@ pub export fn print_format(ref_p: [*c][*c]Prim, q: Lextok, rv: [*c]Rtype, ix: c_
     assert(q != null);
     assert(rv != null);
     assert(ix >= 0 and ix < externs.Ncore);
-    const tfd: ?*externs.FILE = if (externs.track_fd != null) externs.track_fd else externs.stdout;
+    const tfd: ?*externs.FILE = if (externs.track_fd != null)
+        externs.track_fd
+    else
+        externs.stdout();
     state.arglast = null;
     state.argfrst = null;
     state.argcnt = 0;
@@ -400,8 +406,8 @@ pub export fn print_format(ref_p: [*c][*c]Prim, q: Lextok, rv: [*c]Rtype, ix: c_
         if (s[index] == '%' and w != null) {
             const spec = format_specifier(s, &index);
             if (spec.bad_dot) {
-                _ = externs.fprintf(externs.stderr, "error: format, unexpected '.'\n");
-                externs.show_error(externs.stderr, q.*.lnr);
+                _ = externs.fprintf(externs.stderr(), "error: format, unexpected '.'\n");
+                externs.show_error(externs.stderr(), q.*.lnr);
                 return;
             }
             if (write_specifier(ref_p, tfd, spec, w, rv, ix)) {
@@ -415,11 +421,11 @@ pub export fn print_format(ref_p: [*c][*c]Prim, q: Lextok, rv: [*c]Rtype, ix: c_
     }
     if (w != null) {
         _ = externs.fprintf(
-            externs.stderr,
+            externs.stderr(),
             "error: %d too many arguments for format\n",
             state.argcnt - 1,
         );
-        externs.show_error(externs.stderr, q.*.lnr);
+        externs.show_error(externs.stderr(), q.*.lnr);
     }
 }
 

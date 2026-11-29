@@ -28,6 +28,7 @@ const limits = @import("zibra_checkers").limits;
 const hash = @import("duplicates/hash.zig");
 const report = @import("duplicates/report.zig");
 const state = @import("duplicates/state.zig");
+const c_stdio = @import("zibra_compat").stdio;
 
 extern fn printf(format: [*c]const u8, ...) c_int;
 extern fn fprintf(stream: ?*anyopaque, format: [*c]const u8, ...) c_int;
@@ -38,7 +39,6 @@ extern fn fopen(path: [*c]const u8, mode: [*c]const u8) ?*anyopaque;
 extern fn fclose(stream: ?*anyopaque) c_int;
 extern fn system(command: [*c]const u8) c_int;
 extern fn exit(status: c_int) noreturn;
-extern var stderr: ?*anyopaque;
 extern var verbose: c_int;
 /// The `--` words the engine collected for this backend.
 extern var backend: [*c]u8;
@@ -46,7 +46,7 @@ extern var backend: [*c]u8;
 /// `cobra_main`: the three passes, then the summary and the patch files.
 pub fn run() void {
     assert(limits.fragment_buckets > 0);
-    assert(stderr != null);
+    assert(c_stdio.stderr() != null);
     init();
     hash.collect_matches();
     hash.extend_matches();
@@ -58,8 +58,9 @@ pub fn run() void {
 /// The `--verbose` tail: how many references the busiest fragment collected.
 fn summary() void {
     assert(state.max_refs >= 0);
-    assert(stderr != null);
-    _ = fprintf(stderr, "max nr of dups seen: %d (including overlapping with other fragments)\n", //
+    assert(c_stdio.stderr() != null);
+    _ = fprintf(c_stdio.stderr(), //
+        "max nr of dups seen: %d (including overlapping with other fragments)\n", //
         state.max_refs);
 }
 
@@ -74,7 +75,8 @@ fn init() void {
         report.patch_a = fopen("tmp_A", "w");
         report.patch_b = fopen("tmp_B", "w");
         if (report.patch_a == null or report.patch_b == null) {
-            _ = fprintf(stderr, "duplicates: cannot create tmp files for detailed output\n");
+            _ = fprintf(c_stdio.stderr(), //
+                "duplicates: cannot create tmp files for detailed output\n");
             exit(1);
         }
     }
@@ -85,19 +87,21 @@ fn close() void {
     assert(state.patch_count >= 0);
     assert(state.dup_count >= 0);
     if (state.patches == 0) return;
-    _ = fprintf(stderr, "%d duplicates found, %d are patches\n", //
+    _ = fprintf(c_stdio.stderr(), "%d duplicates found, %d are patches\n", //
         state.dup_count, state.patch_count);
     if (state.detail == 0) return;
     _ = fclose(report.patch_a);
     _ = fclose(report.patch_b);
     if (state.patch_count > 0) {
         if (system("sh ./tmp_A > patch_A") >= 0 and system("sh ./tmp_B > patch_B") >= 0) {
-            _ = fprintf(stderr, "wrote files: patch_A and patch_B\n");
+            _ = fprintf(c_stdio.stderr(), "wrote files: patch_A and patch_B\n");
         } else {
-            _ = fprintf(stderr, "error writing patch_A and patch_B\n");
+            _ = fprintf(c_stdio.stderr(), "error writing patch_A and patch_B\n");
         }
     }
-    if (system("rm -f tmp_A tmp_B") < 0) _ = fprintf(stderr, "error removing tmp files\n");
+    if (system("rm -f tmp_A tmp_B") < 0) {
+        _ = fprintf(c_stdio.stderr(), "error removing tmp files\n");
+    }
 }
 
 /// `handle_args`: the `--` words, in the C's order and with its usage text.
@@ -110,7 +114,7 @@ fn handle_args() void {
     }
     if (state.multiclones != 0 and state.patches != 0) {
         state.patches = 0;
-        _ = fprintf(stderr, "error: cannot combine --MultiClones=%d and --Patches\n", //
+        _ = fprintf(c_stdio.stderr(), "error: cannot combine --MultiClones=%d and --Patches\n", //
             state.multiclones);
         exit(1);
     }
@@ -143,7 +147,7 @@ fn one_word(text: [*c]const u8) [*c]const u8 {
     if (strncmp(text, "MultiClones=", 12) == 0) {
         state.multiclones = atoi(text + 12);
         if (state.multiclones <= 1) {
-            _ = fprintf(stderr, "usage: --MultiClones=n with n>=2\n");
+            _ = fprintf(c_stdio.stderr(), "usage: --MultiClones=n with n>=2\n");
             exit(1);
         }
         return skip(text, 12);
@@ -154,7 +158,7 @@ fn one_word(text: [*c]const u8) [*c]const u8 {
         return skip(text, 9);
     }
     if (strncmp(text, "help", 4) != 0) {
-        _ = fprintf(stderr, "duplicates: unrecognized argument '%s'\n", text);
+        _ = fprintf(c_stdio.stderr(), "duplicates: unrecognized argument '%s'\n", text);
     }
     usage();
     exit(1);
@@ -162,13 +166,13 @@ fn one_word(text: [*c]const u8) [*c]const u8 {
 
 /// The C's usage block, printed after an unknown word or `help`.
 fn usage() void {
-    assert(stderr != null);
+    assert(c_stdio.stderr() != null);
     assert(state.min_length > 0);
-    _ = fprintf(stderr, "usage: duplicates [--verbose] ");
-    _ = fprintf(stderr, "[--MinLength=%d] [--Detail] ", state.min_length);
-    _ = fprintf(stderr, "[--Patches] [--GapLimit=%d] ", state.gap_limit);
-    _ = fprintf(stderr, "[--ShowOnly=0] ");
-    _ = fprintf(stderr, "[--MultiClones=%d]\n", state.multiclones);
+    _ = fprintf(c_stdio.stderr(), "usage: duplicates [--verbose] ");
+    _ = fprintf(c_stdio.stderr(), "[--MinLength=%d] [--Detail] ", state.min_length);
+    _ = fprintf(c_stdio.stderr(), "[--Patches] [--GapLimit=%d] ", state.gap_limit);
+    _ = fprintf(c_stdio.stderr(), "[--ShowOnly=0] ");
+    _ = fprintf(c_stdio.stderr(), "[--MultiClones=%d]\n", state.multiclones);
 }
 
 /// The C's `s += strlen(literal)` followed by skipping spaces: consume the

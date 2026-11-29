@@ -108,8 +108,8 @@ fn find_command(bc: [*c]u8, length: usize) Found {
 fn report_ambiguous(index: usize) void {
     assert(index < table.commands.len);
     assert(table.commands[index].cmd != null);
-    _ = abi.fprintf(abi.stderr, "error: ambiguous, need");
-    _ = abi.fprintf(abi.stderr, " at least %d chars\n", table.commands[index].n);
+    _ = abi.fprintf(abi.stderr(), "error: ambiguous, need");
+    _ = abi.fprintf(abi.stderr(), " at least %d chars\n", table.commands[index].n);
 }
 
 /// Splices a `(expr)` operand and calls the row's handler.
@@ -216,7 +216,7 @@ fn begin_definition(bc: [*c]u8) bool {
     _ = abi.strcpy(@ptrCast(&capture_name), "/tmp/_c_XXXXXX");
     capture_fd = abi.mkstemp(@ptrCast(&capture_name));
     if (capture_fd < 0) {
-        _ = abi.fprintf(abi.stderr, "error: cannot create tmp file for script definition\n");
+        _ = abi.fprintf(abi.stderr(), "error: cannot create tmp file for script definition\n");
         return true;
     }
     _ = abi.strcat(bc, "\n");
@@ -262,7 +262,7 @@ pub export fn one_line(buffer: [*c]u8) callconv(.c) c_int {
             );
         }
         if (one_command(abi.b_cmd) == 0) return 0;
-        _ = abi.fflush(abi.stdout);
+        _ = abi.fflush(abi.stdout());
         abi.b_cmd = rest;
         if (rest == null or abi.strlen(rest) == 0) break;
         segment = rest;

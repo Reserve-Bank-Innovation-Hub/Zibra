@@ -419,8 +419,11 @@ fn errno_from_windows(code: u32) c_int {
 }
 fn fail(number: c_int) c_int {
     assert(number > 0);
-    assert(_errno() != null);
+    // `_errno` returns the CRT's per-thread slot, which the declaration types
+    // as non-null: only the value written through it can be checked.
+    assert(@sizeOf(c_int) == 4);
     _errno().* = number;
+    assert(_errno().* == number);
     return -1;
 }
 fn fail_open(number: c_int) Sem {

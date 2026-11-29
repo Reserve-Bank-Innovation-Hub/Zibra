@@ -86,27 +86,27 @@ fn check_pattern(te: [*c]u8) bool {
     while (p[0] != 0) : (p += 1) {
         if (p[0] == '^') {
             if (p[1] == '.') {
-                _ = abi.fprintf(abi.stderr, "error: cannot negate '.'\n");
+                _ = abi.fprintf(abi.stderr(), "error: cannot negate '.'\n");
                 return false;
             }
             if (p[1] == '(') {
-                _ = abi.fprintf(abi.stderr, "error: cannot negated a ( ... ) grouping\n");
+                _ = abi.fprintf(abi.stderr(), "error: cannot negated a ( ... ) grouping\n");
                 return false;
             }
             var q = p + 1;
             while (abi.isalpha(q[0]) != 0) q += 1;
             if (q != p + 1 and q[0] == ':') {
-                _ = abi.fprintf(abi.stderr, "error: cannot negate a bound var definition\n");
+                _ = abi.fprintf(abi.stderr(), "error: cannot negate a bound var definition\n");
                 return false;
             }
         }
         if (p[0] == ':' and p > te and abi.isalpha((p - 1)[0]) != 0) {
             if (p[1] == '^') {
-                _ = abi.fprintf(abi.stderr, "error: cannot bind a negation\n");
+                _ = abi.fprintf(abi.stderr(), "error: cannot bind a negation\n");
                 return false;
             }
             if (p[1] == '[') {
-                _ = abi.fprintf(abi.stderr, "error: cannot bind to a [ ... ] range\n");
+                _ = abi.fprintf(abi.stderr(), "error: cannot bind to a [ ... ] range\n");
                 return false;
             }
         }
@@ -115,7 +115,7 @@ fn check_pattern(te: [*c]u8) bool {
             (p - 1)[0] != '^' and (p - 1)[0] != '[')
         {
             _ = abi.fprintf(
-                abi.stderr,
+                abi.stderr(),
                 "warning: is a space missing before : in '%c:%c'?\n",
                 @as(c_int, (p - 1)[0]),
                 @as(c_int, p[1]),
@@ -123,7 +123,7 @@ fn check_pattern(te: [*c]u8) bool {
         }
         if (p[2] == ',' and (p - 1)[0] == ' ' and abi.isalpha(p[1]) != 0) {
             _ = abi.fprintf(
-                abi.stderr,
+                abi.stderr(),
                 "warning: is a space missing before , in '%c:%c,'?\n",
                 @as(c_int, (p - 1)[0]),
                 @as(c_int, p[1]),
@@ -140,22 +140,22 @@ fn check_eol_eof(te: [*c]u8) bool {
         const q1 = abi.strstr(te, abi.cstr("define"));
         const q2 = abi.strstr(te, abi.cstr("EOL"));
         if (abi.no_cpp == 0) {
-            _ = abi.fprintf(abi.stderr, "error: -cpp removes preprocessing directives\n");
-            _ = abi.fprintf(abi.stderr, "       cannot check '%s'\n", te);
+            _ = abi.fprintf(abi.stderr(), "error: -cpp removes preprocessing directives\n");
+            _ = abi.fprintf(abi.stderr(), "       cannot check '%s'\n", te);
             return false;
         }
         if (q1 == null) {
-            _ = abi.fprintf(abi.stderr, "error: expression requires -eol flag\n");
+            _ = abi.fprintf(abi.stderr(), "error: expression requires -eol flag\n");
             return false;
         }
         if (@intFromPtr(q1) > @intFromPtr(q2)) {
-            _ = abi.fprintf(abi.stderr, "error: define should precede EOL marker\n");
-            _ = abi.fprintf(abi.stderr, "       cannot check '%s'\n", te);
+            _ = abi.fprintf(abi.stderr(), "error: define should precede EOL marker\n");
+            _ = abi.fprintf(abi.stderr(), "       cannot check '%s'\n", te);
             return false;
         }
     }
     if (abi.eof == 0 and abi.strstr(te, abi.cstr("EOF")) != null) {
-        _ = abi.fprintf(abi.stderr, "error: use of EOF requires -eof cmdln arg\n");
+        _ = abi.fprintf(abi.stderr(), "error: use of EOF requires -eof cmdln arg\n");
         return false;
     }
     return true;
@@ -178,7 +178,7 @@ fn run_build(te: [*c]u8) bool {
     }
     if (abi.nd_stack.*.nxt != null) {
         dump_stack(abi.nd_stack);
-        _ = abi.fprintf(abi.stderr, "cobra: error in expression\n");
+        _ = abi.fprintf(abi.stderr(), "cobra: error in expression\n");
         abi.noreturn();
     }
     if (abi.has_positions != 0 and construct.check_constraints(abi.nd_stack) == 0) {
@@ -199,17 +199,17 @@ fn dump_stack(head: [*c]abi.NdStack) void {
     if (abi.verbose == 0) return;
     var q = head;
     while (q != null) : (q = q.*.nxt) {
-        _ = abi.fprintf(abi.stderr, "\tseq %d\n", q.*.seq);
-        _ = abi.fprintf(abi.stderr, "\tvis %d\n", q.*.visited);
+        _ = abi.fprintf(abi.stderr(), "\tseq %d\n", q.*.seq);
+        _ = abi.fprintf(abi.stderr(), "\tvis %d\n", q.*.visited);
         _ = abi.fprintf(
-            abi.stderr,
+            abi.stderr(),
             "\tn   %s\n",
             if (q.*.n != null) q.*.n.*.tok else abi.cstr("--"),
         );
-        _ = abi.fprintf(abi.stderr, "\tlft %p\n", q.*.lft);
-        _ = abi.fprintf(abi.stderr, "\trgt %p\n", q.*.rgt);
-        _ = abi.fprintf(abi.stderr, "\tpnd %p\n", q.*.pend);
-        _ = abi.fprintf(abi.stderr, "---\n");
+        _ = abi.fprintf(abi.stderr(), "\tlft %p\n", q.*.lft);
+        _ = abi.fprintf(abi.stderr(), "\trgt %p\n", q.*.rgt);
+        _ = abi.fprintf(abi.stderr(), "\tpnd %p\n", q.*.pend);
+        _ = abi.fprintf(abi.stderr(), "---\n");
     }
 }
 

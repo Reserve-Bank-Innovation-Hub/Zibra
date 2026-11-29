@@ -66,7 +66,8 @@ fn compare_values(kind: Compare, left: c_int, right: c_int) c_int {
 /// `default` arm, and marks the comparison as unhandled.
 fn invalid_numeric(kind: Compare, found: *bool) c_int {
     assert(found.* == true);
-    _ = value.fprintf(value.stderr, "error: invalid use of %s in constraint\n", compare_name(kind));
+    _ = value.fprintf(value.stderr(), "error: invalid use of %s in constraint\n",
+        compare_name(kind));
     found.* = false;
     return 1;
 }
@@ -139,7 +140,7 @@ pub fn field_cmp(op: c_int, q: [*c]const Prim, r: [*c]const Prim, e: c_int) c_in
         const result = numeric_cmp(kind, q, r, e, &found);
         if (found) return result;
     }
-    _ = value.fprintf(value.stderr, "error: invalid operator (%d) in constraint\n", op);
+    _ = value.fprintf(value.stderr(), "error: invalid operator (%d) in constraint\n", op);
     return 1;
 }
 
@@ -205,14 +206,14 @@ fn resolve_sides(lft: [*c]const Lextok, rgt: [*c]const Lextok, ix: c_int) ?Sides
     if (lft.*.typ == value.DOT) {
         sides.le = value.field_type(lft.*.s);
         if (sides.le == 0) {
-            _ = value.fprintf(value.stderr, "bad field type '%s'\n", lft.*.s);
+            _ = value.fprintf(value.stderr(), "bad field type '%s'\n", lft.*.s);
             return null;
         }
     }
     if (rgt.*.typ == value.DOT) {
         sides.re = value.field_type(rgt.*.s);
         if (sides.re == 0) {
-            _ = value.fprintf(value.stderr, "bad field type '%s'\n", rgt.*.s);
+            _ = value.fprintf(value.stderr(), "bad field type '%s'\n", rgt.*.s);
             return null;
         }
     }
@@ -324,7 +325,7 @@ pub fn bound_reference(text: [*c]u8, ix: c_int) c_int {
 fn bad_bound_field(text: [*c]const u8) c_int {
     assert(text != null);
     _ = value.fprintf(
-        value.stderr,
+        value.stderr(),
         "error: bad field (non-int) of bound var in constraint (%s)\n",
         text,
     );

@@ -93,8 +93,8 @@ fn cwe468_report() void {
         emit(here);
     }
     if (abi.no_display != 0 and count > 0) {
-        _ = abi.fprintf(abi.stderr, "cwe_468: %d warnings: ", count);
-        _ = abi.fprintf(abi.stderr, "risky cast using pointer arithmetic\n");
+        _ = abi.fprintf(abi.stderr(), "cwe_468: %d warnings: ", count);
+        _ = abi.fprintf(abi.stderr(), "risky cast using pointer arithmetic\n");
     }
     report.close_json(opened);
 }

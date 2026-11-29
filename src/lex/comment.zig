@@ -61,7 +61,7 @@ pub fn scan_line(cid: c_int, marker: []const u8) void {
         } else if (!truncated_warning_given) {
             truncated_warning_given = true;
             engine.report(
-                engine.stderr,
+                engine.stderr(),
                 "warning: truncating comment longer than {d} chars\n",
                 .{engine.text_max},
             );

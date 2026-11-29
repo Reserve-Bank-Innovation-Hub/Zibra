@@ -19,11 +19,11 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const token = @import("zibra_checkers").token;
+const c_stdio = @import("zibra_compat").stdio;
 
 extern fn printf(format: [*c]const u8, ...) c_int;
 extern fn fprintf(stream: ?*anyopaque, format: [*c]const u8, ...) c_int;
 extern fn exit(status: c_int) noreturn;
-extern var stderr: ?*anyopaque;
 /// `-n`/`-nocpp`: the flag the tool needs.
 extern var no_cpp: c_int;
 
@@ -40,7 +40,7 @@ var code_seen: c_int = 0;
 pub fn run() void {
     assert(escape_chars.len == 16);
     if (no_cpp == 0) {
-        _ = fprintf(stderr, "usage: ./misra file.c*\n");
+        _ = fprintf(c_stdio.stderr(), "usage: ./misra file.c*\n");
         exit(1);
     }
     while (token.at()) |current| : (token.next()) {

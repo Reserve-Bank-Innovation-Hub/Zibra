@@ -255,12 +255,12 @@ fn cwe131_count() void {
         second += thr[index].b_cnt;
     }
     if (first > 0) {
-        _ = abi.fprintf(abi.stderr, "cwe_131: %d warnings: ", first);
-        _ = abi.fprintf(abi.stderr, "missing sizeof() in memory allocation?\n");
+        _ = abi.fprintf(abi.stderr(), "cwe_131: %d warnings: ", first);
+        _ = abi.fprintf(abi.stderr(), "missing sizeof() in memory allocation?\n");
     }
     if (second > 0) {
-        _ = abi.fprintf(abi.stderr, "cwe_131: %d warnings: ", second);
-        _ = abi.fprintf(abi.stderr, "potential out of bound array indexing\n");
+        _ = abi.fprintf(abi.stderr(), "cwe_131: %d warnings: ", second);
+        _ = abi.fprintf(abi.stderr(), "potential out of bound array indexing\n");
     }
 }
 

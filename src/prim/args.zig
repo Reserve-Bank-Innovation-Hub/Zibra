@@ -150,7 +150,7 @@ pub export fn check_args(arg_s: [*c]u8, arg_c_base: [*c]const u8) [*c]u8 {
         _ = abi.strcat(buffer, rest);
         if (flags != null) add_flags(buffer, n);
         if (abi.Nfiles == 0) {
-            _ = abi.fprintf(abi.stderr, "error: no $ARGS for '%s'\n", arg_s);
+            _ = abi.fprintf(abi.stderr(), "error: no $ARGS for '%s'\n", arg_s);
             return null;
         }
         add_files(buffer, n);

@@ -53,7 +53,7 @@ pub fn cobra_export(from: [*c]const engine.Prim, upto: [*c]const engine.Prim) vo
     var n: c_int = 0;
     var m: c_int = 0;
     var q: [*c]engine.Prim = @constCast(from);
-    const fd = if (engine.track_fd != null) engine.track_fd else engine.stdout;
+    const fd = if (engine.track_fd != null) engine.track_fd else engine.stdout();
     if (q == null) return;
 
     while (q != null and q.*.lnr == from.*.lnr) {

@@ -69,12 +69,12 @@ pub export fn get_field(p: [*c]Prim, q: Lextok, rv: [*c]Rtype) void {
         else => {
             rv.*.rtyp = context.STP;
             _ = externs.fprintf(
-                externs.stderr,
+                externs.stderr(),
                 "error: bad dot chain, saw type %d (%p)\n",
                 node.*.typ,
                 @as(?*anyopaque, @ptrCast(node.*.lft)),
             );
-            externs.show_error(externs.stderr, node.*.lnr);
+            externs.show_error(externs.stderr(), node.*.lnr);
         },
     }
     assert(rv.*.rtyp <= context.PRCD);
@@ -117,8 +117,8 @@ pub export fn dot_chain(p_in: [*c]Prim, q_in: Lextok, rv: [*c]Rtype, ix: c_int) 
                 context.NXT => if (p != null) p.*.nxt else p,
                 context.PRV => if (p != null) p.*.prv else p,
                 else => {
-                    _ = externs.fprintf(externs.stderr, "error: bad dot chain\n");
-                    externs.show_error(externs.stderr, q.*.lnr);
+                    _ = externs.fprintf(externs.stderr(), "error: bad dot chain\n");
+                    externs.show_error(externs.stderr(), q.*.lnr);
                     calls.unwind_stack(ix);
                     guard.stop(ix);
                     rv.*.rtyp = context.STP;
@@ -219,7 +219,7 @@ fn do_dot_chain(ref_p: [*c][*c]Prim, q_in: Lextok, rv: [*c]Rtype, ix: c_int) voi
     var p: [*c]Prim = n.*.pm;
     var q = q_in.*.rgt;
     if (q.*.rgt == null) {
-        _ = externs.fprintf(externs.stderr, "error: cannot happen: no field spec\n");
+        _ = externs.fprintf(externs.stderr(), "error: cannot happen: no field spec\n");
         rv.*.rtyp = context.STP;
         return;
     }
@@ -265,12 +265,13 @@ pub export fn do_assignment(
     const lhs = q.*.lft;
     const rhs = q.*.rgt;
     if (rhs == null) {
-        _ = externs.fprintf(externs.stderr, "line %d: error: missing rhs in assignment\n", q.*.lnr);
+        _ = externs.fprintf(externs.stderr(), "line %d: error: missing rhs in assignment\n",
+            q.*.lnr);
         rv.*.rtyp = context.STP;
         return;
     }
     if (lhs == null) {
-        _ = externs.fprintf(externs.stderr, "line %d: error: missing lhs in assignment", q.*.lnr);
+        _ = externs.fprintf(externs.stderr(), "line %d: error: missing lhs in assignment", q.*.lnr);
         rv.*.rtyp = context.STP;
         return;
     }
@@ -285,7 +286,7 @@ pub export fn do_assignment(
     }
     if (lhs.*.typ != '.' or (lhs.*.lft != null and lhs.*.rgt == null)) {
         _ = externs.printf("%d: bad lhs in assignment, expecting [name].[mark], saw: ", q.*.lnr);
-        debug.tok2txt(lhs, externs.stdout);
+        debug.tok2txt(lhs, externs.stdout());
         rv.*.rtyp = context.STP;
         return;
     }
@@ -314,18 +315,18 @@ fn assign_array(ref_p: [*c][*c]Prim, q: Lextok, rv: [*c]Rtype, ix: c_int) void {
     tmp.rtyp = context.STR;
     if (lhs.*.core != null) {
         _ = externs.fprintf(
-            externs.stderr,
+            externs.stderr(),
             "error: invalid assignment to %s[%s] ^ expr\n",
             lhs.*.lft.*.s,
             tmp.s,
         );
         rv.*.rtyp = context.STP;
-        externs.show_error(externs.stderr, q.*.lnr);
+        externs.show_error(externs.stderr(), q.*.lnr);
         return;
     }
     if (guard.verbose_level(ix) > 2) {
         _ = externs.fprintf(
-            externs.stderr,
+            externs.stderr(),
             "type %d val %f %s[%s]\n",
             rv.*.rtyp,
             @as(f64, rv.*.val),
@@ -364,13 +365,13 @@ fn assign_field(
     if (lhs.*.lft != null and lhs.*.lft.*.typ == context.NAME) {
         const vn = vars.get_var(ref_p, lhs.*.lft, rv, ix);
         if (vn == null) {
-            _ = externs.fprintf(externs.stderr, "error: no such variable\n");
+            _ = externs.fprintf(externs.stderr(), "error: no such variable\n");
             fail_bad(lhs.*.rgt, rv);
             return;
         }
         if (vn.*.rtyp != context.PTR) {
             _ = externs.fprintf(
-                externs.stderr,
+                externs.stderr(),
                 "error: wrong variable type of %s (saw %d, expecting token ref %d)\n",
                 vn.*.nm,
                 vn.*.rtyp,
@@ -388,8 +389,8 @@ fn assign_field(
 /// The C's shared `bad:` label: report on the node it reached and stop.
 fn fail_bad(qq: Lextok, rv: [*c]Rtype) void {
     assert(qq != null);
-    _ = externs.fprintf(externs.stderr, "error: bad dot chain on lhs of asgn\n");
-    externs.show_error(externs.stderr, qq.*.lnr);
+    _ = externs.fprintf(externs.stderr(), "error: bad dot chain on lhs of asgn\n");
+    externs.show_error(externs.stderr(), qq.*.lnr);
     rv.*.rtyp = context.STP;
 }
 
@@ -419,7 +420,7 @@ fn assign_chain(
             },
         };
         if (pp == null) {
-            _ = externs.fprintf(externs.stderr, "error: pp\n");
+            _ = externs.fprintf(externs.stderr(), "error: pp\n");
             fail_bad(qq, rv);
             return .handled;
         }
@@ -446,7 +447,7 @@ fn chain_type_ok(field: c_int, rv: [*c]Rtype) bool {
     assert(field > 0);
     switch (field) {
         context.FNM, context.TYP, context.TXT => if (rv.*.rtyp != context.STR) {
-            _ = externs.fprintf(externs.stderr, "error: type of rhs should be string\n");
+            _ = externs.fprintf(externs.stderr(), "error: type of rhs should be string\n");
             return false;
         },
         context.LNR,
@@ -457,11 +458,11 @@ fn chain_type_ok(field: c_int, rv: [*c]Rtype) bool {
         context.ROUND,
         context.BRACKET,
         => if (rv.*.rtyp != context.VAL) {
-            _ = externs.fprintf(externs.stderr, "error: type of rhs should be integer\n");
+            _ = externs.fprintf(externs.stderr(), "error: type of rhs should be integer\n");
             return false;
         },
         context.JMP, context.BOUND, context.NXT, context.PRV => if (rv.*.rtyp != context.PTR) {
-            _ = externs.fprintf(externs.stderr, "error: type of rhs should be token ref\n");
+            _ = externs.fprintf(externs.stderr(), "error: type of rhs should be token ref\n");
             return false;
         },
         else => {},
@@ -489,7 +490,7 @@ fn chain_store(pp: [*c]Prim, field: c_int, rv: [*c]Rtype) ?void {
         context.NXT => pp.*.nxt = rv.*.ptr,
         context.PRV => pp.*.prv = rv.*.ptr,
         else => {
-            _ = externs.fprintf(externs.stderr, "error: unexpected type %d\n", field);
+            _ = externs.fprintf(externs.stderr(), "error: unexpected type %d\n", field);
             return null;
         },
     }
@@ -546,16 +547,16 @@ fn assign_string_field(
             store_string(n.*.pm, lhs.*.rgt.*.typ, rv.*.s);
             return;
         }
-        _ = externs.fprintf(externs.stderr, "line %d: error: unexpected type '", lhs.*.lnr);
-        value.what_type(externs.stderr, rv.*.rtyp);
+        _ = externs.fprintf(externs.stderr(), "line %d: error: unexpected type '", lhs.*.lnr);
+        value.what_type(externs.stderr(), rv.*.rtyp);
         _ = externs.fprintf(
-            externs.stderr,
+            externs.stderr(),
             "' (%d) in assignment to '%s.%s'\n",
             rv.*.rtyp,
             lhs.*.lft.*.s,
             lhs.*.rgt.*.s,
         );
-        externs.show_error(externs.stderr, lhs.*.lnr);
+        externs.show_error(externs.stderr(), lhs.*.lnr);
     } else if (p != null) {
         store_string(p, lhs.*.rgt.*.typ, rv.*.s);
     }
@@ -592,14 +593,14 @@ fn assign_ref_field(
     program.eval_prog(ref_p, rhs, rv, ix);
     if (rv.*.rtyp != context.PTR) {
         _ = externs.fprintf(
-            externs.stderr,
+            externs.stderr(),
             "line %d: bad rhs in asgn (type %d), saw ",
             rhs.*.lnr,
             rv.*.rtyp,
         );
-        debug.tok2txt(rhs, externs.stderr);
+        debug.tok2txt(rhs, externs.stderr());
         rv.*.rtyp = context.STP;
-        externs.show_error(externs.stderr, rhs.*.lnr);
+        externs.show_error(externs.stderr(), rhs.*.lnr);
         return;
     }
     if (lhs.*.lft == null) {
@@ -611,13 +612,13 @@ fn assign_ref_field(
         if (n.*.rtyp == context.UNDEF) n.*.rtyp = context.PTR;
         if (n.*.rtyp != context.PTR or n.*.pm == null) {
             _ = externs.fprintf(
-                externs.stderr,
+                externs.stderr(),
                 "line %d: error: type error in assignment to %s '",
                 lhs.*.lnr,
                 n.*.nm,
             );
-            value.what_type(externs.stderr, n.*.rtyp);
-            _ = externs.fprintf(externs.stderr, "' in '%s.%s'\n", lhs.*.lft.*.s, lhs.*.rgt.*.s);
+            value.what_type(externs.stderr(), n.*.rtyp);
+            _ = externs.fprintf(externs.stderr(), "' in '%s.%s'\n", lhs.*.lft.*.s, lhs.*.rgt.*.s);
             rv.*.rtyp = context.STP;
             return;
         }
@@ -643,9 +644,9 @@ fn assign_scalar_field(
     assert(q.*.lft != null);
     const lhs = q.*.lft;
     if (!is_scalar_field(lhs.*.rgt.*.typ)) {
-        _ = externs.fprintf(externs.stderr, "line %d: error: bad lhs in asgn, saw: .", lhs.*.lnr);
-        debug.tok2txt(lhs.*.rgt, externs.stderr);
-        externs.show_error(externs.stderr, lhs.*.lnr);
+        _ = externs.fprintf(externs.stderr(), "line %d: error: bad lhs in asgn, saw: .", lhs.*.lnr);
+        debug.tok2txt(lhs.*.rgt, externs.stderr());
+        externs.show_error(externs.stderr(), lhs.*.lnr);
         rv.*.rtyp = context.STP;
         return;
     }
@@ -728,13 +729,13 @@ fn store_variable(n: [*c]Var_nm, lhs: Lextok, rv: [*c]Rtype, tmp: Rtype) void {
     assert(lhs.*.rgt != null);
     if (n.*.rtyp != context.VAL) {
         _ = externs.fprintf(
-            externs.stderr,
+            externs.stderr(),
             "line %d: error: type error in assignment to %s '",
             lhs.*.lnr,
             n.*.nm,
         );
-        value.what_type(externs.stderr, tmp.rtyp);
-        _ = externs.fprintf(externs.stderr, "' in '%s.%s'\n", lhs.*.lft.*.s, lhs.*.rgt.*.s);
+        value.what_type(externs.stderr(), tmp.rtyp);
+        _ = externs.fprintf(externs.stderr(), "' in '%s.%s'\n", lhs.*.lft.*.s, lhs.*.rgt.*.s);
         rv.*.rtyp = context.STP;
         return;
     }
@@ -742,7 +743,7 @@ fn store_variable(n: [*c]Var_nm, lhs: Lextok, rv: [*c]Rtype, tmp: Rtype) void {
         context.VAL => n.*.v = rv.*.val,
         context.STP, context.PRCD => {},
         else => {
-            _ = externs.fprintf(externs.stderr, "cannot happen, unknown type in assignment\n");
+            _ = externs.fprintf(externs.stderr(), "cannot happen, unknown type in assignment\n");
             rv.*.rtyp = context.STP;
         },
     }

@@ -22,7 +22,7 @@ fn suppressed(m: [*c]abi.Match) bool {
     if (abi.matches_suppress(primp(m.*.from), m.*.msg) == 0) return false;
     if (abi.verbose != 0) {
         _ = abi.fprintf(
-            abi.stderr,
+            abi.stderr(),
             "warning suppressed: %s:%d\n",
             m.*.from.?.*.fnm,
             m.*.from.?.*.lnr,
@@ -48,11 +48,11 @@ fn emit_tagged(curset: [*c]abi.Named, m: [*c]abi.Match, r: c_int, fd: [*c]abi.FI
 /// The C's `pattern_matched`.
 pub fn pattern_matched(curset: [*c]abi.Named, which: c_int, N: c_int, M: c_int) void {
     assert(curset == null or @intFromPtr(curset) != 0);
-    const fd = if (abi.track_fd != null) abi.track_fd else abi.stdout;
+    const fd = if (abi.track_fd != null) abi.track_fd else abi.stdout();
     assert(fd != null);
     if (abi.verbose != 0) {
         _ = abi.fprintf(
-            abi.stderr,
+            abi.stderr(),
             "genmatch>%s\n",
             if (curset != null) curset.*.nm else abi.cstr("??"),
         );
@@ -106,7 +106,7 @@ pub fn pattern_matched(curset: [*c]abi.Named, which: c_int, N: c_int, M: c_int) 
 
 /// The C's `pattern_full`: report the marked token ranges.
 pub fn pattern_full(which: c_int, N: c_int, M: c_int) void {
-    const fd = if (abi.track_fd != null) abi.track_fd else abi.stdout;
+    const fd = if (abi.track_fd != null) abi.track_fd else abi.stdout();
     assert(fd != null);
     assert(@sizeOf([*c]abi.FILE) == @sizeOf(usize));
     var r: c_int = 0;

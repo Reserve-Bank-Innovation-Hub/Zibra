@@ -22,12 +22,12 @@ const std = @import("std");
 const assert = std.debug.assert;
 const token = @import("zibra_checkers").token;
 const state = @import("state.zig");
+const c_stdio = @import("zibra_compat").stdio;
 
 extern fn printf(format: [*c]const u8, ...) c_int;
 extern fn fprintf(stream: ?*anyopaque, format: [*c]const u8, ...) c_int;
 extern fn exit(status: c_int) noreturn;
 extern var verbose: c_int;
-extern var stderr: ?*anyopaque;
 /// The C's `Detail` output files; only `--Patches --Detail` opens them.
 pub var patch_a: ?*anyopaque = null;
 pub var patch_b: ?*anyopaque = null;
@@ -317,8 +317,8 @@ var last_q: ?*token.Prim = null;
 /// `report_matches`: pass 3, one finding per marked end token.
 pub fn report_matches() void {
     assert(state.min_length > 0);
-    assert(stderr != null);
-    if (verbose != 0) _ = fprintf(stderr, "Step 3\n");
+    assert(c_stdio.stderr() != null);
+    if (verbose != 0) _ = fprintf(c_stdio.stderr(), "Step 3\n");
     token.cur = token.prim;
     while (token.step()) {
         const end = token.at() orelse token.die_like_c();

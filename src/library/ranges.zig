@@ -666,7 +666,7 @@ pub export fn prog_range(arg: ?*anyopaque) callconv(.c) ?*anyopaque {
     range.param = count;
     if (prim.verbose > 1) {
         _ = abi.printf("cpu%d\n", range.seq);
-        _ = abi.fflush(abi.stdout);
+        _ = abi.fflush(abi.stdout());
     }
     wrap_stats();
     list_stats();

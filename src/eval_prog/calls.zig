@@ -77,7 +77,7 @@ pub export fn cpush(
     }
     if (context.Cdepth[@intCast(ix)] >= @as(c_int, @intCast(context.max_call_stack))) {
         _ = externs.fprintf(
-            externs.stderr,
+            externs.stderr(),
             "error: max stackdepth of %d exceeded\n",
             @as(c_int, @intCast(context.max_call_stack)),
         );
@@ -124,7 +124,7 @@ pub export fn cpop(s: [*c]const u8, ix: c_int) Lextok {
         return frame.*.ra;
     }
     _ = externs.fprintf(
-        externs.stderr,
+        externs.stderr(),
         "error(%d): cannot happen: POP %s fails\n",
         ix,
         @as([*c]const u8, if (s != null) s else ""),
@@ -170,12 +170,12 @@ pub export fn bad_param_counts(
     externs.unlock_print(ix);
     if (na != nf) {
         _ = externs.fprintf(
-            externs.stderr,
+            externs.stderr(),
             "error: too %s parameters in fct call of %s()\n",
             if (na > nf) @as([*c]const u8, "many") else @as([*c]const u8, "few"),
             s,
         );
-        externs.show_error(externs.stderr, actuals.*.lnr);
+        externs.show_error(externs.stderr(), actuals.*.lnr);
     }
     return @intFromBool(na != nf);
 }

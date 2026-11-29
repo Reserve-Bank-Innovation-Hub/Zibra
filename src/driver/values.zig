@@ -47,14 +47,14 @@ pub fn value_c(options: *Options, cursor: *Cursor) Outcome {
     if (parse.has_prefix(argument, "-cpp", 4)) {
         options.no_cpp = false;
         if (argument[4] == '=' and abi.strlen(argument) > 6) {
-            _ = abi.fprintf(abi.stderr, "setting preprocessor to '%s'\n", argument + 5);
+            _ = abi.fprintf(abi.stderr(), "setting preprocessor to '%s'\n", argument + 5);
             options.cpp = argument + 5;
         }
         return .next;
     }
     if (parse.is_word(argument, "-comments")) {
         if (options.verbose != 0) {
-            _ = abi.fprintf(abi.stderr, "warning: -comments is decprecated (ignored)\n");
+            _ = abi.fprintf(abi.stderr(), "warning: -comments is decprecated (ignored)\n");
         }
         return .next;
     }
@@ -146,7 +146,7 @@ pub fn value_cores(options: *Options, cursor: *const Cursor) Outcome {
 pub fn nthreads(text: [*c]const u8) void {
     assert(text != null);
     if (text[0] < '0' or text[0] > '9') {
-        _ = abi.fprintf(abi.stderr, "error: usage -N[0-9]+\n");
+        _ = abi.fprintf(abi.stderr(), "error: usage -N[0-9]+\n");
         abi.exit(1);
     }
     set_thread_count(abi.atoi(text));
@@ -158,7 +158,7 @@ pub fn set_thread_count(count: c_int) void {
     assert(abi.N_max > 0);
     assert(abi.Preproc != null);
     if (count < 1) {
-        _ = abi.fprintf(abi.stderr, "error: the number of cores must be positive\n");
+        _ = abi.fprintf(abi.stderr(), "error: the number of cores must be positive\n");
         return;
     }
     abi.Ncore = count;
@@ -216,7 +216,7 @@ pub fn value_r(options: *Options, cursor: *Cursor) Outcome {
     // A value that starts with `-` is another option; the C rejects it here.
     if (cursor.argv[2][0] == '-') return .{ .usage = argument };
     if (abi.strchr(cursor.argv[2], ';') != null) {
-        _ = abi.fprintf(abi.stderr, "error: invalid argument to -recursive\n");
+        _ = abi.fprintf(abi.stderr(), "error: invalid argument to -recursive\n");
     } else {
         options.recursive = cursor.argv[2];
     }
@@ -295,7 +295,7 @@ pub fn value_v(options: *Options, cursor: *Cursor) Outcome {
     assert(@intFromPtr(options) != 0);
     const argument = cursor.option();
     if (parse.is_word(argument, "-version")) {
-        _ = abi.fprintf(abi.stderr, "%s\n", usage_screen.version);
+        _ = abi.fprintf(abi.stderr(), "%s\n", usage_screen.version);
         return .{ .exit = 0 };
     }
     if (parse.is_word(argument, "-var")) {

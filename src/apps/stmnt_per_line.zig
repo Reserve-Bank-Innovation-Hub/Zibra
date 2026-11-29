@@ -42,12 +42,9 @@ extern fn fopen(path: [*c]const u8, mode: [*c]const u8) ?*anyopaque;
 extern fn fgets(buffer: [*c]u8, size: c_int, stream: ?*anyopaque) [*c]u8;
 extern fn fclose(stream: ?*anyopaque) c_int;
 extern fn printf(format: [*c]const u8, ...) c_int;
-extern fn __assert_fail(
-    expr: [*c]const u8,
-    file: [*c]const u8,
-    line: c_uint, //
-    function: [*c]const u8,
-) noreturn;
+/// The C library's assertion exit, spelled by the compat seam: `__assert_fail`
+/// on ELF, `__assert_rtn` on Darwin, the UCRT's own line on Windows.
+const c_assert_fail = @import("zibra_compat").assert_fail;
 
 /// The process entry: one histogram over every readable argument.
 pub fn main(init: std.process.Init.Minimal) !void {
@@ -103,7 +100,7 @@ fn record(count: usize, path: [*c]const u8, line: c_int) void {
     assert(line >= 1);
     if (count >= buckets) {
         // The C's assert, with its own expression, file, line and function.
-        __assert_fail("cnt < NRMAX", "reference/upstream/src_app/stmnt_per_line.c", 37, "main");
+        c_assert_fail("cnt < NRMAX", "reference/upstream/src_app/stmnt_per_line.c", 37, "main");
     }
     const slot: usize = count;
     assert(slot < buckets);

@@ -13,6 +13,7 @@
 //! copied string is shorter than the 512-byte field buffer.
 
 const std = @import("std");
+const c_stdio = @import("zibra_compat").stdio;
 const assert = std.debug.assert;
 
 /// A field buffer's capacity in the C (`char fnm[512]`, `Type[512]`,
@@ -89,8 +90,8 @@ pub fn new_named_set(name: [*:0]const u8) u32 {
     var index = list;
     while (index != none) : (index = sets[index].next) {
         if (equal(sets[index].nm, name)) {
-            _ = fprintf(stderr, "warning: set name %s already exists\n", sets[index].nm);
-            _ = fprintf(stderr, "         this new copy hides the earlier one\n");
+            _ = fprintf(c_stdio.stderr(), "warning: set name %s already exists\n", sets[index].nm);
+            _ = fprintf(c_stdio.stderr(), "         this new copy hides the earlier one\n");
             break;
         }
     }
@@ -180,4 +181,3 @@ fn copy(text: [*:0]const u8) [*:0]const u8 {
 }
 
 extern fn fprintf(stream: ?*anyopaque, format: [*c]const u8, ...) c_int;
-extern var stderr: ?*anyopaque;

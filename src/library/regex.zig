@@ -200,7 +200,7 @@ pub export fn set_regex(s: [*c]u8) callconv(.c) void {
     assert(abi.max_re > 0);
     if (state.re_set[0] != 0) {
         _ = abi.fprintf(
-            abi.stderr,
+            abi.stderr(),
             "error: too many regular expressions in eval (%s)\n",
             s,
         );
@@ -226,7 +226,7 @@ pub export fn reproduce(seq: c_int, s: [*c]const u8) callconv(.c) void {
     assert(q != null);
     const stop = if (q.*.bound != null and q.*.bound.?.seq > q.*.seq) q.*.bound else q.*.jmp;
     const span: c_int = abi.atoi(s) + 1;
-    const fd: [*c]abi.FILE = if (track_fd != null) track_fd else abi.stdout;
+    const fd: [*c]abi.FILE = if (track_fd != null) track_fd else abi.stdout();
     if (stop == q.*.bound) {
         _ = abi.strcpy(@ptrCast(&span_tag), "-");
     } else {

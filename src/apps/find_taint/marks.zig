@@ -150,7 +150,7 @@ pub fn issue_warning(q_in: ?*const Prim, a: c_int, b: c_int, cid: c_int) void {
             _ = engine.printf("=== Potentially dangerous assignments:\n");
             state.banner = 1;
         }
-        add_markings(engine.stdout, q, a, b);
+        add_markings(engine.stdout(), q, a, b);
         return;
     }
     _ = engine.sprintf(&engine.json_msg, "potentially dangerous asgn in call to '%s'", current.txt);
@@ -174,7 +174,7 @@ pub fn show_bindings(tag: [*c]const u8, a: ?*const Prim, b: ?*const Prim, cid: c
     engine.do_lock(cid, 12);
     if (a) |left| {
         _ = engine.fprintf(
-            engine.stderr,
+            engine.stderr(),
             "Bind <%s>\t%s:%d: %s (%d)\tto ",
             tag,
             left.fnm,
@@ -184,17 +184,17 @@ pub fn show_bindings(tag: [*c]const u8, a: ?*const Prim, b: ?*const Prim, cid: c
         );
     }
     if (b) |right| {
-        _ = engine.fprintf(engine.stderr, "%s:%d: %s ::", right.fnm, right.lnr, right.txt);
-        what_mark(engine.stderr, " ", @bitCast(right.mark));
-        _ = engine.fprintf(engine.stderr, "\n");
+        _ = engine.fprintf(engine.stderr(), "%s:%d: %s ::", right.fnm, right.lnr, right.txt);
+        what_mark(engine.stderr(), " ", @bitCast(right.mark));
+        _ = engine.fprintf(engine.stderr(), "\n");
     } else {
-        _ = engine.fprintf(engine.stderr, "--\n");
+        _ = engine.fprintf(engine.stderr(), "--\n");
     }
     if (a) |left| {
         if (left.bound) |bound| {
             if (bound != b) {
                 _ = engine.fprintf(
-                    engine.stderr,
+                    engine.stderr(),
                     "\t\t[already bound to %s:%d: %s]\n",
                     bound.fnm,
                     bound.lnr,
@@ -246,7 +246,7 @@ pub fn error_overflow() void {
     assert(record_max == 4096);
     const current = token.at() orelse token.die_like_c();
     _ = engine.fprintf(
-        engine.stderr,
+        engine.stderr(),
         "%s:%d: find_taint: internal error, nbuf too small\n",
         current.fnm,
         current.lnr,

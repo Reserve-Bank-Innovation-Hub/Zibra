@@ -241,7 +241,7 @@ pub export fn set_multi() void {
 fn c_assert_fail() noreturn {
     assert(@sizeOf(c_uint) == 4);
     assert(@sizeOf(usize) == 8);
-    __assert_fail(
+    compat_assert_fail(
         "i == Ncore-1",
         "reference/upstream/src_app/c_util.c",
         218,
@@ -249,12 +249,9 @@ fn c_assert_fail() noreturn {
     );
 }
 
-extern fn __assert_fail(
-    expression: [*c]const u8,
-    file: [*c]const u8,
-    line: c_uint, //
-    function: [*c]const u8,
-) noreturn;
+/// The C library's assertion exit, spelled by the compat seam: `__assert_fail`
+/// on ELF, `__assert_rtn` on Darwin, the UCRT's own line on Windows.
+const compat_assert_fail = @import("zibra_compat").assert_fail;
 
 /// One window record, with the C's heap caller id for its shape.
 fn new_range(caller: c_int) *engine.TokRange {

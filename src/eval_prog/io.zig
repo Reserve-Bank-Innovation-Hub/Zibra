@@ -36,13 +36,13 @@ pub fn io(d: *program.Driver) bool {
         context.CLOSE => close(d),
         context.UNLINK => {
             if (q.*.lft == null) {
-                _ = externs.fprintf(externs.stderr, "error: arg to 'unlink' missing\n");
+                _ = externs.fprintf(externs.stderr(), "error: arg to 'unlink' missing\n");
                 statements.fail(d);
                 return true;
             }
             program.eval_prog(d.ref_p, q.*.lft, d.rv, d.ix);
             if (d.rv.*.rtyp != context.STR) {
-                _ = externs.fprintf(externs.stderr, "error: arg to 'unlink' must be a string\n");
+                _ = externs.fprintf(externs.stderr(), "error: arg to 'unlink' must be a string\n");
                 statements.fail(d);
                 return true;
             }
@@ -51,20 +51,20 @@ pub fn io(d: *program.Driver) bool {
         },
         context.EXEC => {
             if (q.*.lft == null) {
-                _ = externs.fprintf(externs.stderr, "error: arg to 'exec' missing\n");
+                _ = externs.fprintf(externs.stderr(), "error: arg to 'exec' missing\n");
                 statements.fail(d);
                 return true;
             }
             program.eval_prog(d.ref_p, q.*.lft, d.rv, d.ix);
             if (d.rv.*.rtyp != context.STR) {
-                _ = externs.fprintf(externs.stderr, "error: arg to 'exec' must be a string\n");
+                _ = externs.fprintf(externs.stderr(), "error: arg to 'exec' must be a string\n");
                 statements.fail(d);
                 return true;
             }
             d.rv.*.rtyp = context.VAL;
             d.rv.*.val = @floatFromInt(externs.system(d.rv.*.s));
             if (d.rv.*.val < 0) {
-                _ = externs.fprintf(externs.stderr, "error: exec '%s' failed\n", d.rv.*.s);
+                _ = externs.fprintf(externs.stderr(), "error: exec '%s' failed\n", d.rv.*.s);
                 statements.fail(d);
                 return true;
             }
@@ -80,7 +80,7 @@ fn open(d: *program.Driver) void {
     assert(d.q != null);
     const q = d.q;
     if (q.*.lft == null or q.*.rgt == null) {
-        _ = externs.fprintf(externs.stderr, "error: missing arg to open\n");
+        _ = externs.fprintf(externs.stderr(), "error: missing arg to open\n");
         statements.fail(d);
         return;
     }
@@ -88,7 +88,7 @@ fn open(d: *program.Driver) void {
     if (q.*.rgt.*.typ != context.STRING) {
         program.eval_prog(d.ref_p, q.*.rgt, d.rv, d.ix);
         if (d.rv.*.rtyp != context.STR) {
-            _ = externs.fprintf(externs.stderr, "error: args to 'open' should be strings\n");
+            _ = externs.fprintf(externs.stderr(), "error: args to 'open' should be strings\n");
             statements.fail(d);
             return;
         }
@@ -106,7 +106,7 @@ fn open(d: *program.Driver) void {
     d.rv.*.rtyp = context.PTR;
     d.rv.*.ptr = @ptrCast(@alignCast(externs.fopen(name, mode)));
     if (d.rv.*.ptr == null) {
-        _ = externs.fprintf(externs.stderr, "error: 'open %s %s' failed\n", name, mode);
+        _ = externs.fprintf(externs.stderr(), "error: 'open %s %s' failed\n", name, mode);
         statements.fail(d);
     }
 }
@@ -121,7 +121,7 @@ fn close(d: *program.Driver) void {
     assert(d.q != null);
     const q = d.q;
     if (q.*.rgt == null or q.*.rgt.*.typ != context.NAME) {
-        _ = externs.fprintf(externs.stderr, "error: arg to 'close' must be a varname\n");
+        _ = externs.fprintf(externs.stderr(), "error: arg to 'close' must be a varname\n");
         statements.fail(d);
         return;
     }
@@ -130,7 +130,7 @@ fn close(d: *program.Driver) void {
     d.rv.*.rtyp = context.VAL;
     d.rv.*.val = @floatFromInt(externs.fclose(@ptrCast(vn.*.pm)));
     if (d.rv.*.val != 0) {
-        _ = externs.fprintf(externs.stderr, "error: close %s failed\n", q.*.rgt.*.s);
+        _ = externs.fprintf(externs.stderr(), "error: close %s failed\n", q.*.rgt.*.s);
         statements.fail(d);
     }
 }
@@ -140,13 +140,13 @@ fn puts(d: *program.Driver) void {
     const q = d.q;
     const ix = d.ix;
     if (q.*.rgt == null or q.*.lft == null or q.*.rgt.*.typ != context.NAME) {
-        _ = externs.fprintf(externs.stderr, "error: bad syntax 'puts' command\n");
+        _ = externs.fprintf(externs.stderr(), "error: bad syntax 'puts' command\n");
         statements.fail(d);
         return;
     }
     const vn = vars.get_var(d.ref_p, q.*.rgt, d.rv, ix);
     if (vn == null or vn.*.rtyp != context.PTR) {
-        _ = externs.fprintf(externs.stderr, "error: puts bad file descriptor\n");
+        _ = externs.fprintf(externs.stderr(), "error: puts bad file descriptor\n");
         statements.fail(d);
         return;
     }
@@ -178,7 +178,7 @@ fn gets(d: *program.Driver) void {
     if (q.*.rgt == null or q.*.lft == null or q.*.rgt.*.typ != context.NAME or
         q.*.lft.*.typ != context.NAME)
     {
-        _ = externs.fprintf(externs.stderr, "error: bad syntax 'gets' command\n");
+        _ = externs.fprintf(externs.stderr(), "error: bad syntax 'gets' command\n");
         statements.fail(d);
         return;
     }

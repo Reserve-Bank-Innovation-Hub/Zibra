@@ -56,11 +56,11 @@ pub export fn set_var(q: Lextok, rv: [*c]Rtype, ix: c_int) void {
     if (n.*.rtyp != rv.*.rtyp) {
         if (guard.verbose_level(ix) > 1) {
             guard.warn("\nline %d: warning: type coercion '%s'", .{ q.*.lnr, q.*.s });
-            _ = externs.fprintf(externs.stderr, " from ");
-            value.what_type(externs.stderr, n.*.rtyp);
-            _ = externs.fprintf(externs.stderr, " to ");
-            value.what_type(externs.stderr, rv.*.rtyp);
-            _ = externs.fprintf(externs.stderr, "\n");
+            _ = externs.fprintf(externs.stderr(), " from ");
+            value.what_type(externs.stderr(), n.*.rtyp);
+            _ = externs.fprintf(externs.stderr(), " to ");
+            value.what_type(externs.stderr(), rv.*.rtyp);
+            _ = externs.fprintf(externs.stderr(), "\n");
         }
         n.*.rtyp = rv.*.rtyp;
     }
@@ -80,11 +80,12 @@ pub export fn set_var(q: Lextok, rv: [*c]Rtype, ix: c_int) void {
         }
         return;
     }
-    _ = externs.fprintf(externs.stderr, "line %d: error: variable '%s' has type '", q.*.lnr, q.*.s);
-    value.what_type(externs.stderr, n.*.rtyp);
-    _ = externs.fprintf(externs.stderr, "' not '");
-    value.what_type(externs.stderr, rv.*.rtyp);
-    _ = externs.fprintf(externs.stderr, "'\n");
+    _ = externs.fprintf(externs.stderr(), "line %d: error: variable '%s' has type '", q.*.lnr,
+        q.*.s);
+    value.what_type(externs.stderr(), n.*.rtyp);
+    _ = externs.fprintf(externs.stderr(), "' not '");
+    value.what_type(externs.stderr(), rv.*.rtyp);
+    _ = externs.fprintf(externs.stderr(), "'\n");
     guard.stop(ix);
     rv.*.rtyp = context.STP;
 }
@@ -136,10 +137,10 @@ pub export fn get_var(ref_p: [*c][*c]Prim, q_in: Lextok, rv: [*c]Rtype, ix: c_in
             q = q.*.lft;
             continue;
         }
-        if (externs.Ncore > 1) _ = externs.fprintf(externs.stderr, "(%d) ", ix);
+        if (externs.Ncore > 1) _ = externs.fprintf(externs.stderr(), "(%d) ", ix);
         guard.warn("line %d: unexpected variable type %d, in ", .{ q.*.lnr, q.*.typ });
-        @import("debug.zig").tok2txt(q, externs.stderr);
-        externs.show_error(externs.stderr, q.*.lnr);
+        @import("debug.zig").tok2txt(q, externs.stderr());
+        externs.show_error(externs.stderr(), q.*.lnr);
         rv.*.rtyp = context.STP;
         guard.stop(ix);
         return n;
@@ -159,16 +160,16 @@ pub fn map_var(ref_p: [*c][*c]Prim, name: Lextok, expr: Lextok, ix: c_int) void 
     context.Cdepth[@intCast(ix)] += 1;
     if (expr.*.typ == context.NAME and externs.is_aname(expr.*.s, ix) != 0) {
         _ = externs.fprintf(
-            externs.stderr,
+            externs.stderr(),
             "error: the basename of an associative array (%s) cannot be passed as a parameter\n",
             expr.*.s,
         );
-        externs.show_error(externs.stderr, expr.*.lnr);
+        externs.show_error(externs.stderr(), expr.*.lnr);
     }
     const n = parse_vars.mk_var(name.*.s, @bitCast(tmp.rtyp), ix);
     if (n.*.cdepth == 0) {
         _ = externs.fprintf(
-            externs.stderr,
+            externs.stderr(),
             "error: parameter name '%s' clashes with a global variable named '%s'\n",
             n.*.nm,
             n.*.nm,
@@ -180,7 +181,7 @@ pub fn map_var(ref_p: [*c][*c]Prim, name: Lextok, expr: Lextok, ix: c_int) void 
             context.Cdepth[@intCast(ix)],
             name.*.s,
         );
-        value.what_type(externs.stdout, tmp.rtyp);
+        value.what_type(externs.stdout(), tmp.rtyp);
         _ = externs.printf(": ");
     }
     switch (tmp.rtyp) {
@@ -221,9 +222,9 @@ pub export fn set_actuals(
     const actual = actual_in;
     if (formal == null or actual == null) {
         if (formal != null) {
-            _ = externs.fprintf(externs.stderr, "error: %s(): missing parameter(s)\n", fnm);
+            _ = externs.fprintf(externs.stderr(), "error: %s(): missing parameter(s)\n", fnm);
         } else if (actual != null) {
-            _ = externs.fprintf(externs.stderr, "error: %s(): too many parameters\n", fnm);
+            _ = externs.fprintf(externs.stderr(), "error: %s(): too many parameters\n", fnm);
         }
         return;
     }
@@ -265,8 +266,9 @@ fn set_actual_tail(
         if (actual.*.rgt != null) {
             map_var(ref_p, formal.*.rgt, actual.*.rgt, ix);
         } else {
-            _ = externs.fprintf(externs.stderr, "error: actual parameter for %s() missing\n", fnm);
-            externs.show_error(externs.stderr, formal.*.rgt.*.lnr);
+            _ = externs.fprintf(externs.stderr(), "error: actual parameter for %s() missing\n",
+                fnm);
+            externs.show_error(externs.stderr(), formal.*.rgt.*.lnr);
             guard.stop(ix);
         }
     } else {
@@ -283,7 +285,8 @@ pub export fn new_scalar(s: [*c]u8, ix: c_int) void {
         if (externs.verbose != 0) _ = externs.printf("global scalar %s\n", s);
         g.*.cdepth = 0;
     } else {
-        _ = externs.fprintf(externs.stderr, "error: global decl of %s failed, cpu %d\n", s, ix);
+        _ = externs.fprintf(externs.stderr(), "error: global decl of %s failed, cpu %d\n",
+            s, ix);
     }
 }
 
@@ -343,7 +346,7 @@ pub export fn bad_ref(
     assert(rv != null);
     assert(from != null);
     if (n == null) {
-        _ = externs.fprintf(externs.stderr, "error: '%s' not found\n", from.*.s);
+        _ = externs.fprintf(externs.stderr(), "error: '%s' not found\n", from.*.s);
     } else if (rv.*.rtyp != context.PTR) {
         guard.warn("error: '%s' bad token ref, type %d\n", .{ from.*.s, rv.*.rtyp });
     }
@@ -354,13 +357,13 @@ pub export fn handle_arg(ref_p: [*c][*c]Prim, from: Lextok, rv: [*c]Rtype, ix: c
     assert(rv != null);
     assert(ix >= 0);
     if (from == null) {
-        _ = externs.fprintf(externs.stderr, "error: add/del_pattern (internal error)\n");
+        _ = externs.fprintf(externs.stderr(), "error: add/del_pattern (internal error)\n");
         return null;
     }
     if (from.*.typ != context.NAME) {
         program.eval_prog(ref_p, from, rv, ix);
         if (rv.*.rtyp == context.PTR) return rv.*.ptr;
-        _ = externs.fprintf(externs.stderr, "error: bad add/del_pattern call\n");
+        _ = externs.fprintf(externs.stderr(), "error: bad add/del_pattern call\n");
         return null;
     }
     const n = get_var(ref_p, from, rv, ix);

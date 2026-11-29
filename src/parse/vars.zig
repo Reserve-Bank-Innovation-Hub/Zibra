@@ -15,6 +15,7 @@ const assert = std.debug.assert;
 const context = @import("context.zig");
 const c = context;
 const blocks = @import("blocks.zig");
+const c_stdio = @import("zibra_compat").stdio;
 
 pub const Var_nm = c.Var_nm;
 pub const Prim = c.Prim;
@@ -25,7 +26,6 @@ pub const ISVAR: c_int = -7;
 
 extern var Ncore: c_int;
 extern var verbose: c_int;
-extern var stderr: ?*anyopaque;
 extern fn emalloc(size: usize, caller: c_int) ?*anyopaque;
 extern fn hmalloc(size: usize, ix: c_int, caller: c_int) ?*anyopaque;
 extern fn printf(format: [*c]const u8, ...) c_int;

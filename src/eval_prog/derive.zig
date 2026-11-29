@@ -75,7 +75,7 @@ pub fn convert2string(ref_p: [*c][*c]Prim, q: Lextok, rv: [*c]Rtype, ix: c_int) 
         },
         else => {
             _ = externs.fprintf(
-                externs.stderr,
+                externs.stderr(),
                 "line %d: error: unexpected type of index (%d)\n",
                 q.*.lnr,
                 rv.*.rtyp,

@@ -103,15 +103,15 @@ fn trace_verbose(driver: *const Driver) void {
     if (guard.verbose_level(driver.ix) <= 2) return;
     externs.lock_other(driver.ix);
     _ = externs.fprintf(
-        externs.stderr,
+        externs.stderr(),
         "%d: [seq %d ln %d] EVAL_PROG typ %3d ",
         driver.ix,
         driver.p.*.seq,
         driver.p.*.lnr,
         driver.q.*.typ,
     );
-    debug.tok2txt(driver.q, externs.stdout);
-    _ = externs.fflush(externs.stdout);
+    debug.tok2txt(driver.q, externs.stdout());
+    _ = externs.fflush(externs.stdout());
     externs.unlock_other(driver.ix);
 }
 
@@ -130,7 +130,7 @@ fn trace_debug(driver: *const Driver) void {
         driver.p.*.typ,
         driver.p.*.txt,
     );
-    debug.tok2txt(driver.q, externs.stdout);
+    debug.tok2txt(driver.q, externs.stdout());
 }
 
 /// The C's `next:` block: the only exit of the machine.
@@ -189,7 +189,7 @@ fn chains(decision: statements.Chain) bool {
 fn trace_end(driver: *const Driver) void {
     value.doindent();
     _ = externs.printf("--end eval_prog rv: '");
-    value.what_type(externs.stdout, driver.rv.*.rtyp);
+    value.what_type(externs.stdout(), driver.rv.*.rtyp);
     _ = externs.printf(
         "' val %f --> str: %s\n",
         @as(f64, driver.rv.*.val),

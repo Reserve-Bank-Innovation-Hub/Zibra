@@ -159,7 +159,7 @@ fn bound_leaf(q: [*c]const Prim, node: [*c]const Lextok, ix: c_int) c_int {
     else
         @as([*c]u8, @constCast(""));
     _ = value.fprintf(
-        value.stderr,
+        value.stderr(),
         "%s:%d (%s) invalid use of ':', expect int, saw string (%s %s)\n",
         value.cstr(q.*.fnm),
         q.*.lnr,
@@ -241,7 +241,7 @@ fn enter(
             return push_frame(stack, node, .left_operand, 0, node.*.lft);
         },
         else => {
-            _ = value.fprintf(value.stderr, "expr: unknown type %d\n", node.*.typ);
+            _ = value.fprintf(value.stderr(), "expr: unknown type %d\n", node.*.typ);
             acc.* = 0;
             return null;
         },
@@ -297,9 +297,9 @@ fn zero_divisor(node: [*c]const Lextok) c_int {
     assert(node != null);
     assert(node.*.typ == '/' or node.*.typ == '%');
     if (node.*.typ == '/') {
-        _ = value.fprintf(value.stderr, "error: divsion by zero\n");
+        _ = value.fprintf(value.stderr(), "error: divsion by zero\n");
     } else {
-        _ = value.fprintf(value.stderr, "error: modulo of zero\n");
+        _ = value.fprintf(value.stderr(), "error: modulo of zero\n");
     }
     return 0;
 }

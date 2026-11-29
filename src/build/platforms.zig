@@ -237,6 +237,12 @@ fn add_cross_standalone(
             .linkage = linkage,
             .root_module = app_module,
         });
+        // A hand-written utility names the C streams and the C assertion entry
+        // point, so it needs the compat seam on every target; the translated
+        // examples do not.
+        if (checkers.find_utility(name) != null) {
+            app_module.addImport("zibra_compat", checkers.engine.shared.compat);
+        }
         apps_step.dependOn(&b.addInstallArtifact(app, .{}).step);
         @import("distribution.zig").add_application(b, distribution, app, name);
         const ref_app = c_reference(b, target, name, &.{part});
@@ -364,6 +370,13 @@ fn windows_runtime(
     assert(b.graph.zig_exe.len > 0);
     const lib_name = if (reference) "zibra-windows-reference-runtime" else "zibra-windows-runtime";
     const lib_mod = b.createModule(.{
+        // `runtime.zig` is the root that makes the three adapters part of the
+        // archive: it names `terminal.zig` (`tcgetattr`/`tcsetattr`),
+        // `timing.zig` (`times`/`sysconf`) and `semaphore.zig` (the
+        // `__zibra_sem_*` operations), so their `@export`s exist for the exe and
+        // for the C reference to bind. Without a root the module is an empty
+        // container of the regex objects and nothing answered `tcgetattr`.
+        .root_source_file = b.path("src/platform/windows/runtime.zig"),
         .target = target,
         .optimize = optimize,
         .link_libc = true,

@@ -24,11 +24,11 @@ const std = @import("std");
 const assert = std.debug.assert;
 const token = @import("zibra_checkers").token;
 const emit = @import("zibra_checkers").emit;
+const c_stdio = @import("zibra_compat").stdio;
 
 extern fn printf(format: [*c]const u8, ...) c_int;
 extern fn fprintf(stream: ?*anyopaque, format: [*c]const u8, ...) c_int;
 extern fn exit(status: c_int) noreturn;
-extern var stderr: ?*anyopaque;
 /// `-e`: the identifier text to report.
 extern var cobra_texpr: [*c]u8;
 /// `-f`: the function the search is limited to, or null.
@@ -44,7 +44,7 @@ pub fn run() void {
     assert(@offsetOf(token.Prim, "jmp") == 112);
     assert(@sizeOf(?*token.Prim) == 8);
     if (cobra_texpr == null) {
-        _ = fprintf(stderr, "usage: igrep -e name [-f fctname] file.c\n");
+        _ = fprintf(c_stdio.stderr(), "usage: igrep -e name [-f fctname] file.c\n");
         exit(1);
     }
     stop = null;

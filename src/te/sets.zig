@@ -47,7 +47,7 @@ pub fn set_union(a: [*c]abi.Match, b: [*c]abi.Match) void {
     if (abi.gui != 0) {
         _ = abi.printf("%d matches stored in %s\n", count, abi.set_name[0..].ptr);
     } else if (abi.json_format == 0 and abi.no_match == 0 and abi.no_display == 0) {
-        patterns.set_report(abi.stdout, count, abi.set_name[0..].ptr);
+        patterns.set_report(abi.stdout(), count, abi.set_name[0..].ptr);
     }
 }
 
@@ -84,7 +84,7 @@ pub fn set_difference(a: [*c]abi.Match, b: [*c]abi.Match, how: c_int) void {
     if (abi.gui != 0) {
         _ = abi.printf("%d matches stored in %s\n", count, abi.set_name[0..].ptr);
     } else if (abi.json_format == 0 and abi.no_match == 0 and abi.no_display == 0) {
-        patterns.set_report(abi.stderr, count, abi.set_name[0..].ptr);
+        patterns.set_report(abi.stderr(), count, abi.set_name[0..].ptr);
     }
 }
 
@@ -102,7 +102,7 @@ pub fn copy_set(s: [*c]const u8) void {
     if (abi.gui != 0) {
         _ = abi.printf("%d patterns stored in %s\n", count, abi.set_name[0..].ptr);
     } else if (abi.json_format == 0 and abi.no_match == 0 and abi.no_display == 0) {
-        patterns.set_report(abi.stderr, count, abi.set_name[0..].ptr);
+        patterns.set_report(abi.stderr(), count, abi.set_name[0..].ptr);
     }
 }
 
@@ -187,7 +187,7 @@ fn interval_set(
     if (abi.gui != 0) {
         _ = abi.printf("%d patterns stored in %s\n", count, abi.set_name[0..].ptr);
     } else if (abi.json_format == 0 and abi.no_match == 0 and abi.no_display == 0) {
-        patterns.set_report(abi.stderr, count, abi.set_name[0..].ptr);
+        patterns.set_report(abi.stderr(), count, abi.set_name[0..].ptr);
     }
 }
 

@@ -85,7 +85,7 @@ pub fn show_state(fd: [*c]abi.FILE, root: [*c]abi.NdStack) void {
 pub fn show_fsm() void {
     const fd = abi.fopen(&abi.CobraDot, "a");
     if (fd == null) {
-        _ = abi.fprintf(abi.stderr, "cannot create '%s'\n", &abi.CobraDot);
+        _ = abi.fprintf(abi.stderr(), "cannot create '%s'\n", &abi.CobraDot);
         return;
     }
     _ = abi.fprintf(fd, "digraph re {\n");

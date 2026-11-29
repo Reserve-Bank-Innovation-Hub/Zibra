@@ -37,13 +37,13 @@ pub fn preamble(s: [*c]u8, n: c_int) [*c]u8 {
         if (abi.no_cpp == 0) {
             if ((warned & 1) == 0) {
                 warned |= 1;
-                _ = abi.fprintf(abi.stderr, "error: -cpp removed @cmnt tokens\n");
+                _ = abi.fprintf(abi.stderr(), "error: -cpp removed @cmnt tokens\n");
             }
         } else if (abi.is_comments_or_source() == src_stream) {
             if ((warned & 2) == 0) {
                 warned |= 2;
                 _ = abi.fprintf(
-                    abi.stderr,
+                    abi.stderr(),
                     "error: to see @cmnt tokens, use the 'comments' command first\n",
                 );
             }
@@ -190,7 +190,7 @@ pub export fn push_stack(s: [*c]const u8) callconv(.c) c_int {
     var entry = state.stack;
     while (entry != null) : (entry = entry.*.nxt) {
         if (entry.*.nm == s) {
-            _ = abi.fprintf(abi.stderr, "error: script is recursive %s\n", s);
+            _ = abi.fprintf(abi.stderr(), "error: script is recursive %s\n", s);
             return 0;
         }
     }
@@ -219,7 +219,7 @@ pub export fn pop_stack(s: [*c]const u8) callconv(.c) c_int {
     const entry = state.stack;
     if (entry == null or entry.*.nm != s) {
         _ = abi.fprintf(
-            abi.stderr,
+            abi.stderr(),
             "error: stack error %s - %s\n",
             s,
             if (entry != null) entry.*.nm else @as([*c]const u8, ""),
@@ -249,7 +249,7 @@ pub export fn findtype(s: [*c]u8, t: [*c]u8) callconv(.c) void {
 pub export fn undo(s: [*c]u8, t: [*c]u8) callconv(.c) void {
     assert(s != null and t != null);
     if (s[0] != 0 or t[0] != 0) {
-        _ = abi.fprintf(abi.stderr, "warning: undo takes no arguments\n");
+        _ = abi.fprintf(abi.stderr(), "warning: undo takes no arguments\n");
     }
     prim.run_threads(ranges.undo_range);
     prim.undo_matches();
@@ -259,17 +259,17 @@ pub export fn undo(s: [*c]u8, t: [*c]u8) callconv(.c) void {
 pub export fn contains(s: [*c]u8, t: [*c]u8) callconv(.c) void {
     assert(s != null and t != null);
     if (abi.inside_range != 0) {
-        _ = abi.fprintf(abi.stderr, "error: c[ontains]: unsupported qualifier\n");
+        _ = abi.fprintf(abi.stderr(), "error: c[ontains]: unsupported qualifier\n");
         return;
     }
     if (abi.python != 0 and abi.top_only != 0) {
         _ = abi.fprintf(
-            abi.stderr,
+            abi.stderr(),
             "error: the qualifier 'top' is not supported in python mode\n",
         );
     }
     if (s[0] == 0) {
-        _ = abi.fprintf(abi.stderr, "error: invalid query -- missing pattern\n");
+        _ = abi.fprintf(abi.stderr(), "error: invalid query -- missing pattern\n");
         return;
     }
     state.global_s = preamble(s, 0);
@@ -283,7 +283,7 @@ pub export fn extend(s: [*c]u8, t: [*c]u8) callconv(.c) void {
     if (abi.inverse != 0 or abi.top_only != 0 or abi.top_up != 0 or
         abi.inside_range != 0 or abi.and_mode != 0)
     {
-        _ = abi.fprintf(abi.stderr, "error: e[xtend] does not support qualifiers\n");
+        _ = abi.fprintf(abi.stderr(), "error: e[xtend] does not support qualifiers\n");
         return;
     }
     if (s[0] == 0) {
@@ -299,11 +299,11 @@ pub export fn extend(s: [*c]u8, t: [*c]u8) callconv(.c) void {
 pub export fn stretch(s: [*c]u8, t: [*c]u8) callconv(.c) void {
     assert(s != null and t != null);
     if (abi.inverse != 0 or abi.and_mode != 0) {
-        _ = abi.fprintf(abi.stderr, "error: s[tretch]: unsupported qualifier\n");
+        _ = abi.fprintf(abi.stderr(), "error: s[tretch]: unsupported qualifier\n");
         return;
     }
     if (s[0] == 0) {
-        _ = abi.fprintf(abi.stderr, "invalid query - s[tretch] (missing arg)\n");
+        _ = abi.fprintf(abi.stderr(), "invalid query - s[tretch] (missing arg)\n");
         return;
     }
     state.global_s = preamble(s, 0);
@@ -316,23 +316,23 @@ pub export fn mark(s: [*c]u8, t: [*c]u8) callconv(.c) void {
     assert(s != null and t != null);
     if (abi.top_only != 0 or abi.top_up != 0) {
         _ = abi.fprintf(
-            abi.stderr,
+            abi.stderr(),
             "error: m[ark] does not support qualifiers top or up\n",
         );
         return;
     }
     if (abi.inverse != 0) {
         if (abi.inside_range != 0) {
-            _ = abi.fprintf(abi.stderr, "error: m[ark]: cannot combine 'not' and 'ir'\n");
+            _ = abi.fprintf(abi.stderr(), "error: m[ark]: cannot combine 'not' and 'ir'\n");
             return;
         }
         if (abi.and_mode != 0) {
-            _ = abi.fprintf(abi.stderr, "error: m[ark]: cannot combine 'not' and '&'\n");
+            _ = abi.fprintf(abi.stderr(), "error: m[ark]: cannot combine 'not' and '&'\n");
             return;
         }
     }
     if (s[0] == 0) {
-        _ = abi.fprintf(abi.stderr, "invalid query - mark '%s' - '%s'\n", s, t);
+        _ = abi.fprintf(abi.stderr(), "invalid query - mark '%s' - '%s'\n", s, t);
         return;
     }
     regex.regstop();
@@ -345,11 +345,11 @@ pub export fn mark(s: [*c]u8, t: [*c]u8) callconv(.c) void {
 pub export fn inspect(fnm: [*c]u8, lnr: [*c]u8) callconv(.c) void {
     assert(fnm != null and lnr != null);
     if (abi.inverse != 0 or abi.inside_range != 0 or abi.and_mode != 0) {
-        _ = abi.fprintf(abi.stderr, "error: i[nspect] does not take qualifiers\n");
+        _ = abi.fprintf(abi.stderr(), "error: i[nspect] does not take qualifiers\n");
         return;
     }
     if (fnm[0] == 0 or lnr[0] == 0) {
-        _ = abi.fprintf(abi.stderr, "invalid query -- i[nspect] fnm lnr\n");
+        _ = abi.fprintf(abi.stderr(), "invalid query -- i[nspect] fnm lnr\n");
         return;
     }
     state.global_s = preamble(fnm, 0);
@@ -373,7 +373,7 @@ pub export fn next(s: [*c]u8, t: [*c]u8) callconv(.c) void {
     if (abi.inverse != 0 or abi.top_only != 0 or abi.top_up != 0 or
         abi.inside_range != 0 or abi.and_mode != 0)
     {
-        _ = abi.fprintf(abi.stderr, "error: n[ext] does not support qualifiers\n");
+        _ = abi.fprintf(abi.stderr(), "error: n[ext] does not support qualifiers\n");
         return;
     }
     state.global_s = preamble(s, 0);
@@ -387,7 +387,7 @@ pub export fn back(s: [*c]u8, t: [*c]u8) callconv(.c) void {
     if (abi.inverse != 0 or abi.top_only != 0 or abi.top_up != 0 or
         abi.inside_range != 0 or abi.and_mode != 0)
     {
-        _ = abi.fprintf(abi.stderr, "error: b[ack] does not support qualifiers\n");
+        _ = abi.fprintf(abi.stderr(), "error: b[ack] does not support qualifiers\n");
         return;
     }
     state.global_s = preamble(s, 0);
@@ -404,11 +404,11 @@ pub export fn eval(s: [*c]u8, unused: [*c]u8) callconv(.c) void {
     if (abi.inverse != 0 or abi.top_only != 0 or abi.top_up != 0 or
         abi.inside_range != 0)
     {
-        _ = abi.fprintf(abi.stderr, "error: w[ith]/eval does not support qualifiers\n");
+        _ = abi.fprintf(abi.stderr(), "error: w[ith]/eval does not support qualifiers\n");
         return;
     }
     if (s[0] == 0) {
-        _ = abi.fprintf(abi.stderr, "error: w[ith]/eval missing argument\n");
+        _ = abi.fprintf(abi.stderr(), "error: w[ith]/eval missing argument\n");
         return;
     }
     abi.b_cmd = s;
@@ -417,7 +417,7 @@ pub export fn eval(s: [*c]u8, unused: [*c]u8) callconv(.c) void {
         if (abi.strchr(s, '.') == null) {
             state.cnt = -(prim.do_eval(null, 0) + 1);
         } else if (abi.strstr(s, "size") != null) {
-            _ = abi.fprintf(abi.stderr, "error: dot equation contains size()\n");
+            _ = abi.fprintf(abi.stderr(), "error: dot equation contains size()\n");
         } else {
             run_bup_threads(ranges.eval_range);
         }
@@ -438,7 +438,7 @@ pub export fn with_eval(s: [*c]u8) callconv(.c) void {
         var length = abi.strlen(text) - 1;
         assert(length < abi.max_yytext - 2);
         if (text[length] != ')') {
-            _ = abi.fprintf(abi.stderr, "error: missing ) at end of '%s'\n", text);
+            _ = abi.fprintf(abi.stderr(), "error: missing ) at end of '%s'\n", text);
             return;
         }
         text[length] = ' ';

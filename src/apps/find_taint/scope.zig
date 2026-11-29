@@ -128,7 +128,7 @@ pub fn check_var(r_in: [*c]Prim, x_in: ?*Prim, cid: c_int) void {
             if (engine.verbose > 1) {
                 engine.do_lock(cid, 13);
                 _ = engine.fprintf(
-                    engine.stderr,
+                    engine.stderr(),
                     "%d: %s:%d: marked new occurrence of %s (+%d -> %d)\n",
                     cid,
                     r.fnm,
@@ -156,7 +156,7 @@ pub fn find_sources() c_int {
     }
     if (engine.verbose != 0 and cnt > 0) {
         _ = engine.fprintf(
-            engine.stderr,
+            engine.stderr(),
             "marked %d vars as potential external taint source%s (+%d)\n",
             cnt,
             @as([*c]const u8, if (cnt > 1) "s" else ""),
@@ -183,7 +183,7 @@ pub fn pre_scope_range(from_in: [*c]Prim, upto_in: [*c]Prim, cid: c_int) void {
     range.param = cnt;
     if (engine.verbose > 1) {
         engine.do_lock(cid, 15);
-        _ = engine.fprintf(engine.stderr, "%d: pre_scope returns %d\n", cid, cnt);
+        _ = engine.fprintf(engine.stderr(), "%d: pre_scope returns %d\n", cid, cnt);
         engine.do_unlock(cid, 15);
     }
 }
@@ -208,7 +208,7 @@ fn propagate_assignment(at: *Prim, cid: c_int) c_int {
     if (engine.verbose > 1) {
         engine.do_lock(cid, 14);
         _ = engine.fprintf(
-            engine.stderr,
+            engine.stderr(),
             "\t%s:%d: prescope propagated %s (+%d)\n",
             lhs.fnm,
             lhs.lnr,
@@ -234,7 +234,7 @@ pub fn pre_scope() c_int {
     const cnt = util.run_threads(pre_scope_run);
     assert(cnt >= 0);
     if (engine.verbose > 1) {
-        _ = engine.fprintf(engine.stderr, "pre_scope returns %d\n", cnt);
+        _ = engine.fprintf(engine.stderr(), "pre_scope returns %d\n", cnt);
     }
     return cnt;
 }
@@ -276,7 +276,7 @@ fn mark_declaration_block(mycur: *Prim, cid: c_int) void {
     if (engine.verbose > 1) {
         engine.do_lock(cid, 16);
         _ = engine.fprintf(
-            engine.stderr,
+            engine.stderr(),
             "%d: %s:%d: %s likely declared here (level %d::%d)\n",
             cid,
             found.fnm,
@@ -328,7 +328,7 @@ fn formal_block(q: *Prim, mycur: *Prim, cid: c_int) ?*Prim {
         if (engine.verbose > 1) {
             engine.do_lock(cid, 17);
             _ = engine.fprintf(
-                engine.stderr,
+                engine.stderr(),
                 "%d: %s:%d: '%s' untracked global (declared at %s:%d)\n",
                 cid,
                 mycur.fnm,

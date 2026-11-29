@@ -70,7 +70,7 @@ pub export fn load_map(path: [*c]u8) callconv(.c) void {
     if (fd == null) {
         fd = open_from_base(path);
         if (fd == null) {
-            _ = abi.fprintf(abi.stderr, "error: no such file '%s'\n", path);
+            _ = abi.fprintf(abi.stderr(), "error: no such file '%s'\n", path);
             return;
         }
     }
@@ -85,7 +85,7 @@ fn open_from_base(path: [*c]u8) [*c]abi.FILE {
     assert(C_BASE != null);
     var buf: [line_max]u8 = undefined;
     if (abi.strlen(path) + abi.strlen(C_BASE) + 1 >= buf.len) {
-        _ = abi.fprintf(abi.stderr, "error: name too long '%s/%s'\n", C_BASE, path);
+        _ = abi.fprintf(abi.stderr(), "error: name too long '%s/%s'\n", C_BASE, path);
         return null;
     }
     _ = abi.snprintf(@ptrCast(&buf), buf.len, "%s/%s", C_BASE, path);
@@ -108,7 +108,7 @@ fn read_entries(fd: [*c]abi.FILE) void {
         );
         if (fields != 2) {
             const line: [*c]const u8 = @ptrCast(&buf);
-            _ = abi.fprintf(abi.stderr, "error: bad map input '%s'\n", line);
+            _ = abi.fprintf(abi.stderr(), "error: bad map input '%s'\n", line);
             break;
         }
         insert(@ptrCast(&pattern), @ptrCast(&kind));

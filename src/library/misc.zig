@@ -86,7 +86,7 @@ pub export fn ihandler(unused: c_int) callconv(.c) void {
     state.p_stop += 1;
     stop_threads();
     _ = abi.printf("\ninterrupt\n: ");
-    _ = abi.fflush(abi.stdout);
+    _ = abi.fflush(abi.stdout());
 }
 
 /// `done`: removes the temporary files and prints the memory report.
@@ -158,14 +158,14 @@ pub export fn re_enable() callconv(.c) void {
     state.n_tio.c_iflag &= ~abi.igncr;
     _ = abi.tcsetattr(abi.stdin_fd, abi.tcsanow, &state.n_tio);
     if (abi.system("stty sane") < 0) {
-        _ = abi.fprintf(abi.stderr, "cobra: could not reset stty\n");
+        _ = abi.fprintf(abi.stderr(), "cobra: could not reset stty\n");
     }
 }
 
 /// `noreturn`: the fatal-error path.
 pub export fn @"noreturn"() callconv(.c) void {
     assert(@sizeOf(abi.termios) == 60);
-    _ = abi.fprintf(abi.stderr, "cobra: fatal error\n");
+    _ = abi.fprintf(abi.stderr(), "cobra: fatal error\n");
     re_enable();
     abi.exit(1);
 }
@@ -320,7 +320,7 @@ pub export fn browse(s: [*c]u8, t: [*c]u8) callconv(.c) void {
     } else if (abi.strlen(name) == 0 or abi.strlen(browse_file.*.s) == 0) {
         shown = browse_lastcall;
     }
-    show_line(abi.stdout, shown, 0, browse_line, browse_line + 20, 1);
+    show_line(abi.stdout(), shown, 0, browse_line, browse_line + 20, 1);
 }
 
 /// `prep_print`: splits a print argument into the pattern and its suffix.
@@ -340,7 +340,7 @@ pub export fn prep_print(s: [*c]u8) callconv(.c) c_int {
             if (was == '"') break;
         }
         if ((t - 1)[0] != '"') {
-            _ = abi.fprintf(abi.stderr, "error: missing closing double-quote\n");
+            _ = abi.fprintf(abi.stderr(), "error: missing closing double-quote\n");
             return 0;
         }
         (t - 1)[0] = 0;
@@ -366,7 +366,7 @@ pub export fn patterns_caption(s: [*c]u8) callconv(.c) void {
     var t = s;
     while (t[0] != 0 and !abi.is_space(t[0])) t += 1;
     if (!abi.is_space(t[0])) {
-        _ = abi.fprintf(abi.stderr, "error: bad format\n");
+        _ = abi.fprintf(abi.stderr(), "error: bad format\n");
         return;
     }
     t[0] = 0;
@@ -375,7 +375,7 @@ pub export fn patterns_caption(s: [*c]u8) callconv(.c) void {
         if (json_format == 0 and abi.no_display == 0 and prim.no_match == 0 and
             abi.verbose != 0)
         {
-            _ = abi.fprintf(abi.stderr, "warning: no such set '%s'\n", s);
+            _ = abi.fprintf(abi.stderr(), "warning: no such set '%s'\n", s);
         }
         return;
     }

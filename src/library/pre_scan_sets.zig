@@ -183,12 +183,12 @@ fn requires_command(bc: [*c]u8) c_int {
     const have = abi.sscanf(tool_version, "Version %d.%d", &major, &minor);
     const want = abi.sscanf(bc, "requires %d.%d", &want_major, &want_minor);
     if (have != 2 or want != 2) {
-        _ = abi.fprintf(abi.stderr, "error, usage, e.g.: 'requires 3.8'\n");
+        _ = abi.fprintf(abi.stderr(), "error, usage, e.g.: 'requires 3.8'\n");
         return 1;
     }
     if (major < want_major or (major == want_major and minor < want_minor)) {
         _ = abi.fprintf(
-            abi.stderr,
+            abi.stderr(),
             "error: requires Cobra Version %d.%d -- have %d.%d\n",
             want_major,
             want_minor,
@@ -260,12 +260,12 @@ fn track_start_stop(bc: [*c]u8) c_int {
     if (abi.track_fd != null) {
         _ = abi.fclose(abi.track_fd);
         abi.track_fd = null;
-        _ = abi.fprintf(abi.stderr, "warning: '%s' exists\n", name);
-        _ = abi.fprintf(abi.stderr, "first do:  !rm %s\n", name);
+        _ = abi.fprintf(abi.stderr(), "warning: '%s' exists\n", name);
+        _ = abi.fprintf(abi.stderr(), "first do:  !rm %s\n", name);
         return 1;
     }
     abi.track_fd = abi.fopen(name, "w");
-    if (abi.track_fd == null) _ = abi.fprintf(abi.stderr, "cannot create '%s'\n", name);
+    if (abi.track_fd == null) _ = abi.fprintf(abi.stderr(), "cannot create '%s'\n", name);
     return 1;
 }
 
@@ -362,7 +362,7 @@ fn named_delete(sub: [*c]u8) c_int {
 fn named_exists(name: [*c]u8) c_int {
     assert(name != null);
     if (setexists(name) != 0) return 1;
-    _ = abi.fprintf(abi.stderr, "Stop: set '%s' does not exist or is empty\n", name);
+    _ = abi.fprintf(abi.stderr(), "Stop: set '%s' does not exist or is empty\n", name);
     return 0;
 }
 

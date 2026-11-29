@@ -16,15 +16,25 @@
 //! its patched copy.
 
 const std = @import("std");
+const c_stdio = @import("zibra_compat").stdio;
 const assert = std.debug.assert;
 
 /// `FILE` as the C library declares it: one opaque byte, exactly the shape the
 /// translator gives it, because a C pointer to an opaque type is not indexable.
 pub const File = extern struct { opaque_byte: u8 };
 
-pub extern const stdin: [*c]File;
-pub extern const stdout: [*c]File;
-pub extern const stderr: [*c]File;
+/// The C `stdin`, through the compat seam.
+pub fn stdin() [*c]File {
+    return @ptrCast(c_stdio.stdin());
+}
+/// The C `stdout`, through the compat seam.
+pub fn stdout() [*c]File {
+    return @ptrCast(c_stdio.stdout());
+}
+/// The C `stderr`, through the compat seam.
+pub fn stderr() [*c]File {
+    return @ptrCast(c_stdio.stderr());
+}
 
 pub extern fn fprintf(stream: [*c]File, format: [*c]const u8, ...) c_int;
 pub extern fn printf(format: [*c]const u8, ...) c_int;

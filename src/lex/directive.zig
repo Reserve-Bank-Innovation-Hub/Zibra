@@ -132,7 +132,7 @@ fn top_triple(cid: c_int, restore: bool) bool {
     const state = engine.at(cid);
     if (state.triples == null) {
         if (engine.verbose != 0) {
-            _ = engine.fputs(engine.c_string("warning: top_triple error\n"), engine.stderr);
+            _ = engine.fputs(engine.c_string("warning: top_triple error\n"), engine.stderr());
         }
         return false;
     }
@@ -192,7 +192,7 @@ pub fn set_line(s: [*c]const u8, cid: c_int) void {
     const marker = parse_marker(text, cid) orelse {
         const state = engine.at(cid);
         engine.report(
-            engine.stderr,
+            engine.stderr(),
             "{s}:{d}: error: setlino '{s}'\n",
             .{
                 source.c_text(state.lex_fname, engine.text_max),

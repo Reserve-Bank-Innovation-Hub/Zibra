@@ -115,7 +115,7 @@ pub fn epsilon_move(ctx: *Ctx, s: [*c]abi.State, t: [*c]abi.Trans) bool {
     if (t.*.match == 0) {
         if (ctx.worker.*.q_now.*.prv == null) {
             _ = abi.fprintf(
-                abi.stderr,
+                abi.stderr(),
                 "%s:%d: re error for . (s%d->s%d) <%p>\n",
                 ctx.worker.*.tcur.*.fnm,
                 ctx.worker.*.tcur.*.lnr,

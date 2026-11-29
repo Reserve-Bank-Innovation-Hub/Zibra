@@ -94,7 +94,7 @@ fn count_block(at: *abi.Prim, cid: c_int) void {
     const index = @as(c_int, at.curly) + 1;
     // The C wrote past `Curly[127]` here; the port names the bound.
     if (index < 0 or index >= 128) {
-        _ = abi.fprintf(abi.stderr, "cwe_170: block nesting beyond %d levels\n", @as(c_int, 128));
+        _ = abi.fprintf(abi.stderr(), "cwe_170: block nesting beyond %d levels\n", @as(c_int, 128));
         abi.exit(1);
     }
     thr[@intCast(cid)].curly[@intCast(index)] += 1;
@@ -252,8 +252,8 @@ fn cwe170_report() void {
         here.bound = null;
     }
     if (abi.no_display != 0 and count > 0) {
-        _ = abi.fprintf(abi.stderr, "cwe_170: %d warnings: destination in strncpy ", count);
-        _ = abi.fprintf(abi.stderr, "may not be null terminated\n");
+        _ = abi.fprintf(abi.stderr(), "cwe_170: %d warnings: destination in strncpy ", count);
+        _ = abi.fprintf(abi.stderr(), "may not be null terminated\n");
     }
     report.close_json(opened);
 }

@@ -67,12 +67,12 @@ fn countable() void {
         second += thr[index].b_cnt;
     }
     if (first > 0) {
-        _ = abi.fprintf(abi.stderr, "cwe_805: %d warnings: suspicious ", first);
-        _ = abi.fprintf(abi.stderr, "sizeof in strncpy, strncat, or memcpy\n");
+        _ = abi.fprintf(abi.stderr(), "cwe_805: %d warnings: suspicious ", first);
+        _ = abi.fprintf(abi.stderr(), "sizeof in strncpy, strncat, or memcpy\n");
     }
     if (second > 0) {
-        _ = abi.fprintf(abi.stderr, "cwe_805: %d warnings: fct may return zero ", second);
-        _ = abi.fprintf(abi.stderr, "or negative value (used in array index)\n");
+        _ = abi.fprintf(abi.stderr(), "cwe_805: %d warnings: fct may return zero ", second);
+        _ = abi.fprintf(abi.stderr(), "or negative value (used in array index)\n");
     }
 }
 

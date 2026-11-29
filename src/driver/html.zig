@@ -248,14 +248,15 @@ pub fn pop_tstack(p: ?*anyopaque) ?*Prim {
     assert(p != null);
     const token: *Prim = @ptrCast(@alignCast(p.?));
     if (tstack == null) {
-        _ = abi.fprintf(abi.stderr, "%s:%d: tstack error (%s)\n", token.fnm, token.lnr, token.txt);
+        _ = abi.fprintf(abi.stderr(), "%s:%d: tstack error (%s)\n", token.fnm, token.lnr,
+            token.txt);
         return null;
     }
     const top = tstack.?;
     if (abi.strcmp(top.p.?.txt, token.txt) != 0) {
         if (top.nxt != null and abi.strcmp(top.nxt.?.p.?.txt, token.txt) == 0) {
             _ = abi.fprintf(
-                abi.stderr,
+                abi.stderr(),
                 "%s:%d: tag </%s> is out of order, expected </%s>\n",
                 token.fnm,
                 token.lnr,
@@ -270,7 +271,7 @@ pub fn pop_tstack(p: ?*anyopaque) ?*Prim {
             return matched;
         }
         _ = abi.fprintf(
-            abi.stderr,
+            abi.stderr(),
             "%s:%d: expected </%s> matching line %d saw </%s>\n",
             token.fnm,
             token.lnr,
@@ -300,12 +301,12 @@ pub fn clear_stack() void {
 pub fn warn_stack(fnm: [*c]const u8) void {
     assert(fnm != null);
     if (tstack == null) return;
-    _ = abi.fprintf(abi.stderr, "%s: error: unclosed tags at end of file:", fnm);
+    _ = abi.fprintf(abi.stderr(), "%s: error: unclosed tags at end of file:", fnm);
     var node = tstack;
     while (node) |top| : (node = top.nxt) {
-        _ = abi.fprintf(abi.stderr, " <%s> (ln %d)", top.p.?.txt, top.p.?.lnr);
+        _ = abi.fprintf(abi.stderr(), " <%s> (ln %d)", top.p.?.txt, top.p.?.lnr);
     }
-    _ = abi.fprintf(abi.stderr, "\n");
+    _ = abi.fprintf(abi.stderr(), "\n");
 }
 
 /// `set_jmp`: link a `<` with the `>` that closes it.

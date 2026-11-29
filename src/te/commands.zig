@@ -84,7 +84,7 @@ pub export fn patterns_json(s: [*c]u8) void {
     const q = abi.findset(s, 0);
     if (q == null) {
         if (abi.json_format == 0 and abi.no_display == 0 and abi.no_match == 0) {
-            _ = abi.fprintf(abi.stderr, "pattern set '%s' not found\n", s);
+            _ = abi.fprintf(abi.stderr(), "pattern set '%s' not found\n", s);
         }
         return;
     }
@@ -94,7 +94,7 @@ pub export fn patterns_json(s: [*c]u8) void {
         if (abi.has_suppress_tags != 0 and abi.matches_suppress(m.*.from, m.*.msg) != 0) {
             if (abi.verbose != 0) {
                 _ = abi.fprintf(
-                    abi.stderr,
+                    abi.stderr(),
                     "%s:%d: warning suppressed by tag match\n",
                     m.*.from.?.fnm,
                     m.*.from.?.lnr,
@@ -140,13 +140,13 @@ pub export fn patterns_list(s: [*c]u8) void {
 /// The C's `patterns_rename`: rename a set, truncating the old name in place.
 pub export fn patterns_rename(s: [*c]u8) void {
     if (s == null) {
-        _ = abi.fprintf(abi.stderr, "usage: ps rename A B\n");
+        _ = abi.fprintf(abi.stderr(), "usage: ps rename A B\n");
         return;
     }
     var p = s;
     while (p[0] != ' ' and p[0] != 0) p += 1;
     if (p[0] != ' ') {
-        _ = abi.fprintf(abi.stderr, "usage: ps rename A B\n");
+        _ = abi.fprintf(abi.stderr(), "usage: ps rename A B\n");
         return;
     }
     p[0] = 0;
@@ -188,7 +188,7 @@ pub export fn patterns_delete() void {
         prev = q;
     }
     if (abi.json_format == 0 and abi.no_match == 0 and abi.no_display == 0) {
-        _ = abi.fprintf(abi.stderr, "pattern set '%s' not found\n", name);
+        _ = abi.fprintf(abi.stderr(), "pattern set '%s' not found\n", name);
     }
 }
 
@@ -299,14 +299,14 @@ pub export fn is_pset(s: [*c]const u8) c_int {
 /// The C's `cp_pset`: clone a set into a fresh named set.
 pub export fn cp_pset(s: [*c]u8, constraint: [*c]abi.Lextok, ix: c_int) [*c]abi.Prim {
     if (s == null) {
-        if (abi.verbose != 0) _ = abi.fprintf(abi.stderr, "no set reference given\n");
+        if (abi.verbose != 0) _ = abi.fprintf(abi.stderr(), "no set reference given\n");
         return null;
     }
     if (abi.streq(s, abi.cstr("*"))) return sets.clone_all(constraint, ix);
     const x = abi.findset(s, 0);
     if (x == null or x.*.m == null) {
         if (abi.verbose != 0) {
-            _ = abi.fprintf(abi.stderr, "warning: cp_pset: no such (or empty) set '%s'\n", s);
+            _ = abi.fprintf(abi.stderr(), "warning: cp_pset: no such (or empty) set '%s'\n", s);
         }
         return null;
     }

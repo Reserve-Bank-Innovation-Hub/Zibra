@@ -23,6 +23,7 @@ const assert = std.debug.assert;
 const report = @import("json_convert/report.zig");
 const importer = @import("json_convert/import.zig");
 const write = @import("json_convert/write.zig");
+const c_stdio = @import("zibra_compat").stdio;
 
 /// `Version`, printed by `-V` after `argv[0]`.
 const version = "Version 1.4 - 23 December 2022";
@@ -37,7 +38,6 @@ extern fn strncmp(left: [*c]const u8, right: [*c]const u8, n: usize) c_int;
 extern fn strlen(text: [*c]const u8) usize;
 extern fn strchr(text: [*c]const u8, byte: c_int) [*c]u8;
 extern fn exit(status: c_int) noreturn;
-extern var stderr: ?*anyopaque;
 
 /// The process entry: the C's option loop, then one file, then the document.
 pub fn main(init: std.process.Init.Minimal) !void {
@@ -65,12 +65,12 @@ pub fn main(init: std.process.Init.Minimal) !void {
                 // `fopen` the null terminator: `fopen` refuses it, and the
                 // message names `(null)`.
                 if (index >= argc) {
-                    _ = fprintf(stderr, "cobra: cannot find file '(null)'\n");
+                    _ = fprintf(c_stdio.stderr(), "cobra: cannot find file '(null)'\n");
                     index += 1;
                     continue;
                 }
                 const counts = importer.count_fields(argv[index]) orelse blk: {
-                    _ = fprintf(stderr, "cobra: cannot find file '%s'\n", argv[index]);
+                    _ = fprintf(c_stdio.stderr(), "cobra: cannot find file '%s'\n", argv[index]);
                     break :blk null;
                 };
                 if (!reserved and counts != null) {
@@ -89,7 +89,7 @@ pub fn main(init: std.process.Init.Minimal) !void {
         }
     }
     if (ntp > 0) {
-        if (verbose != 0) _ = fprintf(stderr, "%d records\n", ntp);
+        if (verbose != 0) _ = fprintf(c_stdio.stderr(), "%d records\n", ntp);
         reformat(mode);
         return;
     }
@@ -115,7 +115,7 @@ fn reformat(mode: c_int) void {
     } else if (mode == sarif) {
         write.sarif();
     } else {
-        _ = fprintf(stderr, "mode %d not recognized\n", mode);
+        _ = fprintf(c_stdio.stderr(), "mode %d not recognized\n", mode);
     }
 }
 
@@ -140,19 +140,20 @@ fn base_option(word: [*c]const u8) ?[*:0]const u8 {
 
 /// The C's usage block: eight lines on stderr, then exit 1.
 fn usage() noreturn {
-    assert(stderr != null);
+    assert(c_stdio.stderr() != null);
     assert(version.len > 0);
-    _ = fprintf(stderr, "usage: json_convert [options] -f filename.json\n");
-    _ = fprintf(stderr, "  -V -- print version number and exit\n");
-    _ = fprintf(stderr, "  -v -- prints the nr of valid records read on standard output\n");
-    _ = fprintf(stderr, "  -a -- use an alternate output format for SARIF\n");
-    _ = fprintf(stderr, "  -junit -- produce output in JUNIT format (default)\n");
-    _ = fprintf(stderr, "  -sarif -- produce output in SARIF format\n");
-    _ = fprintf(stderr, "  -base=pathname -- add a uriBaseId field set to pathname " ++
+    _ = fprintf(c_stdio.stderr(), "usage: json_convert [options] -f filename.json\n");
+    _ = fprintf(c_stdio.stderr(), "  -V -- print version number and exit\n");
+    _ = fprintf(c_stdio.stderr(), //
+        "  -v -- prints the nr of valid records read on standard output\n");
+    _ = fprintf(c_stdio.stderr(), "  -a -- use an alternate output format for SARIF\n");
+    _ = fprintf(c_stdio.stderr(), "  -junit -- produce output in JUNIT format (default)\n");
+    _ = fprintf(c_stdio.stderr(), "  -sarif -- produce output in SARIF format\n");
+    _ = fprintf(c_stdio.stderr(), "  -base=pathname -- add a uriBaseId field set to pathname " ++
         "(SARIF format)\n");
-    _ = fprintf(stderr, "   pathname must contain at least one / and no \" " ++
+    _ = fprintf(c_stdio.stderr(), "   pathname must contain at least one / and no \" " ++
         "characters\n");
-    _ = fprintf(stderr, "  -f filename -- read JSON input from filename\n");
+    _ = fprintf(c_stdio.stderr(), "  -f filename -- read JSON input from filename\n");
     exit(1);
 }
 

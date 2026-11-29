@@ -16,6 +16,7 @@ const context = @import("context.zig");
 const c = context;
 const vars = @import("vars.zig");
 const lexer = @import("lexer.zig");
+const c_stdio = @import("zibra_compat").stdio;
 
 pub const Lexptr = c.Lexptr;
 pub const Prim = c.Prim;
@@ -23,8 +24,6 @@ pub const Prim = c.Prim;
 extern var Ncore: c_int;
 extern var verbose: c_int;
 extern var no_match: c_int;
-extern var stderr: ?*anyopaque;
-extern var stdout: ?*anyopaque;
 extern fn emalloc(size: usize, caller: c_int) ?*anyopaque;
 extern fn fprintf(stream: ?*anyopaque, format: [*c]const u8, ...) c_int;
 extern fn printf(format: [*c]const u8, ...) c_int;
@@ -177,19 +176,19 @@ pub fn mk_foreach(opt_type_in: Lexptr, nm: Lexptr, p: Lexptr, body: Lexptr, out:
         {
             return mk_for(nm, p, body, out);
         } else {
-            _ = fprintf(stderr, "error: usage: foreach [pattern token index] (...)\n");
+            _ = fprintf(c_stdio.stderr(), "error: usage: foreach [pattern token index] (...)\n");
             return new_lex(c.STOP, null, null);
         }
     }
     if (p == null or p.*.s == null) {
-        _ = fprintf(stderr, "foreach: bad format: missing name\n");
+        _ = fprintf(c_stdio.stderr(), "foreach: bad format: missing name\n");
         return new_lex(c.STOP, null, null);
     }
     replace_break(body, out);
     const is_set = is_pset(p.*.s);
     if (is_set == 0 and opt_type == null) {
         if (p.*.typ == c.NAME) return mk_foreach_token_in_pattern(nm, p, body, out);
-        _ = fprintf(stderr, "error: unexpected type '%d' of '%s'\n", p.*.typ, p.*.s);
+        _ = fprintf(c_stdio.stderr(), "error: unexpected type '%d' of '%s'\n", p.*.typ, p.*.s);
         return new_lex(c.STOP, null, null);
     }
     const zero = new_lex(c.NR, null, null);
@@ -268,7 +267,8 @@ pub fn mk_for(nm: Lexptr, ar: Lexptr, body: Lexptr, out: Lexptr) Lexptr {
 pub fn check_global(nm: Lexptr) void {
     assert(nm == null or @intFromPtr(nm) != 0);
     if (nm != null and c.in_fct_def != null) {
-        _ = fprintf(stderr, "fct def %s is nested in fct def %s\n", nm.*.s, c.in_fct_def.*.s);
+        _ = fprintf(c_stdio.stderr(), "fct def %s is nested in fct def %s\n", nm.*.s,
+            c.in_fct_def.*.s);
         yyerror("nested function definition");
     }
     c.in_fct_def = nm;
@@ -283,7 +283,8 @@ pub fn mk_lab(t: Lexptr, p: Lexptr) void {
             if (no_match == 0) {
                 const op: Lexptr = @ptrCast(@alignCast(lab.*.pm));
                 if (p != null and op != null and op.*.lnr != p.*.lnr) {
-                    _ = fprintf(stderr, "line %d: warning: label '%s' redefined\n", p.*.lnr, t.*.s);
+                    _ = fprintf(c_stdio.stderr(), "line %d: warning: label '%s' redefined\n",
+                        p.*.lnr, t.*.s);
                 }
             }
             if (lab.*.pm != @as([*c]Prim, @ptrCast(p))) {
@@ -317,7 +318,7 @@ pub export fn find_label(s: [*c]u8) Lexptr {
             if (strcmp(lab.*.s, scp) == 0) return @ptrCast(@alignCast(lab.*.pm));
         }
     }
-    _ = fprintf(stderr, "error: label '%s' undefined in current scope (%s)\n", s, scp);
+    _ = fprintf(c_stdio.stderr(), "error: label '%s' undefined in current scope (%s)\n", s, scp);
     return null;
 }
 
@@ -343,7 +344,7 @@ pub fn yyerror(msg: [*c]const u8) void {
         if (c.tok == -1) {
             _ = printf("near EOF\n");
         } else {
-            tok2txt(c.tok_lval, stdout);
+            tok2txt(c.tok_lval, c_stdio.stdout());
         }
     } else {
         _ = printf("near '%s'\n", yytext);
@@ -356,7 +357,7 @@ pub fn tok2txt(t: Lexptr, x: ?*anyopaque) void {
     assert(t == null or @intFromPtr(t) != 0);
     assert(x == null or @intFromPtr(x) != 0);
     if (t == null or x == null) return;
-    if (x != stdout and x != stderr) {
+    if (x != c_stdio.stdout() and x != c_stdio.stderr()) {
         _ = fprintf(x, "N%d:%d: ", t.*.tag, t.*.lnr);
     }
     var i: usize = 0;
@@ -406,5 +407,5 @@ pub fn tok2txt(t: Lexptr, x: ?*anyopaque) void {
             }
         }
     }
-    if (x == stdout or x == stderr) _ = fprintf(x, "\n");
+    if (x == c_stdio.stdout() or x == c_stdio.stderr()) _ = fprintf(x, "\n");
 }

@@ -260,7 +260,7 @@ fn search(
 fn too_deep() noreturn {
     assert(@sizeOf(abi.Prim) == 120);
     assert(depth_max > 0);
-    _ = abi.fprintf(abi.stderr, "cwe_457: walk deeper than %d levels\n", @as(c_int, depth_max));
+    _ = abi.fprintf(abi.stderr(), "cwe_457: walk deeper than %d levels\n", @as(c_int, depth_max));
     abi.exit(1);
 }
 
@@ -643,8 +643,8 @@ fn report_457() void {
         count += 1;
     }
     if (abi.no_display != 0 and count > 0) {
-        _ = abi.fprintf(abi.stderr, "cwe_457: %d warnings: ", count);
-        _ = abi.fprintf(abi.stderr, "potentially uninitialized variable\n");
+        _ = abi.fprintf(abi.stderr(), "cwe_457: %d warnings: ", count);
+        _ = abi.fprintf(abi.stderr(), "potentially uninitialized variable\n");
     }
     if (!first_one) _ = abi.printf("\n]\n");
 }

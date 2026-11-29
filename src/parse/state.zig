@@ -19,9 +19,9 @@ const c = context;
 const lexer = @import("lexer.zig");
 const tree = @import("tree.zig");
 const errors = @import("errors.zig");
+const c_stdio = @import("zibra_compat").stdio;
 
 extern var p_debug: c_int;
-extern var stdout: ?*anyopaque;
 
 pub const Lexptr = c.Lexptr;
 
@@ -61,7 +61,7 @@ pub const Parser = struct {
         const node = c.tok_lval;
         assert(node != null);
         assert(tp == node.*.typ);
-        if (p_debug == 1) tree.tok2txt(node, stdout);
+        if (p_debug == 1) tree.tok2txt(node, c_stdio.stdout());
         return .{ .tok = tp, .lval = node };
     }
 

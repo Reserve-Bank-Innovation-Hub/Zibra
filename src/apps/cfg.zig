@@ -22,12 +22,12 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const token = @import("zibra_checkers").token;
+const c_stdio = @import("zibra_compat").stdio;
 
 extern fn printf(format: [*c]const u8, ...) c_int;
 extern fn fprintf(stream: ?*anyopaque, format: [*c]const u8, ...) c_int;
 extern fn exit(status: c_int) noreturn;
 extern fn strchr(text: [*c]const u8, byte: c_int) [*c]u8;
-extern var stderr: ?*anyopaque;
 extern var no_match: c_int;
 /// `-f`: the function whose graph is printed.
 extern var cobra_target: [*c]u8;
@@ -71,11 +71,11 @@ pub fn run() void {
     assert(max_frames >= 1024);
     assert(@sizeOf(Frame) <= 64);
     if (cobra_target == null) {
-        _ = fprintf(stderr, "usage: cfg -f fctname file.c\n");
+        _ = fprintf(c_stdio.stderr(), "usage: cfg -f fctname file.c\n");
         exit(1);
     }
     if (compound_check()) find_and_graph();
-    _ = fprintf(stderr, "edges %d, nodes %d, cyclomatic complexity %d\n", //
+    _ = fprintf(c_stdio.stderr(), "edges %d, nodes %d, cyclomatic complexity %d\n", //
         nr_edges, nr_nodes, nr_edges - nr_nodes + 2);
 }
 
@@ -155,7 +155,7 @@ fn block_begin() void {
     assert(token.at() != null);
     assert(@offsetOf(token.Prim, "jmp") == 112);
     if (!token.matches("{")) {
-        _ = fprintf(stderr, "%s:%d: expected {, saw %s\n", token.base_name(), //
+        _ = fprintf(c_stdio.stderr(), "%s:%d: expected {, saw %s\n", token.base_name(), //
             @as(c_int, token.line()) - 1, token.text());
         exit(1);
     }

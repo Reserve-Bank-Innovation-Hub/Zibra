@@ -12,6 +12,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const Arena = @import("arena.zig").Arena;
+const c_stdio = @import("zibra_compat").stdio;
 
 /// Fixed arena size. This must equal `constants.heap_arena_bytes_max`
 /// (`src/constants.zig`). The value is repeated here because Zig 0.17 lets a
@@ -39,7 +40,6 @@ extern var Ncore: c_int;
 extern var runtimes: c_int;
 extern var verbose: c_int;
 
-extern var stderr: ?*anyopaque;
 
 extern fn fprintf(stream: ?*anyopaque, format: [*:0]const u8, ...) c_int;
 extern fn printf(format: [*:0]const u8, ...) c_int;
@@ -95,7 +95,7 @@ pub const Heap = struct {
     /// C's `e_malloc`: take a chunk from the fixed arena and slice it.
     pub fn e_malloc(self: *Heap, size: usize) ?*anyopaque {
         if (size == 0) {
-            _ = fprintf(stderr, "emalloc: zero size requested\n");
+            _ = fprintf(c_stdio.stderr(), "emalloc: zero size requested\n");
             return null;
         }
         comptime assert(@sizeOf(usize) == 8);
@@ -108,7 +108,7 @@ pub const Heap = struct {
             if (limit != 0 and
                 (self.total_allocated +% self.chunk) / (1024 * 1024) > limit)
             {
-                _ = fprintf(stderr, "cobra: exceeding max memory of %4lu MB " ++
+                _ = fprintf(c_stdio.stderr(), "cobra: exceeding max memory of %4lu MB " ++
                     "(change limit with -MaxMem N)\n", MaxMemory);
                 return null;
             }
@@ -148,7 +148,7 @@ pub const Heap = struct {
         if (remainder > 0) size +%= @sizeOf(usize) - remainder;
         const memory = self.e_malloc(size);
         if (memory == null) {
-            _ = fprintf(stderr, out_of_memory_format, caller, self.total_used, size);
+            _ = fprintf(c_stdio.stderr(), out_of_memory_format, caller, self.total_used, size);
             verbose +%= 1;
             self.memusage();
             exit(1);
@@ -282,7 +282,7 @@ pub const Heap = struct {
         assert(ix >= 0);
         assert(ix < 2 * (Ncore + 1));
         if (self.lock_held == ix) {
-            _ = fprintf(stderr, "error: double lock by %d, caller %d\n", ix, caller);
+            _ = fprintf(c_stdio.stderr(), "error: double lock by %d, caller %d\n", ix, caller);
         }
         assert(self.lock_held != ix);
         if (Ncore <= 1) return;
@@ -298,7 +298,7 @@ pub const Heap = struct {
         assert(ix < 2 * (Ncore + 1));
         if (Ncore <= 1) return;
         if (self.lock_held != ix) {
-            _ = fprintf(stderr, lock_violation_format, self.lock_held, ix, caller);
+            _ = fprintf(c_stdio.stderr(), lock_violation_format, self.lock_held, ix, caller);
         }
         self.lock_held = -1;
         if (sem_post(self.psem orelse unreachable) != 0) {

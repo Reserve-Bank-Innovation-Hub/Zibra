@@ -145,7 +145,7 @@ fn renumber_source(head: *Prim, count: *c_int) void {
 
 /// `is_comments_or_source`: `CMNT` while the comment stream is current.
 pub fn is_comments_or_source() c_int {
-    assert(abi.stdout != null);
+    assert(abi.stdout() != null);
     return if (s_prim) |_| CMNT else SRC;
 }
 
@@ -158,7 +158,7 @@ pub fn comments_or_source(to_comments: c_int) void {
             s_prim = prim;
             s_plst = plst;
         } else {
-            _ = abi.fprintf(abi.stderr, "error: no tokens defined\n");
+            _ = abi.fprintf(abi.stderr(), "error: no tokens defined\n");
             return;
         }
     }

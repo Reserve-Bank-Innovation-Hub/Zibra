@@ -52,6 +52,9 @@ pub fn add_src(
         .optimize = .ReleaseSafe,
         .link_libc = true,
     }) });
+    // The unit names the C streams, so the root needs the compat
+    // seam as a module of its own.
+    @import("units.zig").attach(heap_tests.root_module, shared);
     const run_heap = b.addRunArtifact(heap_tests);
     run_heap.setCwd(b.path(""));
     run_heap.has_side_effects = true;
@@ -65,6 +68,9 @@ pub fn add_src(
         .optimize = .ReleaseSafe,
         .link_libc = true,
     }) });
+    // The unit names the C streams, so the root needs the compat
+    // seam as a module of its own.
+    @import("units.zig").attach(library_tests.root_module, shared);
     const run_library = b.addRunArtifact(library_tests);
     run_library.setCwd(b.path(""));
     run_library.has_side_effects = true;
@@ -79,6 +85,9 @@ pub fn add_src(
         .optimize = .ReleaseSafe,
         .link_libc = true,
     }) });
+    // The unit names the C streams, so the root needs the compat
+    // seam as a module of its own.
+    @import("units.zig").attach(driver_tests.root_module, shared);
     const run_driver = b.addRunArtifact(driver_tests);
     run_driver.setCwd(b.path(""));
     run_driver.has_side_effects = true;
@@ -92,6 +101,9 @@ pub fn add_src(
         .target = b.graph.host,
         .optimize = .ReleaseSafe,
     }) });
+    // The unit names the C streams, so the root needs the compat
+    // seam as a module of its own.
+    @import("units.zig").attach(prim_tests.root_module, shared);
     const run_prim = b.addRunArtifact(prim_tests);
     run_prim.setCwd(b.path(""));
     run_prim.has_side_effects = true;

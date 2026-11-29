@@ -112,6 +112,7 @@ pub const Apps = struct {
             .optimize = self.optimize,
             .link_libc = true,
         });
+        @import("units.zig").attach(entry, self.engine.shared);
         // The command layer is needed: the engine's own reaches
         // `run_threads`, the ranges and the pattern commands, exactly as for
         // `zibra`. Only its `cobra_main` would collide, and the library no
@@ -168,6 +169,7 @@ pub const Apps = struct {
             .link_libc = true,
         });
         self.engine.attach_with_library(entry);
+        @import("units.zig").attach(entry, self.engine.shared);
         entry.addImport("backend", family);
         const app = b.addExecutable(.{
             .name = b.fmt("zibra-{s}", .{name}),
@@ -196,6 +198,10 @@ pub fn add(
         .link_libc = true,
     });
     checkers.addImport("zibra_pattern", engine.pattern);
+    // The ported checkers print on the C `stderr` and two of them raise the
+    // C's own assertion, so the shared checker module names the compat seam.
+    // `Engine.attach` does not reach a checker root.
+    @import("units.zig").attach(checkers, engine.shared);
     assert(engine.pattern.root_source_file != null);
     return .{
         .engine = engine,

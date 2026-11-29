@@ -45,6 +45,7 @@ const assert = std.debug.assert;
 const abi = @import("abi.zig");
 const array_store = @import("array_store.zig");
 const constants = @import("../constants.zig");
+const c_stdio = @import("zibra_compat").stdio;
 
 pub const Array_var = array_store.Array_var;
 pub const Array_element = array_store.Array_element;
@@ -77,7 +78,6 @@ var workers_initialised: c_int = 0;
 extern var Ncore: c_int;
 extern var Cdepth: [*c]c_int;
 extern var verbose: c_int;
-extern var stderr: ?*anyopaque;
 extern fn emalloc(size: usize, caller: c_int) ?*anyopaque;
 extern fn hmalloc(size: usize, ix: c_int, caller: c_int) ?*anyopaque;
 extern fn printf(format: [*c]const u8, ...) c_int;
@@ -318,7 +318,7 @@ pub export fn new_array(s: [*c]u8, ix: c_int) void {
         if (verbose != 0) _ = printf("global array %s[]\n", c_name(array.name));
         array.cdepth = 0;
     } else {
-        _ = fprintf(stderr, "error: global decl of %s[] failed\n", c_name(c_slice(s)));
+        _ = fprintf(c_stdio.stderr(), "error: global decl of %s[] failed\n", c_name(c_slice(s)));
     }
 }
 
@@ -391,7 +391,8 @@ fn unify_name(nm: [*:0]const u8, cid: c_int) void {
     if (first.unified) {
         do_unlock(cid, 11);
         if (verbose != 0) {
-            _ = fprintf(stderr, "error: duplicate call to a_unify for '%s'\n", c_name(name));
+            _ = fprintf(c_stdio.stderr(), "error: duplicate call to a_unify for '%s'\n",
+                c_name(name));
         }
         return;
     }
@@ -403,7 +404,7 @@ fn unify_name(nm: [*:0]const u8, cid: c_int) void {
         const other = engine_store.find_array(ix, name, false) orelse continue;
         if (first.typ != other.typ) {
             _ = fprintf(
-                stderr,
+                c_stdio.stderr(),
                 "warning: a_unify, array %s has a different type on cpu %d and %d\n",
                 c_name(name),
                 @as(c_int, 0),

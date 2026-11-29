@@ -62,7 +62,7 @@ fn dp_filter(text: [*c]const u8, j: usize) void {
     const k = j + "filter".len;
     const nr = abi.sscanf(text + k, abi.cstr("%s"), &name);
     if (nr != 1) {
-        _ = abi.fprintf(abi.stderr, "usage: dp filter filename.c\n");
+        _ = abi.fprintf(abi.stderr(), "usage: dp filter filename.c\n");
         return;
     }
     const name_ptr: [*c]const u8 = @ptrCast(&name);
@@ -72,7 +72,7 @@ fn dp_filter(text: [*c]const u8, j: usize) void {
     }
     const fd = abi.fopen(name_ptr, abi.cstr("r"));
     if (fd == null) {
-        _ = abi.fprintf(abi.stderr, "error: no such file '%s'\n", name_ptr);
+        _ = abi.fprintf(abi.stderr(), "error: no such file '%s'\n", name_ptr);
         return;
     }
     _ = abi.fclose(fd);

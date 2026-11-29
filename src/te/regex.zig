@@ -38,7 +38,7 @@ pub fn start(pattern: [*c]const u8, ix: c_int) [*c]abi.Regex {
     if (code != 0) {
         var buffer: [256]u8 = @splat(0);
         _ = abi.regerror(code, fresh.*.trex, &buffer, buffer.len);
-        _ = abi.fprintf(abi.stderr, "error: regcomp failed for %s\n", pattern);
+        _ = abi.fprintf(abi.stderr(), "error: regcomp failed for %s\n", pattern);
         if (locked) abi.do_unlock(ix, 8);
         errors.te_error(@ptrCast(&buffer));
         return null;

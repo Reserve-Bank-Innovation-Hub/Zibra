@@ -216,7 +216,7 @@ fn search(
 fn too_deep() noreturn {
     assert(@sizeOf(abi.Prim) == 120);
     assert(depth_max > 0);
-    _ = abi.fprintf(abi.stderr, "cwe_416: walk deeper than %d levels\n", @as(c_int, depth_max));
+    _ = abi.fprintf(abi.stderr(), "cwe_416: walk deeper than %d levels\n", @as(c_int, depth_max));
     abi.exit(1);
 }
 
@@ -538,8 +538,8 @@ fn cwe416_report() void {
         if (here.mark == 57) here.mark = 0;
     }
     if (abi.no_display != 0 and count > 0) {
-        _ = abi.fprintf(abi.stderr, "cwe_416: %d warnings: ", count);
-        _ = abi.fprintf(abi.stderr, "potential heap memory use after free\n");
+        _ = abi.fprintf(abi.stderr(), "cwe_416: %d warnings: ", count);
+        _ = abi.fprintf(abi.stderr(), "potential heap memory use after free\n");
     }
     report.close_json(opened);
 }

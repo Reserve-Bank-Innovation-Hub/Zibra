@@ -52,7 +52,7 @@ pub fn run() void {
     }
     scope.save_set(3); // uses of VulnerableTarget
     if (phase_two() == 0) {
-        _ = engine.fprintf(engine.stderr, "find_taint: no vulnerable targets found\n");
+        _ = engine.fprintf(engine.stderr(), "find_taint: no vulnerable targets found\n");
         if (engine.json_format != 0) _ = engine.printf("\n]\n");
         return;
     }
@@ -82,13 +82,13 @@ fn phase_one() c_int {
     assert(state.external_source == 256);
     assert(engine.json_format == 0 or engine.json_format == 1);
     if (engine.verbose > 1) {
-        _ = engine.fprintf(engine.stderr, "\n=====Phase1 -- mark external sources\n");
+        _ = engine.fprintf(engine.stderr(), "\n=====Phase1 -- mark external sources\n");
     }
     var cnt = scope.find_sources(); // mark as ExternalSource
     if (cnt == 0) {
-        _ = engine.fprintf(engine.stderr, "find_taint: no sources of external input found\n");
+        _ = engine.fprintf(engine.stderr(), "find_taint: no sources of external input found\n");
         if (engine.p_debug == 0) return 0;
-        _ = engine.fprintf(engine.stderr, "find_taint: debug mode, continuing scan anyway\n");
+        _ = engine.fprintf(engine.stderr(), "find_taint: debug mode, continuing scan anyway\n");
     }
     var any: c_int = 0;
     const limit = round_limit();
@@ -110,10 +110,10 @@ fn phase_two() c_int {
     assert(state.target == 2 and state.corruptable_source == 128);
     assert(state.into_slot() < 4);
     if (engine.verbose > 1) {
-        _ = engine.fprintf(engine.stderr, "\n=====Phase2 -- mark taintable targets\n");
+        _ = engine.fprintf(engine.stderr(), "\n=====Phase2 -- mark taintable targets\n");
     }
     if (taints.find_taintable() == 0) {
-        _ = engine.fprintf(engine.stderr, "find_taint: no taintable targets found\n");
+        _ = engine.fprintf(engine.stderr(), "find_taint: no taintable targets found\n");
         return 0;
     }
     var cnt = taints.find_taints(); // mark UseOfTaint, DerivedFromTaint
@@ -134,7 +134,7 @@ fn phase_three(cid: c_int) void {
     assert(cid >= 0);
     assert(state.ngets >= 0 and state.nfopen >= 0);
     if (engine.verbose > 1) {
-        _ = engine.fprintf(engine.stderr, "\n=====Phase3 -- check overlap\n");
+        _ = engine.fprintf(engine.stderr(), "\n=====Phase3 -- check overlap\n");
     }
     taints.check_contamination(1, 3, cid); // not parallel
     if (engine.verbose != 0 or engine.no_display == 0 or engine.no_match == 0) {
@@ -142,7 +142,7 @@ fn phase_three(cid: c_int) void {
     }
     if (state.ngets != 0) {
         _ = engine.fprintf(
-            engine.stderr,
+            engine.stderr(),
             "%3d calls to gets() noted, %d writing to taintable objects\n",
             state.ngets,
             state.ngets_bad,
@@ -150,20 +150,20 @@ fn phase_three(cid: c_int) void {
     }
     if (state.nfopen != 0) {
         _ = engine.fprintf(
-            engine.stderr,
+            engine.stderr(),
             "%3d uses of potentially tainted arguments in calls to fopen()\n",
             state.nfopen,
         );
     }
     if (state.warnings == 0) return;
     _ = engine.fprintf(
-        engine.stderr,
+        engine.stderr(),
         "%3d %staint warnings\n",
         state.warnings,
         @as([*c]const u8, if (state.ngets + state.nfopen > 0) "other " else ""),
     );
     _ = engine.fprintf(
-        engine.stderr,
+        engine.stderr(),
         "%3d total warnings\n",
         state.warnings + state.ngets + state.nfopen + state.ngets_bad,
     );

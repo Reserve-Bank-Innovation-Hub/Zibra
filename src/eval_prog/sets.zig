@@ -94,7 +94,7 @@ fn hash_array(d: *program.Driver) void {
     const named = q.*.lft.*.typ == context.NAME;
     if (named and arith.get_cumulative(d.ref_p, q, d.rv, 1, d.ix) == 0) return;
     _ = externs.fprintf(
-        externs.stderr,
+        externs.stderr(),
         "error: hash arg %s is not an array of strings\n",
         q.*.lft.*.s,
     );
@@ -122,7 +122,7 @@ fn hash(d: *program.Driver) void {
         if (arith.get_cumulative(d.ref_p, q, d.rv, 0, d.ix) == 0) return;
     }
     _ = externs.fprintf(
-        externs.stderr,
+        externs.stderr(),
         "error: hash arg %s does not evaluate to a string'\n",
         q.*.lft.*.s,
     );
@@ -148,7 +148,7 @@ fn is_pattern(d: *program.Driver) void {
             d.rv.*.rtyp = context.VAL; // restore
         }
     } else {
-        _ = externs.fprintf(externs.stderr, "error: arg is not a var, name, or string'\n");
+        _ = externs.fprintf(externs.stderr(), "error: arg is not a var, name, or string'\n");
         statements.fail(d);
     }
 }
@@ -166,18 +166,18 @@ fn assertion(d: *program.Driver) void {
         d.ix,
     )) return;
     if (d.rv.*.val != 0) return;
-    _ = externs.fprintf(externs.stderr, "%s:%d: assertion violated at: ", d.p.*.fnm, d.p.*.lnr);
+    _ = externs.fprintf(externs.stderr(), "%s:%d: assertion violated at: ", d.p.*.fnm, d.p.*.lnr);
     var z: [*c]Prim = d.p;
     while (z.*.prv) |previous| {
         if (z.*.lnr != previous.lnr) break;
         z = previous;
     }
     while (z != null) {
-        _ = externs.fprintf(externs.stderr, "%s", z.*.txt);
+        _ = externs.fprintf(externs.stderr(), "%s", z.*.txt);
         z = z.*.nxt;
         if (z == null or z.*.lnr != d.p.*.lnr) break;
     }
-    _ = externs.fprintf(externs.stderr, "\n");
+    _ = externs.fprintf(externs.stderr(), "\n");
     statements.fail(d);
 }
 /// `src_ln` / `src_nm`: print the numbered source lines of a range.
@@ -231,10 +231,10 @@ fn src_line(d: *program.Driver) void {
     )) return;
     const from_fnm = d.rv.*.s;
     if (q.*.typ == context.SRC_NM) { // numbered
-        externs.show_line(externs.stdout, from_fnm, -1, from_nr, upto_nr, 0);
+        externs.show_line(externs.stdout(), from_fnm, -1, from_nr, upto_nr, 0);
     } else {
         externs.unnumbered += 1; // could already be 1
-        externs.show_line(externs.stdout, from_fnm, -1, from_nr, upto_nr, 0);
+        externs.show_line(externs.stdout(), from_fnm, -1, from_nr, upto_nr, 0);
         externs.unnumbered -= 1;
     }
 }

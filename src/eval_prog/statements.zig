@@ -46,7 +46,7 @@ pub const Chain = enum { chain, stop };
 /// The C's `error_case:` label, shared by the statement groups.
 pub fn fail(d: *program.Driver) void {
     assert(d.q != null);
-    externs.show_error(externs.stderr, d.q.*.lnr);
+    externs.show_error(externs.stderr(), d.q.*.lnr);
     calls.unwind_stack(d.ix);
     guard.stop(d.ix);
     d.rv.*.rtyp = context.STP;
@@ -279,6 +279,6 @@ pub fn unexpected(d: *program.Driver) void {
         d.q.*.typ,
         d.q.*.s,
     );
-    debug.tok2txt(d.q, externs.stdout);
+    debug.tok2txt(d.q, externs.stdout());
     d.rv.*.rtyp = context.STP;
 }

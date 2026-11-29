@@ -34,7 +34,7 @@ pub fn start(s: [*c]const u8, ix: c_int) [*c]abi.Regex {
     if (n != 0) {
         var ebuf: [128]u8 = undefined;
         _ = abi.regerror(n, fresh.*.trex, &ebuf, ebuf.len);
-        _ = abi.fprintf(abi.stderr, "error: regcomp on input '%s' returned: %d\n", s, n);
+        _ = abi.fprintf(abi.stderr(), "error: regcomp on input '%s' returned: %d\n", s, n);
         if (mylock != 0) abi.do_unlock(ix, 8);
         @import("errors.zig").te_error(&ebuf[0]);
         return null;

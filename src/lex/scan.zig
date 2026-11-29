@@ -336,7 +336,7 @@ pub fn dump(cid: c_int) void {
     assert(engine.Ctok != 0);
     const state = engine.at(cid);
     engine.report(
-        engine.stdout,
+        engine.stdout(),
         "line\t{d}\t{s}\n",
         .{ state.lex_lineno, source.text(cid) },
     );

@@ -19,12 +19,12 @@ const vars = @import("vars.zig");
 const calls = @import("calls.zig");
 const block = @import("block.zig");
 const pattern = @import("zibra_pattern");
+const c_stdio = @import("zibra_compat").stdio;
 
 pub const Parser = state.Parser;
 pub const Lexptr = c.Lexptr;
 
 extern var Ncore: c_int;
-extern var stderr: ?*anyopaque;
 extern fn fprintf(stream: ?*anyopaque, format: [*c]const u8, ...) c_int;
 
 /// `FUNCTION NAME '(' params ')' { check_global } c_prog`.
@@ -116,7 +116,7 @@ pub fn handle_global(t: Lexptr) void {
 fn new_global(q: Lexptr) void {
     if (q == null) return;
     if (q.*.typ != c.NAME) {
-        _ = fprintf(stderr, "new_global: unexpected type\n");
+        _ = fprintf(c_stdio.stderr(), "new_global: unexpected type\n");
         return;
     }
     var ix: c_int = 0;
@@ -135,6 +135,6 @@ fn new_scalar(name: [*c]u8, ix: c_int) void {
     if (g != null) {
         g.*.cdepth = 0;
     } else {
-        _ = fprintf(stderr, "error: global decl of %s failed, cpu %d\n", name, ix);
+        _ = fprintf(c_stdio.stderr(), "error: global decl of %s failed, cpu %d\n", name, ix);
     }
 }

@@ -121,7 +121,7 @@ fn report_unterminated(cid: c_int) void {
     if (engine.verbose == 0) return;
     const state = engine.at(cid);
     engine.report(
-        engine.stderr,
+        engine.stderr(),
         "{s}:{d}: error: unterminated string or character constant\n",
         .{ source.c_text(state.lex_fname, engine.text_max), state.lex_lineno },
     );

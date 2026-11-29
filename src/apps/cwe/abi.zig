@@ -17,6 +17,7 @@
 //! the globals are `cobra_prep.c`'s and `cobra_prim.c`'s exported storage.
 
 const std = @import("std");
+const c_stdio = @import("zibra_compat").stdio;
 const assert = std.debug.assert;
 
 /// `struct Prim` from `cobra_prim.h`; the type the engine's token list uses.
@@ -113,9 +114,15 @@ pub extern fn json_match(
 ) void;
 /// The shared JSON message buffer `cobra_json.c` owns.
 pub extern var json_msg: [1024]u8;
-/// The shared file streams the C printed through.
-pub extern var stdout: [*c]u8;
-pub extern var stderr: [*c]u8;
+// The shared file streams the C printed through.
+/// The C `stdout`, through the compat seam.
+pub fn stdout() [*c]u8 {
+    return @ptrCast(c_stdio.stdout());
+}
+/// The C `stderr`, through the compat seam.
+pub fn stderr() [*c]u8 {
+    return @ptrCast(c_stdio.stderr());
+}
 
 comptime {
     // The rules compare these two records with the ones `c_util.c` allocates

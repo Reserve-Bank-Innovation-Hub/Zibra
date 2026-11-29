@@ -65,7 +65,7 @@ pub fn find_taintable() c_int {
     }
     if (engine.verbose != 0 and cnt > 0) {
         _ = engine.fprintf(
-            engine.stderr,
+            engine.stderr(),
             "found %d potentially taintable sources (marked with %d)\n",
             cnt,
             state.target,
@@ -112,7 +112,7 @@ fn mark_alloca() bool {
     state.mark_or(target, state.alloca);
     if (engine.verbose > 1) {
         _ = engine.fprintf(
-            engine.stderr,
+            engine.stderr(),
             "possibly taintable (alloca): %s:%d: %s\n",
             target.fnm,
             target.lnr,
@@ -163,7 +163,7 @@ fn mark_array(declarator: *Prim) c_int {
     state.mark_or(declarator, state.target);
     if (engine.verbose > 1) {
         _ = engine.fprintf(
-            engine.stderr,
+            engine.stderr(),
             "possibly taintable: %s:%d: %s\n",
             declarator.fnm,
             declarator.lnr,
@@ -194,7 +194,7 @@ pub fn find_taints() c_int {
     }
     if (engine.verbose != 0 and cnt > 0) {
         _ = engine.fprintf(
-            engine.stderr,
+            engine.stderr(),
             "found %d propagated marks (%d)\n",
             cnt,
             state.use_of_taint,
@@ -233,7 +233,7 @@ fn scan_use(q: *Prim) Step {
     if (at.bound == null) at.bound = q; // remember origin
     if (engine.verbose > 1) {
         _ = engine.fprintf(
-            engine.stderr,
+            engine.stderr(),
             "%s:%d: marked place where %s is used (+%d -> %d [%d::%d])\n",
             at.fnm,
             at.lnr,
@@ -308,7 +308,7 @@ fn emit_statement(buffer: [*c]u8, last: *Prim, at: *Prim) void {
         }
         state.mset_or(at, 1, state.use_of_taint); // for add_details
         state.set_mbnd(at, 1, at.bound);
-        marks.add_details(engine.stdout, at, 1, at, 3);
+        marks.add_details(engine.stdout(), at, 1, at, 3);
         return;
     }
     var nbuf: [marks.record_max]u8 = @splat(0);
@@ -363,7 +363,7 @@ fn mark_assignment_target(at: *Prim, q: *Prim) c_int {
     if (r.bound == null) r.bound = q; // remember origin
     if (engine.verbose > 1) {
         _ = engine.fprintf(
-            engine.stderr,
+            engine.stderr(),
             "%s:%d '%s' tainted by asignment from taintable '%s'\n",
             r.fnm,
             r.lnr,

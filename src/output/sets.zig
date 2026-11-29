@@ -38,14 +38,14 @@ pub export fn findset(s: [*c]const u8, complain: c_int) [*c]engine.Named {
     if (complain != 0 and state.json_format == 0 and engine.no_display == 0 and
         engine.no_match == 0)
     {
-        _ = engine.fprintf(engine.stderr, "named set '%s' not found\n", s);
-        _ = engine.fprintf(engine.stderr, "there are %d stored sets: ", count);
+        _ = engine.fprintf(engine.stderr(), "named set '%s' not found\n", s);
+        _ = engine.fprintf(engine.stderr(), "there are %d stored sets: ", count);
         var y: [*c]engine.Named = state.namedset;
         while (y != null) {
-            _ = engine.fprintf(engine.stderr, "'%s', ", y.*.nm);
+            _ = engine.fprintf(engine.stderr(), "'%s', ", y.*.nm);
             y = y.*.nxt;
         }
-        _ = engine.fprintf(engine.stderr, "\n");
+        _ = engine.fprintf(engine.stderr(), "\n");
     }
     return null;
 }
@@ -79,9 +79,9 @@ pub export fn new_named_set(setname: [*c]const u8) void {
     var q = findset(setname, 0);
     if (q != null) {
         if (engine.verbose != 0) {
-            _ = engine.fprintf(engine.stderr, "warning: set name %s already exists\n", q.*.nm);
+            _ = engine.fprintf(engine.stderr(), "warning: set name %s already exists\n", q.*.nm);
             _ = engine.fprintf(
-                engine.stderr,
+                engine.stderr(),
                 "         the earlier set is now renamed _%s\n",
                 q.*.nm,
             );
@@ -117,7 +117,7 @@ pub export fn del_pattern(
     const x = findset(s, 0);
     if (x == null) {
         if (engine.verbose != 0) {
-            _ = engine.fprintf(engine.stderr, "warning: del_pattern: no such set '%s'\n", s);
+            _ = engine.fprintf(engine.stderr(), "warning: del_pattern: no such set '%s'\n", s);
         }
         engine.do_unlock(cid, 4);
         return;
@@ -139,7 +139,8 @@ pub export fn del_pattern(
         m = m.*.nxt;
     }
     if (m == null and engine.verbose != 0) {
-        _ = engine.fprintf(engine.stderr, "warning: del_pattern: pattern not found in set %s\n", s);
+        _ = engine.fprintf(engine.stderr(), "warning: del_pattern: pattern not found in set %s\n",
+            s);
     }
     engine.do_unlock(cid, 4);
 }

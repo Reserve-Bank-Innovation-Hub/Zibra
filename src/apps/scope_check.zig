@@ -30,6 +30,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const token = @import("zibra_checkers").token;
 const tables = @import("scope_check/tables.zig");
+const c_stdio = @import("zibra_compat").stdio;
 
 extern fn emalloc(size: usize, caller: c_int) ?*anyopaque;
 extern fn printf(format: [*c]const u8, ...) c_int;
@@ -61,8 +62,6 @@ extern var cobra_commands: [*c]u8;
 extern var json_format: c_int;
 extern var json_msg: [1024]u8;
 extern var track_fd: [*c]u8;
-extern var stdout: [*c]u8;
-extern var stderr: [*c]u8;
 
 /// The C's `char *Rule`.
 const rule = "declare data objects at smallest possible level of scope";
@@ -73,21 +72,21 @@ var file_only: c_int = 0;
 /// `cobra_main`: build the tables, check every identifier, print the report.
 pub fn run() void {
     assert(rule.len > 0);
-    assert(stderr != null);
+    assert(c_stdio.stderr() != null);
     check_backend();
     if (prim == null) {
-        _ = fprintf(stderr, "scope_check: no tokens\n");
+        _ = fprintf(c_stdio.stderr(), "scope_check: no tokens\n");
         return;
     }
     if (cobra_commands == null) cobra_commands = @constCast("Rule");
-    track_fd = stdout;
+    track_fd = @ptrCast(c_stdio.stdout());
     if (!tables.reserve()) @panic("scope_check: cannot reserve the tables");
     find_functions_and_types();
     associate_identifiers();
     check_all();
     report();
     if (runtimes != 0 and no_match == 0 and no_display == 0) {
-        _ = fprintf(stderr, "    (0.000 sec)\n");
+        _ = fprintf(c_stdio.stderr(), "    (0.000 sec)\n");
     }
     json_match("", null, null, null, null, 1); // force linkage to cobra_json.o
 }
@@ -102,10 +101,10 @@ fn check_backend() void {
         return;
     }
     if (strstr(backend, "help") != null) {
-        _ = fprintf(stderr, "usage: scope_check [-json] [-runtimes] *.c\n");
+        _ = fprintf(c_stdio.stderr(), "usage: scope_check [-json] [-runtimes] *.c\n");
         exit(1);
     }
-    _ = fprintf(stderr, "scope_check: unrecognized option '%s'\n", backend);
+    _ = fprintf(c_stdio.stderr(), "scope_check: unrecognized option '%s'\n", backend);
     exit(1);
 }
 
@@ -364,7 +363,7 @@ fn check_it(entry: *tables.Ident) void {
     file_only += 1;
     id.mark = 2;
     if (verbose != 0) {
-        _ = fprintf(stderr, "%s\tis only used in file %s\n", //
+        _ = fprintf(c_stdio.stderr(), "%s\tis only used in file %s\n", //
             token.string(id.txt), token.string(entry.fnm));
     }
 }
@@ -384,7 +383,7 @@ fn one_scope(entry: *tables.Ident, id: *token.Prim) void {
     id.typ = @constCast(scope_name);
     if (verbose != 0) {
         const name = tables.functions[scoped].p orelse token.die_like_c();
-        _ = fprintf(stderr, "%s\tis only used in scope %s\n", //
+        _ = fprintf(c_stdio.stderr(), "%s\tis only used in scope %s\n", //
             token.string(id.txt), token.string(name.txt));
     }
 }

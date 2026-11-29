@@ -35,6 +35,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const abi = @import("abi.zig");
+const c_stdio = @import("zibra_compat").stdio;
 
 /// A source token and a list header, owned by `abi.zig` so `match.zig` reads
 /// the same layout. Re-exported for the tests and for `match.zig`.
@@ -50,7 +51,6 @@ const caller_name = 123;
 
 extern var Ncore: c_int;
 extern var verbose: c_int;
-extern var stderr: ?*anyopaque;
 extern fn emalloc(size: usize, caller: c_int) ?*anyopaque;
 extern fn hmalloc(size: usize, ix: c_int, caller: c_int) ?*anyopaque;
 extern fn printf(format: [*c]const u8, ...) c_int;
@@ -309,7 +309,7 @@ pub export fn release_el(element: [*c]prim, ix: c_int) void {
     const token: *prim = @ptrCast(element);
     const worker: usize = @intCast(ix);
     if (recycled_tokens[worker] == token) {
-        _ = fprintf(stderr, "list: double free of token\n");
+        _ = fprintf(c_stdio.stderr(), "list: double free of token\n");
         return;
     }
     token.nxt = recycled_tokens[worker];

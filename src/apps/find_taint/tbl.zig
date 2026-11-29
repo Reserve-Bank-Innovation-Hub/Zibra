@@ -126,7 +126,7 @@ pub fn tainted_return(text: [*c]const u8, cid: c_int) void {
     insert(&table.returns[slot], previous, node);
     if (engine.verbose != 0) {
         engine.do_lock(cid, 19);
-        _ = engine.fprintf(engine.stderr, "\tTaintedReturn %s\n", text);
+        _ = engine.fprintf(engine.stderr(), "\tTaintedReturn %s\n", text);
         engine.do_unlock(cid, 19);
     }
 }
@@ -218,7 +218,7 @@ pub fn param_is_tainted(p_in: [*c]Prim, pos: c_int, nm_in: [*c]Prim, cid: c_int)
     if (engine.verbose != 0) {
         engine.do_lock(cid, 20);
         _ = engine.fprintf(
-            engine.stderr,
+            engine.stderr(),
             "%s:%d:\tparam_is_tainted %s( param %d = %s )\n",
             p.fnm,
             p.lnr,
@@ -241,7 +241,7 @@ pub fn is_param_tainted(mycur_in: [*c]Prim, setlimit: c_int, cid: c_int) c_int {
     if (engine.verbose > 1) {
         engine.do_lock(cid, 21);
         _ = engine.fprintf(
-            engine.stderr,
+            engine.stderr(),
             "%d: %s:%d: check fct body of %s() for possibly bad params\n",
             cid,
             ocur.fnm,
@@ -258,7 +258,7 @@ pub fn is_param_tainted(mycur_in: [*c]Prim, setlimit: c_int, cid: c_int) c_int {
     if (engine.verbose != 0) {
         engine.do_lock(cid, 23);
         _ = engine.fprintf(
-            engine.stderr,
+            engine.stderr(),
             "%d: %s:%d:\tchecking fct %s()==%s() for use of tainted param nr %d -- %s\n",
             cid,
             ocur.fnm,
@@ -274,7 +274,7 @@ pub fn is_param_tainted(mycur_in: [*c]Prim, setlimit: c_int, cid: c_int) c_int {
     if (engine.verbose != 0 and cnt > 0) {
         engine.do_lock(cid, 26);
         _ = engine.fprintf(
-            engine.stderr,
+            engine.stderr(),
             "%d: found %d uses of marked params (adding mark %d)\n",
             cid,
             cnt,
@@ -369,7 +369,7 @@ fn mark_body_uses(param: *Prim, entry: *const Tainted, cid: c_int) c_int {
     if (engine.verbose > 1) {
         engine.do_lock(cid, 24);
         _ = engine.fprintf(
-            engine.stderr,
+            engine.stderr(),
             "%d: cnt %d :: param check: %s (param pos %d = %s)\n",
             cid,
             entry.pos,
@@ -400,7 +400,7 @@ fn mark_body_uses(param: *Prim, entry: *const Tainted, cid: c_int) c_int {
             if (engine.verbose > 1) {
                 engine.do_lock(cid, 25);
                 _ = engine.fprintf(
-                    engine.stderr,
+                    engine.stderr(),
                     "%d: %s:%d: use of marked param %s -> +%d\n",
                     cid,
                     cursor.fnm,
@@ -443,7 +443,7 @@ pub fn search_returns(mycur_in: [*c]Prim, cid: c_int) void {
     }
     if (engine.verbose != 0 and cnt > 0) {
         engine.do_lock(cid, 27);
-        _ = engine.fprintf(engine.stderr, "search returns of %s\n", name);
+        _ = engine.fprintf(engine.stderr(), "search returns of %s\n", name);
         engine.do_unlock(cid, 27);
     }
 }

@@ -186,7 +186,7 @@ fn handle_cobra(it: *Import, line: [*c]u8, f: [*c]const u8) bool {
                 it.once += 1;
                 if (first == 0) {
                     _ = engine.fprintf(
-                        engine.stderr,
+                        engine.stderr(),
                         "warning: preprocessing is %sabled\n",
                         if (engine.no_cpp != 0)
                             @as([*c]const u8, "dis")
@@ -194,13 +194,13 @@ fn handle_cobra(it: *Import, line: [*c]u8, f: [*c]const u8) bool {
                             @as([*c]const u8, "en"),
                     );
                     _ = engine.fprintf(
-                        engine.stderr,
+                        engine.stderr(),
                         "warning: but '%s' was written with%s preprocessing\n",
                         f,
                         if (a != 0) @as([*c]const u8, "out") else @as([*c]const u8, ""),
                     );
                     _ = engine.fprintf(
-                        engine.stderr,
+                        engine.stderr(),
                         "warning: which can affect location accuray\n",
                     );
                 }
@@ -239,7 +239,7 @@ pub export fn json_import(f: [*c]const u8, ix: c_int) void {
     assert(ix < engine.Ncore);
     var fd = engine.fopen(f, "r");
     if (fd == null) {
-        _ = engine.fprintf(engine.stderr, "cobra: cannot find file '%s'\n", f);
+        _ = engine.fprintf(engine.stderr(), "cobra: cannot find file '%s'\n", f);
         return;
     }
 
@@ -268,14 +268,14 @@ pub export fn json_import(f: [*c]const u8, ix: c_int) void {
             if (it.ntp == 0 or it.nfl == 0 or it.nln == 0) {
                 if (engine.verbose != 0) {
                     _ = engine.fprintf(
-                        engine.stderr,
+                        engine.stderr(),
                         "warning: no usable records found (file, line, or cobra fields missing)\n",
                     );
                 }
             } else {
                 if (it.nfl != it.nln or it.ntp != it.nfl) {
                     _ = engine.fprintf(
-                        engine.stderr,
+                        engine.stderr(),
                         "warning: not all records have type, file and line fields\n",
                     );
                 }

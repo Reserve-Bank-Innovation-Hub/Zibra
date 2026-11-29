@@ -62,8 +62,8 @@ pub export fn fix_imbalance() void {
         if (before <= 0) break;
     }
     if (passes <= 0 and repaired > 0 and abi.no_display == 0) {
-        _ = abi.fprintf(abi.stderr, "warning: not all {} imbalances were patched\n");
-        _ = abi.fprintf(abi.stderr, "         run 'fix' for another pass\n");
+        _ = abi.fprintf(abi.stderr(), "warning: not all {} imbalances were patched\n");
+        _ = abi.fprintf(abi.stderr(), "         run 'fix' for another pass\n");
     }
     if (abi.verbose != 0 and abi.no_display == 0) _ = abi.printf("done\n");
     assert(repaired >= 0);

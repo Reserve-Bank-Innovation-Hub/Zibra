@@ -19,6 +19,7 @@
 //! module that reproduces each one).
 
 const std = @import("std");
+const c_stdio = @import("zibra_compat").stdio;
 const assert = std.debug.assert;
 
 /// The ABI records are owned by the pattern module and re-exported from its
@@ -91,8 +92,14 @@ pub extern var tcount: c_int;
 pub extern var lcount: c_int;
 pub extern var prim: [*c]Prim;
 pub extern var track_fd: [*c]FILE;
-pub extern const stdout: [*c]FILE;
-pub extern const stderr: [*c]FILE;
+/// The C `stdout`, through the compat seam.
+pub fn stdout() [*c]FILE {
+    return @ptrCast(c_stdio.stdout());
+}
+/// The C `stderr`, through the compat seam.
+pub fn stderr() [*c]FILE {
+    return @ptrCast(c_stdio.stderr());
+}
 
 /// Converts a nullable NUL-terminated string to the C pointer type libc's
 /// `%s` and `strcmp` want.  Null stays null, exactly as the C passes it.

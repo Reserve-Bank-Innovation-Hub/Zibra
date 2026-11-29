@@ -73,7 +73,7 @@ pub fn parse_args(text: [*c]const u8) [*c]abi.ArgList {
         s = args.skipwhite(s);
         if (s[0] == 0) break;
         if (s[0] != ',') {
-            _ = abi.fprintf(abi.stderr, "error: expecting ',' saw: '%c'\n", @as(c_int, s[0]));
+            _ = abi.fprintf(abi.stderr(), "error: expecting ',' saw: '%c'\n", @as(c_int, s[0]));
             break;
         }
         s = args.skipwhite(s + 1);
@@ -102,7 +102,7 @@ pub export fn one_script(
     if (start != null) {
         const close = abi.strchr(start, ')');
         if (close == null) {
-            _ = abi.fprintf(abi.stderr, "error: missing ')' in '%s'\n", buf);
+            _ = abi.fprintf(abi.stderr(), "error: missing ')' in '%s'\n", buf);
         } else {
             close[0] = 0;
             if (abi.strlen(start) > 1) script.*.arg = parse_args(start + 1);
@@ -356,7 +356,7 @@ fn bind_arguments(name: [*c]u8) void {
     at = args.nextarg(at);
     if (state.NrArgs >= abi.max_script_args and abi.strlen(at) > 0) {
         _ = abi.fprintf(
-            abi.stderr,
+            abi.stderr(),
             "error: max nr of script args is %d (ignoring: '%s')\n",
             @as(c_int, abi.max_script_args),
             at,
@@ -374,7 +374,7 @@ fn run_body(script: [*c]abi.Script, name: [*c]u8) void {
     while (entry != null) : (entry = entry.*.nxt) formals += 1;
     if (formals != state.NrArgs) {
         _ = abi.fprintf(
-            abi.stderr,
+            abi.stderr(),
             "error: '%s' takes %d arguments, saw %d\n",
             name,
             formals,
@@ -418,7 +418,7 @@ pub export fn try_read(path: [*c]const u8) callconv(.c) c_int {
                 continue;
             }
             if (dispatch.one_line(line) == 0) {
-                _ = abi.fflush(abi.stdout);
+                _ = abi.fflush(abi.stdout());
                 _ = abi.fclose(fd);
                 return 1;
             }
@@ -454,7 +454,7 @@ fn read_directive(fd: [*c]abi.FILE, line: [*c]u8, buf: *[line_max]u8) bool {
     );
     if (fields <= 0 or fields > 2) {
         _ = abi.fprintf(
-            abi.stderr,
+            abi.stderr(),
             "error: bad format for 'def:' '%s'\n",
             @as([*c]const u8, @ptrCast(buf)),
         );
@@ -537,11 +537,11 @@ pub export fn prog(fd: [*c]abi.FILE) callconv(.c) void {
         }
         if (prog_script_nr > 1 and prog_first_has_stop == 0) {
             _ = abi.fprintf(
-                abi.stderr,
+                abi.stderr(),
                 "error: saw multiple scripts (can only stream one)\n",
             );
             _ = abi.fprintf(
-                abi.stderr,
+                abi.stderr(),
                 "error: and initial script does not end with STOP\n",
             );
         }

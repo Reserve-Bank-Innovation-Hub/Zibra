@@ -9,6 +9,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const abi = @import("zibra_pattern").abi;
+const c_stdio = @import("zibra_compat").stdio;
 
 const Prim = abi.prim;
 const HT_SZ: usize = 512;
@@ -22,8 +23,6 @@ extern var cur: ?*Prim;
 extern var prim: ?*Prim;
 extern var verbose: c_int;
 extern var no_match: c_int;
-extern var stdout: ?*anyopaque;
-extern var stderr: ?*anyopaque;
 extern fn emalloc(size: usize, caller: c_int) ?*anyopaque;
 extern fn printf(format: [*c]const u8, ...) c_int;
 extern fn fprintf(stream: ?*anyopaque, format: [*c]const u8, ...) c_int;
@@ -148,14 +147,14 @@ fn find_in_list(v: ?*Prim, list: ?*V_ref, prefix: [*:0]const u8, level: c_int) b
             }
             if (v != node.nm) {
                 if (verbose != 0) {
-                    _ = fprintf(track_fd orelse stdout,
+                    _ = fprintf(track_fd orelse c_stdio.stdout(),
                         "%s:%d: '%s'\t%sdeclared at %s:%d (level %d) as %s",
                         fnm(v), v.?.lnr, text(v), prefix,
                         fnm(node.loc), node.loc.?.lnr, level, text(node.loc));
                     if (!eq(fnm(v), fnm(node.loc))) {
-                        _ = fprintf(track_fd orelse stdout, "  (extern)");
+                        _ = fprintf(track_fd orelse c_stdio.stdout(), "  (extern)");
                     }
-                    _ = fprintf(track_fd orelse stdout, "\n");
+                    _ = fprintf(track_fd orelse c_stdio.stdout(), "\n");
                 }
             }
             v.?.bound = node.loc;
@@ -174,7 +173,7 @@ fn add_scope(q: ?*Prim, p: ?*Prim, level: c_int, who: c_int) void {
         y.nxt = params;
         params = y;
         if (verbose != 0) {
-            _ = fprintf(track_fd orelse stdout, "+Param '%s' '%s' (%d)\n",
+            _ = fprintf(track_fd orelse c_stdio.stdout(), "+Param '%s' '%s' (%d)\n",
                 text(q), text(p), who);
         }
     } else if (p.?.round == 0) {
@@ -184,7 +183,7 @@ fn add_scope(q: ?*Prim, p: ?*Prim, level: c_int, who: c_int) void {
         y.nxt = row[h];
         row[h] = y;
         if (verbose != 0) {
-            _ = fprintf(track_fd orelse stdout,
+            _ = fprintf(track_fd orelse c_stdio.stdout(),
                 "%s:%d: +Scope[%d] '%s' '%s' (%d::%d %d::%d::%d)\n",
                 fnm(q), q.?.lnr, level, text(q), text(p),
                 p.?.curly, q.?.curly, p.?.round, q.?.round, who);
@@ -195,7 +194,7 @@ fn add_scope(q: ?*Prim, p: ?*Prim, level: c_int, who: c_int) void {
     {
         if (!eq(typ(p), "type") and !eq(typ(q.?.bound), "void")) return;
         if (verbose != 0) {
-            _ = fprintf(track_fd orelse stdout,
+            _ = fprintf(track_fd orelse c_stdio.stdout(),
                 "%s:%d: bound on '%s' reassigned from '%s' (%s) to '%s' (%s)\n",
                 fnm(q), q.?.lnr, text(q), text(q.?.bound), typ(q.?.bound),
                 text(p), typ(p));
@@ -267,7 +266,7 @@ fn find_decl(p: ?*Prim, level: c_int) bool {
         const nlen = len(cstr(p.?.txt));
         if (nlen > 2 and eq(cstr(p.?.txt) + nlen - 2, "_t")) return false;
         if (verbose != 0) {
-            _ = fprintf(track_fd orelse stdout,
+            _ = fprintf(track_fd orelse c_stdio.stdout(),
                 "%s:%d: '%s'\t, declaration not found (level %d::%d)\n",
                 fnm(p), p.?.lnr, text(p), level, p.?.curly);
         }
@@ -371,7 +370,7 @@ pub export fn var_links(unused: [*c]u8, unused2: [*c]u8) void {
         if (c0 == '{') {
             level = cur.?.curly + 1;
             if (level >= MAXSCOPE) {
-                _ = fprintf(stderr, "%s:%d: error: scope to deeply nested (max %d)\n",
+                _ = fprintf(c_stdio.stderr(), "%s:%d: error: scope to deeply nested (max %d)\n",
                     fnm(cur), cur.?.lnr, MAXSCOPE);
                 stop_timer(0, 0, "V1");
                 return;
@@ -385,7 +384,7 @@ pub export fn var_links(unused: [*c]u8, unused2: [*c]u8) void {
         if (c0 == '}') {
             level = cur.?.curly;
             if (level < 0) {
-                _ = fprintf(stdout, "%s:%d: error: bad nesting\n", fnm(cur), cur.?.lnr);
+                _ = fprintf(c_stdio.stdout(), "%s:%d: error: bad nesting\n", fnm(cur), cur.?.lnr);
                 level = 0;
             }
             if (level == 0) params = v_recycle(params);

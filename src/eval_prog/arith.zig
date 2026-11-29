@@ -126,7 +126,8 @@ pub export fn plus(ref_p: [*c][*c]Prim, q: Lextok, rv: [*c]Rtype, ix: c_int) voi
     } else if (tmp.rtyp == context.STR) {
         rv.*.s = concat(tmp.s, rv.*.s, ix);
     } else {
-        _ = externs.fprintf(externs.stderr, "line %d: error: invalid addition attempt\n", q.*.lnr);
+        _ = externs.fprintf(externs.stderr(), "line %d: error: invalid addition attempt\n",
+            q.*.lnr);
         rv.*.rtyp = context.STP;
         guard.stop(ix);
     }
@@ -181,9 +182,9 @@ fn report_binop(q: Lextok, operator: [*:0]const u8, seen: *Rtype) void {
     assert(q != null);
     assert(seen.rtyp != context.VAL);
     _ = externs.printf("%d binop='\tlft: ", q.*.lnr);
-    @import("debug.zig").tok2txt(q.*.lft, externs.stdout);
+    @import("debug.zig").tok2txt(q.*.lft, externs.stdout());
     _ = externs.printf(" \t'%s'\trgt: ", operator);
-    @import("debug.zig").tok2txt(q.*.rgt, externs.stdout);
+    @import("debug.zig").tok2txt(q.*.rgt, externs.stdout());
 }
 
 /// How one binary operator treats its operands; the C had four macros.
@@ -412,18 +413,18 @@ fn incr_array(ref_p: [*c][*c]Prim, q: Lextok, rv: [*c]Rtype, ix: c_int) void {
     tmp.rtyp = context.STR;
     if (lhs.*.core != null) {
         _ = externs.fprintf(
-            externs.stderr,
+            externs.stderr(),
             "error: invalid incr/decr of %s[%s] ^ expr\n",
             lhs.*.lft.*.s,
             tmp.s,
         );
         rv.*.rtyp = context.STP;
-        externs.show_error(externs.stderr, q.*.lnr);
+        externs.show_error(externs.stderr(), q.*.lnr);
         return;
     }
     if (externs.incr_aname_el(lhs.*.lft, &tmp, q.*.typ, rv, ix) == 0) {
-        _ = externs.fprintf(externs.stderr, "error: unexpected array type: expected value\n");
-        externs.show_error(externs.stderr, q.*.lnr);
+        _ = externs.fprintf(externs.stderr(), "error: unexpected array type: expected value\n");
+        externs.show_error(externs.stderr(), q.*.lnr);
         rv.*.rtyp = context.STP;
     }
 }
@@ -449,13 +450,13 @@ fn incr_variable(ref_p: [*c][*c]Prim, q: Lextok, rv: [*c]Rtype, ix: c_int) void 
             return;
         }
         guard.warn("line %d: error: invalid use of ++ or --, with lhs: ", .{lhs.*.lnr});
-        @import("debug.zig").tok2txt(lhs, externs.stdout);
-        _ = externs.fprintf(externs.stderr, "\tunexpected type: ");
-        value.what_type(externs.stderr, n.*.rtyp);
-        _ = externs.fprintf(externs.stderr, "\n");
+        @import("debug.zig").tok2txt(lhs, externs.stdout());
+        _ = externs.fprintf(externs.stderr(), "\tunexpected type: ");
+        value.what_type(externs.stderr(), n.*.rtyp);
+        _ = externs.fprintf(externs.stderr(), "\n");
     } else {
         guard.warn("line %d: error: invalid use of ++ or -- with lhs: ", .{lhs.*.lnr});
-        @import("debug.zig").tok2txt(lhs, externs.stderr);
+        @import("debug.zig").tok2txt(lhs, externs.stderr());
     }
     rv.*.rtyp = context.STP;
 }
@@ -484,15 +485,15 @@ fn incr_field(ref_p: [*c][*c]Prim, q: Lextok, rv: [*c]Rtype, ix: c_int) void {
             return;
         }
         _ = externs.fprintf(
-            externs.stderr,
+            externs.stderr(),
             "line %d: error: incr/decr of invalid ref '%s.%s'\n",
             lhs.*.lnr,
             lhs.*.lft.*.s,
             lhs.*.rgt.*.s,
         );
     } else {
-        _ = externs.fprintf(externs.stderr, "line %d: error: unexpected type '", lhs.*.lnr);
-        value.what_type(externs.stderr, rv.*.rtyp);
+        _ = externs.fprintf(externs.stderr(), "line %d: error: unexpected type '", lhs.*.lnr);
+        value.what_type(externs.stderr(), rv.*.rtyp);
         guard.warn("' in incr/decr '%s.%s'\n", .{ lhs.*.lft.*.s, lhs.*.rgt.*.s });
     }
     rv.*.rtyp = context.STP;
@@ -550,9 +551,9 @@ pub export fn do_sum(ref_p: [*c][*c]Prim, q: Lextok, rv: [*c]Rtype, ix: c_int) c
         const s = derive.derive_string(ref_p, q.*.rgt, ix, null);
         return externs.array_sum_el(q.*.lft.*.s, s);
     }
-    _ = externs.fprintf(externs.stderr, "%d: bad arg for sum, saw: ", q.*.lnr);
-    @import("debug.zig").tok2txt(q, externs.stderr);
-    externs.show_error(externs.stderr, q.*.lnr);
+    _ = externs.fprintf(externs.stderr(), "%d: bad arg for sum, saw: ", q.*.lnr);
+    @import("debug.zig").tok2txt(q, externs.stderr());
+    externs.show_error(externs.stderr(), q.*.lnr);
     rv.*.rtyp = context.STP;
     return 0;
 }
@@ -617,7 +618,7 @@ pub export fn name_to_set(ref_p: [*c][*c]Prim, q: Lextok, rv: [*c]Rtype, ix: c_i
                 if (rv.*.rtyp == context.STR) rv.*.ptr = externs.cp_pset(v.*.s, q.*.rgt, ix);
                 if (externs.verbose != 0 and rv.*.ptr == null) {
                     _ = externs.fprintf(
-                        externs.stderr,
+                        externs.stderr(),
                         "warning: no such set '%s'\n",
                         if (v != null and v.*.s != null) v.*.s else n.*.s,
                     );
@@ -629,7 +630,7 @@ pub export fn name_to_set(ref_p: [*c][*c]Prim, q: Lextok, rv: [*c]Rtype, ix: c_i
             guard.warn("error: pset arg is not a name, variable, or string'\n", .{});
             rv.*.ptr = null;
             rv.*.rtyp = context.STP;
-            externs.show_error(externs.stderr, q.*.lnr);
+            externs.show_error(externs.stderr(), q.*.lnr);
             @import("calls.zig").unwind_stack(ix);
             guard.stop(ix);
         },
@@ -643,16 +644,16 @@ pub export fn convert_list2set(ref_p: [*c][*c]Prim, q: Lextok, rv: [*c]Rtype, ix
     if (q == null or q.*.lft == null or q.*.rgt == null or
         q.*.rgt.*.typ != context.STRING or q.*.lft.*.typ != context.NAME)
     {
-        _ = externs.fprintf(externs.stderr, "error: usage list2set listname \"setname\"\n");
-        if (q != null) externs.show_error(externs.stderr, q.*.lnr);
+        _ = externs.fprintf(externs.stderr(), "error: usage list2set listname \"setname\"\n");
+        if (q != null) externs.show_error(externs.stderr(), q.*.lnr);
         // The C assigns the token number `STOP`, not the value type `STP`.
         rv.*.rtyp = context.STOP;
         return;
     }
     const lst = vars.get_var(ref_p, q.*.lft, rv, ix);
     if (lst == null or lst.*.pm == null or lst.*.rtyp != context.PTR) {
-        _ = externs.fprintf(externs.stderr, "error: no list '%s'\n", q.*.lft.*.s);
-        externs.show_error(externs.stderr, q.*.lnr);
+        _ = externs.fprintf(externs.stderr(), "error: no list '%s'\n", q.*.lft.*.s);
+        externs.show_error(externs.stderr(), q.*.lnr);
         rv.*.rtyp = context.STOP;
         return;
     }

@@ -74,7 +74,7 @@ pub fn add_file(name: [*c]u8, cid: c_int, slno: c_int) c_int {
     if (abi.no_cpp != 0) {
         descriptor = abi.open(f, o_rdonly);
         if (descriptor < 0) {
-            if (abi.view == 0) _ = abi.fprintf(abi.stderr, "cannot open file '%s'\n", f);
+            if (abi.view == 0) _ = abi.fprintf(abi.stderr(), "cannot open file '%s'\n", f);
             return 0;
         }
     } else {
@@ -100,12 +100,12 @@ fn copy_stdin(name: *[name_max]u8, line_count: *c_int) ?*anyopaque {
     assert(abi.read_stdin != 0);
     process_mod.set_tmpname(name, "af1", @intCast(name_max));
     const file = abi.fopen(name, "w") orelse {
-        _ = abi.fprintf(abi.stderr, "cannot open tmp file %s\n", name);
+        _ = abi.fprintf(abi.stderr(), "cannot open tmp file %s\n", name);
         return null;
     };
     var buffer: [buffer_max]u8 = undefined;
     line_count.* = 0;
-    while (abi.fgets(&buffer, @intCast(buffer_max), abi.stdin) != null) {
+    while (abi.fgets(&buffer, @intCast(buffer_max), abi.stdin()) != null) {
         _ = abi.fprintf(file, "%s", &buffer);
         line_count.* += @intCast(abi.strlen(&buffer));
         if (abi.stream == 1 and line_count.* > abi.stream_lim) break;
@@ -180,7 +180,7 @@ fn preprocess(f: [*c]u8, fnm: *[name_max]u8, cid: c_int) c_int {
     abi.efree(command);
     const descriptor = abi.open(fnm, o_rdonly);
     if (descriptor < 0) {
-        _ = abi.fprintf(abi.stderr, "cannot open '%s'\n", fnm);
+        _ = abi.fprintf(abi.stderr(), "cannot open '%s'\n", fnm);
         _ = abi.unlink(fnm);
     }
     return descriptor;
@@ -194,7 +194,7 @@ pub fn set_ranges(a: ?*anyopaque, b: ?*anyopaque, who: c_int) void {
     if (first == null or last == null) {
         if (abi.verbose != 0) {
             _ = abi.fprintf(
-                abi.stderr,
+                abi.stderr(),
                 "%d: set_ranges: %p -> %p\n",
                 who,
                 @as(?*anyopaque, @ptrCast(first)),
@@ -249,7 +249,7 @@ fn report_ranges(a: *Prim, b: *Prim, span: c_int) void {
         abi.count,
         span,
     );
-    if (abi.count == 0) _ = abi.fprintf(abi.stderr, "cobra: set_ranges, no input?\n");
+    if (abi.count == 0) _ = abi.fprintf(abi.stderr(), "cobra: set_ranges, no input?\n");
     if (abi.cobra_texpr == null) {
         _ = abi.printf("span %d mult %d < %d\n", span, span * abi.Ncore, abi.count);
     }

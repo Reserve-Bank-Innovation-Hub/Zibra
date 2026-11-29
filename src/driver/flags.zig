@@ -125,7 +125,7 @@ pub fn run_list_checkers() c_int {
     if (config.set_base() != 0) {
         config.list_checkers();
     } else {
-        _ = abi.fprintf(abi.stderr, "error: check tool configuration\n");
+        _ = abi.fprintf(abi.stderr(), "error: check tool configuration\n");
     }
     return 0;
 }

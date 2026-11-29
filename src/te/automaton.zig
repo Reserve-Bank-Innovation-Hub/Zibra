@@ -113,7 +113,7 @@ fn loop_back_tail(a_in: [*c]abi.NdStack, t: [*c]abi.NdStack, caller: c_int) void
         }
     }
     if (a == null or count >= 100) {
-        _ = abi.fprintf(abi.stderr, "error: loop_back tail\n");
+        _ = abi.fprintf(abi.stderr(), "error: loop_back tail\n");
     }
 }
 
@@ -150,7 +150,7 @@ pub fn prep_transitions(root: [*c]abi.NdStack, src: c_int, special_in: c_int) vo
             if (t.*.n != null) {
                 var s = t.*.n.*.tok;
                 if (s == null) {
-                    _ = abi.fprintf(abi.stderr, "cobra: bad expression\n");
+                    _ = abi.fprintf(abi.stderr(), "cobra: bad expression\n");
                     abi.memusage();
                     abi.noreturn();
                 }

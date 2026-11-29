@@ -25,11 +25,11 @@ const c = context;
 const tree = @import("tree.zig");
 const blocks = @import("blocks.zig");
 const stack = @import("stack.zig");
+const c_stdio = @import("zibra_compat").stdio;
 
 pub const Lexptr = c.Lexptr;
 
 extern var Ncore: c_int;
-extern var stderr: ?*anyopaque;
 extern fn fprintf(stream: ?*anyopaque, format: [*c]const u8, ...) c_int;
 extern fn printf(format: [*c]const u8, ...) c_int;
 extern fn strcmp(a: [*c]const u8, b: [*c]const u8) c_int;
@@ -75,7 +75,8 @@ fn link_call(call: Lexptr) [*c]c.Function {
     assert(call.*.lft != null);
     const f = lookup(call.*.lft.*.s);
     if (f == null) {
-        _ = fprintf(stderr, "line %d: error: no such function '%s'\n", call.*.lnr, call.*.lft.*.s);
+        _ = fprintf(c_stdio.stderr(), "line %d: error: no such function '%s'\n", call.*.lnr,
+            call.*.lft.*.s);
         return null;
     }
     call.*.f = f;
@@ -92,7 +93,7 @@ fn outside_loop(node: Lexptr, ix: c_int, is_break: bool) Lexptr {
     assert(node != null);
     assert(ix >= 0 and ix < Ncore);
     if (is_break) {
-        _ = fprintf(stderr, "error:%d: break outside while-loop\n", node.*.lnr);
+        _ = fprintf(c_stdio.stderr(), "error:%d: break outside while-loop\n", node.*.lnr);
         var b = current_block(ix);
         while (b != null) : (b = b.*.nxt) {
             const enter_tag: c_int = if (b.*.enter != null) b.*.enter.*.tag else 0;
@@ -100,7 +101,7 @@ fn outside_loop(node: Lexptr, ix: c_int, is_break: bool) Lexptr {
             _ = printf("\t%d - %2d,%2d\n", b.*.btyp, enter_tag, leave_tag);
         }
     } else {
-        _ = fprintf(stderr, "error:%d: continue outside while-loop\n", node.*.lnr);
+        _ = fprintf(c_stdio.stderr(), "error:%d: continue outside while-loop\n", node.*.lnr);
     }
     c.sep[@intCast(ix)].T_stop += 1;
     return tree.new_lex(c.STOP, null, null);
@@ -142,7 +143,7 @@ fn enter_leaf(node: Lexptr, ix: c_int) void {
             if (node.*.a == null) {
                 node.*.a = tree.new_lex(c.STOP, null, null);
                 c.sep[@intCast(ix)].T_stop += 1;
-                show_error(stderr, node.*.lnr);
+                show_error(c_stdio.stderr(), node.*.lnr);
             }
             node.*.b = null;
         },

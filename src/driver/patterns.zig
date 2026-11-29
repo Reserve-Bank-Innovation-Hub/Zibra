@@ -252,12 +252,12 @@ pub fn pattern(p: [*c]u8) [*c]u8 {
     const counts = count_parens(buffer, buffer);
     if (counts.opens != counts.closes) {
         _ = abi.fprintf(
-            abi.stderr,
+            abi.stderr(),
             "error: the number of \\( (%d) and \\) (%d) meta-symbols don't match\n",
             counts.opens,
             counts.closes,
         );
-        _ = abi.fprintf(abi.stderr, "input: %s\n", original);
+        _ = abi.fprintf(abi.stderr(), "input: %s\n", original);
         return null;
     }
     return buffer;

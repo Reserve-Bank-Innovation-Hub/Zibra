@@ -56,8 +56,11 @@ fn process_times(destination: ?*Tms) callconv(.c) i32 {
 fn clock_configuration(name: c_int) callconv(.c) c_long {
     assert(name >= 0);
     if (name == 2) return 1000;
-    assert(_errno() != null);
+    // `_errno` returns the CRT's per-thread slot, which the declaration types
+    // as non-null: only the value written through it can be checked.
+    assert(@sizeOf(c_int) == 4);
     _errno().* = 22;
+    assert(_errno().* == 22);
     return -1;
 }
 

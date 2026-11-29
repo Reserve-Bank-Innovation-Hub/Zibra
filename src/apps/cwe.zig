@@ -125,7 +125,7 @@ pub fn run() void {
         abi.start_timer(1);
     }
     if (abi.json_format != 0 and abi.no_display != 0) {
-        _ = abi.fprintf(abi.stderr, "cwe: note: json format disabled by -terse option\n");
+        _ = abi.fprintf(abi.stderr(), "cwe: note: json format disabled by -terse option\n");
     }
     if (!pool.reserve()) @panic("cwe: cannot reserve the list pools");
     for (rules) |rule| {
@@ -147,9 +147,9 @@ fn note(what: []const u8) void {
         abi.stop_timer(0, 1, "CWE");
         abi.start_timer(0);
     }
-    if (abi.verbose != 0) _ = abi.fprintf(abi.stderr, "cwe %s\n", what.ptr);
-    _ = fflush(abi.stdout);
-    _ = fflush(abi.stderr);
+    if (abi.verbose != 0) _ = abi.fprintf(abi.stderr(), "cwe %s\n", what.ptr);
+    _ = fflush(abi.stdout());
+    _ = fflush(abi.stderr());
 }
 
 /// `set_default`: every rule family on, every sub-check of 119 and 120 on.
@@ -173,30 +173,31 @@ fn usage() noreturn {
     assert(@sizeOf(c_int) == 4);
     assert(abi.backend != null);
     if (strncmp(abi.backend, "help", 4) != 0) {
-        _ = abi.fprintf(abi.stderr, "cwe: unrecognized argument '%s'\n", abi.backend);
+        _ = abi.fprintf(abi.stderr(), "cwe: unrecognized argument '%s'\n", abi.backend);
     }
-    _ = abi.fprintf(abi.stderr, "cwe: valid options include:\n");
-    _ = abi.fprintf(abi.stderr, "           --json  produce basic output in JSON format\n");
-    _ = abi.fprintf(abi.stderr, "           --json+ produce more verbose output in JSON format\n");
-    _ = abi.fprintf(abi.stderr, "cwe: options to enable specific cwe checks are:\n");
-    _ = abi.fprintf(abi.stderr, "\t    --cwe119\t(enables 119_1, 119_2, and 119_3)\n");
-    _ = abi.fprintf(abi.stderr, "\t    --cwe119_1\n");
-    _ = abi.fprintf(abi.stderr, "\t    --cwe119_2\n");
-    _ = abi.fprintf(abi.stderr, "\t    --cwe119_3\n");
-    _ = abi.fprintf(abi.stderr, "\t    --cwe120\t(enables 120_1, 120_2, and 120_3)\n");
-    _ = abi.fprintf(abi.stderr, "\t    --cwe120_1\n");
-    _ = abi.fprintf(abi.stderr, "\t    --cwe120_2\n");
-    _ = abi.fprintf(abi.stderr, "\t    --cwe120_3\n");
-    _ = abi.fprintf(abi.stderr, "\t    --cwe131\n");
-    _ = abi.fprintf(abi.stderr, "\t    --cwe134\n");
-    _ = abi.fprintf(abi.stderr, "\t    --cwe170\n");
-    _ = abi.fprintf(abi.stderr, "\t    --cwe197\n");
-    _ = abi.fprintf(abi.stderr, "\t    --cwe416\n");
-    _ = abi.fprintf(abi.stderr, "\t    --cwe457\n");
-    _ = abi.fprintf(abi.stderr, "\t    --cwe468\n");
-    _ = abi.fprintf(abi.stderr, "\t    --cwe805\n");
-    _ = abi.fprintf(abi.stderr, "cwe: if no -- options are specified, all checks are enabled\n");
-    _ = abi.fprintf(abi.stderr, "note: warnings and error output is always written to stderr\n");
+    _ = abi.fprintf(abi.stderr(), "cwe: valid options include:\n");
+    _ = abi.fprintf(abi.stderr(), "           --json  produce basic output in JSON format\n");
+    _ = abi.fprintf(abi.stderr(), //
+        "           --json+ produce more verbose output in JSON format\n");
+    _ = abi.fprintf(abi.stderr(), "cwe: options to enable specific cwe checks are:\n");
+    _ = abi.fprintf(abi.stderr(), "\t    --cwe119\t(enables 119_1, 119_2, and 119_3)\n");
+    _ = abi.fprintf(abi.stderr(), "\t    --cwe119_1\n");
+    _ = abi.fprintf(abi.stderr(), "\t    --cwe119_2\n");
+    _ = abi.fprintf(abi.stderr(), "\t    --cwe119_3\n");
+    _ = abi.fprintf(abi.stderr(), "\t    --cwe120\t(enables 120_1, 120_2, and 120_3)\n");
+    _ = abi.fprintf(abi.stderr(), "\t    --cwe120_1\n");
+    _ = abi.fprintf(abi.stderr(), "\t    --cwe120_2\n");
+    _ = abi.fprintf(abi.stderr(), "\t    --cwe120_3\n");
+    _ = abi.fprintf(abi.stderr(), "\t    --cwe131\n");
+    _ = abi.fprintf(abi.stderr(), "\t    --cwe134\n");
+    _ = abi.fprintf(abi.stderr(), "\t    --cwe170\n");
+    _ = abi.fprintf(abi.stderr(), "\t    --cwe197\n");
+    _ = abi.fprintf(abi.stderr(), "\t    --cwe416\n");
+    _ = abi.fprintf(abi.stderr(), "\t    --cwe457\n");
+    _ = abi.fprintf(abi.stderr(), "\t    --cwe468\n");
+    _ = abi.fprintf(abi.stderr(), "\t    --cwe805\n");
+    _ = abi.fprintf(abi.stderr(), "cwe: if no -- options are specified, all checks are enabled\n");
+    _ = abi.fprintf(abi.stderr(), "note: warnings and error output is always written to stderr\n");
     abi.exit(1);
 }
 

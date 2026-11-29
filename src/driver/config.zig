@@ -66,31 +66,31 @@ fn read_home_config(home: [*c]const u8) c_int {
 /// `-configure dir`: record `dir` as the installation in `~/.cobra`.
 pub fn do_configure(directory: [*c]const u8) c_int {
     if (directory == null or abi.strlen(directory) == 0) {
-        _ = abi.fprintf(abi.stderr, "usage: cobra -configure dirname\n");
+        _ = abi.fprintf(abi.stderr(), "usage: cobra -configure dirname\n");
         return 1;
     }
     // The C allocates and formats the probe name, then opens the directory
     // itself; the allocation stays because its caller id is counted.
     const probe = join(directory, "/basic.cobra", 31);
     if (abi.fopen(directory, "r") == null) {
-        _ = abi.fprintf(abi.stderr, "cobra: cannot find '%s/basic.cobra'\n", directory);
+        _ = abi.fprintf(abi.stderr(), "cobra: cannot find '%s/basic.cobra'\n", directory);
         return failed();
     }
     assert(probe != null);
     const home = abi.getenv("HOME") orelse {
-        _ = abi.fprintf(abi.stderr, "cobra: env variable $HOME not set\n");
+        _ = abi.fprintf(abi.stderr(), "cobra: env variable $HOME not set\n");
         return failed();
     };
     const path = join(home, "/.cobra", 32);
     const file = abi.fopen(path, "w") orelse {
         abi.perror("fopen");
-        _ = abi.fprintf(abi.stderr, "cobra: cannot create ~/.cobra\n");
+        _ = abi.fprintf(abi.stderr(), "cobra: cannot create ~/.cobra\n");
         return failed();
     };
     _ = abi.fprintf(file, "Rules: %s/rules\n", directory);
     _ = abi.fprintf(file, "# ncore: 1\n");
     _ = abi.fclose(file);
-    _ = abi.fprintf(abi.stderr, "cobra: configuration completed\n");
+    _ = abi.fprintf(abi.stderr(), "cobra: configuration completed\n");
     return 0;
 }
 
@@ -113,8 +113,8 @@ pub fn list_checkers() void {
 
 /// The two `-configure` failures print one shared final line.
 fn failed() c_int {
-    assert(abi.stderr != null);
-    _ = abi.fprintf(abi.stderr, "cobra: configuration failed\n");
+    assert(abi.stderr() != null);
+    _ = abi.fprintf(abi.stderr(), "cobra: configuration failed\n");
     return 1;
 }
 

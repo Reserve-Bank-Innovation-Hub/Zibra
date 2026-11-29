@@ -97,7 +97,7 @@ pub fn has_value(cursor: *const Cursor, count: c_int) bool {
 /// Prints the C's missing-argument diagnostic and returns its usage status.
 pub fn missing(cursor: *const Cursor, what: [*c]const u8) Outcome {
     assert(what != null);
-    _ = abi.fprintf(abi.stderr, "error: missing argument for '%s'\n", what);
+    _ = abi.fprintf(abi.stderr(), "error: missing argument for '%s'\n", what);
     return .{ .usage = cursor.option() };
 }
 

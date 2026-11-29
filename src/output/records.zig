@@ -55,7 +55,7 @@ pub fn json_add(
     const f = engine.findfile(fnm);
     if (f == null) {
         if (engine.strcmp(@ptrCast(&lastname_add), fnm) != 0) {
-            _ = engine.fprintf(engine.stderr, "warning: cannot find '%s'\n", fnm);
+            _ = engine.fprintf(engine.stderr(), "warning: cannot find '%s'\n", fnm);
         }
         _ = engine.strncpy(@ptrCast(&lastname_add), fnm, lastname_add.len - 1);
         return 0;
@@ -104,7 +104,7 @@ pub fn json_add2(
     const f = engine.findfile(fnm);
     if (f == null) {
         if (engine.strcmp(@ptrCast(&lastname_add2), fnm) != 0) {
-            _ = engine.fprintf(engine.stderr, "warning: cannot find '%s'\n", fnm);
+            _ = engine.fprintf(engine.stderr(), "warning: cannot find '%s'\n", fnm);
         }
         _ = engine.strncpy(@ptrCast(&lastname_add2), fnm, lastname_add2.len - 1);
         return 0;

@@ -15,10 +15,10 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const report = @import("report.zig");
+const c_stdio = @import("zibra_compat").stdio;
 
 extern fn printf(format: [*c]const u8, ...) c_int;
 extern fn fprintf(stream: ?*anyopaque, format: [*c]const u8, ...) c_int;
-extern var stderr: ?*anyopaque;
 
 /// The `-a` alternate SARIF wording (the C's `alternate`).
 pub var alternate: c_int = 0;

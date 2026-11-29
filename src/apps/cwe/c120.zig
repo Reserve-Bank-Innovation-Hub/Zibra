@@ -261,8 +261,8 @@ fn cwe120_check_gen(which: Which, verb: []const u8, better: []const u8) void {
     }
     if (count == 0) return;
     if (abi.no_display != 0) {
-        _ = abi.fprintf(abi.stderr, "cwe_120_1: %d warnings: ", count);
-        _ = abi.fprintf(abi.stderr, "%s performs no bounds checking, (use %s)\n", //
+        _ = abi.fprintf(abi.stderr(), "cwe_120_1: %d warnings: ", count);
+        _ = abi.fprintf(abi.stderr(), "%s performs no bounds checking, (use %s)\n", //
             verb.ptr, better.ptr);
         return;
     }
@@ -350,7 +350,7 @@ fn check_formats(which: Which, message: []const u8) void {
     }
     if (count == 0) return;
     if (abi.no_display != 0) {
-        _ = abi.fprintf(abi.stderr, "cwe_120_2: %d warnings: %s\n", count, message.ptr);
+        _ = abi.fprintf(abi.stderr(), "cwe_120_2: %d warnings: %s\n", count, message.ptr);
         return;
     }
     index = 0;
@@ -485,8 +485,8 @@ fn report_120_3() void {
         thr[index].results = null;
     }
     if (abi.no_display != 0 and count > 0) {
-        _ = abi.fprintf(abi.stderr, "cwe_120_3: %d warnings: ", count);
-        _ = abi.fprintf(abi.stderr, "potential buffer overrun\n");
+        _ = abi.fprintf(abi.stderr(), "cwe_120_3: %d warnings: ", count);
+        _ = abi.fprintf(abi.stderr(), "potential buffer overrun\n");
     }
 }
 

@@ -349,3 +349,96 @@ Nothing was run: no Windows or macOS binary exists to run on this host.
 | `zig build test-tools` | exit 0, 35/35 steps |
 | `zig build test-replay` | exit 0, 56/56 × four targets |
 | `zig build apps` | exit 0, 58/58 steps |
+
+## 8. Step 5: the three cross targets link (compile and link only)
+
+Patch `/tmp/opencode/rw-link-1.patch`, branch `rw-link`, on top of `8edeb235`
+(the step-4 patch had already landed there as `6ec20def`). Step 4 stopped at
+four failures in shipped code; this step fixes exactly those four, without
+changing native behaviour: the ELF symbol table of `zig-out/bin/zibra` is the
+same 722 symbols in the same form.
+
+### The seam: `src/compat/`
+
+| file | what it names |
+|---|---|
+| `compat.zig` | the module root, attached as `zibra_compat` |
+| `stdio.zig` | `Stream`, `stream(which)`, `stdin()`/`stdout()`/`stderr()`, comptime target dispatch |
+| `stdio_elf.zig` | `extern var stdin/stdout/stderr: ?*anyopaque` — the ELF data objects |
+| `stdio_darwin.zig` | `extern var __stdinp/__stdoutp/__stderrp` |
+| `stdio_windows.zig` | `extern "c" fn __acrt_iob_func(c_uint) ?*anyopaque` |
+| `assert_fail.zig` | `fail(expression, file, line, function)` per target |
+
+Every accessor reads the C library's object on each call; nothing is cached, so
+`freopen` is observed and the ELF build still references the library's own
+`stderr` object. `zibra_compat` is a build module (`src/build/units.zig`,
+`Units.compat`) because a checker root under `src/apps/` cannot reach
+`src/compat/` by a relative path; it is attached to the engine modules
+(`Engine.attach`, plus `pattern`, `heap`, `driver` and `te`, which `attach` does
+not reach), to the checkers, the entries and the standalone utilities, the four
+`test-src` roots and the two trace roots.
+
+**Missing symbols that no longer have to resolve at link:**
+
+| prior failure | now | where |
+|---|---|---|
+| `undefined symbol: stderr` (322 references), `stdout`, `stdin` | ELF: same objects; Darwin: `__stderrp`/`__stdoutp`/`__stdinp`; Windows: `__acrt_iob_func(2/1/0)` | every hand-written `extern var`/`extern const` declaration (50 declarations in 37 files) became an accessor call; `pub` declarations became `pub fn <name>() <type>` so the units of their module keep the name they used (`abi.stderr()` …) |
+| `undefined symbol: __assert_fail` (36 references) | ELF: `__assert_fail`; Darwin: `__assert_rtn(function, file, line, expression)`; Windows: the UCRT's own line `Assertion failed: <expr>, file <file>, line <n>` on `stderr`, then `abort()` | four call sites (`src/prim/abi.zig`, `src/eval_prog/guard.zig`, `src/apps/stmnt_per_line.zig`, `src/apps/find_taint/util.zig`) |
+| `undefined symbol: tcgetattr`, `tcsetattr` | defined by `src/platform/windows/terminal.zig` inside the runtime archive | `windows_runtime` had no `.root_source_file`, so the three adapters were never compiled; `runtime.zig` is now the root |
+| AArch64 `@ptrFromInt(1)` as a `fn` pointer | `signal` takes and returns `?*const anyopaque`; `sig_ign()` returns `@ptrFromInt(1)` as an opaque pointer, handlers are passed as `@ptrCast(&misc.cleanup)` | `src/library/abi.zig`, `src/library/main_loop.zig` |
+
+The Windows adapters (`terminal.zig`, `timing.zig`, `semaphore.zig`) had never
+been compiled for their own target, because the empty runtime module never
+named them. Three `assert(_errno() != null)` checks on a non-optional `*c_int`
+were therefore latent compile errors; each is now
+`assert(_errno().* == number)` after the write (the value, not the slot).
+
+### The three cross gates
+
+| gate | exit | artifact |
+|---|---:|---|
+| `zig build -Dtarget=x86_64-windows-gnu --release=safe -j1` | 0 | `zibra.exe`, PE32+ x86-64; imports `__acrt_iob_func`; `GetConsoleMode`/`SetConsoleMode`/`_get_osfhandle` present (the console adapter); no `tcgetattr`/`tcsetattr`/`stderr`/`__assert_fail` import |
+| `zig build -Dtarget=x86_64-macos --release=safe -j1` | 0 | Mach-O 64-bit x86_64; undefined symbols are `___assert_rtn`, `___stdinp`, `___stdoutp`, `___stderrp` |
+| `zig build -Dtarget=aarch64-macos --release=safe -j1` | 0 | Mach-O 64-bit arm64; the same four |
+
+Also green: `zig build -Dtarget=x86_64-windows-gnu references` (exit 0, the 27
+original-C references link the same adapters).
+
+**Not done, and not claimed:** no Windows or macOS binary was executed — this
+host has no Wine and no macOS. Compilation and linking are the whole claim.
+
+### What is still not green
+
+`zig build -Dtarget=x86_64-windows-gnu apps` (exit 1) is outside the three
+gates and still fails for two pre-existing reasons, neither introduced here:
+
+1. `apps_entry.zig:87`, `find_taint_entry.zig:69`, `src/apps/stmnt_per_line.zig:63`
+   and `src/apps/json_convert.zig:164` raise
+   `@compileError("… needs a POSIX argv; Windows still runs the translated
+   units")`. The Windows argv vector is UTF-16, and no adapter exists; the
+   deliberate guard documents that.
+2. The translated `rand` example (`reference/generated/rules/version5/parallel_sort/rand.zig:198`)
+   calls `fprintf(stderr, …)` through its own `extern const stderr`. That file is
+   pinned and cannot be edited, so a translated unit keeps the ELF spelling.
+
+The interactive loop's `abi.termios` is still the 60-byte musl layout while the
+Windows adapter uses its 12-byte `struct termios`; on Windows the saved mode
+would land in the wrong fields. That is an execution-time defect, not a link
+failure, and it is unobservable on this host.
+
+### Native gates after the step-5 patch
+
+| gate | result |
+|---|---|
+| `zig build` | exit 0 |
+| `zig build test` | exit 0, 114/114 steps, 31/31 tests (differential suite included); style gate `unvalidated=0`, `over_cols=46`, `lines_over_cols=101` — the same as `8edeb235` |
+| `zig build test-src` | exit 0, 11/11 steps, 245/245 tests |
+| `zig build test-tools` | exit 0, 35/35 steps |
+| `zig build test-replay` | exit 0, 20/20 steps, 56/56 units × four targets |
+| `zig build apps` | exit 0, 58/58 steps |
+| `nm -g --defined-only zig-out/bin/zibra` | 722 symbols, byte-identical type+name list to `8edeb235` |
+
+`test-replay` needs the retained `intermediate/{src,src_app,rules,targets}`
+intermediates, which are gitignored and therefore absent from a fresh worktree;
+they were copied from the main checkout at the same commit. Without them the
+tool stops at `error: FileNotFound`, on `8edeb235` as well.

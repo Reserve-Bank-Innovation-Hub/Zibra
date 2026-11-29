@@ -27,11 +27,11 @@ const std = @import("std");
 const assert = std.debug.assert;
 const token = @import("zibra_checkers").token;
 const emit = @import("zibra_checkers").emit;
+const c_stdio = @import("zibra_compat").stdio;
 
 extern fn printf(format: [*c]const u8, ...) c_int;
 extern fn fprintf(stream: ?*anyopaque, format: [*c]const u8, ...) c_int;
 extern fn exit(status: c_int) noreturn;
-extern var stderr: ?*anyopaque;
 extern var verbose: c_int;
 /// `-f`: the function to print.
 extern var cobra_target: [*c]u8;
@@ -46,7 +46,7 @@ pub fn run() void {
     assert(@offsetOf(token.Prim, "jmp") == 112);
     assert(@sizeOf(token.Prim) == 120);
     if (cobra_target == null) {
-        _ = fprintf(stderr, "usage: ./lf -f fctname file.c\n");
+        _ = fprintf(c_stdio.stderr(), "usage: ./lf -f fctname file.c\n");
         exit(1);
     }
     var more = true;

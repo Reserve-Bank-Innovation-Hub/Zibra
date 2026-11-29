@@ -30,7 +30,7 @@ pub export fn json_match(
     assert(first == 0 or first == 1);
     const f: [*c]const u8 = if (from != null) engine.c_text(from.*.fnm) else @as([*c]const u8, "");
     const ln: c_int = if (from != null) from.*.lnr else 0;
-    const fd = if (engine.track_fd != null) engine.track_fd else engine.stdout;
+    const fd = if (engine.track_fd != null) engine.track_fd else engine.stdout();
 
     if (te == null or msg == null) return;
     if (first == 0) {
@@ -105,7 +105,7 @@ pub export fn do_markups(setname: [*c]const u8) c_int {
                 if (b.*.nxt == b) {
                     b.*.nxt = null;
                     _ = engine.fprintf(
-                        engine.stderr,
+                        engine.stderr(),
                         "internal error: bound variables (%s)\n",
                         setname,
                     );
@@ -257,7 +257,7 @@ fn emit_marked(te: [*c]const u8, fd: [*c]engine.FILE) void {
 pub export fn json(te: [*c]const u8) void {
     assert(te != null);
     var seen: c_int = 0;
-    const fd = if (engine.track_fd != null) engine.track_fd else engine.stdout;
+    const fd = if (engine.track_fd != null) engine.track_fd else engine.stdout();
 
     _ = engine.memset(@ptrCast(&state.bvars), 0, state.bvars.len);
     _ = engine.fprintf(fd, "[\n");

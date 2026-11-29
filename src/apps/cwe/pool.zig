@@ -98,10 +98,10 @@ fn alloc(size: usize, alignment: usize) [*]u8 {
 
 /// Reports an arena that ran out, naming the rule and the capacity.
 fn exhausted() noreturn {
-    assert(abi.stderr != null);
+    assert(abi.stderr() != null);
     assert(capacity > 0);
     _ = abi.fprintf(
-        abi.stderr,
+        abi.stderr(),
         "cwe: %s: pool exhausted (capacity %zu bytes)\n",
         current_rule.ptr,
         capacity,

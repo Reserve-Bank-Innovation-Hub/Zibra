@@ -214,8 +214,8 @@ fn cwe134_report() void {
         }
     }
     if (abi.no_display != 0 and count > 0) {
-        _ = abi.fprintf(abi.stderr, "cwe_134: %d warnings: ", count);
-        _ = abi.fprintf(abi.stderr, "untrusted pointer argument\n");
+        _ = abi.fprintf(abi.stderr(), "cwe_134: %d warnings: ", count);
+        _ = abi.fprintf(abi.stderr(), "untrusted pointer argument\n");
     }
     report.close_json(opened);
 }

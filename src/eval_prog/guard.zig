@@ -19,6 +19,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const context = @import("zibra_parse").context;
 const externs = @import("externs.zig");
+const c_compat = @import("zibra_compat");
 const debug = @import("debug.zig");
 
 const Rtype = context.Rtype;
@@ -39,10 +40,10 @@ pub fn check(
     assert(expression != null);
     assert(rv != null);
     if (condition) return true;
-    if (externs.Ncore > 1) _ = externs.fprintf(externs.stderr, "(%d) ", ix);
+    if (externs.Ncore > 1) _ = externs.fprintf(externs.stderr(), "(%d) ", ix);
     warn("line %d: %s: expected %s, in ", .{ q.*.lnr, label, expression });
-    debug.tok2txt(q, externs.stderr);
-    externs.show_error(externs.stderr, q.*.lnr);
+    debug.tok2txt(q, externs.stderr());
+    externs.show_error(externs.stderr(), q.*.lnr);
     rv.*.rtyp = context.STP;
     stop(ix);
     return false;
@@ -52,8 +53,8 @@ pub fn check(
 /// message inline, and this keeps the call sites to one line.
 pub fn warn(format: [*:0]const u8, args: anytype) void {
     assert(@intFromPtr(format) != 0);
-    assert(externs.stderr != null);
-    _ = @call(.auto, externs.fprintf, .{ externs.stderr, format } ++ args);
+    assert(externs.stderr() != null);
+    _ = @call(.auto, externs.fprintf, .{ externs.stderr(), format } ++ args);
 }
 
 /// Counts one stop for the worker, the way the C increments `T_stop`.
@@ -81,10 +82,10 @@ pub fn verbose_level(ix: c_int) c_int {
 ///
 /// The C unit was generated from the grammar, so every `assert` in it reports
 /// `Assertion failed: <expression>` with `cobra_prog.y` and the grammar line
-/// through `__assert_fail`, and the process aborts with SIGABRT. That text is
-/// part of stderr for a program that violates an internal expectation, so the
-/// sites that a program can reach reproduce it instead of panicking with a
-/// Zig message. The function name is the C function's; the prototype the C's
+/// through the C library's assertion entry point, and the process aborts. That
+/// text is part of stderr for a program that violates an internal expectation,
+/// so the sites that a program can reach reproduce it instead of panicking with
+/// a Zig message. The function name is the C function's; the prototype the C's
 /// `__func__` expanded to is not reproduced.
 pub fn c_assert(
     condition: bool,
@@ -95,7 +96,7 @@ pub fn c_assert(
     assert(line > 0);
     assert(@intFromPtr(expression) != 0);
     if (condition) return;
-    externs.__assert_fail(expression, "cobra_prog.y", line, function);
+    c_compat.assert_fail(expression, "cobra_prog.y", line, function);
 }
 
 /// C's `(int)` conversion of a `float`, by truncation toward zero.

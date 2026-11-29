@@ -101,7 +101,7 @@ pub export fn show_line(
     const fdi = engine.fopen(fnm, "r");
     if (fdi == null) {
         if (engine.verbose != 0 or n < 0) {
-            _ = engine.fprintf(engine.stderr, "show_line, cannot open '%s'\n", fnm);
+            _ = engine.fprintf(engine.stderr(), "show_line, cannot open '%s'\n", fnm);
         }
         return;
     }

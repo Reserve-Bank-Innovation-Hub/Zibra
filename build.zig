@@ -386,6 +386,12 @@ fn add_trace_reference(b: *std.Build, target: std.Build.ResolvedTarget) *std.Bui
             .link_libc = true,
         }),
     });
+    // `src/testing/thread_trace.zig` reports on the C `stderr`, and this root is
+    // in `src/testing/`, so it names the compat seam as a module. It is a second
+    // instance of that module (the trace has its own graph); the seam holds no
+    // state and exports no symbol, so the copy is inert.
+    const units = @import("src/build/units.zig");
+    trace.root_module.addImport("zibra_compat", units.add_compat(b, target, .ReleaseFast));
     trace.root_module.addIncludePath(b.path("reference/upstream/src"));
     trace.root_module.addCSourceFiles(.{ .files = &.{
         "reference/upstream/src/cobra_prim.c",
@@ -700,6 +706,11 @@ fn add_standalone_app(
         }),
         .linkage = .static,
     });
+    // A hand-written utility names the C streams and the C assertion entry
+    // point, so it needs the compat seam; the translated units do not.
+    if (apps.find_utility(short) != null) {
+        app.root_module.addImport("zibra_compat", apps.engine.shared.compat);
+    }
     apps_step.dependOn(&b.addInstallArtifact(app, .{}).step);
     @import("src/build/distribution.zig").add_application(b, distribution, app, short);
     const ref_app = b.addExecutable(.{

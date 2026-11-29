@@ -69,7 +69,7 @@ pub fn check_match(d: c_int, m: c_int, old: c_int, ix: c_int) c_int {
     assert(d >= 0 and d <= abi.seq);
     if (abi.thrl[@intCast(ix)].snap_pop[@intCast(d)].*.p == null) {
         if (abi.verbose != 0) {
-            _ = abi.fprintf(abi.stderr, "assert fails: snap_pop[d]->p == NULL\n");
+            _ = abi.fprintf(abi.stderr(), "assert fails: snap_pop[d]->p == NULL\n");
         }
         return old;
     }
@@ -103,7 +103,7 @@ pub fn push_prim(ix: c_int) void {
     var entry = abi.thrl[@intCast(ix)].curstates[@intCast(abi.thrl[@intCast(ix)].current)];
     while (entry != null) : (entry = entry.*.nxt) {
         if (entry.*.s == null) {
-            _ = abi.fprintf(abi.stderr, "push_prim: error\n");
+            _ = abi.fprintf(abi.stderr(), "push_prim: error\n");
             continue;
         }
         const d = entry.*.s.*.seq;
@@ -129,7 +129,7 @@ pub fn pop_prim(ix: c_int) void {
     var entry = abi.thrl[@intCast(ix)].curstates[@intCast(abi.thrl[@intCast(ix)].current)];
     while (entry != null) : (entry = entry.*.nxt) {
         if (entry.*.s == null) {
-            _ = abi.fprintf(abi.stderr, "pop_prim:%d: error\n", ix);
+            _ = abi.fprintf(abi.stderr(), "pop_prim:%d: error\n", ix);
             continue;
         }
         const d = entry.*.s.*.seq;

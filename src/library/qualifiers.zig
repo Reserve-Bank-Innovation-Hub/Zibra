@@ -95,11 +95,11 @@ pub export fn check_qualifiers(s: [*c]u8) callconv(.c) [*c]u8 {
         text = check_qualifiers(text + width);
     }
     if (abi.inside_range != 0 or abi.top_up != 0) {
-        _ = abi.fprintf(abi.stderr, "error: no support for ir or top in this context\n");
+        _ = abi.fprintf(abi.stderr(), "error: no support for ir or top in this context\n");
         return null;
     }
     if (abi.and_mode != 0 and abi.inverse != 0) {
-        _ = abi.fprintf(abi.stderr, "error: cannot combine & and no\n");
+        _ = abi.fprintf(abi.stderr(), "error: cannot combine & and no\n");
         return null;
     }
     return text;
@@ -112,7 +112,7 @@ pub export fn popup_window(fnm: [*c]const u8, lnr: c_int) callconv(.c) void {
     var buf: [1024]u8 = undefined;
     const needed = abi.strlen("window.tcl") + abi.strlen(fnm) + 8 + 6;
     if (needed >= buf.len) {
-        _ = abi.fprintf(abi.stderr, "error: filename '%s' too long\n", fnm);
+        _ = abi.fprintf(abi.stderr(), "error: filename '%s' too long\n", fnm);
         return;
     }
     _ = abi.snprintf(@ptrCast(&buf), buf.len, "window.tcl %s %d &", fnm, lnr);

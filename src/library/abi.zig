@@ -16,6 +16,7 @@
 //! from the C, so the two agree even where the pinned C differs.
 
 const std = @import("std");
+const c_stdio = @import("zibra_compat").stdio;
 const assert = std.debug.assert;
 
 /// The C `FILE` as the generated prelude translates it: a one-byte extern
@@ -138,10 +139,15 @@ pub extern fn exit(code: c_int) noreturn;
 pub extern fn atexit(callback: ?*const fn () callconv(.c) void) c_int;
 pub extern fn isatty(fd: c_int) c_int;
 pub extern fn setbuf(stream: [*c]FILE, buffer: [*c]u8) void;
-pub extern fn signal(
-    signum: c_int,
-    handler: ?*const fn (c_int) callconv(.c) void,
-) ?*const fn (c_int) callconv(.c) void;
+/// The C `signal`, whose handler is a bare function pointer.
+///
+/// The handler is declared `?*const anyopaque` rather than a function pointer
+/// because two of the three values the C passes are not functions a program may
+/// call: `SIG_IGN` is the value 1 and `SIG_DFL` the value 0. A Zig function
+/// pointer must satisfy its own alignment, and on AArch64 a function pointer is
+/// 4-byte aligned, so `1` cannot be represented; the C ABI only passes the value
+/// in a register, which is what this declaration states.
+pub extern fn signal(signum: c_int, handler: ?*const anyopaque) ?*const anyopaque;
 
 /// The libc termios the interactive loop saves and restores (musl layout).
 pub const cc_t = u8;
@@ -182,9 +188,18 @@ pub extern fn write(fd: c_int, bytes: ?*const anyopaque, count: usize) isize;
 pub extern fn close(fd: c_int) c_int;
 pub extern fn mkstemp(template: [*c]u8) c_int;
 pub extern fn unlink(path: [*c]const u8) c_int;
-pub extern const stdin: [*c]FILE;
-pub extern const stdout: [*c]FILE;
-pub extern const stderr: [*c]FILE;
+/// The C `stdin`, through the compat seam.
+pub fn stdin() [*c]FILE {
+    return @ptrCast(c_stdio.stdin());
+}
+/// The C `stdout`, through the compat seam.
+pub fn stdout() [*c]FILE {
+    return @ptrCast(c_stdio.stdout());
+}
+/// The C `stderr`, through the compat seam.
+pub fn stderr() [*c]FILE {
+    return @ptrCast(c_stdio.stderr());
+}
 
 /// `emalloc` never returns null in this engine: the hand-written heap prints
 /// the C diagnostic and exits. The declaration keeps the C's nullable pointer.

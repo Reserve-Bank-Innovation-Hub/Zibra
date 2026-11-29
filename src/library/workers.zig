@@ -29,7 +29,7 @@ pub export fn run_threads(f: ?*const fn (?*anyopaque) callconv(.c) ?*anyopaque) 
     assert(prim.Ncore >= 1);
     assert(@intFromPtr(&state.cnt) != 0);
     if (prim.tokrange == null) {
-        _ = abi.fprintf(abi.stderr, "error: no tokens\n");
+        _ = abi.fprintf(abi.stderr(), "error: no tokens\n");
         return;
     }
     // `workers.range.TokRange` is the pool's own declaration of the same

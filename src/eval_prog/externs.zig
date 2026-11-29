@@ -20,6 +20,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const context = @import("zibra_parse").context;
+const c_stdio = @import("zibra_compat").stdio;
 
 pub const FILE = context.File;
 pub const Prim = context.Prim;
@@ -48,8 +49,14 @@ comptime {
 
 // --- C library ------------------------------------------------------------
 
-pub extern var stdout: ?*FILE;
-pub extern var stderr: ?*FILE;
+/// The C `stdout`, through the compat seam.
+pub fn stdout() ?*FILE {
+    return @ptrCast(c_stdio.stdout());
+}
+/// The C `stderr`, through the compat seam.
+pub fn stderr() ?*FILE {
+    return @ptrCast(c_stdio.stderr());
+}
 
 pub extern fn printf(format: [*c]const u8, ...) c_int;
 pub extern fn fprintf(stream: ?*FILE, format: [*c]const u8, ...) c_int;
@@ -84,13 +91,6 @@ pub extern fn isprint(ch: c_int) c_int;
 pub extern fn tolower(ch: c_int) c_int;
 pub extern fn pow(base: f64, exponent: f64) f64;
 pub extern fn round(value: f64) f64;
-
-pub extern fn __assert_fail(
-    expression: [*:0]const u8,
-    file: [*:0]const u8,
-    line: c_uint,
-    function: [*:0]const u8,
-) noreturn;
 
 pub extern fn regcomp(regex: [*c]regex_t, pattern: [*c]const u8, flags: c_int) c_int;
 pub extern fn regexec(

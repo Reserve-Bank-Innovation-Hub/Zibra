@@ -34,6 +34,7 @@
 //! libc's `printf`/`fprintf` so a redirected run interleaves as it always did.
 
 const std = @import("std");
+const c_stdio = @import("zibra_compat").stdio;
 const assert = std.debug.assert;
 
 /// Longest token text the engine keeps, C's `MAXYYTEXT` (`cobra_fe.h`). The
@@ -160,10 +161,16 @@ pub extern var eol: c_int;
 pub extern var parse_macros: c_int;
 /// Document mode, `-html`: `/` is not a comment opener.
 pub extern var html: c_int;
-/// The engine's standard streams; diagnostics go to `stderr` (unbuffered) and
-/// the text-mode dump to `stdout`, so a redirected run interleaves as it did.
-pub extern var stdout: ?*anyopaque;
-pub extern var stderr: ?*anyopaque;
+// The engine's standard streams; diagnostics go to `stderr` (unbuffered) and
+// the text-mode dump to `stdout`, so a redirected run interleaves as it did.
+/// The C `stdout`, through the compat seam.
+pub fn stdout() ?*anyopaque {
+    return c_stdio.stdout();
+}
+/// The C `stderr`, through the compat seam.
+pub fn stderr() ?*anyopaque {
+    return c_stdio.stderr();
+}
 
 /// The source of bytes: the C calls `read` directly in `nextchar`.
 pub extern fn read(fd: c_int, buffer: [*]u8, count: usize) isize;

@@ -65,12 +65,12 @@ pub export fn list(s: [*c]u8, t: [*c]u8) callconv(.c) void {
         }
         tlnr = abi.atoi(text);
         if (state.raw == 0 and state.source == 0) {
-            _ = abi.fprintf(abi.stderr, "error: usage list [n]\n");
+            _ = abi.fprintf(abi.stderr(), "error: usage list [n]\n");
             return;
         }
     }
     if (abi.no_display != 0) return;
-    const fd: [*c]abi.FILE = if (track_fd != null) track_fd else abi.stdout;
+    const fd: [*c]abi.FILE = if (track_fd != null) track_fd else abi.stdout();
     walk(fd, s, text, n, plus, tlnr);
     state.p_stop = 0;
 }
@@ -224,14 +224,14 @@ extern fn cobra_bfnm() [*c]const u8;
 pub export fn xchange(s: [*c]u8) callconv(.c) void {
     assert(abi.max_yytext > 0);
     if (abi.is_comments_or_source() == 1) {
-        _ = abi.fprintf(abi.stderr, "warning: switching back to source stream\n");
+        _ = abi.fprintf(abi.stderr(), "warning: switching back to source stream\n");
         abi.comments_or_source(0);
         prim.cur = prim.prim;
     }
     if (!wants(s)) return;
     if (abi.no_cpp != 0 and abi.no_cpp_sticks != 0) {
         if (warned_cpp_sticks == 0) {
-            _ = abi.fprintf(abi.stderr, "error: cpp was disabled on the command-line\n");
+            _ = abi.fprintf(abi.stderr(), "error: cpp was disabled on the command-line\n");
             warned_cpp_sticks = 1;
         }
         return;

@@ -70,7 +70,7 @@ pub fn set_tmpname(s: [*c]u8, tag: [*c]const u8, n: c_int) void {
     _ = abi.snprintf(s, size, "/tmp/%s_XXXXXX", tag);
     const descriptor = abi.mkstemp(s);
     if (descriptor < 0) {
-        _ = abi.fprintf(abi.stderr, "warning: cannot create tmpfile '%s'\n", tag);
+        _ = abi.fprintf(abi.stderr(), "warning: cannot create tmpfile '%s'\n", tag);
     } else {
         _ = abi.close(descriptor);
     }

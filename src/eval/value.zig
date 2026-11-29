@@ -23,6 +23,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const abi = @import("zibra_pattern").abi;
+const c_stdio = @import("zibra_compat").stdio;
 
 pub const Prim = abi.prim;
 pub const Lextok = abi.lextok;
@@ -97,7 +98,10 @@ pub extern fn set_regex(pattern: [*c]u8) void;
 pub extern var Ncore: c_int;
 pub extern var b_cmd: [*c]u8;
 pub extern var yytext: [*c]u8;
-pub extern var stderr: ?*anyopaque;
+/// The C `stderr`, through the compat seam.
+pub fn stderr() ?*anyopaque {
+    return c_stdio.stderr();
+}
 
 /// Allocates one zeroed `Lextok` from the engine heap.  `emalloc` exits rather
 /// than return null, so the null branch is a panic that cannot be reached.

@@ -105,17 +105,17 @@ fn report_imbalance(found: *Files, cid: c_int, c_imbalance: *c_int) void {
     if ((found.imbalance & bit(abi.curly_index)) != 0) {
         if (abi.verbose != 0 and abi.no_display == 0) {
             if (abi.Ncore > 1) _ = abi.printf("%d: ", cid);
-            _ = abi.fprintf(abi.stderr, "warning: %s unbalanced pairs: {}\n", found.s);
+            _ = abi.fprintf(abi.stderr(), "warning: %s unbalanced pairs: {}\n", found.s);
         }
         c_imbalance.* += 1;
     }
     if ((found.imbalance & bit(abi.round_index)) != 0) {
         if (abi.Ncore > 1) _ = abi.printf("%d: ", cid);
-        _ = abi.fprintf(abi.stderr, "warning: %s unbalanced pairs: ()\n", found.s);
+        _ = abi.fprintf(abi.stderr(), "warning: %s unbalanced pairs: ()\n", found.s);
     }
     if ((found.imbalance & bit(abi.bracket_index)) != 0) {
         if (abi.Ncore > 1) _ = abi.printf("%d: ", cid);
-        _ = abi.fprintf(abi.stderr, "warning: %s unbalanced pairs: []\n", found.s);
+        _ = abi.fprintf(abi.stderr(), "warning: %s unbalanced pairs: []\n", found.s);
     }
     assert(abi.Ncore >= 1);
 }

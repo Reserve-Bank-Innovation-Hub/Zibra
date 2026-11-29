@@ -26,11 +26,11 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const token = @import("zibra_checkers").token;
+const c_stdio = @import("zibra_compat").stdio;
 
 extern fn printf(format: [*c]const u8, ...) c_int;
 extern fn fprintf(stream: ?*anyopaque, format: [*c]const u8, ...) c_int;
 extern fn emalloc(size: usize, caller: c_int) ?*anyopaque;
-extern var stderr: ?*anyopaque;
 /// `-n`/`-nocpp`: the flag the tool needs.
 extern var no_cpp: c_int;
 /// The engine's token count: an upper bound on the nesting depth.
@@ -59,7 +59,7 @@ pub fn run() void {
     assert(depth == 0);
     reserve();
     if (no_cpp == 0) {
-        _ = fprintf(stderr, "usage: rule23_rule31 -nocpp file.c\n");
+        _ = fprintf(c_stdio.stderr(), "usage: rule23_rule31 -nocpp file.c\n");
         return;
     }
     var current_file: [*c]const u8 = @ptrCast("");

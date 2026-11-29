@@ -207,7 +207,7 @@ fn set_display_mode(name: [*c]u8) void {
     } else if (abi.strncmp(name, "pre", 3) == 0) {
         abi.display_mode = 3;
     } else {
-        _ = abi.fprintf(abi.stderr, "usage: mode tok|src|pre\n");
+        _ = abi.fprintf(abi.stderr(), "usage: mode tok|src|pre\n");
     }
 }
 
