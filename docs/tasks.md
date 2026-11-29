@@ -360,8 +360,12 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done and gated · `[!]` 
       is the code that runs: every engine unit, every checker and both utilities are
       hand-written (`src/` has `over_len=0` except the documented comptime table factory
       and three long tests), `src/build/apps_tests.zig` now fails if any checker row
-      falls back to a translated unit, and `grep -rn "reference/generated" main.zig src/`
-      finds no import.
+      falls back to a translated unit, and no engine unit, checker or utility imports a
+      generated file. The exception is stated rather than hidden: the two rule *examples*
+      `reference/generated/rules/version5/parallel_sort/{qsort,rand}.zig` are still
+      translated and are still built as `zibra-qsort`/`zibra-rand` by `apps`; they are
+      Cobra programs, not engine code, and porting them is the last generated code
+      anywhere in the build.
 - [x] `src/lang/registry.zig` reads `reference/upstream/src/cobra_lex.c` by relative path; the P2
       move updated that one constant.
 - [x] `zig build test-src` no longer prints the spurious `failed command:` line: the
