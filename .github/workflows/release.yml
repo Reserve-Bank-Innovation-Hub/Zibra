@@ -1,0 +1,158 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to publish (for example v0.1.0)"
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  ZIG_VERSION: "0.17.1"
+
+jobs:
+  verify:
+    name: Verify before publishing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Zig ${{ env.ZIG_VERSION }}
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://ziglang.org/download/${ZIG_VERSION}/zig-x86_64-linux-${ZIG_VERSION}.tar.xz" -o zig.tar.xz
+          tar -xf zig.tar.xz
+          echo "$PWD/zig-x86_64-linux-${ZIG_VERSION}" >> "$GITHUB_PATH"
+
+      - name: Build
+        run: zig build --release=safe -j1
+
+      - name: Authored unit tests
+        run: zig build test-src --release=safe -j1
+
+      - name: Differential suite
+        run: zig build test --release=safe -j1
+
+  package-unix:
+    name: Package ${{ matrix.target }}
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - x86_64-linux-musl
+          - x86_64-macos
+          - aarch64-macos
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Zig ${{ env.ZIG_VERSION }}
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://ziglang.org/download/${ZIG_VERSION}/zig-x86_64-linux-${ZIG_VERSION}.tar.xz" -o zig.tar.xz
+          tar -xf zig.tar.xz
+          echo "$PWD/zig-x86_64-linux-${ZIG_VERSION}" >> "$GITHUB_PATH"
+
+      - name: Build distribution
+        run: zig build -Dtarget=${{ matrix.target }} distribution --release=safe -j1
+
+      - name: Package
+        run: |
+          set -euo pipefail
+          name="zibra-${{ matrix.target }}"
+          mkdir -p "out/$name"
+          cp -R zig-out/. "out/$name/"
+          tar -C out -czf "$name.tar.gz" "$name"
+          sha256sum "$name.tar.gz" > "$name.tar.gz.sha256"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zibra-${{ matrix.target }}
+          path: |
+            zibra-${{ matrix.target }}.tar.gz
+            zibra-${{ matrix.target }}.tar.gz.sha256
+
+  package-windows:
+    name: Package x86_64-windows-gnu
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Zig ${{ env.ZIG_VERSION }}
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://ziglang.org/download/${ZIG_VERSION}/zig-x86_64-linux-${ZIG_VERSION}.tar.xz" -o zig.tar.xz
+          tar -xf zig.tar.xz
+          echo "$PWD/zig-x86_64-linux-${ZIG_VERSION}" >> "$GITHUB_PATH"
+
+      # The Windows target builds the engine and the language server. The
+      # auxiliary checkers still use POSIX argv and do not cross-compile yet,
+      # so they are not packaged for this target.
+      - name: Build
+        run: zig build -Dtarget=x86_64-windows-gnu --release=safe -j1
+
+      - name: Package
+        run: |
+          set -euo pipefail
+          name="zibra-x86_64-windows-gnu"
+          mkdir -p "out/$name"
+          cp -R zig-out/. "out/$name/"
+          cp LICENSE LICENSE-MIT LICENSE-APACHE LICENSING.md "out/$name/"
+          tar -C out -czf "$name.tar.gz" "$name"
+          sha256sum "$name.tar.gz" > "$name.tar.gz.sha256"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zibra-x86_64-windows-gnu
+          path: |
+            zibra-x86_64-windows-gnu.tar.gz
+            zibra-x86_64-windows-gnu.tar.gz.sha256
+
+  publish:
+    name: Publish release
+    needs: [package-unix, package-windows]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+
+      - name: Collect checksums
+        run: |
+          set -euo pipefail
+          cd dist
+          cat ./*/*.sha256 | sort -k2 > SHA256SUMS
+          mv ./*/*.tar.gz .
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: Zibra ${{ github.event.inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          files: |
+            dist/*.tar.gz
+            dist/SHA256SUMS
+          body: |
+            Static Zibra builds for Linux (musl), macOS (Intel and Apple silicon)
+            and Windows.
+
+            Linux and macOS archives contain the engine (`bin/zibra`), the
+            auxiliary checkers (`bin/zibra-*`), the language server, the rule
+            library (`share/zibra/`) and the license files. The Windows archive
+            contains the engine and the language server only.
+
+            Set `C_BASE` to `<prefix>/share/zibra/upstream/rules` to use rule
+            names that are not given as paths.
+
+            Every artifact lists its SHA-256 in `SHA256SUMS`.

@@ -47,7 +47,7 @@ fn add_resources(b: *std.Build, step: *std.Build.Step) void {
             .install_subdir = directory.install,
         }).step);
     }
-    for ([_][]const u8{ "LICENSE", "LICENSE-APACHE", "LICENSING.md", "TIGER_STYLE.md" }) |name| {
+    for ([_][]const u8{ "LICENSE", "LICENSE-MIT", "LICENSE-APACHE", "LICENSING.md", "TIGER_STYLE.md" }) |name| {
         step.dependOn(&b.addInstallFile(b.path(name), b.fmt("share/zibra/{s}", .{name})).step);
     }
     step.dependOn(&b.addInstallFile(

@@ -1,0 +1,136 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ZIG_VERSION: "0.17.1"
+
+jobs:
+  build:
+    name: Build and unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Zig ${{ env.ZIG_VERSION }}
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://ziglang.org/download/${ZIG_VERSION}/zig-x86_64-linux-${ZIG_VERSION}.tar.xz" -o zig.tar.xz
+          tar -xf zig.tar.xz
+          echo "$PWD/zig-x86_64-linux-${ZIG_VERSION}" >> "$GITHUB_PATH"
+
+      - name: Cache Zig build cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .zig-cache
+            .zig-global-cache
+          key: zig-${{ env.ZIG_VERSION }}-${{ hashFiles('build.zig', 'src/**', 'main.zig') }}
+          restore-keys: zig-${{ env.ZIG_VERSION }}-
+
+      - name: Build
+        run: zig build --release=safe -j1
+
+      - name: Build auxiliary checkers
+        run: zig build apps --release=safe -j1
+
+      - name: Build distribution
+        run: zig build distribution --release=safe -j1
+
+      - name: Authored unit tests
+        run: zig build test-src --release=safe -j1
+
+      - name: Tool tests
+        run: zig build test-tools --release=safe -j1
+
+      - name: Replay translation against the reference tree
+        run: zig build test-replay --release=safe -j1
+
+  differential:
+    name: Differential suite
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Zig ${{ env.ZIG_VERSION }}
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://ziglang.org/download/${ZIG_VERSION}/zig-x86_64-linux-${ZIG_VERSION}.tar.xz" -o zig.tar.xz
+          tar -xf zig.tar.xz
+          echo "$PWD/zig-x86_64-linux-${ZIG_VERSION}" >> "$GITHUB_PATH"
+
+      - name: Cache Zig build cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .zig-cache
+            .zig-global-cache
+          key: zig-diff-${{ env.ZIG_VERSION }}-${{ hashFiles('build.zig', 'src/**', 'main.zig') }}
+          restore-keys: zig-diff-${{ env.ZIG_VERSION }}-
+
+      - name: Differential suite (Zig vs pinned C)
+        run: zig build test --release=safe -j1
+
+      - name: Boundary cases
+        run: zig build test-boundaries --release=safe -j1
+
+      - name: Output modes
+        run: zig build test-modes --release=safe -j1
+
+      - name: Numeric cases
+        run: zig build test-numeric --release=safe -j1
+
+      - name: Zibra extensions
+        run: zig build test-extensions --release=safe -j1
+
+      - name: Upload differential evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: differential-evidence
+          path: docs/evidence/diff-*
+          if-no-files-found: ignore
+          retention-days: 14
+
+  cross:
+    name: Cross build ${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - x86_64-macos
+          - aarch64-macos
+          - x86_64-windows-gnu
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Zig ${{ env.ZIG_VERSION }}
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://ziglang.org/download/${ZIG_VERSION}/zig-x86_64-linux-${ZIG_VERSION}.tar.xz" -o zig.tar.xz
+          tar -xf zig.tar.xz
+          echo "$PWD/zig-x86_64-linux-${ZIG_VERSION}" >> "$GITHUB_PATH"
+
+      - name: Cache Zig build cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .zig-cache
+            .zig-global-cache
+          key: zig-cross-${{ matrix.target }}-${{ env.ZIG_VERSION }}-${{ hashFiles('build.zig', 'src/**', 'main.zig') }}
+          restore-keys: zig-cross-${{ matrix.target }}-${{ env.ZIG_VERSION }}-
+
+      - name: Build
+        run: zig build -Dtarget=${{ matrix.target }} --release=safe -j1

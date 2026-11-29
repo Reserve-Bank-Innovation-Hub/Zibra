@@ -4,18 +4,20 @@ Zibra contains original Zibra work, Cobra-derived code, and other third-party
 components. Each retains the terms described below; the repository is not wholly
 licensed under Apache-2.0.
 
-## Original Zibra work: Apache-2.0
+## Original Zibra work: MIT, alternatively Apache-2.0
 
 Copyright 2026 Zibra contributors.
 
 Except for Cobra-derived and other third-party material identified below or by
 an existing notice, all original Zibra code, documentation, tests, and build
-configuration in this repository are licensed under the Apache License, Version
-2.0. You may obtain a copy in [LICENSE-APACHE](LICENSE-APACHE) or from
-[the Apache Software Foundation](https://www.apache.org/licenses/LICENSE-2.0).
-You may use this work only in compliance with that license. It is provided on an
-"AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
-implied; see the license for the specific permissions and limitations.
+configuration in this repository are licensed under the MIT License in
+[LICENSE-MIT](LICENSE-MIT). For compatibility with the terms this work was
+previously offered under, the same original work is also available under the
+Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or
+[the Apache Software Foundation](https://www.apache.org/licenses/LICENSE-2.0));
+choose either. It is provided on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+CONDITIONS OF ANY KIND, either express or implied; see the license for the
+specific permissions and limitations.
 
 This includes:
 
@@ -31,10 +33,11 @@ This includes:
 - Original Zibra helper and repair code emitted by the translation tools, only
   to the extent of those original contributions.
 
-Authored source files carry `SPDX-License-Identifier: Apache-2.0`. Copied source
-snippets, fixtures, and outputs retain their source's license even when embedded
-in an otherwise authored file. A source translation does not change the license
-of the translated material.
+Migrated authored source files carry `SPDX-License-Identifier: Apache-2.0`;
+new files should use `SPDX-License-Identifier: MIT` once the tree-wide reheader
+lands. Copied source snippets, fixtures, and outputs retain their source's
+license even when embedded in an otherwise authored file. A source translation
+does not change the license of the translated material.
 
 ## Cobra-derived material: existing Cobra terms
 
@@ -45,8 +48,8 @@ and any Cobra-derived snippets, intermediate files, fixtures, or archived copies
 Generated parser material also retains the Bison notices and skeleton exception
 described in [PROVENANCE.md](PROVENANCE.md).
 
-The Apache-2.0 grant for original Zibra work neither replaces these conditions
-nor offers Apache-2.0 as an alternative license for Cobra code.
+The MIT and Apache-2.0 grants for original Zibra work neither replace these
+conditions nor offer either license as an alternative for Cobra code.
 
 ## Other third-party material: retained component licenses
 
@@ -73,7 +76,8 @@ for original Zibra work.
 
 ## Redistribution
 
-Include `LICENSE`, `LICENSE-APACHE`, `LICENSING.md`, and the applicable `LICENSES/`
-notices with source and binary distributions. Preserve component attribution
-and any source-level notices required by those licenses. Including the complete
-`LICENSES/` directory is the simplest way to retain the bundled notices.
+Include `LICENSE`, `LICENSE-MIT`, `LICENSE-APACHE`, `LICENSING.md`, and the
+applicable `LICENSES/` notices with source and binary distributions. Preserve
+component attribution and any source-level notices required by those licenses.
+Including the complete `LICENSES/` directory is the simplest way to retain the
+bundled notices.

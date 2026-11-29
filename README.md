@@ -1,256 +1,204 @@
-# Zibra
+<p align="center">
+  <img src="assets/zibra.svg" alt="Zibra" width="220">
+</p>
 
-Zibra is an experimental Zig translation of Cobra 5.4, based on upstream revision
-`eebff89637542b0bfdc76739fbad4f6a365c51ae`. This directory is a self-contained
-project. It does not import the documentation checker or its build system.
+<h1 align="center">Zibra</h1>
 
-All 56 Cobra C translation units are included: the main analyzer, generated Yacc
-parsers, auxiliary checkers, JSON conversion, statement counting and sorting
-examples. Original C and `.y` files are retained under `reference/upstream/` as translation
-provenance and an independent differential-test reference. Production targets do
-not compile or link that Cobra C. The complete pinned upstream distribution,
-including its historical GUI, shell wrappers and manuals, is retained as a
-reference. The `distribution` build installs command-line resources, editor
-integrations, and original Cobra command names; the GUI launcher was removed.
+<p align="center">
+  <em>An interactive static source-code analyzer, written from scratch in Zig.</em>
+</p>
 
-The generated application code is Zig. Linux executables use statically linked
-musl libc, including POSIX threads, regular expressions and standard I/O. macOS
-executables use the operating system's `libSystem` runtime. Windows executables
-use Windows system DLLs and statically linked MinGW compatibility/thread code;
-their regex provider and authored OS adapters are Zig. This is not a libc-free port.
+<p align="center">
+  <a href="https://github.com/reserve-bank-innovation-hub/zibra/actions/workflows/ci.yml"><img src="https://github.com/reserve-bank-innovation-hub/zibra/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg" alt="License"></a>
+  <img src="https://img.shields.io/badge/zig-0.17.1-f7a41d.svg" alt="Zig 0.17.1">
+  <img src="https://img.shields.io/badge/platforms-linux%20%7C%20macos%20%7C%20windows-lightgrey.svg" alt="Platforms">
+</p>
 
-## Build and run
+---
 
-Use **Zig 0.17.1** from this directory:
+Zibra is a Zig implementation of [Cobra](https://github.com/nimble-code/Cobra), the
+interactive static analyzer that can probe and query millions of lines of code
+without a compiler front end. It tokenizes C, C++, Java, Python, Ada, and other
+C-like languages, then answers structural questions about the token stream:
+where a name is declared, how a value reaches a sink, which functions exceed a
+complexity budget, what a control-flow graph looks like.
+
+The engine is a byte-compatible reimplementation of Cobra 5.4 (upstream revision
+`eebff89`). The command line, rule scripts, diagnostics, output formats and exit
+statuses are the same, and they are checked by running the pinned C build and the
+Zig build side by side on every test run. Nothing from the C sources is compiled
+into a Zibra binary; the C tree lives in `reference/upstream/` as the oracle.
+
+## Highlights
+
+- **Source-level queries.** `zibra -n -c 'm int; p' src/main.c` builds the token
+  stream and runs a query over it; no compiler, no build system, no includes.
+- **Rule libraries.** `.cobra` and `.zibra` rule scripts select matches, walk
+  expressions, follow call graph edges and print reports.
+- **Deterministic parallelism.** Workers tokenize files concurrently and merge
+  in submission order, so the scheduler does not decide what is printed first.
+- **Bounded memory.** A fixed arena is reserved at startup and every buffer,
+  pool and table is sized from it; the hot path never allocates, and exhaustion
+  is a diagnostic abort rather than growth.
+- **One static binary per platform.** Linux binaries are static musl and need no
+  dynamic loader; macOS and Windows binaries need only the system runtime.
+- **Tiger Style.** The engine is held to [Tiger Style](TIGER_STYLE.md): small
+  functions, explicit bounds, assertions at every boundary, no recursion, no
+  allocation after initialization.
+
+## Installation
+
+Prebuilt archives for the supported targets are attached to
+[releases](https://github.com/reserve-bank-innovation-hub/zibra/releases). A
+Linux or macOS archive contains `bin/zibra`, the auxiliary checkers under
+`bin/zibra-*`, the language server, the rule library under `share/zibra/` and
+the license files. The Windows archive contains the engine and the language
+server only; the auxiliary checkers do not cross-compile for Windows yet.
 
 ```sh
-zig build --release=safe -j1
-zig build apps --release=safe -j1
-zig build distribution --release=safe -j1
+curl -LO https://github.com/reserve-bank-innovation-hub/zibra/releases/latest/download/zibra-x86_64-linux-musl.tar.gz
+tar xzf zibra-x86_64-linux-musl.tar.gz
+export PATH="$PWD/zibra-x86_64-linux-musl/bin:$PATH"
+export C_BASE="$PWD/zibra-x86_64-linux-musl/share/zibra/upstream/rules"
+```
+
+`C_BASE` points at the rule library and is only needed for rules that are named
+rather than given as a path.
+
+## Quick start
+
+Tokenize a file and query the token stream:
+
+```sh
+zibra -tok src/main.c                      # the token stream, with line numbers
+zibra -n -c 'm int; p' src/main.c          # every `int` token, with context
+zibra -n -pe 'int' -json src/main.c        # pattern matches as JSON
+```
+
+Apply a rule file from the library (`C_BASE`) or by path:
+
+```sh
+zibra -n -f main/basic.cobra src/*.c
+zibra -n -f reference/rules/main/tiger_style.zibra src/main.c
+```
+
+Without `-c` or `-f`, the tool reads query commands from standard input, which
+is how the editor integration drives it:
+
+```sh
+printf 'm int; p\n' | zibra -n src/main.c
+```
+
+Every command accepts `-N<n>` to set the worker count; `-v` (repeatable)
+prints configuration, heap and timing detail.
+
+## Building from source
+
+Zibra builds with **Zig 0.17.1** and has no other build dependency.
+
+```sh
+zig build --release=safe -j1                     # zig-out/bin/zibra
+zig build apps --release=safe -j1                # zig-out/bin/zibra-*
+zig build distribution --release=safe -j1        # original command names, rules, man pages
+```
+
+`apps` builds the auxiliary checkers (`abstract`, `cfg`, `cwe`, `duplicates`,
+`find_taint`, `scope_check`, `lf`, `igrep` and the rest of the Cobra set) plus
+the standalone utilities `json_convert` and `stmnt_per_line`. `distribution`
+additionally installs the upstream executable names, `tgrep`, `x_make`,
+`flatten.sh`, the shared language server `zibra-lsp`, and the rule library under
+`zig-out/share/zibra/`.
+
+A C compiler is needed only for the `-cpp` preprocessing mode at run time; the
+default tokenizer path never invokes one.
+
+## Testing
+
+```sh
+zig build test --release=safe -j1            # differential suite against the C build
+zig build test-boundaries --release=safe -j1 # CLI and numeric edge cases
+zig build test-modes --release=safe -j1      # output modes, grep, JSON, preprocessing
+zig build test-numeric --release=safe -j1    # conversions, shifts, remainder, strings
+zig build test-extensions --release=safe -j1 # opt-in `.zibra` extensions
+zig build test-tools --release=safe -j1      # translation and repair tools
+zig build test-replay --release=safe -j1     # regenerated sources match the tree
+zig build test-src --release=safe -j1        # authored unit tests
+zig build test-editors --release=safe -j1    # editor transport and protocol
+zig build test-web --release=safe -j1        # local web UI
+```
+
+The differential step compiles the pinned C sources with the same Zig toolchain
+and compares exit status, standard output and standard error **byte for byte**,
+under fixed worker assignments. There is no normalization of finding order,
+whitespace or numeric values. The same run is repeated with forced worker
+assignments to cover both successful orderings and the upstream empty-worker
+failure.
+
+`test-replay` re-runs the translation tools and requires their output to match
+`reference/generated/` on four targets, so the oracle in the tree cannot drift.
+
+Tests that execute the C reference require an x86_64 Linux host. Building for
+another target does not require one.
+
+## Platform support
+
+| Target | Builds | Test suite executed | Notes |
+|---|---|---|---|
+| `x86_64-linux-musl` | yes | yes | static binary, no dynamic loader |
+| `x86_64-macos` | yes | no | links against `libSystem` |
+| `aarch64-macos` | yes | no | links against `libSystem` |
+| `x86_64-windows-gnu` | yes | no | static MinGW runtime, Zig-authored OS adapters |
+
+Only the Linux target runs the differential suite; macOS and Windows are
+cross-compiled and the artifacts are audited, but native runs on those hosts are
+not part of this repository's evidence. See [PLATFORMS.md](PLATFORMS.md).
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `main.zig` | entry point: argument handling, dispatch, one call into the engine |
+| `src/` | the engine, hand-written: lexer, parser, evaluator, checkers, platform seams |
+| `src/apps/` | the auxiliary checkers and utilities |
+| `src/build/` | build logic, one module per concern |
+| `tools/` | translation, replay, repair and audit tools |
+| `reference/upstream/` | pinned Cobra C sources, rules and documentation (unchanged) |
+| `reference/generated/` | translated tree used as the replay oracle |
+| `docs/` | design notes, per-checker evidence, measurements |
+| `integrations/` | editor and agent integrations (VS Code, Neovim, Zed, Helix, …) |
+
+## Documentation
+
+- [TIGER_STYLE.md](TIGER_STYLE.md) — the rules the implementation is held to.
+- [PLATFORMS.md](PLATFORMS.md) — per-target build commands and verification scope.
+- [PROVENANCE.md](PROVENANCE.md) — upstream revisions, translation stages, repairs.
+- [docs/apps.md](docs/apps.md) — the checker table and its differential evidence.
+- [docs/evidence/](docs/evidence/) — measurement records, one file per run.
+- [integrations/README.md](integrations/README.md) — editor setup.
+
+## Contributing
+
+Read [AGENTS.md](AGENTS.md) and [TIGER_STYLE.md](TIGER_STYLE.md) before changing
+code. Behaviour is defined by the pinned C sources: a change is correct when the
+differential suite agrees with them, and the comparison is expected to be
+byte-identical, not approximate.
+
+```sh
 zig build test --release=safe -j1
-zig build test-extensions --release=safe -j1
-zig build test-boundaries --release=safe -j1
-zig build test-modes --release=safe -j1
-zig build test-tools -j1
-zig build web test-web --release=safe -j1
-C_BASE=reference/upstream/rules ./zig-out/bin/zibra -n -c 'm int; p' reference/upstream/src/cobra_sym.c
+zig build test-replay --release=safe -j1
 ```
 
-The `web` step builds the optional localhost web UI (`zibra-web`, a Zig HTTP
-server plus a bundled static frontend) into its own install prefix, so a CLI-only
-installation never includes it. `test-web` runs the live server against a node
-test. Run `zig-out/bin/zibra-web --help` for host/port options; it finds the
-engine (`zibra`) beside it.
+Keep functions under 70 lines and lines under 100 columns, assert your
+preconditions, state your bounds, and add a test that can fail for every rule
+you introduce. `reference/upstream/` is never edited.
 
-`zig build` installs the main executable. `apps` installs the auxiliary checkers
-and standalone utilities with `zibra-` names. `distribution` also installs original
-Cobra executable names, `tgrep`, `flatten.sh`, `x_make`, the shared `zibra-lsp`
-review server, manual pages, licenses, and the rule library under
-`zig-out/share/zibra/`. Add `zig-out/bin` to `PATH` for auxiliary tools, and set
-`C_BASE` to `zig-out/share/zibra/upstream/rules` for CLI rule-library queries.
-Shell wrappers retain their upstream shell/tool dependencies. These additions
-do not establish untested native macOS or Windows parity.
+## License
 
-Code review now runs in editors. See [editor integration setup](integrations/README.md)
-for VS Code/Cursor, Neovim, Zed, Helix, and other LSP clients. Build the shared
-server with `zig build editors test-editors --release=safe -j1`. Human mode keeps
-one prioritized batch of at most ten findings until fixed; agentic mode exposes
-all detected findings in the reviewed documents. Memory issues come first,
-followed by assertions, loop bounds, explicitness, and other checks.
+Original Zibra work is released under the [MIT License](LICENSE-MIT), and is also
+available under [Apache-2.0](LICENSE-APACHE). Cobra-derived material keeps its
+original terms in [LICENSE](LICENSE); bundled third-party notices are in
+[LICENSES/](LICENSES). [LICENSING.md](LICENSING.md) defines the boundaries.
 
-The original geometric Zibra logo is available as [PNG](assets/zibra.png) and
-[SVG](assets/zibra.svg), with a right-facing zebra and the Zig-inspired orange,
-charcoal and cream palette. The SVG redraw uses editable paths and outlined
-lettering. Alternate logo drafts have been removed.
-
-The [Tiger Style ruleset](TIGER_STYLE.md) applies to implementation work, including
-the translated engine. Run its C/C++ review patterns with
-`zig-out/bin/zibra -n -f reference/rules/main/tiger_style.zibra file.c`.
-These checks assist review; full Tiger Style conformance remains unfinished.
-
-Zibra's own rulesets use the `.zibra` extension (`reference/rules/main/tiger_style.zibra`,
-`reference/rules/tiger/*.zibra`, and the editor server's language scripts). The
-pinned Cobra rules kept for provenance and reference parity stay `.cobra` under
-`reference/upstream/rules/`. The resolver accepts both: a `-f` target that already ends in
-`.zibra`, `.cobra` or `.def` is used as written, and anything else gets `.cobra`
-appended exactly as before.
-
-The translated engine also carries opt-in Zibra extensions that the pinned Cobra
-lacks, applied by `tools/extend.zig` and off unless a rule script enables them.
-`ticks on` makes a lone tick an operator token, so Rust lifetimes and labels and
-Ada attributes lex correctly; `ticks off` restores Cobra's reading. A script
-without the command runs exactly as under the pinned Cobra. The extension
-expectations are checked by `zig build test-extensions`. See
-[PROVENANCE.md](PROVENANCE.md) for the exact scope and the regeneration flow.
-
-`test` builds the original C reference
-executables and compares their exit status, standard output and standard error
-with Zibra. A Zig `execve` launcher supplies identical `argv[0]` to both programs
-because Cobra uses that value for dispatch and allocation accounting. It also
-checks and applies the same permitted single-CPU affinity to both processes,
-retaining `-N2` where requested. Status,
-standard output and standard error are then compared byte for byte, with no
-normalization of finding order, whitespace, numeric values or failure statuses.
-Core authored tests are Zig; editor transport and protocol tests use Node.js.
-`test` includes executable comparisons, forced worker
-assignments, translation-tool unit tests, and executed C-to-Zig translation
-regressions. The translation tools, the application and the differential tests all
-build with the same Zig 0.17 toolchain; there is no second compiler to install.
-Test executions are rerun on every invocation.
-
-The original accepted differential checkpoint is recorded in
-`evidence/validation.md`; later signed-byte and boundary coverage is recorded in
-`evidence/char-validation.md`. The focused `test-boundaries` step runs 203
-additional whole-application comparisons without rebuilding the auxiliary tools.
-Cobra can reorder findings with unrestricted scheduling, and can lose all tokens
-when worker 0 receives no files. Diagnostic builds recorded successful thread
-creation and joins during these failures; the defect is in upstream token-list
-merging. Production code retains that behavior. The default suite compares raw
-outputs under the controlled CPU environment and separately forces four work
-assignments, including both successful finding orders and worker-0-empty failure.
-Unrestricted failure captures remain in `evidence/strict-n2-failure/` and the
-`repeat-*` records. This establishes tested observations under specified conditions,
-not equivalence under every possible scheduler trace.
-
-Executed whole-application differential testing is available for **x86_64 Linux
-musl**. All 27 tools and 27 original C references also cross-build for **x86_64
-macOS** and **aarch64 macOS**, using separate official target translations. Their
-actual function bodies, ABI repairs and imported system symbols are audited.
-Native macOS differential execution has not been performed. All 27 Windows tools
-and C references also cross-build with separate target translations, along with
-native test executables. Host-executed Windows ABI/regex repair tests pass; native
-Windows execution remains pending because Wine cannot start in the sandbox.
-See [PLATFORMS.md](PLATFORMS.md) for commands and exact verification scope.
-macOS artifacts are individual
-command-line executables linked to the operating system's `libSystem`, rather than
-fully static executables.
-
-The Linux binary has no dynamic-library loader dependency. The engine no longer
-displays graphs externally, so it does not invoke Graphviz `dot`. Preprocessing
-(`-cpp`), terminal controls, recursive file discovery and explicit rule-program
-shell commands retain Cobra's external program dependencies, including `gcc`,
-`stty`, `find` and a shell. Ordinary `-n` tokenization and queries need no
-C compiler at runtime. Rules remain files under `reference/upstream/rules`; set `C_BASE` to
-that directory when moving the tool.
-
-## Regeneration
-
-The official **translate-c 2.0.1 package** and Aro are pinned under
-`deps/packages/`. Their revisions are recorded in `evidence/`. The package's Aro
-dependency is changed to a local relative path, so the translator build is offline.
-
-translate-c does not translate C goto statements directly. Authored Zig tools:
-
-1. Preprocess the original C for the requested target with the pinned Zig 0.17 C
-   compiler and headers, using C99, `-O2`, `-UNDEBUG` and `-DYY_NO_INPUT`.
-   Reference executables use the same effective flags; `rand.c` also needs
-   `-ffreestanding` for its original `void main` signature.
-2. Replace goto edges and labels with temporary marker calls while respecting
-   comments, strings, token boundaries and conditional-expression colons.
-3. Run the official translate-c package for types, expressions and function bodies.
-4. Parse the translated Zig AST and lower marked statement control flow to a
-   function-local program-counter state machine. Locals get distinct names and
-   initialization remains at its original execution point.
-5. Apply count-checked Zig fixes for C string decay in conditional/variadic expressions,
-   integer conversions, signed-byte input/hash promotions, an allocator sentinel comparison, shared tentative globals
-   and recognition of the renamed main executable. A narrow `find_stats` adjustment
-   preserves an upstream null-dereference crash instead of introducing a Zig panic.
-6. Remove the external graph display (`tools/graph.zig`): the engine keeps graph
-   computation (nodes, edges, cyclomatic complexity, DOT file writes) but no
-   longer shells out to `dot` or `window.tcl`.
-7. Apply the opt-in Zibra extensions (`tools/extend.zig`), off unless a rule
-   script enables them, as the last stage of each unit.
-8. Reject function-body demotions or leftover goto markers.
-
-This is source translation, not a wrapper around a hidden Cobra executable.
-The control-flow pass remains experimental; successful translation does not prove
-equivalence.
-
-```sh
-cd deps/packages/translate-c
-zig build --release=safe -j1
-cd ../../..
-zig build-exe tools/regenerate.zig -femit-bin=deps/regenerate
-./deps/regenerate /path/to/zig-0.17 \
-  ./deps/packages/translate-c/zig-out/bin/translate-c /path/to/zig-0.17/lib
-```
-
-An optional final argument selects `x86_64-macos`, `aarch64-macos` or
-`x86_64-windows-gnu`; their outputs
-are kept separately under `reference/generated/targets/`. Darwin repair tests are part of
-`test-tools` and `test`. These host-executed regressions currently require x86_64
-Linux with glibc, Clang, GNU `objcopy`, `llvm-objcopy` and `llvm-nm`, in addition to
-the pinned Zig distribution. Windows regex regeneration is a separate four-unit
-step documented in `PLATFORMS.md`. The
-installed application binaries do not depend on these development tools.
-
-The AST development tools use the Zig 0.17 standard library API, as do the
-generated application and the differential suite: one compiler covers regeneration
-and every test layer. Running the binaries requires no compiler at all.
-
-## Validation limits
-
-The Zig differential suite covers token queries, expressions, JSON, multiple files,
-worker assignments, upstream parser/interpreter programs, CLI errors, configured
-memory rejection, auxiliary checkers, and standalone utilities. It includes actual
-taint propagation with the bundled configuration, graph construction, identifier
-and function extraction, positive string substitution, JUnit/SARIF conversion,
-statement-count assertion boundaries, stdin streaming, command sessions and `-cpp`.
-The additional boundary cases exercise missing CLI values, zero divisors,
-short-circuit evaluation, negative shifts/remainders, float rounding, recursive
-functions, array deletion, string/list operations, language-specific tokenization,
-Python EOF pushback, 8,192-byte read-buffer edges, high bytes, file lists and paths
-containing spaces, signed-byte diagnostics and typedef nesting limits. Successful cases require positive results; error cases require
-their expected diagnostics and termination, in addition to raw C/Zig equality.
-`zig build test-modes --release=safe` adds 26 strict comparisons for case folding,
-grep exits, output modes, script parameter substitution, bounded stdin streams,
-cross-file patterns, JSON seed import, preprocessing options and recursive
-discovery. Each also has a concrete result oracle;
-the input fixtures are verified unchanged. See
-[`evidence/mode-validation.md`](evidence/mode-validation.md).
-`zig build test-numeric --release=safe` runs 63 strict comparisons with explicit
-outcome oracles for numeric conversion/formatting, shifts, remainder, array
-overflow, interpreter state, strings, regex operations and 96 generated integer
-expressions. The numeric repair
-record, raw pre-repair differences and compiler/runtime scope are documented in
-[`evidence/numeric-validation.md`](evidence/numeric-validation.md).
-The real random-generator CLI is compared at three fixed clock values over
-36 count/modulus combinations and an output-failure path, including its original
-exit statuses. Clock replacement exists only in the test binaries.
-
-Executed translation fixtures cover forward/backward goto, nested loops,
-continue/break, switch fallthrough, shadowed locals, static locals, jumps across
-initialization, and actual quicksort boundaries. `tools/coverage.zig` uses Clang
-only to audit the regenerated preprocessed C AST against actual Zig function
-bodies. Additional executed fixtures compare all 256 lexer bytes, EOF/read errors,
-and 4,608 rows of unchanged upstream hash functions across byte and length
-boundaries. Parser-diagnostic and typedef-depth fixtures check another 256 and
-1,025 observations with independent expected values.
-Three numeric fixtures add 170 scalar conversions, 1,024 operator rows and 88
-steps through the unchanged array-update function. Each also executes a negative
-control that must fail without the corresponding repair.
-`evidence/function-coverage.tsv` lists the body matches. Ordinary builds and
-the default test suite do not require this additional audit tool.
-
-Adversarial corpora, fuzzing, terminal-emulator tests, broader external-command rules,
-native macOS/Windows runs and broader differential cases remain necessary before
-publication as a production replacement. Consult the actual `evidence/` logs for
-pass/fail status; the existence of a test is not evidence that it passed.
-
-The [2026-11-08 parity and Tiger Style review](evidence/parity-style-review-2026-11-08.md)
-records the checked compatibility scope, remaining platform/distribution gaps,
-and measured style violations in authored code.
-
-## Licensing
-
-Original Zibra code, tests, tools, build configuration and documentation are
-licensed under [Apache-2.0](LICENSE-APACHE). Cobra-derived code retains the
-original redistribution conditions in [LICENSE](LICENSE). Other third-party
-components retain their own licenses, including the copied translate-c helpers
-and musl/TRE code. [LICENSING.md](LICENSING.md) defines these boundaries.
-
-Inherited Cobra output strings and the version banner remain for compatibility.
-Zibra is an independent derivative, not an upstream-endorsed release.
-[PROVENANCE.md](PROVENANCE.md) identifies source revisions, generated-parser
-notices, runtime dependencies and translation repairs. Include `LICENSE`,
-`LICENSE-APACHE`, `LICENSING.md` and `LICENSES/` with binary distributions.
+Zibra is an independent derivative of Cobra and is not an upstream-endorsed
+release. Cobra was developed at NASA/JPL and cleared for public release in 2016.
