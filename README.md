@@ -21,6 +21,57 @@ the exit statuses are the same. Every test run compares the pinned C build with
 the Zig build. No C source is compiled into a Zibra binary. The C tree stays in
 `reference/upstream/` and is the oracle.
 
+## Supported languages
+
+Zibra ships one descriptor for each language below. A descriptor sets the
+keywords, the comment and string syntax, the preprocessor directives and the
+rule set that applies.
+
+| Language | Extensions | Advisory |
+|---|---|---|
+| C | `.c`, `.h` | Manual memory management. |
+| C++ | `.cpp`, `.cc`, `.cxx`, `.hpp`, `.hh`, `.hxx`, `.c++`, `.h++`, `.cu`, `.cuh` | Manual memory management. |
+| Objective-C | `.m`, `.mm` | Manual retain and release. |
+| Ada | `.ada`, `.ads`, `.adb` | No preprocessor, strong types. |
+| Java | `.java` | Managed memory. |
+| Python | `.py`, `.pyi`, `.pyw` | Dynamic typing, no preprocessor. |
+| Rust | `.rs` | Ownership checks and unsafe blocks. |
+| Go | `.go` | Garbage collected, goroutines. |
+| Zig | `.zig` | Explicit allocators, no preprocessor. |
+| Odin | `.odin` | Manual memory with a context. |
+| D | `.d`, `.di` | Optional garbage collector. |
+| C# | `.cs` | Managed runtime. |
+| Kotlin | `.kt`, `.kts` | JVM runtime. |
+| Swift | `.swift` | Automatic reference counting. |
+| JavaScript | `.js`, `.mjs`, `.cjs`, `.jsx` | Garbage collected, dynamic typing. |
+| TypeScript | `.ts`, `.mts`, `.cts`, `.tsx` | Types are erased at run time. |
+| JSON | `.json` | Data only, so code rules do not apply. |
+| Plain text | `.txt`, `.text` | No keywords, comments or literals. |
+
+The language comes from `-L <name>`, from the file extension, or from a flag
+such as `-C++`, `-Java`, `-Python` or `-Ada`.
+
+### Caveats
+
+- **Rust and Ada use the tick for more than a character literal.** The pinned C
+  lexer reads a lone tick as the start of a character literal, so `'a` in a
+  Rust lifetime becomes a `chr` token. The `ticks on` extension makes a lone
+  tick an operator token instead. That reads Rust lifetimes and labels, and Ada
+  attributes, as tokens.
+- **Objective-C.** The `.mm` extension selects the C++ variant. A `.h` file
+  belongs to C, because the extension table gives `.h` to C.
+- **Python has no braces.** The lexer reports the indentation of the next line,
+  so a rule that matches a block must match that report.
+- **Most languages have no C preprocessor.** That covers Ada, Python, Zig, Odin,
+  D, C#, Kotlin, Swift, JavaScript and TypeScript. Preprocessing rules are
+  reported as not applicable.
+- **JSON and plain text accept any file.** No code rule applies to them. Plain
+  text treats every word as an identifier and every punctuation mark as an
+  operator.
+- **An advisory is reported, never applied.** The table above summarizes the
+  advisory of each descriptor. Zibra prints it and does not change a rule
+  because of it.
+
 ## Why use Zibra?
 
 Zibra is for teams that have a codebase worth improving and no realistic path
