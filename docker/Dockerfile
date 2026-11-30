@@ -42,7 +42,8 @@ COPY docker/entrypoint.sh /usr/local/bin/entrypoint
 RUN chmod 0755 /usr/local/bin/entrypoint \
  && mkdir -p /work \
  && chown 10001:10001 /work \
- && printf 'int main(void) { return 0; }\n' > /usr/local/share/zibra/example.c
+ && mkdir -p /opt/zibra \
+ && printf 'int main(void) { return 0; }\n' > /opt/zibra/example.c
 
 # C_BASE is where the rule library lives, so a rule can be named instead of
 # given as a path. ZIBRA_ENGINE is the analyzer the LSP, MCP and web servers

@@ -1,0 +1,8 @@
+=== Modifying the control variable of a for loop inside the loop body ===
+1: 65
+    65  		r = r->nxt;
+
+2: 29
+    29  		{	do {	r = r->nxt;
+
+2 patterns

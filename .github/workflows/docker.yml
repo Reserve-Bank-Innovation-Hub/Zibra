@@ -43,8 +43,8 @@ jobs:
           docker run --rm zibra-ci:test --help >/dev/null
           docker run --rm zibra-ci:test lsp --help >/dev/null
           docker run --rm zibra-ci:test mcp --help >/dev/null
-          docker run --rm zibra-ci:test -n -c 'm return; p' /usr/local/share/zibra/example.c >/dev/null
-          docker run --rm zibra-ci:test -n -f main/basic.cobra /usr/local/share/zibra/example.c >/dev/null
+          docker run --rm zibra-ci:test -n -c 'm return; p' /opt/zibra/example.c >/dev/null
+          docker run --rm zibra-ci:test -n -f main/basic.cobra /opt/zibra/example.c >/dev/null
           echo "the container answers in each mode"
 
       - name: Log in to GitHub Container Registry
