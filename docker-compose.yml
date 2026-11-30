@@ -1,0 +1,59 @@
+# Local development with the Zibra container.
+#
+#   docker compose run --rm zibra -n -c 'm int; p' src/main.c
+#   docker compose up zibra-web          # browser UI on http://localhost:8080
+#
+# The repository is mounted at /work, so the tools read the working tree and
+# relax nothing: what runs in the container is the binary built from `main`.
+
+services:
+  zibra:
+    image: ghcr.io/reserve-bank-innovation-hub/zibra:latest
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    working_dir: /work
+    volumes:
+      - .:/work
+    entrypoint: ["/usr/local/bin/entrypoint"]
+
+  zibra-web:
+    image: ghcr.io/reserve-bank-innovation-hub/zibra:latest
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    working_dir: /work
+    command: ["web"]
+    volumes:
+      - .:/work
+    ports:
+      - "8080:8080"
+    entrypoint: ["/usr/local/bin/entrypoint"]
+
+  # Editors and agent hosts start this one over stdio and keep it alive:
+  #   docker compose run --rm -T zibra-lsp lsp --stdio
+  zibra-lsp:
+    image: ghcr.io/reserve-bank-innovation-hub/zibra:latest
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    working_dir: /work
+    command: ["lsp", "--stdio"]
+    volumes:
+      - .:/work
+    stdin_open: true
+    entrypoint: ["/usr/local/bin/entrypoint"]
+
+  # MCP hosts do the same:
+  #   docker compose run --rm -T zibra-mcp mcp
+  zibra-mcp:
+    image: ghcr.io/reserve-bank-innovation-hub/zibra:latest
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    working_dir: /work
+    command: ["mcp"]
+    volumes:
+      - .:/work
+    stdin_open: true
+    entrypoint: ["/usr/local/bin/entrypoint"]

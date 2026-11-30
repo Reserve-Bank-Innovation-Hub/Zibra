@@ -1,0 +1,20 @@
+// Keep the build context to what the compiler reads.
+.git
+.gitignore
+.github
+zig-out
+.zig-cache
+.zig-global-cache
+deps/cache*
+deps/global-cache
+deps/wine-prefix
+nozlop
+docs/evidence
+docs/perf
+integrations/*/target
+integrations/*/node_modules
+intermediate/*-checkpoint-verify
+intermediate/*-checkpoint-v2-verify
+intermediate/platform-probe
+intermediate/thread-trace
+intermediate/next-generated

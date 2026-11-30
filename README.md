@@ -214,6 +214,32 @@ export C_BASE="$PWD/zibra-x86_64-linux-musl/share/zibra/upstream/rules"
 `C_BASE` points at the rule library. You need it only for rules that you name
 instead of giving as a path.
 
+## Container
+
+The image `ghcr.io/reserve-bank-innovation-hub/zibra` carries the analyzer, the
+auxiliary checkers, the language server, the MCP server and the web UI. The first
+argument selects a mode.
+
+| Task | Command |
+|---|---|
+| Analyze the working tree | `docker run --rm -v "$PWD:/work" -w /work ghcr.io/reserve-bank-innovation-hub/zibra -n -c 'm int; p' src/main.c` |
+| Language server over stdio | `docker run -i --rm -v "$PWD:/work" -w /work ghcr.io/reserve-bank-innovation-hub/zibra lsp --stdio` |
+| MCP server over stdio | `docker run -i --rm ghcr.io/reserve-bank-innovation-hub/zibra mcp` |
+| Web UI on port 8080 | `docker run --rm -p 8080:8080 ghcr.io/reserve-bank-innovation-hub/zibra web` |
+| Shell in the image | `docker run --rm -it ghcr.io/reserve-bank-innovation-hub/zibra shell` |
+
+`docker compose` starts the same image for local work. The file
+`docker-compose.yml` mounts the repository at `/work` and exposes the web UI on
+port 8080. Use `docker compose run --rm zibra -n src/main.c` for a single query.
+
+The image sets three variables. `C_BASE` points at the rule library, so a rule
+can be named instead of given as a path. `ZIBRA_ENGINE` is the analyzer that the
+language server, the MCP server and the web UI call. `ZIBRA_PORT` selects the
+port for the web UI.
+
+Images are published by the `Container` workflow. The tags are `latest` for
+`main`, the release version for a `v*` tag, and `sha-<commit>` for every build.
+
 ## Quick start
 
 Read a token stream or query it:
