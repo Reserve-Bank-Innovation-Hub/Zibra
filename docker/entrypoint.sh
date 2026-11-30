@@ -32,6 +32,11 @@ case "$mode" in
         exec /usr/local/bin/zibra-lsp --engine "$engine" "$@"
         ;;
     web)
+        if [ ! -x /usr/local/bin/zibra-web ]; then
+            echo "zibra: this image has no web UI" >&2
+            echo "zibra: rebuild with --build-arg WITH_WEB=1" >&2
+            exit 2
+        fi
         exec /usr/local/bin/zibra-web \
             --host "$host" --port "$port" --engine "$engine" "$@"
         ;;

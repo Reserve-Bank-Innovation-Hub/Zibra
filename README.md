@@ -216,16 +216,17 @@ instead of giving as a path.
 
 ## Container
 
-The image `ghcr.io/reserve-bank-innovation-hub/zibra` carries the analyzer, the
-auxiliary checkers, the language server, the MCP server and the web UI. The first
-argument selects a mode.
+The image `ghcr.io/reserve-bank-innovation-hub/zibra` is built on alpine and
+carries the analyzer, the auxiliary checkers, the language server and the MCP
+server as stripped static binaries. The web UI is an optional build argument,
+`--build-arg WITH_WEB=1`. The first argument selects a mode.
 
 | Task | Command |
 |---|---|
 | Analyze the working tree | `docker run --rm -v "$PWD:/work" -w /work ghcr.io/reserve-bank-innovation-hub/zibra -n -c 'm int; p' src/main.c` |
 | Language server over stdio | `docker run -i --rm -v "$PWD:/work" -w /work ghcr.io/reserve-bank-innovation-hub/zibra lsp --stdio` |
 | MCP server over stdio | `docker run -i --rm ghcr.io/reserve-bank-innovation-hub/zibra mcp` |
-| Web UI on port 8080 | `docker run --rm -p 8080:8080 ghcr.io/reserve-bank-innovation-hub/zibra web` |
+| Web UI on port 8080 (needs `WITH_WEB=1`) | `docker run --rm -p 8080:8080 ghcr.io/reserve-bank-innovation-hub/zibra web` |
 | Shell in the image | `docker run --rm -it ghcr.io/reserve-bank-innovation-hub/zibra shell` |
 
 `docker compose` starts the same image for local work. The file

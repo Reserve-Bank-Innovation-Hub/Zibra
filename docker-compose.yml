@@ -22,6 +22,8 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile
+      args:
+        WITH_WEB: "1"
     working_dir: /work
     command: ["web"]
     volumes:
