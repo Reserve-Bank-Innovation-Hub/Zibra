@@ -13,9 +13,9 @@ and ships in lockstep with the binary.
 
 - A `zibra` executable on the `PATH` Cursor sees, implementing the `mcp`
   subcommand (`zibra mcp`, JSON-RPC 2.0 over stdio). This package launches
-  that exact command; it does not search for, build or download the binary.
+  that exact command. It does not search for, build or download the binary.
 - The binary and the package should be the same version. The prompts describe
-  intents; tool names and result shapes come from the server.
+  intents. Tool names and result shapes come from the server.
 
 If `zibra mcp` is missing, the server fails to start and no `zibra` tools
 appear. Check the MCP logs (Output panel → "MCP Logs") and run
@@ -42,8 +42,7 @@ cp integrations/cursor/mcp.json .cursor/mcp.json
 ```
 
 Then restart Cursor or reload the window. `.cursor/mcp.json` is the
-project-scoped MCP declaration; `.cursor/rules/*.mdc` are project rules;
-`.cursor/commands/*.md` are command files; `.cursor/agents/*.md` are project
+project-scoped MCP declaration.`.cursor/rules/*.mdc` are project rules.`.cursor/commands/*.md` are command files.`.cursor/agents/*.md` are project
 subagents.
 
 The whole package can also be symlinked while developing:
@@ -64,7 +63,7 @@ cp integrations/cursor/.cursor/agents/*.md ~/.cursor/agents/
 ```
 
 For the MCP server, add the `zibra` entry from `mcp.json` to
-`~/.cursor/mcp.json`. **Merge** it into an existing `mcpServers` object; do not
+`~/.cursor/mcp.json`. **Merge** it into an existing `mcpServers` object. Do not
 overwrite a file that already declares other servers:
 
 ```json
@@ -84,8 +83,7 @@ To get the always-applied guidance in every project, paste the body of
 glob-scoped Tiger Style rule has no equivalent in user rules (the documented
 user rules are free text without globs), so keep that one project-level.
 
-Hosted Cloud Agents do not read `~/.cursor/mcp.json` or local commands/agents;
-they use servers configured at cursor.com/agents. Commit the project-level
+Hosted Cloud Agents do not read `~/.cursor/mcp.json` or local commands/agents. They use servers configured at cursor. Com/agents. Commit the project-level
 files to make the integration available there.
 
 ## Files
@@ -93,13 +91,13 @@ files to make the integration available there.
 | Path | Purpose |
 | --- | --- |
 | `mcp.json` | Project-scoped declaration of one stdio MCP server named `zibra`: command `zibra`, arguments `["mcp"]`. Copy to `.cursor/mcp.json` (project) or merge into `~/.cursor/mcp.json` (global). |
-| `.cursor/rules/zibra.mdc` | Always-applied rule: when to reach for Zibra instead of grepping by hand, the seven tools, how to read results, and the per-language advisory caveat. |
+| `.cursor/rules/zibra.mdc` | Always-applied rule: when to reach for Zibra instead of grepping by hand, the seven tools, how to read results, and the for each language advisory caveat. |
 | `.cursor/rules/zibra-tiger-style.mdc` | Glob-scoped to `.c`, `.h`, `.cc`, `.cpp`, `.java`, `.py`, `.rs`, `.go`, `.js`, `.ts` and `.adb`: the `reference/rules/tiger/` rulesets, how to select a variant, and why a finding is a review candidate, not proof of conformance. |
 | `.cursor/commands/zibra-analyze.md` | `/zibra-analyze`: names the tool for each analysis intent and the reporting rules. |
 | `.cursor/commands/zibra-review.md` | `/zibra-review`: reviews an explicit file set by priority, optionally against Tiger Style. |
-| `.cursor/agents/zibra-reviewer.md` | Read-only project subagent that runs a Zibra review and reports it; inherits the parent model and MCP tools. |
+| `.cursor/agents/zibra-reviewer.md` | Read-only project subagent that runs a Zibra review and reports it. Inherits the parent model and MCP tools. |
 | `README.md` | This file. |
-| `validate.zig` | Schema test for this package. Not loaded by Cursor; run it from the repository root. |
+| `validate.zig` | Schema test for this package. Not loaded by Cursor. Run it from the repository root. |
 
 ### No executable logic
 
@@ -114,12 +112,12 @@ mode bit.
 ## Tools exposed by `zibra mcp`
 
 The MCP client launches the server and speaks newline-delimited JSON-RPC over
-stdin/stdout, so this package only names the command; the rest is negotiated
+stdin/stdout, so this package only names the command. The rest is negotiated
 (`initialize`, `tools/list`, `tools/call`). The server exposes:
 
 | Tool | Answers |
 | --- | --- |
-| `analyze` | Analyze one file or path, with optional language override and ruleset selection; returns findings without review batching. |
+| `analyze` | Analyze one file or path, with optional language override and ruleset selection. Returns findings without review batching. |
 | `query` | Structural (token-pattern) query over supplied paths — "find this shape", not a text search. |
 | `symbols` | Declarations, functions, types and members in a file. |
 | `call_graph` | Callers and callees, from an optional root, over the supplied files. |
@@ -128,7 +126,7 @@ stdin/stdout, so this package only names the command; the rest is negotiated
 | `list_languages` | Supported languages and extensions, each language's default Tiger Style ruleset, and its advisory. |
 
 Each tool's input schema is whatever the installed server advertises in
-`tools/list`; the prompts tell Agent to read that schema rather than assume
+`tools/list`. The prompts tell Agent to read that schema rather than assume
 parameter names.
 
 ## Commands and `$ARGUMENTS`
@@ -139,8 +137,7 @@ in Agent chat. The Cursor 1.6 changelog introduced exactly that path. The
 plugin reference documents the command file format as `.md`, `.mdc`, `.markdown`
 or `.txt` with optional YAML frontmatter carrying `name` and `description`.
 
-There is **no dedicated commands page** in the official docs index;
-`https://cursor.com/docs/agent/chat/commands` returns HTTP 404, and no official
+There is **no dedicated commands page** in the official docs index.`https://cursor.com/docs/agent/chat/commands` returns HTTP 404, and no official
 page documents an argument placeholder. Community reports disagree on whether
 text typed after a command reaches its prompt as `$ARGUMENTS`, and Cursor's own
 docs do not say. This package therefore **does not rely on `$ARGUMENTS`**:
@@ -157,11 +154,11 @@ Facts in this package were checked against these official pages on
 
 | URL | Used for |
 | --- | --- |
-| `https://cursor.com/docs/mcp.md` (fetched as `/docs/context/mcp`) | `mcp.json` with a top-level `mcpServers` object; stdio entries with `command`, `args`, `env`; project `.cursor/mcp.json` and global `~/.cursor/mcp.json`; `${workspaceFolder}` and `${env:NAME}` interpolation; MCP logs. |
-| `https://cursor.com/docs/rules.md` (fetched as `/docs/context/rules`) | Project rules are `.cursor/rules/*.mdc`; frontmatter `description`, `globs`, `alwaysApply`; the application table; comma-separated globs; plain `.md` in that folder is ignored. |
-| `https://cursor.com/docs/subagents.md` (fetched as `/docs/agent/subagents`) | Project subagents are `.cursor/agents/*.md` with YAML frontmatter (`name`, `description`, `model`, `readonly`, `is_background`); subagents inherit the parent's MCP tools. |
-| `https://cursor.com/docs/customize-cursor.md` | Commands are reusable prompts invoked with `/`; `~/.cursor/commands/` and `~/.cursor/agents/` home paths and which surfaces read them; User Rules are global free text. |
-| `https://cursor.com/docs/reference/plugins.md` | Command file extensions and optional `name`/`description` frontmatter; rule and agent frontmatter fields. |
+| `https://cursor.com/docs/mcp.md` (fetched as `/docs/context/mcp`) | `mcp.json` with a top-level `mcpServers` object. Stdio entries with `command`, `args`, `env`. Project `.cursor/mcp.json` and global `~/.cursor/mcp.json`.`${workspaceFolder}` and `${env:NAME}` interpolation. MCP logs. |
+| `https://cursor.com/docs/rules.md` (fetched as `/docs/context/rules`) | Project rules are `.cursor/rules/*.mdc`. Frontmatter `description`, `globs`, `alwaysApply`. The application table. Comma-separated globs. Plain `.md` in that folder is ignored. |
+| `https://cursor.com/docs/subagents.md` (fetched as `/docs/agent/subagents`) | Project subagents are `.cursor/agents/*.md` with YAML frontmatter (`name`, `description`, `model`, `readonly`, `is_background`). Subagents inherit the parent's MCP tools. |
+| `https://cursor.com/docs/customize-cursor.md` | Commands are reusable prompts invoked with `/`.`~/.cursor/commands/` and `~/.cursor/agents/` home paths and which surfaces read them. User Rules are global free text. |
+| `https://cursor.com/docs/reference/plugins.md` | Command file extensions and optional `name`/`description` frontmatter. Rule and agent frontmatter fields. |
 | `https://cursor.com/changelog/1-6` | Commands stored as `.cursor/commands/[command].md` and run from the `/` menu. |
 
 ## Assumptions and known uncertainty
@@ -169,26 +166,25 @@ Facts in this package were checked against these official pages on
 - **`type` in the stdio entry.** The MCP page's field table says `type`
   (`"stdio"`) is required, but every stdio example on the same page omits it and
   uses only `command`/`args`/`env`. This package follows the examples. If a
-  Cursor version rejects the entry, add `"type": "stdio"` to the `zibra` object;
-  `validate.zig` accepts it.
+  Cursor version rejects the entry, add `"type": "stdio"` to the `zibra` object.  `validate.zig` accepts it.
 - **`env` is omitted.** Zibra needs no environment variables. The shape
   supports `env` if a future build does, and Cursor interpolates
   `${env:NAME}` and `${workspaceFolder}` in `command`, `args` and `env`.
 - **Global rules.** The docs do not document `~/.cursor/rules/*.mdc` as an
   editor-wide location (the self-hosted-worker page mentions rules there for
   workers only), so the global instructions are pasted into User Rules.
-- **`$ARGUMENTS`.** Not documented by Cursor; not used.
+- **`$ARGUMENTS`.** Not documented by Cursor. Not used.
 - **Agents.** Subagent files are documented, so `.cursor/agents/zibra-reviewer.md`
-  is included. `readonly: true` and `model: inherit` are documented fields; the
+  is included. `readonly: true` and `model: inherit` are documented fields. The
   subagent needs no extra permission to call MCP tools because it inherits the
   parent's.
 - **Tiger Style variants.** The ruleset tree contains neutral, C/C++, Java,
   Python and Rust variants. Go, JavaScript, TypeScript and Ada files are scoped
-  by the Tiger Style rule but have no dedicated variant in that tree; the rule
+  by the Tiger Style rule but have no dedicated variant in that tree. The rule
   says to use the neutral ruleset and the language's default from
   `list_languages` rather than inventing a file name.
 - **Language support is not enumerated here as a fixed list.** The language
-  registry is the authority; `list_languages` is called first in every prompt.
+  registry is the authority.`list_languages` is called first in every prompt.
   The Tiger rule's glob list covers the C, C++, Java, Python, Rust, Go,
   JavaScript, TypeScript and Ada extensions this package targets.
 - **PATH inheritance.** Cursor documents that the command must be on the system
@@ -218,8 +214,8 @@ Run from the repository root:
 - `.cursor/agents/zibra-reviewer.md` exists, is non-empty, and has front matter
   with `description:`.
 - `README.md` exists and is non-empty.
-- Every file in the package is `.json`, `.md`, `.mdc` or `validate.zig`; none
-  starts with `#!`; none other than `validate.zig` has an executable mode bit.
+- Every file in the package is `.json`, `.md`, `.mdc` or `validate.zig`. None
+  starts with `#!`. None other than `validate.zig` has an executable mode bit.
 
 It exits non-zero and prints each failure. It resolves the package from
 `integrations/cursor` (repository root) or from the current directory (run

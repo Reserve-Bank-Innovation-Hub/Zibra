@@ -1,7 +1,7 @@
 # `cobra_prim.c` in hand-written Zig
 
 Status: **landed in this worktree**. `src/prim/` owns every function and every
-exported variable of `cobra_prim.c`; `main.zig`, `apps_entry.zig` and
+exported variable of `cobra_prim.c`.`main.zig`, `apps_entry.zig` and
 `find_taint_entry.zig` import the hand-written module (`zibra_prim`) instead of
 the translated unit, so **no generated body is compiled into the engine or into
 any checker any more**. `reference/**` is untouched: the generated
@@ -29,9 +29,9 @@ heap-bucket token recycler.
 
 | File | Lines | Owns (C function) |
 |---|---:|---|
-| `src/prim_entry.zig` | 59 | module root; the references that keep the exports in the link |
+| `src/prim_entry.zig` | 59 | module root. The references that keep the exports in the link |
 | `src/prim/limits.zig` | 55 | every capacity (`NHASH`, `NDEPTH`, `CURLY_b`…), `HEADER`, `NBUCKETS`, `MAXYYTEXT` |
-| `src/prim/abi.zig` | 308 | the engine globals, libc calls, heap and driver entry points the layer calls; the `Pre` accessors; `c_assert`, `die_like_c`, `text_of`/`typ_of` |
+| `src/prim/abi.zig` | 308 | the engine globals, libc calls, heap and driver entry points the layer calls. The `Pre` accessors.`c_assert`, `die_like_c`, `text_of`/`typ_of` |
 | `src/prim/state.zig` | 46 | `pre`, `plst`, `cur`, `prim`, `count`, `tfree`, `tnew` (exported) |
 | `src/prim/heap.zig` | 45 | the two allocation idioms, with the C's caller ids |
 | `src/prim/hash.zig` | 52 | `fhash`, bucket selection |
@@ -54,7 +54,7 @@ heap-bucket token recycler.
 `src/prim_entry.zig`, importing `zibra_pattern` for `Prim`/`Files`, `zibra_lex`
 for `Pre`, and `zibra_libc_scanners` for the string primitives), attaches it in
 `Engine.attach` so the executable and every checker get it, and adds it to the
-instrumented trace root; `build.zig` passes it to that root.
+instrumented trace root.`build.zig` passes it to that root.
 `zibra_libc_scanners` is a module rooted at `tools/libc_scanners_impl.zig`, the
 one implementation of the six primitives the translated units carry, so the
 hand-written layer runs the same scanners instead of a third copy (§6).
@@ -64,7 +64,7 @@ hand-written layer runs the same scanners instead of a third copy (§6).
 ## 3. Symbol table
 
 "Ported" = hand-written in `src/prim/`. "Private" = `static` in the C, so no C
-symbol; it is a module-local `fn` here.
+symbol. It is a module-local `fn` here.
 
 | C function | hand-written file | status |
 |---|---|---|
@@ -85,10 +85,10 @@ symbol; it is a module-local `fn` here.
 | `jmptbl` (private) | `imbalance.zig` | ported |
 | `files`, `frr`, `nfh` (private) | `table.zig` | ported |
 
-37 of 37 C functions are hand-written; 31 of them are exported under the same C
+37 of 37 C functions are hand-written. 31 of them are exported under the same C
 names, the other 6 were `static`. The generated unit additionally defined the
 translator's libc prelude (`strlen`, `strcmp`, `strncmp`, `strchr`, `strstr`,
-`strncpy`, `__isspace`) and the injected `zb_*` scanner container; none of those
+`strncpy`, `__isspace`) and the injected `zb_*` scanner container. None of those
 are needed any more, because the hand-written code calls libc directly (see §7.4).
 
 ## 4. No generated body is compiled
@@ -187,7 +187,7 @@ against 7.0 M for the generated unit's vector `strstr`. That measurement is why
 (`tools/libc_scanners_impl.zig`, the text `tools/libc_scanners.zig` injects into
 every translated unit) rather than a second implementation, and the program is
 4.45 % cheaper than before the port. Every corpus above was re-run after the
-change; the differential results in §5 are from the final tree.
+change. The differential results in §5 are from the final tree.
 
 ## 7. Deviations
 
@@ -211,12 +211,12 @@ change; the differential results in §5 are from the final tree.
    pointer in the C. `abi.die_like_c` raises the same signal instead of panicking,
    so the exit status is comparable.
 3. **`get_file`'s bucket cursor saturates.** The C increments `nfh` on every
-   call, past `NHASH`, and answers null; after 2^31 calls that is signed overflow
+   call, past `NHASH`, and answers null. After 2^31 calls that is signed overflow
    (undefined). The port stops at `NHASH` and answers null, the same answer
    without the undefined step.
 4. **libc rather than the injected scanners.** The generated unit called
    `tools/libc_scanners.zig`'s 16-byte vector `strlen`/`strcmp`/`strncmp`/
-   `strchr`/`strstr`/`strncpy`; the hand-written module calls libc's, as every
+   `strchr`/`strstr`/`strncpy`. The hand-written module calls libc's, as every
    other hand-written unit does (`src/pattern/abi.zig`, `src/driver/abi.zig`).
    `src/prim/text.zig` imports that one implementation through the
    `zibra_libc_scanners` module, so the layer runs the same scanners the
@@ -226,7 +226,7 @@ change; the differential results in §5 are from the final tree.
    here is against `0`, `strncpy` zero-fills, `strchr(s, 0)` finds the
    terminator, and a vector load never crosses a 4 KiB page boundary.
 5. **`text_of`/`typ_of` read a null field as `""`.** The C stores `""` for a
-   token with no class or text and dereferences it; the port treats a null field
+   token with no class or text and dereferences it. The port treats a null field
    as the same empty string, so a corrupted record prints `""` instead of
    crashing. No path in the engine writes a null field.
 6. **The `{}` repair allocates from the arena.** `try_fix`/`rebind_curly` keep the
@@ -241,7 +241,7 @@ change; the differential results in §5 are from the final tree.
    LLP64, which is what the C computes there too), and the two `check_args`
    conversions go through `isize`/`usize` and `c_long`/`c_ulong` in the C's
    order, so no LP64 assumption is left in this unit. The cross builds have
-   their own, still-open blockers (`src/build/platforms.zig`); nothing here was
+   their own, still-open blockers (`src/build/platforms.zig`). Nothing here was
    cross-compiled or run.
 
 ## 8. Gates
@@ -253,28 +253,27 @@ All commands in the worktree above, one at a time, `-j1`, `--release=safe`.
 | `zig build` | exit 0 |
 | `zig build test` | exit 0, `114/114 steps succeeded; 31/31 tests passed` |
 | `zig build test-replay` | exit 0, `56/56 units identical` on each of `x86_64-linux-musl`, `x86_64-macos`, `aarch64-macos`, `x86_64-windows-gnu` |
-| `zig build test-src` | exit 0, `11/11 steps succeeded; 245/245 tests passed` (240 before; the five new ones are `src/prim/prim_test.zig`) |
+| `zig build test-src` | exit 0, `11/11 steps succeeded; 245/245 tests passed` (240 before. The five new ones are `src/prim/prim_test.zig`) |
 | `zig build test-tools` | exit 0, `35/35 steps succeeded` |
 | `zig build apps` | exit 0, `58/58 steps succeeded` |
 | `zig fmt --check src/prim/*.zig src/prim_entry.zig` | exit 0 |
-| `scripts/tiger_style.sh zig-out/bin/zibra reference/rules/main/tiger_zig.baseline src/prim` | exit 0; every rule at or below its recorded count (the scanner this row used was removed when the gate moved to Zibra's rule set) |
+| `scripts/tiger_style.sh zig-out/bin/zibra reference/rules/main/tiger_zig.baseline src/prim` | exit 0. Every rule at or below its recorded count (the scanner this row used was removed when the gate moved to Zibra's rule set) |
 
 `zig build test-src` prints `error: the number of \( (1) and \) (0)
 meta-symbols don't match / input: \(a` from `src/driver_test.zig`'s negative
-case; the step still succeeds (exit 0, 245/245), and the pristine tree prints
+case. The step still succeeds (exit 0, 245/245), and the pristine tree prints
 the same line — it is the test's own expected diagnostic, not a failure.
 
 `test-replay` reads the retained `intermediate/**/*.c` and `*.raw.zig` trees
 (the generator's previous run, git-ignored) before it regenerates them, so a
-fresh worktree needs those directories copied in from a populated checkout;
-with them the four targets are 56/56.
+fresh worktree needs those directories copied in from a populated checkout. With them the four targets are 56/56.
 
 `nm -g --defined-only zig-out/bin/zibra` lists the same 722 symbols with the
-same types before and after (sorted diff empty); the 31 exported functions above
+same types before and after (sorted diff empty). The 31 exported functions above
 and the seven exported endpoints are among them.
 
 Binary size: 7,945,512 → 7,966,168 bytes (+20,656, +0.26 %). The generated unit
-was 3,154 lines of mostly prelude and inlined helpers; the hand-written module
+was 3,154 lines of mostly prelude and inlined helpers. The hand-written module
 carries the same code plus its entry assertions.
 
 `reference/**` is unchanged (`git status` clean there), so `zig build test-replay`
@@ -286,7 +285,7 @@ still compares the generator's output against the same commits.
   this unit (the missing Darwin/MinGW C-symbol seam, the `Io.File.Permissions`
   mismatch, the AArch64 `SIG_IGN` pointer) are untouched.
 * `src/prim/abi.zig` (308) and `src/prim/args.zig` (253) are the two longest
-  files; each answers one question (the C surface, the expansion) and every
+  files. Each answers one question (the C surface, the expansion) and every
   function is inside the 70-line/100-column limits. Total: 2,504 lines against
   1,012 C lines and 3,154 generated ones.
 
@@ -295,7 +294,7 @@ still compares the generator's output against the same commits.
 One batch: `cobra_prim.c`'s exports are interdependent (`sanitycheck` runs from
 the lexer's end-of-file hook, `post_process` calls `fix_imbalance` and the table,
 `remember` is called by the lexer and `cobra_nxt` by the checkers), so a partial
-hand-written unit would need the per-symbol copy-and-patch seam to keep the
+hand-written unit would need the for each symbol copy-and-patch seam to keep the
 generated bodies callable — the opposite of the goal. With the unit's 31
 exports written once, `main.zig` imports `zibra_prim` and the translated unit
 leaves the link in the same commit. Patch: `/tmp/opencode/rw-prim-1.patch`

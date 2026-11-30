@@ -1,8 +1,8 @@
 # Tiger Style ruleset
 
-Zibra adopts [TigerBeetle's Tiger Style](https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md)
+Zibra adopts [TigerBeetle's Tiger Style](https://github. Com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md)
 as its engineering ruleset. The upstream document is authoritative. This local
-application was reviewed on 2026-11-08; it does not assert that the existing code
+application was reviewed on 2026-11-08. It does not assert that the existing code
 already conforms.
 
 ## Requirements
@@ -10,13 +10,13 @@ already conforms.
 - Keep functions within 70 physical lines and source lines within 100 columns.
   Use four spaces, `snake_case`, descriptive names, and `zig fmt`.
 - Use simple control flow. Replace recursion with explicit, bounded state.
-  Bound loops, queues, input sizes, and work per iteration. State the bound and
-  its exhaustion behavior; an arbitrary smaller input limit is a compatibility
+  Bound loops, queues, input sizes, and work for each iteration. State the bound and
+  its exhaustion behavior. An arbitrary smaller input limit is a compatibility
   change, not an acceptable silent fix.
 - Allocate working memory during initialization. Processing must use reserved
   storage. Specify capacity, ownership, lifetime, and failure behavior.
 - Assert invariants, preconditions, and postconditions, averaging at least two
-  meaningful assertions per function. Validate external inputs with ordinary
+  meaningful assertions for each function. Validate external inputs with ordinary
   error handling. Do not add tautological assertions to meet a count.
 - Handle every error. Keep state changes centralized and helpers small. Explain
   why a constraint or unusual operation exists.
@@ -29,7 +29,7 @@ The translated engine is included in the rewrite scope. Generated code is not an
 exemption from the target standard. Preserve the features and observable behavior
 of pinned Cobra, including command dispatch, output, diagnostics, exit status,
 rules and auxiliary programs. The user explicitly removed the GUI from the
-product scope; its sources remain unchanged as provenance. A rewrite must retain the original
+product scope. Its sources remain unchanged as provenance. A rewrite must retain the original
 C implementation as an independent comparison reference.
 
 Use differential tests and independent expected results for every rewritten
@@ -38,10 +38,10 @@ record the concrete conflict and its test. Do not silently drop the feature,
 change its output, hide an unsafe behavior, or declare full conformance.
 
 Vendored reference sources retain their licenses and original content. Build a
-replacement or adapter in Zibra-owned paths; preserve evidence of what changed.
+replacement or adapter in Zibra-owned paths. Preserve evidence of what changed.
 Existing shell dependencies remain compatibility gaps against the strict
 dependency rule. Editor adapters use their required host APIs and managed
-runtimes; allocation-free guarantees do not apply to those host environments.
+runtimes. Allocation-free guarantees do not apply to those host environments.
 
 ## Analyzer ruleset
 
@@ -73,7 +73,7 @@ An empty report is not a conformance certificate.
 
 The initial measured gaps are recorded in
 [the audit](docs/evidence/parity-style-review-2026-11-08.md). Keep that historical report
-intact; record subsequent fixes and validation separately.
+intact. Record subsequent fixes and validation separately.
 
 ## Codebase structure
 
@@ -81,13 +81,13 @@ These rules are about where code lives, not what it computes. They are checked i
 review for every new file and every move. Each rule names one place in this tree
 that already follows it.
 
-**One concept per file, and small files are normal.**
+**One concept for each file, and small files are normal.**
 A module answers one question. If a file needs "and" to describe it, split it.
-Target ≤400 lines; 3-line files are legitimate.
+Target ≤400 lines. 3-line files are legitimate.
 Example: `src/lang/token_class.zig` (one enum), `src/platform/io/buffer.zig`
 (one fixed buffer).
 
-**Types live in one root file; logic lives elsewhere.**
+**Types live in one root file. Logic lives elsewhere.**
 Shared types are declared once, in the root of their area, and imported. A
 second declaration of the same concept is a defect even when it compiles.
 Example: `src/lang/language.zig` owns `Language`, `src/core/core.zig` re-exports
@@ -113,7 +113,7 @@ Example: `src/static_allocator.zig` (growth after lock panics),
 `src/memory/pool.zig` (`acquire() ?*T`).
 
 **Fixed-capacity buckets beat growing structures.**
-Prefer a pool of fixed-capacity objects to a growable container; prefer
+Prefer a pool of fixed-capacity objects to a growable container. Prefer
 `std.bit_set.Static` to `std.bit_set.Integer` when the capacity exceeds its size
 parameter.
 Example: `src/memory/pool_chunked.zig` (fixed chunks with one exact in-use cap).
@@ -125,17 +125,17 @@ Example: `src/platform/io/io_uring.zig` (why a ring, when it is skipped),
 `src/lang/advisory.zig` (why caveats are reported, never acted on).
 
 **Companion files sit beside their module.**
-Tests and fuzzers are named after the module they test and live next to it; the
+Tests and fuzzers are named after the module they test and live next to it. The
 module itself exports no test-only code.
 Example: `src/platform/platform_tests.zig` beside `src/platform/io/`,
 `src/core/core_tests.zig` beside `src/core/core.zig`.
 
 **Tables are the interface, not conditionals.**
-Language facts, command names, flag mappings and per-target differences are data
+Language facts, command names, flag mappings and for each target differences are data
 in one table, read by every consumer. A new case is a row, never an `if` in three
 places.
 Example: `src/lang/registry.zig` (languages, extensions, advisories),
-`src/mcp/engine.zig`'s metadata row per language.
+`src/mcp/engine.zig`'s metadata row for each language.
 
 **Adding a case must not require editing a dispatcher.**
 A new language, output format or transport is one data row plus its own module.
@@ -144,20 +144,20 @@ Example: `src/lang/c.zig` (a descriptor) — registering it is one line in
 
 **Compile-time configuration is preferred to runtime branching.**
 Parameterise by comptime capacity or comptime type when the value is known at
-build time; choose at runtime only for facts about the host, and choose once.
+build time. Choose at runtime only for facts about the host, and choose once.
 Example: `src/platform/cpu.zig` (one probe at startup, then a fixed kernel),
 `tools/libc_scanners_impl.zig` (comptime vector width, scalar fallback).
 
 **Interfaces are explicit and small.**
-A module's public surface is a handful of functions and types; the rest is
+A module's public surface is a handful of functions and types. The rest is
 private. Adapters convert at the boundary, never reach past it.
 Example: `src/core/core.zig` (`Request`/`Response`/`handle` only),
 `src/platform/io/io.zig` (`read`, `write`, `open_file`, `close`, `wait`).
 
-**One owner per resource, and every borrowed slice says who owns it.**
-Text, memory and file handles have exactly one owner; a borrowed slice is
+**One owner for each resource, and every borrowed slice says who owns it.**
+Text, memory and file handles have exactly one owner. A borrowed slice is
 documented in the field or parameter that receives it.
-Example: `src/token/token.zig` (borrowed `text`/`class` documented per field).
+Example: `src/token/token.zig` (borrowed `text`/`class` documented for each field).
 
 **Every function validates its own inputs, even when its caller already did.**
 The first statements of a function assert its preconditions: pointer not null,
@@ -167,7 +167,7 @@ point: a mistake made elsewhere in the tree must be caught at the boundary that
 would consume it, not blamed on a distant caller. Validate every interaction
 with an outside element the same way — bytes read from a file or the network, a
 pointer received from C, an argument parsed from `argv`, a value returned by an
-external process. Expected failure returns an error; something that must never
+external process. Expected failure returns an error. Something that must never
 happen is an `assert`. An assertion is never deleted to reduce instruction
 count: measure its cost, record it, and keep the check.
 Example: `src/pattern/array_store.zig` `find_array` asserts `store.workers.len > 0`,
@@ -185,14 +185,14 @@ submission order so `-N1` and `-N16` print the same bytes.
 Example: `src/workers/pool.zig` (ordered merge, wait group, parked futex queue).
 
 **Signal, never spin.**
-Waiting is a parked queue or a counted wait group; a loop that polls a flag or
+Waiting is a parked queue or a counted wait group. A loop that polls a flag or
 calls `yield` is rejected.
 Example: `src/workers/pool.zig` (futex park/wake, no `yield`).
 
 **Control plane and data plane are separate.**
-Assertions, validation and error construction live in the control plane; the hot
+Assertions, validation and error construction live in the control plane. The hot
 loop carries none and processes data in batches whose size is stated. "The hot
-loop carries none" means no check repeated per element inside a batch — not that
+loop carries none" means no check repeated for each element inside a batch — not that
 the function's entry checks are dropped. Every function still validates its
 inputs once, at entry, as the rule above requires.
 Example: `src/platform/io/io.zig` (batch submit, batch collect),
@@ -204,14 +204,13 @@ schema validators. A test that cannot fail is deleted.
 Example: `src/lang/registry.zig` (keyword table compared against the pinned C),
 `integrations/*/validate.zig` (package schemas, mutation-tested).
 
-**Build logic is code, one concern per file.**
+**Build logic is code, one concern for each file.**
 The build is not a script: targets, distribution, editors, web and sources each
 have their own module, and the root `build.zig` only wires them.
 Example: `src/build/{platforms,distribution,editors,web,sources}.zig`.
 
 **Historical records are append-only.**
-Evidence, captures and measurements are never edited to match the current tree;
-they are added beside the older ones. Living documents (this file, plans) are
+Evidence, captures and measurements are never edited to match the current tree. They are added beside the older ones. Living documents (this file, plans) are
 rewritten freely.
-Example: `docs/evidence/` (one file per measurement, with its command),
-`docs/evidence/` (one file per measurement, with its command).
+Example: `docs/evidence/` (one file for each measurement, with its command),
+`docs/evidence/` (one file for each measurement, with its command).

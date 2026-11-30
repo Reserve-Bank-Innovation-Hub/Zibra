@@ -1,7 +1,7 @@
-# Performance playbook: measure, profile, optimise, prove
+# Performance playbook: measure, profile, optimize, prove
 
 The workflow every performance change in Zibra follows. No change is accepted
-unless it is **byte-identical** in behaviour and **measurably** faster.
+unless it is **byte-identical** in behavior and **measurably** faster.
 
 ## 1. Establish a baseline before touching anything
 
@@ -23,7 +23,7 @@ as the previous Zibra build. Two numbers: parity with C, and delta from last tim
 
 ## 2. Profile with callgrind (perf is blocked)
 
-`perf record -g` needs `perf_event_paranoid<=1`; this host is at 2. Use valgrind:
+`perf record -g` needs `perf_event_paranoid<=1`. This host is at 2. Use valgrind:
 
 ```sh
 valgrind --tool=callgrind --callgrind-out-file=/tmp/callgrind.out \
@@ -35,7 +35,7 @@ Read `Ir` (instructions executed) as the primary signal — it is deterministic 
 does not suffer from scheduler noise the way wall time does. Use wall time as the
 secondary check.
 
-## 3. Optimise one hot function at a time
+## 3. Optimize one hot function at a time
 
 Order of work, from the recorded profile:
 
@@ -50,16 +50,16 @@ For each, in order:
 
 1. **Understand before changing.** Read the function and its callers. Write down
    why it is hot (frequency × cost).
-2. **Back-of-the-envelope** the ceiling: how many calls per byte of input, what
+2. **Back-of-the-envelope** the ceiling: how many calls for each byte of input, what
    the theoretical minimum work is.
 3. **Apply the cheapest correct transformation** first: avoid the call, cache the
    result, replace a linear scan with a table, use a wider primitive, batch.
-4. **Verify behaviour**: the differential suite must stay byte-identical. For the
+4. **Verify behavior**: the differential suite must stay byte-identical. For the
    engine, `test-replay` must stay 56/56.
 5. **Measure**: callgrind `Ir` for the function and the whole program, plus wall
    time. Keep the change only if `Ir` falls and wall time does not regress.
 
-## 4. Transformation catalogue (allowed, in order of preference)
+## 4. Transformation catalog (allowed, in order of preference)
 
 | Pattern | Replace with |
 |---|---|
@@ -67,7 +67,7 @@ For each, in order:
 | Repeated `strcmp` ladder | sorted table + binary search, or `std.meta.stringToEnum` |
 | Pointer-chasing list walk in a hot loop | array of structs / index-based iteration |
 | Per-item allocation | pool `acquire`/`release` (see `memory/pool.zig`) |
-| Per-item lock | batch: take the lock once per chunk |
+| Per-item lock | batch: take the lock once for each chunk |
 | `while` polling a flag | signalling queue (`workers/`) |
 | Repeated `strlen` | carry a slice |
 | Switch on an int tag | tagged union, exhaustive `switch` |
@@ -85,7 +85,7 @@ For each, in order:
 
 ## 6. Recording results
 
-Every accepted optimisation gets a row in `docs/perf/results.md`:
+Every accepted optimization gets a row in `docs/perf/results.md`:
 
 | Date | Function | Change | Ir before | Ir after | Wall before | Wall after | Parity |
 |---|---|---|---:|---:|---:|---:|---|

@@ -91,3 +91,7 @@ docs/evidence/**/*.tmp*
 /tooling/replay
 /tooling/wine-prefix/
 /tooling/zibra-thread-trace
+
+# nozlop is a separate checkout with its own git history. It is a local tool,
+# never part of this repository's tree or pushes.
+/nozlop/

@@ -1,8 +1,7 @@
 # Stream 11 — the evaluator half of `cobra_prog.y` in hand-written Zig
 
 Status: **landed in this worktree**. `src/eval_prog/` now owns every evaluator
-function of `cobra_prog.c` (C lines 3207–8685) and every evaluator static;
-`tools/patch_prog.zig` replaces each translated body with an `extern`
+function of `cobra_prog.c` (C lines 3207–8685) and every evaluator static.`tools/patch_prog.zig` replaces each translated body with an `extern`
 declaration, deletes the Bison skeleton and the parser half's leftover actions,
 and leaves the generated copy as declarations only. `reference/**` is
 untouched, so `zig build test-replay` still compares the generator's output.
@@ -14,7 +13,7 @@ Worktree `/home/a/.local/share/opencode/worktree/544560/rw-eval-prog`, branch
 
 | Module | Lines | Owns (C function) |
 |---|---:|---|
-| `src/eval_prog_entry.zig` | 119 | module root; the reference that keeps every export in the link |
+| `src/eval_prog_entry.zig` | 119 | module root. The reference that keeps every export in the link |
 | `src/eval_prog/externs.zig` | 228 | every C symbol the evaluator calls, declared once (`FILE`, `regex_t`, libc, engine, the globals the copy still defines) |
 | `src/eval_prog/state.zig` | 107 | the evaluator's own statics (`re_lst`, `re_free`, `argfrst`, `arglast`, `argcnt`, `r_str`, `r_free`, `ncommas`, `nr_tbl`) and the heap helpers |
 | `src/eval_prog/walk.zig` | 70 | the thread-local, re-entrant, bounded frame stacks every walk uses |
@@ -73,10 +72,10 @@ After the patch the copy is 26,652 → 3,818 lines and defines no C function of
 declarations.
 
 `tools/patch_prog.zig` (round 11) applies six marker-checked steps: the 24
-shared statics and five parser-side globals become `extern`; `xxparse` becomes
-a declaration; the 18 stream-4c delegations; the 77 evaluator delegations; the
+shared statics and five parser-side globals become `extern`.`xxparse` becomes
+a declaration. The 18 stream-4c delegations. The 77 evaluator delegations. The
 8 evaluator statics become `extern` (`eval_vars`) and `nr_tbl`'s whole
-declaration is replaced (`moved_tables`); and the Bison functions/tables plus
+declaration is replaced (`moved_tables`). And the Bison functions/tables plus
 the parser leftovers are removed (`bison_functions`, `bison_tables`,
 `parser_leftovers`). Every step fails the build (`error.DelegatedShapeChanged`,
 `error.UnreachableShapeChanged`, `error.SharedVarCountChanged`) when a marker
@@ -86,26 +85,26 @@ truncate a removal.
 
 ## 3. Tiger Style notes
 
-* **No recursion.** `get_var`'s single self-call is a loop; `set_actuals`,
+* **No recursion.** `get_var`'s single self-call is a loop.`set_actuals`,
   `handle_global` (left-spine descents) are two-pass walks that count the depth
-  and then re-walk it, so they need no storage and stay re-entrant; every tree
+  and then re-walk it, so they need no storage and stay re-entrant. Every tree
   walk (`derive_string`, `print_args`, `addargs`, `count_commas`,
   `has_stop_cmd`, `streamable`, `draw_ast`, `draw_fsm`, `dump_graph`) uses
-  `src/eval_prog/walk.zig`: one thread-local array per element type,
+  `src/eval_prog/walk.zig`: one thread-local array for each element type,
   `frames_max = 8192` frames shared by all nesting, `begin`/`finish` around
   each walk so a nested `print` inside a `print` starts above the outer one,
   and a named panic on exhaustion.
 * **No `goto`.** `eval_prog`'s `goto next` is the loop of `Driver`, and each
-  node's `restart` flag; `do_assignment`'s `more:`/`bad:` are `assign_chain`'s
+  node's `restart` flag.`do_assignment`'s `more:`/`bad:` are `assign_chain`'s
   loop and `fail_bad`.
 * **Allocation** happens only through the engine heap (`state.bytes`,
-  `state.dupe`, `state.new_prim`), which the C already used; the evaluator
+  `state.dupe`, `state.new_prim`), which the C already used. The evaluator
   reserves no memory of its own after start-up except the thread-local frame
   arrays, which are static storage.
 * **Assertions.** 135 functions in `src/eval_prog/`, 79 with fewer than two
   assertions (mostly one-line setters and accessors). `src/eval_prog` scans
   `over_len=0 over_cols=0 uppercase=0 lines_over_cols=0 unvalidated=0`.
-* **Functions ≤ 70 lines, lines ≤ 100 columns** in the new tree; the
+* **Functions ≤ 70 lines, lines ≤ 100 columns** in the new tree. The
   whole-tree scan is back at the baseline (`over_len=12 over_cols=47
   lines_over_cols=102`, all in other units).
 
@@ -146,13 +145,13 @@ One at a time, `-j1`, after `free -g` (logs in `/tmp/opencode/gate-*.log`):
 | `zig build parse-test --release=safe -j1` | exit 0 |
 | `zig build test-src --release=safe -j1 --summary all` | `9/9 steps; 240/240 tests` |
 | `zig build test --release=safe -j1 --summary all` | `132/132 steps; 31/31 tests` |
-| `zig build test-replay --release=safe -j1 --summary all` | `56/56 units identical` on `x86_64-linux-musl`, `x86_64-macos`, `aarch64-macos`, `x86_64-windows-gnu`; `19/19 steps` |
+| `zig build test-replay --release=safe -j1 --summary all` | `56/56 units identical` on `x86_64-linux-musl`, `x86_64-macos`, `aarch64-macos`, `x86_64-windows-gnu`.`19/19 steps` |
 | `zig build apps --release=safe -j1 --summary all` | `74/74 steps` |
 | Tiger Style gate (`--gate src web integrations tools main.zig`) | `funcs=2977 over_len=12 over_cols=47 low_assert=1273 uppercase=133 lines_over_cols=102 unvalidated=0` |
 
 `test-replay` needs the retained intermediates (`intermediate/src`,
 `intermediate/src_app`, `intermediate/rules`, `intermediate/targets/*`), which
-are build products of the translation run and are not checked in; they were
+are build products of the translation run and are not checked in. They were
 copied from the pinned checkout at `5e2a28e0` because this worktree had never
 run a full regeneration. No generated file was edited.
 
@@ -160,24 +159,24 @@ run a full regeneration. No generated file was edited.
 
 1. **`tok2txt` printed `'y'` for token 377.** The hand-written printer called
    libc `isprint`, which for a token number above 255 indexes outside the range
-   C allows; the translated unit had lowered `isprint` to
+   C allows. The translated unit had lowered `isprint` to
    `(unsigned)(c - 32) < 95` and printed `377`. Once the evaluator used the
    hand-written printer, `- -5 ~5` differed from the C (found by the 170-case
    corpus with `-d`). Fixed in `src/parse/tree.zig` with `is_ascii_printable`,
    which is the translator's own predicate.
 2. **`derive_string`'s scratch contract.** `rm_aname_el` passes a 512-byte
-   per-worker buffer so an index in a removal loop does not leak. The port keeps
+   for each worker buffer so an index in a removal loop does not leak. The port keeps
    that: below `SZ_STATS` the caller's buffer is written, otherwise a new string
    is allocated.
 3. **`gets`'s unbounded growth.** The C allocates a fresh 512-byte buffer on
    every `gets` whose current string is shorter than 512 characters, which is
    every call. The shipped `sieve1` waits for its channel by retrying `gets`,
-   so the C only survives because it spins slowly; the faster evaluator hit the
+   so the C only survives because it spins slowly. The faster evaluator hit the
    1 GB heap cap under the harness's single-CPU pinning and `zig build test`
    failed deterministically. `gets` now reads into a stack buffer and stores a
    string of the line's length. The variable ends up with the same bytes and the
    same 511-character truncation, and the retry loop no longer allocates 512
-   bytes per attempt.
+   bytes for each attempt.
 4. **`convert_list2set` assigns the token number `STOP`** (275), not the value
    type `STP`, when its arguments are wrong. That is a C bug with an observable
    consequence (`eval_prog`'s tail then treats the value as live), so it is
@@ -200,26 +199,26 @@ run a full regeneration. No generated file was edited.
    `/home/a/research/zibra/zig-out/bin/zibra` at `5e2a28e0`), so it is a
    pre-existing parser-side trace difference, not a regression.
 3. **`__assert_fail` is musl's.** The message is
-   `Assertion failed: <expr> (cobra_prog.y: <function>: <line>)`; the C build,
+   `Assertion failed: <expr> (cobra_prog.y: <function>: <line>)`. The C build,
    being a glibc binary, prints `prog: cobra_prog.y:line: <prototype>: Assertion
    '<expr>' failed.` The translated unit was already a musl binary and printed
    musl's form, and the differential test matches on the musl text.
 4. **The C function prototype** in the assert message is replaced by the bare
-   function name; only the `Assertion failed: <expression>` part is compared by
+   function name. Only the `Assertion failed: <expression>` part is compared by
    the suite.
 5. **`gets` allocation size** (defect 3): the variable's buffer is the line
-   length instead of 512 bytes. Nothing reads the capacity; the heap's
+   length instead of 512 bytes. Nothing reads the capacity. The heap's
    accounting differs.
 6. **Order of the Bison removals** is fixed in the tool (functions before
-   tables); a change in the generator's ordering would fail the build rather
+   tables). A change in the generator's ordering would fail the build rather
    than produce a half-patched unit.
 7. **Windows and macOS native builds** still compile the whole engine from
-   `src/build/platforms.zig`; only the Linux/musl link and the four replay
+   `src/build/platforms.zig`. Only the Linux/musl link and the four replay
    targets were exercised here.
 
 ## 7. Cost
 
-`callgrind`, same machine, `ReleaseSafe`; baseline is
+`callgrind`, same machine, `ReleaseSafe`. Baseline is
 `/home/a/research/zibra/zig-out/bin/zibra` built at `5e2a28e0`.
 
 | corpus | Ir before | Ir after | change |
@@ -232,7 +231,7 @@ run a full regeneration. No generated file was edited.
 | `trygsub` rule over `cobra_sym.c` | 3,405,921 | 3,400,399 | −0.2 % |
 
 `prep_prog` is identical because this stream did not touch the parser or the
-prepare passes; `exec_prog` is 27 % cheaper on the evaluation-heavy corpus and
+prepare passes.`exec_prog` is 27 % cheaper on the evaluation-heavy corpus and
 54 % cheaper on the call-heavy one. The first measurement of the port was
 407.6 M Ir on w800: `set_actuals` was keeping its pair stack in a local array of
 `2 * tree_depth_max` frames, and a safe build fills `undefined` with `0xAA`, so
@@ -245,13 +244,12 @@ and the parser half's dead actions are gone.
 ## 8. What remains
 
 * The translated unit still defines the option globals and the libc/math
-  scaffolding; those belong to the generated prelude, not to `cobra_prog.c`.
+  scaffolding. Those belong to the generated prelude, not to `cobra_prog.c`.
 * Four modules are still above the 400-line target: `assign.zig` (775: the four
   left-hand shapes of `=`, `get_field`, `do_dot`, `dot_chain`), `arith.zig`
   (659: the operators and the four hashes/cumulative helpers), `print.zig`
-  (530) and `strings.zig` (487). Each is one concept but several C functions;
-  splitting them along those functions is mechanical and does not change
-  behaviour.
+  (530) and `strings.zig` (487). Each is one concept but several C functions.  splitting them along those functions is mechanical and does not change
+  behavior.
 * `sieve1` remains timing-sensitive: with `gets` no longer leaking it passes
   under single-CPU pinning, but its workers retry `open`/`gets` until their
   upstream closes, so its wall time still depends on scheduling (0.5–0.9 s

@@ -12,25 +12,25 @@ step compiles a file under `reference/generated/`. `nm zig-out/bin/zibra`,
 `zibra-cwe`, `zibra-find_taint` and
 `zibra-cfg` each report 0 `reference.generated.src_app.*` symbols, 0
 `cobra_lex.*`, one `lex.source.nextchar` and four `driver.typedefs` — the same
-hand-written engine as the CLI. By C lines, 8,892 of 8,892 are ported; the
+hand-written engine as the CLI. By C lines, 8,892 of 8,892 are ported. The
 last 2,338 were `find_taint` + `find_taint_tbl` + `find_taint_cfg`.
 
 The checkers: `ident_check`, `ident_length`, `flatten`, `switch_default`,
 `ifelseif`, `deref`, `nr_cases`, `fct_param_counts`, `abstract`, `nomacros`,
 `igrep`, `lf`, `float`, `find_stats`, `misra2004`, `binop`, `rule23_rule31`,
 `cfg`, `duplicates`, `scope_check`, the whole `cwe` family with `c_util`, and
-`find_taint`; plus the standalones `stmnt_per_line` and `json_convert`.
+`find_taint`. Plus the standalones `stmnt_per_line` and `json_convert`.
 
 ## 1. How a checker is wired now
 
-The C kept the split by linking `src_app/<name>.c` against the engine; the C
+The C kept the split by linking `src_app/<name>.c` against the engine. The C
 file defined only `cobra_main`. The rewrite keeps the same split:
 
 | file | role |
 |---|---|
-| `src/build/apps.zig` | one table row per program: name and the module root that owns its `cobra_main` (no row is `null` any more) |
+| `src/build/apps.zig` | one table row for each program: name and the module root that owns its `cobra_main` (no row is `null` any more) |
 | `apps_entry.zig` | the process entry every port shares: `main` forwards the process `argv` to the hand-written driver, `pub export fn cobra_main` runs `checker.run()` |
-| `src/apps/<name>.zig` | one module per checker; exports exactly one function, `run` |
+| `src/apps/<name>.zig` | one module for each checker. Exports exactly one function, `run` |
 | `src/apps/checker/token.zig` | the `c_api.h` walk (`NEXT`, `LAST`, `MATCH`, `TYPE`, `FIND`, `cobra_txt`, `cobra_bfnm`, …) as Zig functions over the same globals |
 | `src/build/engine.zig` | the engine as one reusable set of modules, shared by `zibra` and by every checker |
 
@@ -51,12 +51,10 @@ patched copies `zibra` itself links (`zibra_engine_lib`, `zibra_engine_prep`,
 What a ported checker binary therefore contains, beyond its own `run`:
 
 * the hand-written engine modules, reachable from `main` → `zibra_driver` →
-  `cobra_main` → the checker;
-* the three patched copies. They are the same files `zibra` links: their
+  `cobra_main` → the checker.* the three patched copies. They are the same files `zibra` links: their
   bodies are one-line delegations to hand-written code, what stays is the
-  exported ABI seam (`intermediate/generated/…`, produced by `tools/patch_*.zig`);
-* `reference/generated/src/cobra_prim.zig`, which defines the token list, the
-  cursor and the `cobra_*` accessors. `zibra` links it too; it is hand-written
+  exported ABI seam (`intermediate/generated/…`, produced by `tools/patch_*.zig`).* `reference/generated/src/cobra_prim.zig`, which defines the token list, the
+  cursor and the `cobra_*` accessors. `zibra` links it too. It is hand-written
   code's declared ABI, not a `src_app` body.
 
 No `src_app` translated body is left in a ported checker, and no translated
@@ -73,7 +71,7 @@ generated driver) is:
 | `zibra-find_taint` | 0 | 1 | 0 | 4 |
 
 So a ported checker binary is made of the same engine units as `zibra` plus its
-own `src/apps/<name>.zig`; an unported one still carries the translated engine.
+own `src/apps/<name>.zig`. An unported one still carries the translated engine.
 `zibra-cwe` also went from 108 `reference.generated.src_app.*` symbols to none:
 the whole family — the driver, the ten rule units and `c_util` — is
 `src/apps/cwe.zig` and `src/apps/cwe/`, and the temporary module root
@@ -123,7 +121,7 @@ removes that binding from the thread-trace copy, which links the generated
 ⁴ Whole-program `callgrind` for `taint-positive.c` (−1.5 %) and
 `reference/upstream/src/cobra_lib.c` (−45.8 %, 219.8 M → 119.1 M). The family is
 reached through 74 marker-guarded delegations that `tools/patch_taint.zig`
-writes into copies under `intermediate/generated/taint/`; the copies stay in
+writes into copies under `intermediate/generated/taint/`. The copies stay in
 the link as declaration and delegation shells, with no generated body.
 
 `c_util.c` (359 lines) has left the frontend archive with the `cwe`
@@ -132,30 +130,30 @@ operations), `marks.zig` (`mark_fcts`, `clear_marks`), `ranges.zig`
 (`set_multi`), `pool.zig` (the arena) and `chain.zig` (`cwe_119_3`'s use
 chain), with `abi.zig`, `cursor.zig` and `report.zig` shared by the rules: 942
 lines together. `find_taint` took four of its functions and carries its own
-copies in `src/apps/find_taint/util.zig` (§7.6, deviation 2); folding them back
+copies in `src/apps/find_taint/util.zig` (§7.6, deviation 2). Folding them back
 into `src/apps/cwe/` is a cleanup, not a parity item.
 `json_convert` (484 lines) is a standalone program built through
-`standalone_names`; its own row is in the utilities table above.
+`standalone_names`. Its own row is in the utilities table above.
 
 ³ The two `cwe` ratios are whole-program `callgrind` counts for
 `-n docs/evidence/aux-input.txt` (−9.2 %) and for
 `-n reference/upstream/src/cobra_prep.c` (−39.7 %, 162.9 M → 98.2 M). The
-second input is the one that pays for the C's per-node `hmalloc` chains:
-`c_util.c` allocated a `TrackVar` and an `Lnrs` per name and line, and the port
+second input is the one that pays for the C's for each node `hmalloc` chains:
+`c_util.c` allocated a `TrackVar` and an `Lnrs` for each name and line, and the port
 hands both out of one arena reserved before the first rule (33,480 bytes used
 of a 2,995,456-byte capacity on that file).
 
 ² `json_convert` costs 106.8 M Ir against the C's 57.4 M on a 2,000-record
-file (`-sarif`). It reads the file twice, as the C does; the rest is the
+file (`-sarif`). It reads the file twice, as the C does. The rest is the
 substring search: glibc's `strstr` is SSE2 and Zig's `std.mem.indexOf` is not
 (musl's `strstr` measured slower still, 116.7 M, and was reverted). The five
-per-line scans are the C's own five.
+for each line scans are the C's own five.
 
 ³ `find_taint` is measured on two corpora, because they weigh its phases
 differently: `docs/evidence/taint-positive.c` (14 lines, 3.66 M Ir against the
 pre-change 3.71 M, −1.5 %) and `reference/upstream/src/cobra_lib.c` (4,100
 lines, 119.1 M against 219.8 M, −45.8 %). The C reference is 3.74 M and 205.4 M
-on the same two. §7.4 has the per-batch totals.
+on the same two. §7.4 has the for each batch totals.
 
 ¹ `duplicates` has no Ir ratio: the pre-change translated binary *aborts* under
 `callgrind` (its null-value panic fires at a heap layout valgrind produces), so
@@ -177,29 +175,26 @@ byte:
    -UNDEBUG -DYY_NO_INPUT -fcommon` over `reference/upstream/src_app/<name>.c`
    plus the eight engine units, `src_app/c_util.c`, `-lm -lpthread` (the
    target matters: the checker's own target is musl, and an assertion message
-   is printed by the C library);
-2. the pre-change translated binary (`zig-out/bin/zibra-<name>` at
-   `fad7714e`);
-3. the new binary.
+   is printed by the C library).2. the pre-change translated binary (`zig-out/bin/zibra-<name>` at
+   `fad7714e`).3. the new binary.
 
-The corpus is 18 cases per checker: `docs/evidence/aux-input.txt`, a
+The corpus is 18 cases for each checker: `docs/evidence/aux-input.txt`, a
 control-flow fixture with nested `switch`/`else if`/dereference/parameter-list
 shapes, `empty.c`, a comments-only file, an identifier-length file, a
 function-pointer file, `reference/upstream/src/cobra_stub.c` and
 `cobra_prim.c` (real sources), two multi-file runs, `-C++`, `-text`, `-n -tok`.
 
-The edge cases are 5 per checker: a missing file (the C reads a null head —
+The edge cases are 5 for each checker: a missing file (the C reads a null head —
 SIGSEGV 139), an unbalanced `switch`, an unclosed `if` body, a file whose last
 line is `int f(`, and a two-file run.
 
 The rule-specific cases are: `float` on a declaration list with `*`, arrays,
-initialisers, `/=`, and a division by a non-float; `igrep` with and without
-`-f`, a target that is not found, and two files; `lf` with `-v` and with
-`-f` names that appear in several files; `misra2004` on a file with a C++
+initializers, `/=`, and a division by a non-float.`igrep` with and without
+`-f`, a target that is not found, and two files.`lf` with `-v` and with
+`-f` names that appear in several files.`misra2004` on a file with a C++
 comment, a nested comment, a trigraph in a string and a `#include` after code,
-and with `-cpp`; `nomacros` with `-cpp` (usage and exit 1); `find_stats` on
-`reference/upstream/src/cobra_sym.c` (the documented SIGSEGV regression);
-`find_taint`'s 50-case corpus is §7.5.
+and with `-cpp`.`nomacros` with `-cpp` (usage and exit 1).`find_stats` on
+`reference/upstream/src/cobra_sym.c` (the documented SIGSEGV regression).`find_taint`'s 50-case corpus is §7.5.
 
 In-tree, `zig build test`'s `every background checker …` test now runs every
 checker over `docs/evidence/aux-input.txt` **and** a new
@@ -210,20 +205,17 @@ suite, ported or not.
 ### 3.1 The `cwe` family
 
 `zibra-cwe` is one program with fourteen entry points, so its differential runs
-the whole binary, and each unit is compared by the part of the output it owns;
-the harness (`/tmp/opencode/rw-cwe/diff.sh`, described in §3.2) runs the three
+the whole binary, and each unit is compared by the part of the output it owns. The harness (`/tmp/opencode/rw-cwe/diff.sh`, described in §3.2) runs the three
 binaries with identical `argv` in the same directory and compares stdout, stderr
 and the exit status byte for byte. The corpus is 75 strict cases:
 
 * the two repository fixtures (`docs/evidence/aux-input.txt`,
-  `aux-control.txt`), two hand-written CWE fixtures (one shape per rule, and a
-  second one with nested control flow around a free and an uninitialised use),
+  `aux-control.txt`), two hand-written CWE fixtures (one shape for each rule, and a
+  second one with nested control flow around a free and an uninitialized use),
   an empty file, a comments-only file, a file without a final newline, and a
-  6,095-token file of 40 repeated functions;
-* real sources: `src_app/cwe.c`, `cwe_119.c`, `cwe_120.c`, `cwe_416.c`,
+  6,095-token file of 40 repeated functions.* real sources: `src_app/cwe.c`, `cwe_119.c`, `cwe_120.c`, `cwe_416.c`,
   `cwe_457.c`, `c_util.c`, and `src/cobra_stub.c`, `cobra_prim.c`,
-  `cobra_sym.c`, `cobra_prep.c`, `cobra_lex.c`;
-* one- and two-file runs, `-v`, `--json`, `--json+`, `-terse`, `-terse -v`,
+  `cobra_sym.c`, `cobra_prep.c`, `cobra_lex.c`.* one- and two-file runs, `-v`, `--json`, `--json+`, `-terse`, `-terse -v`,
   every `--cweNNN` and `--cweNNN_M` option alone and in groups, `--json --json+`,
   the C's `--jsonx` quirk, `--help`, three unknown-option forms (`--bogus`,
   `--cwe999`, `-cwe`), a missing file, a missing file after a good one, a bare
@@ -233,15 +225,15 @@ Result: **75/75 byte-identical to the pinned C build and to the pre-change
 translated binary.**
 
 The 11 `-N2/-N3/-N4` cases cannot use the same rule, because the oracle is not
-deterministic there (deviation 23). Each binary runs three times; a case is
+deterministic there (deviation 23). Each binary runs three times. A case is
 compared only when the C and the pre-change binary each produced the same bytes
 three times, and the candidate must be stable in every case. Result: 8 cases
-identical to both; in the other 3 an oracle itself changed between runs (the
+identical to both. In the other 3 an oracle itself changed between runs (the
 candidate was stable in all 3 and matched the pre-change binary wherever that
 one was stable), reported as `ORACLE-RACES`.)
 
 Two `-N>1` modes are deliberately outside every comparison, because they cannot
-match between two processes: `-runtimes` prints the elapsed time per rule, and
+match between two processes: `-runtimes` prints the elapsed time for each rule, and
 `-v` with more than one core prints the window table including the addresses of
 the first and last token of each window. Measured: the pinned C and the
 pre-change binary differ from each other on both, in the same way the port
@@ -275,7 +267,7 @@ claimed as a `cwe` result.
 ### 3.2 The harness
 
 `diff.sh` takes the candidate, runs `REF` (the pinned C build), `PRE` (the
-pre-change translated binary) and `NEW` three times per case, and prints
+pre-change translated binary) and `NEW` three times for each case, and prints
 `strict=<n> identical=<n> multicore=<n> identical=<n> unstable=<n>
 failed=<n>`; `unstable` counts cases where one of the two oracles changed
 between runs (reported as `ORACLE-RACES`, with which streams differ). It is not
@@ -288,7 +280,7 @@ fixtures it uses are described in §3.1 rather than shipped.
 1. **`ident_check` starts at the cursor, not at the head.** The C assigns
    `q = prim` (the head, the default answer) but walks from `cur`, which
    preprocessing may have moved. The first port rewound to `prim` and printed a
-   different identifier for `#define` input; the differential corpus caught it.
+   different identifier for `#define` input. The differential corpus caught it.
 2. **A null head ends on SIGSEGV, in both.** With no tokens at all (a file that
    cannot be opened) the C reads `q->txt` through null and dies with status
    139. `ReleaseSafe` Zig turns that read into a checked panic (status 134, what
@@ -297,9 +289,9 @@ fixtures it uses are described in §3.1 rather than shipped.
    `ifelseif` and `fct_param_counts` use it for the same reason (a body that
    runs off the token list, a parameter list with no first token).
 3. **Function-local `static` state is not kept.** `deref.c`'s `last_op` is a
-   `char *` that only ever holds `"*"` or `""`; it is a `bool` in the port.
+   `char *` that only ever holds `"*"` or `""`. It is a `bool` in the port.
 4. **No allocation in a checker.** `ident_check` and the other seven allocate
-   nothing; every buffer they need is the engine's token list. `abstract.c`,
+   nothing. Every buffer they need is the engine's token list. `abstract.c`,
    which builds a name table, will allocate once at start-up from the token
    count when it is ported.
 5. **The checkers' `argv` is the process's own.** `apps_entry.zig` takes
@@ -309,37 +301,37 @@ fixtures it uses are described in §3.1 rather than shipped.
    across eight different checkers: the translated binaries paid for a
    `SafeAllocator` arena, and the ports do not.
 6. **Two pre-existing translated-vs-C differences are gone.** For stdin input
-   the translated `ident_check` printed `EOF` where the C prints `int`; the port
+   the translated `ident_check` printed `EOF` where the C prints `int`. The port
    matches the C. For a missing file the translated binary aborted (134) where
-   the C segfaults (139); the port matches the C.
+   the C segfaults (139). The port matches the C.
 7. **`lf` cannot hang, by design.** `lf.c`'s statement rewind is
    `do { LAST; } while (!MATCH(";") && !MATCH("}") && !TYPE("cpp"))`. When the
    requested function is the file's first token there is no such boundary
    before the head: the C steps off the front, gets a null cursor, matches
    nothing, and spins forever. Measured on the pinned build: `lf -f f` on
-   `int f(int a) { return a; }` as the whole file never terminates; the same
+   `int f(int a) { return a; }` as the whole file never terminates. The same
    function after `int pre;` prints three lines. The port treats the head as
    the statement start and prints from there (three lines), so it terminates
-   where the C did not; every input on which the C terminates is unaffected.
-   This is the only behaviour difference in the two batches, and it exists
+   where the C did not. Every input on which the C terminates is unaffected.
+   This is the only behavior difference in the two batches, and it exists
    because Tiger Style forbids an unbounded loop.
 8. **`abstract` and `float` reserve their name tables once.** The C `malloc`s
-   one block per new name and grows a linked list without a bound. Both ports
+   one block for each new name and grows a linked list without a bound. Both ports
    `emalloc` one open-addressing table at the start of `run`, sized `2 ×
    (tnew + 1)` entries (a power of two) from the engine's token count: the
    number of distinct names cannot exceed the number of tokens, so the table
    cannot fill, and a fill would panic with a message rather than corrupt the
-   numbering. The caller ids are 121 and 122; they are only visible in the
+   numbering. The caller ids are 121 and 122. They are only visible in the
    heap's `-MaxMem` diagnostics, where the C showed libc's `malloc`.
 9. **`find_stats` keeps four C null dereferences.** A file that ends inside a
    preprocessor line, a `type` token with no predecessor, a `type` at the end of
    the list, and an identifier as the last token all make the C read through
-   null; the port dies with `die_like_c`, so `-n reference/upstream/src/cobra_sym.c`
+   null. The port dies with `die_like_c`, so `-n reference/upstream/src/cobra_sym.c`
    terminates on SIGSEGV (139) exactly as the C and the translated unit do.
 10. **`stmnt_per_line` borrows its file names and keeps the C's `assert`.** The
-    C `malloc`s a copy of each name; the port stores the `argv` pointer (nothing
+    C `malloc`s a copy of each name. The port stores the `argv` pointer (nothing
     writes to `argv`, and the strings outlive the report). A line with 256 or
-    more semicolons trips `assert(cnt < NRMAX)`; the port calls `__assert_fail`
+    more semicolons trips `assert(cnt < NRMAX)`. The port calls `__assert_fail`
     with the C's expression, file, line and function, so the musl message and
     the SIGABRT status are the reference's. The file name in that message is the
     relative path the reference build was compiled with, which is also what the
@@ -364,7 +356,7 @@ fixtures it uses are described in §3.1 rather than shipped.
     build — all three differ pairwise, so it is the engine heap's accounting,
     not this port.
 12. **`cfg`'s frames replace its recursion.** `cfg.c`'s `graph()` and `block()`
-    call each other once per nested block. The port keeps the suspended
+    call each other once for each nested block. The port keeps the suspended
     `graph()` frames in one fixed array (`max_frames = 1 << 16`, 40 bytes each,
     `.bss`), the way `src/te/automaton.zig` keeps clone frames, and panics by
     name on overflow. Measured: the capacity cannot be reached before the
@@ -376,25 +368,25 @@ fixtures it uses are described in §3.1 rather than shipped.
     the same gate temporarily bypassed: six functions, 27/4/10/8/13/7/13 lines,
     byte-identical.
 13. **`binop`'s nesting bound.** `binop.c` indexes `N[256]` with
-    `q->round + q->bracket`; a nesting deeper than 255 writes past the array.
+    `q->round + q->bracket`. A nesting deeper than 255 writes past the array.
     The port states the bound and panics with a message instead of corrupting
     its own tables. No input in the corpus or the repository's sources reaches
     it (255 nested `(`/`[]` levels in one expression).
 16. **`rule23_rule31`'s recursive print is a loop.** The C lists the open
-    `#if`s with a recursive `reverse_print`; the port walks its own stack from
+    `#if`s with a recursive `reverse_print`. The port walks its own stack from
     the bottom, which is the same order, and the stack itself is a reserved
     array rather than an `emalloc` chain with a free list.
 18. **`scope_check` is one bucket walk, not `Ncore` threads.** The C starts one
-    `pthread` per core over the 4096 identifier buckets and sums the per-core
+    `pthread` for each core over the 4096 identifier buckets and sums the for each core
     counters after the join. Every `checkit` writes only into its own
     identifier's token, and the report's order is the token order of the three
-    print passes, so the serial walk produces the same bytes; measured with
+    print passes, so the serial walk produces the same bytes. Measured with
     `-N1`, `-N2` and the default on four sources, byte-identical to the C.
     `set_multi()` is not called: it reserves `tokrange`, `t_id` and `thrl`,
     which neither this program nor the JSON writer reads. `-runtimes` prints
     wall-clock time and is therefore not compared (the format is the C's).
 19. **`json_convert` counts before it allocates.** The C `malloc`s a report per
-    record; the port runs the parser's own scan once with `counting` set to
+    record. The port runs the parser's own scan once with `counting` set to
     reserve one record array, one set array and one string area (upper bounds:
     every report comes from one field event, every copy is one field buffer),
     then reads the file once more in the phase the counts select — two passes,
@@ -410,8 +402,7 @@ fixtures it uses are described in §3.1 rather than shipped.
 17. **Helper functions that the C left with external linkage are private.**
     `deref.c`'s `s_match`, `abstract.c`'s `newname`, `find_stats.c`'s
     `add_type`/`report`, `misra2004.c`'s `s_match` and the two `cobra_line`
-    functions are global in the C only because the file forgot `static`;
-    nothing outside the program can call them and `c_api.h` declares none of
+    functions are global in the C only because the file forgot `static`.    nothing outside the program can call them and `c_api.h` declares none of
     them. The ports make them private.
 
 21. **The `cwe` family was ported one unit at a time, and the last one closed
@@ -424,12 +415,12 @@ fixtures it uses are described in §3.1 rather than shipped.
     units after every batch and the differential above compared the whole
     program each time. When the last rule moved, `cwe.zig` was deleted and the
     table row became `src/apps/cwe.zig`. `build.zig`'s `translated_app` lost the
-    branch that named `cwe.zig` (4 lines); nothing else outside `src/apps/cwe*`
+    branch that named `cwe.zig` (4 lines). Nothing else outside `src/apps/cwe*`
     and `src/build/apps.zig` changed.
 22. **`set_multi` is the C's own window division, and `run_threads` is the
     worker pool.** The fourteen entry points call `run_threads(f)` and the port
-    does the same through `src/workers/`, which submits one task per window with
-    the C's callback and core index and joins before returning; its single-core
+    does the same through `src/workers/`, which submits one task for each window with
+    the C's callback and core index and joins before returning. Its single-core
     path is the C's direct call with timer `A`. Nothing in a report depends on
     the schedule: every rule writes only its own core's list and its own tokens'
     marks, the reports walk the token list, and the `-terse` counters are summed
@@ -440,52 +431,50 @@ fixtures it uses are described in §3.1 rather than shipped.
 23. **The C is not deterministic under `-N`, and the port is.** Measured on the
     pinned build with two input files and `-N2`: four runs in ten end on
     `error: double lock by 0, caller 10` and `cwe: … cobra_heap.c:285: …
-    Assertion 'lock_held != ix' failed` (status 134); the other six print either
+    Assertion 'lock_held != ix' failed` (status 134). The other six print either
     1,614 or 1,521 bytes. The pre-change translated binary varies too (one abort
     in ten, and three distinct outputs in ten at `-N4`). Ten runs per `-N` on
-    the two fixtures give 2–4 distinct outputs for the C and for the old binary;
-    the port gives one at `-N1`, `-N2`, `-N3`, `-N4` and `-N8`, and that output
+    the two fixtures give 2–4 distinct outputs for the C and for the old binary.    the port gives one at `-N1`, `-N2`, `-N3`, `-N4` and `-N8`, and that output
     is the one the oracles print when they do not race. Two independent causes,
     both pre-existing: `cwe_134`, `cwe_120_1` and `cwe_120_3` call
     `store_var`/`store_simple` with heap index **0** from every core, so two
-    workers bump core 0's heap while holding different locks; and the engine's
+    workers bump core 0's heap while holding different locks. And the engine's
     own preprocessing prints `cobra: internal error, nesting: n=1`
-    nondeterministically at `-N4` (the C does this in 4 of 6 runs; the port
+    nondeterministically at `-N4` (the C does this in 4 of 6 runs. The port
     prints it in the same proportion, because it is the same engine work). The
-    port's arena has no per-core split and no lock (deviation 24), so the first
-    cause is gone; the second is the engine's, not this family's. The
+    port's arena has no for each core split and no lock (deviation 24), so the first
+    cause is gone. The second is the engine's, not this family's. The
     differential rule that follows is in §3.1: strict at the default core count
-    (which is 1 — `cobra_prep.c` has `int Ncore = 1;`) and at `-N1`; `-N>1` only
+    (which is 1 — `cobra_prep.c` has `int Ncore = 1;`) and at `-N1`.`-N>1` only
     where the oracle is stable.
-24. **One arena replaces the per-core heaps.** `c_util.c` called
-    `hmalloc(size, cid, n)` per record, so the records of a rule were spread over
-    the per-core heaps and a later rule could not reuse them. The port reserves
+24. **One arena replaces the for each core heaps.** `c_util.c` called
+    `hmalloc(size, cid, n)` for each record, so the records of a rule were spread over
+    the for each core heaps and a later rule could not reuse them. The port reserves
     `tokens × 192 + Ncore × 4096` bytes once, before the first rule, and resets
     a single atomic bump cursor at the start of every rule (`pool.zig`). 192
-    bytes per token covers six 32-byte records per token, which is the most one
+    bytes for each token covers six 32-byte records for each token, which is the most one
     rule holds for one token (`cwe_120` keeps four call lists, `cwe_119_2` and
     `cwe_119_3` two each). Exhaustion panics with the rule's name and the
-    capacity instead of growing a heap; measured peak on
+    capacity instead of growing a heap. Measured peak on
     `reference/upstream/src/cobra_prep.c` (15,580 tokens) is 33,480 bytes of a
     2,995,456-byte capacity, 1.1 %, and on the 6,095-token fixture 8,960 bytes.
     The arena is the one place a `-MaxMem` run can differ from the C: the C's
-    `out of memory (N bytes …)` diagnostic depends on its per-node allocation
-    sequence, which the port does not reproduce; no `-MaxMem` case is in the
+    `out of memory (N bytes …)` diagnostic depends on its for each node allocation
+    sequence, which the port does not reproduce. No `-MaxMem` case is in the
     corpus, and this is the same class of difference `scope_check` and
     `duplicates` recorded.
-25. **`c_util.c`'s `reset_fcts` is not ported.** Nothing in `src_app/` calls it;
-    it is dead code in the C. `reset_fcts` cleared every `mark`, which no rule
+25. **`c_util.c`'s `reset_fcts` is not ported.** Nothing in `src_app/` calls it.    it is dead code in the C. `reset_fcts` cleared every `mark`, which no rule
     would want (`mark_fcts` runs once on purpose).
-26. **Two C overflows are bounds with names.** `cwe_170` indexes its per-core
+26. **Two C overflows are bounds with names.** `cwe_170` indexes its for each core
     `Curly[128]` with `mycur->curly + 1` and `cwe_416`/`cwe_457` index
-    `t[]`/`v[]`/`r[]` with the DFS depth, all without a bound; past the end the C
+    `t[]`/`v[]`/`r[]` with the DFS depth, all without a bound. Past the end the C
     writes into the next core's counters or its own frame slots. The port panics
     with `cwe_170: block nesting beyond 128 levels`, `cwe_416: walk deeper than
     1024 levels` or `cwe_457: walk deeper than 1024 levels` and exits 1.
     Measured on generated files: 140 nested blocks (`cwe_170`) give the pinned C
     a normal 95-byte report from a heap it has just written past, the pre-change
     binary a panic (134, `index out of bounds: index 128, len 128`), and the port
-    exit 1 with the named message; 1,100 nested `if`s give the C an empty
+    exit 1 with the named message. 1,100 nested `if`s give the C an empty
     report and status 0, the pre-change binary the same 128 panic (it reaches
     `cwe_170` before `cwe_457`), and the port the same named exit. These are the only
     inputs found where the port refuses and the C "works": the C works by
@@ -493,19 +482,19 @@ fixtures it uses are described in §3.1 rather than shipped.
     purpose. The deepest brace nesting in `reference/upstream/src/`,
     `src_app/` and `rules/` is 12 (`cobra_te.c`), so the 128 bound is ten times
     further than any real source.
-27. **`cwe_119_3`'s per-token chain is materialised, as the C did.** The C copied
-    one 120-byte `Prim` per declaration line onto the token's `bound` chain and
-    the report walks that chain oldest-first, warning once per declaration. The
+27. **`cwe_119_3`'s for each token chain is materialised, as the C did.** The C copied
+    one 120-byte `Prim` for each declaration line onto the token's `bound` chain and
+    the report walks that chain oldest-first, warning once for each declaration. The
     port keeps the same order and the same count in 24-byte `Link` records
     (`chain.zig`): the same Lnrs list is walked head-to-tail and each entry is
     prepended, which reverses it exactly as the C's prepend did. The chain is
     found through a table indexed by the token's `seq` (reserved once, 8 bytes
-    per token) rather than through `Prim.bound`, because `bound` holds a token
+    for each token) rather than through `Prim.bound`, because `bound` holds a token
     pointer in every other rule and the two kinds of value would otherwise have
     to be distinguished by the reader. The corpus reaches this rule (the
     fixtures print `cwe_119_3` lines with and without `cf lnr`), and the output
     is byte-identical.
-28. **The report line formats are per rule, and the port keeps each one.** The
+28. **The report line formats are for each rule, and the port keeps each one.** The
     C writes `"%s:%d: cwe_468: %s\n"` for one rule, `"%s:%d: cwe_197a, %s\n"`
     (a comma, not a colon) for another, `"%s:%d:  cwe_131: %s\n"` with two
     spaces for the 1310 mark, `"%s:%d: cwe_416: %s?\n"` (a question mark the
@@ -516,22 +505,21 @@ fixtures it uses are described in §3.1 rather than shipped.
     `printf` themselves. All of them are compared byte for byte.
 29. **Fewer tokens than cores ends on SIGSEGV in both.** With `-N16` on a
     three-token file, `span` is 0 and every window but the last is
-    `prim .. prim->prv`, whose `upto` is null; the first rule that compares
+    `prim .. prim->prv`, whose `upto` is null. The first rule that compares
     `mycur->seq` against it dies. Measured: the pinned C and the port both exit
-    139 with empty stdout; the pre-change translated binary aborted (134) on the
+    139 with empty stdout. The pre-change translated binary aborted (134) on the
     same input. The port keeps the C's shape (`ranges.limit_of`) rather than
     repairing the window, because a repaired window would change which tokens
     each core visits.
 30. **`cwe_457`'s report and `cwe_119_3`'s report use the C's own frames.** The
-    other reports pre-scan for a mark and print `[` before the first line;
-    `cwe_457` prints `[` lazily at the first record it writes and closes on
+    other reports pre-scan for a mark and print `[` before the first line.    `cwe_457` prints `[` lazily at the first record it writes and closes on
     whether it wrote one (`first_one`), and `cwe_119_3` walks the global cursor
     (`w` is `cur` in the C) to clear the 11930 marks. Both shapes are kept,
     because in JSON mode a mark can exist without a record (`no_display`) and
     the brackets then differ.
 
 31. **`cwe_119_3`'s chain rides on `bound`, stale value included.** The C
-    prepends one `Prim` copy per declaration line to `mycur->bound`, and
+    prepends one `Prim` copy for each declaration line to `mycur->bound`, and
     `cwe_119_2` leaves a `bound` (a *token* pointer) on tokens it did not
     print — it clears the field only in the branch that prints. When a token
     carries both, the C's chain walk continues from the last `Prim` copy into
@@ -540,7 +528,7 @@ fixtures it uses are described in §3.1 rather than shipped.
     where a clean chain counts 9 (measured with a debug build of `cwe_119.c`
     that prints the chain length: every chain is length 1, and the report still
     walks 11,243 elements). The first port of this rule kept the chain in a side
-    table and printed 9; the repository sweep caught it (`-terse` on
+    table and printed 9. The repository sweep caught it (`-terse` on
     `cobra_prog.c`). The chain is now `Prim` nodes on `bound`, exactly as the C
     built it, and `cobra_prog.c` matches in all five modes. The two places the
     C reads a chain element's `jmp` without checking it are the two places the
@@ -560,12 +548,12 @@ The `cwe` round's gates are in §5.1:
 | `zig build test --release=safe -j1 --summary all` | `132/132 steps succeeded; 31/31 tests passed` |
 | `zig build test-replay --release=safe -j1` | `56/56 units identical` on all four targets |
 | `zig build test-src --release=safe -j1 --summary all` | `9/9 steps succeeded; 240/240 tests passed` |
-| style gate (`--gate src web integrations tools main.zig apps_entry.zig`) | `unvalidated=0`; `over_len=12 over_cols=47 lines_over_cols=103` are the pre-existing baseline (unchanged) |
+| style gate (`--gate src web integrations tools main.zig apps_entry.zig`) | `unvalidated=0`.`over_len=12 over_cols=47 lines_over_cols=103` are the pre-existing baseline (unchanged) |
 
 `src/apps` + `apps_entry.zig`: 243 functions, `over_len=0 over_cols=0
 low_assert=0 lines_over_cols=0 unvalidated=0`, 2.0 assertions per function.
 The `cwe` family's own files: 263 functions, 539 assertions, **2.05 per
-function**; `over_len=0 over_cols=0 lines_over_cols=0 unvalidated=0` (the
+function**.`over_len=0 over_cols=0 lines_over_cols=0 unvalidated=0` (the
 whole-tree summary's `over_len=12 over_cols=47 lines_over_cols=103` is the
 pre-existing baseline).
 
@@ -588,13 +576,13 @@ from `3bdabe41`):
 | differential corpus (§7.5) | `57/57 cases identical` |
 
 The style totals are for `src/apps/find_taint*.zig`, `find_taint_entry.zig` and
-`tools/patch_taint.zig`; 158 functions, 2 or more assertions each, none over 70
+`tools/patch_taint.zig`. 158 functions, 2 or more assertions each, none over 70
 lines or 100 columns. `src/build/apps.zig`, `src/build/apps_tests.zig` and
 `build.zig` are the shared files this round touched (55, 17 and 3 lines).
 
 `test-replay` needs the retained intermediates (`intermediate/src`,
 `intermediate/src_app`, `intermediate/rules`, `intermediate/targets/*`), which
-are build products of the translation run and are not checked in; they were
+are build products of the translation run and are not checked in. They were
 copied from the pinned checkout, as in earlier streams. No generated file was
 edited.
 
@@ -606,7 +594,7 @@ One at a time, `-j1`, after `free -g`, in
 `cwe_134`, `cwe_170`, `cwe_805`, `cwe_131`, `cwe_197`, `cwe_416`, `cwe_457`,
 `cwe_120`; (3) `cwe_119`, the final switch (the root `cwe.zig` deleted, the
 table row moved to `src/apps/cwe.zig`) and this record. Every batch passed the
-same six gates before the next one started; the numbers below are the last
+same six gates before the next one started. The numbers below are the last
 run's, on the final tree:
 
 | step | result |
@@ -616,13 +604,12 @@ run's, on the final tree:
 | `zig build test --release=safe -j1 --summary all` | `133/133 steps succeeded; 31/31 tests passed` (`run test 30 pass (30 total)`: the checker differential suite is among the 30) |
 | `zig build test-replay --release=safe -j1` | `56/56 units identical` on all four targets |
 | `zig build test-src --release=safe -j1 --summary all` | `9/9 steps succeeded; 240/240 tests passed` |
-| style gate | `unvalidated=0`; `over_len=12 over_cols=47 lines_over_cols=103` are the pre-existing baseline (unchanged) |
+| style gate | `unvalidated=0`.`over_len=12 over_cols=47 lines_over_cols=103` are the pre-existing baseline (unchanged) |
 
 `nm` on the installed binary: 0 `reference.generated.src_app.*` symbols (108
 before), 0 `cobra_lex.nextchar`, 0 `cobra_prep.typedefs`.
 
-Differential, per §3.1: **75/75 strict cases byte-identical** to both oracles;
-of the 11 multi-core cases, 8 where the oracles were stable and identical, 3
+Differential, per §3.1: **75/75 strict cases byte-identical** to both oracles. Of the 11 multi-core cases, 8 where the oracles were stable and identical, 3
 where an oracle itself varied run to run (§3.1.1 for the sweep, which is 56
 files × 5 modes). Ir: −9.2 % on `aux-input.txt`, −39.7 % on `cobra_prep.c`.
 
@@ -642,23 +629,23 @@ exhaustion. Threads stay: every rule runs through `src/workers/`, and the
 The `cwe` family's structural obstacle — `c_util.c` was compiled into the
 frontend archive that only translated checkers use, so the ten rules could not
 move without it — is gone: round 8 ported the whole family, `c_util.c`
-included, in one branch with one differential run per unit (deviation 21), and
+included, in one branch with one differential run for each unit (deviation 21), and
 `c_util.c` is now only a C source of the reference archive, not a Zig build input.
 
 The two `parallel_sort` rule examples, the last generated code any build
-compiled, are `src/examples/{qsort,rand}.zig`; `docs/examples.md` records the
+compiled, are `src/examples/{qsort,rand}.zig`.`docs/examples.md` records the
 design choice (both C files are standalone programs, so the port reproduces
-their behaviour rather than driving the engine), the differential (35/37
-byte-identical to both the pinned C and the pre-change binary; the two `mod == 0`
+their behavior rather than driving the engine), the differential (35/37
+byte-identical to both the pinned C and the pre-change binary. The two `mod == 0`
 traps match the C's SIGFPE, where the translated unit aborted) and the wiring.
 
 The cross-target mirror (`src/build/platforms.zig`, `add_cross_app`,
 `add_cross_standalone`) builds the same ported modules as the native `apps`
-step; no per-target translated file is compiled. The three
+step. No for each target translated file is compiled. The three
 `-Dtarget=… --release=safe` builds pass but no cross
 binary has been run. `-Dtarget=x86_64-windows-gnu apps` still fails on the 24
 deliberate POSIX-`argv` guards (`apps_entry.zig`, `find_taint_entry.zig`,
-`json_convert.zig`, `stmnt_per_line.zig`); the `rand` example's own `stderr`
+`json_convert.zig`, `stmnt_per_line.zig`). The `rand` example's own `stderr`
 blocker is gone and both examples link for Windows.
 
 ## 7. `find_taint`: ported in round 8
@@ -694,7 +681,7 @@ files:
 | `find_taint/uses.zig` | 218 | `find_taint.c`: `handle_targets`, `percent_n_check`, `check_uses` |
 | `find_taint/taints.zig` | 419 | `find_taint.c`: `find_taintable`, `find_taints`, `check_contamination` |
 | `find_taint/main.zig` | 177 | `find_taint.c`: the five phases and `cobra_main` |
-| `find_taint/util.zig` | 277 | `c_util.c`: `mark_fcts`, `set_multi`, `run_threads`; `cobra_stub.c`: `set_thread` |
+| `find_taint/util.zig` | 277 | `c_util.c`: `mark_fcts`, `set_multi`, `run_threads`.`cobra_stub.c`: `set_thread` |
 | `find_taint_entry.zig` | 84 | the process entry (`main` only) |
 | `tools/patch_taint.zig` | 671 | the copy-and-patch tool |
 
@@ -716,11 +703,9 @@ always starts from the pinned source, so a re-run is byte-identical:
    `@import("zibra_taint").<module>.<function>(args)`. The arguments are read
    out of the generated signature, and every pointer argument is `@ptrCast`
    (the copy's `Prim` and `FILE` are its own declarations of the C structs, so
-   the types are distinct to the compiler);
-2. **removal** — the state the port now owns is deleted from the copy: `thr`
+   the types are distinct to the compiler).2. **removal** — the state the port now owns is deleted from the copy: `thr`
    (the two tables), `configged`/`configmap` (the rule lists), and the nine
-   `find_taint.c` globals plus its `marks[]`/`t_links[]` tables;
-3. **rename** — the copy's 7 references to `run_threads` become
+   `find_taint.c` globals plus its `marks[]`/`t_links[]` tables.3. **rename** — the copy's 7 references to `run_threads` become
    `find_taint_run_threads` (deviation 3).
 
 The copies keep what the C's translation units had: the libc prelude
@@ -730,10 +715,10 @@ helpers, and the `pub export` linkage of the 23 symbols the family defined.
 
 ### 7.3 The tables
 
-The C's tables are kept as they are: `TPSZ 128` bucket heads per core per
-table, `index = t_hash(name) & 127`, one *sorted* chain per bucket, insertion
+The C's tables are kept as they are: `TPSZ 128` bucket heads for each core per
+table, `index = t_hash(name) & 127`, one *sorted* chain for each bucket, insertion
 after the predecessor. The shape is observable — `param_is_tainted` stores
-several entries per name (one per call site) and `is_param_tainted` scans the
+several entries for each name (one for each call site) and `is_param_tainted` scans the
 whole chain for the entry whose source token is nearest `mycur`, and it must
 see every entry — so open addressing was not used.
 
@@ -747,13 +732,13 @@ token file) once from the engine's global heap with caller id 30, and
 exchange because a worker of another core can still be allocating.
 
 A node's name is the token's own text, not a copy: the C `hmalloc`ed a copy
-per node (caller id 14/16) from the worker heap; the token list outlives the
+for each node (caller id 14/16) from the worker heap. The token list outlives the
 tables, so the copy bought nothing.
 
 ### 7.4 Cost: whole-program Ir
 
 `callgrind` totals, `ReleaseSafe`, x86_64-linux-musl, same `C_BASE`, same
-working directory. "pre" is the translated binary of `3bdabe41`; the C column
+working directory. "pre" is the translated binary of `3bdabe41`. The C column
 is the pinned reference built for the same target.
 
 | corpus | C | pre | batch 1 | batch 2 | batch 3 | batch 4 |
@@ -763,7 +748,7 @@ is the pinned reference built for the same target.
 | `-n --json taint-positive.c` | — | 3,712,293 | — | — | — | 3,655,736 |
 
 The small corpus is −1.5 % against the pre-change binary and −2.3 % against
-the C; the large one is −45.8 % against the pre-change binary and −42.0 %
+the C. The large one is −45.8 % against the pre-change binary and −42.0 %
 against the C. Two effects are mixed in the large number: the family's own
 bodies are Zig now, and the app no longer links the translated frontend
 archive. The second dominates — `zibra-find_taint` at `3bdabe41` was the only
@@ -773,7 +758,7 @@ hot walk) is where most of the drop happens.
 
 Per batch the two loops of phase one and two settle in a handful of rounds
 (measured over every `reference/upstream/**/*.c`: phase one 1–4 rounds, phase
-two 0–2; see §7.6 for the bound).
+two 0–2. See §7.6 for the bound).
 
 ### 7.5 The differential corpus
 
@@ -785,19 +770,16 @@ directory and `C_BASE=<tree>/reference/upstream/rules`:
   fixtures: `gets`, `strcpy`, `fopen`, a stack buffer, a `%n`-free printf
   family), `aux-input.txt`, `aux-control.txt`, `boundary-files-empty.txt`, and
   the real `reference/upstream/src/*.c` and `src_app/*.c` files (15 of them,
-  including `cobra_lib.c`, whose 4,100 lines exercise every phase);
-* **modes**: `--json`, `--json+`, `-v`, `-v -v`, `--limit5`, `--limitx`,
+  including `cobra_lib.c`, whose 4,100 lines exercise every phase).* **modes**: `--json`, `--json+`, `-v`, `-v -v`, `--limit5`, `--limitx`,
   `--sequential`, `--sanity`, `--exit`, `--help`, `--cfg=taint_cfg.txt`,
   `--cfg=<full path>`, `--cfg=/nonexistent.txt`, `-text`, `-C++`, `-tok`,
   stdin, a missing file, two- and three-file runs, `-N2`/`-N3`/`-N4`
-  single-file runs;
-* **heap limits**: `-MaxMem 40`, `60` and `100` on `taint-positive.c`,
+  single-file runs.* **heap limits**: `-MaxMem 40`, `60` and `100` on `taint-positive.c`,
   `-MaxMem 10`, `50` and `100` on `cobra_lib.c` (one JSON), which is where the
-  C's heap prints `cobra: exceeding max memory of …` and exits 1; measured
+  C's heap prints `cobra: exceeding max memory of …` and exits 1. Measured
   identical at 1, 2, 5, 10, 15, 20, 25, 30, 40, 50, 60 and 100 MB as well, so
-  the node pool's one reservation (§7.3) does not move a threshold;
-* **racy sets**: three multi-file `-N2` cases, compared as the set of outcomes
-  of up to 200 runs per binary (§7.6, deviation 5).
+  the node pool's one reservation (§7.3) does not move a threshold.* **racy sets**: three multi-file `-N2` cases, compared as the set of outcomes
+  of up to 200 runs for each binary (§7.6, deviation 5).
 
 Result: **57/57 identical** on stdout, stderr and exit status, over repeated
 runs. The pre-change translated binary differs from the C on 4 cases
@@ -806,9 +788,9 @@ by the harness but not the gate.
 
 ### 7.6 Deviations
 
-1. **The taint tables keep the C's shape; the nodes are one reserved pool.**
+1. **The taint tables keep the C's shape. The nodes are one reserved pool.**
    §7.3. The pool's caller id is 30 (visible only in `-MaxMem` diagnostics,
-   where the C showed `hmalloc`'s caller 13/14/15/16); the C's per-node name
+   where the C showed `hmalloc`'s caller 13/14/15/16). The C's for each node name
    copies are gone. Exhaustion is a named panic, unreachable for a well-formed
    token list.
 2. **`c_util.c`'s three functions are ported inside the family.** The app no
@@ -818,7 +800,7 @@ by the harness but not the gate.
    (6, 7, 8, 9) and window arithmetic, including the `i == Ncore-1`
    assertion. They move to a shared module when `cwe` is ported.
 3. **`run_threads` is the family's own, under its own symbol.**
-   `cobra_lib.c` defines a *different* `run_threads` (void; it stores the sum
+   `cobra_lib.c` defines a *different* `run_threads` (void. It stores the sum
    in the global `cnt`), and both are in the link. The C reference resolves
    `find_taint.c`'s calls to `c_util.c`'s int-returning one — measured by
    disassembling the reference: `run_threads` loads `tokrange[0]->param` into
@@ -833,11 +815,11 @@ by the harness but not the gate.
    so `-N1` and `-N` runs schedule the way the C's did.
 5. **`-N` over several files is a race in all three binaries.** Measured on
    `-n -N2 taint-positive.c root-taint.c`, 14 runs each: the C printed one
-   file order 11 times, the other once, and aborted twice; the pre-change
-   binary 11 and 3; the port 11 and 3 aborted. The two orders are the same
+   file order 11 times, the other once, and aborted twice. The pre-change
+   binary 11 and 3. The port 11 and 3 aborted. The two orders are the same
    text with the two files swapped, and the JSON form shows the same swap. The
    abort is `set_multi`'s `i == Ncore-1`: `count/Ncore` windows of a list
-   whose per-file order is decided by two parser threads. These three cases
+   whose for each file order is decided by two parser threads. These three cases
    are therefore compared as *sets* of outcomes over up to 200 runs, and the
    abort member is excluded from the set comparison but compared byte for byte
    on the runs that hit it (deviation 6). Everything else in the corpus is a
@@ -858,32 +840,32 @@ by the harness but not the gate.
    the loop and never updated — so a call spanning many tokens can overrun
    the buffer. The port keeps the test and the appends, both through
    `snprintf`/`strcat` on the same 2048-byte buffer, so the first overrunning
-   token is simply not appended; the C's behaviour there was undefined. The
+   token is simply not appended. The C's behavior there was undefined. The
    corpus does not come near it: the longest statement text over every
    `reference/upstream/**/*.c` is 113 bytes (`cobra_lib.c`).
 8. **The two fixed-point loops are bounded.** `phase_one`'s `while (cnt)` and
-   `phase_two`'s `while (prop_iterate() != 0)` are the C's; each continues
+   `phase_two`'s `while (prop_iterate() != 0)` are the C's. Each continues
    only when at least one previously unset mark bit was set, so the port stops
    with `find_taint: phase one did not settle` after
    `tokens * 16 + 1` rounds. Measured rounds over all of
    `reference/upstream/**/*.c`: phase one 1–4, phase two 0–2. The C has no
-   bound; the port's panic is a finding about the analysis, not an input
+   bound. The port's panic is a finding about the analysis, not an input
    limit.
 9. **The family's globals live in `state.zig`.** The copy no longer defines
    `setlimit`, `Into`, `banner`, `ngets_bad`, `nfopen`, `first_e`, `ngets`,
-   `warnings`, `Cfg`, `marks[]` or `t_links[]`; the port does, and keeps
+   `warnings`, `Cfg`, `marks[]` or `t_links[]`. The port does, and keeps
    `ngets`, `warnings` and `Cfg` exported under the C names (the C's
    `find_taint.h` declared them). `Into` is a private `into`. `marks[]` and
    `t_links[]` are `state.mark_names`/`link_names`, rewritten rather than
    copied.
 10. **`find_taintable`'s `goto findmore` is a loop**, and the C's null reads
-    in it (an `alloca` as the file's first token, an initialiser running off
+    in it (an `alloca` as the file's first token, an initializer running off
     the end of the list, a `struct` body at the head) die as SIGSEGV, as the
     C's do.
 11. **The `%s` walks differ between the two C files, and the port keeps
     both.** `find_taint_cfg.c`'s `mark_str_args` advances *two* bytes past each
     `%` before reading the conversion letter (`switch (*(++s))`), so it only
-    marks an argument when the format holds `%%s`; `find_taint.c`'s
+    marks an argument when the format holds `%%s`.`find_taint.c`'s
     `propagate_str_args` advances one (`switch (*s)`) and marks `%s`
     arguments. Both are transcribed as they are, and the differential corpus
     covers the paths where the difference shows (the `sscanf` at
@@ -910,5 +892,5 @@ the 74 delegation shells. `nm` finds no `cobra_lex.*` and no
 every other ported checker.
 
 `taint.zig` (the repository root) and `translated_app`'s `find_taint` branch
-are no longer used by the build; they are left in place because
+are no longer used by the build. They are left in place because
 `LICENSING.md` names the file.

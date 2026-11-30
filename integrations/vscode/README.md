@@ -14,7 +14,7 @@ code --install-extension zig-out/zibra-0.1.0.vsix
 ```
 
 The offline packager requires POSIX shell, zip, and Python 3 for temporary-file
-cleanup. It packages the current host's binaries; do not install that archive on
+cleanup. It packages the current host's binaries. Do not install that archive on
 a different operating system or architecture. In an SSH/container session, the
 extension and binaries run on the remote host. Local installation does not
 publish anything to a marketplace. For extension development, set

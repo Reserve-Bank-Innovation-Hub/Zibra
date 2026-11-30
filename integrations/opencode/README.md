@@ -1,6 +1,6 @@
 # Zibra for OpenCode
 
-An [OpenCode](https://opencode.ai) package that connects the coding agent to
+An [OpenCode](https://opencode. Ai) package that connects the coding agent to
 Zibra's analyzer. It is **configuration and prompts only**: one JSONC config, one
 subagent, two commands and two skills. It runs no script, embeds no Node, Python
 or shell, ships no plugin, and implements no analysis itself. All work happens in
@@ -13,7 +13,7 @@ stays self-contained and ships in lockstep with the binary.
 
 - A `zibra` executable on `PATH` that implements the `mcp` subcommand
   (`zibra mcp`, JSON-RPC 2.0 over stdio). The package launches that exact
-  command; it does not search for, build, or download the binary.
+  command. It does not search for, build, or download the binary.
 - The binary and this package at the same version. The prompts describe intents,
   not a frozen parameter list, but tool names and result shapes come from the
   server.
@@ -29,12 +29,12 @@ zibra mcp --help
 
 ## Install
 
-The package is a source tree; OpenCode does not read it in place. Its `agents/`,
+The package is a source tree. OpenCode does not read it in place. Its `agents/`,
 `commands/` and `skills/` directories have to sit inside an OpenCode discovery
 directory, and its `mcp` block inside an OpenCode config file. Nothing is
 modified in this directory to install it.
 
-### Project (per repository)
+### Project (for each repository)
 
 From the repository root:
 
@@ -46,7 +46,7 @@ cp integrations/opencode/opencode.jsonc opencode.jsonc
 
 If the project already has `opencode.jsonc`, merge its `mcp` block instead of
 replacing the file. Both `./opencode.jsonc` and `./.opencode/opencode.jsonc` are
-discovered; when both exist, the `.opencode` copy wins. Agent, command and skill
+discovered. When both exist, the `.opencode` copy wins. Agent, command and skill
 files are discovered under `.opencode/` from the current directory up to the
 project root.
 
@@ -72,7 +72,7 @@ opencode mcp list                    # documented CLI status view of the same se
 ```
 
 Inside a session, `/mcps` lists the server and its connection state. The tools
-are named `zibra_<tool>` (`zibra_review`, `zibra_list_languages`, …); with Code
+are named `zibra_<tool>` (`zibra_review`, `zibra_list_languages`, …). With Code
 Mode on, which is the default, they are also reachable as
 `tools.zibra.review(...)` in an `execute` block. If the server is not connected,
 check `/mcps`, then `zibra mcp --help`, then that the `command` array's first
@@ -92,13 +92,13 @@ or ask for the `zibra-reviewer` subagent by name.
 | Path | Purpose |
 | --- | --- |
 | `opencode.jsonc` | Project/user config declaring one local MCP server, `zibra`, as the command `["zibra", "mcp"]` under `mcp.servers`. Comments say where to copy it. |
-| `agents/zibra-reviewer.md` | Subagent (`mode: subagent`, edit-denied) that runs Zibra and reports findings as review candidates; its body names the seven tools. |
-| `commands/zibra-analyze.md` | `/zibra-analyze <target>`; forwards to `query`, `symbols`, `call_graph`, `diagnostics` or `analyze` via `$ARGUMENTS`. |
-| `commands/zibra-review.md` | `/zibra-review <files>`; forwards to `review` via `$ARGUMENTS`, with Tiger Style on request. |
+| `agents/zibra-reviewer.md` | Subagent (`mode: subagent`, edit-denied) that runs Zibra and reports findings as review candidates. Its body names the seven tools. |
+| `commands/zibra-analyze.md` | `/zibra-analyze <target>`. Forwards to `query`, `symbols`, `call_graph`, `diagnostics` or `analyze` by `$ARGUMENTS`. |
+| `commands/zibra-review.md` | `/zibra-review <files>`. Forwards to `review` by `$ARGUMENTS`, with Tiger Style on request. |
 | `skills/zibra-tiger-style/SKILL.md` | How to run the `reference/rules/tiger/` rulesets (and the C/C++ `reference/rules/main/tiger_style.zibra`), and what "review candidate, not proof of conformance" means. |
-| `skills/zibra-languages/SKILL.md` | How to choose a language and extension, and how per-language advisories change interpretation. |
+| `skills/zibra-languages/SKILL.md` | How to choose a language and extension, and how for each language advisories change interpretation. |
 | `README.md` | This file. |
-| `validate.zig` | Schema test for this package. Not read by OpenCode; run it from the repository root. |
+| `validate.zig` | Schema test for this package. Not read by OpenCode. Run it from the repository root. |
 
 Both commands set `agent: zibra-reviewer`. Because that agent is
 `mode: subagent`, OpenCode runs each command in a background child session and
@@ -128,13 +128,12 @@ and on any shebang.
 ## Tools exposed by `zibra mcp`
 
 The MCP protocol has the client launch the server as a subprocess and exchange
-JSON-RPC on its stdin/stdout, so this package only has to name the command;
-everything else is negotiated (`initialize`, `tools/list`, `tools/call`). The
+JSON-RPC on its stdin/stdout, so this package only has to name the command. Everything else is negotiated (`initialize`, `tools/list`, `tools/call`). The
 server exposes seven tools:
 
 | Tool | Answers |
 | --- | --- |
-| `analyze` | Analyze one file (or path) with a language override and a ruleset selection; returns findings without review batching. |
+| `analyze` | Analyze one file (or path) with a language override and a ruleset selection. Returns findings without review batching. |
 | `query` | Structural (token-pattern) query over supplied paths — "find this shape", not a text search. |
 | `symbols` | Declarations, functions, types and members in a file. |
 | `call_graph` | Callers/callees, from an optional root, over the supplied file set. |
@@ -183,7 +182,7 @@ It exits non-zero and prints each failure. It resolves the package from
 `integrations/opencode` (repository root) or from the current directory (run
 inside the package).
 
-`validate.zig` checks this package's own invariants; it is not an OpenCode
+`validate.zig` checks this package's own invariants. It is not an OpenCode
 schema validator. The config shape it enforces is confirmed against OpenCode
 itself: `opencode debug config` resolves the `opencode.jsonc` in this package to
 the `mcp.servers.zibra` entry, and `opencode mcp add zibra -- zibra mcp` writes
@@ -195,18 +194,18 @@ Checked on 2026-11-27 against the OpenCode documentation and OpenCode v2.4.1.
 Where a field's necessity was unclear, the package stays minimal:
 
 - **`mcp.servers.<name>`.** V2 reads server names under `mcp.servers`, not
-  directly under `mcp`; the flat `mcp.<name>` form is deprecated and is migrated
+  directly under `mcp`. The flat `mcp.<name>` form is deprecated and is migrated
   on load. This package uses the V2 shape.
-- **`type: "local"` and `command` are required**; `command` is the executable
+- **`type: "local"` and `command` are required**.`command` is the executable
   followed by its arguments, not a shell string. `environment` is an optional
-  object of strings; it is not needed for Zibra and is not set.
+  object of strings. It is not needed for Zibra and is not set.
 - **No `enabled` field.** In the V2 shape a server connects unless `disabled` is
   true. `enabled` exists only on the deprecated flat form, and inside
   `mcp.servers` the schema rejects it while the loader silently drops it — a
   config that looks switched on but carries no such switch. The validator
   therefore requires the absence of `disabled`/`enabled` rather than a literal
   `enabled: true`. If you must support an OpenCode release that only reads the
-  flat form, use the deprecated shape and expect the deprecation; `validate.zig`
+  flat form, use the deprecated shape and expect the deprecation.`validate.zig`
   checks the V2 shape this package ships:
 
   ```jsonc
@@ -234,10 +233,10 @@ over these notes and change the file it names.
 
 ## Official references
 
-- Config file, formats and locations: <https://opencode.ai/docs/config/>
-- MCP servers, local shape and fields: <https://opencode.ai/docs/mcp-servers/>
-- Agents and their front matter: <https://opencode.ai/docs/agents/>
-- Commands and `$ARGUMENTS`: <https://opencode.ai/docs/commands/>
-- Skills and discovery paths: <https://opencode.ai/docs/skills/>
-- Plugins (why this package ships none): <https://opencode.ai/docs/plugins/>
-- Config JSON schema: <https://opencode.ai/config.json>
+- Config file, formats and locations: <https://opencode. Ai/docs/config/>
+- MCP servers, local shape and fields: <https://opencode. Ai/docs/mcp-servers/>
+- Agents and their front matter: <https://opencode. Ai/docs/agents/>
+- Commands and `$ARGUMENTS`: <https://opencode. Ai/docs/commands/>
+- Skills and discovery paths: <https://opencode. Ai/docs/skills/>
+- Plugins (why this package ships none): <https://opencode. Ai/docs/plugins/>
+- Config JSON schema: <https://opencode. Ai/config. Json>
