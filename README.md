@@ -259,8 +259,28 @@ can be named instead of given as a path. `ZIBRA_ENGINE` is the analyzer that the
 language server, the MCP server and the web UI call. `ZIBRA_PORT` selects the
 port for the web UI.
 
-Images are published by the `Container` workflow. The tags are `latest` for
+The `Container` workflow publishes the images. The tags are `latest` for
 `main`, the release version for a `v*` tag, and `sha-<commit>` for every build.
+
+### Install the hook
+
+Have your agent read [integrations/hooks/AGENTS.md](integrations/hooks/AGENTS.md)
+and then do what that file says. The short version:
+
+```sh
+zibra_hook.sh --install
+```
+
+The installer copies the hook into `.git/hooks`. Before each commit, the hook
+runs Zibra on the changed files of the supported languages. It reports the
+findings and lets the commit pass. Add `--strict` to block a commit on a
+finding.
+
+The hook reads the rule set from the file extension. A `.c` change runs the C
+set. A `.rs` change runs the Rust set. A `.py` change runs the Python set.
+Files with no Tiger Style set are skipped. See
+[integrations/hooks/README.md](integrations/hooks/README.md) for the table and
+for the JSON form an agent hook can call.
 
 ## Quick start
 

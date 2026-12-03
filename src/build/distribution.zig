@@ -54,6 +54,22 @@ fn add_resources(b: *std.Build, step: *std.Build.Step) void {
         b.path("reference/rules/main/tiger_style.zibra"),
         "share/zibra/upstream/rules/main/tiger_style.zibra",
     ).step);
+    // The Zig variant the shipped hook selects for `.zig` files.
+    step.dependOn(&b.addInstallFile(
+        b.path("reference/rules/main/tiger_zig.zibra"),
+        "share/zibra/upstream/rules/main/tiger_zig.zibra",
+    ).step);
+    // The hook a consumer installs in their own repository, and the rules file
+    // that tells their agent to use it.
+    step.dependOn(&b.addInstallFile(
+        b.path("scripts/zibra_hook.sh"),
+        "share/zibra/hooks/zibra_hook.sh",
+    ).step);
+    step.dependOn(&b.addInstallDirectory(.{
+        .source_dir = b.path("integrations/hooks"),
+        .install_dir = .prefix,
+        .install_subdir = "share/zibra/hooks",
+    }).step);
     // The per-language Tiger Style variants. `-f` picks one by extension, so
     // the installed rule library has to carry them beside `main/`.
     step.dependOn(&b.addInstallDirectory(.{

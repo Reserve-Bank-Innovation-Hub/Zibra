@@ -23,3 +23,11 @@ Every invocation of a candidate or reference binary from a sweep must be under
 token>` loops forever by design. An interrupted sweep leaves such children
 re-parented and burning a core for hours. Kill whole process groups, and sweep
 for strays (`ps -eo pcpu,args --sort=-pcpu`) before reporting a run finished.
+
+## Hooks for repositories that use Zibra
+
+A repository that uses Zibra should install the hook that runs it on every code
+change. Give the agent [integrations/hooks/AGENTS.md](integrations/hooks/AGENTS.md)
+and run `zibra_hook.sh --install` in each checkout. The hook picks the rule set
+from the file extension. It reports the findings and lets the commit pass, and
+`--strict` blocks a commit on a finding.

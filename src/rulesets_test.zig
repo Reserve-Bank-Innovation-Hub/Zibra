@@ -39,3 +39,40 @@ test "the table covers every language the registry declares" {
         try std.testing.expectEqualStrings(expected, found.?.rule);
     }
 }
+
+test "the hook script covers every extension of a shipped set" {
+    const a = std.testing.allocator;
+    const file = try std.Io.Dir.cwd().openFile(std.testing.io, "scripts/zibra_hook.sh", .{});
+    defer file.close(std.testing.io);
+    var source: std.ArrayList(u8) = .empty;
+    defer source.deinit(a);
+    var chunk: [16 * 1024]u8 = undefined;
+    var reader = file.reader(std.testing.io, &.{});
+    var done = false;
+    while (!done) {
+        const length = try reader.interface.readSliceShort(&chunk);
+        assert(length <= chunk.len);
+        if (length == 0) {
+            done = true;
+        } else {
+            try source.appendSlice(a, chunk[0..length]);
+        }
+    }
+    try std.testing.expect(source.items.len > 0);
+    const shipped = [_][]const u8{ "tiger/tiger_style_c.zibra", "tiger/tiger_style_java.zibra", "tiger/tiger_style_python.zibra", "tiger/tiger_style_rust.zibra", "main/tiger_zig.zibra" };
+    for (&rulesets.rows) |*row| {
+        var covered = false;
+        for (shipped) |name| {
+            if (std.mem.eql(u8, row.rule, name)) covered = true;
+        }
+        if (!covered) continue;
+        // The script names the rule row, so a language whose set ships has a
+        // row there too.
+        try std.testing.expect(std.mem.indexOf(u8, source.items, row.rule) != null);
+        for (row.extensions) |extension| {
+            var needle_buffer: [64]u8 = undefined;
+            const needle = try std.fmt.bufPrint(&needle_buffer, "*.{s}", .{extension});
+            try std.testing.expect(std.mem.indexOf(u8, source.items, needle) != null);
+        }
+    }
+}
