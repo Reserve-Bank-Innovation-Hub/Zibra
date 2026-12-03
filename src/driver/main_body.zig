@@ -28,6 +28,7 @@ const files = @import("files.zig");
 const html_pass = @import("html.zig");
 const lex = @import("zibra_lex");
 const prune_pass = @import("prune.zig");
+const rulesets = @import("rulesets.zig");
 const python_pass = @import("python.zig");
 const typedefs = @import("typedefs.zig");
 const pattern = @import("zibra_pattern").abi;
@@ -67,6 +68,7 @@ pub fn run(argc_in: c_int, argv_in: [*c][*c]u8, entry: Entry) c_int {
         gather_cwe(&argc, &argv);
     }
     check_target();
+    select_language_target(argc, argv);
     check_cpp_words();
     enable_markers();
     _ = abi.umask(0o022);
@@ -149,6 +151,64 @@ fn check_target() void {
         _ = abi.fprintf(abi.stderr(), "error: bad filename suffix for: -f %s\n", target);
         abi.cobra_target = null;
     }
+}
+
+/// `-f` picks the rule set for the language of the sources.
+///
+/// Zibra extension, off when the named file is a language-specific set or any
+/// other script: only the generic `tiger_style.zibra` has variants. The
+/// language comes from the first argument with an extension the table knows,
+/// so `zibra -f main/tiger_style.zibra src/lib.rs` runs the Rust patterns
+/// instead of the C ones. A run that names no known extension keeps the file
+/// as written, which is the Cobra behaviour.
+fn select_language_target(argc: c_int, argv: [*c][*c]u8) void {
+    assert(argc >= 1);
+    assert(argv != null);
+    const target = abi.cobra_target orelse return;
+    const target_text = std.mem.span(@as([*:0]const u8, @ptrCast(target)));
+    if (!rulesets.isGenericRule(target_text)) return;
+    var index: usize = 1;
+    while (index < @as(usize, @intCast(argc))) : (index += 1) {
+        const argument = argv[index];
+        if (argument == null or argument[0] == '-') continue;
+        const path = std.mem.span(@as([*:0]const u8, @ptrCast(argument)));
+        const rule = rulesets.forPath(path) orelse continue;
+        if (std.mem.eql(u8, rule, rulesets.generic)) return;
+        // A variant sits beside the generic set's directory (`main/` next to
+        // `tiger/`), so the named file's parent-of-parent resolves the table's
+        // relative path. A bare name with no directory is left relative and
+        // resolved through `C_BASE`, like any other `-f` argument.
+        const selected = if (std.fs.path.dirname(target_text)) |directory|
+            sibling_path(directory, rule) orelse return
+        else
+            rule;
+        abi.cobra_target = @ptrCast(@constCast(selected.ptr));
+        if (abi.verbose != 0) {
+            _ = abi.printf(
+                "cobra: -f %s: selecting %s for %s\n",
+                target,
+                selected.ptr,
+                argument,
+            );
+        }
+        return;
+    }
+}
+
+/// `reference/rules/main/tiger_style.zibra` plus `tiger/x.zibra` becomes
+/// `reference/rules/tiger/x.zibra`. Returns null when there is no room.
+fn sibling_path(directory: []const u8, rule: []const u8) ?[]const u8 {
+    assert(directory.len > 0);
+    assert(rule.len > 0);
+    const root = std.fs.path.dirname(directory) orelse "";
+    if (root.len == 0) return rule;
+    const size = root.len + 1 + rule.len + 1;
+    if (size > 4096) return null;
+    const raw = abi.emalloc(size, 68) orelse return null;
+    const buffer: [*]u8 = @ptrCast(raw);
+    const written = std.fmt.bufPrintSentinel(buffer[0..size], "{s}/{s}", .{ root, rule }, 0) catch
+        return null;
+    return written;
 }
 
 /// The C's warning for `-D`/`-I`/`-U` words with preprocessing off.

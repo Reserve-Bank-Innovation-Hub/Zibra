@@ -269,7 +269,9 @@ pub fn push_node(n: [*c]abi.Node) void {
 /// The C's `pop`: pop the construction stack.
 pub fn pop() [*c]abi.NdStack {
     if (abi.nd_stack == null) {
-        errors.te_error("cannot happen, pop");
+        // Same text as `cobra_te.c`'s `pop`, which names the likely cause: an
+        // unescaped meta-symbol in the user's pattern.
+        errors.te_error("cannot happen, nd_stack (did you forget to escape meta-symbols?)");
         return null;
     }
     const t = abi.nd_stack;

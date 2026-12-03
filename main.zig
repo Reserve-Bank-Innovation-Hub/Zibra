@@ -63,7 +63,7 @@ pub fn main(init: std.process.Init) !void {
     // The lexer reads one resolved language profile (`src/lex/profile.zig`).
     // The engine parses its own command line inside `engine_main`, so the
     // profile is resolved from the flags on the first token, not here.
-    @import("zibra_lex").resolve_with(&@import("src/lang/engine_map.zig").engine_profile);
+    @import("zibra_lex").resolve_with(&profile_for_run);
     const arena = init.arena.allocator();
     const args = try init.minimal.args.toSlice(arena);
     assert(args.len >= 1);
@@ -98,6 +98,22 @@ const value_options = [_][]const u8{
     "-recursive", "-seed",   "-var", "-n",
 };
 
+/// The language named by `-L`, when it has no engine token map of its own.
+/// Cobra maps C, C++, Java, Python, Ada, HTML and plain text; the other
+/// descriptors (Rust, Go, Zig, ...) only exist in Zibra, so `-L` selects their
+/// syntax here instead of forwarding a flag the engine does not have.
+var selected_language: ?*const @import("src/lang/language.zig").Language = null;
+
+/// The lexer's profile: the engine token map by default, the chosen
+/// descriptor when `-L` named a language without one. The default path is the
+/// C behaviour, so a run without `-L` tokenizes exactly as before.
+fn profile_for_run() @import("zibra_profile").Profile {
+    if (selected_language) |language| {
+        return @import("src/lang/engine_map.zig").descriptor_profile(language);
+    }
+    return @import("src/lang/engine_map.zig").engine_profile();
+}
+
 /// Replaces `-L <language>` with the language's engine token-map flag and, when
 /// the user selected no rules themselves, its Tiger Style ruleset.
 fn rewriteLanguage(
@@ -115,6 +131,8 @@ fn rewriteLanguage(
         registry.engineFlagFor(language, path)
     else
         registry.engineFlag(language);
+    // A language with no engine flag is tokenized from its own descriptor.
+    if (registry.engineFlag(language) == null) selected_language = language;
     const wanted: std.ArrayList([]const u8) = .empty;
     var out = wanted;
     try out.append(arena, args[0]);

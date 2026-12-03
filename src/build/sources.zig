@@ -46,6 +46,18 @@ pub fn add_src(
     // root of their own: linking the engine globals into the source-tree test
     // binary would duplicate the generated engine's definitions. This root
     // defines the four globals the heap reads and links libc for the C calls.
+    // The `-f` rule-set table is data in the driver module; this root sees it
+    // and the language registry at once, which no other root may do.
+    const ruleset_tests = b.addTest(.{ .root_module = b.createModule(.{
+        .root_source_file = b.path("src/rulesets_test.zig"),
+        .target = b.graph.host,
+        .optimize = .ReleaseSafe,
+    }) });
+    @import("units.zig").attach(ruleset_tests.root_module, shared);
+    const run_rulesets = b.addRunArtifact(ruleset_tests);
+    run_rulesets.setCwd(b.path(""));
+    run_rulesets.has_side_effects = true;
+    test_step.dependOn(&run_rulesets.step);
     const heap_tests = b.addTest(.{ .root_module = b.createModule(.{
         .root_source_file = b.path("src/heap_test.zig"),
         .target = b.graph.host,

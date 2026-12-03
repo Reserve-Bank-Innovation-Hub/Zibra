@@ -101,7 +101,11 @@ fn scan_one(cid: c_int, n: c_int) ?c_int {
             return null;
         }
     }
-    if (n == profile_mod.for_run().directive_marker) {
+    // A language without a directive list has no preprocessor, so `#` is an
+    // operator there. Rust attributes (`#[derive(...)]`) otherwise lose the
+    // character and the token stream no longer matches the source.
+    const active = profile_mod.for_run();
+    if (n == active.directive_marker and active.directive_count != 0) {
         const state = engine.at(cid);
         if (engine.parse_macros != 0) {
             // `-macros`: the rest of the line is one record.

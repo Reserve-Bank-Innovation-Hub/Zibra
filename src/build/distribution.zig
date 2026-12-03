@@ -54,6 +54,13 @@ fn add_resources(b: *std.Build, step: *std.Build.Step) void {
         b.path("reference/rules/main/tiger_style.zibra"),
         "share/zibra/upstream/rules/main/tiger_style.zibra",
     ).step);
+    // The per-language Tiger Style variants. `-f` picks one by extension, so
+    // the installed rule library has to carry them beside `main/`.
+    step.dependOn(&b.addInstallDirectory(.{
+        .source_dir = b.path("reference/rules/tiger"),
+        .install_dir = .prefix,
+        .install_subdir = "share/zibra/upstream/rules/tiger",
+    }).step);
     step.dependOn(&b.addInstallFile(b.path("assets/zibra.svg"), "share/zibra/zibra.svg").step);
     step.dependOn(&b.addInstallFile(b.path("assets/zibra.png"), "share/zibra/zibra.png").step);
     step.dependOn(&b.addInstallDirectory(.{

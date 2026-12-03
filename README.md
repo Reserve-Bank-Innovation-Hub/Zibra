@@ -51,6 +51,27 @@ rule set that applies.
 The language comes from `-L <name>`, from the file extension, or from a flag
 such as `-C++`, `-Java`, `-Python` or `-Ada`.
 
+### Rule sets follow the file extension
+
+`-f main/tiger_style.zibra` names the C-family set, and Zibra now picks the
+variant for the language of the first source file. A `.rs` file runs
+`tiger/tiger_style_rust.zibra`, a `.py` file runs the Python set, and a `.c`
+file keeps the C patterns. The table lives in `src/driver/rulesets.zig` and
+lists every language and extension the registry knows. `-v` prints the selected
+file.
+
+`-L <language>` also selects that language's keywords and syntax. Cobra has a
+token map only for these languages:
+
+- C, C++ and Objective-C.
+- Java and Ada.
+- Python.
+- HTML and plain text.
+
+The other descriptors, such as Rust, Go and Zig, are Zibra's own. For those,
+`-L rust` reads the Rust descriptor instead of forwarding a flag the engine
+does not have. A run without `-L` keeps the default C token map.
+
 ### Caveats
 
 - **Rust and Ada use the tick for more than a character literal.** The pinned C

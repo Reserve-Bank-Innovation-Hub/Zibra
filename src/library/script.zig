@@ -498,7 +498,12 @@ pub export fn read_scripts() callconv(.c) void {
 fn append_suffix(buf: [*c]u8, target: [*c]const u8, total: usize) void {
     assert(buf != null and target != null);
     assert(total > 0);
-    if (abi.strstr(target, ".cobra") != null or abi.strstr(target, ".def") != null) return;
+    // A target that already names its suffix is used as written. `.zibra` is
+    // the extension the Zibra rule sets ship with; without this the resolver
+    // appended `.cobra` and could not find `tiger/tiger_style_rust.zibra`.
+    if (abi.strstr(target, ".cobra") != null or
+        abi.strstr(target, ".def") != null or
+        abi.strstr(target, ".zibra") != null) return;
     _ = abi.strcat(buf, ".cobra");
 }
 
