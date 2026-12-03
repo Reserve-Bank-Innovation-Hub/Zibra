@@ -72,7 +72,7 @@ pub const rows = [_]Row{
     .{
         .name = "go",
         .extensions = &.{"go"},
-        .rule = generic,
+        .rule = "tiger/tiger_style_go.zibra",
     },
     .{
         .name = "zig",
@@ -90,14 +90,24 @@ pub const rows = [_]Row{
         .rule = generic,
     },
     .{
+        .name = "haskell",
+        .extensions = &.{ "hs", "lhs" },
+        .rule = "tiger/tiger_style_haskell.zibra",
+    },
+    .{
+        .name = "cython",
+        .extensions = &.{ "pyx", "pxd", "pxi" },
+        .rule = "tiger/tiger_style_cython.zibra",
+    },
+    .{
         .name = "csharp",
         .extensions = &.{"cs"},
-        .rule = generic,
+        .rule = "tiger/tiger_style_csharp.zibra",
     },
     .{
         .name = "kotlin",
         .extensions = &.{ "kt", "kts" },
-        .rule = generic,
+        .rule = "tiger/tiger_style_kotlin.zibra",
     },
     .{
         .name = "swift",
@@ -182,7 +192,11 @@ test "extensions pick the language variant" {
     try std.testing.expectEqualStrings("tiger/tiger_style_java.zibra", forPath("Main.java").?);
     try std.testing.expectEqualStrings(generic, forPath("build.zig").?);
     try std.testing.expectEqualStrings("tiger/tiger_style_c.zibra", forPath("x.c").?);
-    try std.testing.expectEqualStrings(generic, forPath("x.go").?);
+    try std.testing.expectEqualStrings("tiger/tiger_style_go.zibra", forPath("x.go").?);
+    try std.testing.expectEqualStrings("tiger/tiger_style_kotlin.zibra", forPath("a.kt").?);
+    try std.testing.expectEqualStrings("tiger/tiger_style_csharp.zibra", forPath("a.cs").?);
+    try std.testing.expectEqualStrings("tiger/tiger_style_haskell.zibra", forPath("a.hs").?);
+    try std.testing.expectEqualStrings("tiger/tiger_style_cython.zibra", forPath("a.pyx").?);
     try std.testing.expect(forPath("Makefile") == null);
     try std.testing.expect(forPath("notes.") == null);
 }

@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0
+# Tiger Style review candidates for Go, run without preprocessing (-n).
+# Specification: https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md
+# Scope: the concurrency and control-flow rules. Go manages memory with a
+# garbage collector, so there is no manual-free or allocation-lifetime rule.
+# Goroutines and channels replace threads and locks, so the rules ask about
+# lifetime and ownership instead.
+# These patterns aid review; they do not prove full conformance. See TIGER_STYLE.md.
+
+requires 5.4
+
+pe Go_Unbounded_For: for {
+ps caption Go_Unbounded_For Unconditional for loop, state the bound and the exit
+
+pe Go_Goroutine: go @ident ( .*
+ps caption Go_Goroutine Review the goroutine lifetime and the owner of its state
+
+pe Go_Defer_In_Loop: for { .* defer
+ps caption Go_Defer_In_Loop The deferred call runs at function exit, not at loop exit
+
+pe Go_Panic: [panic recover] (
+ps caption Go_Panic Panic and recover are control flow, prefer an error return
+
+pe Go_Make: [make new] (
+ps caption Go_Make Review the allocation size and the capacity bound
+
+ps list

@@ -62,6 +62,11 @@ The hook covers the languages with a Tiger Style rule set:
 | Java | `.java` | `tiger/tiger_style_java.zibra` |
 | Python | `.py`, `.pyi`, `.pyw` | `tiger/tiger_style_python.zibra` |
 | Rust | `.rs` | `tiger/tiger_style_rust.zibra` |
+| Go | `.go` | `tiger/tiger_style_go.zibra` |
+| Kotlin | `.kt`, `.kts` | `tiger/tiger_style_kotlin.zibra` |
+| C# | `.cs` | `tiger/tiger_style_csharp.zibra` |
+| Haskell | `.hs`, `.lhs` | `tiger/tiger_style_haskell.zibra` |
+| Cython | `.pyx`, `.pxd`, `.pxi` | `tiger/tiger_style_cython.zibra` |
 | Zig | `.zig` | `main/tiger_zig.zibra` |
 
 Other languages are skipped. Use `zibra -f` with your own rule file for them.

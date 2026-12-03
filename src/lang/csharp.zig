@@ -40,7 +40,7 @@ pub const language: Language = .{
     .case_sensitive = true,
     .members = .{ .dot = true },
     .advisories = &advisory_table,
-    .tiger_style_ruleset = ruleset.tiger_style,
+    .tiger_style_ruleset = ruleset.tiger_style_csharp,
 };
 
 const keyword_table = [_]Keyword{

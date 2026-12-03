@@ -59,7 +59,13 @@ test "the hook script covers every extension of a shipped set" {
         }
     }
     try std.testing.expect(source.items.len > 0);
-    const shipped = [_][]const u8{ "tiger/tiger_style_c.zibra", "tiger/tiger_style_java.zibra", "tiger/tiger_style_python.zibra", "tiger/tiger_style_rust.zibra", "main/tiger_zig.zibra" };
+    const shipped = [_][]const u8{
+        "tiger/tiger_style_c.zibra",      "tiger/tiger_style_java.zibra",
+        "tiger/tiger_style_python.zibra", "tiger/tiger_style_rust.zibra",
+        "tiger/tiger_style_go.zibra",     "tiger/tiger_style_kotlin.zibra",
+        "tiger/tiger_style_csharp.zibra", "tiger/tiger_style_haskell.zibra",
+        "tiger/tiger_style_cython.zibra", "main/tiger_zig.zibra",
+    };
     for (&rulesets.rows) |*row| {
         var covered = false;
         for (shipped) |name| {

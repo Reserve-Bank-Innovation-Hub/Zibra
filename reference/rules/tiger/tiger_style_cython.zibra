@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0
+# Tiger Style review candidates for Cython, run without preprocessing (-n).
+# Specification: https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md
+# Scope: the ownership rules. Cython adds C pointers and C allocation to
+# Python, so allocation lifetime applies to anything that is not a Python
+# object. Python object ownership needs the GIL, which a token analyzer cannot
+# prove.
+# These patterns aid review; they do not prove full conformance. See TIGER_STYLE.md.
+
+requires 5.4
+
+pe Cyton_Unbounded_While: while ( [1 true] )
+ps caption Cyton_Unbounded_While Review the loop bound and the exhaustion behavior
+
+pe Cyton_Allocation: [malloc calloc realloc free PyMem_Malloc PyMem_Free] (
+ps caption Cyton_Allocation Review the allocation lifetime, free on every path
+
+pe Cyton_No_Assertions: def @ident ( .* ) : ^assert*
+ps caption Cyton_No_Assertions Assert preconditions and postconditions, average two per function
+
+pe Cyton_With_Gil: with gil
+ps caption Cyton_With_Gil Review the boundary and the Python object lifetime
+
+pe Cyton_Python_Ref: [Py_INCREF Py_DECREF] (
+ps caption Cyton_Python_Ref Review the reference count and the error path
+
+ps list

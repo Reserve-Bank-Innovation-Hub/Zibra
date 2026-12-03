@@ -48,6 +48,8 @@ pub const odin = @import("odin.zig").language;
 pub const d = @import("d.zig").language;
 pub const csharp = @import("csharp.zig").language;
 pub const kotlin = @import("kotlin.zig").language;
+pub const haskell = @import("haskell.zig").language;
+pub const cython = @import("cython.zig").language;
 pub const swift = @import("swift.zig").language;
 pub const javascript = @import("javascript.zig").language;
 pub const typescript = @import("typescript.zig").language;
@@ -56,10 +58,10 @@ pub const plain = @import("plain.zig").language;
 
 /// Every shipped language. Adding a language is one file plus one line here.
 pub const all = [_]Language{
-    c,          cpp,    objective_c, ada,   java,
-    python,     rust,   go,          zig,   odin,
-    d,          csharp, kotlin,      swift, javascript,
-    typescript, json,   plain,
+    c,          cpp,     objective_c, ada,   java,
+    python,     rust,    go,          zig,   odin,
+    d,          csharp,  kotlin,      swift, javascript,
+    typescript, haskell, cython,      json,  plain,
 };
 
 comptime {
@@ -236,7 +238,7 @@ test "every class the C sources emit is modelled" {
 }
 
 test "registry: every language is reachable by name and by each extension" {
-    try std.testing.expectEqual(@as(usize, 18), all.len);
+    try std.testing.expectEqual(@as(usize, 20), all.len);
     for (&all, 0..) |*language, index| {
         // Every descriptor is structurally sound, including the seven restored
         // for the LSP (Zig, Odin, D, C#, Kotlin, Swift, Objective-C).

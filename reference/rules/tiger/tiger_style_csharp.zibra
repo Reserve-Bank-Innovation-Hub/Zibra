@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0
+# Tiger Style review candidates for C#, run without preprocessing (-n).
+# Specification: https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md
+# Scope: the runtime and control-flow rules. C# is garbage collected and runs
+# on a managed runtime, so manual-free rules do not apply. Finalizers and
+# unmanaged handles do, and the rules ask where they are released.
+# These patterns aid review; they do not prove full conformance. See TIGER_STYLE.md.
+
+requires 5.4
+
+pe CSharp_Unbounded_While: while ( [1 true] )
+ps caption CSharp_Unbounded_While Review the loop bound and the exhaustion behavior
+
+pe CSharp_Async_Void: async void
+ps caption CSharp_Async_Void An async void method cannot be awaited, use async Task
+
+pe CSharp_Lock: lock (
+ps caption CSharp_Lock Review the lock order and the work done while the lock is held
+
+pe CSharp_GC_Collect: GC . Collect (
+ps caption CSharp_GC_Collect A manual collection is a design smell, measure before you collect
+
+pe CSharp_Empty_Catch: catch ( .* ) { }
+ps caption CSharp_Empty_Catch A swallowed exception hides the failure path
+
+ps list

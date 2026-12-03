@@ -45,6 +45,8 @@ rule set that applies.
 | Swift | `.swift` | Automatic reference counting. |
 | JavaScript | `.js`, `.mjs`, `.cjs`, `.jsx` | Garbage collected, dynamic typing. |
 | TypeScript | `.ts`, `.mts`, `.cts`, `.tsx` | Types are erased at run time. |
+| Haskell | `.hs`, `.lhs` | Lazy, layout-sensitive, no preprocessor. |
+| Cython | `.pyx`, `.pxd`, `.pxi` | Python superset with C pointers and a GIL. |
 | JSON | `.json` | Data only, so code rules do not apply. |
 | Plain text | `.txt`, `.text` | No keywords, comments or literals. |
 
@@ -86,6 +88,18 @@ does not have. A run without `-L` keeps the default C token map.
 - **Most languages have no C preprocessor.** That covers Ada, Python, Zig, Odin,
   D, C#, Kotlin, Swift, JavaScript and TypeScript. Preprocessing rules are
   reported as not applicable.
+- **Go has a garbage collector and goroutines.** Go frees heap memory by
+  itself. The set covers loops, goroutines and panics. It does not ask about
+  allocation lifetime.
+- **Kotlin and C# run on a managed runtime.** The sets cover loop bounds, the
+  not-null assertion, `async void`, locks and `GC.Collect`. They do not ask
+  about allocation lifetime.
+- **Haskell is lazy and uses layout.** The set asks about partial functions,
+  `fromJust`, `error` and the unsafe escapes. A token analyzer cannot prove
+  that a function is total.
+- **Cython adds C pointers to Python.** The set asks about C allocation, the
+  GIL boundary and reference counts. It cannot prove that every error path
+  decrements a reference.
 - **JSON and plain text accept any file.** No code rule applies to them. Plain
   text treats every word as an identifier and every punctuation mark as an
   operator.

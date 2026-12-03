@@ -71,14 +71,16 @@ const engine_metadata = [_]struct { name: []const u8, invocation: Invocation }{
     .{ .name = "zig", .invocation = .{ .rules = zig_rules } },
     .{ .name = "odin", .invocation = .{ .rules = odin_rules } },
     .{ .name = "d", .invocation = .{ .rules = c_like_rules } },
-    .{ .name = "csharp", .invocation = .{ .rules = c_like_rules } },
-    .{ .name = "kotlin", .invocation = .{ .rules = c_like_rules } },
+    .{ .name = "csharp", .invocation = .{ .rules = csharp_rules } },
+    .{ .name = "kotlin", .invocation = .{ .rules = kotlin_rules } },
     .{ .name = "swift", .invocation = .{ .rules = c_like_rules } },
     .{ .name = "ada", .invocation = .{ .rules = ada_rules } },
     .{ .name = "java", .invocation = .{ .rules = java_rules } },
     .{ .name = "python", .invocation = .{ .rules = python_rules } },
     .{ .name = "rust", .invocation = .{ .rules = rust_rules } },
     .{ .name = "go", .invocation = .{ .rules = go_rules } },
+    .{ .name = "haskell", .invocation = .{ .rules = haskell_rules } },
+    .{ .name = "cython", .invocation = .{ .rules = cython_rules } },
     .{ .name = "javascript", .invocation = .{ .rules = c_rules } },
     .{ .name = "typescript", .invocation = .{ .rules = c_rules } },
     .{ .name = "json", .invocation = .{ .rules = no_rules } },
@@ -1038,6 +1040,34 @@ const go_rules =
     "pe loop_bound: for {\n" ++
     "ps json loop_bound\n";
 
+const kotlin_rules =
+    "# Zibra default Kotlin review candidates (MCP built-in subset).\n" ++
+    "pe loop_bound: while ( [1 true] )\n" ++
+    "ps json loop_bound\n" ++
+    "pe not_null: ! !\n" ++
+    "ps json not_null\n";
+
+const csharp_rules =
+    "# Zibra default C# review candidates (MCP built-in subset).\n" ++
+    "pe loop_bound: while ( [1 true] )\n" ++
+    "ps json loop_bound\n" ++
+    "pe async_void: async void\n" ++
+    "ps json async_void\n";
+
+const haskell_rules =
+    "# Zibra default Haskell review candidates (MCP built-in subset).\n" ++
+    "pe partial: [head tail init last] (\n" ++
+    "ps json partial\n" ++
+    "pe unsafe: [unsafePerformIO unsafeCoerce]\n" ++
+    "ps json unsafe\n";
+
+const cython_rules =
+    "# Zibra default Cython review candidates (MCP built-in subset).\n" ++
+    "pe loop_bound: while ( [1 true] )\n" ++
+    "ps json loop_bound\n" ++
+    "pe allocation: [malloc calloc realloc free] (\n" ++
+    "ps json allocation\n";
+
 /// C-like loop bounds with no allocation rule: managed or optional-GC
 /// languages (D, C#, Kotlin, Swift) must not report static-allocation findings.
 const c_like_rules =
@@ -1065,7 +1095,7 @@ const no_rules =
     "# This language has no code rules; line width is checked outside the engine.\n";
 
 test "the registry names the supported languages exactly once" {
-    try std.testing.expectEqual(@as(usize, 18), languages().len);
+    try std.testing.expectEqual(@as(usize, 20), languages().len);
     // Aliases reach the registry's canonical spelling, so `cpp` still selects
     // the C++ token map after the descriptor took its language's own name.
     const cpp = language_by_name("cpp") orelse return error.MissingCpp;

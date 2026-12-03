@@ -120,17 +120,35 @@ fi
 rules=${C_BASE:-}
 if [ -z "$rules" ]; then
     engine_dir=$(dirname "$engine")
+    # The first candidate that carries the complete set wins, so a stale share
+    # directory left by an older build cannot shadow the source tree.
     for candidate in \
+        ./reference/rules \
+        ./share/zibra/upstream/rules \
         "$engine_dir/../share/zibra/upstream/rules" \
         "$engine_dir/../../share/zibra/upstream/rules" \
-        ./share/zibra/upstream/rules \
         ./reference/upstream/rules
     do
-        if [ -d "$candidate/tiger" ] || [ -d "$candidate/main" ]; then
+        if [ -f "$candidate/tiger/tiger_style_go.zibra" ] &&
+            [ -f "$candidate/main/tiger_zig.zibra" ]; then
             rules=$candidate
             break
         fi
     done
+    if [ -z "$rules" ]; then
+        for candidate in \
+            ./reference/rules \
+            ./share/zibra/upstream/rules \
+            "$engine_dir/../share/zibra/upstream/rules" \
+            "$engine_dir/../../share/zibra/upstream/rules" \
+            ./reference/upstream/rules
+        do
+            if [ -d "$candidate/tiger" ] || [ -d "$candidate/main" ]; then
+                rules=$candidate
+                break
+            fi
+        done
+    fi
 fi
 if [ -z "$rules" ]; then
     die "cannot find the rule library; set C_BASE to the upstream/rules directory"
@@ -174,6 +192,11 @@ rule_for() {
         *.java) echo "tiger/tiger_style_java.zibra" ;;
         *.py | *.pyi | *.pyw) echo "tiger/tiger_style_python.zibra" ;;
         *.rs) echo "tiger/tiger_style_rust.zibra" ;;
+        *.go) echo "tiger/tiger_style_go.zibra" ;;
+        *.kt | *.kts) echo "tiger/tiger_style_kotlin.zibra" ;;
+        *.cs) echo "tiger/tiger_style_csharp.zibra" ;;
+        *.hs | *.lhs) echo "tiger/tiger_style_haskell.zibra" ;;
+        *.pyx | *.pxd | *.pxi) echo "tiger/tiger_style_cython.zibra" ;;
         *.zig) echo "main/tiger_zig.zibra" ;;
         *) echo "" ;;
     esac
@@ -186,6 +209,11 @@ for rule in \
     tiger/tiger_style_java.zibra \
     tiger/tiger_style_python.zibra \
     tiger/tiger_style_rust.zibra \
+    tiger/tiger_style_go.zibra \
+    tiger/tiger_style_kotlin.zibra \
+    tiger/tiger_style_csharp.zibra \
+    tiger/tiger_style_haskell.zibra \
+    tiger/tiger_style_cython.zibra \
     main/tiger_zig.zibra
 do
     selected=

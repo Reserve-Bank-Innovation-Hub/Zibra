@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0
+# Tiger Style review candidates for Haskell, run without preprocessing (-n).
+# Specification: https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md
+# Scope: the totality and safety rules. Haskell is lazy and garbage collected,
+# so allocation-lifetime rules do not apply. Layout and laziness carry the
+# control flow, and the rules ask where a partial function or an unsafe escape
+# defeats the type system.
+# These patterns aid review; they do not prove full conformance. See TIGER_STYLE.md.
+
+requires 5.4
+
+pe Haskell_Partial: [head tail init last] @ident
+ps caption Haskell_Partial A partial function, handle the empty list case
+
+pe Haskell_FromJust: fromJust
+ps caption Haskell_FromJust fromJust throws on Nothing, match on the Maybe
+
+pe Haskell_Unsafe: [unsafePerformIO unsafeCoerce] 
+ps caption Haskell_Unsafe Review the reason for the unsafe escape and its invariant
+
+pe Haskell_Error: [error undefined] (
+ps caption Haskell_Error A partial definition, return a typed failure instead
+
+pe Haskell_List_Index: ! !
+ps caption Haskell_List_Index A list index is partial and linear, prefer a case on the shape
+
+ps list

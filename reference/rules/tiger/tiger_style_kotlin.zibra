@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0
+# Tiger Style review candidates for Kotlin, run without preprocessing (-n).
+# Specification: https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md
+# Scope: the null-safety and control-flow rules. Kotlin runs on the JVM and is
+# garbage collected, so allocation-lifetime rules do not apply. Nullability is
+# in the type system, so the rules ask where it is defeated.
+# These patterns aid review; they do not prove full conformance. See TIGER_STYLE.md.
+
+requires 5.4
+
+pe Kotlin_Not_Null: ! !
+ps caption Kotlin_Not_Null The not-null assertion defeats the type system, handle the null case
+
+pe Kotlin_Lateinit: lateinit var
+ps caption Kotlin_Lateinit Late initialization hides a required constructor argument
+
+pe Kotlin_Unbounded_While: while ( [1 true] )
+ps caption Kotlin_Unbounded_While Review the loop bound and the exhaustion behavior
+
+pe Kotlin_Thread_Sleep: Thread . sleep (
+ps caption Kotlin_Thread_Sleep Blocking sleep on a thread, prefer structured concurrency
+
+pe Kotlin_Global_State: companion object
+ps caption Kotlin_Global_State Review the mutable state a companion object keeps
+
+ps list
