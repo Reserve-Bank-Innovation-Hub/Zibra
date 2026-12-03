@@ -86,7 +86,7 @@ on 2026-12-03. The mapping is close, and it is not exact.
 | R7 | 7 | Exact on return values and parameter validation. The explicit discard forms are the starter's. |
 | R8 | 9 | Exact on one level of dereference and on function pointers. Power of 10 also forbids hiding a dereference in a macro or a typedef. Closures, lambdas and virtual dispatch are not in Power of 10. |
 | R9 | 10 | Exact on warnings at the most pedantic setting with zero warnings. The one static ELF, the vendored dependencies and the submodules are not in Power of 10. |
-| none | 8 | Power of 10 limits preprocessing to header files and simple macros. The starter table does not list this rule. |
+| none | 8 | Power of 10 limits preprocessing to header files and short macros. The starter table does not list this rule. |
 
 The C Tiger set has two preprocessor patterns. Zibra therefore covers part of
 Power of 10 rule 8, which the starter table does not list.
