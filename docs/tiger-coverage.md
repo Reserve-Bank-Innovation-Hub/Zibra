@@ -67,3 +67,26 @@ counts were noise. See
 `docs/evidence/soft-rule-checks-2026-11-29.md` §8.
 
 An empty report is not a conformance certificate.
+
+## The starter rules and NASA's Power of 10
+
+The starter rules also match the ten rules of Holzmann's Power of 10 (IEEE
+Computer, June 2006). Read from
+`https://en.wikipedia.org/wiki/The_Power_of_10:_Rules_for_Developing_Safety-Critical_Code`
+on 2026-12-03. The mapping is close, and it is not exact.
+
+| Starter | Power of 10 | Difference |
+|---|---|---|
+| R1 | 1 | Exact on `goto`, `setjmp`, `longjmp` and direct or indirect recursion. The acyclic call graph is an implication, not a rule. |
+| R2 | 2 | The starter allows an infinite event loop. Power of 10 has no such exception. The header-visible bound and the counter rules are the starter's. |
+| R3 | 3 | Exact. The `init` naming convention is the starter's. |
+| R4 | 4 | Power of 10 says one printed page, about 60 lines, one statement and one declaration for each line. The starter and TigerBeetle say 70 physical lines. |
+| R5 | 5 | Exact on the two-assertion average and the recovery action. Power of 10 also forbids an assertion that a tool can prove can never fail, which is the starter's tautology rule. |
+| R6 | 6 | Exact. The file-scope `static` rule is the starter's. |
+| R7 | 7 | Exact on return values and parameter validation. The explicit discard forms are the starter's. |
+| R8 | 9 | Exact on one level of dereference and on function pointers. Power of 10 also forbids hiding a dereference in a macro or a typedef. Closures, lambdas and virtual dispatch are not in Power of 10. |
+| R9 | 10 | Exact on warnings at the most pedantic setting with zero warnings. The one static ELF, the vendored dependencies and the submodules are not in Power of 10. |
+| none | 8 | Power of 10 limits preprocessing to header files and simple macros. The starter table omits this rule. |
+
+The C Tiger set has two preprocessor patterns. Zibra therefore covers part of
+Power of 10 rule 8, which the starter table does not list.
