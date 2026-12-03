@@ -3,6 +3,7 @@
 Use Zig `0.17.1`. All authored build, repair, audit and test tools
 are Zig. No original Cobra C is compiled into production application targets.
 Historical accepted source archives and artifact manifests remain intact.
+
 The current targets also incorporate the later signed-byte input/hash repairs. Their separate rebuild and validation records are in `docs/evidence/char-validation.md`.
 The current follow-up numeric repairs and their separate target rebuild results
 are tracked in `docs/evidence/numeric-validation.md`. Linux execution evidence does
@@ -118,15 +119,19 @@ zig-out\x86_64-windows-gnu\tests\zibra-windows-differential.exe
 With the compiler on Windows, `zig build test -Dtarget=x86_64-windows-gnu
 -p zig-out/x86_64-windows-gnu --release=safe -j1` builds and executes these tests.
 `windows-runtime-tests` only builds them. Tests find installed executables relative
-to their own location. Run from the Zibra directory so bundled fixtures/rules resolve.
+to their own location. Run from the Zibra directory so bundled fixtures and rules resolve.
+
 The native application suite checks all 27 tools, exact status/stdout/stderr, and
 successful token, regex, JSON, supplied-program, graph, identifier, function and
 taint cases. Its launcher checks and applies one permitted CPU to both programs
 and supplies identical `argv[0]`. Output is never normalized. Direct installed-name
-cases also exercise `zibra.exe` dispatch. Native runtime tests exercise persistent
-named semaphores, unlink/recreation, four threads, a second process, count errors,
-clocks, pipe rejection, actual console mode restoration, and 15 regex cases.
-The console test explicitly skips when no console is attached.
+cases also exercise `zibra.exe` dispatch.
+
+Native runtime tests exercise persistent named semaphores, unlink/recreation,
+four threads, a second process and count errors. They also exercise clocks, pipe
+rejection, actual console mode restoration and 15 regex cases. The console test
+explicitly skips when no console is attached.
+
 There are 88 exact application comparisons, including 36 fixed-clock executions
 of the actual `rand` CLI and four stdin/command sessions, plus two installed-name
 checks. Clock replacement exists only in the two test variants. Raw exit statuses
@@ -182,5 +187,7 @@ definitions. This is distinct from executing those imports. Wine 11.20 is instal
 but fails before application startup: `wineserver: bind: Operation not permitted`.
 The actual attempt is retained in `docs/evidence/platforms/windows-runtime-tests-wine.stderr`.
 Native Windows execution and application parity remain outstanding. No Windows
-test is reported as passing merely because it cross-links. External Cobra shell,
+test is reported as passing merely because it cross-links.
+
+External Cobra shell,
 preprocessor, graph and terminal commands still require their named programs.

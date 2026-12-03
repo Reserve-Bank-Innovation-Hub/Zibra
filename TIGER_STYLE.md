@@ -9,7 +9,7 @@ already conforms.
 
 - Keep functions within 70 physical lines and source lines within 100 columns.
   Use four spaces, `snake_case`, descriptive names, and `zig fmt`.
-- Use simple control flow. Replace recursion with explicit, bounded state.
+- Use direct control flow. Replace recursion with explicit, bounded state.
   Bound loops, queues, input sizes, and work for each iteration. State the bound and
   its exhaustion behavior. An arbitrary smaller input limit is a compatibility
   change, not an acceptable silent fix.
@@ -134,8 +134,8 @@ Example: `src/platform/platform_tests.zig` beside `src/platform/io/`,
 Language facts, command names, flag mappings and for each target differences are data
 in one table, read by every consumer. A new case is a row, never an `if` in three
 places.
-Example: `src/lang/registry.zig` (languages, extensions, advisories),
-`src/mcp/engine.zig`'s metadata row for each language.
+Example: `src/lang/registry.zig` (languages, extensions, advisories) and
+the metadata row for each language in `src/mcp/engine.zig`.
 
 **Adding a case must not require editing a dispatcher.**
 A new language, output format or transport is one data row plus its own module.
@@ -160,19 +160,24 @@ documented in the field or parameter that receives it.
 Example: `src/token/token.zig` (borrowed `text`/`class` documented for each field).
 
 **Every function validates its own inputs, even when its caller already did.**
-The first statements of a function assert its preconditions: pointer not null,
-index within range, slice length within its bound, enum value within its set,
-and the invariants of the type it receives. Redundancy with the caller is the
-point: a mistake made elsewhere in the tree must be caught at the boundary that
-would consume it, not blamed on a distant caller. Validate every interaction
-with an outside element the same way — bytes read from a file or the network, a
-pointer received from C, an argument parsed from `argv`, a value returned by an
-external process. Expected failure returns an error. Something that must never
-happen is an `assert`. An assertion is never deleted to reduce instruction
-count: measure its cost, record it, and keep the check.
-Example: `src/pattern/array_store.zig` `find_array` asserts `store.workers.len > 0`,
-`ix >= 0 and ix < Ncore`, `Cdepth != null`, `worker.arrays.len > 0` and the depth
-invariant, even though `worker_state` re-checks `ix`.
+The first statements of a function assert its preconditions. A pointer is not
+null, an index lies within range and a slice length lies within its bound. An
+enum value lies within its set, and the type invariants hold.
+
+Redundancy with the caller is the point. The boundary that would consume the
+mistake must catch it, not blame a distant caller.
+
+Validate every interaction with an outside element the same way. This covers
+bytes read from a file or the network, a pointer received from C and an argument
+parsed from `argv`. It also covers a value returned by an external process.
+Expected failure returns an error. Something that must never happen is an
+`assert`. An assertion is never deleted to reduce instruction count: measure its
+cost, record it and keep the check.
+
+Example: `src/pattern/array_store.zig` `find_array` asserts
+`store.workers.len > 0`, `ix >= 0 and ix < Ncore` and `Cdepth != null`. It also
+asserts `worker.arrays.len > 0` and the depth invariant, even though
+`worker_state` re-checks `ix`.
 
 **Process spawning and I/O are confined to named seams.**
 Exactly one file may start a process, one layer may touch the network. Everything
