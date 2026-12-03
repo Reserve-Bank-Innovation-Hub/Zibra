@@ -98,21 +98,26 @@ ps caption P10_Function_Pointer Rule 9 forbids function pointers
 pe P10_Loop_No_Comparison: for ( .* \; ^[< <= > >=] ^[< <= > >=] ^[< <= > >=]* \; .* )
 ps caption P10_Loop_No_Comparison Rule 2 loop condition must contain a comparison
 
-pe P10_Loop_No_Increment: for ( .* \; .* < .* \; ^[/\+ ++ +=]* )
-ps caption P10_Loop_No_Increment Rule 2 loop with an upper bound and no increment
+pe P10_Loop_No_Increment: for ( .* \; .* < .* \; )
+ps caption P10_Loop_No_Increment Rule 2 loop with an upper bound and an empty step
 
-pe P10_Loop_No_Decrement: for ( .* \; .* > .* \; ^[/-]* )
-ps caption P10_Loop_No_Decrement Rule 2 loop with a lower bound and no decrement
+pe P10_Loop_No_Decrement: for ( .* \; .* > .* \; )
+ps caption P10_Loop_No_Decrement Rule 2 loop with a lower bound and an empty step
 
 # Rule 6, the part a token pattern can see: a single letter identifier at file
 # scope, and a macro that hides one. The smallest-scope rule itself needs the
 # `zibra-scope_check` auxiliary checker.
-pe P10_Single_Letter_Global: @ident ^> @1 (!.curly && !.round && .len==1)
+# The identifier is followed by `;`, `=` or `,`, so a function name (followed by
+# `(`) is not reported, and the depth attributes limit the match to file scope.
+pe P10_Single_Letter_Global: @ident [\; = ,] @1 (.curly == 0 && .round == 0 && .len == 1)
 ps caption P10_Single_Letter_Global Rule 6 declares a single letter global
 
 # Rule 7, from p10_rule7a and p10_rule7b: a call whose result is dropped, and
-# a pointer parameter that the body dereferences before a check.
-pe P10_Unchecked_Return: ^void x:@ident ( .* ) { .* } ^[/= /> /<] :x ( .* ) ^[/= /> /<]
+# a pointer parameter that the body dereferences before a check. The dropped
+# call is recognized when it opens a block, the one position a token pattern
+# can name without guessing: a call after another statement, or inside an
+# expression, is not claimed.
+pe P10_Unchecked_Return: ^void x:@ident ( .* ) { .* } .* { :x ( .* ) ;
 ps caption P10_Unchecked_Return Rule 7 checks the return value of non-void functions
 
 pe P10_Unchecked_Parameter: @ident ( .* * x:@ident .* ) { ^:x* ^[/= /> /<] :x ^[/= /> /<] .* }

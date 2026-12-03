@@ -97,10 +97,12 @@ Power of 10 rule 8, which the starter table does not list.
 review set, not a proof.
 
 It reports `goto`, `setjmp` and `longjmp`, and direct recursion. It reports
-`while ( true )`, `for ( ; ; )`, and `for` loops with no comparison or no step.
+`while ( true )`, `for ( ; ; )`, and `for` loops with no comparison or an empty
+step.
 It reports allocation calls and function bodies of 60 or more lines. It reports
-missing, single and tautological assertions. It reports single letter globals,
-dropped return values and unchecked pointer parameters. It reports preprocessor
+missing, single and tautological assertions. It reports single letter file-scope identifiers,
+a dropped return value when the call opens a block, and unchecked pointer
+parameters. It reports preprocessor
 conditionals, `#pragma`, macros, `##`, dereference chains, `->` chains,
 typedef-hidden pointers and function pointers.
 
