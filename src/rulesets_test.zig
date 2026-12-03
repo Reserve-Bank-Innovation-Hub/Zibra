@@ -89,3 +89,34 @@ test "the hook script covers every extension of a shipped set" {
         }
     }
 }
+
+test "the Power of 10 set keeps its rules" {
+    const a = std.testing.allocator;
+    const file = try std.Io.Dir.cwd().openFile(std.testing.io, "reference/rules/p10/p10.zibra", .{});
+    defer file.close(std.testing.io);
+    var source: std.ArrayList(u8) = .empty;
+    defer source.deinit(a);
+    var chunk: [16 * 1024]u8 = undefined;
+    var reader = file.reader(std.testing.io, &.{});
+    var done = false;
+    while (!done) {
+        const length = try reader.interface.readSliceShort(&chunk);
+        assert(length <= chunk.len);
+        if (length == 0) {
+            done = true;
+        } else {
+            try source.appendSlice(a, chunk[0..length]);
+        }
+    }
+    const required = [_][]const u8{
+        "P10_Goto",            "P10_Setjmp",                  "P10_Recursion",
+        "P10_Unbounded_While", "P10_Unbounded_For",           "P10_Allocation",
+        "P10_Function_Length", "P10_No_Assertions",           "P10_Single_Assertion",
+        "P10_Tautology",       "P10_Conditional_Compilation", "P10_Pragma",
+        "P10_Macro",           "P10_Token_Paste",             "P10_Multiple_Deref",
+        "P10_Deref_Chain",     "P10_Function_Pointer",
+    };
+    for (required) |name| {
+        try std.testing.expect(std.mem.indexOf(u8, source.items, name) != null);
+    }
+}

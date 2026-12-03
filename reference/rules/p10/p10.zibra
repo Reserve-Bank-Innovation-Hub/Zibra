@@ -1,0 +1,95 @@
+# SPDX-License-Identifier: Apache-2.0
+# NASA/JPL Power of 10 review candidates for C and C++, run without
+# preprocessing (-n). Specification: Holzmann, "The Power of 10: Rules for
+# Developing Safety-Critical Code", IEEE Computer 39(6), June 2006.
+#
+# These patterns aid review. They do not prove a rule holds. A token pattern
+# sees tokens and brace depth, not a call graph, a loop bound, a scope or a
+# compiler warning. The limits are recorded next to the rules they limit.
+#
+#   C_BASE=reference/upstream/rules zig-out/bin/zibra -n -f p10/p10.zibra file.c
+#
+# Rule 1: simple control flow.
+pe P10_Goto: goto
+ps caption P10_Goto Rule 1 forbids goto
+
+pe P10_Setjmp: [setjmp longjmp] (
+ps caption P10_Setjmp Rule 1 forbids setjmp and longjmp
+
+# Direct calls only. Indirect and mutual recursion need a call graph.
+pe P10_Recursion: x:@ident ( .* ) { .* :x ( .* ) .* }
+ps caption P10_Recursion Rule 1 forbids direct or indirect recursion
+
+# Rule 2: every loop has a fixed upper bound that a tool can prove.
+# These two forms cannot have one. Provable bounds on other loops need a
+# static analysis, not a token pattern.
+pe P10_Unbounded_While: while ( [1 true] )
+ps caption P10_Unbounded_While Rule 2 requires a provable upper bound
+
+pe P10_Unbounded_For: for ( \; \; )
+ps caption P10_Unbounded_For Rule 2 requires a provable upper bound
+
+# Rule 3: no dynamic allocation after initialization. The pattern reports
+# every allocation site, because the token alone cannot say whether it runs
+# during initialization.
+pe P10_Allocation: [malloc calloc realloc free] (
+ps caption P10_Allocation Rule 3 allows allocation only at initialization
+
+# Rule 4: no function longer than one printed page, near 60 lines, with one
+# statement and one declaration for each line. The span counts physical lines,
+# so blank lines and comments are included. The one-line-per-statement half of
+# the rule is not token-expressible here.
+pe P10_Function_Length: @ident ( .* ) { .* } @6 (.range >= 60)
+ps caption P10_Function_Length Rule 4 limits a function to one printed page
+
+# Rule 5: at least two assertions per function on average. These rules count
+# assertion tokens. A tool that proves the assertion can never fail counts as
+# a violation, which the tautology rule reports.
+pe P10_No_Assertions: @ident ( .* ) { ^assert* }
+ps caption P10_No_Assertions Rule 5 wants two assertions for each function
+
+pe P10_Single_Assertion: @ident ( .* ) { ^assert* assert ^assert* }
+ps caption P10_Single_Assertion Rule 5 wants two assertions for each function
+
+pe P10_Tautology: assert ( [0 1 true false] )
+ps caption P10_Tautology Rule 5 rejects an assertion that can never fail
+
+# Rule 6: declare data at the smallest possible scope. Scope is not visible
+# in the token stream, so no pattern is claimed.
+#
+# Rule 7: check every non-void return value and validate every parameter.
+# A discarded result and a missing parameter check look like ordinary
+# statements to a token pattern, so no pattern is claimed.
+
+# Rule 8: limit the preprocessor to header inclusion and short macros.
+pe P10_Conditional_Compilation: [\#if \#ifdef \#ifndef \#elif \#else \#endif]
+ps caption P10_Conditional_Compilation Rule 8 keeps conditional compilation to a minimum
+
+pe P10_Pragma: \#pragma
+ps caption P10_Pragma Rule 8 limits the preprocessor, and a pragma is outside it
+
+pe P10_Macro: [\#define \#undef]
+ps caption P10_Macro Rule 8 limits macros to simple definitions
+
+# Token pasting is one form the rule forbids. A variable argument list is the
+# other, but `...` is three `.` tokens and `.` is a wildcard in this pattern
+# language, so a pattern cannot tell `...` from any other dot run. That half
+# of rule 8 is not claimed.
+pe P10_Token_Paste: \# \#
+ps caption P10_Token_Paste Rule 8 forbids token pasting
+
+# Rule 9: no more than one level of dereference, and no function pointers.
+pe P10_Multiple_Deref: * *
+ps caption P10_Multiple_Deref Rule 9 allows one level of dereference
+
+pe P10_Deref_Chain: -> @ident ->
+ps caption P10_Deref_Chain Rule 9 allows one level of dereference
+
+pe P10_Function_Pointer: ( * @ident ) (
+ps caption P10_Function_Pointer Rule 9 forbids function pointers
+
+# Rule 10: compile at the most pedantic warning level with zero warnings.
+# A pragma can hide a warning. The compiler check itself is outside the
+# token stream.
+
+ps list

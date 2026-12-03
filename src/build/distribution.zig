@@ -70,6 +70,12 @@ fn add_resources(b: *std.Build, step: *std.Build.Step) void {
         .install_dir = .prefix,
         .install_subdir = "share/zibra/hooks",
     }).step);
+    // The Power of 10 review set, selected with `-f p10/p10.zibra`.
+    step.dependOn(&b.addInstallDirectory(.{
+        .source_dir = b.path("reference/rules/p10"),
+        .install_dir = .prefix,
+        .install_subdir = "share/zibra/upstream/rules/p10",
+    }).step);
     // The per-language Tiger Style variants. `-f` picks one by extension, so
     // the installed rule library has to carry them beside `main/`.
     step.dependOn(&b.addInstallDirectory(.{

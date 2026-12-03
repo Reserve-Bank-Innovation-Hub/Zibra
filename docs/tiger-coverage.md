@@ -90,3 +90,16 @@ on 2026-12-03. The mapping is close, and it is not exact.
 
 The C Tiger set has two preprocessor patterns. Zibra therefore covers part of
 Power of 10 rule 8, which the starter table does not list.
+
+## The Power of 10 rule set
+
+`reference/rules/p10/p10.zibra` is the shipped set for the ten rules. It is a
+review set, not a proof. It reports `goto`, `setjmp`/`longjmp`, direct
+recursion, `while ( true )`, `for ( ; ; )`, allocation calls, function bodies
+of 60 or more lines, missing and single assertions, tautological assertions,
+`#if`/`#ifdef`/`#elif`/`#else`/`#endif`, `#pragma`, `#define`/`#undef`, `##`,
+dereference chains, `->` chains and function pointers.
+
+No pattern is claimed for indirect recursion and the call graph. The same
+holds for loop bound proofs, one statement for each line, scope, return-value
+checks, parameter validation, variable argument lists and compiler warnings.

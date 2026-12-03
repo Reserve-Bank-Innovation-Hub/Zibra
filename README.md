@@ -303,6 +303,27 @@ reference. A release that is listed but not checked stops the run with a clear
 message instead of a guessed table. [docs/keywords.md](docs/keywords.md) lists
 the verified releases, the recorded ones and their sources.
 
+### NASA's Power of 10
+
+`reference/rules/p10/p10.zibra` checks the ten rules of Holzmann's Power of 10
+against C and C++. It reports what tokens can decide:
+
+- Reports `goto`, `setjmp`, `longjmp` and direct recursion.
+- Reports the two unbounded loop forms, `while ( true )` and `for ( ; ; )`.
+- Reports allocation sites, function length, and assertion presence.
+- Reports preprocessor use, token pasting, dereference chains and function
+  pointers.
+
+```sh
+zibra -n -f p10/p10.zibra src/*.c
+```
+
+It does not claim what needs a call graph, a scope model or a compiler. That
+list covers indirect recursion, loop bound proofs, statement layout, scope,
+return-value checks and warnings. A finding is a review candidate, not a
+conformance result. [docs/tiger-coverage.md](docs/tiger-coverage.md) records
+the full mapping.
+
 ### Install the hook
 
 Have your agent read [integrations/hooks/AGENTS.md](integrations/hooks/AGENTS.md)
