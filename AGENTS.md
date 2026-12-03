@@ -31,3 +31,12 @@ change. Give the agent [integrations/hooks/AGENTS.md](integrations/hooks/AGENTS.
 and run `zibra_hook.sh --install` in each checkout. The hook picks the rule set
 from the file extension. It reports the findings and lets the commit pass, and
 `--strict` blocks a commit on a finding.
+
+## Language versions
+
+The tree requires Zig 0.17, and `build.zig` stops on another release with one
+message. A rule run may target an older language release with one selector
+string: `-L java17`, `-L python2.7`, `-L zig0.13`. A release whose keyword
+table is not checked against the official reference stops the run. Add the
+table and its source to `src/lang/keyword_versions.zig` and
+`docs/keywords.md` before you mark a release verified.

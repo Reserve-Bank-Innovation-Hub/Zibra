@@ -104,11 +104,21 @@ const value_options = [_][]const u8{
 /// syntax here instead of forwarding a flag the engine does not have.
 var selected_language: ?*const @import("src/lang/language.zig").Language = null;
 
+/// The keyword table of the release named by `-L java17` and its siblings.
+/// Null keeps the descriptor's table.
+var selected_keywords: ?[]const @import("src/lang/language.zig").Keyword = null;
+
 /// The lexer's profile: the engine token map by default, the chosen
 /// descriptor when `-L` named a language without one. The default path is the
 /// C behaviour, so a run without `-L` tokenizes exactly as before.
 fn profile_for_run() @import("zibra_profile").Profile {
     if (selected_language) |language| {
+        if (selected_keywords) |keywords| {
+            // A version selector replaces the keyword table, not the syntax.
+            var versioned = language.*;
+            versioned.keywords = keywords;
+            return @import("src/lang/engine_map.zig").descriptor_profile(&versioned);
+        }
         return @import("src/lang/engine_map.zig").descriptor_profile(language);
     }
     return @import("src/lang/engine_map.zig").engine_profile();
@@ -157,6 +167,30 @@ fn rewriteLanguage(
     return out.items;
 }
 
+/// Resolves a `-L` value: a release selector (`java17`) sets the versioned
+/// keyword table, and a bare language keeps the descriptor. A release without
+/// a verified table stops the run: the alternative is a guessed table.
+fn resolveName(io: std.Io, name: []const u8) *const @import("src/lang/language.zig").Language {
+    assert(name.len > 0);
+    assert(name.len <= std.fs.max_path_bytes);
+    switch (@import("src/lang/selectors.zig").parse(name)) {
+        .none => return advisory.lookup(name) orelse usageLanguage(io, name),
+        .verified => |selection| {
+            selected_keywords = selection.keywords;
+            return selection.language;
+        },
+        .unverified => |unverified| {
+            // The run is refused, so the diagnostic is the whole result.
+            std.debug.print(
+                "error: -L {s}: release {s}{s} has no verified keyword table; " ++
+                    "see docs/keywords.md\n",
+                .{ name, unverified.language.name, unverified.release },
+            );
+            std.process.exit(2);
+        },
+    }
+}
+
 /// The language named by a leading `-L` option, or null when there is none.
 /// Only the leading option region is scanned, exactly where Cobra parses
 /// options; a later `-L` is a file name and is left alone.
@@ -176,14 +210,10 @@ fn selectedLanguage(io: std.Io, args: []const []const u8) !?Selected {
         if (!std.mem.startsWith(u8, argument, "-")) break;
         if (std.mem.eql(u8, argument, "-L")) {
             if (index + 1 == args.len) usageLanguage(io, null);
-            const name = args[index + 1];
-            const language = advisory.lookup(name) orelse usageLanguage(io, name);
-            return .{ .language = language, .at = index, .width = 2 };
+            return .{ .language = resolveName(io, args[index + 1]), .at = index, .width = 2 };
         }
         if (std.mem.startsWith(u8, argument, "-L")) {
-            const name = argument[2..];
-            const language = advisory.lookup(name) orelse usageLanguage(io, name);
-            return .{ .language = language, .at = index, .width = 1 };
+            return .{ .language = resolveName(io, argument[2..]), .at = index, .width = 1 };
         }
         if (takesValue(argument)) index += 1;
     }

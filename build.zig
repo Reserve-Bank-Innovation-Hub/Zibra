@@ -2,9 +2,16 @@
 
 const std = @import("std");
 const assert = std.debug.assert;
+const builtin = @import("builtin");
 
 pub fn build(b: *std.Build) void {
     assert(b.graph.zig_exe.len > 0);
+    // The tree targets Zig 0.17 only. The translated engine, the build logic
+    // and every front end use the 0.17 standard-library API, so another
+    // compiler must stop here with one message, not a page of type errors.
+    if (builtin.zig_version.major != 0 or builtin.zig_version.minor != 17) {
+        @panic("Zibra requires Zig 0.17 (the pinned toolchain is 0.17.1)");
+    }
     const target = b.standardTargetOptions(.{ .default_target = .{
         .cpu_arch = .x86_64,
         .os_tag = .linux,

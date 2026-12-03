@@ -1,0 +1,69 @@
+# Tiger Style coverage of the shipped rule sets
+
+This records which rules of the starter `RULES.md` appear in the original
+TigerBeetle document, and which of them the shipped Zibra rule sets check. The
+upstream document was read from
+`https://raw.githubusercontent.com/tigerbeetle/tigerbeetle/main/docs/TIGER_STYLE.md`
+on 2026-12-03. Line numbers below refer to that copy.
+
+The starter `RULES.md` is not in this repository. Its R1 to R9 are a stricter
+derived set. Several rules carry upstream wording, and several do not.
+
+## Where each rule comes from
+
+| Rule | In the upstream document | Status |
+|---|---|---|
+| R1 control flow | Partly. Line 90 says do not use recursion. `goto`, `setjmp`, `longjmp`, exceptions and the acyclic call graph are absent. | Recursion is upstream. The rest is the starter's addition. |
+| R2 loop bounds | Partly. Line 97 requires a fixed upper bound, and line 100 allows an asserted event loop. The header-visible bound and the counter rules are absent. | Bound is upstream. The specifics are the starter's. |
+| R3 allocation | Yes. Lines 151 to 152 require static allocation at startup. The `init` naming convention is absent. | Upstream. |
+| R4 70 lines | Partly. Lines 162 to 163 set 70 physical lines for each function. `clang-format` and one statement for each line are absent. | Length is upstream. The measurement details are the starter's. |
+| R5 assertions | Yes. Lines 104 to 142 set the two-assertions average. Line 120 permits a blatantly true assertion as documentation. | Density is upstream. The tautology exclusion is the starter's. |
+| R6 scope | Yes. Line 158 asks for the smallest scope. The `static` file-scope rule is absent. | Scope is upstream. The global rule is the starter's. |
+| R7 return values | Partly. Line 109 asks to assert arguments and return values. The use-or-discard rule is absent. | Asserting is upstream. The rest is the starter's. |
+| R8 pointers | No. The two pointer lines (381, 383) describe in-place initialization. | The starter's addition. |
+| R9 one static ELF | Partly. Line 177 requires all warnings at the strictest setting. Static linking, vendoring and submodules are absent. | Warnings are upstream. The rest is the starter's. |
+
+## What the shipped Tiger sets check
+
+`main/tiger_style.zibra`, the language-neutral set:
+
+| Pattern | Checks |
+|---|---|
+| `Tiger_Recursion` | A direct call to the function's own name inside its body. |
+| `Tiger_Function_Length` | A brace-delimited body spanning 70 or more physical lines. |
+| `Tiger_No_Assertions` | A body with no token that starts with `assert`. |
+| `Tiger_Single_Assertion` | A body with exactly one such token. |
+| `Tiger_Unbounded_While` | `while ( true )` and `while ( 1 )`. |
+| `Tiger_Compound_Condition` | An `if` condition that contains `&&` or `||`. |
+| `Tiger_Allocation` | A call to `malloc`, `calloc`, `realloc` or `free`. |
+
+`tiger/tiger_style_c.zibra` adds `Tiger_Goto`, `Tiger_Unbounded_For` for
+`for ( ; ; )`, and the two preprocessor rules. `main/tiger_zig.zibra` checks the
+unbounded while forms, allocation calls, `page_allocator`, `catch unreachable`
+and `catch { }`.
+
+## What no Tiger set checks
+
+- R1: `goto` outside C and C++, `setjmp`, `longjmp`, exceptions as control
+  flow, indirect and mutual recursion, and the acyclic call graph.
+- R2: a bound that is visible in the header, the counter rules, do-while
+  loops, `while let`, iterator bounds, and a counter modified in the body.
+- R3: whether the allocation is inside an initialization routine, VLAs,
+  `alloca`, C++ `new` and `delete`.
+- R4: the clang-formatted measurement, one statement for each line, and languages
+  without brace-delimited bodies.
+- R5: the assertion average, tautological assertions, side-effect-free
+  assertions, the recovery action, and assertion wrappers with another name.
+- R6: the smallest scope rule in every form.
+- R7: the use-or-discard rule for return values and parameter validation
+  before first use.
+- R8: pointer depth, pointer hiding, function pointers, closures, lambdas and
+  virtual dispatch.
+- R9: the ELF, static linking, vendoring, submodules and compiler warnings.
+
+The Zig set also omits recursion, function length and assertions on purpose.
+The C-shaped patterns misread Zig's return type, and the measured candidate
+counts were noise. See
+`docs/evidence/soft-rule-checks-2026-11-29.md` §8.
+
+An empty report is not a conformance certificate.

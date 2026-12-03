@@ -276,6 +276,30 @@ port for the web UI.
 The `Container` workflow publishes the images. The tags are `latest` for
 `main`, the release version for a `v*` tag, and `sha-<commit>` for every build.
 
+### Target a language version
+
+Zibra targets Zig 0.17. The build stops with one message on any other Zig
+release. The analyzer also reads older releases of a language when the selector
+names one release as one string:
+
+```sh
+zibra -L java17 -n -tok src/Main.java       # Java 17 keywords
+zibra -L java@17 -n -tok src/Main.java      # the same selector
+zibra -L python2.7 -n -tok old.py           # Python 2.7 keywords
+zibra -L zig0.13 -n -tok old.zig            # Zig 0.13 keywords
+zibra -L zig0.17 -n -tok new.zig            # Zig 0.17 keywords
+```
+
+The version is part of the selector, so `zig0.17` is one name for one keyword
+list. Keyword lists repeat across releases on purpose: a release can add or
+drop a word, and each release keeps its own table. `-L zig0.13` reads `async`
+as a keyword, and `-L zig0.17` reads it as an identifier.
+
+A release is available only when its table was checked against the official
+reference. A release that is listed but not checked stops the run with a clear
+message instead of a guessed table. [docs/keywords.md](docs/keywords.md) lists
+the verified releases, the recorded ones and their sources.
+
 ### Install the hook
 
 Have your agent read [integrations/hooks/AGENTS.md](integrations/hooks/AGENTS.md)

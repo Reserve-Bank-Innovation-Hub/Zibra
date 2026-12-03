@@ -12,6 +12,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const rulesets = @import("driver/rulesets.zig");
 const registry = @import("lang/registry.zig");
+const selectors = @import("lang/selectors.zig");
 
 test "the table covers every language the registry declares" {
     assert(registry.all.len > 0);
@@ -38,6 +39,12 @@ test "the table covers every language the registry declares" {
             try std.fmt.bufPrint(&buffer, "tiger/{s}.zibra", .{named});
         try std.testing.expectEqualStrings(expected, found.?.rule);
     }
+}
+
+test "selectors parse the documented releases" {
+    try std.testing.expect(selectors.parse("java17") == .verified);
+    try std.testing.expect(selectors.parse("rust2024") == .unverified);
+    try std.testing.expect(selectors.parse("java") == .none);
 }
 
 test "the hook script covers every extension of a shipped set" {
