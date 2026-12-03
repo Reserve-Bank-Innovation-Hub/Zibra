@@ -92,4 +92,47 @@ ps caption P10_Function_Pointer Rule 9 forbids function pointers
 # A pragma can hide a warning. The compiler check itself is outside the
 # token stream.
 
+# Rule 2, the half Cobra checked and this set did not: a for loop with no
+# comparison in its condition, or with a comparison but no step. These are the
+# original Cobra p10 patterns (p10_rule2a to p10_rule2c).
+pe P10_Loop_No_Comparison: for ( .* \; ^[< <= > >=] ^[< <= > >=] ^[< <= > >=]* \; .* )
+ps caption P10_Loop_No_Comparison Rule 2 loop condition must contain a comparison
+
+pe P10_Loop_No_Increment: for ( .* \; .* < .* \; ^[/\+ ++ +=]* )
+ps caption P10_Loop_No_Increment Rule 2 loop with an upper bound and no increment
+
+pe P10_Loop_No_Decrement: for ( .* \; .* > .* \; ^[/-]* )
+ps caption P10_Loop_No_Decrement Rule 2 loop with a lower bound and no decrement
+
+# Rule 6, the part a token pattern can see: a single letter identifier at file
+# scope, and a macro that hides one. The smallest-scope rule itself needs the
+# `zibra-scope_check` auxiliary checker.
+pe P10_Single_Letter_Global: @ident ^> @1 (!.curly && !.round && .len==1)
+ps caption P10_Single_Letter_Global Rule 6 declares a single letter global
+
+# Rule 7, from p10_rule7a and p10_rule7b: a call whose result is dropped, and
+# a pointer parameter that the body dereferences before a check.
+pe P10_Unchecked_Return: ^void x:@ident ( .* ) { .* } ^[/= /> /<] :x ( .* ) ^[/= /> /<]
+ps caption P10_Unchecked_Return Rule 7 checks the return value of non-void functions
+
+pe P10_Unchecked_Parameter: @ident ( .* * x:@ident .* ) { ^:x* ^[/= /> /<] :x ^[/= /> /<] .* }
+ps caption P10_Unchecked_Parameter Rule 7 validates a pointer parameter before use
+
+# Rule 9, the forms p10_rule9a to p10_rule9e checked and this set did not: a
+# typedef that hides a pointer, and chains of three dereferences.
+pe P10_Typedef_Pointer: typedef ^/_ptr ^\;* * ^\;* \;
+ps caption P10_Typedef_Pointer Rule 9 forbids a typedef that hides a pointer
+
+pe P10_Triple_Deref: * * * @ident
+ps caption P10_Triple_Deref Rule 9 allows no more than two levels of dereference
+
+pe P10_Deref_Triple_Arrow: @ident -> @ident -> @ident ->
+ps caption P10_Deref_Triple_Arrow Rule 9 allows no more than two levels of dereference
+
+pe P10_Deref_Ptr_Triple: * * @ident ->
+ps caption P10_Deref_Ptr_Triple Rule 9 allows no more than two levels of dereference
+
+pe P10_Deref_Arrow_Star: * @ident -> @ident ->
+ps caption P10_Deref_Arrow_Star Rule 9 allows no more than two levels of dereference
+
 ps list

@@ -309,10 +309,12 @@ the verified releases, the recorded ones and their sources.
 against C and C++. It reports what tokens can decide:
 
 - Reports `goto`, `setjmp`, `longjmp` and direct recursion.
-- Reports the two unbounded loop forms, `while ( true )` and `for ( ; ; )`.
+- Reports unbounded loops, and `for` loops with no comparison or no step.
 - Reports allocation sites, function length, and assertion presence.
 - Reports preprocessor use, token pasting, dereference chains and function
   pointers.
+- Reports single letter globals, dropped return values, unchecked pointer
+  parameters, typedef-hidden pointers and three-level dereference chains.
 
 ```sh
 zibra -n -f p10/p10.zibra src/*.c

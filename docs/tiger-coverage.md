@@ -94,11 +94,20 @@ Power of 10 rule 8, which the starter table does not list.
 ## The Power of 10 rule set
 
 `reference/rules/p10/p10.zibra` is the shipped set for the ten rules. It is a
-review set, not a proof. It reports `goto`, `setjmp`/`longjmp`, direct
-recursion, `while ( true )`, `for ( ; ; )`, allocation calls, function bodies
-of 60 or more lines, missing and single assertions, tautological assertions,
-`#if`/`#ifdef`/`#elif`/`#else`/`#endif`, `#pragma`, `#define`/`#undef`, `##`,
-dereference chains, `->` chains and function pointers.
+review set, not a proof.
+
+It reports `goto`, `setjmp` and `longjmp`, and direct recursion. It reports
+`while ( true )`, `for ( ; ; )`, and `for` loops with no comparison or no step.
+It reports allocation calls and function bodies of 60 or more lines. It reports
+missing, single and tautological assertions. It reports single letter globals,
+dropped return values and unchecked pointer parameters. It reports preprocessor
+conditionals, `#pragma`, macros, `##`, dereference chains, `->` chains,
+typedef-hidden pointers and function pointers.
+
+Cobra's own P10 set went further in two places. It measured assertions as 2
+percent of statements, not a count for each function. It also invoked
+`scope_check` for rule 6, where this set has the single letter global pattern
+only.
 
 No pattern is claimed for indirect recursion and the call graph. The same
 holds for loop bound proofs, one statement for each line, scope, return-value
