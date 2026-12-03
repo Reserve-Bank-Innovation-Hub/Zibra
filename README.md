@@ -293,7 +293,10 @@ zibra -L zig0.17 -n -tok new.zig            # Zig 0.17 keywords
 The version is part of the selector, so `zig0.17` is one name for one keyword
 list. Keyword lists repeat across releases on purpose: a release can add or
 drop a word, and each release keeps its own table. `-L zig0.13` reads `async`
-as a keyword, and `-L zig0.17` reads it as an identifier.
+as a keyword, and `-L zig0.17` reads it as an identifier. A selector also
+replaces the table for a language that has an engine token map, so
+`-L python2.7` reads `print` as a keyword and `-L python3.14` does not. The
+descriptor still supplies the syntax.
 
 A release is available only when its table was checked against the official
 reference. A release that is listed but not checked stops the run with a clear

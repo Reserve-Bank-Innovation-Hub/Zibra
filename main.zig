@@ -146,7 +146,12 @@ fn rewriteLanguage(
     const wanted: std.ArrayList([]const u8) = .empty;
     var out = wanted;
     try out.append(arena, args[0]);
-    if (flag) |value| try out.append(arena, value);
+    // A version selector carries the whole syntax profile, keywords included.
+    // Forwarding the engine flag as well would let the engine's own map put
+    // the descriptor's keyword table back.
+    if (selected_keywords == null) {
+        if (flag) |value| try out.append(arena, value);
+    }
     if (!hasRuleOption(args)) {
         if (registry.tigerStyleRuleset(language)) |ruleset| {
             const path = try std.fmt.allocPrint(arena, "reference/rules/tiger/{s}.zibra", .{ruleset});
@@ -177,6 +182,10 @@ fn resolveName(io: std.Io, name: []const u8) *const @import("src/lang/language.z
         .none => return advisory.lookup(name) orelse usageLanguage(io, name),
         .verified => |selection| {
             selected_keywords = selection.keywords;
+            // The release profile is derived from the descriptor, so the
+            // descriptor must be the active language even when it also has an
+            // engine token map.
+            selected_language = selection.language;
             return selection.language;
         },
         .unverified => |unverified| {
