@@ -184,30 +184,114 @@ pub const all = [_]History{
     .{
         .language = "c",
         .releases = &.{
-            .{ .name = "89", .year = 1989, .source = "https://www.iso.org/standard/29237.html", .status = .recorded },
-            .{ .name = "99", .year = 1999, .source = "https://www.iso.org/standard/29237.html", .status = .recorded },
-            .{ .name = "11", .year = 2011, .source = "https://www.iso.org/standard/57853.html", .status = .recorded },
-            .{ .name = "17", .year = 2017, .source = "https://www.iso.org/standard/67508.html", .status = .recorded },
-            .{ .name = "23", .year = 2023, .source = "https://www.iso.org/standard/82075.html", .status = .recorded },
+            .{
+                .name = "89",
+                .year = 1989,
+                .source = "https://en.cppreference.com/w/c/keyword",
+                .status = .verified,
+                .keywords = &c_1,
+            },
+            .{
+                .name = "99",
+                .year = 1999,
+                .source = "https://en.cppreference.com/w/c/keyword",
+                .status = .verified,
+                .keywords = &c_2,
+            },
+            .{
+                .name = "11",
+                .year = 2011,
+                .source = "https://en.cppreference.com/w/c/keyword",
+                .status = .verified,
+                .keywords = &c_3,
+            },
+            .{
+                .name = "17",
+                .year = 2017,
+                .source = "https://en.cppreference.com/w/c/keyword",
+                .status = .verified,
+                .keywords = &c_4,
+            },
+            .{
+                .name = "23",
+                .year = 2023,
+                .source = "https://en.cppreference.com/w/c/keyword",
+                .status = .verified,
+                .keywords = &c_5,
+            },
         },
     },
     .{
         .language = "c++",
         .releases = &.{
-            .{ .name = "98", .year = 1998, .source = "https://www.iso.org/standard/25845.html", .status = .recorded },
-            .{ .name = "11", .year = 2011, .source = "https://www.iso.org/standard/50372.html", .status = .recorded },
-            .{ .name = "14", .year = 2014, .source = "https://www.iso.org/standard/64029.html", .status = .recorded },
-            .{ .name = "17", .year = 2017, .source = "https://www.iso.org/standard/68564.html", .status = .recorded },
-            .{ .name = "20", .year = 2020, .source = "https://www.iso.org/standard/79358.html", .status = .recorded },
+            .{
+                .name = "98",
+                .year = 1998,
+                .source = "https://en.cppreference.com/w/cpp/keyword",
+                .status = .verified,
+                .keywords = &cpp_1,
+            },
+            .{
+                .name = "11",
+                .year = 2011,
+                .source = "https://en.cppreference.com/w/cpp/keyword",
+                .status = .verified,
+                .keywords = &cpp_2,
+            },
+            .{
+                .name = "14",
+                .year = 2014,
+                .source = "https://en.cppreference.com/w/cpp/keyword",
+                .status = .verified,
+                .keywords = &cpp_3,
+            },
+            .{
+                .name = "17",
+                .year = 2017,
+                .source = "https://en.cppreference.com/w/cpp/keyword",
+                .status = .verified,
+                .keywords = &cpp_4,
+            },
+            .{
+                .name = "20",
+                .year = 2020,
+                .source = "https://en.cppreference.com/w/cpp/keyword",
+                .status = .verified,
+                .keywords = &cpp_5,
+            },
         },
     },
     .{
         .language = "rust",
         .releases = &.{
-            .{ .name = "2015", .year = 2015, .source = "https://doc.rust-lang.org/edition-guide/rust-2015/", .status = .recorded },
-            .{ .name = "2018", .year = 2018, .source = "https://doc.rust-lang.org/edition-guide/rust-2018/", .status = .recorded },
-            .{ .name = "2021", .year = 2021, .source = "https://doc.rust-lang.org/edition-guide/rust-2021/", .status = .recorded },
-            .{ .name = "2024", .year = 2024, .source = "https://doc.rust-lang.org/edition-guide/rust-2024/", .status = .recorded },
+            .{
+                .name = "2015",
+                .year = 2015,
+                .source = "https://doc.rust-lang.org/reference/keywords.html",
+                .status = .verified,
+                .keywords = &rust_1,
+            },
+            .{
+                .name = "2018",
+                .year = 2018,
+                .source = "https://doc.rust-lang.org/reference/keywords.html",
+                .status = .verified,
+                .keywords = &rust_2,
+            },
+            .{
+                .name = "2021",
+                .year = 2021,
+                .source = "https://doc.rust-lang.org/reference/keywords.html",
+                .status = .verified,
+                .keywords = &rust_3,
+            },
+            .{
+                .name = "2024",
+                .year = 2024,
+                .source = "https://doc.rust-lang.org/reference/keywords.html",
+                .status = .verified,
+                .keywords = &rust_4,
+            },
         },
     },
     .{
@@ -479,8 +563,11 @@ test "selectors resolve the documented releases" {
     try std.testing.expect(table("python", "2.7") != null);
     try std.testing.expect(table("python", "2.6") == null);
     try std.testing.expect(table("go", "1.21") != null);
-    try std.testing.expect(table("rust", "2024") == null);
-    try std.testing.expect(recordedOnly("rust", "2024"));
+    try std.testing.expect(table("rust", "2024") != null);
+    try std.testing.expect(table("c", "99") != null);
+    try std.testing.expect(table("c++", "20") != null);
+    try std.testing.expect(table("kotlin", "2.0") == null);
+    try std.testing.expect(recordedOnly("kotlin", "2.0"));
     try std.testing.expect(!recordedOnly("go", "1.21"));
 }
 
@@ -513,4 +600,195 @@ const zig_015 = [_]Keyword{
     k("suspend"),   k("switch"),   k("test"),        k("threadlocal"),
     k("try"),       k("union"),    k("unreachable"), k("var"),
     k("volatile"),  k("while"),
+};
+
+const c_1 = [_]Keyword{
+    k("auto"),     k("break"),  k("case"),    k("char"),   k("const"),    k("continue"),
+    k("default"),  k("do"),     k("double"),  k("else"),   k("enum"),     k("extern"),
+    k("float"),    k("for"),    k("goto"),    k("if"),     k("int"),      k("long"),
+    k("register"), k("return"), k("short"),   k("signed"), k("sizeof"),   k("static"),
+    k("struct"),   k("switch"), k("typedef"), k("union"),  k("unsigned"), k("void"),
+    k("volatile"), k("while"),
+};
+
+const c_2 = [_]Keyword{
+    k("auto"),       k("break"),  k("case"),    k("char"),     k("const"),    k("continue"),
+    k("default"),    k("do"),     k("double"),  k("else"),     k("enum"),     k("extern"),
+    k("float"),      k("for"),    k("goto"),    k("if"),       k("int"),      k("long"),
+    k("register"),   k("return"), k("short"),   k("signed"),   k("sizeof"),   k("static"),
+    k("struct"),     k("switch"), k("typedef"), k("union"),    k("unsigned"), k("void"),
+    k("volatile"),   k("while"),  k("inline"),  k("restrict"), k("_Bool"),    k("_Complex"),
+    k("_Imaginary"),
+};
+
+const c_3 = [_]Keyword{
+    k("auto"),           k("break"),         k("case"),     k("char"),     k("const"),    k("continue"),
+    k("default"),        k("do"),            k("double"),   k("else"),     k("enum"),     k("extern"),
+    k("float"),          k("for"),           k("goto"),     k("if"),       k("int"),      k("long"),
+    k("register"),       k("return"),        k("short"),    k("signed"),   k("sizeof"),   k("static"),
+    k("struct"),         k("switch"),        k("typedef"),  k("union"),    k("unsigned"), k("void"),
+    k("volatile"),       k("while"),         k("inline"),   k("restrict"), k("_Bool"),    k("_Complex"),
+    k("_Imaginary"),     k("_Alignas"),      k("_Alignof"), k("_Atomic"),  k("_Generic"), k("_Noreturn"),
+    k("_Static_assert"), k("_Thread_local"),
+};
+
+const c_4 = [_]Keyword{
+    k("auto"),           k("break"),         k("case"),     k("char"),     k("const"),    k("continue"),
+    k("default"),        k("do"),            k("double"),   k("else"),     k("enum"),     k("extern"),
+    k("float"),          k("for"),           k("goto"),     k("if"),       k("int"),      k("long"),
+    k("register"),       k("return"),        k("short"),    k("signed"),   k("sizeof"),   k("static"),
+    k("struct"),         k("switch"),        k("typedef"),  k("union"),    k("unsigned"), k("void"),
+    k("volatile"),       k("while"),         k("inline"),   k("restrict"), k("_Bool"),    k("_Complex"),
+    k("_Imaginary"),     k("_Alignas"),      k("_Alignof"), k("_Atomic"),  k("_Generic"), k("_Noreturn"),
+    k("_Static_assert"), k("_Thread_local"),
+};
+
+const c_5 = [_]Keyword{
+    k("auto"),           k("break"),         k("case"),          k("char"),         k("const"),    k("continue"),
+    k("default"),        k("do"),            k("double"),        k("else"),         k("enum"),     k("extern"),
+    k("float"),          k("for"),           k("goto"),          k("if"),           k("int"),      k("long"),
+    k("register"),       k("return"),        k("short"),         k("signed"),       k("sizeof"),   k("static"),
+    k("struct"),         k("switch"),        k("typedef"),       k("union"),        k("unsigned"), k("void"),
+    k("volatile"),       k("while"),         k("inline"),        k("restrict"),     k("_Bool"),    k("_Complex"),
+    k("_Imaginary"),     k("_Alignas"),      k("_Alignof"),      k("_Atomic"),      k("_Generic"), k("_Noreturn"),
+    k("_Static_assert"), k("_Thread_local"), k("alignas"),       k("alignof"),      k("bool"),     k("constexpr"),
+    k("false"),          k("nullptr"),       k("static_assert"), k("thread_local"), k("true"),     k("typeof"),
+    k("typeof_unqual"),  k("_BitInt"),
+};
+
+const cpp_1 = [_]Keyword{
+    k("asm"),      k("auto"),      k("bool"),             k("break"),        k("case"),     k("catch"),
+    k("char"),     k("class"),     k("const"),            k("const_cast"),   k("continue"), k("default"),
+    k("delete"),   k("do"),        k("double"),           k("dynamic_cast"), k("else"),     k("enum"),
+    k("explicit"), k("export"),    k("extern"),           k("false"),        k("float"),    k("for"),
+    k("friend"),   k("goto"),      k("if"),               k("inline"),       k("int"),      k("long"),
+    k("mutable"),  k("namespace"), k("new"),              k("operator"),     k("private"),  k("protected"),
+    k("public"),   k("register"),  k("reinterpret_cast"), k("return"),       k("short"),    k("signed"),
+    k("sizeof"),   k("static"),    k("static_cast"),      k("struct"),       k("switch"),   k("template"),
+    k("this"),     k("throw"),     k("true"),             k("try"),          k("typedef"),  k("typeid"),
+    k("typename"), k("union"),     k("unsigned"),         k("using"),        k("virtual"),  k("void"),
+    k("volatile"), k("wchar_t"),   k("while"),
+};
+
+const cpp_2 = [_]Keyword{
+    k("asm"),          k("auto"),      k("bool"),             k("break"),        k("case"),     k("catch"),
+    k("char"),         k("class"),     k("const"),            k("const_cast"),   k("continue"), k("default"),
+    k("delete"),       k("do"),        k("double"),           k("dynamic_cast"), k("else"),     k("enum"),
+    k("explicit"),     k("export"),    k("extern"),           k("false"),        k("float"),    k("for"),
+    k("friend"),       k("goto"),      k("if"),               k("inline"),       k("int"),      k("long"),
+    k("mutable"),      k("namespace"), k("new"),              k("operator"),     k("private"),  k("protected"),
+    k("public"),       k("register"),  k("reinterpret_cast"), k("return"),       k("short"),    k("signed"),
+    k("sizeof"),       k("static"),    k("static_cast"),      k("struct"),       k("switch"),   k("template"),
+    k("this"),         k("throw"),     k("true"),             k("try"),          k("typedef"),  k("typeid"),
+    k("typename"),     k("union"),     k("unsigned"),         k("using"),        k("virtual"),  k("void"),
+    k("volatile"),     k("wchar_t"),   k("while"),            k("alignas"),      k("alignof"),  k("char16_t"),
+    k("char32_t"),     k("constexpr"), k("decltype"),         k("noexcept"),     k("nullptr"),  k("static_assert"),
+    k("thread_local"),
+};
+
+const cpp_3 = [_]Keyword{
+    k("asm"),          k("auto"),      k("bool"),             k("break"),        k("case"),     k("catch"),
+    k("char"),         k("class"),     k("const"),            k("const_cast"),   k("continue"), k("default"),
+    k("delete"),       k("do"),        k("double"),           k("dynamic_cast"), k("else"),     k("enum"),
+    k("explicit"),     k("export"),    k("extern"),           k("false"),        k("float"),    k("for"),
+    k("friend"),       k("goto"),      k("if"),               k("inline"),       k("int"),      k("long"),
+    k("mutable"),      k("namespace"), k("new"),              k("operator"),     k("private"),  k("protected"),
+    k("public"),       k("register"),  k("reinterpret_cast"), k("return"),       k("short"),    k("signed"),
+    k("sizeof"),       k("static"),    k("static_cast"),      k("struct"),       k("switch"),   k("template"),
+    k("this"),         k("throw"),     k("true"),             k("try"),          k("typedef"),  k("typeid"),
+    k("typename"),     k("union"),     k("unsigned"),         k("using"),        k("virtual"),  k("void"),
+    k("volatile"),     k("wchar_t"),   k("while"),            k("alignas"),      k("alignof"),  k("char16_t"),
+    k("char32_t"),     k("constexpr"), k("decltype"),         k("noexcept"),     k("nullptr"),  k("static_assert"),
+    k("thread_local"),
+};
+
+const cpp_4 = [_]Keyword{
+    k("asm"),       k("auto"),             k("bool"),     k("break"),        k("case"),          k("catch"),
+    k("char"),      k("class"),            k("const"),    k("const_cast"),   k("continue"),      k("default"),
+    k("delete"),    k("do"),               k("double"),   k("dynamic_cast"), k("else"),          k("enum"),
+    k("explicit"),  k("export"),           k("extern"),   k("false"),        k("float"),         k("for"),
+    k("friend"),    k("goto"),             k("if"),       k("inline"),       k("int"),           k("long"),
+    k("mutable"),   k("namespace"),        k("new"),      k("operator"),     k("private"),       k("protected"),
+    k("public"),    k("reinterpret_cast"), k("return"),   k("short"),        k("signed"),        k("sizeof"),
+    k("static"),    k("static_cast"),      k("struct"),   k("switch"),       k("template"),      k("this"),
+    k("throw"),     k("true"),             k("try"),      k("typedef"),      k("typeid"),        k("typename"),
+    k("union"),     k("unsigned"),         k("using"),    k("virtual"),      k("void"),          k("volatile"),
+    k("wchar_t"),   k("while"),            k("alignas"),  k("alignof"),      k("char16_t"),      k("char32_t"),
+    k("constexpr"), k("decltype"),         k("noexcept"), k("nullptr"),      k("static_assert"), k("thread_local"),
+};
+
+const cpp_5 = [_]Keyword{
+    k("asm"),       k("auto"),             k("bool"),      k("break"),        k("case"),          k("catch"),
+    k("char"),      k("class"),            k("const"),     k("const_cast"),   k("continue"),      k("default"),
+    k("delete"),    k("do"),               k("double"),    k("dynamic_cast"), k("else"),          k("enum"),
+    k("explicit"),  k("export"),           k("extern"),    k("false"),        k("float"),         k("for"),
+    k("friend"),    k("goto"),             k("if"),        k("inline"),       k("int"),           k("long"),
+    k("mutable"),   k("namespace"),        k("new"),       k("operator"),     k("private"),       k("protected"),
+    k("public"),    k("reinterpret_cast"), k("return"),    k("short"),        k("signed"),        k("sizeof"),
+    k("static"),    k("static_cast"),      k("struct"),    k("switch"),       k("template"),      k("this"),
+    k("throw"),     k("true"),             k("try"),       k("typedef"),      k("typeid"),        k("typename"),
+    k("union"),     k("unsigned"),         k("using"),     k("virtual"),      k("void"),          k("volatile"),
+    k("wchar_t"),   k("while"),            k("alignas"),   k("alignof"),      k("char16_t"),      k("char32_t"),
+    k("constexpr"), k("decltype"),         k("noexcept"),  k("nullptr"),      k("static_assert"), k("thread_local"),
+    k("char8_t"),   k("concept"),          k("consteval"), k("constinit"),    k("co_await"),      k("co_return"),
+    k("co_yield"),  k("requires"),
+};
+
+const rust_1 = [_]Keyword{
+    k("as"),     k("break"),  k("const"),   k("continue"), k("crate"),  k("else"),
+    k("enum"),   k("extern"), k("false"),   k("fn"),       k("for"),    k("if"),
+    k("impl"),   k("in"),     k("let"),     k("loop"),     k("match"),  k("mod"),
+    k("move"),   k("mut"),    k("pub"),     k("ref"),      k("return"), k("self"),
+    k("Self"),   k("static"), k("struct"),  k("super"),    k("trait"),  k("true"),
+    k("type"),   k("unsafe"), k("use"),     k("where"),    k("while"),  k("abstract"),
+    k("become"), k("box"),    k("do"),      k("final"),    k("macro"),  k("override"),
+    k("priv"),   k("typeof"), k("unsized"), k("virtual"),  k("yield"),
+};
+
+const rust_2 = [_]Keyword{
+    k("as"),     k("break"),  k("const"),   k("continue"), k("crate"),  k("else"),
+    k("enum"),   k("extern"), k("false"),   k("fn"),       k("for"),    k("if"),
+    k("impl"),   k("in"),     k("let"),     k("loop"),     k("match"),  k("mod"),
+    k("move"),   k("mut"),    k("pub"),     k("ref"),      k("return"), k("self"),
+    k("Self"),   k("static"), k("struct"),  k("super"),    k("trait"),  k("true"),
+    k("type"),   k("unsafe"), k("use"),     k("where"),    k("while"),  k("abstract"),
+    k("become"), k("box"),    k("do"),      k("final"),    k("macro"),  k("override"),
+    k("priv"),   k("typeof"), k("unsized"), k("virtual"),  k("yield"),  k("async"),
+    k("await"),  k("dyn"),    k("try"),
+};
+
+const rust_3 = [_]Keyword{
+    k("as"),     k("break"),  k("const"),   k("continue"), k("crate"),  k("else"),
+    k("enum"),   k("extern"), k("false"),   k("fn"),       k("for"),    k("if"),
+    k("impl"),   k("in"),     k("let"),     k("loop"),     k("match"),  k("mod"),
+    k("move"),   k("mut"),    k("pub"),     k("ref"),      k("return"), k("self"),
+    k("Self"),   k("static"), k("struct"),  k("super"),    k("trait"),  k("true"),
+    k("type"),   k("unsafe"), k("use"),     k("where"),    k("while"),  k("abstract"),
+    k("become"), k("box"),    k("do"),      k("final"),    k("macro"),  k("override"),
+    k("priv"),   k("typeof"), k("unsized"), k("virtual"),  k("yield"),  k("async"),
+    k("await"),  k("dyn"),    k("try"),
+};
+
+const rust_4 = [_]Keyword{
+    k("as"),     k("break"),  k("const"),   k("continue"), k("crate"),  k("else"),
+    k("enum"),   k("extern"), k("false"),   k("fn"),       k("for"),    k("if"),
+    k("impl"),   k("in"),     k("let"),     k("loop"),     k("match"),  k("mod"),
+    k("move"),   k("mut"),    k("pub"),     k("ref"),      k("return"), k("self"),
+    k("Self"),   k("static"), k("struct"),  k("super"),    k("trait"),  k("true"),
+    k("type"),   k("unsafe"), k("use"),     k("where"),    k("while"),  k("abstract"),
+    k("become"), k("box"),    k("do"),      k("final"),    k("macro"),  k("override"),
+    k("priv"),   k("typeof"), k("unsized"), k("virtual"),  k("yield"),  k("async"),
+    k("await"),  k("dyn"),    k("try"),     k("gen"),
+};
+
+const rust_5 = [_]Keyword{
+    k("as"),     k("break"),  k("const"),   k("continue"), k("crate"),  k("else"),
+    k("enum"),   k("extern"), k("false"),   k("fn"),       k("for"),    k("if"),
+    k("impl"),   k("in"),     k("let"),     k("loop"),     k("match"),  k("mod"),
+    k("move"),   k("mut"),    k("pub"),     k("ref"),      k("return"), k("self"),
+    k("Self"),   k("static"), k("struct"),  k("super"),    k("trait"),  k("true"),
+    k("type"),   k("unsafe"), k("use"),     k("where"),    k("while"),  k("abstract"),
+    k("become"), k("box"),    k("do"),      k("final"),    k("macro"),  k("override"),
+    k("priv"),   k("typeof"), k("unsized"), k("virtual"),  k("yield"),  k("async"),
+    k("await"),  k("dyn"),    k("try"),     k("gen"),
 };

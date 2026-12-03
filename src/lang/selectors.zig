@@ -97,8 +97,14 @@ test "bare languages and unknown names are not selectors" {
 }
 
 test "a record without a verified table is reported as unverified" {
-    const rust = parse("rust2024");
-    try std.testing.expect(rust == .unverified);
-    try std.testing.expectEqualStrings("2024", rust.unverified.release);
-    try std.testing.expectEqualStrings("rust", rust.unverified.language.name);
+    const kotlin = parse("kotlin2.0");
+    try std.testing.expect(kotlin == .unverified);
+    try std.testing.expectEqualStrings("2.0", kotlin.unverified.release);
+    try std.testing.expectEqualStrings("kotlin", kotlin.unverified.language.name);
+}
+
+test "the newly verified releases resolve" {
+    try std.testing.expect(parse("rust2024") == .verified);
+    try std.testing.expect(parse("c99") == .verified);
+    try std.testing.expect(parse("c++20") == .verified);
 }

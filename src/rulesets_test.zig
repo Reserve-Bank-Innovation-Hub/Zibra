@@ -43,7 +43,8 @@ test "the table covers every language the registry declares" {
 
 test "selectors parse the documented releases" {
     try std.testing.expect(selectors.parse("java17") == .verified);
-    try std.testing.expect(selectors.parse("rust2024") == .unverified);
+    try std.testing.expect(selectors.parse("rust2024") == .verified);
+    try std.testing.expect(selectors.parse("kotlin2.0") == .unverified);
     try std.testing.expect(selectors.parse("java") == .none);
 }
 

@@ -21,11 +21,16 @@ Verified today:
 | Python | 2.7, 3.10, 3.11, 3.12, 3.13, 3.14 | `https://docs.python.org/<N>/reference/lexical_analysis.html` |
 | Go | 1.21, 1.22, 1.23, 1.24, 1.25 | `https://go.dev/ref/spec#Keywords` |
 | Zig | 0.13, 0.14, 0.15, 0.17 | `ziglang.org` documentation and `lib/std/zig/tokenizer.zig` at each tag. The 0.17 table comes from the pinned 0.17.1 toolchain. |
+| C | 89, 99, 11, 17, 23 | `https://en.cppreference.com/w/c/keyword`, which marks the standard that introduced each word. |
+| C++ | 98, 11, 14, 17, 20 | `https://en.cppreference.com/w/cpp/keyword`, which marks the standard that introduced or removed each word. |
+| Rust | 2015, 2018, 2021, 2024 | `https://doc.rust-lang.org/reference/keywords.html`, which lists the keywords and reserved words for each edition. |
 
-Recorded, pending verification: C, C++, Rust, Haskell, Kotlin, C#, Cython,
-Swift, Ada, JavaScript, TypeScript, D, Odin. The reference URL for each release
-is in the table already. Zig 0.16 is recorded: no official tag was reachable
-when the table was written.
+Recorded, pending verification: Haskell, Kotlin, C#, Cython, Swift, Ada,
+JavaScript, TypeScript, D, Odin. For these, the official documentation sites
+publish one current keyword list, not one for each release. Verifying an older
+release therefore needs its release-tagged source, or its standard where one
+exists. Zig 0.16 is recorded: no official tag was reachable when the table was
+written.
 
 ## Zig releases
 
