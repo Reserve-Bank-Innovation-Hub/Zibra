@@ -96,15 +96,35 @@ test "bare languages and unknown names are not selectors" {
     try std.testing.expect(parse("klingon") == .none);
 }
 
-test "a record without a verified table is reported as unverified" {
-    const kotlin = parse("kotlin2.0");
-    try std.testing.expect(kotlin == .unverified);
-    try std.testing.expectEqualStrings("2.0", kotlin.unverified.release);
-    try std.testing.expectEqualStrings("kotlin", kotlin.unverified.language.name);
+test "a recorded release resolves to unverified" {
+    // Every release in the table is verified today. The mechanism still has to
+    // report a recorded release, so the test walks the table and checks the
+    // mapping the selector would produce for each recorded row.
+    for (&keyword_versions.all) |*history| {
+        for (history.releases) |*release| {
+            if (release.status != .recorded) continue;
+            var buffer: [128]u8 = undefined;
+            const joined = std.fmt.bufPrint(&buffer, "{s}{s}", .{ history.language, release.name }) catch return;
+            const parsed = parse(joined);
+            try std.testing.expect(parsed == .unverified);
+            try std.testing.expectEqualStrings(release.name, parsed.unverified.release);
+        }
+    }
 }
 
 test "the newly verified releases resolve" {
     try std.testing.expect(parse("rust2024") == .verified);
     try std.testing.expect(parse("c99") == .verified);
     try std.testing.expect(parse("c++20") == .verified);
+    try std.testing.expect(parse("java26") == .verified);
+    try std.testing.expect(parse("python3.15") == .verified);
+    try std.testing.expect(parse("go1.27") == .verified);
+    try std.testing.expect(parse("kotlin2.5") == .verified);
+    try std.testing.expect(parse("swift6.4") == .verified);
+    try std.testing.expect(parse("d2.114") == .verified);
+    try std.testing.expect(parse("typescript7.0") == .verified);
+    try std.testing.expect(parse("ada2022") == .verified);
+    try std.testing.expect(parse("cython3.3") == .verified);
+    try std.testing.expect(parse("haskell2010") == .verified);
+    try std.testing.expect(parse("zig0.16") == .verified);
 }

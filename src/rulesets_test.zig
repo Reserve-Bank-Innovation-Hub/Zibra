@@ -44,7 +44,8 @@ test "the table covers every language the registry declares" {
 test "selectors parse the documented releases" {
     try std.testing.expect(selectors.parse("java17") == .verified);
     try std.testing.expect(selectors.parse("rust2024") == .verified);
-    try std.testing.expect(selectors.parse("kotlin2.0") == .unverified);
+    try std.testing.expect(selectors.parse("kotlin2.5") == .verified);
+    try std.testing.expect(selectors.parse("kotlin2.0") == .none);
     try std.testing.expect(selectors.parse("java") == .none);
 }
 
@@ -68,12 +69,12 @@ test "the hook script covers every extension of a shipped set" {
     }
     try std.testing.expect(source.items.len > 0);
     const shipped = [_][]const u8{
-        "tiger/tiger_style_c.zibra",      "tiger/tiger_style_java.zibra",
-        "tiger/tiger_style_python.zibra", "tiger/tiger_style_rust.zibra",
-        "tiger/tiger_style_go.zibra",     "tiger/tiger_style_kotlin.zibra",
-        "tiger/tiger_style_csharp.zibra", "tiger/tiger_style_haskell.zibra",
-        "tiger/tiger_style_cython.zibra", "tiger/tiger_style_swift.zibra",
-        "tiger/tiger_style_d.zibra",      "tiger/tiger_style_odin.zibra",
+        "tiger/tiger_style_c.zibra",          "tiger/tiger_style_java.zibra",
+        "tiger/tiger_style_python.zibra",     "tiger/tiger_style_rust.zibra",
+        "tiger/tiger_style_go.zibra",         "tiger/tiger_style_kotlin.zibra",
+        "tiger/tiger_style_csharp.zibra",     "tiger/tiger_style_haskell.zibra",
+        "tiger/tiger_style_cython.zibra",     "tiger/tiger_style_swift.zibra",
+        "tiger/tiger_style_d.zibra",          "tiger/tiger_style_odin.zibra",
         "tiger/tiger_style_c.zibra",          "tiger/tiger_style_java.zibra",
         "tiger/tiger_style_python.zibra",     "tiger/tiger_style_rust.zibra",
         "tiger/tiger_style_go.zibra",         "tiger/tiger_style_kotlin.zibra",
@@ -127,5 +128,33 @@ test "the Power of 10 set keeps its rules" {
     };
     for (required) |name| {
         try std.testing.expect(std.mem.indexOf(u8, source.items, name) != null);
+    }
+}
+
+test "a version table keeps the descriptor classes" {
+    const languages = @import("lang/registry.zig");
+    const keyword_versions = @import("lang/keyword_versions.zig");
+    for (&keyword_versions.all) |*history| {
+        const language = languages.byName(history.language) orelse continue;
+        for (history.releases) |*release| {
+            if (release.status != .verified) continue;
+            if (release.keywords.len == 0) continue;
+            for (language.keywords) |descriptor| {
+                var present = false;
+                for (release.keywords) |word| {
+                    if (!std.mem.eql(u8, word.text, descriptor.text)) continue;
+                    present = true;
+                    try std.testing.expectEqual(descriptor.class, word.class);
+                }
+                // A word with a non-keyword class is vocabulary the tokenizer
+                // shares across releases (Zig `bool`, C `int`). A keyword the
+                // descriptor carries for Cobra parity but a later release
+                // dropped (Python 2 `print`) may be absent from that release.
+                if (!present and descriptor.class != .key) {
+                    std.debug.print("missing {s} in {s} {s}\n", .{ descriptor.text, history.language, release.name });
+                    return error.VersionTableMissingWord;
+                }
+            }
+        }
     }
 }
