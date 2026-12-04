@@ -3,6 +3,10 @@
 Zig_Allocation 334
 Zig_Catch_Empty 15
 Zig_Catch_Unreachable 18
+Zig_Function_Length 13
+Zig_No_Assertions 715
 Zig_Page_Allocator 11
+Zig_Recursion 114
+Zig_Single_Assertion 888
 Zig_Unbounded_While 123
 Zig_Unbounded_While_One 1

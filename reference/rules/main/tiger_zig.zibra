@@ -14,14 +14,34 @@
 
 requires 5.4
 
-# Two rules the C ruleset carries are deliberately absent here. `fn x:@ident
-# ( ... ) { ... :x ( ...` and `fn @ident ( ... ) { ^assert* ...` are written
-# for a brace-delimited language without a return type; with Zig's return type
-# between `)` and `{` the greedy `.*` makes them match most of the file, and
-# measured on this tree they report 1,715 and 4,578 candidates respectively,
-# which is noise rather than a review list. Assertion density and recursion
-# stay review items; the counts they used to produce are recorded in
-# docs/evidence/soft-rule-checks-2026-11-29.md.
+# Head form: fn name ( parameters ) [return type] { body }. `fn` is a literal, so
+# `if (...) {`, `for (...) {` and `switch (...) {` are not functions. The
+# negative range between `(` and `{` rejects `;`, `{`, `}`, `=` and the
+# keywords that open another braced block, so a return type cannot run into the
+# next declaration. Assertions are `assert` calls; `std.debug.assert` and a
+# wrapper named `assert` both carry the prefix.
+#
+# Limits:
+#   A head whose parameter list or return type contains a brace, such as an
+#   anonymous struct return or a function-pointer parameter, is not matched, so
+#   that function can go unreported.
+#   The length boundary is head-relative: the line of the brace that closes the
+#   body minus the line of `fn`, 70 or more, the same measurement as C, Rust,
+#   Java and Python.
+#   Assertion density is a review list, not a conformance check: a one-line
+#   helper that needs no precondition is reported with the rest.
+
+pe Zig_Recursion: fn x:@ident ^[( \; { }]* ( .* ) ^[\; { } = fn if for while switch orelse catch else]* { .* :x ( .* ) .* }
+ps caption Zig_Recursion Direct recursion, replace with bounded explicit state
+
+pe Zig_Function_Length: k:@ident . ^[( \; { }]* ( .* ) ^[\; { } = fn if for while switch orelse catch else]* { .* } <1> @1 (:k.txt == "fn" && .lnr - :k.lnr >= 70)
+ps caption Zig_Function_Length Function body spans 70 or more physical lines
+
+pe Zig_No_Assertions: k:@ident . ^[( \; { }]* ( .* ) ^[\; { } = fn if for while switch orelse catch else]* { ^/assert* } <1> @1 (:k.txt == "fn")
+ps caption Zig_No_Assertions No assertion in the function body, assert preconditions and postconditions
+
+pe Zig_Single_Assertion: k:@ident . ^[( \; { }]* ( .* ) ^[\; { } = fn if for while switch orelse catch else]* { ^/assert* /assert ^/assert* } <1> @1 (:k.txt == "fn")
+ps caption Zig_Single_Assertion Only one assertion, average two meaningful assertions per function
 
 # A loop whose condition is a constant can only end through break, return or
 # a spin; the rule asks for the bound and the exhaustion behaviour.

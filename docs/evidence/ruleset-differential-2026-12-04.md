@@ -643,3 +643,169 @@ As in the rest of the matrix, no translation is compiled or run in its own
 language.
 
 Section 8 is the later tree: its 79 checked cells still agree after this fix.
+
+## 10. Follow-up: Zig recursion, length and assertions (2026-12-04)
+
+`reference/rules/main/tiger_zig.zibra` now carries the four rules that an
+earlier revision left out. That revision dropped them because the C-shaped head
+matched non-functions. The new head is anchored on the literal `fn`, the same
+shape the Rust set uses. The return type is kept out of the parameter match by
+the negative range:
+
+```
+pe Zig_Recursion: fn x:@ident ^[( \; { }]* ( .* ) ^[\; { } = fn if for while switch orelse catch else]* { .* :x ( .* ) .* }
+pe Zig_Function_Length: k:@ident . ^[( \; { }]* ( .* ) ^[\; { } = fn if for while switch orelse catch else]* { .* } <1> @1 (:k.txt == "fn" && .lnr - :k.lnr >= 70)
+pe Zig_No_Assertions: k:@ident . ^[( \; { }]* ( .* ) ^[\; { } = fn if for while switch orelse catch else]* { ^/assert* } <1> @1 (:k.txt == "fn")
+pe Zig_Single_Assertion: k:@ident . ^[( \; { }]* ( .* ) ^[\; { } = fn if for while switch orelse catch else]* { ^/assert* /assert ^/assert* } <1> @1 (:k.txt == "fn")
+```
+
+The head accepts `fn name ( parameters ) return-type { body }`. The negative
+range rejects `;`, braces, `=` and the keywords that open another braced block
+(`fn if for while switch orelse catch else`), so a return type cannot run into
+the next declaration. `k:@ident` binds the literal `fn` and `:k.txt == "fn"`
+rejects any other head. `Zig_Recursion` uses the literal `fn` directly.
+Assertions are the tokens that start with `assert`, which includes
+`std.debug.assert`.
+
+### 10.1 Candidate counts
+
+The old C-shaped head counts are not a function review list. The two patterns
+were measured on this tree with the old forms
+`x:@ident ( .* ) { .* :x ( .* ) .* }` and `@ident ( .* ) { ^assert* }`:
+
+| rule | old C-shaped head | new `fn`-anchored head |
+|---|---:|---:|
+| recursion | 4 | 114 |
+| function length | 0 | 13 |
+| no assertions | 33 | 715 |
+| single assertion | 2 | 888 |
+
+The historical counts recorded when the rules were dropped were 1,715
+recursion candidates and 4,578 assert-free candidates. That run used the C head
+`@ident ( .* ) { .* }`, which can start at any identifier and consume later
+braces. The old-shape run above reproduces the failure at a smaller scale. Its
+four recursion matches begin on continuation lines or inside string fixtures,
+not on function heads:
+
+```
+tools/coverage.zig:209        ) !std.StringHashMap(bool) {
+tools/macho_audit.zig:124     ) !std.StringHashMap(void) {
+tools/pe_audit.zig:208        fn parse_exports(allocator: std.mem.Allocator, input: []const u8) !std.StringHashMap(void) {
+tools/prepare.zig:71          ) !std.StringHashMap(void) {
+```
+
+The old no-assertion matches include embedded C inside a Zig string literal:
+
+```
+src/testing/differential.zig:332   \\void release(void *p) { free(p); }
+src/testing/differential.zig:333   \\int compute(int value) {
+```
+
+The new run reports 1,730 matches in total: 114 + 13 + 715 + 888. Every one of
+the 1,730 begins on a line that contains `fn`. The check read the source line
+named by each `ps json` match.
+
+The 715 and 888 assertion counts are a large review list, but they are
+functions. This tree has many small helpers with no assertion or one assertion.
+The baseline records them, so a new function without an assertion is a
+regression.
+
+### 10.2 Fixtures and matrix cells
+
+Four Zig fixtures were added, one for each new rule, under the existing
+violation directories:
+
+| fixture | marked line |
+|---|---|
+| `tests/rulesets/recursion/zig.zig` | `fn factorial(n: u32) u32 {` |
+| `tests/rulesets/function_length/zig.zig` | `fn long_body(value: i32) i32 {` (closing brace 70 lines below) |
+| `tests/rulesets/no_assertions/zig.zig` | `fn double_value(value: i32) i32 {` |
+| `tests/rulesets/single_assertion/zig.zig` | `fn halve(value: i32) i32 {` |
+
+The four matrix rows are `recursion/zig -> Zig_Recursion`,
+`function_length/zig -> Zig_Function_Length`,
+`no_assertions/zig -> Zig_No_Assertions` and
+`single_assertion/zig -> Zig_Single_Assertion`. The run:
+
+```
+violation                language   expected id                    found ids                                line        verdict
+recursion                zig        Zig_Recursion                  Zig_Recursion(1),Zig_No_Assertions(1)    2->2        OK
+no_assertions            zig        Zig_No_Assertions              Zig_No_Assertions(1)                     2->2        OK
+single_assertion         zig        Zig_Single_Assertion           Zig_Single_Assertion(1)                  2->2        OK
+function_length          zig        Zig_Function_Length            Zig_Function_Length(1),Zig_No_Assertions(1) 2->2        OK
+```
+
+The full run is now:
+
+```
+rulesets: 83/83 agree
+rulesets: 11 C oracle fixture(s), 93 skipped cell(s), 83 run(s)
+```
+
+A clean fixture with two assertions, no recursion and five lines reports none
+of the four rules. Each query prints no `"line"` record:
+
+```
+$ C_BASE=reference/upstream/rules zig-out/bin/zibra -n \
+      -f reference/rules/main/tiger_zig.zibra \
+      -c 'ps json Zig_Recursion' /tmp/opencode/zig_clean_fixture.zig
+$ ... (the same for Zig_Function_Length, Zig_No_Assertions, Zig_Single_Assertion)
+```
+
+### 10.3 Baseline
+
+`reference/rules/main/tiger_zig.baseline` grew from 6 rules and 502 matches to
+10 rules and 2,232 matches. The six old rows did not change. The four new rows
+are the counts in the table above:
+
+| rule | old baseline | new baseline |
+|---|---:|---:|
+| `Zig_Allocation` | 334 | 334 |
+| `Zig_Catch_Empty` | 15 | 15 |
+| `Zig_Catch_Unreachable` | 18 | 18 |
+| `Zig_Function_Length` | absent | 13 |
+| `Zig_No_Assertions` | absent | 715 |
+| `Zig_Page_Allocator` | 11 | 11 |
+| `Zig_Recursion` | absent | 114 |
+| `Zig_Single_Assertion` | absent | 888 |
+| `Zig_Unbounded_While` | 123 | 123 |
+| `Zig_Unbounded_While_One` | 1 | 1 |
+
+The baseline was regenerated with
+`scripts/tiger_style.sh zig-out/bin/zibra reference/rules/main/tiger_zig.baseline --write src tools web integrations`.
+
+### 10.4 Gates
+
+All commands ran from the worktree with `C_BASE=reference/upstream/rules`.
+
+| command | exit |
+|---|---:|
+| `zig build --release=safe -j1` | 0 |
+| `zig build test-src --release=safe -j1` | 0 |
+| `zig build test-rulesets --release=safe -j1` | 0 |
+| `zig build style-gate --release=safe -j1` | 0 |
+
+`test-src` still prints the expected parser diagnostic
+`error: the number of \( (1) and \) (0) meta-symbols don't match` from a test
+that checks that message. The build exit status is 0. `style-gate` prints every
+new rule at its baseline count, for example `Zig_Recursion 114/114`.
+
+`nozlop/zig-out/bin/nozlop --config docs/nozlop.conf` on the two documents
+changed here exits 0.
+
+### 10.5 What is still imprecise
+
+The `fn` head is a token shape, not a parser. A function whose parameter list
+or return type contains a brace is not matched, so none of the four rules
+measures it. Zig's `test "name" { ... }` blocks are not functions and are not
+counted, so assertions inside a test are not considered.
+
+A call to a different function with the same name in the same scope is
+indistinguishable from a recursive call. The length rule uses the brace that
+closes the body and the `fn` line, the same boundary as C, Rust and Java. A
+body with the opening brace on the head line and the closing brace 70 lines
+below is reported.
+
+Assertion presence is a token prefix. `std.testing.expect` is not counted, and
+a local helper named `assert` is. As everywhere in this matrix, no Zig fixture
+is compiled or run.

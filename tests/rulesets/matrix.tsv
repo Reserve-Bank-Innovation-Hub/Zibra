@@ -32,6 +32,7 @@ recursion	c	Tiger_Recursion
 recursion	rust	Tiger_Recursion
 recursion	java	Tiger_Recursion
 recursion	python	Tiger_Recursion
+recursion	zig	Zig_Recursion
 recursion	swift	Swift_Recursion
 recursion	d	D_Recursion
 recursion	odin	Odin_Recursion
@@ -43,6 +44,7 @@ no_assertions	c	Tiger_No_Assertions
 no_assertions	rust	Tiger_Assertions
 no_assertions	java	Tiger_Assertions
 no_assertions	python	Tiger_No_Assertions
+no_assertions	zig	Zig_No_Assertions
 no_assertions	cython	Cyton_No_Assertions
 no_assertions	swift	Swift_Assertions
 no_assertions	d	D_Assertions
@@ -55,6 +57,7 @@ single_assertion	c	Tiger_Single_Assertion
 single_assertion	rust	Tiger_Single_Assertion
 single_assertion	java	Tiger_Single_Assertion
 single_assertion	python	Tiger_Single_Assertion
+single_assertion	zig	Zig_Single_Assertion
 single_assertion	swift	Swift_Single_Assertion
 single_assertion	d	D_Single_Assertion
 single_assertion	odin	Odin_Single_Assertion
@@ -66,6 +69,7 @@ function_length	c	Tiger_Function_Length
 function_length	rust	Tiger_Function_Length
 function_length	java	Tiger_Function_Length
 function_length	python	Tiger_Function_Length
+function_length	zig	Zig_Function_Length
 function_length	swift	Swift_Function_Length
 function_length	d	D_Function_Length
 function_length	odin	Odin_Function_Length

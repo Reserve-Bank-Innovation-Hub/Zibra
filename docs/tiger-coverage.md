@@ -38,9 +38,10 @@ derived set. Several rules carry upstream wording, and several do not.
 | `Tiger_Allocation` | A call to `malloc`, `calloc`, `realloc` or `free`. |
 
 `tiger/tiger_style_c.zibra` adds `Tiger_Goto`, `Tiger_Unbounded_For` for
-`for ( ; ; )`, and the two preprocessor rules. `main/tiger_zig.zibra` checks the
-unbounded while forms, allocation calls, `page_allocator`, `catch unreachable`
-and `catch { }`.
+`for ( ; ; )`, and the two preprocessor rules. `main/tiger_zig.zibra` checks
+direct recursion, function length, assertion presence and count, the unbounded
+while forms, allocation calls, `page_allocator`, `catch unreachable` and
+`catch { }`.
 
 `tiger/tiger_style_swift.zibra`, `tiger/tiger_style_d.zibra` and
 `tiger/tiger_style_odin.zibra` repeat recursion, function length, assertion
@@ -61,14 +62,15 @@ counts `pragma Assert`, reports a bare `loop` and `while True loop`,
 `Tiger_Goto`, `Tiger_Unchecked` for an unchecked instantiation, and allocation
 through `new` (not `is new`) or a C allocation call.
 
-The C, Rust, Java and Python sets now share the R4 boundary: a function whose
-body reaches 70 physical lines below its head is a violation. C, Rust and Java
-compare the closing brace line with the head line (`.lnr - :k.lnr >= 70` for
-Rust and Java, and `k:@ident ... <1> @1 (.lnr - :k.lnr >= 70)` for C). Python
-compares the next `def`, `class` or EOF line with the `def` line
-(`q.lnr - .lnr >= 70`). The C rule does not use `.range`, which is the closing
-brace line minus the opening brace line; that measurement would move the
-boundary when `{` shares the head line.
+The C, Rust, Java, Python and Zig sets now share the R4 boundary. A function
+whose body reaches 70 physical lines below its head is a violation.
+
+C, Rust, Java and Zig compare the closing brace line with the head line. Rust,
+Java and Zig use `.lnr - :k.lnr >= 70`. C uses
+`k:@ident ... <1> @1 (.lnr - :k.lnr >= 70)`. Python compares the next `def`,
+`class` or EOF line with the `def` line (`q.lnr - .lnr >= 70`). The C rule does
+not use `.range`, which is the closing brace line minus the opening brace line.
+That measurement would move the boundary when `{` shares the head line.
 
 ## What no Tiger set checks
 
@@ -77,8 +79,8 @@ boundary when `{` shares the head line.
 - R2: a bound that is visible in the header, the counter rules, do-while
   loops, `while let`, iterator bounds, and a counter modified in the body.
 - R3: whether the allocation is inside an initialization routine, VLAs,
-  `alloca`, C++ `new` and `delete`, and ownership of an Ada allocator or of a
-  JavaScript or TypeScript object after `new`.
+  `alloca`, C++ `new` and `delete`. It also covers ownership of an Ada
+  allocator or of a JavaScript or TypeScript object after `new`.
 - R4: the clang-formatted measurement, one statement for each line, and bodies
   with no recognized head, such as a JavaScript arrow function or an Ada
   specification.
@@ -91,10 +93,18 @@ boundary when `{` shares the head line.
   virtual dispatch.
 - R9: the ELF, static linking, vendoring, submodules and compiler warnings.
 
-The Zig set also omits recursion, function length and assertions on purpose.
-The C-shaped patterns misread Zig's return type, and the measured candidate
-counts were noise. See
-`docs/evidence/soft-rule-checks-2026-11-29.md` §8.
+The Zig set uses an `fn`-anchored head, `fn name ( parameters ) return-type {
+body }`, to express recursion, function length and assertion presence and
+count. The negative range between `(` and `{` rejects `;`, braces, `=` and the
+keywords that open another braced block. A return type therefore cannot run
+into the next declaration. Measured on this tree, the four rules report 114
+recursion candidates and 13 functions at or over 70 lines. The assertion rules
+report 715 functions with no assertion and 888 with one. Every match begins on
+a line that holds `fn`.
+
+A head with a brace in its parameter list or return type, such as an anonymous
+struct, is not matched. See
+`docs/evidence/ruleset-differential-2026-12-04.md` §10.
 
 An empty report is not a conformance certificate.
 
