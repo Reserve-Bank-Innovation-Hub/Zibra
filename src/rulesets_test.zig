@@ -223,7 +223,16 @@ test "every matrix id is defined by a shipped rule set" {
         // A definition is a `pe`/`ps` line or an `add_pattern(<id>, ...)` in a
         // `%{ ... %}` program. Both run inside the engine: the program block is
         // the set file's own text, so the check still lives in the rule file.
-        if (std.mem.indexOf(u8, source, id) != null) {
+        var pe_form: [256]u8 = undefined;
+        const pe = try std.fmt.bufPrint(&pe_form, "pe {s}:", .{id});
+        var ps_form: [256]u8 = undefined;
+        const ps = try std.fmt.bufPrint(&ps_form, "ps {s} =", .{id});
+        var ap_form: [256]u8 = undefined;
+        const ap = try std.fmt.bufPrint(&ap_form, "add_pattern({s}", .{id});
+        if (std.mem.indexOf(u8, source, pe) != null or
+            std.mem.indexOf(u8, source, ps) != null or
+            std.mem.indexOf(u8, source, ap) != null)
+        {
             checked += 1;
         } else {
             skipped += 1;
@@ -233,6 +242,6 @@ test "every matrix id is defined by a shipped rule set" {
     // row names. The harness has no other interface: a check that lived in Zig
     // code could not be reached from here, so the covered count proves the
     // analysis is the rule file's.
-    try std.testing.expect(checked == 79);
+    try std.testing.expect(checked == 93);
     try std.testing.expect(skipped == 0);
 }

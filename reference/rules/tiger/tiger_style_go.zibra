@@ -1,13 +1,42 @@
 # SPDX-License-Identifier: Apache-2.0
 # Tiger Style review candidates for Go, run without preprocessing (-n).
 # Specification: https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md
-# Scope: the concurrency and control-flow rules. Go manages memory with a
-# garbage collector, so there is no manual-free or allocation-lifetime rule.
-# Goroutines and channels replace threads and locks, so the rules ask about
-# lifetime and ownership instead.
+# Scope: recursion, body length, loop bounds, and the concurrency rules. Go
+# manages memory with a garbage collector, so there is no manual-free or
+# allocation-lifetime rule. Goroutines and channels replace threads and locks,
+# so the rules ask about lifetime and ownership instead.
+# Go has no assertion statement and no standard assertion macro. The `testing`
+# package reports failures through `Error`/`Fatal` methods, which are test
+# results, not preconditions or postconditions, so this set carries no
+# assertion rule.
 # These patterns aid review; they do not prove full conformance. See TIGER_STYLE.md.
+#
+# Head form: func name [type parameters] ( parameters ) results { body }.
+# The negative range between `(` and `{` rejects `;`, `{`, `}` and `=`, and the
+# keywords that start other braced blocks, so `for ... {` and `select {` are not
+# functions. A method with a receiver (`func (r T) name`) and an anonymous
+# function literal have no `func name` head and are not matched.
+#
+# Limits:
+#   A result type that contains a braced type (a struct, interface or function
+#   literal) between the parameter list and the body is not matched, so that
+#   function can go unreported.
+#   Recursion is a direct call to the function's own name inside its body.
+#   Indirect recursion, mutual recursion, and a call through a receiver
+#   (`r.name()`) are not reported.
+#   `for {` is reported even when a `break` exits it, because a token pattern
+#   cannot follow the exit edges.
+#   The length rule compares the closing brace line with the `func` line, so it
+#   reports a body whose closing brace is 70 or more physical lines below the
+#   head. A nested function counts toward the outer body.
 
 requires 5.4
+
+pe Go_Recursion: func x:@ident ^[( \; { }]* ( .* ) ^[\; { } = func if for switch select]* { .* :x ( .* ) .* }
+ps caption Go_Recursion Direct recursion, replace with bounded explicit state
+
+pe Go_Function_Length: func x:@ident ^[( \; { }]* ( .* ) ^[\; { } = func if for switch select]* { .* } <1> @1 (.lnr - :x.lnr >= 70)
+ps caption Go_Function_Length Function body spans 70 or more physical lines
 
 pe Go_Unbounded_For: for {
 ps caption Go_Unbounded_For Unconditional for loop, state the bound and the exit

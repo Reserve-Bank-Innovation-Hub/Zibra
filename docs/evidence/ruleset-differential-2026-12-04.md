@@ -778,6 +778,128 @@ The baseline was regenerated with
 
 All commands ran from the worktree with `C_BASE=reference/upstream/rules`.
 
+## 11. Go, Kotlin and C# function rules (2026-12-04)
+
+This section closes the gap recorded in §8: the Go, Kotlin and C# sets carried
+only their unbounded-loop rule among the language-neutral checks. Each set now
+defines the function-shaped rules its syntax and idiom can express, using the
+anchored head form of `tiger_style_rust.zibra`.
+
+| language | new ids | head |
+|---|---|---|
+| Go | `Go_Recursion`, `Go_Function_Length` | `func name [type parameters] ( parameters ) results { body }` |
+| Kotlin | `Kotlin_Recursion`, `Kotlin_Function_Length`, `Kotlin_Assertions`, `Kotlin_Single_Assertion` | `fun name ( parameters ) [: type] { body }` |
+| C# | `CSharp_Recursion`, `CSharp_Function_Length`, `CSharp_Assertions`, `CSharp_Single_Assertion` | `name ( parameters ) { body }`, with the token before the name bounded by `^[new record class struct interface enum]` |
+
+The Kotlin assertion rules count the calls `require(`, `check(`,
+`assert(` and `requireNotNull(`. The C# assertion rules count the `Assert` token
+in `Debug.Assert(`, `Trace.Assert(` and `Contract.Assert(`. The absence
+patterns treat any of those tokens in the body as an assertion.
+
+A variable with one of the names hides a missing assertion. The single patterns
+require the following `(`.
+
+The three length rules compare the closing brace line with the head line. They
+report at 70 or more physical lines below it, the same boundary as C, Rust, Java
+and Python.
+
+C# has no function keyword, so the head is a shape. The negative range before
+the name rejects `new`. A `new Thing(...) { ... }` form is an object or
+collection initializer, not a method.
+
+The same range rejects the type keywords before a primary constructor. Without
+the `new` exclusion, the assertion rule reported the two initializer heads in
+the probe below as functions. With it, only the two real methods are reported.
+
+Generic methods (`Name<T>(...)`) have `<` between the name and `(`, so they are
+not matched.
+
+### 11.1 The rule left out
+
+`Go_No_Assertions` and `Go_Single_Assertion` do not ship. Go has no assertion
+statement and no standard assertion macro. `testing.T` reports a failure with
+`Error`, `Errorf`, `Fatal`, `Fatalf`, `Fail` and `FailNow`.
+
+Those are test results, not preconditions or postconditions, and they have no
+`assert` token to count. A search of the repository's Go fixtures finds no
+`assert` or `Assert` token outside the `expect: assertions` comment. It also
+finds no `t.Error`/`t.Fatal` call.
+
+A per-function rule keyed on those method names would measure test reporting,
+not Tiger Style assertions. The set says so in its header and leaves the rule
+out.
+
+A generic Go method with a receiver (`func (r T) name(...)`) also has no
+`func name` head and is not measured. Kotlin extension functions bind the
+receiver as the name.
+
+Their length and assertions are measured, but a call to their own name is not
+reported as recursion. These are recorded limits, not silent omissions.
+
+### 11.2 Fixtures and matrix
+
+The new violating fixtures each carry `ruleset:match` on the line the rule must
+report:
+
+| violation | fixture | line |
+|---|---|---:|
+| `recursion` | `tests/rulesets/recursion/go.go` | 4 |
+| `recursion` | `tests/rulesets/recursion/kotlin.kt` | 2 |
+| `recursion` | `tests/rulesets/recursion/csharp.cs` | 2 |
+| `function_length` | `tests/rulesets/function_length/go.go` | 4 |
+| `function_length` | `tests/rulesets/function_length/kotlin.kt` | 2 |
+| `function_length` | `tests/rulesets/function_length/csharp.cs` | 2 |
+| `no_assertions` | `tests/rulesets/no_assertions/kotlin.kt` | 2 |
+| `no_assertions` | `tests/rulesets/no_assertions/csharp.cs` | 2 |
+| `single_assertion` | `tests/rulesets/single_assertion/kotlin.kt` | 2 |
+| `single_assertion` | `tests/rulesets/single_assertion/csharp.cs` | 4 |
+
+The count before this change was 79 checked cells: 11 C oracle fixtures and 68
+translations, 97 skipped cells and 79 runs. The three sets contributed one loop
+cell each and no function-shaped cell. After adding the ten rows above, the run
+reports `rulesets: 89/89 agree`: 11 C oracle fixtures and 78 translations, 87
+skipped cells and 89 runs.
+`src/rulesets_test.zig` gains the guard that every matrix id appears in the set
+file the row names. It expects 89 checked rows and zero skipped rows.
+
+Each new violating fixture reports its id on the marked line. These clean probes
+report nothing for the new ids:
+
+| language | clean probe | result |
+|---|---|---|
+| Go | a short non-recursive `doubleValue` | none |
+| Kotlin | a short non-recursive `halve` with `require` and `check` | none |
+| C# | a short non-recursive `Halve` with `Debug.Assert` and `Trace.Assert` | none |
+
+### 11.3 Counts on the repository's own fixtures
+
+Before this change the three sets defined no recursion, length or assertion id,
+so each candidate count was zero. After the change, the pre-existing fixtures
+give these per-rule counts:
+
+| id | matches | lines |
+|---|---:|---|
+| `Go_Recursion` | 1 | `src/lsp/fixtures/go.go:6` |
+| `Go_Function_Length` | 0 | - |
+| `Kotlin_Recursion` | 1 | `src/lsp/fixtures/kotlin.kt:3` |
+| `Kotlin_Function_Length` | 0 | - |
+| `Kotlin_Assertions` | 3 | `src/lsp/fixtures/kotlin.kt:3,6`, `tests/rulesets/unbounded_while/kotlin.kt:2` |
+| `Kotlin_Single_Assertion` | 0 | - |
+| `CSharp_Recursion` | 1 | `src/lsp/fixtures/csharp.cs:4` |
+| `CSharp_Function_Length` | 0 | - |
+| `CSharp_Assertions` | 3 | `src/lsp/fixtures/csharp.cs:4,7`, `tests/rulesets/unbounded_while/csharp.cs:2` |
+| `CSharp_Single_Assertion` | 0 | - |
+
+A C# probe with five non-function block heads (`foreach`, `lock`, `using`,
+`catch`, `fixed`) and three `new` initializers reported only its two real
+methods. The assertion rule reported two heads. The recursion and length rules
+reported none. The same probe without the `new` exclusion reported the two
+`new` initializer heads as methods, which is why the exclusion stays.
+
+### 11.4 Gates
+
+All commands ran from the worktree with `C_BASE=reference/upstream/rules`:
+
 | command | exit |
 |---|---:|
 | `zig build --release=safe -j1` | 0 |
@@ -809,3 +931,10 @@ below is reported.
 Assertion presence is a token prefix. `std.testing.expect` is not counted, and
 a local helper named `assert` is. As everywhere in this matrix, no Zig fixture
 is compiled or run.
+
+`test-src` prints the expected parser diagnostic
+`error: the number of \( (1) and \) (0) meta-symbols don't match` from the test
+that checks that message. The exit status is still 0.
+
+No translation is compiled or run in its own language. These rules are review
+candidates, not a conformance certificate.

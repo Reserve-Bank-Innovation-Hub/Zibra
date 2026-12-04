@@ -137,7 +137,7 @@ const advisory_table = [_]Advisory{
         .label = "managed-runtime",
         .detail = "C# runs on a managed, garbage-collected runtime and has no C-style " ++
             "preprocessor macros, so allocation-lifetime and macro rules do not apply.",
-        .affects = &.{ ruleset.tiger_style, ruleset.cwe },
+        .affects = &.{ ruleset.tiger_style, ruleset.tiger_style_csharp, ruleset.cwe },
     },
 };
 

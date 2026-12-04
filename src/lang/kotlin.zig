@@ -118,7 +118,7 @@ const advisory_table = [_]Advisory{
         .label = "jvm-gc",
         .detail = "Kotlin runs on the JVM and is garbage collected, so allocation-lifetime " ++
             "rules do not apply; it has no preprocessor.",
-        .affects = &.{ ruleset.tiger_style, ruleset.cwe },
+        .affects = &.{ ruleset.tiger_style, ruleset.tiger_style_kotlin, ruleset.cwe },
     },
 };
 

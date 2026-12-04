@@ -1,12 +1,53 @@
 # SPDX-License-Identifier: Apache-2.0
 # Tiger Style review candidates for C#, run without preprocessing (-n).
 # Specification: https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md
-# Scope: the runtime and control-flow rules. C# is garbage collected and runs
-# on a managed runtime, so manual-free rules do not apply. Finalizers and
-# unmanaged handles do, and the rules ask where they are released.
+# Scope: the runtime and control-flow rules plus recursion, body length and
+# assertions. C# is garbage collected and runs on a managed runtime, so
+# manual-free rules do not apply. Finalizers and unmanaged handles do, and the
+# rules ask where they are released.
 # These patterns aid review; they do not prove full conformance. See TIGER_STYLE.md.
+#
+# Head form: [modifiers] ReturnType name ( parameters ) { body }. C# has no
+# function keyword, so the shape is anchored on `name ( parameters )` and the
+# token before the name is bounded by a negative range. That range rejects
+# `new` (an object or collection initializer is not a method) and the type
+# keywords that can precede a primary constructor (`record`, `class`, `struct`,
+# `interface`, `enum`). The gap between the parameter list and the body rejects
+# `;`, `{`, `}`, `=` and `)`. The name constraint rejects the block and
+# contextual keywords that the default C token map reads as names, such as
+# `using`, `lock`, `foreach`, `catch` and `delegate`.
+# Assertions are `Debug.Assert(`, `Trace.Assert(` and `Contract.Assert(`. All
+# three contain the token `Assert`; the absence and single-assertion patterns
+# count that token.
+#
+# Limits:
+#   A generic method (`Name<T>(...)`) has `<` between the name and `(`, so it is
+#   not matched for any rule. A constructor is matched as a function. A type
+#   declaration with a primary constructor is treated as a function if it uses
+#   a form other than the five type keywords above.
+#   An expression-bodied method (`=> value`) has no block and is not matched.
+#   `Debug`/`Trace`/`Contract` are not counted; only the `Assert` token is, so
+#   a custom method named `Assert` counts as an assertion.
+#   The length rule compares the closing brace line with the line of the token
+#   before the name. When the return type shares that line, the boundary is 70
+#   or more physical lines below the method name. A nested function counts
+#   toward the outer body.
+#   A recursion call through an instance (`this.Name(...)`) is still a call to
+#   the same name and is reported.
 
 requires 5.4
+
+pe CSharp_Assertions: ^[new record class struct interface enum] x:@ident ( .* ) ^[\; { } = )]* { ^[Assert]* } <1> @1 (:x.txt != "catch" && :x.txt != "foreach" && :x.txt != "foreach_reverse" && :x.txt != "using" && :x.txt != "lock" && :x.txt != "fixed" && :x.txt != "checked" && :x.txt != "unchecked" && :x.txt != "synchronized" && :x.txt != "function" && :x.txt != "scope" && :x.txt != "version" && :x.txt != "debug" && :x.txt != "with" && :x.txt != "async" && :x.txt != "if" && :x.txt != "while" && :x.txt != "for" && :x.txt != "switch" && :x.txt != "return" && :x.txt != "catch" && :x.txt != "delegate" && :x.txt != "when" && :x.txt != "try" && :x.txt != "finally" && :x.txt != "unsafe")
+ps caption CSharp_Assertions No assertion in the method body, assert preconditions and postconditions
+
+pe CSharp_Single_Assertion: ^[new record class struct interface enum] x:@ident ( .* ) ^[\; { } = )]* { ^[Assert]* Assert ( ^[Assert]* } <1> @1 (:x.txt != "catch" && :x.txt != "foreach" && :x.txt != "foreach_reverse" && :x.txt != "using" && :x.txt != "lock" && :x.txt != "fixed" && :x.txt != "checked" && :x.txt != "unchecked" && :x.txt != "synchronized" && :x.txt != "function" && :x.txt != "scope" && :x.txt != "version" && :x.txt != "debug" && :x.txt != "with" && :x.txt != "async" && :x.txt != "if" && :x.txt != "while" && :x.txt != "for" && :x.txt != "switch" && :x.txt != "return" && :x.txt != "catch" && :x.txt != "delegate" && :x.txt != "when" && :x.txt != "try" && :x.txt != "finally" && :x.txt != "unsafe")
+ps caption CSharp_Single_Assertion Only one assertion, average two meaningful assertions per method
+
+pe CSharp_Recursion: ^[new record class struct interface enum] x:@ident ( .* ) ^[\; { } = )]* { .* :x ( .* ) .* } <1> @1 (:x.txt != "catch" && :x.txt != "foreach" && :x.txt != "foreach_reverse" && :x.txt != "using" && :x.txt != "lock" && :x.txt != "fixed" && :x.txt != "checked" && :x.txt != "unchecked" && :x.txt != "synchronized" && :x.txt != "function" && :x.txt != "scope" && :x.txt != "version" && :x.txt != "debug" && :x.txt != "with" && :x.txt != "async" && :x.txt != "if" && :x.txt != "while" && :x.txt != "for" && :x.txt != "switch" && :x.txt != "return" && :x.txt != "catch" && :x.txt != "delegate" && :x.txt != "when" && :x.txt != "try" && :x.txt != "finally" && :x.txt != "unsafe")
+ps caption CSharp_Recursion Direct recursion, replace with bounded explicit state
+
+pe CSharp_Function_Length: ^[new record class struct interface enum] x:@ident ( .* ) ^[\; { } = )]* { .* } <1> @1 (.lnr - :x.lnr >= 70 && :x.txt != "catch" && :x.txt != "foreach" && :x.txt != "foreach_reverse" && :x.txt != "using" && :x.txt != "lock" && :x.txt != "fixed" && :x.txt != "checked" && :x.txt != "unchecked" && :x.txt != "synchronized" && :x.txt != "function" && :x.txt != "scope" && :x.txt != "version" && :x.txt != "debug" && :x.txt != "with" && :x.txt != "async" && :x.txt != "if" && :x.txt != "while" && :x.txt != "for" && :x.txt != "switch" && :x.txt != "return" && :x.txt != "catch" && :x.txt != "delegate" && :x.txt != "when" && :x.txt != "try" && :x.txt != "finally" && :x.txt != "unsafe")
+ps caption CSharp_Function_Length Function body spans 70 or more physical lines
 
 pe CSharp_Unbounded_While: while ( [1 true] )
 ps caption CSharp_Unbounded_While Review the loop bound and the exhaustion behavior

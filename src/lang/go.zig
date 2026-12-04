@@ -94,7 +94,7 @@ const advisory_table = [_]Advisory{
         .label = "gc-goroutines",
         .detail = "Go is garbage collected and runs goroutines, so allocation-lifetime and " ++
             "thread-ownership rules differ from the C rules.",
-        .affects = &.{ ruleset.tiger_style, ruleset.cwe },
+        .affects = &.{ ruleset.tiger_style, ruleset.tiger_style_go, ruleset.cwe },
     },
 };
 

@@ -72,6 +72,42 @@ Java and Zig use `.lnr - :k.lnr >= 70`. C uses
 not use `.range`, which is the closing brace line minus the opening brace line.
 That measurement would move the boundary when `{` shares the head line.
 
+The C, Rust, Java and Python sets share the R4 boundary. A function whose body
+reaches 70 physical lines below its head is a violation. C, Rust and Java
+compare the closing brace line with the head line.
+
+The C form is `k:@ident ... <1> @1 (.lnr - :k.lnr >= 70)`. Rust and Java use
+`.lnr - :k.lnr >= 70`. Python compares the next `def`, `class` or EOF line with
+the `def` line (`q.lnr - .lnr >= 70`).
+
+The C rule does not use `.range`, which is the closing brace line minus the
+opening brace line. That measurement would move the boundary when `{` shares
+the head line.
+
+The Go, Kotlin and C# sets now repeat the function-shaped rules their syntax can
+express, with the same head-relative length boundary:
+
+* Go checks `Go_Recursion` and `Go_Function_Length` on a `func name [type
+  parameters] ( parameters ) results { body }` head. An anonymous function
+  literal and a method with a receiver (`func (r T) name`) have no `func name`
+  head and are not matched. Go has no assertion statement and no standard
+  assertion macro. The `testing` package's `Error` and `Fatal` methods report
+  test results, not preconditions or postconditions. This set therefore
+  carries no assertion rule.
+* Kotlin checks `Kotlin_Recursion`, `Kotlin_Function_Length`,
+  `Kotlin_Assertions` and `Kotlin_Single_Assertion` on a `fun name (...) {
+  body }` head. The assertion rules count `require(`, `check(`, `assert(` and
+  `requireNotNull(`. An extension function binds its receiver as the name, and
+  a generic declaration (`fun <T> name`) is not matched.
+* C# checks `CSharp_Recursion`, `CSharp_Function_Length`, `CSharp_Assertions`
+  and `CSharp_Single_Assertion` on a `name ( parameters ) { body }` head. C#
+  has no function keyword, so the pattern bounds the token before the name with
+  a negative range. That range rejects `new`, because an object or collection
+  initializer is not a method. It also rejects the type keywords before a
+  primary constructor. The assertion rules count the `Assert` token in
+  `Debug.Assert(`, `Trace.Assert(` and `Contract.Assert(`. A generic method
+  (`Name<T>(...)`) is not matched.
+
 ## What no Tiger set checks
 
 - R1: `goto` outside C, C++ and Ada, `setjmp`, `longjmp`, exceptions as
@@ -81,9 +117,13 @@ That measurement would move the boundary when `{` shares the head line.
 - R3: whether the allocation is inside an initialization routine, VLAs,
   `alloca`, C++ `new` and `delete`. It also covers ownership of an Ada
   allocator or of a JavaScript or TypeScript object after `new`.
+
+`alloca`, C++ `new` and `delete`, and ownership of an Ada allocator. It also
+  covers ownership of a JavaScript or TypeScript object after `new`.
 - R4: the clang-formatted measurement, one statement for each line, and bodies
-  with no recognized head, such as a JavaScript arrow function or an Ada
-  specification.
+  with no recognized head. Examples are a JavaScript arrow function, an Ada
+  specification, a Go method with a receiver, and a Kotlin extension, generic
+  declaration or C# generic method.
 - R5: the assertion average, tautological assertions, side-effect-free
   assertions, the recovery action, and assertion wrappers with another name.
 - R6: the smallest scope rule in every form.

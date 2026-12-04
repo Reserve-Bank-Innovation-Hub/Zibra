@@ -1,12 +1,46 @@
 # SPDX-License-Identifier: Apache-2.0
 # Tiger Style review candidates for Kotlin, run without preprocessing (-n).
 # Specification: https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md
-# Scope: the null-safety and control-flow rules. Kotlin runs on the JVM and is
-# garbage collected, so allocation-lifetime rules do not apply. Nullability is
-# in the type system, so the rules ask where it is defeated.
+# Scope: the null-safety and control-flow rules plus recursion, body length and
+# assertions. Kotlin runs on the JVM and is garbage collected, so
+# allocation-lifetime rules do not apply. Nullability is in the type system, so
+# the null rules ask where it is defeated.
 # These patterns aid review; they do not prove full conformance. See TIGER_STYLE.md.
+#
+# Head form: fun name [type parameters] ( parameters ) [: type] { body }.
+# `fun` is a literal, so `if (...) {`, `while (...) {`, `when (...) {` and a
+# lambda are never read as a function declaration. The negative range between
+# the parameter list and the body rejects `;`, `{`, `}`, `=` and `)`, and the
+# keywords that start other braced blocks.
+# Assertions are the calls `require(`, `check(`, `assert(` and
+# `requireNotNull(`. The `Kotlin_Assertions` pattern treats a bare token with
+# one of those names as an assertion too; the single-assertion pattern requires
+# the following `(`.
+#
+# Limits:
+#   An extension function (`fun Receiver.name(...)`) takes the receiver as the
+#   bound name: its length and assertions are still measured on the `fun` line,
+#   but a call to its own name is not reported as recursion.
+#   A generic declaration (`fun <T> name(...)`) has `<` between `fun` and the
+#   name, so it is not matched for any rule.
+#   An expression body (`fun f() = value`) has no block and is not matched.
+#   The length rule compares the closing brace line with the `fun` line and
+#   reports at 70 or more physical lines below the head.
+#   A nested function counts toward the outer body.
 
 requires 5.4
+
+pe Kotlin_Assertions: fun x:@ident ^[( \; { }]* ( .* ) ^[\; { } = fun if for while when]* { ^[assert require check requireNotNull]* } <1> @1 (:x.txt != "fun")
+ps caption Kotlin_Assertions No assertion in the function body, assert preconditions and postconditions
+
+pe Kotlin_Single_Assertion: fun x:@ident ^[( \; { }]* ( .* ) ^[\; { } = fun if for while when]* { ^[assert require check requireNotNull]* [assert require check requireNotNull] ( ^[assert require check requireNotNull]* } <1> @1 (:x.txt != "fun")
+ps caption Kotlin_Single_Assertion Only one assertion, average two meaningful assertions per function
+
+pe Kotlin_Recursion: fun x:@ident ^[( \; { }]* ( .* ) ^[\; { } = fun if for while when]* { .* :x ( .* ) .* } <1> @1 (:x.txt != "fun")
+ps caption Kotlin_Recursion Direct recursion, replace with bounded explicit state
+
+pe Kotlin_Function_Length: fun x:@ident ^[( \; { }]* ( .* ) ^[\; { } = fun if for while when]* { .* } <1> @1 (.lnr - :x.lnr >= 70 && :x.txt != "fun")
+ps caption Kotlin_Function_Length Function body spans 70 or more physical lines
 
 pe Kotlin_Not_Null: ! !
 ps caption Kotlin_Not_Null The not-null assertion defeats the type system, handle the null case
