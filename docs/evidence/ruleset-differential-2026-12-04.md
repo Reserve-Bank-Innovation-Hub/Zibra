@@ -1,11 +1,11 @@
 # Cross-language Tiger rule-set differential — 2026-12-04
 
 The C Tiger set has an oracle: the pinned Cobra build. The other language sets
-have none, so this harness gives each one a different reference: the C set's
-result on an equivalent fixture. For every violation in
-`reference/rules/tiger/tiger_style_c.zibra` there is one small C fixture that
-the C set flags with a known rule id, and one translation for every language
-whose shipped set expresses the same rule. Each translation must report its own
+have none, so this runner gives each one a different reference: the C set's
+result on an equivalent fixture. The C set has one small C fixture for each
+violation in `reference/rules/tiger/tiger_style_c.zibra`. The C set flags that
+fixture with a known rule id. Every language whose shipped set expresses the
+same rule gets one translation. Each translation must report its own
 mapped id on its own marked line.
 
 ## 1. What the oracle is, and what it is not
@@ -13,13 +13,17 @@ mapped id on its own marked line.
 The C report is the reference for the **rule**: it establishes that the fixture
 is a Tiger violation, with that id, on that line. It is **not** an
 implementation oracle for the other languages. No Rust, Java, Python, Go,
-Kotlin, C#, Zig, Haskell or Cython engine has a pinned reference here, and no
-translated fixture is compiled or run in its own language. The map from
+Kotlin, C#, Zig, Haskell or Cython engine has a pinned reference here. No
+translated fixture is compiled or run in its own language.
+
+The map from
 `Tiger_Unbounded_While` to `Kotlin_Unbounded_While` (or to `Go_Unbounded_For`,
-`Zig_Allocation`, `Tiger_Assertions`) is a declared translation that a reader
-reviews in `tests/rulesets/matrix.tsv`. The harness checks that the id is a
-rule in the named set file and that the set reports it at the marked line. It
-cannot prove that the two patterns mean the same thing, and it does not.
+`Zig_Allocation`, `Tiger_Assertions`) is a declared translation. A reader
+reviews it in `tests/rulesets/matrix.tsv`.
+
+The runner checks that the id is a rule in the named set file. It also checks that the set reports the id at the
+marked line. It cannot prove that the two patterns mean the same thing. It does
+not try.
 
 An agreeing matrix therefore says that the shipped sets still recognise these
 violations in these shapes. It is not a conformance certificate for any set,
@@ -27,18 +31,18 @@ and it is not evidence of full Tiger Style compliance.
 
 ## 2. Method
 
-One directory per violation under `tests/rulesets/`:
+The runner uses one directory for each violation under `tests/rulesets/`:
 
-* `c.c` — the C fixture, and the only file the C set runs on.
-* `<language>.<ext>` — the same violation in that language, only for languages
-  with a matrix row.
+* The C fixture is `c.c`. It is the only file the C set runs on.
+* The language fixture is `<language>.<ext>`. It holds the same violation, and
+  it exists only for a language with a matrix row.
 
-The line the rule is expected to report carries the marker `ruleset:match`. The
-marker is on the first line of the rule's match, which is the offending token
-for a loop, allocation or `goto`, and the function's head for the recursion,
-length and assertion rules (those patterns match the whole function). The
-harness reads the expected line from the file, so a fixture that drifts away
-from its marker fails instead of moving the expectation.
+The expected line carries the marker `ruleset:match`. The marker is on the
+first line of the rule's match. That line is the offending token for a loop,
+an allocation or `goto`. It is the function's head for the recursion, length
+and assertion rules, which match the whole function. The runner reads the
+expected line from the file. A fixture that drifts away from its marker fails
+instead of moving the expectation.
 
 The run is:
 
@@ -50,7 +54,7 @@ C_BASE=reference/upstream/rules zibra -n [-Java|-Python|...] \
 The rule file is used exactly as it ships. `-f` alone prints a rule count and
 the rule's ordinal, never a line (the leading number in
 `  2: Tiger_Unbounded_While, 1 patterns` is the position in the report), so the
-harness appends one `ps json <id>` command. That is the engine's own command
+runner appends one `ps json <id>` command. That is the engine's own command
 and it prints each match with `"file"` and `"line"`. Each cell passes when the
 expected id is reported on the marked line give or take one line.
 
@@ -62,21 +66,23 @@ Data files:
 | `tests/rulesets/matrix.tsv` | violation, language, expected rule id |
 
 A cell with a matrix row is checked. A cell without one is reported as
-`SKIP no equivalent rule`; a language whose set file is absent is reported as
+`SKIP no equivalent rule`. A language with no set file is reported as
 `SKIP no rule set`. Neither is a failure, so a set that lands later turns its
 cells on by adding fixtures and rows only.
 
 Exit status: `0` every cell agrees, `1` a cell disagrees (the finding is about
-the set), `2` a harness error (missing fixture, missing marker, unknown
+the set), `2` a runner error (missing fixture, missing marker, unknown
 language, an id the set does not define, or a bound reached). A misspelt
 expected id cannot degrade into a silent SKIP.
 
-Bounds and child processes. Every engine call is `timeout -k 5 60`, and GNU
+Bounds and child processes. Every engine call is `timeout -k 5 60`. GNU
 `timeout` signals the engine's whole process group, so an interrupted cell
-leaves no child behind; `ulimit -t 120` backs that up where the shell provides
-it. The run is bounded at 26 violations, 16 languages, 512 matrix rows, 1024
-engine runs, and 16 matches for one id in one fixture (more is a failed cell);
-each bound stops the loop by exiting. A fixture is at most 77 lines.
+leaves no child behind. Where the shell provides it, `ulimit -t 120` backs
+that up.
+
+The run is bounded at 26 violations, 16 languages, 512 matrix rows, 1024
+engine runs, and 16 matches for one id in one fixture. More matches is a
+failed cell. Each bound stops the loop by exiting. A fixture is at most 77 lines.
 
 ## 3. Wiring
 
@@ -93,8 +99,8 @@ zig build test --release=safe -j1     # includes the step above
 ## 4. The matrix
 
 The output of `sh scripts/test_rulesets.sh zig-out/bin/zibra`. `line` is
-`marked->reported`; `found ids` is every id the set reported for the fixture,
-with its match count.
+`marked->reported`. `found ids` holds every id the set reported for the
+fixture, with its match count.
 
 ```
 violation                language   expected id                    found ids                                line        verdict
@@ -286,13 +292,15 @@ rulesets: 11 C oracle fixture(s), 140 skipped cell(s), 36 run(s)
 are skipped: 74 because the language's set does not express that rule, and 66
 because the set file has not landed yet.
 
-The harness fails when it should. Two injected defects, each reverted before
+The runner fails when it should. Two injected defects, each reverted before
 the run above:
 
-* the marker in `tests/rulesets/recursion/rust.rs` moved one line below the
-  function head — `rulesets: 35/36 agree`, exit 1, and
-  `rulesets: recursion/rust: FAIL Tiger_Recursion on line 2` on stderr;
-* `Tiger_Recursion` respelt in `matrix.tsv` — exit 2,
+* The marker in `tests/rulesets/recursion/rust.rs` moved one line below the
+  function head. The result was `rulesets: 35/36 agree`, exit 1, and
+  `rulesets: recursion/rust: FAIL Tiger_Recursion on line 2` on stderr.
+* The `Tiger_Recursion` id was respelt in `matrix.tsv`.
+
+The result was exit 2 and
   `rulesets: recursion/rust: 'Tiger_Recursion_With_A_Typo' is not a rule in
   reference/rules/tiger/tiger_style_rust.zibra`.
 
@@ -304,7 +312,7 @@ cannot show them without turning a cell red for a known reason.
 
 ### 6.1 `Cyton_Unbounded_While` misses the idiomatic `while True:`
 
-`tiger_style_cython.zibra` writes the rule as `while ( [1 true] )`;
+`tiger_style_cython.zibra` writes the rule as `while ( [1 true] )`.
 `tiger_style_python.zibra` writes `while [True true 1] :`. Cython is Python
 with C extensions, so the spelling a Cython program uses is `while True:`, and
 the Cython set does not report it:
@@ -319,18 +327,20 @@ $ C_BASE=reference/upstream/rules zig-out/bin/zibra -n -Python \
 ```
 
 The Python set, run on the same file, reports the violation at line 3. The
-matrix cell uses `while (1):`, the form the Cython set declares; that
-reproduces the set's behaviour, it does not endorse it. Adding `True` to the
+matrix cell uses `while (1):`, the form the Cython set declares. That
+reproduces the set's behavior, it does not endorse it. Adding `True` to the
 Cython pattern's alternatives fixes the rule, and the cell's id and line do not
 move.
 
 ### 6.2 The function-length boundary differs by one line
 
-The C rule is `@6 (.range >= 70)`; Rust and Java use `.lnr - :k.lnr >= 70`;
-Python uses `q.lnr - .lnr >= 70` with `q` the next `def`, `class` or EOF token.
-Measured with one layout — head on its own line, opening brace on the next
-line, filler statements, closing brace on its own line, and a following `def`
-for Python — each set starts to report at:
+The C rule is `@6 (.range >= 70)`. Rust and Java use
+`.lnr - :k.lnr >= 70`. Python uses `q.lnr - .lnr >= 70`, with `q` the next
+`def`, `class` or EOF token.
+
+I measured one layout. The head is on its own line. The opening brace is on
+the next line, then filler statements. The closing brace is on its own line,
+and a following `def` for Python. Each set starts to report at:
 
 | closing brace − head line | C | Rust | Java | Python (next def − def) |
 |---:|---|---|---|---|
@@ -352,10 +362,12 @@ $ C_BASE=reference/upstream/rules zig-out/bin/zibra -n \
 
 and `span70.rs` with the same layout (`fn long_body(value: i32) -> i32`, `{`,
 the same 66 statements, `total`, `}`) reports
-`Tiger_Function_Length` at line 1. The shipped
+`Tiger_Function_Length` at line 1.
+
+The shipped
 `tests/rulesets/function_length/` fixtures put the closing brace 73–74 lines
-below the head, where all four agree; a fixture on the boundary would fail the
-C cell, which is the harness doing its job. The one-line difference is in the
+below the head, where all four agree. A fixture on the boundary would fail
+the C cell, which is the runner doing its job. The one-line difference is in the
 shipped patterns.
 
 ### 6.3 What each set covers
@@ -377,18 +389,18 @@ shipped patterns.
 * Haskell ships a set, but it expresses none of the 11 C rules: it is about
   partial functions (`head`, `tail`), `fromJust`, `unsafePerformIO`, `error`
   and `!!`. Every Haskell cell is SKIP. That is a coverage gap between the
-  sets, not a harness limit.
+  sets, not a runner limit.
 * The Go, Kotlin and C# sets carry only their unbounded-loop rule (and their
   own runtime or concurrency rules), so they check one cell each.
 * The Zig set deliberately leaves out recursion, length and assertions (its
-  own header records the measured noise); it checks the unbounded-loop and
+  own header records the measured noise). It checks the unbounded-loop and
   allocation cells.
-* Rust, Java and Python check the four function-shaped rules; only C, Zig and
-  Cython express the allocation rule, and only C expresses `goto`, the
-  compound condition and the two preprocessor rules. The Go translation of
-  `while (1)` is `for {` and the Rust translation of `for ( ; ; )` is
-  `loop {`, so Go's one unconditional-loop rule and Rust's `loop` rule are
-  each exercised once, under the C fixture closest to it.
+* Rust, Java and Python check the four function-shaped rules. Only C, Zig and
+  Cython express the allocation rule. Only C expresses `goto`, the compound
+  condition, and the two preprocessor rules. The Go translation of
+  `while (1)` is `for {`. The Rust translation of `for ( ; ; )` is `loop {`.
+  Go's one unconditional-loop rule and Rust's `loop` rule are therefore each
+  exercised once, under the C fixture closest to it.
 
 ## 7. Files
 
@@ -403,3 +415,115 @@ shipped patterns.
 No file under `reference/` changed, `src/lang/keyword_versions.zig` is
 untouched, and no set file was edited: the two findings above are recorded, not
 silently fixed.
+
+## 8. Extension: Swift, D, Odin, JavaScript, TypeScript and Ada
+
+Sections 4–6 record the first run, when those six sets had no cells. The sets
+landed in `5152a889`. This extension adds their fixtures and matrix rows. It
+changes no rule set, no file under `reference/`, no P10 file and not
+`src/lang/keyword_versions.zig`.
+
+The method is unchanged. Each fixture holds the same C violation with the
+`ruleset:match` marker on the construct the language's own rule reports. Each
+row names a rule id that the shipped set defines. The non-obvious
+translations are declared rows, not synonyms:
+
+* The C `while (1)` fixture maps to `Odin_Unbounded_For_Condition` for Odin's
+  `for true {`, because Odin has no `while`.
+* The C empty `for ( ; ; )` header maps to `Swift_Unbounded_Repeat_While`
+  for Swift's `repeat { … } while true`. It maps to `Tiger_Unbounded_Loop`
+  for Ada's bare `loop`. It maps to the language's own unconditional `for`
+  where one exists.
+* The C `malloc` fixture maps to `Swift_Allocation` for `Array(…)` and to
+  `D_Allocation` for `malloc`. It maps to `Odin_Allocation` for `make` and to
+  `Tiger_Allocation` for JavaScript/TypeScript `new`. It maps to
+  `Tiger_Allocation` for Ada `new`.
+
+The new checked cells, from `sh scripts/test_rulesets.sh zig-out/bin/zibra`
+(`line` is `marked->reported`):
+
+```
+violation                language   expected id                    found ids                                line        verdict
+unbounded_while          swift      Swift_Unbounded_While          Swift_Assertions(1),Swift_Unbounded_While(1) 4->4        OK
+unbounded_while          d          D_Unbounded_While              D_Assertions(1),D_Unbounded_While(1)     4->4        OK
+unbounded_while          odin       Odin_Unbounded_For_Condition   Odin_Assertions(1),Odin_Unbounded_For_Condition(1) 4->4        OK
+unbounded_while          javascript Tiger_Unbounded_While          Tiger_No_Assertions(1),Tiger_Unbounded_While(1) 3->3        OK
+unbounded_while          typescript Tiger_Unbounded_While          Tiger_No_Assertions(1),Tiger_Unbounded_While(1) 3->3        OK
+unbounded_while          ada        Tiger_Unbounded_While          Tiger_No_Assertions(1),Tiger_Unbounded_While(1) 5->5        OK
+recursion                swift      Swift_Recursion                Swift_Assertions(1),Swift_Recursion(1)   2->2        OK
+recursion                d          D_Recursion                    D_Assertions(1),D_Recursion(1)           2->2        OK
+recursion                odin       Odin_Recursion                 Odin_Assertions(1),Odin_Recursion(1)     2->2        OK
+recursion                javascript Tiger_Recursion                Tiger_Recursion(1),Tiger_No_Assertions(1) 2->2        OK
+recursion                typescript Tiger_Recursion                Tiger_Recursion(1),Tiger_No_Assertions(1) 2->2        OK
+recursion                ada        Tiger_Recursion                Tiger_Recursion(1),Tiger_No_Assertions(1) 2->2        OK
+no_assertions            swift      Swift_Assertions               Swift_Assertions(1)                      2->2        OK
+no_assertions            d          D_Assertions                   D_Assertions(1)                          2->2        OK
+no_assertions            odin       Odin_Assertions                Odin_Assertions(1)                       2->2        OK
+no_assertions            javascript Tiger_No_Assertions            Tiger_No_Assertions(1)                   2->2        OK
+no_assertions            typescript Tiger_No_Assertions            Tiger_No_Assertions(1)                   2->2        OK
+no_assertions            ada        Tiger_No_Assertions            Tiger_No_Assertions(1)                   2->2        OK
+single_assertion         swift      Swift_Single_Assertion         Swift_Single_Assertion(1)                2->2        OK
+single_assertion         d          D_Single_Assertion             D_Single_Assertion(1)                    2->2        OK
+single_assertion         odin       Odin_Single_Assertion          Odin_Single_Assertion(1)                 2->2        OK
+single_assertion         javascript Tiger_Single_Assertion         Tiger_Single_Assertion(1)                2->2        OK
+single_assertion         typescript Tiger_Single_Assertion         Tiger_Single_Assertion(1)                2->2        OK
+single_assertion         ada        Tiger_Single_Assertion         Tiger_Single_Assertion(1)                2->2        OK
+function_length          swift      Swift_Function_Length          Swift_Assertions(1),Swift_Function_Length(1) 2->2        OK
+function_length          d          D_Function_Length              D_Assertions(1),D_Function_Length(1)     2->2        OK
+function_length          odin       Odin_Function_Length           Odin_Assertions(1),Odin_Function_Length(1) 2->2        OK
+function_length          javascript Tiger_Function_Length          Tiger_Function_Length(1),Tiger_No_Assertions(1) 2->2        OK
+function_length          typescript Tiger_Function_Length          Tiger_Function_Length(1),Tiger_No_Assertions(1) 2->2        OK
+function_length          ada        Tiger_Function_Length          Tiger_Function_Length(1),Tiger_No_Assertions(1) 2->2        OK
+allocation               swift      Swift_Allocation               Swift_Assertions(1),Swift_Allocation(1)  3->3        OK
+allocation               d          D_Allocation                   D_Assertions(1),D_Allocation(1)          4->4        OK
+allocation               odin       Odin_Allocation                Odin_Assertions(1),Odin_Allocation(1)    3->3        OK
+allocation               javascript Tiger_Allocation               Tiger_No_Assertions(1),Tiger_Allocation(1) 3->3        OK
+allocation               typescript Tiger_Allocation               Tiger_No_Assertions(1),Tiger_Allocation(1) 3->3        OK
+allocation               ada        Tiger_Allocation               Tiger_No_Assertions(1),Tiger_Allocation(1) 5->5        OK
+unbounded_for            swift      Swift_Unbounded_Repeat_While   Swift_Assertions(1),Swift_Unbounded_Repeat_While(1) 3->3        OK
+unbounded_for            d          D_Unbounded_For                D_Assertions(1),D_Unbounded_For(1)       4->4        OK
+unbounded_for            odin       Odin_Unbounded_For             Odin_Assertions(1),Odin_Unbounded_For(1) 3->3        OK
+unbounded_for            javascript Tiger_Unbounded_For            Tiger_No_Assertions(1),Tiger_Unbounded_For(1) 3->3        OK
+unbounded_for            typescript Tiger_Unbounded_For            Tiger_No_Assertions(1),Tiger_Unbounded_For(1) 3->3        OK
+unbounded_for            ada        Tiger_Unbounded_Loop           Tiger_No_Assertions(1),Tiger_Unbounded_Loop(1) 4->4        OK
+goto                     ada        Tiger_Goto                     Tiger_No_Assertions(1),Tiger_Goto(1)     5->5        OK
+```
+
+The full run is now:
+
+```
+rulesets: 79/79 agree
+rulesets: 11 C oracle fixture(s), 97 skipped cell(s), 79 run(s)
+```
+
+`zig build test-rulesets --release=safe -j1` exits **0**. `zig build test-src
+--release=safe -j1` and `zig build style-gate --release=safe -j1` also exit
+**0**. There is no new disagreement: the 43 added cells all report their mapped
+id on the marked line. The remaining SKIP cells are rules the six sets do not
+express (`compound_condition`, the two preprocessor rules for all six) or
+language-specific rules with no C counterpart (`Swift_Unsafe_Allocation`,
+`Swift_Force_Try`, `D_Allocation_New`, `D_GC_Control`, `D_Unsafe_Cast`,
+`Odin_No_Bounds_Check`, `Tiger_Eval`, `Tiger_Loose_Equality`,
+`Tiger_Any`, `Tiger_As_Any`, `Tiger_Unchecked`). They are skipped, not
+failures.
+
+Updated coverage over all 16 languages:
+
+| language | checked | SKIP: no such rule |
+|---|---:|---:|
+| c | 11 | 0 |
+| rust | 6 | 5 |
+| java | 6 | 5 |
+| python | 5 | 6 |
+| go | 1 | 10 |
+| kotlin | 1 | 10 |
+| csharp | 1 | 10 |
+| zig | 2 | 9 |
+| haskell | 0 | 11 |
+| cython | 3 | 8 |
+| swift | 7 | 4 |
+| d | 7 | 4 |
+| odin | 7 | 4 |
+| javascript | 7 | 4 |
+| typescript | 7 | 4 |
+| ada | 8 | 3 |
