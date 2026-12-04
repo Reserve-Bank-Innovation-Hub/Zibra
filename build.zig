@@ -109,6 +109,7 @@ pub fn build(b: *std.Build) void {
     const tool_zig = b.option([]const u8, "tool-zig", tool_zig_help) orelse b.graph.zig_exe;
     add_tools_step(b, test_step, tool_zig);
     add_style_gate(b, exe, test_step);
+    add_ruleset_matrix(b, exe, test_step);
     add_schedules(
         b,
         target,
@@ -159,6 +160,33 @@ fn add_style_gate(
     run.addArgs(&.{ "src", "tools", "web", "integrations" });
     run.setCwd(b.path(""));
     // The rule file is an explicit path, but the engine still wants the rule
+    // library root for `.def` includes and prints a warning without it.
+    run.setEnvironmentVariable("C_BASE", "reference/upstream/rules");
+    step.dependOn(&run.step);
+    test_step.dependOn(&run.step);
+}
+
+/// Wires the cross-language Tiger rule-set differential as its own step and as
+/// a dependency of `test`.
+///
+/// `scripts/test_rulesets.sh` runs the shipped rule set of each language over
+/// that language's translation of a C fixture the C set flags, and checks the
+/// mapped id and the marked line. The C report is the reference for the rule,
+/// not an implementation oracle for the other languages; see
+/// `docs/evidence/ruleset-differential-2026-12-04.md`.
+fn add_ruleset_matrix(
+    b: *std.Build,
+    exe: *std.Build.Step.Compile,
+    test_step: *std.Build.Step,
+) void {
+    assert(exe.kind == .exe);
+    assert(std.mem.eql(u8, exe.name, "zibra"));
+    const help = "Cross-language Tiger rule-set matrix over the C fixtures";
+    const step = b.step("test-rulesets", help);
+    const run = b.addSystemCommand(&.{ "sh", "scripts/test_rulesets.sh" });
+    run.addArtifactArg(exe);
+    run.setCwd(b.path(""));
+    // The rule files are explicit paths, but the engine still wants the rule
     // library root for `.def` includes and prints a warning without it.
     run.setEnvironmentVariable("C_BASE", "reference/upstream/rules");
     step.dependOn(&run.step);

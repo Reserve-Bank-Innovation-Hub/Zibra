@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# The languages the rule-set matrix can run, one row for each.
+#
+#	language <tab> fixture extension <tab> rule set <tab> engine flag
+#
+# The engine flag is `-` when the C token map is right. A language whose rule
+# set has not landed yet is still listed here: scripts/test_rulesets.sh reports
+# its cells as SKIP, never as a failure, so adding the file is all it takes to
+# turn those cells on.
+c	c	reference/rules/tiger/tiger_style_c.zibra	-
+rust	rs	reference/rules/tiger/tiger_style_rust.zibra	-
+java	java	reference/rules/tiger/tiger_style_java.zibra	-Java
+python	py	reference/rules/tiger/tiger_style_python.zibra	-Python
+go	go	reference/rules/tiger/tiger_style_go.zibra	-
+kotlin	kt	reference/rules/tiger/tiger_style_kotlin.zibra	-
+csharp	cs	reference/rules/tiger/tiger_style_csharp.zibra	-
+zig	zig	reference/rules/main/tiger_zig.zibra	-
+haskell	hs	reference/rules/tiger/tiger_style_haskell.zibra	-
+cython	pyx	reference/rules/tiger/tiger_style_cython.zibra	-Python
+swift	swift	reference/rules/tiger/tiger_style_swift.zibra	-
+d	d	reference/rules/tiger/tiger_style_d.zibra	-
+odin	odin	reference/rules/tiger/tiger_style_odin.zibra	-
+javascript	js	reference/rules/tiger/tiger_style_javascript.zibra	-
+typescript	ts	reference/rules/tiger/tiger_style_typescript.zibra	-
+ada	adb	reference/rules/tiger/tiger_style_ada.zibra	-Ada

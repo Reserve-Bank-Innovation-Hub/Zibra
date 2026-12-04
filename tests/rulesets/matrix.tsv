@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# The rule-id map for one violation in each language that expresses it.
+#
+#	violation <tab> language <tab> expected rule id
+#
+# A row with language `c` is the oracle: the C set must report that id on the
+# fixture's `ruleset:match` line. Every other row names the id the language's
+# own set is expected to report on the same line. An id is a translation, not a
+# synonym: `Tiger_No_Assertions` is `Tiger_Assertions` in Rust and Java, and
+# the C `for ( ; ; )` rule is `Tiger_Unbounded_Loop` for Rust's `loop {`.
+#
+# There is no row for a (violation, language) pair whose set does not express
+# the rule; the run reports that cell as SKIP with the reason.
+unbounded_while	c	Tiger_Unbounded_While
+unbounded_while	rust	Tiger_Unbounded_While
+unbounded_while	java	Tiger_Unbounded_While
+unbounded_while	python	Tiger_Unbounded_While
+unbounded_while	go	Go_Unbounded_For
+unbounded_while	kotlin	Kotlin_Unbounded_While
+unbounded_while	csharp	CSharp_Unbounded_While
+unbounded_while	zig	Zig_Unbounded_While
+unbounded_while	cython	Cyton_Unbounded_While
+
+recursion	c	Tiger_Recursion
+recursion	rust	Tiger_Recursion
+recursion	java	Tiger_Recursion
+recursion	python	Tiger_Recursion
+
+no_assertions	c	Tiger_No_Assertions
+no_assertions	rust	Tiger_Assertions
+no_assertions	java	Tiger_Assertions
+no_assertions	python	Tiger_No_Assertions
+no_assertions	cython	Cyton_No_Assertions
+
+single_assertion	c	Tiger_Single_Assertion
+single_assertion	rust	Tiger_Single_Assertion
+single_assertion	java	Tiger_Single_Assertion
+single_assertion	python	Tiger_Single_Assertion
+
+function_length	c	Tiger_Function_Length
+function_length	rust	Tiger_Function_Length
+function_length	java	Tiger_Function_Length
+function_length	python	Tiger_Function_Length
+
+allocation	c	Tiger_Allocation
+allocation	zig	Zig_Allocation
+allocation	cython	Cyton_Allocation
+
+unbounded_for	c	Tiger_Unbounded_For
+unbounded_for	java	Tiger_Unbounded_For
+unbounded_for	rust	Tiger_Unbounded_Loop
+
+compound_condition	c	Tiger_Compound_Condition
+
+goto	c	Tiger_Goto
+
+preprocessor_macro	c	Tiger_Preprocessor_Macro
+
+preprocessor_conditional	c	Tiger_Preprocessor_Conditional
