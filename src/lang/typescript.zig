@@ -30,7 +30,7 @@ pub const language: Language = .{
     .case_sensitive = true,
     .members = .{ .dot = true },
     .advisories = &advisory_table,
-    .tiger_style_ruleset = ruleset.tiger_style,
+    .tiger_style_ruleset = ruleset.tiger_style_typescript,
 };
 
 const keyword_table = [_]Keyword{
@@ -113,7 +113,7 @@ const advisory_table = [_]Advisory{
         .label = "gc-dynamic",
         .detail = "TypeScript is garbage collected and dynamic at run time once types are " ++
             "erased, so memory-lifetime and type-strictness rules differ from the C rules.",
-        .affects = &.{ ruleset.tiger_style, ruleset.cwe },
+        .affects = &.{ ruleset.tiger_style_typescript, ruleset.cwe },
     },
 };
 

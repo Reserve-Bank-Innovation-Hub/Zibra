@@ -32,7 +32,7 @@ pub const language: Language = .{
     .case_sensitive = true,
     .members = .{ .dot = true },
     .advisories = &advisory_table,
-    .tiger_style_ruleset = ruleset.tiger_style,
+    .tiger_style_ruleset = ruleset.tiger_style_javascript,
 };
 
 const keyword_table = [_]Keyword{
@@ -93,7 +93,7 @@ const advisory_table = [_]Advisory{
         .label = "gc-dynamic",
         .detail = "JavaScript is garbage collected and dynamically typed, so memory-lifetime " ++
             "and type-strictness rules differ from the C rules.",
-        .affects = &.{ ruleset.tiger_style, ruleset.cwe },
+        .affects = &.{ ruleset.tiger_style_javascript, ruleset.cwe },
     },
 };
 

@@ -54,16 +54,37 @@ pub const ruleset = struct {
     pub const tiger_style_csharp = "tiger_style_csharp";
     pub const tiger_style_haskell = "tiger_style_haskell";
     pub const tiger_style_cython = "tiger_style_cython";
+    pub const tiger_style_swift = "tiger_style_swift";
+    pub const tiger_style_d = "tiger_style_d";
+    pub const tiger_style_odin = "tiger_style_odin";
+    pub const tiger_style_javascript = "tiger_style_javascript";
+    pub const tiger_style_typescript = "tiger_style_typescript";
+    pub const tiger_style_ada = "tiger_style_ada";
     pub const cwe = "cwe";
     pub const cert_c = "cert_c";
     pub const misra = "misra";
 
     /// Every identifier a descriptor may use; the registry test enforces it.
     pub const all = [_][]const u8{
-        tiger_style,         tiger_style_c,      tiger_style_java,   tiger_style_python,
-        tiger_style_rust,    tiger_style_go,     tiger_style_kotlin, tiger_style_csharp,
-        tiger_style_haskell, tiger_style_cython, cwe,                cert_c,
+        tiger_style,
+        tiger_style_c,
+        tiger_style_java,
+        tiger_style_python,
+        tiger_style_rust,
+        tiger_style_go,
+        tiger_style_kotlin,
+        tiger_style_csharp,
+        tiger_style_haskell,
+        tiger_style_cython,
+        tiger_style_swift,
+        tiger_style_d,
+        tiger_style_odin,
+        cwe,
+        cert_c,
         misra,
+        tiger_style_javascript,
+        tiger_style_typescript,
+        tiger_style_ada,
     };
 
     pub fn known(name: []const u8) bool {

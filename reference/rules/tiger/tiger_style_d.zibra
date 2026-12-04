@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: Apache-2.0
+# Tiger Style review candidates for D, run without preprocessing (-n).
+# Specification: https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md
+# Scope: the control-flow, allocation and type-safety rules that D can express.
+# D may run with the garbage collector or without it, while `malloc` and `free`
+# stay manual, so an allocation site is reported and its owner is a review
+# question.
+# These patterns aid review; they do not prove full conformance. See TIGER_STYLE.md.
+#
+# Head form: name ( parameters ) [attributes] { body }. An `@ident` token bound
+# to the name cannot be a C keyword, and the constraint rejects the D statement
+# keywords that the default C token map still reads as identifiers, so
+# `foreach (...) {` and `synchronized (...) {` are not functions.
+#
+# Limits:
+#   A template (`template name(...) {`) can match as a function named after the
+#   template; constructors (`this(...) {`) and anonymous functions
+#   (`delegate (...) {`) are excluded. None of those bodies are measured
+#   correctly.
+#   `new` is reported wherever it appears, including inside a factory that the
+#   caller reaches only during initialization; the context is not known here.
+#   `GC.disable` and the other `GC` controls are reported as allocation-lifetime
+#   decisions, not as defects: the collector state is a program-wide fact.
+#   The set does not measure whether every `free` or destructor runs on every
+#   path, and do-while loops are not reported.
+
+requires 5.4
+
+pe D_Assertions: x:@ident ( .* ) ^[\; { } = )]* { ^/[Aa]ssert* } <1> @1 (:x.txt != "body" && :x.txt != "catch" && :x.txt != "debug" && :x.txt != "delegate" && :x.txt != "foreach" && :x.txt != "foreach_reverse" && :x.txt != "function" && :x.txt != "in" && :x.txt != "mixin" && :x.txt != "out" && :x.txt != "scope" && :x.txt != "synchronized" && :x.txt != "template" && :x.txt != "this" && :x.txt != "version" && :x.txt != "with")
+ps caption D_Assertions No assertion in the function body, assert preconditions and postconditions
+
+pe D_Single_Assertion: x:@ident ( .* ) ^[\; { } = )]* { ^/[Aa]ssert* /[Aa]ssert ^/[Aa]ssert* } <1> @1 (:x.txt != "body" && :x.txt != "catch" && :x.txt != "debug" && :x.txt != "delegate" && :x.txt != "foreach" && :x.txt != "foreach_reverse" && :x.txt != "function" && :x.txt != "in" && :x.txt != "mixin" && :x.txt != "out" && :x.txt != "scope" && :x.txt != "synchronized" && :x.txt != "template" && :x.txt != "this" && :x.txt != "version" && :x.txt != "with")
+ps caption D_Single_Assertion Only one assertion, average two meaningful assertions per function
+
+pe D_Recursion: x:@ident ( .* ) ^[\; { } = )]* { .* :x ( .* ) .* } <1> @1 (:x.txt != "body" && :x.txt != "catch" && :x.txt != "debug" && :x.txt != "delegate" && :x.txt != "foreach" && :x.txt != "foreach_reverse" && :x.txt != "function" && :x.txt != "in" && :x.txt != "mixin" && :x.txt != "out" && :x.txt != "scope" && :x.txt != "synchronized" && :x.txt != "template" && :x.txt != "this" && :x.txt != "version" && :x.txt != "with")
+ps caption D_Recursion Direct recursion, replace with bounded explicit state
+
+pe D_Function_Length: x:@ident ( .* ) ^[\; { } = )]* { .* } <1> @1 (.lnr - :x.lnr >= 70 && :x.txt != "body" && :x.txt != "catch" && :x.txt != "debug" && :x.txt != "delegate" && :x.txt != "foreach" && :x.txt != "foreach_reverse" && :x.txt != "function" && :x.txt != "in" && :x.txt != "mixin" && :x.txt != "out" && :x.txt != "scope" && :x.txt != "synchronized" && :x.txt != "template" && :x.txt != "this" && :x.txt != "version" && :x.txt != "with")
+ps caption D_Function_Length Function body spans 70 or more physical lines
+
+pe D_Unbounded_While: while ( [true 1] )
+ps caption D_Unbounded_While Unconditional while loop, state its bound and exhaustion behavior
+
+pe D_Unbounded_For: for ( \; \; )
+ps caption D_Unbounded_For Empty for header, review loop bound and exhaustion behavior
+
+pe D_Allocation: [malloc calloc realloc free] (
+ps caption D_Allocation Manual allocation, pair it with free on every path
+
+pe D_Allocation_New: new
+ps caption D_Allocation_New Heap allocation, review the size, the owner and the lifetime
+
+pe D_GC_Control: GC \. [disable enable collect minimize]
+ps caption D_GC_Control Manual collector control changes allocation lifetime, state why it is needed
+
+pe D_Unsafe_Cast: cast (
+ps caption D_Unsafe_Cast A cast bypasses the type system, state the invariant it relies on
+
+ps list

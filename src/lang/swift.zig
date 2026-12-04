@@ -41,7 +41,7 @@ pub const language: Language = .{
     .case_sensitive = true,
     .members = .{ .dot = true },
     .advisories = &advisory_table,
-    .tiger_style_ruleset = ruleset.tiger_style,
+    .tiger_style_ruleset = ruleset.tiger_style_swift,
 };
 
 const keyword_table = [_]Keyword{
@@ -139,7 +139,7 @@ const advisory_table = [_]Advisory{
         .label = "arc-memory",
         .detail = "Swift manages memory with automatic reference counting, so manual " ++
             "free-after-init rules do not apply; it has no preprocessor.",
-        .affects = &.{ ruleset.tiger_style, ruleset.cwe },
+        .affects = &.{ ruleset.tiger_style, ruleset.tiger_style_swift, ruleset.cwe },
     },
 };
 

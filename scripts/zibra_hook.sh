@@ -197,6 +197,12 @@ rule_for() {
         *.cs) echo "tiger/tiger_style_csharp.zibra" ;;
         *.hs | *.lhs) echo "tiger/tiger_style_haskell.zibra" ;;
         *.pyx | *.pxd | *.pxi) echo "tiger/tiger_style_cython.zibra" ;;
+        *.swift) echo "tiger/tiger_style_swift.zibra" ;;
+        *.d | *.di) echo "tiger/tiger_style_d.zibra" ;;
+        *.odin) echo "tiger/tiger_style_odin.zibra" ;;
+        *.js | *.mjs | *.cjs | *.jsx) echo "tiger/tiger_style_javascript.zibra" ;;
+        *.ts | *.mts | *.cts | *.tsx) echo "tiger/tiger_style_typescript.zibra" ;;
+        *.ada | *.ads | *.adb) echo "tiger/tiger_style_ada.zibra" ;;
         *.zig) echo "main/tiger_zig.zibra" ;;
         *) echo "" ;;
     esac
@@ -214,6 +220,12 @@ for rule in \
     tiger/tiger_style_csharp.zibra \
     tiger/tiger_style_haskell.zibra \
     tiger/tiger_style_cython.zibra \
+    tiger/tiger_style_swift.zibra \
+    tiger/tiger_style_d.zibra \
+    tiger/tiger_style_odin.zibra \
+    tiger/tiger_style_javascript.zibra \
+    tiger/tiger_style_typescript.zibra \
+    tiger/tiger_style_ada.zibra \
     main/tiger_zig.zibra
 do
     selected=

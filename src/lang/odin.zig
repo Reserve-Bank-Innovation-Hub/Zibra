@@ -36,7 +36,7 @@ pub const language: Language = .{
     .case_sensitive = true,
     .members = .{ .dot = true },
     .advisories = &advisory_table,
-    .tiger_style_ruleset = ruleset.tiger_style,
+    .tiger_style_ruleset = ruleset.tiger_style_odin,
 };
 
 const keyword_table = [_]Keyword{
@@ -119,7 +119,7 @@ const advisory_table = [_]Advisory{
         .label = "manual-memory-context",
         .detail = "Odin frees memory manually and threads an implicit `context` through " ++
             "calls, so allocation rules apply; it has no preprocessor.",
-        .affects = &.{ ruleset.tiger_style, ruleset.cwe },
+        .affects = &.{ ruleset.tiger_style, ruleset.tiger_style_odin, ruleset.cwe },
     },
 };
 

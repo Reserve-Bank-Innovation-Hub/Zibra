@@ -52,7 +52,7 @@ pub const rows = [_]Row{
     .{
         .name = "ada",
         .extensions = &.{ "ada", "ads", "adb" },
-        .rule = generic,
+        .rule = "tiger/tiger_style_ada.zibra",
     },
     .{
         .name = "java",
@@ -82,12 +82,12 @@ pub const rows = [_]Row{
     .{
         .name = "odin",
         .extensions = &.{"odin"},
-        .rule = generic,
+        .rule = "tiger/tiger_style_odin.zibra",
     },
     .{
         .name = "d",
         .extensions = &.{ "d", "di" },
-        .rule = generic,
+        .rule = "tiger/tiger_style_d.zibra",
     },
     .{
         .name = "haskell",
@@ -112,17 +112,17 @@ pub const rows = [_]Row{
     .{
         .name = "swift",
         .extensions = &.{"swift"},
-        .rule = generic,
+        .rule = "tiger/tiger_style_swift.zibra",
     },
     .{
         .name = "javascript",
         .extensions = &.{ "js", "mjs", "cjs", "jsx" },
-        .rule = generic,
+        .rule = "tiger/tiger_style_javascript.zibra",
     },
     .{
         .name = "typescript",
         .extensions = &.{ "ts", "mts", "cts", "tsx" },
-        .rule = generic,
+        .rule = "tiger/tiger_style_typescript.zibra",
     },
     .{
         .name = "json",
@@ -197,6 +197,13 @@ test "extensions pick the language variant" {
     try std.testing.expectEqualStrings("tiger/tiger_style_csharp.zibra", forPath("a.cs").?);
     try std.testing.expectEqualStrings("tiger/tiger_style_haskell.zibra", forPath("a.hs").?);
     try std.testing.expectEqualStrings("tiger/tiger_style_cython.zibra", forPath("a.pyx").?);
+    try std.testing.expectEqualStrings("tiger/tiger_style_swift.zibra", forPath("a.swift").?);
+    try std.testing.expectEqualStrings("tiger/tiger_style_d.zibra", forPath("a.d").?);
+    try std.testing.expectEqualStrings("tiger/tiger_style_d.zibra", forPath("a.di").?);
+    try std.testing.expectEqualStrings("tiger/tiger_style_odin.zibra", forPath("a.odin").?);
+    try std.testing.expectEqualStrings("tiger/tiger_style_javascript.zibra", forPath("a.js").?);
+    try std.testing.expectEqualStrings("tiger/tiger_style_typescript.zibra", forPath("a.ts").?);
+    try std.testing.expectEqualStrings("tiger/tiger_style_ada.zibra", forPath("a.adb").?);
     try std.testing.expect(forPath("Makefile") == null);
     try std.testing.expect(forPath("notes.") == null);
 }

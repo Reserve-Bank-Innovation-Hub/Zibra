@@ -70,10 +70,10 @@ const engine_metadata = [_]struct { name: []const u8, invocation: Invocation }{
     .{ .name = "objective-c", .invocation = .{ .rules = c_rules } },
     .{ .name = "zig", .invocation = .{ .rules = zig_rules } },
     .{ .name = "odin", .invocation = .{ .rules = odin_rules } },
-    .{ .name = "d", .invocation = .{ .rules = c_like_rules } },
+    .{ .name = "d", .invocation = .{ .rules = d_rules } },
     .{ .name = "csharp", .invocation = .{ .rules = csharp_rules } },
     .{ .name = "kotlin", .invocation = .{ .rules = kotlin_rules } },
-    .{ .name = "swift", .invocation = .{ .rules = c_like_rules } },
+    .{ .name = "swift", .invocation = .{ .rules = swift_rules } },
     .{ .name = "ada", .invocation = .{ .rules = ada_rules } },
     .{ .name = "java", .invocation = .{ .rules = java_rules } },
     .{ .name = "python", .invocation = .{ .rules = python_rules } },
@@ -81,8 +81,8 @@ const engine_metadata = [_]struct { name: []const u8, invocation: Invocation }{
     .{ .name = "go", .invocation = .{ .rules = go_rules } },
     .{ .name = "haskell", .invocation = .{ .rules = haskell_rules } },
     .{ .name = "cython", .invocation = .{ .rules = cython_rules } },
-    .{ .name = "javascript", .invocation = .{ .rules = c_rules } },
-    .{ .name = "typescript", .invocation = .{ .rules = c_rules } },
+    .{ .name = "javascript", .invocation = .{ .rules = javascript_rules } },
+    .{ .name = "typescript", .invocation = .{ .rules = typescript_rules } },
     .{ .name = "json", .invocation = .{ .rules = no_rules } },
     .{ .name = "plain", .invocation = .{ .rules = no_rules } },
 };
@@ -1021,7 +1021,45 @@ const java_rules =
 const ada_rules =
     "# Zibra default Ada review candidates (MCP built-in subset).\n" ++
     "pe loop_bound: loop\n" ++
-    "ps json loop_bound\n";
+    "ps json loop_bound\n" ++
+    "pe loop_bound: while [True true TRUE] loop\n" ++
+    "ps json loop_bound\n" ++
+    "pe allocation: ^is [new New NEW]\n" ++
+    "ps json allocation\n" ++
+    "pe assertion: pragma [Assert assert ASSERT]\n" ++
+    "ps json assertion\n" ++
+    "pe goto_flow: goto\n" ++
+    "ps json goto_flow\n" ++
+    "pe unchecked: [Unchecked_Conversion unchecked_conversion UNCHECKED_CONVERSION Unchecked_Deallocation unchecked_deallocation UNCHECKED_DEALLOCATION]\n" ++
+    "ps json unchecked\n";
+
+const javascript_rules =
+    "# Zibra default JavaScript review candidates (MCP built-in subset).\n" ++
+    "pe loop_bound: while ( [1 true] )\n" ++
+    "ps json loop_bound\n" ++
+    "pe loop_bound: for ( \\; \\; )\n" ++
+    "ps json loop_bound\n" ++
+    "pe allocation: new\n" ++
+    "ps json allocation\n" ++
+    "pe dynamic_call: eval (\n" ++
+    "ps json dynamic_call\n" ++
+    "pe loose_equality: [== !=] ^=\n" ++
+    "ps json loose_equality\n";
+
+const typescript_rules =
+    "# Zibra default TypeScript review candidates (MCP built-in subset).\n" ++
+    "pe loop_bound: while ( [1 true] )\n" ++
+    "ps json loop_bound\n" ++
+    "pe loop_bound: for ( \\; \\; )\n" ++
+    "ps json loop_bound\n" ++
+    "pe allocation: new\n" ++
+    "ps json allocation\n" ++
+    "pe dynamic_call: eval (\n" ++
+    "ps json dynamic_call\n" ++
+    "pe loose_equality: [== !=] ^=\n" ++
+    "ps json loose_equality\n" ++
+    "pe any_type: : any\n" ++
+    "ps json any_type\n";
 
 const python_rules =
     "# Zibra default Python review candidates (MCP built-in subset).\n" ++
@@ -1068,14 +1106,25 @@ const cython_rules =
     "pe allocation: [malloc calloc realloc free] (\n" ++
     "ps json allocation\n";
 
-/// C-like loop bounds with no allocation rule: managed or optional-GC
-/// languages (D, C#, Kotlin, Swift) must not report static-allocation findings.
-const c_like_rules =
-    "# Zibra default review candidates (MCP built-in subset).\n" ++
-    "pe loop_bound: while ( [1 true] )\n" ++
+const swift_rules =
+    "# Zibra default Swift review candidates (MCP built-in subset).\n" ++
+    "pe loop_bound: while [true 1] {\n" ++
     "ps json loop_bound\n" ++
-    "pe loop_bound: for ( \\; \\; )\n" ++
-    "ps json loop_bound\n";
+    "pe allocation: [Array String] (\n" ++
+    "ps json allocation\n" ++
+    "pe manual_allocation: \\. allocate (\n" ++
+    "ps json manual_allocation\n";
+
+const d_rules =
+    "# Zibra default D review candidates (MCP built-in subset).\n" ++
+    "pe loop_bound: while ( [true 1] )\n" ++
+    "ps json loop_bound\n" ++
+    "pe allocation: [malloc calloc realloc free] (\n" ++
+    "ps json allocation\n" ++
+    "pe allocation: new\n" ++
+    "ps json allocation\n" ++
+    "pe gc_control: GC \\. [disable enable collect minimize]\n" ++
+    "ps json gc_control\n";
 
 const zig_rules =
     "# Zibra default Zig review candidates (MCP built-in subset).\n" ++
@@ -1086,10 +1135,12 @@ const zig_rules =
 
 const odin_rules =
     "# Zibra default Odin review candidates (MCP built-in subset).\n" ++
-    "pe allocation: [make delete] (\n" ++
+    "pe allocation: [make new delete] (\n" ++
     "ps json allocation\n" ++
     "pe loop_bound: for {\n" ++
-    "ps json loop_bound\n";
+    "ps json loop_bound\n" ++
+    "pe bounds_check: no_bounds_check\n" ++
+    "ps json bounds_check\n";
 
 const no_rules =
     "# This language has no code rules; line width is checked outside the engine.\n";
@@ -1120,6 +1171,9 @@ test "paths select a language and scripts declare a JSON set name" {
     try std.testing.expectEqualStrings("python", language_by_path("a/b.py").?.name);
     try std.testing.expect(language_by_path("a/b.unknown") == null);
     try std.testing.expect(std.mem.indexOf(u8, c_rules, "ps json allocation") != null);
+    try std.testing.expect(std.mem.indexOf(u8, javascript_rules, "ps json loop_bound") != null);
+    try std.testing.expect(std.mem.indexOf(u8, typescript_rules, "ps json any_type") != null);
+    try std.testing.expect(std.mem.indexOf(u8, ada_rules, "ps json loop_bound") != null);
 }
 
 test "a declarations line becomes a typed symbol entry" {

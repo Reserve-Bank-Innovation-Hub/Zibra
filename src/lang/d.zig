@@ -35,7 +35,7 @@ pub const language: Language = .{
     .case_sensitive = true,
     .members = .{ .dot = true },
     .advisories = &advisory_table,
-    .tiger_style_ruleset = ruleset.tiger_style,
+    .tiger_style_ruleset = ruleset.tiger_style_d,
 };
 
 const keyword_table = [_]Keyword{
@@ -146,7 +146,7 @@ const advisory_table = [_]Advisory{
         .label = "optional-gc",
         .detail = "D may run with or without its garbage collector while `free` stays " ++
             "manual, so allocation-lifetime rules may or may not apply.",
-        .affects = &.{ ruleset.tiger_style, ruleset.cwe },
+        .affects = &.{ ruleset.tiger_style, ruleset.tiger_style_d, ruleset.cwe },
     },
 };
 

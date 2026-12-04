@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: Apache-2.0
+# Tiger Style review candidates for Swift, run without preprocessing (-n).
+# Specification: https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md
+# Scope: the control-flow and allocation rules that Swift can express. Swift is
+# automatic reference counting: a heap object is released when the last
+# reference goes, so this file asks where an allocation happens and where a
+# runtime trap replaces an error, not where a manual free belongs.
+# These patterns aid review; they do not prove full conformance. See TIGER_STYLE.md.
+#
+# Head form: func name [<generics>] ( parameters ) [throws] [-> type] [where ...] { body }.
+# `func` is a literal, so an `if (...) {`, `while (...) {` or closure is never
+# read as a function declaration. Assertions are `assert` calls; `precondition`,
+# `preconditionFailure` and `fatalError` are not counted.
+#
+# Limits:
+#   Initializers (`init`), deinitializers (`deinit`), subscripts and operator
+#   declarations (`func + (...)`) do not have the `func @ident` head and are not
+#   measured for length or recursion.
+#   `Array(` and `String(` are construction sites, not always heap allocations:
+#   the optimizer may stack-promote or reuse storage. Whether a call runs after
+#   initialization needs data-flow analysis.
+#   `while true` and `repeat ... while true` are reported even when a `break`
+#   exits them, because a token pattern cannot follow the exit edges.
+#   Force unwrap (`value!`) is not reported: the same token is a logical
+#   negation, and the text alone cannot tell them apart.
+
+requires 5.4
+
+pe Swift_Assertions: func k:@ident ^[( \; { }]* ( .* ) ^[\; { } = func if for while guard switch do]* { ^/[Aa]ssert* }
+ps caption Swift_Assertions No assertion in the function body, assert preconditions and postconditions
+
+pe Swift_Single_Assertion: func k:@ident ^[( \; { }]* ( .* ) ^[\; { } = func if for while guard switch do]* { ^/[Aa]ssert* /[Aa]ssert ^/[Aa]ssert* }
+ps caption Swift_Single_Assertion Only one assertion, average two meaningful assertions per function
+
+pe Swift_Recursion: func x:@ident ^[( \; { }]* ( .* ) ^[\; { } = func if for while guard switch do]* { .* :x ( .* ) .* }
+ps caption Swift_Recursion Direct recursion, replace with bounded explicit state
+
+pe Swift_Function_Length: func x:@ident ^[( \; { }]* ( .* ) ^[\; { } = func if for while guard switch do]* { .* } <1> @1 (.lnr - :x.lnr >= 70)
+ps caption Swift_Function_Length Function body spans 70 or more physical lines
+
+pe Swift_Unbounded_While: while [true 1] {
+ps caption Swift_Unbounded_While Review the loop bound and the exhaustion behavior
+
+pe Swift_Unbounded_Repeat_While: repeat { .* } while [true 1]
+ps caption Swift_Unbounded_Repeat_While Review the loop bound and the exhaustion behavior
+
+pe Swift_Allocation: [Array String] (
+ps caption Swift_Allocation Construction site, review the allocation size and the lifetime
+
+pe Swift_Unsafe_Allocation: \. allocate (
+ps caption Swift_Unsafe_Allocation Manual allocation, pair it with deallocate on every path
+
+pe Swift_Force_Try: [try as] !
+ps caption Swift_Force_Try The force form traps instead of handling the error, use try? or a cast check
+
+ps list

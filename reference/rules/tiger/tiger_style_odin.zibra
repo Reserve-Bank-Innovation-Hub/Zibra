@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: Apache-2.0
+# Tiger Style review candidates for Odin, run without preprocessing (-n).
+# Specification: https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md
+# Scope: the control-flow, allocation and safety rules that Odin can express.
+# Odin frees memory manually and threads an implicit `context` through every
+# call, so each `make`, `new` and `delete` is an allocation-lifetime question.
+# These patterns aid review; they do not prove full conformance. See TIGER_STYLE.md.
+#
+# Head form: name :: proc ( parameters ) [-> type] { body }. The separator is an
+# operator binding constrained to `::` (a literal `::` would be read as two
+# name-binding colons), so a call or an anonymous `proc(...) {` literal is not
+# read as a procedure declaration. Methods match on the method name after the
+# receiver. Assertions are `assert` calls; `ensure` and `panic` are not counted.
+#
+# Limits:
+#   Anonymous procedure literals (`f := proc(...) {`) have no `name ::` head and
+#   are not measured for length or recursion.
+#   `for {` is reported even when a `break` exits it, and `for condition {` needs
+#   a bound that a token pattern cannot prove.
+#   `make` and `new` are reported at the call; whether it runs only during
+#   initialization, and whether the matching `delete` runs on every path, needs
+#   data-flow analysis. `delete` on a slice or map also needs the allocator that
+#   created it.
+#   `#no_bounds_check` is reported wherever the directive appears; the rule does
+#   not prove that the surrounding index is in range by another argument.
+
+requires 5.4
+
+pe Odin_Assertions: x:@ident s:@oper proc ( .* ) ^[\; { } =]* { ^/[Aa]ssert* } @0 (:s.txt == "::" && :x.txt != "proc")
+ps caption Odin_Assertions No assertion in the procedure body, assert preconditions and postconditions
+
+pe Odin_Single_Assertion: x:@ident s:@oper proc ( .* ) ^[\; { } =]* { ^/[Aa]ssert* /[Aa]ssert ^/[Aa]ssert* } @0 (:s.txt == "::" && :x.txt != "proc")
+ps caption Odin_Single_Assertion Only one assertion, average two meaningful assertions per procedure
+
+pe Odin_Recursion: x:@ident s:@oper proc ( .* ) ^[\; { } =]* { .* :x ( .* ) .* } @0 (:s.txt == "::" && :x.txt != "proc")
+ps caption Odin_Recursion Direct recursion, replace with bounded explicit state
+
+pe Odin_Function_Length: x:@ident s:@oper proc ( .* ) ^[\; { } =]* { .* } <1> @1 (.lnr - :x.lnr >= 70 && :s.txt == "::" && :x.txt != "proc")
+ps caption Odin_Function_Length Procedure body spans 70 or more physical lines
+
+pe Odin_Unbounded_For: for {
+ps caption Odin_Unbounded_For Unconditional for loop, state the bound and the exit
+
+pe Odin_Unbounded_For_Condition: for [true 1] {
+ps caption Odin_Unbounded_For_Condition Constant loop condition, state the bound and the exit
+
+pe Odin_Allocation: [make new delete] (
+ps caption Odin_Allocation Review the allocation size, the owner and the matching delete
+
+pe Odin_No_Bounds_Check: no_bounds_check
+ps caption Odin_No_Bounds_Check Bounds checking is disabled, state the proven index range
+
+ps list

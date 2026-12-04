@@ -42,16 +42,37 @@ derived set. Several rules carry upstream wording, and several do not.
 unbounded while forms, allocation calls, `page_allocator`, `catch unreachable`
 and `catch { }`.
 
+`tiger/tiger_style_swift.zibra`, `tiger/tiger_style_d.zibra` and
+`tiger/tiger_style_odin.zibra` repeat recursion, function length, assertion
+presence and unbounded-loop checks with each language's own function head
+(`func`, `name ( ... )`, `name :: proc`). Their allocation rules are the
+language's own: `Array(` and `String(` construction and `.allocate(` for Swift,
+`new`, `malloc`, `free` and the `GC` controls for D, and `make`, `new` and
+`delete` for Odin. Each adds one language-specific review rule: Swift force
+`try!`/`as!`, a D `cast`, and Odin `#no_bounds_check`.
+`tiger/tiger_style_javascript.zibra` and `tiger/tiger_style_typescript.zibra`
+repeat the control-flow, length, assertion, loop and allocation rules for a
+`name ( parameters ) { body }` head and add `Tiger_Eval` and
+`Tiger_Loose_Equality`. The TypeScript set also reports `: any` and `as any`.
+Neither has a free rule: both languages are garbage collected.
+
+`tiger/tiger_style_ada.zibra` checks `[procedure function] ... end name ;` bodies,
+counts `pragma Assert`, reports a bare `loop` and `while True loop`,
+`Tiger_Goto`, `Tiger_Unchecked` for an unchecked instantiation, and allocation
+through `new` (not `is new`) or a C allocation call.
+
 ## What no Tiger set checks
 
-- R1: `goto` outside C and C++, `setjmp`, `longjmp`, exceptions as control
-  flow, indirect and mutual recursion, and the acyclic call graph.
+- R1: `goto` outside C, C++ and Ada, `setjmp`, `longjmp`, exceptions as
+  control flow, indirect and mutual recursion, and the acyclic call graph.
 - R2: a bound that is visible in the header, the counter rules, do-while
   loops, `while let`, iterator bounds, and a counter modified in the body.
 - R3: whether the allocation is inside an initialization routine, VLAs,
-  `alloca`, C++ `new` and `delete`.
-- R4: the clang-formatted measurement, one statement for each line, and languages
-  without brace-delimited bodies.
+  `alloca`, C++ `new` and `delete`, and ownership of an Ada allocator or of a
+  JavaScript or TypeScript object after `new`.
+- R4: the clang-formatted measurement, one statement for each line, and bodies
+  with no recognized head, such as a JavaScript arrow function or an Ada
+  specification.
 - R5: the assertion average, tautological assertions, side-effect-free
   assertions, the recovery action, and assertion wrappers with another name.
 - R6: the smallest scope rule in every form.

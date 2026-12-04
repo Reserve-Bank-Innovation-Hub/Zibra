@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: Apache-2.0
+# Tiger Style review candidates for TypeScript, run without preprocessing (-n).
+# Specification: https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md
+# Scope: control flow, body length, assertions, loop bounds, allocation and the
+# dynamic escapes. TypeScript types are erased at run time and the language is
+# garbage collected, so no free or lifetime rule is claimed; `new` still
+# allocates and `any` still defeats the type check. `console.assert` and a bare
+# `assert` call both contain the token `assert`, which is what the assertion
+# rules count.
+# These patterns aid review; they do not prove full conformance. See TIGER_STYLE.md.
+#
+# Head form: name ( parameters ) : type { body }. An ordinary `-n` run keeps the
+# engine's default C token map, so `function`, `type` and `interface` are names
+# and `if`, `while`, `for`, `switch` and `return` are keywords, which `@ident`
+# cannot match. `catch` and `function` are excluded by name because both precede
+# a parenthesized block. A return type between `)` and `{` is allowed as long as
+# it holds no `;`, `{`, `}`, `=` or `)`.
+#
+# Limits:
+#   A generic head (`function f<T>(x: T): T`) has `<T>` between the name and
+#   `(`, so it is not a head and goes unreported. Arrow functions have no
+#   `name ( parameters ) {` head either.
+#   An overload signature (`f(x: number): void;`) has no body and is not a head;
+#   only the implementation is measured.
+#   The head scan can pair a call-like name with a later brace across lines, so a
+#   reported length is a candidate, not the measured body. Nested functions count
+#   toward the outer body.
+#   `eval` is reported wherever it is called; a reference that is not a call is
+#   not reported.
+#   `==` and `!=` are single tokens, but `===` and `!==` lex as `== =` and `!= =`.
+#   The rule requires a following token that is not `=` and so reports only the
+#   loose forms.
+#   `any` is reported as `: any` and `as any`. A generic argument (`Array<any>`)
+#   and a bare `any` alias are not reported.
+#   `new` is reported wherever its text appears, including a property named `new`.
+
+requires 5.4
+
+pe Tiger_Recursion: x:@ident ( .* ) ^[\; { } = )]* { .* :x ( .* ) .* } <1> @1 (:x.txt != "catch" && :x.txt != "function" && :x.txt != "async" && :x.txt != "if" && :x.txt != "while" && :x.txt != "for" && :x.txt != "switch" && :x.txt != "return" && :x.txt != "with")
+ps caption Tiger_Recursion Direct recursion, replace with bounded explicit state
+
+pe Tiger_Function_Length: x:@ident ( .* ) ^[\; { } = )]* { .* } <1> @1 (.lnr - :x.lnr >= 70 && :x.txt != "catch" && :x.txt != "function" && :x.txt != "async" && :x.txt != "if" && :x.txt != "while" && :x.txt != "for" && :x.txt != "switch" && :x.txt != "return" && :x.txt != "with")
+ps caption Tiger_Function_Length Function body spans 70 or more physical lines
+
+pe Tiger_No_Assertions: x:@ident ( .* ) ^[\; { } = )]* { ^/[Aa]ssert* } <1> @1 (:x.txt != "catch" && :x.txt != "function" && :x.txt != "async" && :x.txt != "if" && :x.txt != "while" && :x.txt != "for" && :x.txt != "switch" && :x.txt != "return" && :x.txt != "with")
+ps caption Tiger_No_Assertions No assertion in the function body, assert preconditions and postconditions
+
+pe Tiger_Single_Assertion: x:@ident ( .* ) ^[\; { } = )]* { ^/[Aa]ssert* /[Aa]ssert ^/[Aa]ssert* } <1> @1 (:x.txt != "catch" && :x.txt != "function" && :x.txt != "async" && :x.txt != "if" && :x.txt != "while" && :x.txt != "for" && :x.txt != "switch" && :x.txt != "return" && :x.txt != "with")
+ps caption Tiger_Single_Assertion Only one assertion, average two meaningful assertions per function
+
+pe Tiger_Unbounded_While: while ( [1 true] )
+ps caption Tiger_Unbounded_While Review the loop bound and the exhaustion behavior
+
+pe Tiger_Unbounded_For: for ( \; \; )
+ps caption Tiger_Unbounded_For Empty for header, review the loop bound and the exhaustion behavior
+
+pe Tiger_Allocation: new
+ps caption Tiger_Allocation Review the allocation size and its lifetime, no allocation after initialization
+
+pe Tiger_Eval: eval (
+ps caption Tiger_Eval eval runs free-form text, replace it with a bounded dispatch
+
+pe Tiger_Loose_Equality: [== !=] ^=
+ps caption Tiger_Loose_Equality Loose equality coerces its operands, use === and !==
+
+pe Tiger_Any: : any
+ps caption Tiger_Any any disables the type check, name the type or use unknown
+
+pe Tiger_As_Any: as any
+ps caption Tiger_As_Any A cast to any disables the type check, narrow the type instead
+
+ps list

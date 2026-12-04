@@ -41,7 +41,7 @@ pub const language: Language = .{
     .case_sensitive = false,
     .members = .{ .dot = true },
     .advisories = &advisory_table,
-    .tiger_style_ruleset = ruleset.tiger_style,
+    .tiger_style_ruleset = ruleset.tiger_style_ada,
     .engine_flag = "-Ada",
 };
 
@@ -117,7 +117,7 @@ const advisory_table = [_]Advisory{
         .label = "no-preprocessor",
         .detail = "Ada has no C preprocessor and is strongly typed, so preprocessing, " ++
             "macro and implicit-conversion rules are not applicable.",
-        .affects = &.{ ruleset.tiger_style, ruleset.cwe },
+        .affects = &.{ ruleset.tiger_style_ada, ruleset.cwe },
     },
 };
 

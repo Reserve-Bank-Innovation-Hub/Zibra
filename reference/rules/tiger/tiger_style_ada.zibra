@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: Apache-2.0
+# Tiger Style review candidates for Ada, run without preprocessing (-n).
+# Specification: https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md
+# Scope: control flow, body length, assertions, loop bounds, allocation and the
+# unchecked escape. The patterns match keyword text, so the engine's default C
+# table and its -Ada table report the same text. Ada has no C preprocessor and
+# is not garbage collected, so the allocation rule asks where an allocator runs
+# instead of tracking a free. Assertions are `pragma Assert`.
+# These patterns aid review; they do not prove full conformance. See TIGER_STYLE.md.
+#
+# Head form: [procedure function] name ... is ... end name ;. A specification,
+# a renaming and a generic instantiation have no `end name ;` and do not match.
+# A body includes its nested subprograms, so their assertions and length count
+# toward the outer body too.
+#
+# Limits:
+#   Keyword text is compared case-sensitively while Ada identifiers are not, so
+#   only the lowercase spellings below are recognized: `BEGIN` does not close a
+#   body this set recognizes, and `pragma ASSERT` is not counted. The `Assert`
+#   spelling is listed in both cases; `ASSERT` only in the upper one.
+#   `pragma Assert` is counted by the `Assert` token, so a variable or a nested
+#   unit named `Assert` counts as an assertion.
+#   An allocator is `new` not preceded by `is`; the preceding token is part of
+#   the reported range. A derivation or instantiation (`is new`) is not reported.
+#   `New` and `NEW` are included, but any other capitalization is not.
+#   The bare-`loop` rule uses the preceding token to skip `end loop`,
+#   `while ... loop` and `for ... loop`; a `loop` after any other token is not
+#   reported. `while True loop` is reported separately.
+#   `goto` is reported wherever it is written; the target, its reachability and
+#   the direction of the jump are not checked.
+#   An unchecked instantiation is reported in the `with` clause as well as at
+#   the instantiation, because both name the generic.
+
+requires 5.4
+
+pe Tiger_Recursion: [procedure function] x:@ident ^\;* is .* :x ( .* ) .* end :x \;
+ps caption Tiger_Recursion Direct recursion, replace with bounded explicit state
+
+pe Tiger_Function_Length: [procedure function] x:@ident ^\;* is .* end <1> :x \; @1 (.lnr - :x.lnr >= 70)
+ps caption Tiger_Function_Length Function body spans 70 or more physical lines
+
+pe Tiger_No_Assertions: [procedure function] x:@ident ^\;* is ^[Assert assert ASSERT]* end :x \;
+ps caption Tiger_No_Assertions No pragma Assert in the body, assert preconditions and postconditions
+
+pe Tiger_Single_Assertion: [procedure function] x:@ident ^\;* is ^[Assert assert ASSERT]* [Assert assert ASSERT] ^[Assert assert ASSERT]* end :x \;
+ps caption Tiger_Single_Assertion Only one assertion, average two meaningful assertions per function
+
+pe Tiger_Unbounded_While: while [True true TRUE] loop
+ps caption Tiger_Unbounded_While Review the loop bound and the exhaustion behavior
+
+%{
+	if (.txt == "loop"
+	&&  (.prv.txt == ";" || .prv.txt == "begin" || .prv.txt == "then"
+	||   .prv.txt == "else" || .prv.txt == ":" || .prv.txt == ">"))
+	{	add_pattern(Tiger_Unbounded_Loop, ., .);
+	}
+%}
+ps caption Tiger_Unbounded_Loop A bare loop has no exit condition, state the bound and the exit
+
+pe Tiger_Allocation: ^is [new New NEW]
+ps caption Tiger_Allocation Review the allocation size, the owner and its lifetime
+
+pe Tiger_Allocation_Call: [malloc calloc realloc] (
+ps caption Tiger_Allocation_Call Review the C allocation, free it on every path and bound its size
+
+pe Tiger_Goto: goto
+ps caption Tiger_Goto goto abandons structured control flow, review the target and the reason
+
+pe Tiger_Unchecked: [Unchecked_Conversion unchecked_conversion UNCHECKED_CONVERSION Unchecked_Deallocation unchecked_deallocation UNCHECKED_DEALLOCATION]
+ps caption Tiger_Unchecked Review the unchecked instantiation, state the representation invariant
+
+ps list
