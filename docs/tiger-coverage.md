@@ -61,6 +61,15 @@ counts `pragma Assert`, reports a bare `loop` and `while True loop`,
 `Tiger_Goto`, `Tiger_Unchecked` for an unchecked instantiation, and allocation
 through `new` (not `is new`) or a C allocation call.
 
+The C, Rust, Java and Python sets now share the R4 boundary: a function whose
+body reaches 70 physical lines below its head is a violation. C, Rust and Java
+compare the closing brace line with the head line (`.lnr - :k.lnr >= 70` for
+Rust and Java, and `k:@ident ... <1> @1 (.lnr - :k.lnr >= 70)` for C). Python
+compares the next `def`, `class` or EOF line with the `def` line
+(`q.lnr - .lnr >= 70`). The C rule does not use `.range`, which is the closing
+brace line minus the opening brace line; that measurement would move the
+boundary when `{` shares the head line.
+
 ## What no Tiger set checks
 
 - R1: `goto` outside C, C++ and Ada, `setjmp`, `longjmp`, exceptions as

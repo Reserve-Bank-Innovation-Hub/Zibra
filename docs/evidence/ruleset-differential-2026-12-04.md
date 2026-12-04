@@ -527,3 +527,107 @@ Updated coverage over all 16 languages:
 | javascript | 7 | 4 |
 | typescript | 7 | 4 |
 | ada | 8 | 3 |
+
+## 9. Follow-up: findings 6.1 and 6.2 closed (2026-12-04)
+
+Both findings are fixed in the shipped sets. The matrix still has 36 checked
+cells: 11 C oracle fixtures and 25 translations, 140 skipped cells and 36
+engine runs, and it still reports `rulesets: 36/36 agree`.
+
+### 9.1 `Cyton_Unbounded_While` accepts the Python spelling
+
+`reference/rules/tiger/tiger_style_cython.zibra` now carries two patterns under
+the one id:
+
+```
+pe Cyton_Unbounded_While: while ( [1 true True] )
+pe Cyton_Unbounded_While: while [True true 1] :
+```
+
+The first covers `while (1):`, `while (true):` and `while (True):`. The second
+covers `while True:`, `while true:` and `while 1:`. The header records the two
+heads and says that a non-constant condition is not reported. The shipped
+fixture `tests/rulesets/unbounded_while/cython.pyx` now uses `while True:`, so
+the matrix cell exercises the idiomatic Cython spelling instead of the C form.
+
+Each spelling was run with the shipped set and query:
+
+```
+$ C_BASE=reference/upstream/rules zig-out/bin/zibra -n -Python \
+      -f reference/rules/tiger/tiger_style_cython.zibra \
+      -c 'ps json Cyton_Unbounded_While' <fixture>
+```
+
+| fixture line 3 | result |
+|---|---|
+| `while True:` | reported line 3 |
+| `while true:` | reported line 3 |
+| `while 1:` | reported line 3 |
+| `while (True):` | reported line 3 |
+| `while (true):` | reported line 3 |
+| `while (1):` | reported line 3 |
+| `while not done:` | not reported |
+
+### 9.2 The C function-length boundary matches the other sets
+
+`reference/rules/tiger/tiger_style_c.zibra` now uses
+
+```
+pe Tiger_Function_Length: k:@ident ( .* ) { .* } <1> @1 (.lnr - :k.lnr >= 70)
+```
+
+the same head-relative boundary as Rust, Java and Python, instead of
+`@6 (.range >= 70)`. The investigation found that `.range` is the closing
+brace line minus the opening brace line. It is not an inclusive head-to-brace
+span. With the brace on the line after the head, a 70-line function has
+`.range == 69`. Lowering the threshold to 69 would be correct for that layout
+but would fire one line early when `{` shares the head line. Comparing the
+closing brace line with the head line removes the layout dependence.
+
+The four `tests/rulesets/function_length/` fixtures now put the closing brace
+70 lines below the head, down from 73 to 74. The matrix therefore checks the
+boundary, not a span where every set already agreed. The `function_length` rows
+remain OK: C `2->2`, Rust `2->2`, Java `3->3`, Python `2->2`.
+
+The manual boundary fixtures (head on line 1, or line 2 for Java, and a
+following `def` for Python) give:
+
+| fixture | 69 lines | 70 lines |
+|---|---|---|
+| C | not reported | `Tiger_Function_Length` on line 1 |
+| Rust | not reported | `Tiger_Function_Length` on line 1 |
+| Java | not reported | `Tiger_Function_Length` on line 2 |
+| Python | not reported | `Tiger_Function_Length` on line 1 |
+
+### 9.3 Gates
+
+All commands ran from the worktree with `C_BASE=reference/upstream/rules`.
+
+| command | exit |
+|---|---:|
+| `zig build --release=safe -j1` | 0 |
+| `zig build test-src --release=safe -j1` | 0 |
+| `zig build style-gate --release=safe -j1` | 0 |
+| `zig build test-rulesets --release=safe -j1` | 0 |
+
+`test-src` prints the expected parser diagnostic
+`error: the number of \( (1) and \) (0) meta-symbols don't match` from a test
+that checks that message. The build exit status is still 0.
+
+### 9.4 What is still imprecise
+
+The C length rule still matches any `name ( ... ) { ... }` token shape. A
+long block that is not a function can therefore be reported. The C set has no
+negative exclusion for control-flow heads.
+
+Its boundary is now the same
+head-relative measurement as the other three sets.
+
+The Cython loop patterns
+match only the constant spellings above. The token pattern ignores whitespace
+before the colon, so `while True :` is reported. `while TRUE:` is not.
+
+As in the rest of the matrix, no translation is compiled or run in its own
+language.
+
+Section 8 is the later tree: its 79 checked cells still agree after this fix.

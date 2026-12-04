@@ -68,9 +68,5 @@ int long_body(int value) /* ruleset:match */
     total += 1;
     total += 1;
     total += 1;
-    total += 1;
-    total += 1;
-    total += 1;
-    total += 1;
     return total;
 }

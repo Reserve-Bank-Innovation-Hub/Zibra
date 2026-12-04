@@ -12,6 +12,10 @@
 #   data-flow analysis. C++ `new` and `delete` are not in this set: in C the same
 #   token can be an ordinary identifier, so the text alone is not evidence.
 #   `goto` targets are not checked for reachability or for jumping backwards.
+#   The length rule compares the closing brace line with the function's head
+#   line, the same comparison Rust, Java and Python use. It does not use
+#   `.range`: that is the closing brace line minus the opening brace line, so
+#   it depends on whether `{` shares the head line.
 #   The preprocessor rules count directives. They cannot tell an include guard from
 #   a macro that redefines syntax, and every macro use is invisible after
 #   preprocessing, which this ruleset does not do.
@@ -21,7 +25,7 @@ requires 5.4
 pe Tiger_Recursion: x:@ident ( .* ) { .* :x ( .* ) .* }
 ps caption Tiger_Recursion Direct recursion, replace with bounded explicit state
 
-pe Tiger_Function_Length: @ident ( .* ) { .* } @6 (.range >= 70)
+pe Tiger_Function_Length: k:@ident ( .* ) { .* } <1> @1 (.lnr - :k.lnr >= 70)
 ps caption Tiger_Function_Length Function body spans 70 or more physical lines
 
 pe Tiger_No_Assertions: @ident ( .* ) { ^assert* }

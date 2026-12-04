@@ -69,9 +69,6 @@ class LongBody {
         total += 1;
         total += 1;
         total += 1;
-        total += 1;
-        total += 1;
-        total += 1;
         return total;
     }
 }

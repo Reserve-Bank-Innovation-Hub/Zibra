@@ -5,11 +5,20 @@
 # Python, so allocation lifetime applies to anything that is not a Python
 # object. Python object ownership needs the GIL, which a token analyzer cannot
 # prove.
+#
+# Limits:
+#   The unconditional loop uses two patterns under one id: the C form
+#   `while (1)`, `while (true)`, or `while (True)`, and the Python form
+#   `while True:`, `while true:`, or `while 1:`. A non-constant condition,
+#   such as `while not done:`, is not reported.
 # These patterns aid review; they do not prove full conformance. See TIGER_STYLE.md.
 
 requires 5.4
 
-pe Cyton_Unbounded_While: while ( [1 true] )
+pe Cyton_Unbounded_While: while ( [1 true True] )
+ps caption Cyton_Unbounded_While Review the loop bound and the exhaustion behavior
+
+pe Cyton_Unbounded_While: while [True true 1] :
 ps caption Cyton_Unbounded_While Review the loop bound and the exhaustion behavior
 
 pe Cyton_Allocation: [malloc calloc realloc free PyMem_Malloc PyMem_Free] (

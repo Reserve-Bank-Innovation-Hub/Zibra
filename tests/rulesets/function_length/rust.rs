@@ -68,8 +68,5 @@ fn long_body(value: i32) -> i32 { // ruleset:match
     total += 1;
     total += 1;
     total += 1;
-    total += 1;
-    total += 1;
-    total += 1;
     total
 }
