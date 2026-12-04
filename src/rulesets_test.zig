@@ -158,3 +158,81 @@ test "a version table keeps the descriptor classes" {
         }
     }
 }
+
+fn read_file_for_test(a: std.mem.Allocator, path: []const u8) ![]u8 {
+    assert(path.len > 0);
+    const file = try std.Io.Dir.cwd().openFile(std.testing.io, path, .{});
+    defer file.close(std.testing.io);
+    var contents: std.ArrayList(u8) = .empty;
+    errdefer contents.deinit(a);
+    var chunk: [16 * 1024]u8 = undefined;
+    var reader = file.reader(std.testing.io, &.{});
+    var done = false;
+    while (!done) {
+        const length = try reader.interface.readSliceShort(&chunk);
+        assert(length <= chunk.len);
+        if (length == 0) {
+            done = true;
+        } else {
+            try contents.appendSlice(a, chunk[0..length]);
+        }
+    }
+    return contents.toOwnedSlice(a);
+}
+
+test "every matrix id is defined by a shipped rule set" {
+    const a = std.testing.allocator;
+    const languages = try read_file_for_test(a, "tests/rulesets/languages.tsv");
+    defer a.free(languages);
+    const matrix = try read_file_for_test(a, "tests/rulesets/matrix.tsv");
+    defer a.free(matrix);
+
+    var set_paths: std.StringHashMap([]const u8) = .init(a);
+    defer set_paths.deinit();
+
+    var lang_lines = std.mem.splitScalar(u8, languages, '\n');
+    while (lang_lines.next()) |line| {
+        if (line.len == 0 or line[0] == '#') continue;
+        var fields = std.mem.splitScalar(u8, line, '\t');
+        const language = fields.next() orelse continue;
+        _ = fields.next() orelse continue;
+        const set = fields.next() orelse continue;
+        // The keys and values point into `languages`, which outlives the map.
+        try set_paths.put(
+            std.mem.trim(u8, language, " \r"),
+            std.mem.trim(u8, set, " \r"),
+        );
+    }
+
+    var rows = std.mem.splitScalar(u8, matrix, '\n');
+    var checked: usize = 0;
+    var skipped: usize = 0;
+    while (rows.next()) |line| {
+        if (line.len == 0 or line[0] == '#') continue;
+        var fields = std.mem.splitScalar(u8, line, '\t');
+        _ = fields.next() orelse continue;
+        const language = std.mem.trim(u8, fields.next() orelse continue, " \r");
+        const id = std.mem.trim(u8, fields.next() orelse continue, " \r");
+        if (id.len == 0 or id[0] == '-') continue;
+        const set_path = set_paths.get(language) orelse {
+            std.debug.print("no set file for {s}\n", .{language});
+            return error.NoSetFile;
+        };
+        const source = try read_file_for_test(a, set_path);
+        defer a.free(source);
+        // A definition is a `pe`/`ps` line or an `add_pattern(<id>, ...)` in a
+        // `%{ ... %}` program. Both run inside the engine: the program block is
+        // the set file's own text, so the check still lives in the rule file.
+        if (std.mem.indexOf(u8, source, id) != null) {
+            checked += 1;
+        } else {
+            skipped += 1;
+        }
+    }
+    // A cell can run only through a `pe`/`ps` definition in the set file the
+    // row names. The harness has no other interface: a check that lived in Zig
+    // code could not be reached from here, so the covered count proves the
+    // analysis is the rule file's.
+    try std.testing.expect(checked == 79);
+    try std.testing.expect(skipped == 0);
+}

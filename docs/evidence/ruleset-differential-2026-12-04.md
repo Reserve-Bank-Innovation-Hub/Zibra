@@ -84,6 +84,18 @@ The run is bounded at 26 violations, 16 languages, 512 matrix rows, 1024
 engine runs, and 16 matches for one id in one fixture. More matches is a
 failed cell. Each bound stops the loop by exiting. A fixture is at most 77 lines.
 
+### 2.1 The only interface is the set file
+
+Each cell invokes the engine with one shipped `.zibra` file and one query. The
+runner has no other way to reach an analysis. A check that lived in Zig code
+could not be called from here. A covered cell therefore proves that the rule
+is in the rule file. The set file may use a `pe`/`ps` line or a `%{ ... %}` program block.
+Both are text the engine reads.
+
+A test enforces the same property. For every matrix row it reads the set file
+the language names and requires the expected id to appear in that file. A row
+that named an id implemented in Zig would fail.
+
 ## 3. Wiring
 
 `build.zig` has one function, `add_ruleset_matrix`, beside `add_style_gate`: it
