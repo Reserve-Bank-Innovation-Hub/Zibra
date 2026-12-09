@@ -42,7 +42,7 @@ pub const rows = [_]Row{
     .{
         .name = "c++",
         .extensions = &.{ "cpp", "cc", "cxx", "hpp", "hh", "hxx", "c++", "h++", "cu", "cuh" },
-        .rule = "tiger/tiger_style_c.zibra",
+        .rule = "tiger/tiger_style_cpp.zibra",
     },
     .{
         .name = "objective-c",
@@ -192,6 +192,8 @@ test "extensions pick the language variant" {
     try std.testing.expectEqualStrings("tiger/tiger_style_java.zibra", forPath("Main.java").?);
     try std.testing.expectEqualStrings(generic, forPath("build.zig").?);
     try std.testing.expectEqualStrings("tiger/tiger_style_c.zibra", forPath("x.c").?);
+    try std.testing.expectEqualStrings("tiger/tiger_style_cpp.zibra", forPath("x.cpp").?);
+    try std.testing.expectEqualStrings("tiger/tiger_style_cpp.zibra", forPath("a/b.cu").?);
     try std.testing.expectEqualStrings("tiger/tiger_style_go.zibra", forPath("x.go").?);
     try std.testing.expectEqualStrings("tiger/tiger_style_kotlin.zibra", forPath("a.kt").?);
     try std.testing.expectEqualStrings("tiger/tiger_style_csharp.zibra", forPath("a.cs").?);
@@ -211,5 +213,6 @@ test "extensions pick the language variant" {
 test "language names are matched without case" {
     try std.testing.expectEqualStrings("tiger/tiger_style_rust.zibra", forLanguage("Rust").?);
     try std.testing.expectEqualStrings("tiger/tiger_style_c.zibra", forLanguage("C").?);
+    try std.testing.expectEqualStrings("tiger/tiger_style_cpp.zibra", forLanguage("C++").?);
     try std.testing.expect(forLanguage("cobol") == null);
 }

@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: Apache-2.0
+# Tiger Style review candidates for C++ (including CUDA), run without
+# preprocessing (-n).
+# Specification: https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md
+# Scope: the C set's neutral and C-family rules (recursion, function length,
+# assertions, loops, compound condition, goto and the preprocessor), plus the
+# allocation sites the C set cannot see: `new`, `delete`, the standard
+# smart-pointer factories, standard container construction and growth, and
+# smart-pointer types. The C set is still right for C and Objective-C; this set
+# replaces it for every C++ extension because `new` is a keyword here and an
+# ordinary identifier there.
+# These patterns aid review; they do not prove full conformance. See TIGER_STYLE.md.
+#
+# Head form: the C set's `name ( parameters ) { body }`. In C++ a constructor or
+# destructor names a type, so it is not an `@ident` head and is not measured; an
+# out-of-line `Type::method ( ... ) { }` is measured on the method name.
+# Assertion macros contain the token `assert`; `static_assert` starts with
+# `static` and is not counted.
+#
+# Limits:
+#   Allocation is reported at the site, not at the end of its lifetime. Whether
+#   a site runs only during initialization, and whether every path releases it,
+#   needs data-flow analysis.
+#   `new` and `delete` are keywords, so neither text can be an identifier.
+#   Placement `new (ptr) T` and a replaced `operator new` are reported because
+#   they are `new` expressions; `= delete` is excluded by the preceding token,
+#   but `delete` reached through a macro is not seen after preprocessing, which
+#   this set does not do.
+#   A smart-pointer or container declaration may allocate nothing until it is
+#   assigned or grows; the rule reports the declaration as the review site.
+#   `std::array`, `std::string_view` and fixed-capacity types allocate nothing
+#   and are not reported. `std::make_shared` combines the object and its control
+#   block in one allocation, so only `Cpp_Make_Shared` reports it.
+#   The container rule matches the type name after `std::` with or without a
+#   `<...>` argument list, because `std::string` has none; `std::vector` and
+#   `std::string` inside `std::vector<std::string>` are one match each. An
+#   unqualified `vector<int>` after `using namespace std;` is not reported. A
+#   container type in a parameter or return type is reported too, because a
+#   token pattern cannot tell it from a declaration that initializes.
+#   The growth rule matches the method name on any receiver, so a user method
+#   called `insert` or `append` counts. `operator[]`, `at`, `emplace` without
+#   `_back`, `assign`, `erase` and `clear` are not growth in the same sense and
+#   are not reported.
+#   `malloc`, `calloc`, `realloc` and `free` are the C family; `free` may be a
+#   user function, and a mismatched pair is a review finding this set cannot
+#   prove.
+#   The length rule compares the closing brace line with the function's head
+#   line, the same comparison the C set uses.
+#   `goto` targets are not checked for reachability or for jumping backwards.
+#   The preprocessor rules count directives; they cannot tell an include guard
+#   from a macro that redefines syntax.
+
+requires 5.4
+
+pe Tiger_Recursion: x:@ident ( .* ) { .* :x ( .* ) .* }
+ps caption Tiger_Recursion Direct recursion, replace with bounded explicit state
+
+pe Tiger_Function_Length: k:@ident ( .* ) { .* } <1> @1 (.lnr - :k.lnr >= 70)
+ps caption Tiger_Function_Length Function body spans 70 or more physical lines
+
+pe Tiger_No_Assertions: @ident ( .* ) { ^assert* }
+ps caption Tiger_No_Assertions No assertion in the function, assert preconditions and postconditions
+
+pe Tiger_Single_Assertion: @ident ( .* ) { ^assert* assert ^assert* }
+ps caption Tiger_Single_Assertion Only one assertion, average two meaningful assertions per function
+
+pe Tiger_Unbounded_While: while ( [1 true] )
+ps caption Tiger_Unbounded_While Unconditional while loop, state its bound and exhaustion behavior
+
+pe Tiger_Unbounded_For: for ( \; \; )
+ps caption Tiger_Unbounded_For Empty for header, review loop bound and exhaustion behavior
+
+pe Tiger_Compound_Condition: if ( .* [&& ||] .* )
+ps caption Tiger_Compound_Condition Compound condition, factor it into a named predicate
+
+pe Tiger_Goto: goto
+ps caption Tiger_Goto goto abandons structured control flow, review the target and the reason
+
+pe Tiger_Preprocessor_Macro: [\#define \#undef]
+ps caption Tiger_Preprocessor_Macro Review the macro, prefer a function and keep the expansion small
+
+pe Tiger_Preprocessor_Conditional: [\#if \#ifdef \#ifndef \#elif \#else \#endif]
+ps caption Tiger_Preprocessor_Conditional Only the selected branches are compiled and reviewed
+
+pe Cpp_Allocation_New: new
+ps caption Cpp_Allocation_New Heap allocation, review the size, the owner and the lifetime
+
+pe Cpp_Allocation_Delete: ^= delete
+ps caption Cpp_Allocation_Delete Free, pair it with every allocation on every path
+
+pe Cpp_Allocation_Call: [malloc calloc realloc free] (
+ps caption Cpp_Allocation_Call Manual allocation, pair it with free on every path
+
+pe Cpp_Make_Shared: make_shared [< (]
+ps caption Cpp_Make_Shared Shared-ownership allocation, review the owner and the cycle
+
+pe Cpp_Make_Unique: make_unique [< (]
+ps caption Cpp_Make_Unique Unique-ownership allocation, review the size and the owner
+
+pe Cpp_Container_Construction: std s:@oper [vector string map unordered_map list] @0 (:s.txt == "::")
+ps caption Cpp_Container_Construction Container construction, a declaration may allocate nothing until it grows
+
+pe Cpp_Container_Growth: \. [push_back emplace_back resize reserve append insert] (
+ps caption Cpp_Container_Growth Container growth allocates, review the bound and the reserve
+
+pe Cpp_Smart_Pointer: [shared_ptr unique_ptr weak_ptr] <
+ps caption Cpp_Smart_Pointer Smart pointer type, state the owner and the release point
+
+ps list

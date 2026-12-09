@@ -38,7 +38,7 @@ pub const language: Language = .{
     .case_sensitive = true,
     .members = .{ .dot = true, .arrow = true, .scope = true },
     .advisories = &advisory_table,
-    .tiger_style_ruleset = ruleset.tiger_style_c,
+    .tiger_style_ruleset = ruleset.tiger_style_cpp,
     .engine_flag = "-C++",
 };
 
@@ -155,6 +155,9 @@ const advisory_table = [_]Advisory{
         .label = "manual-memory",
         .detail = "C++ allocates and frees manually and performs no bounds checking, " ++
             "so allocation, lifetime and free-after-init rules apply in full.",
+        // The C set cannot see `new`; the C++ set reports it alongside the
+        // C allocation calls, the smart-pointer factories and container growth.
+        .affects = &.{ ruleset.tiger_style_c, ruleset.tiger_style_cpp },
     },
 };
 

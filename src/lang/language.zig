@@ -46,6 +46,7 @@ pub const TokenClass = token_class.TokenClass;
 pub const ruleset = struct {
     pub const tiger_style = "tiger_style";
     pub const tiger_style_c = "tiger_style_c";
+    pub const tiger_style_cpp = "tiger_style_cpp";
     pub const tiger_style_java = "tiger_style_java";
     pub const tiger_style_python = "tiger_style_python";
     pub const tiger_style_rust = "tiger_style_rust";
@@ -68,6 +69,7 @@ pub const ruleset = struct {
     pub const all = [_][]const u8{
         tiger_style,
         tiger_style_c,
+        tiger_style_cpp,
         tiger_style_java,
         tiger_style_python,
         tiger_style_rust,

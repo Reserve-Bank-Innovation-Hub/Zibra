@@ -30,7 +30,7 @@
 #
 # Exit status: 0 every cell agrees, 1 a cell disagrees, 2 a harness error.
 #
-# Bounds: at most 26 violations, 16 languages, 512 matrix rows and 1024 engine
+# Bounds: at most 26 violations, 17 languages, 512 matrix rows and 1024 engine
 # runs. Every run is `timeout -k 5 60`, which signals the engine's process
 # group, so an interrupted run leaves no child behind.
 set -eu
@@ -45,7 +45,7 @@ zibra=$1
 base=tests/rulesets
 marker=ruleset:match
 max_violations=26
-max_languages=16
+max_languages=17
 max_rows=512
 max_runs=1024
 

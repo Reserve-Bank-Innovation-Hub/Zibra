@@ -66,7 +66,7 @@ const Invocation = struct { rules: []const u8 };
 /// an entry here or fails the build.
 const engine_metadata = [_]struct { name: []const u8, invocation: Invocation }{
     .{ .name = "c", .invocation = .{ .rules = c_rules } },
-    .{ .name = "c++", .invocation = .{ .rules = c_rules } },
+    .{ .name = "c++", .invocation = .{ .rules = cpp_rules } },
     .{ .name = "objective-c", .invocation = .{ .rules = c_rules } },
     .{ .name = "zig", .invocation = .{ .rules = zig_rules } },
     .{ .name = "odin", .invocation = .{ .rules = odin_rules } },
@@ -1011,6 +1011,38 @@ const c_rules =
     "pe function_length: @ident ( .* ) { .* } @6 (.range >= 70)\n" ++
     "ps json function_length\n";
 
+/// C++ allocation is `new` and `delete`, the C calls, the smart-pointer
+/// factories and types, and standard container construction and growth. The
+/// type list is matched after `std ::` because `string` has no `<...>`. The
+/// names are distinct so each pattern keeps its own JSON type: the engine
+/// renames a repeated `pe` name, and the rename would hide an earlier rule.
+/// A declaration may allocate nothing until it grows; this is the review list,
+/// not a lifetime proof.
+const cpp_rules =
+    "# Zibra default C++ review candidates (MCP built-in subset).\n" ++
+    "pe allocation_new: new\n" ++
+    "ps json allocation_new\n" ++
+    "pe allocation_delete: ^= delete\n" ++
+    "ps json allocation_delete\n" ++
+    "pe allocation_call: [malloc calloc realloc free] (\n" ++
+    "ps json allocation_call\n" ++
+    "pe allocation_shared: [make_shared make_unique] [< (]\n" ++
+    "ps json allocation_shared\n" ++
+    "pe allocation_container: std s:@oper [vector string map unordered_map list] @0 (:s.txt == \"::\")\n" ++
+    "ps json allocation_container\n" ++
+    "pe allocation_growth: \\. [push_back emplace_back resize reserve append insert] (\n" ++
+    "ps json allocation_growth\n" ++
+    "pe allocation_smart: [shared_ptr unique_ptr weak_ptr] <\n" ++
+    "ps json allocation_smart\n" ++
+    "pe unsafe_call: [gets strcpy strcat sprintf] (\n" ++
+    "ps json unsafe_call\n" ++
+    "pe loop_bound: while ( [1 true] )\n" ++
+    "ps json loop_bound\n" ++
+    "pe loop_bound: for ( \\; \\; )\n" ++
+    "ps json loop_bound\n" ++
+    "pe function_length: @ident ( .* ) { .* } @6 (.range >= 70)\n" ++
+    "ps json function_length\n";
+
 const java_rules =
     "# Zibra default Java review candidates (MCP built-in subset).\n" ++
     "pe loop_bound: while ( [1 true] )\n" ++
@@ -1171,6 +1203,10 @@ test "paths select a language and scripts declare a JSON set name" {
     try std.testing.expectEqualStrings("python", language_by_path("a/b.py").?.name);
     try std.testing.expect(language_by_path("a/b.unknown") == null);
     try std.testing.expect(std.mem.indexOf(u8, c_rules, "ps json allocation") != null);
+    try std.testing.expect(std.mem.indexOf(u8, cpp_rules, "pe allocation_new: new\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, cpp_rules, "pe allocation_delete: ^= delete\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, cpp_rules, "pe allocation_shared: [make_shared make_unique] [< (]\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, cpp_rules, "pe allocation_growth: \\. [push_back emplace_back resize reserve append insert] (\n") != null);
     try std.testing.expect(std.mem.indexOf(u8, javascript_rules, "ps json loop_bound") != null);
     try std.testing.expect(std.mem.indexOf(u8, typescript_rules, "ps json any_type") != null);
     try std.testing.expect(std.mem.indexOf(u8, ada_rules, "ps json loop_bound") != null);

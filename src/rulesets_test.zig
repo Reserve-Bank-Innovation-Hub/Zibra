@@ -69,13 +69,14 @@ test "the hook script covers every extension of a shipped set" {
     }
     try std.testing.expect(source.items.len > 0);
     const shipped = [_][]const u8{
-        "tiger/tiger_style_c.zibra",          "tiger/tiger_style_java.zibra",
-        "tiger/tiger_style_python.zibra",     "tiger/tiger_style_rust.zibra",
-        "tiger/tiger_style_go.zibra",         "tiger/tiger_style_kotlin.zibra",
-        "tiger/tiger_style_csharp.zibra",     "tiger/tiger_style_haskell.zibra",
-        "tiger/tiger_style_cython.zibra",     "tiger/tiger_style_swift.zibra",
-        "tiger/tiger_style_d.zibra",          "tiger/tiger_style_odin.zibra",
-        "tiger/tiger_style_c.zibra",          "tiger/tiger_style_java.zibra",
+        "tiger/tiger_style_c.zibra",          "tiger/tiger_style_cpp.zibra",
+        "tiger/tiger_style_java.zibra",       "tiger/tiger_style_python.zibra",
+        "tiger/tiger_style_rust.zibra",       "tiger/tiger_style_go.zibra",
+        "tiger/tiger_style_kotlin.zibra",     "tiger/tiger_style_csharp.zibra",
+        "tiger/tiger_style_haskell.zibra",    "tiger/tiger_style_cython.zibra",
+        "tiger/tiger_style_swift.zibra",      "tiger/tiger_style_d.zibra",
+        "tiger/tiger_style_odin.zibra",       "tiger/tiger_style_c.zibra",
+        "tiger/tiger_style_cpp.zibra",        "tiger/tiger_style_java.zibra",
         "tiger/tiger_style_python.zibra",     "tiger/tiger_style_rust.zibra",
         "tiger/tiger_style_go.zibra",         "tiger/tiger_style_kotlin.zibra",
         "tiger/tiger_style_csharp.zibra",     "tiger/tiger_style_haskell.zibra",
@@ -242,6 +243,6 @@ test "every matrix id is defined by a shipped rule set" {
     // row names. The harness has no other interface: a check that lived in Zig
     // code could not be reached from here, so the covered count proves the
     // analysis is the rule file's.
-    try std.testing.expect(checked == 93);
+    try std.testing.expect(checked == 104);
     try std.testing.expect(skipped == 0);
 }

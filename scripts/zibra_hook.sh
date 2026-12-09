@@ -186,8 +186,11 @@ esac
 # fails when the two drift.
 rule_for() {
     case "$1" in
-        *.c | *.h | *.cpp | *.cc | *.cxx | *.hpp | *.hh | *.hxx | *.c++ | *.h++ | *.cu | *.cuh | *.m | *.mm)
+        *.c | *.h | *.m | *.mm)
             echo "tiger/tiger_style_c.zibra"
+            ;;
+        *.cpp | *.cc | *.cxx | *.hpp | *.hh | *.hxx | *.c++ | *.h++ | *.cu | *.cuh)
+            echo "tiger/tiger_style_cpp.zibra"
             ;;
         *.java) echo "tiger/tiger_style_java.zibra" ;;
         *.py | *.pyi | *.pyw) echo "tiger/tiger_style_python.zibra" ;;
@@ -212,6 +215,7 @@ findings_total=0
 checked=0
 for rule in \
     tiger/tiger_style_c.zibra \
+    tiger/tiger_style_cpp.zibra \
     tiger/tiger_style_java.zibra \
     tiger/tiger_style_python.zibra \
     tiger/tiger_style_rust.zibra \

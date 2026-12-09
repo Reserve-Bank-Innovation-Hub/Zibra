@@ -38,10 +38,26 @@ derived set. Several rules carry upstream wording, and several do not.
 | `Tiger_Allocation` | A call to `malloc`, `calloc`, `realloc` or `free`. |
 
 `tiger/tiger_style_c.zibra` adds `Tiger_Goto`, `Tiger_Unbounded_For` for
-`for ( ; ; )`, and the two preprocessor rules. `main/tiger_zig.zibra` checks
-direct recursion, function length, assertion presence and count, the unbounded
-while forms, allocation calls, `page_allocator`, `catch unreachable` and
-`catch { }`.
+`for ( ; ; )`, and the two preprocessor rules.
+
+`tiger/tiger_style_cpp.zibra` is the C++ variant. It repeats every rule of the C
+set except `Tiger_Allocation`, which its `Cpp_Allocation_*` rules replace, and
+adds the allocation sites the C tokens cannot see: `new` and `delete`, the
+`std::make_shared` and `std::make_unique` factories, `std::vector`,
+`std::string`, `std::map`, `std::unordered_map` and `std::list` construction,
+container growth (`.push_back`, `.emplace_back`, `.resize`, `.reserve`,
+`.append`, `.insert`), and smart-pointer types. `src/lang/cpp.zig` selects it, so
+`.cpp`, `.cc`, `.cxx`, `.hpp`, `.hh`, `.hxx`, `.c++`, `.h++`, `.cu` and `.cuh`
+run it instead of the C set. The C set still runs on `.c`, `.h`, `.m` and `.mm`.
+A declaration may allocate nothing until it is assigned or grows, so the
+container and smart-pointer rules report the declaration as the review site.
+`std::array` and `std::string_view` allocate nothing and are not reported. The
+unqualified `vector<int>` spelling after `using namespace std;` is not matched,
+and neither is a container type assembled from a user template.
+
+`main/tiger_zig.zibra` checks direct recursion, function length, assertion
+presence and count, the unbounded while forms, allocation calls,
+`page_allocator`, `catch unreachable` and `catch { }`.
 
 `tiger/tiger_style_swift.zibra`, `tiger/tiger_style_d.zibra` and
 `tiger/tiger_style_odin.zibra` repeat recursion, function length, assertion
@@ -114,12 +130,10 @@ express, with the same head-relative length boundary:
   control flow, indirect and mutual recursion, and the acyclic call graph.
 - R2: a bound that is visible in the header, the counter rules, do-while
   loops, `while let`, iterator bounds, and a counter modified in the body.
-- R3: whether the allocation is inside an initialization routine, VLAs,
-  `alloca`, C++ `new` and `delete`. It also covers ownership of an Ada
-  allocator or of a JavaScript or TypeScript object after `new`.
-
-`alloca`, C++ `new` and `delete`, and ownership of an Ada allocator. It also
-  covers ownership of a JavaScript or TypeScript object after `new`.
+- R3: whether the allocation is inside an initialization routine, VLAs and
+  `alloca`, and whether every path releases a `new` or `delete`. It also covers
+  ownership of an Ada allocator or of a JavaScript or TypeScript object after
+  `new`, and an allocation reached through a macro, which preprocessing hides.
 - R4: the clang-formatted measurement, one statement for each line, and bodies
   with no recognized head. Examples are a JavaScript arrow function, an Ada
   specification, a Go method with a receiver, and a Kotlin extension, generic

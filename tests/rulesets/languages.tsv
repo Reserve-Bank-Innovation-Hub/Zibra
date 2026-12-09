@@ -9,6 +9,7 @@
 # its cells as SKIP, never as a failure, so adding the file is all it takes to
 # turn those cells on.
 c	c	reference/rules/tiger/tiger_style_c.zibra	-
+cpp	cpp	reference/rules/tiger/tiger_style_cpp.zibra	-C++
 rust	rs	reference/rules/tiger/tiger_style_rust.zibra	-
 java	java	reference/rules/tiger/tiger_style_java.zibra	-Java
 python	py	reference/rules/tiger/tiger_style_python.zibra	-Python

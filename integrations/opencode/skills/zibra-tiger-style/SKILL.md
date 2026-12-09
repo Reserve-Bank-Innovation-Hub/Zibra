@@ -18,7 +18,8 @@ enforce a caveat that does not apply:
 ```
 reference/rules/tiger/
   tiger_style.zibra          language-neutral patterns
-  tiger_style_c.zibra        C/C++ specifics: allocation, preprocessor
+  tiger_style_c.zibra        C specifics: allocation, preprocessor
+  tiger_style_cpp.zibra      C++ specifics: new/delete, smart pointers, containers
   tiger_style_java.zibra     GC-aware variant
   tiger_style_python.zibra   no-preprocessor variant
   tiger_style_rust.zibra     ownership/unsafe variant

@@ -58,7 +58,8 @@ The hook covers the languages with a Tiger Style rule set:
 
 | Language | Extensions | Rule set |
 |---|---|---|
-| C, C++, Objective-C | `.c`, `.h`, `.cpp`, `.cc`, `.cxx`, `.hpp`, `.hh`, `.hxx`, `.c++`, `.h++`, `.cu`, `.cuh`, `.m`, `.mm` | `tiger/tiger_style_c.zibra` |
+| C, Objective-C | `.c`, `.h`, `.m`, `.mm` | `tiger/tiger_style_c.zibra` |
+| C++, CUDA | `.cpp`, `.cc`, `.cxx`, `.hpp`, `.hh`, `.hxx`, `.c++`, `.h++`, `.cu`, `.cuh` | `tiger/tiger_style_cpp.zibra` |
 | Java | `.java` | `tiger/tiger_style_java.zibra` |
 | Python | `.py`, `.pyi`, `.pyw` | `tiger/tiger_style_python.zibra` |
 | Rust | `.rs` | `tiger/tiger_style_rust.zibra` |

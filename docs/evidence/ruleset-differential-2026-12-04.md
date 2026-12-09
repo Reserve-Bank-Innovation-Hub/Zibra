@@ -80,7 +80,7 @@ Bounds and child processes. Every engine call is `timeout -k 5 60`. GNU
 leaves no child behind. Where the shell provides it, `ulimit -t 120` backs
 that up.
 
-The run is bounded at 26 violations, 16 languages, 512 matrix rows, 1024
+The run is bounded at 26 violations, 17 languages, 512 matrix rows, 1024
 engine runs, and 16 matches for one id in one fixture. More matches is a
 failed cell. Each bound stops the loop by exiting. A fixture is at most 77 lines.
 
@@ -418,7 +418,7 @@ shipped patterns.
 
 | path | role |
 |---|---|
-| `tests/rulesets/languages.tsv` | the 16 languages, their sets and flags |
+| `tests/rulesets/languages.tsv` | the 17 languages, their sets and flags |
 | `tests/rulesets/matrix.tsv` | the 36 checked cells and their rule ids |
 | `tests/rulesets/<violation>/` | 11 C fixtures and 25 translations |
 | `scripts/test_rulesets.sh` | the bounded matrix runner |
@@ -938,3 +938,178 @@ that checks that message. The exit status is still 0.
 
 No translation is compiled or run in its own language. These rules are review
 candidates, not a conformance certificate.
+
+## 12. A dedicated C++ set with allocation coverage (2026-12-09)
+
+`src/lang/cpp.zig` selected `tiger_style_c`, and the C allocation rule is
+`[malloc calloc realloc free] (`. C++ allocates with `new`, `delete`, the
+standard smart-pointer factories and types, and standard container construction
+and growth. None of those tokens is in the C rule, and `new` cannot appear in
+the C rule without also matching the ordinary C identifier `new`. The C++
+extensions now select a set of their own, `tiger_style_cpp`, whose main
+addition is allocation coverage.
+
+### 12.1 Ids
+
+`reference/rules/tiger/tiger_style_cpp.zibra` carries every C-set rule, the C
+`Tiger_Allocation` replaced by `Cpp_Allocation_Call`, and seven C++ allocation
+rules. The neutral and C-family ids are unchanged, so the C report stays the
+oracle for them.
+
+| id | pattern | reports |
+|---|---|---|
+| `Tiger_Recursion` | `x:@ident ( .* ) { .* :x ( .* ) .* }` | a direct call to the function's own name |
+| `Tiger_Function_Length` | `k:@ident ( .* ) { .* } <1> @1 (.lnr - :k.lnr >= 70)` | a body 70 or more lines below its head |
+| `Tiger_No_Assertions` | `@ident ( .* ) { ^assert* }` | a function body with no `assert` token |
+| `Tiger_Single_Assertion` | `@ident ( .* ) { ^assert* assert ^assert* }` | a body with exactly one `assert` token |
+| `Tiger_Unbounded_While` | `while ( [1 true] )` | an unconditional `while` |
+| `Tiger_Unbounded_For` | `for ( \; \; )` | an empty `for` header |
+| `Tiger_Compound_Condition` | `if ( .* [&& \|\|] .* )` | a compound `if` condition |
+| `Tiger_Goto` | `goto` | a `goto` |
+| `Tiger_Preprocessor_Macro` | `[\#define \#undef]` | a macro definition |
+| `Tiger_Preprocessor_Conditional` | `[\#if \#ifdef \#ifndef \#elif \#else \#endif]` | a conditional block |
+| `Cpp_Allocation_New` | `new` | `new T`, `new T[n]`, placement `new (p) T`, `operator new` |
+| `Cpp_Allocation_Delete` | `^= delete` | `delete`, `delete[]`, not `= delete` |
+| `Cpp_Allocation_Call` | `[malloc calloc realloc free] (` | the C family in C++ |
+| `Cpp_Make_Shared` | `make_shared [< (]` | `std::make_shared<T>(...)` and `make_shared(...)` |
+| `Cpp_Make_Unique` | `make_unique [< (]` | `std::make_unique<T>(...)` and `make_unique(...)` |
+| `Cpp_Container_Construction` | `std s:@oper [vector string map unordered_map list] @0 (:s.txt == "::")` | `std::vector`, `std::string`, `std::map`, `std::unordered_map`, `std::list` |
+| `Cpp_Container_Growth` | `\. [push_back emplace_back resize reserve append insert] (` | a growth call on any receiver |
+| `Cpp_Smart_Pointer` | `[shared_ptr unique_ptr weak_ptr] <` | `std::shared_ptr<T>`, `std::unique_ptr<T>`, `std::weak_ptr<T>` |
+
+The separator is a bound `@oper` constrained to `::`: a literal `::` in a
+pattern is read as two name bindings, the same reason the Odin head binds its
+separator. `@0` reports the match from the `std` token, so the reported line is
+the declaration line.
+
+### 12.2 What measurement changed
+
+Three suggested forms did not survive the probe. No id was dropped.
+
+| suggested | shipped | reason |
+|---|---|---|
+| `Cpp_Make_Shared` / `Cpp_Make_Unique`: `[make_shared make_unique] (` | `make_shared [< (]`, `make_unique [< (]` | the standard call is `std::make_shared<T>(...)`, where `<` sits between the name and `(`; the `(`-only form matched none |
+| `Cpp_Container_Construction`: `... <` | `std:: ...` without `<` | `std::string` has no template argument list, so the `<` form missed `std::string label` |
+| `Cpp_Allocation_Delete`: `delete` | `^= delete` | `void f() = delete;` is a deleted function, not a free; the negative predecessor removes it |
+
+The container rule matches the type name rather than the `<`, so
+`std::vector<std::string>` reports both names. That is two review sites in one
+declaration, not a duplicate.
+
+### 12.3 Fixtures and counts
+
+`tests/rulesets/allocation/cpp.cpp` and `cpp.cc` are the two C++ allocation
+fixtures. Every marked line is the line the rule reports. `cpp.cpp` is the
+fixture the matrix cell runs; the harness names a fixture `<language>.<ext>`, so
+the matrix language row is `cpp` (the registry alias for `c++`) and the fixture
+is `cpp.cpp`. `cpp.cc` exercises the same rules through different constructs and
+is measured here.
+
+| id | `allocation/cpp.cpp` | `allocation/cpp.cc` |
+|---|---:|---:|
+| `Cpp_Allocation_New` | 1 (line 14) | 1 (line 21) |
+| `Cpp_Allocation_Delete` | 1 (line 25) | 1 (line 21) |
+| `Cpp_Allocation_Call` | 2 (lines 27, 28) | 0 |
+| `Cpp_Make_Shared` | 1 (line 23) | 0 |
+| `Cpp_Make_Unique` | 0 | 1 (line 15) |
+| `Cpp_Container_Construction` | 1 (line 21) | 3 (line 16 twice, line 19) |
+| `Cpp_Container_Growth` | 1 (line 22) | 2 (lines 17, 20) |
+| `Cpp_Smart_Pointer` | 0 | 1 (line 18) |
+
+`src/lsp/fixtures/cpp.cpp` now reports `Tiger_Recursion` 1,
+`Tiger_No_Assertions` 2, `Cpp_Allocation_New` 1 and `Cpp_Allocation_Delete` 1.
+The C set reported two of the four: no allocation id, because its rule is the
+`malloc` family.
+
+A 42-line probe with `new`, `new[]`, placement `new`, `delete`, `delete[]`, the
+C calls, both factories, all five container names, six growth methods and three
+smart-pointer types reports 3, 3, 2, 1, 1, 7, 8 and 3 matches for the eight
+allocation ids in table order. A second, 64-line negative probe holds
+`= delete` twice, identifiers `new_count`, `new_value`, `deleted` and
+`deleted_count`, `std::array`, `std::string_view`, and `std::set::insert`. The
+rules report `new` 4, `delete` 4, both factories 1 each, the container 4, growth
+7 and the smart pointer 4. Every one of those matches is a `new`/`delete`
+expression, a factory call, a standard container type or a growth call; no match
+is an identifier, a deleted function or a fixed-size type. That is what rules
+out a rule dominated by non-allocation matches.
+
+### 12.4 Matrix
+
+Eleven cells were added for the C++ set: one for each violation the set
+expresses. The `allocation` cell expects `Cpp_Allocation_New`; the other ten
+expect the ids the set shares with the C set. Every new fixture is
+`tests/rulesets/<violation>/cpp.cpp`.
+
+| violation | expected id | fixture line |
+|---|---|---:|
+| `allocation` | `Cpp_Allocation_New` | 14 |
+| `compound_condition` | `Tiger_Compound_Condition` | 4 |
+| `function_length` | `Tiger_Function_Length` | 2 |
+| `goto` | `Tiger_Goto` | 5 |
+| `no_assertions` | `Tiger_No_Assertions` | 2 |
+| `preprocessor_conditional` | `Tiger_Preprocessor_Conditional` | 2 |
+| `preprocessor_macro` | `Tiger_Preprocessor_Macro` | 2 |
+| `recursion` | `Tiger_Recursion` | 2 |
+| `single_assertion` | `Tiger_Single_Assertion` | 3 |
+| `unbounded_for` | `Tiger_Unbounded_For` | 4 |
+| `unbounded_while` | `Tiger_Unbounded_While` | 4 |
+
+All eleven report their id on the marked line. The full run is
+`rulesets: 104/104 agree`: 11 C oracle fixtures, 83 skipped cells and 104 runs,
+up from 93/93 with 11 C oracle fixtures, 83 skipped cells and 93 runs. The
+`cpp` language row raises the harness language count from 16 to 17, so
+`scripts/test_rulesets.sh` stops at 17 languages instead of 16.
+`src/rulesets_test.zig` now requires 104 checked matrix ids and no skipped id,
+and its shipped list includes `tiger/tiger_style_cpp.zibra`.
+
+### 12.5 Wiring
+
+* `src/lang/language.zig`: `ruleset.tiger_style_cpp`, in `all`.
+* `src/lang/cpp.zig`: `tiger_style_ruleset = tiger_style_cpp`, and the
+  `manual-memory` advisory lists both C sets in `affects`.
+* `src/driver/rulesets.zig`: the `c++` row names `tiger/tiger_style_cpp.zibra`;
+  `.cpp`, `.cc`, `.cxx`, `.hpp`, `.hh`, `.hxx`, `.c++`, `.h++`, `.cu` and
+  `.cuh` resolve to it. Objective-C keeps the C set.
+* `scripts/zibra_hook.sh`: the C++ extensions select the new set, and the rule
+  loop runs it.
+* `src/mcp/engine.zig`: `cpp_rules` replaces `c_rules` for `c++`, with one
+  distinct JSON name per allocation kind. The engine renames a repeated `pe`
+  name, so the names are distinct rather than one `allocation` name.
+
+### 12.6 Limits
+
+The declaration rules report the review site, not a proof of allocation. A
+`std::vector<int> values;` or `std::shared_ptr<T> held;` may allocate nothing
+until it grows or is assigned, and a container or pointer in a parameter or
+return type allocates nothing at all. `std::array` and `std::string_view`
+allocate nothing and are not reported. The rule requires the `std::` qualifier;
+an unqualified `vector<int>` after `using namespace std;` and a user template
+named `vector` are not reported. A growth method is matched on any receiver, so
+a user method named `insert` or `append` counts. Placement `new` and a replaced
+`operator new` are reported as `new`. `malloc` and `free` may be user functions,
+and a mismatched pair is a review question the token pattern cannot settle.
+Whether a site runs only during initialization, and whether every path releases
+it, needs data-flow analysis. Constructors and destructors name a type, so they
+are not `@ident` heads and are not measured by the function rules; an
+out-of-line `Type::method` is measured on the method name.
+
+### 12.7 Gates
+
+All commands ran in the worktree from `9957bab5`, with
+`C_BASE=reference/upstream/rules` where the harness needs it.
+
+| command | exit |
+|---|---:|
+| `zig build --release=safe -j1` | 0 |
+| `zig build test-src --release=safe -j1` | 0 |
+| `zig build test-rulesets --release=safe -j1` | 0 |
+| `zig build style-gate --release=safe -j1` | 0 |
+
+`test-src` prints the expected parser diagnostic
+`error: the number of \( (1) and \) (0) meta-symbols don't match`; the exit
+status is 0. `style-gate` reports every Zig rule at its baseline count.
+
+No nozlop binary is present in this checkout (`nozlop/` holds only the
+documentation, and no executable is on `PATH`), so
+`nozlop --config docs/nozlop.conf` was not run. No claim is made about that
+gate.
