@@ -87,6 +87,7 @@ allocation	odin	Odin_Allocation
 allocation	javascript	Tiger_Allocation
 allocation	typescript	Tiger_Allocation
 allocation	ada	Tiger_Allocation
+allocation	rust	Tiger_Allocation
 unbounded_for	c	Tiger_Unbounded_For
 unbounded_for	cpp	Tiger_Unbounded_For
 unbounded_for	java	Tiger_Unbounded_For

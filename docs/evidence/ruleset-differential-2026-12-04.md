@@ -1113,3 +1113,92 @@ No nozlop binary is present in this checkout (`nozlop/` holds only the
 documentation, and no executable is on `PATH`), so
 `nozlop --config docs/nozlop.conf` was not run. No claim is made about that
 gate.
+
+## 13. Manual allocator coverage (2026-12-09)
+
+### 13.1 Scope
+
+A per-site allocation rule is kept only for a language where the author chooses
+the allocation lifetime. Those languages are Rust, Zig, Odin, Ada and Cython.
+Java, Kotlin, C#, JavaScript, TypeScript, Python, Swift, Haskell and Go are
+garbage collected or reference counted. D is garbage collected by default. The
+runtime owns each object in those languages. A per-site rule would report
+allocation the author does not control, so the finding has no action. Those
+sets keep the allocation coverage they shipped with. This change adds no
+pattern, fixture or matrix cell for them. The C and C++ sets belong to a
+separate change.
+
+### 13.2 Rules and counts
+
+`repo` counts the tracked source files of the language outside
+`tests/rulesets/`. For Zig it is the style-gate corpus, which excludes
+generated trees. `sample` is a small realistic file per language. `fixture` is
+the matrix fixture.
+
+| Set | Id | Forms added or reviewed | repo | sample | fixture |
+|---|---|---|---:|---:|---:|
+| Rust | `Tiger_Allocation` | `Box::new(`, `Vec::new(`, `String::new(`, `Vec::from(`, `String::from(`, `with_capacity(`, `to_string(`, `to_owned(`, `to_vec(`, `vec!` | 3 | 8 | 5 |
+| Zig | `Zig_Allocation` | `dupeSentinel(`, `allocPrintSentinel(`, `allocSentinel(`, `allocWithOptions(`, `alignedAlloc(` | 371 | 3 | 5 |
+| Odin | `Odin_Allocation` | `new_clone(`, `make_slice(`, `make_map(` | 2 | 5 | 5 |
+| Ada | `Tiger_Allocation`, `Tiger_Allocation_Call` | `New_String(` (`new` and the C calls were covered) | 1, 0 | 1, 2 | 1, 1 |
+| Cython | `Cyton_Allocation` | `PyMem_Realloc(`, `PyMem_Calloc(`, `PyObject_Malloc(`, `PyObject_Realloc(`, `PyObject_Calloc(`, `PyObject_Free(`, `PyObject_New(`, `PyObject_NewVar(` | 0 | 8 | 4 |
+
+The Zig count is the style-gate baseline. It moves from 334 to 371. Every
+added Zig match is a call to one of the new entry points, measured one token at
+a time: `dupeSentinel(` 32, `allocSentinel(` 2, `alignedAlloc(` 2,
+`allocPrintSentinel(` 1, `allocWithOptions(` 0 on this tree. The fixture
+contains one of each form.
+
+The Rust repository matches are `vec!` in `integrations/zed/src/lib.rs`, and
+`Box::new` and `Vec::with_capacity` in `src/lsp/fixtures/rust.rs`. The Odin
+matches are `make` and `delete` in `src/lsp/fixtures/odin.odin`. The Ada match
+is `new Buffer` in `src/lsp/fixtures/ada.adb`.
+
+### 13.3 Forms left out
+
+| Language | Form | Reason |
+|---|---|---|
+| Rust | `Rc::new`, `Arc::new` | They allocate, but shared ownership is reference counted, outside this manual-allocator rule. |
+| Rust | `Vec::new`, `String::new` as allocation sites | They create an empty value and do not allocate. The form stays in the rule because `new` is the constructor the pattern names, and the limit is recorded in the set file. |
+| Zig | `Allocator` | On this tree the matches are type annotations and declarations, not allocation sites. |
+| Zig | `std.heap` | On this tree the matches are imports and type names, not allocation sites. |
+| Zig | `allocator.alloc(` | `alloc(` already matches it. A second pattern would double the count. |
+| Zig | `resize(` | It resizes in place and returns false instead of allocating. Its matches were allocator interface definitions. |
+| Zig | `remap(` | It may relocate, but its only matches were allocator interface definitions, not call sites. |
+| Odin | `append(` | A growth site, not an allocator entry point. The token shape does not distinguish a dynamic array from a fixed slice. |
+| Odin | `mem.alloc(` | Not an Odin library entry point. An allocator is reached through `context` or a named `mem.Allocator` value. |
+| Odin | `context.allocator` | It names the allocator handle. It does not allocate. |
+| Ada | `Unchecked_Deallocation` | It frees memory. It is not an allocation. `Tiger_Unchecked` already reports the instantiation. |
+| Ada | Container `Append` | Ada names are case insensitive. A text pattern would also report an unrelated procedure called `Append`. |
+| Cython | `alloca(` | It extends the stack, not the heap. |
+
+A second `pe Tiger_Allocation:` line does not extend the Rust rule. The engine
+renames a repeated id to `_Tiger_Allocation`, as the Cython set shows for
+`Cyton_Unbounded_While`. The multi-token Rust forms are therefore added to the
+same rule from the program block in the set file. That block is text in the
+shipped `.zibra` file, and the guard test reads it there.
+
+### 13.4 Matrix and fixtures
+
+One cell is added: `allocation rust Tiger_Allocation`, with
+`tests/rulesets/allocation/rust.rs` and `ruleset:match` on the `vec!` line.
+The Zig, Odin, Ada and Cython fixtures keep their ids. The Zig, Odin and
+Cython marked line now names a new form (`allocSentinel`, `new_clone` and
+`PyObject_New`). The Ada marker stays on `new`, and a `New_String` line is
+added beside it. The excluded languages have no new cell, and their fixtures
+are unchanged.
+
+The guard test counts one defined id for each matrix row. It now expects 105
+rows: 104 before this change, one of them the C++ row from section 12, plus the
+Rust allocation row. The matrix run reports `105/105 agree`, 11 C oracle
+fixtures, 82 skipped cells and 105 runs.
+
+Gates: `zig build`, `zig build test-src`, `zig build test-rulesets` and
+`zig build style-gate` with `--release=safe -j1` each exit 0. The style-gate
+baseline changes only `Zig_Allocation`, from 334 to 371.
+
+The `nozlop` check did not run. The binary was absent from
+`/tmp/opencode/nozlop/zig-out/bin/nozlop` and from
+`/home/a/research/zibra/nozlop/zig-out/bin/nozlop`, and the name was absent
+from `PATH`; the checkout at `/home/a/research/nozlop` holds documentation only.
+No run records an exit 0 here, and none is claimed.

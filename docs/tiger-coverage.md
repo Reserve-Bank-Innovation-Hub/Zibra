@@ -64,9 +64,10 @@ presence and count, the unbounded while forms, allocation calls,
 presence and unbounded-loop checks with each language's own function head
 (`func`, `name ( ... )`, `name :: proc`). Their allocation rules are the
 language's own: `Array(` and `String(` construction and `.allocate(` for Swift,
-`new`, `malloc`, `free` and the `GC` controls for D, and `make`, `new` and
-`delete` for Odin. Each adds one language-specific review rule: Swift force
-`try!`/`as!`, a D `cast`, and Odin `#no_bounds_check`.
+`new`, `malloc`, `free` and the `GC` controls for D, and `make`, `new`,
+`delete`, `new_clone`, `make_slice` and `make_map` for Odin. Each adds one
+language-specific review rule: Swift force `try!`/`as!`, a D `cast`, and Odin
+`#no_bounds_check`.
 `tiger/tiger_style_javascript.zibra` and `tiger/tiger_style_typescript.zibra`
 repeat the control-flow, length, assertion, loop and allocation rules for a
 `name ( parameters ) { body }` head and add `Tiger_Eval` and
@@ -76,7 +77,8 @@ Neither has a free rule: both languages are garbage collected.
 `tiger/tiger_style_ada.zibra` checks `[procedure function] ... end name ;` bodies,
 counts `pragma Assert`, reports a bare `loop` and `while True loop`,
 `Tiger_Goto`, `Tiger_Unchecked` for an unchecked instantiation, and allocation
-through `new` (not `is new`) or a C allocation call.
+through `new` (not `is new`), a C allocation call, or
+`Interfaces.C.Strings.New_String`.
 
 The C, Rust, Java, Python and Zig sets now share the R4 boundary. A function
 whose body reaches 70 physical lines below its head is a violation.
@@ -134,6 +136,9 @@ express, with the same head-relative length boundary:
   `alloca`, and whether every path releases a `new` or `delete`. It also covers
   ownership of an Ada allocator or of a JavaScript or TypeScript object after
   `new`, and an allocation reached through a macro, which preprocessing hides.
+  A per-site rule for a garbage-collected or reference-counted language is
+  excluded: the runtime owns the lifetime, so the site is not a choice the
+  author makes.
 - R4: the clang-formatted measurement, one statement for each line, and bodies
   with no recognized head. Examples are a JavaScript arrow function, an Ada
   specification, a Go method with a receiver, and a Kotlin extension, generic
@@ -159,6 +164,37 @@ a line that holds `fn`.
 A head with a brace in its parameter list or return type, such as an anonymous
 struct, is not matched. See
 `docs/evidence/ruleset-differential-2026-12-04.md` §10.
+
+### Allocation coverage for manual allocators
+
+A per-site allocation rule answers where the author chooses a lifetime. That
+question applies to a language with manual allocation or an allocator the
+author calls. It does not apply to a language whose runtime owns every object
+and allocates for the author. `docs/evidence/ruleset-differential-2026-12-04.md`
+§12 records the decision.
+
+The five sets with a lifetime the author chooses report these forms:
+
+| Set | Id | Forms |
+|---|---|---|
+| `tiger/tiger_style_rust.zibra` | `Tiger_Allocation` | `Box::new(`, `Vec::new(`, `String::new(`, `Vec::from(`, `String::from(`, `with_capacity(`, `to_string(`, `to_owned(`, `to_vec(`, `vec!` |
+| `main/tiger_zig.zibra` | `Zig_Allocation` | `alloc(`, `create(`, `dupe(`, `dupeSentinel(`, `allocPrint(`, `allocPrintSentinel(`, `allocSentinel(`, `allocWithOptions(`, `alignedAlloc(`, `realloc(` |
+| `tiger/tiger_style_odin.zibra` | `Odin_Allocation` | `make(`, `new(`, `new_clone(`, `make_slice(`, `make_map(`, `delete(` |
+| `tiger/tiger_style_ada.zibra` | `Tiger_Allocation`, `Tiger_Allocation_Call` | `new` (not `is new`), `malloc(`, `calloc(`, `realloc(`, `New_String(` |
+| `tiger/tiger_style_cython.zibra` | `Cyton_Allocation` | `malloc(`, `calloc(`, `realloc(`, `free(`, `PyMem_*`, `PyObject_Malloc(`, `PyObject_Realloc(`, `PyObject_Calloc(`, `PyObject_Free(`, `PyObject_New(`, `PyObject_NewVar(` |
+
+The language sets for C#, Java, Kotlin, JavaScript, TypeScript, Python, Swift,
+Haskell and Go keep the allocation coverage they shipped with: a rule for C#,
+Java, Kotlin, JavaScript, TypeScript, Swift and Go, and none for Python and
+Haskell. This change adds no cell, pattern or fixture for them. D keeps
+`D_Allocation` and `D_Allocation_New` as shipped. Its collector is the default,
+so a per-site rule would not map to a lifetime the author chooses.
+
+Measured on this tree, outside the rule fixtures: Rust reports 3 sites, Zig 371
+(the style-gate baseline rises from 334 to 371), Odin 2 and Ada 1. Cython has
+no source file of its language outside the fixtures, so its count comes from
+the sample and the fixture. See §12 of the differential record for the samples
+and the dropped forms.
 
 An empty report is not a conformance certificate.
 

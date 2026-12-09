@@ -30,6 +30,12 @@
 #   the direction of the jump are not checked.
 #   An unchecked instantiation is reported in the `with` clause as well as at
 #   the instantiation, because both name the generic.
+#   `Interfaces.C.Strings.New_String` allocates a C string; its three
+#   capitalizations are reported by `Tiger_Allocation_Call` alongside the C
+#   allocation calls. It must be released with `Free`, not with `free`. A
+#   container `Append` is a growth site, but a case-insensitive name matched by
+#   text would also report an unrelated procedure called `Append`, so it is not
+#   reported.
 
 requires 5.4
 
@@ -60,7 +66,7 @@ ps caption Tiger_Unbounded_Loop A bare loop has no exit condition, state the bou
 pe Tiger_Allocation: ^is [new New NEW]
 ps caption Tiger_Allocation Review the allocation size, the owner and its lifetime
 
-pe Tiger_Allocation_Call: [malloc calloc realloc] (
+pe Tiger_Allocation_Call: [malloc calloc realloc New_String new_string NEW_STRING] (
 ps caption Tiger_Allocation_Call Review the C allocation, free it on every path and bound its size
 
 pe Tiger_Goto: goto

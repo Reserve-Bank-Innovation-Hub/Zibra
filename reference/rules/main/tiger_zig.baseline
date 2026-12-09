@@ -1,6 +1,6 @@
 # Tiger Style rule baseline for reference/rules/main/tiger_zig.zibra.
 # Regenerate with: scripts/tiger_style.sh <zibra> <this file> --write src ...
-Zig_Allocation 334
+Zig_Allocation 371
 Zig_Catch_Empty 15
 Zig_Catch_Unreachable 18
 Zig_Function_Length 13

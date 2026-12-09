@@ -243,6 +243,6 @@ test "every matrix id is defined by a shipped rule set" {
     // row names. The harness has no other interface: a check that lived in Zig
     // code could not be reached from here, so the covered count proves the
     // analysis is the rule file's.
-    try std.testing.expect(checked == 104);
+    try std.testing.expect(checked == 105);
     try std.testing.expect(skipped == 0);
 }

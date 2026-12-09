@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 # Tiger Style review candidates for Rust, run without preprocessing (-n).
 # Specification: https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md
-# Scope: the ownership variant. Recursion, body length, assertions, loop bounds, and
-# an `unsafe` review. Memory is owned and freed by the language, so there is no
-# manual-free or allocation-lifetime rule and no static-allocation rule here; the
-# rules that remain are about control flow and about the code the compiler cannot
-# check on its own.
+# Scope: the ownership variant. Recursion, body length, assertions, loop bounds,
+# an `unsafe` review and allocation. Memory is owned and freed by the language, so
+# there is no manual-free rule, but a heap allocation still reserves storage after
+# initialization, so the allocation rule asks where it runs. The remaining rules
+# are about control flow and about the code the compiler cannot check on its own.
 # These patterns aid review; they do not prove full conformance. See TIGER_STYLE.md.
 #
 # Head form: fn name [<generics>] ( parameters ) [-> type] [where ...] { body }.
@@ -20,6 +20,19 @@
 #   names the review, it does not check that a safety comment explains the invariant.
 #   `loop {}` is reported even when it ends with `break`, because a token pattern
 #   cannot follow the exit edges.
+#   Allocation forms: `Box::new`; `Vec::new`, `String::new`, `Vec::from` and
+#   `String::from`; a `with_capacity` call; `to_string`, `to_owned` and `to_vec`;
+#   and the `vec!` macro. `Vec::new` and `String::new` create an empty value and
+#   do not allocate by themselves, so their matches are candidates for review,
+#   not proven sites; they are kept because the form is the constructor the
+#   pattern names. `Rc::new` and `Arc::new` allocate, but their shared ownership
+#   is reference counted, so they are outside this manual-allocator rule.
+#   `HashMap::new` and other `::new` constructors are not reported. A turbofish
+#   (`Box::<u8>::new`) is not matched. `with_capacity` is matched wherever the
+#   text appears before `(`; it is not proven to be a collection method. A
+#   second `pe Tiger_Allocation:` line cannot extend the rule because the engine
+#   renames a repeated id to `_Tiger_Allocation`, so the multi-token forms are
+#   added to the same rule from the program block below.
 
 requires 5.4
 
@@ -43,5 +56,27 @@ ps caption Tiger_Unbounded_Loop Review loop bound and exhaustion behavior
 
 pe Tiger_Unbounded_While: while [true 1] {
 ps caption Tiger_Unbounded_While Review loop bound and exhaustion behavior
+
+pe Tiger_Allocation: Box [::] new (
+ps caption Tiger_Allocation Review the allocation size and lifetime, no allocation after initialization
+
+%{
+	if (.nxt.txt == "("
+	&& (.txt == "with_capacity" || .txt == "to_string"
+	||  .txt == "to_owned" || .txt == "to_vec"))
+	{	add_pattern(Tiger_Allocation, ., .);
+	}
+	if (.txt == "!" && .prv.txt == "vec")
+	{	add_pattern(Tiger_Allocation, ., .);
+	}
+	if (.txt == "new" && .prv.txt == "::"
+	&& (.prv.prv.txt == "Vec" || .prv.prv.txt == "String"))
+	{	add_pattern(Tiger_Allocation, ., .);
+	}
+	if (.txt == "from" && .prv.txt == "::"
+	&& (.prv.prv.txt == "Vec" || .prv.prv.txt == "String"))
+	{	add_pattern(Tiger_Allocation, ., .);
+	}
+%}
 
 ps list

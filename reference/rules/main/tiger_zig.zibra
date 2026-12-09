@@ -52,8 +52,18 @@ pe Zig_Unbounded_While_One: while ( 1 )
 ps caption Zig_Unbounded_While_One Review loop bound and exhaustion behavior
 
 # Allocation sites. Every one of these must be reached only from
-# initialization or from reserved storage.
-pe Zig_Allocation: [alloc create dupe allocPrint realloc] (
+# initialization or from reserved storage. The named-item entries
+# (`create`, `dupe`, `dupeSentinel`, `allocSentinel`, `allocPrint`,
+# `allocPrintSentinel`) and the alignment entries (`alignedAlloc`,
+# `allocWithOptions`) are separate entry points, not spellings of `alloc(`.
+# `allocator.resize` is not listed: it resizes in place and returns false
+# instead of allocating. `remap` is not listed: it may relocate, but in this
+# tree its only matches are allocator interface definitions, not call sites.
+# `Allocator` is not listed: in this tree its matches are type annotations and
+# declarations, not allocation sites. `std.heap` is not listed for the same
+# reason. `allocator.alloc(` needs no separate pattern because `alloc(` already
+# matches it.
+pe Zig_Allocation: [alloc create dupe dupeSentinel allocPrint allocPrintSentinel allocSentinel allocWithOptions alignedAlloc realloc] (
 ps caption Zig_Allocation Review allocation lifecycle, no allocation after initialization
 
 pe Zig_Page_Allocator: page_allocator

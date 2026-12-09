@@ -7,6 +7,12 @@
 # prove.
 #
 # Limits:
+#   The allocation rule reports the C heap calls (`malloc`, `calloc`,
+#   `realloc`, `free`), the CPython allocator (`PyMem_*`) and the object
+#   allocator (`PyObject_*`, including the `PyObject_New` and `PyObject_NewVar`
+#   type-object constructors). A Python object returned by `PyObject_New` still
+#   follows the reference-count rules, which a token rule does not check.
+#   `alloca` is not reported: it extends the stack.
 #   The unconditional loop uses two patterns under one id: the C form
 #   `while (1)`, `while (true)`, or `while (True)`, and the Python form
 #   `while True:`, `while true:`, or `while 1:`. A non-constant condition,
@@ -21,7 +27,7 @@ ps caption Cyton_Unbounded_While Review the loop bound and the exhaustion behavi
 pe Cyton_Unbounded_While: while [True true 1] :
 ps caption Cyton_Unbounded_While Review the loop bound and the exhaustion behavior
 
-pe Cyton_Allocation: [malloc calloc realloc free PyMem_Malloc PyMem_Free] (
+pe Cyton_Allocation: [malloc calloc realloc free PyMem_Malloc PyMem_Realloc PyMem_Calloc PyMem_Free PyObject_Malloc PyObject_Realloc PyObject_Calloc PyObject_Free PyObject_New PyObject_NewVar] (
 ps caption Cyton_Allocation Review the allocation lifetime, free on every path
 
 pe Cyton_No_Assertions: def @ident ( .* ) : ^assert*

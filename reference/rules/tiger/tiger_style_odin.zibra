@@ -17,10 +17,15 @@
 #   are not measured for length or recursion.
 #   `for {` is reported even when a `break` exits it, and `for condition {` needs
 #   a bound that a token pattern cannot prove.
-#   `make` and `new` are reported at the call; whether it runs only during
-#   initialization, and whether the matching `delete` runs on every path, needs
-#   data-flow analysis. `delete` on a slice or map also needs the allocator that
-#   created it.
+#   `make`, `new`, `new_clone`, `make_slice` and `make_map` are reported at the
+#   call. Whether one runs only during initialization, and whether the matching
+#   `delete` runs on every path, needs data-flow analysis. `delete` on a slice
+#   or map also needs the allocator that created it. `append` is a growth site,
+#   not an allocator entry point, and its token shape does not distinguish a
+#   dynamic array from a fixed slice, so it is not reported. `mem.alloc` is not
+#   an Odin library entry point: an allocator is reached through `context`
+#   (or a named `mem.Allocator` value), so `context . allocator` names the
+#   handle and does not allocate. Both are left out for that reason.
 #   `#no_bounds_check` is reported wherever the directive appears; the rule does
 #   not prove that the surrounding index is in range by another argument.
 
@@ -44,7 +49,7 @@ ps caption Odin_Unbounded_For Unconditional for loop, state the bound and the ex
 pe Odin_Unbounded_For_Condition: for [true 1] {
 ps caption Odin_Unbounded_For_Condition Constant loop condition, state the bound and the exit
 
-pe Odin_Allocation: [make new delete] (
+pe Odin_Allocation: [make new delete new_clone make_slice make_map] (
 ps caption Odin_Allocation Review the allocation size, the owner and the matching delete
 
 pe Odin_No_Bounds_Check: no_bounds_check
